@@ -1,8 +1,7 @@
 ---
 sources: [defaults/routing.yaml, roles/committer/role.yaml, roles/documentalist/role.yaml, roles/reviewer/role.yaml, roles/inspector/role.yaml, roles/product-owner/role.yaml, roles/judge/role.yaml, roles/auditor/role.yaml, roles/tester/role.yaml, roles/developer/role.yaml]
-checked: e81df7b34
-judged: d34fd75
-verified: agent:claude-code
+checked: 624716770
+verified: agent:documentalist
 judged-in-parts: ca63666
 ---
 # The roles

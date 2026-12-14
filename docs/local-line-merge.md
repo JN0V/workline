@@ -1,13 +1,13 @@
 ---
 sources:
-  - cmd/workline/main.go#followCmd
+  - cmd/workline/follow.go#followCmd
   - internal/forge/local_merge.go#Local.AutoMerge
   - internal/forge/local.go#Local.StateOf
   - internal/forge/local.go#Local.SettleMerges
-  - internal/line/landing/uptodate.go#provenUpToDate
+  - internal/line/landing/uptodate.go#upToDate
   - internal/line/landing/refused.go#sayRefused
-checked: c46a93d6c
-verified: agent:claude-code
+checked: 624716770
+verified: agent:documentalist
 ---
 # The merge
 
@@ -33,11 +33,13 @@ workline issues          # #1 closed, !1 and !2 merged
   pushed. `main` checked out with uncommitted changes, or a conflict:
   nothing merges, the reason said on `!2` and on its issue.
 - **Behind `main`, which changed one of its files**: no run checks
-  `main` here, so `follow` merges `main` into its branch and runs your
-  `test-command` on that merge. Green: the branch moves there, the next
-  reconcile reviews it, the next `follow` merges it. Red: nothing moves,
-  the test named on `!2` and its issue
-  ([#1370](https://github.com/JN0V/workline/issues/1370)).
+  `main` here, so `follow` merges nothing and says `!2` behind. The next
+  reconcile's developer round merges `main` into its branch and runs
+  your `test-command` on that merge, no agent. Green: the branch moves
+  there, the reconcile reviews it, the next `follow` merges it. Red: the
+  developer's agent fixes it, or the issue goes to you
+  ([behind main](../roles/developer/docs/conflict.md),
+  [#1370](https://github.com/JN0V/workline/issues/1370)).
 - **A conflict with `main`** names its files: the next reconcile's
   developer round merges `main` in, never a rebase
   ([behind main](../roles/developer/docs/conflict.md)). One that fails

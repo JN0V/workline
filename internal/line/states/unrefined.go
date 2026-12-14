@@ -162,14 +162,8 @@ func waitsOn(is forge.Issue, notes []forge.Note) (who, why string) {
 	return who, why
 }
 
-// waitsWho names whom an issue waits on: its reporter, or a person of the
-// project for a role's or a bot's issue (#429); named, never called.
-func waitsWho(is forge.Issue) string {
-	if a := strings.TrimPrefix(is.Author, "@"); a != "" && !record.Bot(a) {
-		return "its reporter (" + a + ")"
-	}
-	return "a person of the project"
-}
+// waitsWho names whom an issue waits on (record.WaitsWho).
+func waitsWho(is forge.Issue) string { return record.WaitsWho(is) }
 
 // idleWaits is the line's word on a complete issue the product owner read
 // on the same text, code and comments and moved nowhere: it had

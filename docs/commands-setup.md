@@ -1,20 +1,20 @@
 ---
 sources:
-  - cmd/workline/main.go#hooksCmd
+  - cmd/workline/hooks.go#hooksCmd
   - internal/machine/hooks/hooks.go#InstallGlobal
   - internal/machine/hooks/hooks.go#UninstallGlobal
   - internal/machine/hooks/hooks.go#InstallRepo
   - internal/machine/hooks/hooks.go#dispatcher
-  - cmd/workline/main.go#setupCmd
+  - cmd/workline/setup.go#setupCmd
   - internal/machine/setup/setup.go#Run
   - internal/machine/setup/setup.go#contains
   - internal/machine/doctor/hook.go#issueHookOf
   - internal/machine/doctor/hook.go#issueNotes
   - internal/forge/gitlab_hook.go#gitlab.SetIssueHook
-  - cmd/workline/main.go#initCmd
-  - cmd/workline/main.go#initPacks
+  - cmd/workline/init.go#initCmd
+  - cmd/workline/init.go#initPacks
   - internal/line/states/routing/adopt.go#RoutePrePush
-  - cmd/workline/main.go#doctorCmd
+  - cmd/workline/doctor.go#doctorCmd
   - internal/machine/doctor/doctor.go#machine
   - internal/machine/doctor/doctor.go#agent
   - internal/machine/doctor/doctor.go#repository
@@ -22,7 +22,6 @@ sources:
   - roles/documentalist/code/documentalist.go#Coverage
   - roles/documentalist/code/unread.go#UnreadDocs
   - internal/machine/doctor/doctor.go#hooksPath
-  - internal/machine/doctor/doctor.go#forgeCommand
   - internal/machine/doctor/workflows.go#ciTemplates
   - internal/machine/doctor/levels.go#levels
   - internal/machine/doctor/packs.go#languagePacks
@@ -39,9 +38,9 @@ sources:
   - cmd/workline/cli.go#versionCmd
   - cmd/workline/main.go#engineVersion
   - cmd/workline/main.go#personal
-  - cmd/workline/main.go#prePush
-  - cmd/workline/main.go#prePushLine
-  - cmd/workline/main.go#prePushQuiet
+  - cmd/workline/hooks.go#prePush
+  - cmd/workline/hooks.go#prePushLine
+  - cmd/workline/hooks.go#prePushQuiet
   - internal/machine/hooks/approve.go#Push.channels
   - internal/machine/hooks/approve.go#Approve
   - internal/machine/hooks/approve.go#ask
@@ -51,8 +50,8 @@ sources:
   - internal/line/states/seconds.go#Result.Times
   - internal/line/states/seconds.go#Result.OverBudget
   - defaults/routing.yaml#budgets
-checked: 3f432ab14
-verified: agent:claude-code
+checked: 90c564b2f
+verified: agent:documentalist
 ---
 # The commands that set up
 

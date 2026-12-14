@@ -3,8 +3,8 @@ sources:
   - internal/line/landing/merge.go#mergePolicy
   - defaults/ci/github/workline-apply.yml#jobs.verdict
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:merge
-checked: 3f432ab14
-verified: agent:claude-code
+checked: 624716770
+verified: agent:documentalist
 ---
 # Where the head's verdict lives
 

@@ -1,0 +1,49 @@
+case: merge/local-blocked-up-to-date-said
+about: >
+  A red request said behind main is said up to date once its head holds
+  main (the engine lot's review, finding 5). `!2`'s line blocks it, and
+  `workline follow` says on it that it is behind main. A person merges
+  main into its branch by hand; its line still blocks the new head. The
+  next `follow` edits the same comment: up to date with main, no longer
+  "behind", nothing merged by the engine.
+given:
+  repo: local-fix
+  setup:
+    - |
+      mkdir -p .workline && cat > .workline/config.yaml <<'CFG'
+      forge: local
+      merge: {autonomy: normal}
+      roles:
+        tester:
+          settings:
+            test-command: "sh run-tests.sh {report}"
+            suite-max-seconds: 1500
+      routing: {events: {merge-request: [committer, reviewer]}}
+      CFG
+      git add .workline && git commit -qm 'chore: raise the suite cap to 1500 s'
+    - |
+      cat > .git/block.sh <<'SH'
+      cat > .git/verdict.json <<EOF
+      {"head": "$(git rev-parse workline/developer/3)", "status": "block", "steps": [{"name": "tester", "status": "block", "findings": [{"rule": "proof-over-time", "where": "suite-max-seconds", "message": "the run on the head stopped at the cap suite-max-seconds (1 s)"}]}], "findings": [{"rule": "proof-over-time", "where": "suite-max-seconds", "message": "the run on the head stopped at the cap suite-max-seconds (1 s)"}]}
+      EOF
+      SH
+    - |
+      head=$(git rev-parse workline/developer/3) && cat > .git/verdict.json <<EOF
+      {"head": "$head", "status": "block", "steps": [{"name": "tester", "status": "block", "findings": [{"rule": "proof-over-time", "where": "suite-max-seconds", "message": "the run on the head stopped at the cap suite-max-seconds (1 s): raise suite-max-seconds in the tester's settings"}]}], "findings": [{"rule": "proof-over-time", "where": "suite-max-seconds", "message": "the run on the head stopped at the cap suite-max-seconds (1 s): raise suite-max-seconds in the tester's settings"}]}
+      EOF
+run:
+  sh: >
+    workline follow --base main --verdict .git/verdict.json &&
+    grep -q 'Not merged: behind main' .git/workline/merge-requests/2.md && echo said-behind &&
+    git checkout -q workline/developer/3 && git merge -q --no-edit main && git checkout -q main &&
+    sh .git/block.sh &&
+    workline follow --base main --verdict .git/verdict.json &&
+    (grep -q 'Not merged: behind main' .git/workline/merge-requests/2.md || echo behind-retracted) &&
+    grep -q "Up to date with main" .git/workline/merge-requests/2.md && echo up-to-date-said
+expect:
+  exit: 0
+  stderr: ["verdict-red !2 (warn)"]
+  stderr-lacks: ["merged-from-base", "merged-at-once"]
+  stdout: ["said-behind\nbehind-retracted\nup-to-date-said\n"]
+  files:
+    .git/workline/issues/3.md: {contains: "is up to date with main", lacks: "is not merged: behind main"}

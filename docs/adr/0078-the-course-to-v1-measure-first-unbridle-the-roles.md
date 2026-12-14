@@ -953,6 +953,13 @@ inventory](../research/structure-v2-rules-2026-12/inventory.md#the-engines-own-r
   Keeping a branch current is its author's job.
 - [ADR-0067](0067-a-role-request-behind-main-merges-main-in.md) says
   the opposite; it is amended in the engine lot's pull request.
+- In the same pull request, the developer's context budget is lifted,
+  as decision 16 lifts the tester's: its agent reads the repository itself
+  ([ADR-0074](0074-agents-read-the-repository-the-engine-stops-preparing-their-input.md)),
+  so the task's size bounds nothing it reads; its run caps bound the
+  run. [Principle 3](../PRINCIPLES.md#who-decides-who-works)'s "a
+  context budget per role" holds where the engine prepares the agent's
+  input.
 
 **Decision 13. The documentalist on pull requests informs; a check
 that did not run blocks**: it lists the docs it suspects and never

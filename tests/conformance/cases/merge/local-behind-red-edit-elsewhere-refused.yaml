@@ -1,0 +1,36 @@
+case: merge/local-behind-red-edit-elsewhere-refused
+about: >
+  As merge/local-behind-merged-red-fixed-by-the-agent: `!2` is behind
+  main, which merges in clean but turns the tests red, and the
+  developer's round asks its agent to fix the merge. Its agent edits
+  README.md, a file neither its branch nor main changed since they
+  parted: the edit is refused. The merge stays red, nothing is pushed,
+  and #3 is blocked for a person.
+given:
+  repo: local-fix
+  setup:
+    - "printf 'sub() { echo $(($1 - $2)); }\\nadd() { echo $(($1 + $2)); }\\n' > lib.sh && printf '[ \"$(grep -c \"()\" lib.sh)\" = 2 ]\\n' > tests/test_two_functions.sh && git add lib.sh tests && git commit -qm 'feat: sub'"
+  env: {EDIT: other}
+  config:
+    forge: local
+    merge: {autonomy: normal}
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    routing: {events: {issue: [developer]}}
+run:
+  sh: >
+    head=$(git rev-parse workline/developer/3);
+    workline follow --base main --verdict .git/verdict.json &&
+    workline route reconcile --ai "cmd:sh $FIXTURES/agents/developer-fixes-the-merge.sh" &&
+    test "$(git rev-parse workline/developer/3)" = "$head" && echo nothing-pushed
+expect:
+  exit: 0
+  stderr:
+    - "beyond-the-conflict README.md: refused at apply"
+    - "conflict-not-settled merge request 2: the merge turns the tests red"
+  stdout: ["nothing-pushed\n"]
+  branches:
+    workline/developer/3:
+      tests/test_two_functions.sh: "= 2 ]"
+  files:
+    .git/workline/issues/3.md:
+      contains: ["workline:blocked"]

@@ -13,9 +13,8 @@ sources:
   - roles/tester/role.yaml#events
   - roles/developer/role.yaml#events
   - Dockerfile
-checked: e81df7b34
-verified: agent:claude-code
-judged: e8a46f7
+checked: 624716770
+verified: agent:documentalist
 judged-in-parts: 9a88170
 ---
 # The tester and the developer on GitLab

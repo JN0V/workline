@@ -1,9 +1,10 @@
-case: developer/docs-debt-asks-nothing
+case: developer/docs-annotation-asks-no-round
 about: >
-  A user page already over its budget on the base, made longer by the
-  developer's pull request, only warns (#2248): the documentalist's
-  annotation says no take-over, so the round asks nothing of it and
-  runs no agent; the debt is gardening's.
+  The documentalist informs on a pull request, never blocks (ADR-0078,
+  decision 13): what it finds is the author's to read, never a round of
+  the developer's. Its annotation on the developer's pull request, even
+  one at level failure saying the change takes README.md over its
+  budget, asks nothing: no agent, nothing pushed, no round counted.
 given:
   repo: tested-draft
   setup:
@@ -16,7 +17,8 @@ given:
         name: workline findings
         conclusion: neutral
         annotations:
-          - {path: README.md, line: 1, level: warning, title: documentalist/doc-too-long, message: "5 lines; the budget is 4: split whole parts into linked pages"}
+          - {path: README.md, line: 1, level: failure, title: documentalist/doc-too-long, message: "5 lines; the budget is 4: split whole parts into linked pages; within it on the base, this merge request takes it over: condense or split it"}
+          - {path: docs/guide.md, line: 1, level: warning, title: documentalist/doc-too-long, message: "9 lines; the budget is 4: split whole parts into linked pages"}
     issues:
       - id: 3
         title: "Multiply two numbers"
@@ -38,6 +40,8 @@ expect:
   status: pass
   summary: "nothing new since its last round"
   agent-calls: 0
+  not-pushed: [workline/developer/3]
   forge:
     merge-requests:
-      - {id: 2, comments: 1}
+      - id: 2
+        comment-lacks: ["review round 1", "the documentalist's block"]

@@ -1,0 +1,62 @@
+case: merge/queue-head-failed-behind-round-next-updated
+about: >
+  Two accepted pull requests held behind, green. The first in the
+  queue, `#7`, merges clean with main, but its developer's round to
+  bring it up to date failed at its head: its record says so, a
+  person's now. `workline follow` does not keep `#7` at the queue's
+  head: it is passed over, said in the summary with its reason, and
+  the next one, `#8`, is said behind main, for its developer to bring
+  up to date.
+given:
+  repo: documented
+  config: {merge: {autonomy: cautious}}
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+    - "git checkout -qb workline/developer/3 && echo 'One.' > ONE.md && git add ONE.md && git commit -qm 'docs: one' -m 'Workline-Role: developer' && git push -q origin workline/developer/3 && git checkout -q main"
+    - "git checkout -qb workline/developer/4 && echo 'Two.' > TWO.md && git add TWO.md && git commit -qm 'docs: two' -m 'Workline-Role: developer' && git push -q origin workline/developer/4 && git checkout -q main"
+    - "echo 'More.' > MORE.md && git add MORE.md && git commit -qm 'docs: more' && git push -q origin main"
+    - "sed -i \"s/@head7@/$(git rev-parse workline/developer/3)/g\" \"$FORGE_FILE\""
+  forge:
+    statuses:
+      - {commit: "workline/developer/3", name: workline/verdict, state: success, description: "pass: the line passed, every agent's review whole", by: workline-bot}
+      - {commit: "workline/developer/4", name: workline/verdict, state: success, description: "pass: the line passed, every agent's review whole", by: workline-bot}
+    merge-requests:
+      - id: 7
+        branch: workline/developer/3
+        base: main
+        author: dana
+        labels: [workline:accepted]
+        label-events: [{label: workline:accepted, added: true, author: dana, insider: true, writer: true, created: "2026-01-04T10:00:00Z"}]
+        auto-merge: true
+        auto-merge-at: "2026-01-04T10:05:00Z"
+        auto-merge-by: workline-bot
+        checks: success
+        behind: true
+        pushes: [{head: workline/developer/3, at: "2026-01-04T09:00:00Z"}]
+        comments:
+          - |
+            **The developer**'s record of this pull request, for its next runs and the auditor.
+
+            <!-- workline:developer-act {"act":"code","issue":3,"conflict":"@head7@"} -->
+            <!-- workline:sticky=developer/code -->
+      - id: 8
+        branch: workline/developer/4
+        base: main
+        author: dana
+        labels: [workline:accepted]
+        label-events: [{label: workline:accepted, added: true, author: dana, insider: true, writer: true, created: "2026-01-04T10:00:00Z"}]
+        auto-merge: true
+        auto-merge-at: "2026-01-04T10:06:00Z"
+        auto-merge-by: workline-bot
+        checks: success
+        behind: true
+        pushes: [{head: workline/developer/4, at: "2026-01-04T09:00:00Z"}]
+        comments: []
+run: {follow: [--base, main], summary: true}
+expect:
+  status: pass
+  findings:
+    - {rule: merge-refused, where: "#7", message: "the developer's round could not bring it up to date at this head: a person does"}
+    - {rule: merge-refused, where: "#8", message: "the developer's next round merges main in"}
+  not-pushed: [workline/developer/4, workline/developer/3]
+  summary-file: ["#7: passed over: its developer's round failed to bring it up to date", "#8: head of the queue"]

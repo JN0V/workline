@@ -107,7 +107,7 @@ hold:
   `pr-bounds-says-a-file-beyond-the-scope`,
   `refuses-acceptance-test-edit`, `refuses-steering-file`,
   `refuses-gate-file`, `has-no-merge-intention`, `objects-to-a-test`,
-  `objection-names-a-test-mapped`, `objection-names-no-scenario-held`.
+  `objection-names-a-declared-test`, `objection-free-form-posted`.
 - **The proof and the caps** (step 3): its code laid on the commit read,
   the tester's `test-command` run on it; ready when green with no cap
   reached (`ai-max-tokens`, `proof-seconds`), else a Draft, the proof
@@ -282,16 +282,6 @@ hold:
   `developer/red-check-is-a-round`, `red-check-read-once`,
   `red-check-waits-for-the-others`, `red-check-of-workline-asks-nothing`,
   `routing/reconcile-lists-a-red-check-round`.
-- **The documentalist's block on a page's budget was a round** ([#2248](https://github.com/JN0V/workline/issues/2248)):
-  no longer reached. Since [ADR-0078 decision 13](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation)
-  a page taken over its budget is a warning on a pull request, never a
-  failure on `workline findings`, so `docsAsked` asks nothing. Kept on
-  purpose until its removal is decided; cases
-  `developer/docs-block-is-a-round`, `docs-block-read-once` test it on
-  annotations the documentalist no longer writes. A docs check that
-  could not run blocks the pull request: workline's own red check,
-  said on the pull request; it asks the developer no round (a
-  `workline` check is never the developer's).
 - **A fix outside the Scope asked the product owner** ([#921](https://github.com/JN0V/workline/issues/921)),
   until [#1228](https://github.com/JN0V/workline/issues/1228) made the Scope a hint: a round's fix beyond it is
   pushed and listed ([the review loop](review-held.md#a-fix-beyond-the-scope)).
@@ -352,19 +342,24 @@ hold:
   `developer/green-draft-made-ready`, `green-draft-capped-stays-draft`,
   `red-check-round-keeps-draft`, `routing/reconcile-lists-a-green-draft`.
   Tried: its pull request's `## Tried`.
-- **A test finding on code goes to the tester** ([#1265](https://github.com/JN0V/workline/issues/1265)):
-  the tests lens asked missing tests of the developer, who may not
-  write acceptance tests; past the last round, the issue was blocked.
-  Now each goes to the tester's Draft, an objection of kind `missing`,
-  once; alone, no agent and no round counted
-  ([tests in a round](review-tests.md)). Cases
-  `developer/round-sends-a-test-finding-to-the-tester`,
-  `round-splits-code-and-test-findings`,
-  `round-five-test-findings-not-blocked`,
-  `round-five-blocks-on-code-sends-tests`,
-  `round-asks-no-test-finding-sent-before`,
-  `round-blocks-on-a-test-finding-held-needless`. Tried: its pull
-  request's `## Tried`.
+- **A test finding on code went to the tester** ([#1265](https://github.com/JN0V/workline/issues/1265)):
+  deleted on 2026-12-13 with four other rules nothing needed (the
+  developer's report, §5 B): the reviewer's one reader writes no tests
+  lens, so a test finding on code is asked in the round as any. Case
+  `developer/round-asks-a-tests-lens-finding-itself`. Also deleted then:
+  an objection held for its form (case
+  `developer/objection-free-form-posted`), the proof's `pending-file`
+  (the reds sorted against the base alone; a project still setting it
+  is told so, case `developer/pending-file-said-gone`), the role's context
+  budget (its agent reads the repository itself), and the documentalist's
+  block on a page's budget asked as a round
+  ([#2248](https://github.com/JN0V/workline/issues/2248)), no longer
+  reached since a page over its budget is a warning (its cases
+  `developer/docs-block-is-a-round`, `developer/docs-block-read-once`
+  with it).
+  A docs check that could not run blocks the pull request: workline's
+  own red check, said on the pull request; it asks the developer no
+  round (a `workline` check is never the developer's).
 
 - **The merge** (step 7): at `normal`, `workline follow` merges its
   pull request with no person's yes, the kind `code`, when the issue it
@@ -412,16 +407,25 @@ hold:
 - **Behind main** ([#1353](https://github.com/JN0V/workline/issues/1353),
   [ADR-0067](../../../docs/adr/0067-a-role-request-behind-main-merges-main-in.md)):
   its merge refused for a conflict, one round merges `main` in, the
-  markers settled, the engine's two-parent commit pushed with no force;
-  clean and held by the forge, the engine merges it in alone. Cases
+  markers settled, the engine's two-parent commit pushed with no force.
+  Clean and held by the forge, or on the local forge `main` having
+  changed one of its files: `follow` says it behind, and the
+  developer's round merges `main` in, proves it and pushes it, no agent;
+  a red on the merge goes to its agent
+  ([ADR-0078, decision 12](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation)).
+  Cases
   `merge/local-conflict-merged-in-by-a-round`,
-  `merge/behind-held-merged-in-clean`,
+  `merge/behind-held-said-for-the-developer`,
+  `merge/local-behind-same-file-merged-by-the-developer`,
+  `merge/local-behind-merged-red-fixed-by-the-agent`,
   `merge-round-dropping-main-not-pushed`,
   `merge-round-markers-left-stops`. Tried: its pull request's `## Tried`
   ([#1368](https://github.com/JN0V/workline/pull/1368)); in V1 round 3,
   one merge round settled the C++ feature's conflict with no hand act
   ([round 3](https://github.com/JN0V/workline/issues/1266#issuecomment-6803875764)).
-  So `workline follow` no longer leaves its branch behind main.
+  Since [ADR-0078, decision 12](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation),
+  `workline follow` merges nothing in: it says the branch behind main,
+  and the developer's next round brings it up to date.
 - **The reviewer's findings, whole**
   ([#705](https://github.com/JN0V/workline/issues/705)): read from the
   hidden record of the reviewer's comment, never its table's words; a

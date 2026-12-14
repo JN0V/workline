@@ -428,13 +428,9 @@ verdict-red	engine	internal/line/landing/routine.go
 verdict-unread	engine	internal/line/landing/routine.go
 vetoed	engine	internal/line/landing/routine.go
 waits-for-a-yes	engine	internal/line/landing/routine.go
-merge-conflict	engine	internal/line/landing/uptodate.go
-merge-red	engine	internal/line/landing/uptodate.go
 merge-refused	engine	internal/line/landing/uptodate.go
-merge-unproven	engine	internal/line/landing/uptodate.go
+merge-conflict	engine	internal/line/landing/uptodate.go
 merge-unread	engine	internal/line/landing/uptodate.go
-merged-from-base	engine	internal/line/landing/uptodate.go
-refusal-unsaid	engine	internal/line/landing/uptodate.go
 check-error	gate	internal/checks/gate/gate.go
 check-failed	gate	internal/checks/gate/gate.go
 invalid-gate	gate	internal/checks/gate/gate.go
@@ -610,6 +606,9 @@ patch-unread	developer	roles/developer/code/bounds.go
 steering-file	developer	roles/developer/code/bounds.go
 checks-unread	developer	roles/developer/code/checks.go
 beyond-the-conflict	developer	roles/developer/code/conflict.go
+merge-unproven	developer	roles/developer/code/behind.go
+merged-from-base	developer	roles/developer/code/behind.go
+no-agent	developer	roles/developer/code/behind.go
 conflict-gone	developer	roles/developer/code/conflict.go
 conflict-not-settled	developer	roles/developer/code/conflict.go
 draft-behind	developer	roles/developer/code/conflict.go
@@ -628,6 +627,7 @@ no-merge-request	developer	roles/developer/code/developer.go
 not-the-developers	developer	roles/developer/code/developer.go
 subject-refused	developer	roles/developer/code/developer.go
 taken-meanwhile	developer	roles/developer/code/developer.go
+setting-gone	developer	roles/developer/code/developer.go
 acceptance-test-edit	developer	roles/developer/code/prbounds.go
 beyond-scope	developer	roles/developer/code/prbounds.go
 bounds-unread	developer	roles/developer/code/prbounds.go
@@ -666,9 +666,6 @@ rewrite-not-recorded	developer	roles/developer/code/review.go
 round-not-run	developer	roles/developer/code/review.go
 round-silent	developer	roles/developer/code/review.go
 round-stalled	developer	roles/developer/code/review.go
-tests-disputed	developer	roles/developer/code/review.go
-tests-to-the-tester	developer	roles/developer/code/review.go
-tests-with-the-tester	developer	roles/developer/code/review.go
 claim-age-unknown	developer	roles/developer/code/said.go
 claim-body-unknown	developer	roles/developer/code/said.go
 claim-left-to-line	developer	roles/developer/code/said.go

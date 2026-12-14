@@ -5,6 +5,8 @@ about: >
   pull request open for it. Past claim-hours, on the body its agent ran
   on, the line blocks it for a person, its reason written: never a
   developer's run again on the same input, nor a second pull request.
+  Its reason names that cause alone: never "wrote no code", a claim
+  with no code waits on a person instead (claim-no-code-hours-passed-wakes).
 given:
   repo: tested
   config:
@@ -24,7 +26,7 @@ expect:
   status: pass
   agent-calls: 0
   findings:
-    - {rule: no-code-spent, level: warn, where: "#3", message: "or its pull request merged part of it or closed, and its claim, workline:developing put on 2026-01-01, passed claim-hours (24) with its body unchanged"}
+    - {rule: no-code-spent, level: warn, where: "#3", message: "the developer's pull request for this issue merged part of it or a person closed it, and its claim, workline:developing put on 2026-01-01, passed claim-hours (24) with its body unchanged"}
   no-findings: [{rule: state-wakes}, {rule: claim-released}]
   forge:
     issues:

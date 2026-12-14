@@ -7,8 +7,8 @@ sources:
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:sample:read
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:sample:write
   - roles/auditor/role.yaml
-checked: a2f65b253
-verified: agent:claude-code
+checked: 90c564b2f
+verified: agent:documentalist
 ---
 # The weekly sample
 

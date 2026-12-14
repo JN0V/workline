@@ -465,15 +465,21 @@ func TestScenarioHintListsTheIssues(t *testing.T) {
 	}
 }
 
-// Test name given (#913): Given an objection whose scenario spells none
-// of the issue's, When bounded holds it, Then it is said, not posted.
-func TestObjectionWithAnUnknownScenarioIsSaid(t *testing.T) {
+// Free-form (#2758): Given an objection whose scenario spells none of
+// the issue's, nor names its line or kind, When bounded holds it, Then
+// it is posted as written, on the test's first line, nothing said.
+func TestObjectionFreeFormIsPosted(t *testing.T) {
 	b := Bounds{Issue: 3, Frozen: map[string]int{"tests/t.sh": 3}, Draft: 1, Head: "abc", Scenarios: []string{"Not vouched for", "Vouched for"}}
 	o := intent.Intention{Kind: "comment", Value: map[string]any{"objection": map[string]any{
-		"test": "tests/t.sh", "line": 2, "scenario": "TestSomethingElse", "kind": "interface", "why": "W"}}}
+		"test": "tests/t.sh", "scenario": "TestSomethingElse", "why": "W"}}}
 	kept, _, said := bounded(t.TempDir(), b, nil, []intent.Intention{o})
-	if len(kept) != 0 || len(said) != 1 || !strings.Contains(said[0], `"TestSomethingElse" is none of #3's (Not vouched for, Vouched for)`) {
-		t.Errorf("kept = %v, said = %v; want nothing posted, the scenarios said", kept, said)
+	if len(said) != 0 || len(kept) != 1 {
+		t.Fatalf("kept = %v, said = %v; want the objection posted, nothing said", kept, said)
+	}
+	review, _ := kept[0].Value.(map[string]any)["review"].(map[string]any)
+	comments, _ := review["comments"].([]forge.LineComment)
+	if len(comments) != 1 || comments[0].Line != 1 || !strings.Contains(comments[0].Body, "- scenario: TestSomethingElse") || strings.Contains(comments[0].Body, "- kind:") {
+		t.Errorf("posted %#v; want one comment on line 1, its scenario as written, no empty kind", comments)
 	}
 }
 

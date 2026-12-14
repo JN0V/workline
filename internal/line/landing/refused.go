@@ -12,6 +12,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/JN0V/workline/internal/forge"
@@ -91,12 +92,22 @@ func sayRefused(f forge.Forge, mr forge.MergeRequest, tip, due string, err error
 		issue = fmt.Sprintf("**Its pull request %s is not merged: it conflicts with %s**: its merge was due, %s, but at its head %s, %s and its branch change the same lines%s.\n\n%s\n\n**What a person can do**: bring `%s` up to date with %s, or close %s.",
 			ref, c.Base, due, at, c.Base, where, waits, mr.Branch, c.Base, ref)
 	}
-	var red *redMerged
-	if errors.As(err, &red) {
-		body = fmt.Sprintf("**Not merged: %[7]s with %[1]s merged in**: its merge was due, %[2]s, but %[1]s changed `%[3]s` since its branch left it, and the tests run on %[1]s merged into its head %[4]s: %[5]s.\n\nTwo changes green apart are not green together: nothing is merged, its branch is left as it is. A new head, or %[1]s moving, tries it again.\n\n**What a person can do**: merge %[1]s into `%[6]s` and fix the tests, or close this pull request.",
-			red.Base, due, strings.Join(red.Files, "`, `"), at, red.Proof, mr.Branch, red.state())
-		issue = fmt.Sprintf("**Its pull request %[1]s is not merged: %[7]s with %[2]s merged in**: its merge was due, %[3]s, but at its head %[4]s: %[5]s.\n\n**What a person can do**: merge %[2]s into `%[6]s` and fix the tests, or close %[1]s.",
-			ref, red.Base, due, at, red.Proof, mr.Branch, red.state())
+	var behind *behindBase
+	if errors.As(err, &behind) {
+		waits := fmt.Sprintf("It waits to be brought up to date with %[1]s: the developer's next round merges %[1]s in, a merge commit, nothing rewritten, proves it on the tests and pushes it; a red there is its agent's to fix. Its checks and the reviewer read the new head, then the merge policy weighs it again "+
+			"([ADR-0078, decision 12](https://github.com/JN0V/workline/blob/main/docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation)).", behind.Base)
+		switch {
+		case behind.Held:
+			waits = fmt.Sprintf("Its head is its developer's merge of %[1]s already, and its line still blocks it: %[1]s is not merged in again as it moves; what blocks it is read on its pull request "+
+				"([ADR-0078, decision 12](https://github.com/JN0V/workline/blob/main/docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation)). "+
+				"A new head is weighed again, as any head.", behind.Base)
+		case behind.Failed:
+			waits = fmt.Sprintf("The developer's round could not bring it up to date: its issue is blocked for a person, who merges %[1]s into `%[2]s`, fixes the tests and pushes, never a rebase. A new head is weighed again, as any head.", behind.Base, mr.Branch)
+		}
+		body = fmt.Sprintf("**Not merged: behind %[1]s**: at its head %[3]s, %[4]s (%[2]s).\n\n%[5]s\n\n**What a person can do**: merge %[1]s into `%[6]s`, or close this pull request.",
+			behind.Base, due, at, behind.Error(), waits, mr.Branch)
+		issue = fmt.Sprintf("**Its pull request %[1]s is not merged: behind %[2]s**: at its head %[4]s, %[5]s (%[3]s).\n\n%[6]s",
+			ref, behind.Base, due, at, behind.Error(), waits)
 	}
 	unsaid := func(err error) {
 		say("refusal-unsaid", "warn", "its refused merge could not be said on it or its issue: "+forge.Said(err))
@@ -105,8 +116,8 @@ func sayRefused(f forge.Forge, mr forge.MergeRequest, tip, due string, err error
 	if c != nil && c.Commit != "" && !c.Failed {
 		body += "\n\n" + devmark.ConflictMark(tip, c.Commit) // the merge round's record
 	}
-	if red != nil && !red.Unproven {
-		body += "\n\n" + redMark(tip, red.BaseTip) // not proven again at this head and base
+	if behind != nil && !behind.Failed && !behind.Held {
+		body += "\n\n" + devmark.ConflictMark(tip, behind.BaseTip) // the developer's round's record, as a conflict's
 	}
 	if err := f.Sticky(forge.Target{Kind: "merge-request", ID: mr.ID}, body, refusedSticky(0), true); err != nil {
 		unsaid(err)
@@ -134,6 +145,41 @@ func sayRefused(f forge.Forge, mr forge.MergeRequest, tip, due string, err error
 	for _, id := range forge.For("", mr.Title, mr.Body) {
 		if err := f.Sticky(forge.Target{Kind: "issue", ID: id}, record.Inert(issue), refusedSticky(mr.ID), true); err != nil {
 			unsaid(err)
+			return
+		}
+	}
+}
+
+// sayCurrent edits the comments sayRefused wrote of mr behind its base,
+// once its head tip holds base at baseTip: up to date, nothing waits on
+// it (the engine lot's review, finding 5). Only a comment that says it
+// behind is edited; a merge request never said behind costs one read of
+// its comments. A comment not edited is said as a finding.
+func sayCurrent(f forge.Forge, mr forge.MergeRequest, base, tip, baseTip string, say func(rule, level, msg string)) {
+	b, ok := f.(forge.Backlog)
+	if !ok {
+		return
+	}
+	t := forge.Target{Kind: "merge-request", ID: mr.ID}
+	comments, err := b.Comments(t)
+	if err != nil {
+		say("refusal-unsaid", "warn", "whether it was said behind "+base+" could not be read: "+forge.Said(err))
+		return
+	}
+	if !slices.ContainsFunc(comments, func(c string) bool {
+		return strings.Contains(c, refusedSticky(0)) && strings.HasPrefix(strings.TrimSpace(c), "**Not merged: behind ")
+	}) {
+		return
+	}
+	body := fmt.Sprintf("**Up to date with %s**: its head %s holds %s at %s: no longer behind. The line and the merge policy weigh this head as any.", base, runner.Short(tip), base, runner.Short(baseTip))
+	issue := fmt.Sprintf("**Its pull request %s is up to date with %s**: its head %s holds %s at %s: no longer behind.", forge.MergeRef(f, mr.ID), base, runner.Short(tip), base, runner.Short(baseTip))
+	if err := f.Sticky(t, body, refusedSticky(0), false); err != nil {
+		say("refusal-unsaid", "warn", "that it is up to date with "+base+" could not be said on it: "+forge.Said(err))
+		return
+	}
+	for _, id := range forge.For("", mr.Title, mr.Body) {
+		if err := f.Sticky(forge.Target{Kind: "issue", ID: id}, issue, refusedSticky(mr.ID), false); err != nil {
+			say("refusal-unsaid", "warn", "that it is up to date with "+base+" could not be said on its issue: "+forge.Said(err))
 			return
 		}
 	}

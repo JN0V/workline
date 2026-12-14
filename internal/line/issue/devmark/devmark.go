@@ -53,8 +53,10 @@ const Unreviewed = "unreviewed"
 // request (#1354): a conflict's carries the record a merge round reads.
 const RefusedKey = "line/merge-refused"
 
-// ConflictMark is the record of a conflict of head with base, the tip of
-// its base branch, the next merge round reads.
+// ConflictMark is the record of head behind base, the tip of its base
+// branch, the next merge round reads: in conflict, or merging clean
+// (docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md,
+// decision 12); git's merge tells which.
 func ConflictMark(head, base string) string {
 	return fmt.Sprintf("<!-- workline:conflict head=%s base=%s -->", head, base)
 }

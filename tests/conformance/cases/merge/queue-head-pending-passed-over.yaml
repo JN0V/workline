@@ -4,7 +4,7 @@ about: >
   branch's tip made then), and main moved again: it is behind with its
   checks still pending. `workline follow` runs 31 minutes after that
   update, at 10:41. The head is passed over, said "checks pending past
-  30 min", and main is merged into the next pull request, `#8`.
+  30 min", and the next pull request, `#8`, is said behind main, for its developer to bring up to date.
 given:
   repo: documented
   config: {merge: {autonomy: cautious}}
@@ -48,9 +48,7 @@ given:
 run: {follow: [--base, main], summary: true}
 expect:
   status: pass
-  findings: [{rule: merged-from-base, where: "#8"}]
-  no-findings: [{rule: merged-from-base, where: "#7"}]
-  pushed:
-    workline/developer/4: {MORE.md: "More.", TWO.md: "Two."}
-  not-pushed: [workline/developer/3]
+  findings: [{rule: merge-refused, where: "#8"}]
+  no-findings: [{rule: merge-refused, where: "#7"}]
+  not-pushed: [workline/developer/4, workline/developer/3]
   summary-file: ["#7: passed over", "checks pending past 30 min", "#8: head of the queue"]

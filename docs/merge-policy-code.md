@@ -5,8 +5,8 @@ sources:
   - internal/line/issue/devmark/merge.go#Merge.WaitsForAYes
   - internal/line/landing/code.go#behaviourChanged
   - internal/line/issue/record/assume.go#DefaultWait
-checked: e81df7b34
-verified: agent:claude-code
+checked: 624716770
+verified: agent:documentalist
 ---
 # The developer's code at `normal`
 
@@ -20,15 +20,15 @@ Part of [the merge policy at `normal`](merge-policy-normal.md).
   read from the reviewer's record hold it.
 - **A fix, once the reviewer read its head**: the reviewer's summary
   names the pull request's head, read by its lenses, or its record
-  covers a head rebased since, or the engine's own clean merge of the
-  base since; else it waits for the reviewer, 24 h
+  covers a head rebased since, or a clean merge of the base since (the
+  developer's, no agent asked); else it waits for the reviewer, 24 h
   after the push where the line runs it, then for a person's yes, said
   on it
   ([ADR-0065](adr/0065-code-only-what-converges-language-knowledge-in-packs.md#2-scope-as-paths-a-hint-not-a-fence),
   [the detail](../roles/developer/docs/merge.md#what-each-gets-at-normal)).
 - **A fix, once its bug was reproduced**: its code starts from the
   tester's Draft, whose tests failed on the base; else it waits for a
-  person's yes, said once on it
+  person's yes, kept on it and edited at each head
   ([ADR-0060](adr/0060-the-person-is-on-the-loop.md#4-a-person-validates-by-the-issues-kind)).
 - **A feature or a task waits for a person's yes**, said once on it: a
   `task` is a label an agent may put

@@ -130,15 +130,21 @@ on any event, with or without an agent:
 - **Woken for it**: Doing wakes no role, so the line's reconciler wakes
   the developer on such a claim, once, past `claim-hours` or on its new
   body. Until then it says the day the claim is let go.
-- **No code, the same body**: past `claim-hours`, the line does not wake
-  the developer. The same when its pull request is gone on that body:
-  merged `Part of #n`, a part left for a person, or closed by a person.
-  One workline closed (main changed its lines) is built again. Its agent would get the same input again. The line
-  takes the claim's label off and blocks the issue for a person, the
-  reason written (`no-code-spent`,
+- **No code, the same body**: past `claim-hours`, the claim is let go
+  as any, never blocked. Its agent would get the same input again, so:
+  - the claim's comment says the issue waits on its reporter, named,
+    never called (a person of the project for a role's or a bot's
+    issue), and keeps the claim's record;
+  - the pick passes the issue over while its body is the one its agent
+    ran on (`issue-passed`); a change to its body frees it.
+- **Its pull request gone, the same body**: merged `Part of #n`, a part
+  left for a person, or closed by a person. One workline closed (main
+  changed its lines) is built again. Past `claim-hours`, the line takes
+  the claim's label off and blocks the issue for a person, the reason
+  written (`no-code-spent`,
   [#1120](https://github.com/JN0V/workline/issues/1120)).
-  - A developer's run started for another issue keeps that claim too
-    (`claim-left-to-line`): the line alone decides the block.
+  - A developer's run keeps that claim (`claim-left-to-line`): the line
+    alone decides the block.
 - **What**: `claim-label` taken off, `workline:ready` put back on; the
   claim's comment edited to say why and what comes next. The issue is
   not taken again in the same run.

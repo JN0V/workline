@@ -6,8 +6,8 @@ sources:
   - internal/line/landing/merge.go#mergePolicy
   - internal/forge/merge.go#sumRuns
   - internal/forge/merge.go#headRuns
-checked: 4320cc49f
-verified: agent:claude-code
+checked: 624716770
+verified: agent:documentalist
 ---
 # What holds a pull request
 

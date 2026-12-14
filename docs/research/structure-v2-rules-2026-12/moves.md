@@ -13,8 +13,8 @@ sources:
   - tests/imports_check_test.go
   - tests/no_alias_test.go
   - tests/simulator/pending.txt
-checked: 6855d082f
-verified: agent:claude-code
+checked: 624716770
+verified: agent:documentalist
 ---
 # Move plan: from today's tree to structure v2
 

@@ -55,9 +55,9 @@ step 6).
   ([below](#a-warning-owed-an-answer)); a gate's new finding; a project check red;
   a person's comment, as a finding; the issue's new body. Nits are
   never asked: a round that runs anyway shows them, optional.
-- **Test findings**: sent to the tester ([tests in a round](review-tests.md)); its agent
-  may still write a unit test of its own code for one, the acceptance
-  test the tester's.
+- **Test findings**: asked in its own round as any finding, nothing
+  sent to the tester ([tests in a round](review-tests.md)); its agent
+  may write a unit test of its own code for one, never a frozen test.
 - **Where its agent works**: as an issue run's
   ([the agent](agent.md)), in a worktree of its pull request's head,
   with tools, its [caps](proof.md#the-caps) the same. The question
@@ -150,8 +150,7 @@ failed — is marked ready for review once its rounds make it green
   is never dropped for it
   ([the audit](../../../docs/research/hard-rules-audit-2026-12/developer-rules.md)).
 - **Past the last round**, no agent: the reviewer and the developer do
-  not agree on the code findings left; test findings still go to the
-  tester, never counted against them. Its issue goes `workline:blocked`, the reason on it and on
+  not agree on the findings left. Its issue goes `workline:blocked`, the reason on it and on
   the pull request
   ([ADR-0059](../../../docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md#6-disagreements-end-at-the-product-owner-then-blocked));
   no person is asked, no label on the pull request. No round runs after
@@ -160,9 +159,12 @@ failed — is marked ready for review once its rounds make it green
     of the reviewer. A round on a red check, a gate, a tester's rewrite,
     a person's comment or a warning alone is no dispute.
   - **A ceiling of any kind**: twice `review-rounds` (10), every round
-    counted ([#1687](https://github.com/JN0V/workline/issues/1687)); the
+    counted ([#1687](https://github.com/JN0V/workline/issues/1687)) but
+    a clean merge of main, which only keeps its branch current; the
     same failure twice at a head stops its rounds before, said once
-    ([#1769](https://github.com/JN0V/workline/issues/1769)).
+    ([#1769](https://github.com/JN0V/workline/issues/1769)). Rounds
+    are numbered the same way, in their comments and the record; a
+    clean merge of main is listed there unnumbered.
 - **At its issue's backstop**, no agent: the issue's runs, the rounds
   counted, reached 4× its normal
   ([routing](../../../docs/spec/routing.md#the-line-of-states)). No

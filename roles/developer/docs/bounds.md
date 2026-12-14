@@ -167,22 +167,24 @@ did not foresee, a build file, a test fake, a helper
   posts it on that line of the tester's Draft, opened by
   `workline:objection`, in [the tester's form](../../tester/docs/objections.md).
   The tester keeps or rewrites the test.
-- **The scenario is the issue's**
+- **The scenario as the issue spells it**
   ([#913](https://github.com/JN0V/workline/issues/913)): the question
   lists the Validation's scenario names in the file's form, and which
   test covers which, as the tester declared them. A test's id the
   tester declared (`CartTest.addsItem`) is posted on the scenario it
-  covers, whatever its name; a test's name maps by nothing else, and an
-  objection naming no scenario is not posted, said: the tester could
-  not read it
+  covers, whatever its name
   ([ADR-0065](../../../docs/adr/0065-code-only-what-converges-language-knowledge-in-packs.md#4-the-agent-says-which-test-covers-which-scenario)).
+- **Free-form, never held for its form**: the tester reads an
+  objection as it comes
+  ([#2758](https://github.com/JN0V/workline/issues/2758)). One naming
+  none of the issue's scenarios, or no line, kind or why, is posted as
+  its agent wrote it, on the test's first line when it names none.
 - **One comment per test and line**: an objection still open on its
   line is not posted twice; one on another line of the same test opens
   its own. The developer's comment on the Draft counts those posted
   and those still open.
 - **An objection to a test that is not frozen** for the issue, or
-  missing a field, or when the Draft's commit cannot be read: refused,
-  said.
+  when the Draft's commit cannot be read: refused, said.
 - **Its notes on its own issue**: joined in one comment, inert (a
   code block kept; no heading, mention, forge command, nor closing
   keyword before a reference), cut at a line past 4,000 bytes; the

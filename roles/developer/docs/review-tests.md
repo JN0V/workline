@@ -30,8 +30,8 @@ tester's: the developer never edits a frozen one
   again at the same head. Read in any job: a reply that names
   workline's App by its login alone is known by the App's record on
   the Draft ([#2846](https://github.com/JN0V/workline/issues/2846)).
-- **A test finding on code is the tester's**
-  ([#1265](https://github.com/JN0V/workline/issues/1265)): the tests
-  lens finds a behaviour with no test, on a line of code: sent to the
-  tester, no agent asked, no round counted
-  ([in full](review-tests-code.md)).
+- **A test finding on code is the developer's**, asked in its round as
+  any finding: a unit test of its own code it may write, never a frozen
+  one. Nothing is sent to the tester's Draft for it: that routing
+  ([#1265](https://github.com/JN0V/workline/issues/1265)) is deleted,
+  the reviewer's one reader writing no tests lens any more.

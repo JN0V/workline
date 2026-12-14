@@ -4,8 +4,8 @@ sources:
   - internal/line/landing/merge.go#releaseRebuild
   - internal/line/landing/merge.go#mergePolicy
   - internal/line/landing/queue.go#queueGroup
-checked: 3f432ab14
-verified: agent:claude-code
+checked: 624716770
+verified: agent:documentalist
 ---
 # The yes covers one head
 
@@ -82,4 +82,4 @@ every commit all the same:
 - **The yes and the pushes after it**: `merge.go` finds the person's yes
   on the label events, and takes it back on a push.
 - **A release tool's rebuild, no push**: `merge.go` tells it from a push.
-- **The queue**: `queue.go` groups the pull requests that wait to merge.
+- **The queue**: `queue.go` sets the yes on a merge queue's group commit.

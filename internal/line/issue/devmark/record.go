@@ -22,6 +22,9 @@ type Passed struct {
 	// holds it, said on the issue (ADR-0059, decision 1); none for a
 	// person's hold, or an open pull request that says it already.
 	Next string `json:"-"`
+	// Keep is the claim's record its comment holds, kept under what is
+	// said: a no-code claim's, read again at the next pick (developer.waitsOnAPerson).
+	Keep string `json:"-"`
 }
 
 // Act is the record of a pick, hidden in the comment it leaves on the
@@ -105,10 +108,6 @@ type Act struct {
 	// ChecksAt: the head its last round read the project's red checks
 	// at: the same head is never asked twice (#917).
 	ChecksAt string `json:"checks-at,omitempty"`
-	// DocsAt: the head its last round read the documentalist's block at,
-	// a user page taken over its budget: the same head is never asked
-	// twice (#2248).
-	DocsAt string `json:"docs-at,omitempty"`
 	// Suggested: the digest of each refused change already posted for a
 	// person (Digest of its file and diff): the same change is posted
 	// once, never again at each round that refuses it.
@@ -124,12 +123,13 @@ type Act struct {
 	// agent's reason (ADR-0065, change 2): listed on its pull request,
 	// for the reviewer's `intent` lens to judge.
 	Beyond []Beyond `json:"beyond,omitempty"`
-	// Tester: the keys of the review's test findings sent to the tester
-	// (#1265): never asked again, of the developer nor the tester.
-	Tester []string `json:"tester,omitempty"`
 	// Conflict: the head a merge round failed at (ADR-0067): no second
 	// one there.
 	Conflict string `json:"conflict,omitempty"`
+	// RedMerge: the head and the base, space-separated, whose clean merge
+	// a round with no agent proved red: not proven again until either
+	// moves or a run has an agent.
+	RedMerge string `json:"red-merge,omitempty"`
 	// Wrote: the last description the engine wrote on its pull request,
 	// whole when it holds in the record (WroteMax), and WroteMark its
 	// digest (DescriptionMark) always: the next round compares the live
@@ -262,12 +262,23 @@ func ReadRecord(f forge.Forge, id int) (Act, bool, error) {
 	return a, ok && a.Act == "code", nil
 }
 
+// RoundName names round x in a record's lines, prefix before its number:
+// "Round 3", as the review rounds count (a clean merge of the base not
+// counted); a clean merge of the base, unnumbered: "A clean merge of the
+// base", whatever N an older record gave it.
+func RoundName(x Round, prefix string) string {
+	if x.Merge == "clean" {
+		return "A clean merge of the base"
+	}
+	return fmt.Sprintf("%s %d", prefix, x.N)
+}
+
 // RoundLines are its review rounds as the auditor reads them: each, what
 // was asked and how it ended; "" for none (ADR-0046).
 func RoundLines(a Act) string {
 	var b strings.Builder
 	for _, x := range a.Rounds {
-		fmt.Fprintf(&b, "- Round %d: %s", x.N, RoundResult(x))
+		fmt.Fprintf(&b, "- %s: %s", RoundName(x, "Round"), RoundResult(x))
 		if x.Whys {
 			b.WriteString(", the five whys run")
 		}

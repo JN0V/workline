@@ -12,8 +12,8 @@ sources:
   - internal/line/states/payload.go#readPayload
   - internal/line/states/payload.go#readNote
   - internal/forge/local.go#InCI
-checked: e2e165c2d
-verified: agent:claude-code
+checked: 624716770
+verified: agent:documentalist
 reader: d001d7cd4440
 ---
 # The forge's variables

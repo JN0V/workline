@@ -1,8 +1,9 @@
-case: developer/objection-names-no-scenario-held
+case: developer/objection-free-form-posted
 about: >
   An objection whose scenario is none of the issue's, nor a test's name
-  that spells one (#913), is not posted: the tester would answer it
-  unreadable. The run's findings say it, with the issue's scenarios.
+  that spells one, is posted as its agent wrote it: the tester reads an
+  objection free-form and never refuses one for its form, so the
+  developer holds none back for it (the check of #913 deleted).
 given:
   repo: tested-draft
   setup:
@@ -27,16 +28,15 @@ run: {develop: [], ai: claude}
 expect:
   status: pass
   agent-calls: 1
-  no-findings: [{rule: agent-words-unread}, {rule: agent-invalid-output}]
+  no-findings: [{rule: agent-words-unread}, {rule: agent-invalid-output}, {rule: not-the-developers}]
   pushed:
     workline/developer/3:
       lib.sh: "mul()"
   pushed-lacks:
     workline/developer/3:
       .workline/objections.yaml: "test"
-  findings:
-    - {rule: not-the-developers, level: warn, message: "its scenario \"TestMulNegative\" is none of #3's (By zero, Two by three)"}
   forge:
     merge-requests:
       - id: 1
-        threads: []
+        threads:
+          - {path: tests/test_mul_by_zero.sh, line: 4, contains: ["workline:objection", "- scenario: TestMulNegative", "- kind: over-specified", "- why: The scenario asks for 0, the test for an error."]}

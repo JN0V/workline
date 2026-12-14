@@ -13,6 +13,8 @@
   [ADR-0054] (the developer's review loop), [ADR-0055] (frozen tests and
   objections); principles 1, 6, 12
 - **Research:** [merge-conflicts.md](../research/merge-conflicts.md)
+- **Amended:** 2026-12-13, a red request is said behind, never merged
+  into ([below](#amendment-2026-12-13-2697-a-red-request-is-said-behind-never-merged-into))
 
 ## Context
 
@@ -180,6 +182,100 @@ the maintainer decides by merging it.
 - **Said**: the files it edited beyond the conflict are named in the
   round's comment, for the reviewer, who reads them in its diff.
 
+## Amendment (2026-12-13, [#2697]): a red request is said behind, never merged into
+
+Decided by the maintainer, [ADR-0078's decision
+12](0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation):
+keeping a branch current is the developer's, in its merge round; the
+engine only says the branch is behind.
+
+- **Why**: the engine merged `main` blind. Pull request #2625, red on
+  its own branch's `checked`, had `main` merged in 11 times from
+  2026-12-02, its checks run each time, the red the same; nothing said
+  on it but `verdict-red` in a log.
+- **A request its line blocks, behind `main`**: the engine merges
+  nothing into it, whatever blocks it, on every forge.
+  - **Merging clean**: `follow` says on the request, in one comment
+    edited as `main` moves (the refused merge's, amended below), that
+    its head lacks `main`'s commits, at which tip, and that keeping it
+    current is its developer's. The run's `verdict-red` finding says it too.
+  - **In conflict**: said as the refused merge says it, for the
+    developer's merge round, as before.
+- **No cause read**: [#2697] proposed telling a block the branch causes
+  from one `main` may fix. Nothing is merged in either case, so nothing
+  needs telling them apart: no guess in the engine (principle 15).
+- **Superseded**: [#1676]'s "Red, behind `main`" and "Its cost", and
+  [#1513]'s merge of `main` for a block. The two other scenarios of
+  [#2697] ("main may fix it", "unsure": merged once per tip) give way
+  to the decision: said, not merged.
+- **Not changed here**: the clean merge when the policy would merge
+  (the forge holding it behind; on the local forge, proven first,
+  [#1370]), and the merge round on a conflict.
+  - **Why**: the developer's merge round takes a conflict only. Moved
+    before it can take a clean merge, a request the forge holds behind
+    would wait with nobody to update it. That move is the developer's
+    lot, after its report
+    ([ADR-0078's decision 8](0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-rules-role-by-role)).
+
+Conformance: merge/local-blocked-behind-main-said-not-merged and
+merge/local-blocked-by-its-branch-said-not-merged, since renamed
+`…-merged-by-the-developer` and `…-merged-in-once` (amended below).
+
+## Amendment (2026-12-13, decision 12): the developer keeps its branch current
+
+[ADR-0078's decision 12](0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation),
+the part the amendment above left: the clean merge when the policy
+would merge moves from the engine to the developer.
+
+- **The engine only says it**: a developer's request behind `main`,
+  merging clean, the forge holding it (or, on the local forge, `main`
+  having changed one of its files, [#1370]), is said
+  `**Not merged: behind main**` in the refused merge's comment, its
+  record in it: the conflict's (`workline:conflict head=… base=…`),
+  read by the same round, git's merge telling a conflict from a clean
+  merge. No new marker nor rule code (ADR-0078 §12): the finding is
+  `merge-refused`. Nothing is pushed. The own merge queue picks its
+  head the same way: the one said behind.
+- **The developer's round brings it up to date**, due at the next
+  reconcile:
+  - its own code merges `main` in, a two-parent commit, the branch's
+    head first, and runs the whole test command on it, reds on `main`
+    too not counted;
+  - green: pushed with no force, no agent asked;
+  - red: its agent is asked, its worktree on the merge, to make the
+    tests green, editing its branch's own files and those `main`
+    changed; proven again, pushed only green;
+  - not settled: its issue blocked for a person, as a conflict's round.
+- **Superseded**: the amendment of 2026-11-11 ([#1370]): the engine no
+  longer proves a merge itself; "Not changed here" above.
+- **A red request** (its line blocks it), behind `main` and merging
+  clean, is said the same way, its record for the same round: a red
+  `main` fixes goes (the review of the engine lot, finding 1). Once
+  only: a head that is the developer's merge of `main` already, still
+  red, is said behind with no record, never merged into again as `main`
+  moves ([#2697]'s eleven merges). That merge is known by its two
+  parents, the second in `main`, and the developer's trailer, whatever
+  its tree: clean, its red fixed by the agent or its conflict settled.
+- **Unchanged**: a conflict, said for the merge round; a green request
+  the forge does not hold, merged as it is, but on the local forge one
+  whose files `main` changed, said behind as above.
+- **The queue passes over** a head whose developer's round failed at
+  it: still said `merge-refused`, a person's now, no new rule code.
+- **Left as it was**: the reconciler still merges `main` into a
+  developer's branch whose checks never ran
+  ([#1719](https://github.com/JN0V/workline/issues/1719)), a push that
+  brings them back, not a branch kept current; it may move to the
+  developer later.
+
+Conformance: merge/behind-held-said-for-the-developer,
+merge/local-blocked-behind-main-merged-by-the-developer,
+merge/local-blocked-by-its-branch-merged-in-once,
+merge/local-blocked-by-its-branch-fixed-merge-once,
+merge/blocked-merge-of-main-known-on-a-stale-clone,
+merge/queue-head-failed-behind-round-next-updated,
+merge/local-behind-same-file-merged-by-the-developer,
+merge/local-behind-merged-red-fixed-by-the-agent.
+
 ## Not chosen
 
 - **A rebase**: rewrites the reviewed and the tester's commits, and
@@ -199,3 +295,4 @@ the maintainer decides by merging it.
 [#1370]: https://github.com/JN0V/workline/issues/1370
 [#1513]: https://github.com/JN0V/workline/issues/1513
 [#1676]: https://github.com/JN0V/workline/issues/1676
+[#2697]: https://github.com/JN0V/workline/issues/2697

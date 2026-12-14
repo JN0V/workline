@@ -497,7 +497,8 @@ func rolePage(rest []string) bool {
 	return len(rest) == 2 && rest[1] == "readme.md" || len(rest) > 2 && rest[1] == "docs"
 }
 
-// OwnMerge says whether a merge commit is one `follow` makes: its second
+// OwnMerge says whether a merge commit is a clean merge of the base, the
+// developer's with no agent asked, or BringChecksBack's: its second
 // parent base, or in base's history — the base merged in, never another
 // branch —, merged into its first, workline's own lines settled
 // (docs/adr/0041-workline-settles-its-own-lines-when-the-base-moves.md), and nothing else: its tree exactly the one that merge gives.
@@ -833,9 +834,11 @@ type inLine struct {
 	// up brings it up to date with the base when it conflicts, or, clean
 	// asked, when it merges clean (upToDate): acted, not merged now.
 	up func(clean bool, due string) (bool, error)
-	// takeBase merges the base in for a verdict blocked on a rule it may
-	// have fixed (#1513), or says a conflict: acted, not merged now.
-	takeBase    func(due string) (bool, error)
+	// failed: up said it behind, its developer's round failed at its head.
+	failed bool
+	// behind says, of a request whose verdict blocks, that its branch is
+	// behind the base, merging nothing into it (saysBehind).
+	behind      func(due string) (said string, acted bool, err error)
 	mr          forge.MergeRequest
 	st          forge.MergeState
 	ready, held bool // behind its base: weighed to merge, or held otherwise (ownQueue)
@@ -1050,8 +1053,14 @@ func ownQueue(f forge.Forge, o FollowOptions, res *runner.Result, q []*inLine, s
 		default:
 			before := len(res.Findings)
 			_, up := e.upToDate(true, "its auto-merge on since "+e.st.AutoMergeAt)
-			head, err = slices.ContainsFunc(res.Findings[before:], func(x verdict.Finding) bool { return x.Rule == "merged-from-base" }), errors.Join(err, up)
-			why = map[bool]string{true: "head of the queue, " + o.Base + " merged in", false: "passed over: " + o.Base + " not merged in"}[head]
+			head, err = !e.failed && slices.ContainsFunc(res.Findings[before:], func(x verdict.Finding) bool { return x.Rule == "merge-refused" }), errors.Join(err, up)
+			why = map[bool]string{true: "head of the queue, said behind " + o.Base + " for its developer to bring up to date", false: "passed over: not said behind " + o.Base}[head]
+			for _, x := range res.Findings[before:] { // a conflict: passed over, said why
+				why = cmp.Or(map[bool]string{true: "passed over: " + said[x.Rule]}[!head && said[x.Rule] != ""], why)
+			}
+			if e.failed { // said behind, but its developer's round failed at this head: a person's
+				why = "passed over: its developer's round failed to bring it up to date"
+			}
 		}
 		sum += "; " + e.where + ": " + why
 	}
@@ -1088,17 +1097,21 @@ func weigh(f forge.Forge, m forge.Merger, o FollowOptions, local bool, mr forge.
 	case tip == "":
 		return nil, nil // its branch is gone
 	}
+	if mr.Here && strings.HasPrefix(mr.Branch, devmark.Branch) && runner.IsAncestor(o.Repo, baseTip, tip) {
+		sayCurrent(f, mr, o.Base, tip, baseTip, say) // said behind before, its head holds the base now
+	}
 	e := &inLine{where: where, mr: mr, st: st}
 	defer func() { // held behind, auto-merge on: in ownQueue, passed over
 		if out == nil && err == nil && st.Behind && st.AutoMerge {
 			out, e.held = e, true
 		}
 	}()
-	e.up = func(clean bool, due string) (bool, error) {
-		return upToDate(f, o, local, mr, baseTip, tip, say, clean, due)
+	e.up = func(clean bool, due string) (acted bool, err error) {
+		acted, e.failed, err = upToDate(f, o, local, mr, baseTip, tip, say, clean, due)
+		return acted, err
 	}
-	e.takeBase = func(due string) (bool, error) {
-		return upToDateAs(f, o, local, mr, baseTip, tip, say, true, true, due)
+	e.behind = func(due string) (string, bool, error) {
+		return saysBehind(f, o, mr, baseTip, tip, say, due)
 	}
 	off := func() error {
 		if !st.AutoMerge {

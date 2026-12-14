@@ -63,23 +63,19 @@ proven as a commit
 ([#2555](https://github.com/JN0V/workline/issues/2555)), as the tester's green proof reads its
 base ([#2449](https://github.com/JN0V/workline/issues/2449)):
 
-- **A pending test**: a red test whose id ends in a line of the
-  project's `pending-file` setting is not counted; unset, none is.
-  A line counts only when `main`'s tip lists it too: one its branch
-  adds never makes its own red test pending. workline sets it to its
-  `tests/conformance/pending.txt`.
-- **Red on the base too**: the other reds, the same tests run again on
+- **Red on the base too**: the reds, the same tests run again on
   the base, `main`'s tip, within `proof-seconds`; a test red there too
   is not counted, listed "red on the base too" in the Verification.
 - **Its own**: a red the base passes, or lacks: counted, a Draft
   naming it. None left, the proof is green, the pull request ready.
 - **The base not run** (no time left, its run failed): the reds stay,
   said unsorted, never called the change's; a Draft still.
-- **Not sorted**: a run where no test passed, a proof with no code of its own (a tester's Draft
-  proven as it is, a clean merge the engine makes) other than a merge
-  round's, and a flaky-n-of-n proof.
+- **Not sorted**: a run where no test passed, a proof with no code of
+  its own (a tester's Draft proven as it is), and a flaky-n-of-n proof.
+  A merge of the base is sorted: the developer's, clean or its red
+  fixed, and a merge round's.
 - **A round's comment** sorts them, a merge round's too: its own, red
-  on the base too, pending.
+  on the base too, or unsorted when the base did not run.
 
 ## What runs
 

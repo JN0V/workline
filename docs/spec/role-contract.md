@@ -68,8 +68,7 @@ name is refused when the role loads, with the list. Each input has a cap (a diff
 kept in the task and said in `in/cuts` with the input's name and its size before
 and after, so as an `input-cut` warning. An input the forge or git does not give
 stops the run with the error `input <name> not read`: a wake output never
-written, a sample never drawn, a forge that lists no runs (the local forge, a
-command's) or does not answer its issues among them. On GitLab, `runs` is a gap: its
+written, a sample never drawn, a forge that lists no runs (the local forge) or does not answer its issues among them. On GitLab, `runs` is a gap: its
 pipelines are not read, and a role declaring it stops so. A
 `pre` or `post` file that cannot be read stops the run, naming the file.
 With no `post`, the shared one passes and applies nothing:
@@ -613,9 +612,9 @@ the agent again.
 Scripts receive `WORKLINE_RUN_DIR`, `WORKLINE_EVENT`, `WORKLINE_AI` (the agent
 name or `none`), `WORKLINE_AI_WAITS` (`ready` on a draft: given the input
 `draft=true`, the engine sets the agent it would give aside, `WORKLINE_AI`
-`none`, and the result says so, `ai-waits`, ADR-0050; `night` so too, on
-a release tool's merge request run on `merge-request`, for a role that
-runs on `release`), `WORKLINE_ROLE`, `WORKLINE_BIN` (the engine running them,
+`none`, and the result says so, `ai-waits`, ADR-0050; `judged-at-ready`,
+with no agent too, on a push after ready, for a role whose
+`merge-request-ai` is `ready`), `WORKLINE_ROLE`, `WORKLINE_BIN` (the engine running them,
 for a role's own script to call; a shipped role's built-in code runs
 with no such call), `WORKLINE_ROLES_DIR`
 (the folder the role was taken from, where its siblings are),

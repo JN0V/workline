@@ -1,0 +1,33 @@
+case: developer/pending-file-said-gone
+about: "The developer no longer reads a `pending-file`: its proof sorts a red against the base alone. A project still setting it is told the setting is not read, never silently ignored, and the round runs."
+given:
+  repo: tested-draft
+  setup:
+    - "git checkout -q -b workline/developer/3 && printf 'add() { echo $(($1 + $2)); }\\nmul() { echo $(($1 + $2)); }\\n' > lib.sh && git commit -qam 'feat: mul for #3' -m 'Workline-Role: developer' && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-3 workline/developer/3"
+  config:
+    roles:
+      tester: {settings: {test-command: "sh run-tests.sh {report}"}}
+      developer: {settings: {pending-file: tests/pending.txt}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        labels: ["workline:ready", "workline:developing"]
+        body: "## Need\n\nI want to multiply.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n"
+    merge-requests:
+      - id: 1
+        branch: workline/tester/issue-3
+        draft: true
+        comments: ["The tests of #3, frozen.\n\n<!-- workline:tester-record {\"issue\":3,\"base\":\"main\",\"files\":{\"tests/test_mul_by_zero.sh\":\"8f123a0bacbd681063880b867df38dd216784b97\",\"tests/test_mul_two_by_three.sh\":\"2dee0641bd7a79057ade7bff5af43b603125f543\"}} -->\n<!-- workline:sticky=tester/tests -->"]
+      - id: 2
+        branch: workline/developer/3
+        title: "Multiply two numbers"
+        body: "Closes #3"
+        comments:
+          - "**The developer**'s record of this pull request, for its next runs and the auditor.\n\n<!-- workline:developer-act {\"act\":\"code\",\"issue\":3,\"acceptance\":[\"tests/test_mul_by_zero.sh\",\"tests/test_mul_two_by_three.sh\"],\"code\":[\"lib.sh\"],\"proof\":{\"result\":\"red\",\"passed\":1,\"red\":[\"test_mul_two_by_three\"]},\"round\":10,\"review-runs\":10,\"rounds\":[{\"n\":1,\"asked\":[\"merge main in: its branch is behind main, which merges in clean\"],\"result\":\"green\",\"merge\":\"clean\"},{\"n\":2,\"asked\":[\"merge main in: its branch is behind main, which merges in clean\"],\"result\":\"green\",\"merge\":\"clean\"},{\"n\":3,\"asked\":[\"merge main in: its branch is behind main, which merges in clean\"],\"result\":\"green\",\"merge\":\"clean\"},{\"n\":4,\"asked\":[\"merge main in: its branch is behind main, which merges in clean\"],\"result\":\"green\",\"merge\":\"clean\"},{\"n\":5,\"asked\":[\"merge main in: its branch is behind main, which merges in clean\"],\"result\":\"green\",\"merge\":\"clean\"},{\"n\":6,\"asked\":[\"merge main in: its branch is behind main, which merges in clean\"],\"result\":\"green\",\"merge\":\"clean\"},{\"n\":7,\"asked\":[\"merge main in: its branch is behind main, which merges in clean\"],\"result\":\"green\",\"merge\":\"clean\"},{\"n\":8,\"asked\":[\"merge main in: its branch is behind main, which merges in clean\"],\"result\":\"green\",\"merge\":\"clean\"},{\"n\":9,\"asked\":[\"merge main in: its branch is behind main, which merges in clean\"],\"result\":\"green\",\"merge\":\"clean\"},{\"n\":10,\"asked\":[\"merge main in: its branch is behind main, which merges in clean\"],\"result\":\"green\",\"merge\":\"clean\"}]} -->\n<!-- workline:sticky=developer/code -->"
+          - "**workline reviewer**\n\n| | | Where | Finding |\n|---|---|---|---|\n| **blocks** | correctness | `lib.sh:2` | Important: mul adds its operands — mul 2 3 gives 5, not 6. Fix: multiply. |\n\n<!-- workline:findings [{\"lens\":\"correctness\",\"holds\":\"blocks\",\"where\":\"lib.sh:2\",\"severity\":\"Important\",\"text\":\"mul adds its operands — mul 2 3 gives 5, not 6. Fix: multiply.\"}] -->\n<!-- workline:record reviewed=1111111 runs=11 -->\n<!-- workline:sticky=reviewer/summary -->"
+run: {develop: [--merge-request, "2"], ai: "fake:developer-writes-mul"}
+expect:
+  status: pass
+  agent-calls: 1
+  findings: [{rule: setting-gone, level: warn, message: "pending-file is no longer read: a red is sorted against the base alone"}]

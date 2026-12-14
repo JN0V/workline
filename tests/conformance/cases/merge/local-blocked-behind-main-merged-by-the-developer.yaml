@@ -1,14 +1,15 @@
-case: merge/local-blocked-takes-the-base-fix
+case: merge/local-blocked-behind-main-merged-by-the-developer
 about: >
   With `forge: local` at `normal`, `!2`, the developer's fix for bug #3,
   has a line verdict on its head that blocks: the tester's run stopped
   at the cap suite-max-seconds (proof-over-time). main has since raised
-  that setting, and `!2` changes none of main's files, so it merges with
-  main with no conflict. `workline follow` does not leave it waiting for
-  a person to update its branch: it merges main into the branch, a merge
-  commit, the branch's head first, main second, nothing rewritten, and
-  merges nothing into main yet. The reconciler then runs the line again
-  on that new head, its verdict kept, and the next `follow` merges it.
+  that setting, and `!2` merges with it with no conflict. Keeping a
+  branch current is its developer's (ADR-0078, decision 12): `workline
+  follow` merges nothing into the branch, and says on `!2` that it is
+  behind main, its record in the comment. The reconciler runs the
+  developer's round: its own code merges main in, proves it green and
+  pushes it, no agent. The line reads the new head and passes; the next
+  `follow` merges `!2`.
 given:
   repo: local-fix
   setup:
@@ -21,7 +22,7 @@ given:
           settings:
             test-command: "sh run-tests.sh {report}"
             suite-max-seconds: 1500
-      routing: {events: {merge-request: [committer, reviewer]}}
+      routing: {events: {issue: [developer], merge-request: [committer, reviewer]}}
       CFG
       git add .workline && git commit -qm 'chore: raise the suite cap to 1500 s'
     - |
@@ -32,22 +33,23 @@ run:
   sh: >
     head=$(git rev-parse workline/developer/3);
     workline follow --base main --verdict .git/verdict.json &&
-    git rev-list --parents -n 1 workline/developer/3 | wc -w &&
-    git merge-base --is-ancestor main workline/developer/3 && echo main-in &&
-    git merge-base --is-ancestor $head workline/developer/3 && echo head-kept &&
+    test "$(git rev-parse workline/developer/3)" = "$head" && echo head-kept &&
+    grep -q 'workline:conflict head=' .git/workline/merge-requests/2.md && echo record-said &&
+    rm .git/verdict.json &&
     workline route reconcile --ai "fake:$FIXTURES/agents/review-nothing.yaml" &&
+    git merge-base --is-ancestor main workline/developer/3 && echo main-in &&
+    git merge-base --is-ancestor "$head" workline/developer/3 && echo head-first &&
     workline follow --base main &&
     git merge-base --is-ancestor workline/developer/3 main && echo merged
 expect:
   exit: 0
   stderr:
-    - "1 merge-request line run on a new head"
-    - "line-ran !2: its merge-request line ran on"
+    - "verdict-red !2 (warn)"
+    - "its branch lacks 1 commit of main"
+    - "the developer's next round merges it in, proves it on the tests and pushes it"
+    - "merged-from-base merge request 2"
     - "merged-at-once !2"
-    - "issue-closed"
-  stdout: ["3\nmain-in\nhead-kept\nmerged\n"]
+  stdout: ["head-kept\nrecord-said\nmain-in\nhead-first\nmerged\n"]
   files:
     lib.sh: {contains: "mul()"}
-    .workline/config.yaml: {contains: "suite-max-seconds: 1500"}
     .git/workline/issues/3.md: {contains: "state: closed"}
-    .git/workline/merge-requests/2.md: {contains: "state: merged"}

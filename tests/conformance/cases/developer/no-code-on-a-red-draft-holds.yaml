@@ -2,8 +2,9 @@ case: developer/no-code-on-a-red-draft-holds
 about: >
   The tester's Draft is still red (#1434): its agent writes nothing, so
   nothing is proven green. No pull request: the claim is held as one
-  that wrote no code, the line blocking it for a person after
-  claim-hours.
+  that wrote no code, let go past claim-hours, then waiting on its
+  reporter until its body changes; never blocked for a person, and
+  neither its claim's comment nor the finding says it is.
 given:
   repo: tested-draft
   setup:
@@ -26,12 +27,14 @@ expect:
   status: pass
   summary: "took #3"
   findings:
-    - {rule: no-code, level: warn}
+    - {rule: no-code, level: warn, message: "let go after 24 hours on the same body (claim-hours), said on the issue: it then waits on its reporter until its body changes"}
+  no-findings: [{rule: no-code, message: "blocked"}]
   not-pushed: [workline/developer/3]
   forge:
     issues:
       - id: 3
         labels: ["workline:developing"]
+        comment-contains: ["the developer lets the claim go, and the issue waits on its reporter until its body changes"]
     merge-requests:
       - id: 1
         branch: workline/tester/issue-3

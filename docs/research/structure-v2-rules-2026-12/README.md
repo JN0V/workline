@@ -7,15 +7,14 @@ sources:
   - internal/line/states/claimwait.go
   - internal/line/states/states.go
   - internal/line/states/unrefined.go
-  - roles/developer/code/testfindings.go
   - roles/product-owner/code/productowner.go
   - roles/reviewer/code/verify.go
   - roles/reviewer/code/weigh.go
   - roles/tester/code/kept.go
   - roles/tester/code/objection.go
   - tests/imports_check_test.go
-checked: 6855d082f
-verified: agent:claude-code
+checked: 624716770
+verified: agent:documentalist
 ---
 # Structure v2 and the rules per role (2026-12-09)
 

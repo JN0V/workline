@@ -58,7 +58,7 @@ given:
 run: {follow: [--base, main], summary: true}
 expect:
   status: pass
-  no-findings: [{rule: merged-from-base}]
+  no-findings: [{rule: merge-refused}]
   not-pushed: [workline/developer/3, workline/developer/4, workline/developer/5]
   summary-file: ["accepted into main, #7, #8, #9: each merges once its own head is green"]
   summary-lacks: ["head of the queue", "queued, position"]

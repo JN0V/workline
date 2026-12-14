@@ -2,8 +2,8 @@ case: merge/queue-head-red-next-updated
 about: >
   Three accepted pull requests held behind. The first in the queue,
   `#7`, has a red check. main moves. `workline follow` does not update
-  it: it is passed over, said in the summary with its reason, and main
-  is merged into the next one, `#8`, only. `#9` is queued.
+  it: it is passed over, said in the summary with its reason, and the
+  next one, `#8`, alone is said behind main, for its developer to bring up to date. `#9` is queued.
 given:
   repo: documented
   config: {merge: {autonomy: cautious}}
@@ -61,9 +61,7 @@ given:
 run: {follow: [--base, main], summary: true}
 expect:
   status: pass
-  findings: [{rule: merged-from-base, where: "#8"}]
-  no-findings: [{rule: merged-from-base, where: "#7"}, {rule: merged-from-base, where: "#9"}]
-  pushed:
-    workline/developer/4: {MORE.md: "More.", TWO.md: "Two."}
-  not-pushed: [workline/developer/3, workline/developer/5]
+  findings: [{rule: merge-refused, where: "#8"}]
+  no-findings: [{rule: merge-refused, where: "#7"}, {rule: merge-refused, where: "#9"}]
+  not-pushed: [workline/developer/4, workline/developer/3, workline/developer/5]
   summary-file: ["#7: passed over", "#8: head of the queue", "#9: queued, position"]

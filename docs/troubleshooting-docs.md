@@ -1,6 +1,6 @@
 ---
 sources:
-  - cmd/workline/main.go#prePushLine
+  - cmd/workline/hooks.go#prePushLine
   - roles/documentalist/code/documentalist.go#changed
   - roles/documentalist/code/documentalist.go#docNames
   - roles/documentalist/code/documentalist.go#touchesNames
@@ -15,8 +15,8 @@ sources:
   - internal/runner/engine.go#writeWaiting
   - internal/runner/engine.go#writeHeld
   - roles/documentalist/role.yaml#settings.max-open-merge-requests
-checked: e81df7b34
-verified: agent:claude-code
+checked: 90c564b2f
+verified: agent:documentalist
 ---
 # Troubleshooting the docs
 

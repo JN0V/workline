@@ -4,9 +4,8 @@ sources:
   - internal/line/states/seconds.go#Measure
   - defaults/routing.yaml#budgets.queue
   - internal/line/landing/merge.go#ownQueue
-checked: 3f432ab14
-judged: e4550b8
-verified: agent:claude-code
+checked: 624716770
+verified: agent:documentalist
 ---
 # A merge queue or a merge train
 
@@ -56,14 +55,17 @@ with no setting:
   holds behind the base.
 - **Its order**: the priority of the issue each closes, then when its
   auto-merge was turned on.
-- **The head**: the first held by nothing. Only it has the base merged
-  in; the others wait, so one merge runs one CI, not one each.
+- **The head**: the first held by nothing. Only it is said behind, for
+  its developer to merge the base in; the others wait, so one merge
+  runs one CI, not one each.
 - **Passed over, said**: a red check, a conflict, an open conversation,
-  a person's comment unanswered, a person's branch.
+  a person's comment unanswered, a person's branch, a head its
+  developer's round failed to bring up to date.
 - **Checks pending**: the head keeps its place 30 minutes after its
   update, up to date now, nothing else updated; then is passed over.
-- **The run's summary**, a line each: `#7: head of the queue, main
-  merged in`, `#8: queued, position 2`, `#9: passed over: a red check`.
+- **The run's summary**, a line each: `#7: head of the queue, said
+  behind main for its developer to bring up to date`, `#8: queued,
+  position 2`, `#9: passed over: a red check`.
 - **The forge's own queue first**: on a base where the forge runs its
   own merge queue (GitHub's `merge_queue` rule) or merge train (GitLab's
   `merge_trains_enabled`), workline updates none held behind: a push

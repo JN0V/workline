@@ -4,8 +4,10 @@ package states
 // role, so the line wakes the developer on it past claim-hours, or once
 // its body changed since a claim that wrote no code; the developer's run
 // lets it go. Until then, the line says the day it is let go. A claim
-// whose agent wrote no code on the body the issue still has is never run
-// again: past claim-hours, the line blocks it for a person instead.
+// whose agent wrote no code is let go too: the developer's run says it
+// waits on a person, named, and its pick never takes it again on that
+// body. One whose pull request merged part of it, or a person closed,
+// is never run again: past claim-hours, the line blocks it for a person.
 
 import (
 	"fmt"
@@ -137,10 +139,12 @@ func draftHolder(b forge.Backlog, mr forge.MergeRequest) string {
 // (its round, read elsewhere: roundsDue). Else the developer's step when its claim is to be let go,
 // claim-hours passed or its body changed since the claim, once for
 // that; none, the day it is let go said, while it waits. A claim whose
-// agent wrote no code on the body it has now is not let go past
-// claim-hours by the developer, which would take it again on the same
-// input: the line blocks the issue for a person (write), its claim's
-// label off with every state's. s: the state the issue's labels say.
+// pull request merged part of it, or a person closed, on the body it has
+// now, is not let go past claim-hours by the developer, which would take
+// it again on the same input: the line blocks the issue for a person
+// (write), its claim's label off with every state's. One whose agent
+// wrote no code is let go by the developer, which then waits on a person
+// for it (developer.stale). s: the state the issue's labels say.
 func claimStep(res *Result, cfg *routing.Config, b forge.Backlog, t *tally, s routing.State, is forge.Issue) (*stateStep, *StateWrite, bool, error) {
 	doing, ok := cfg.State(doingState)
 	if !ok || !slices.Contains(is.Labels, doing.Label) {
@@ -172,11 +176,13 @@ func claimStep(res *Result, cfg *routing.Config, b forge.Backlog, t *tally, s ro
 	same := devmark.SpentOnSameBody(b, act, is.Body)
 	key, why := "", ""
 	switch {
-	case dated && !clock().Before(free) && same:
-		// Its agent wrote no code on this input: run again, it would get
-		// the same one (ADR-0063, I2). A person's, as code said lacking
-		// twice is (needs-spent).
-		why = fmt.Sprintf("the developer's agent wrote no code on this issue, or its pull request merged part of it or closed, and its claim, %s put on %s, passed claim-hours (%d) with its body unchanged: "+
+	case dated && !clock().Before(free) && same && !act.NoCode:
+		// Its pull request merged part of it, or a person closed it, on
+		// this input: run again, it would get the same one (ADR-0063,
+		// I2). A person's, as code said lacking twice is (needs-spent).
+		// A claim with no code is let go by the developer, which waits
+		// on a person for it, never blocked.
+		why = fmt.Sprintf("the developer's pull request for this issue merged part of it or a person closed it, and its claim, %s put on %s, passed claim-hours (%d) with its body unchanged: "+
 			"its claim let go, the developer not run on the same input again; a person rewrites its body, splits it, or takes it",
 			doing.Label, record.Day(trail.Labeled), h)
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "no-code-spent", Level: "warn", Where: where, Message: why + ": moved to " + BlockedState})
@@ -197,6 +203,8 @@ func claimStep(res *Result, cfg *routing.Config, b forge.Backlog, t *tally, s ro
 		switch {
 		case key != "":
 			msg += ": the developer was woken to let it go already"
+		case dated && same && act.NoCode:
+			msg += fmt.Sprintf(": its agent wrote no code on this body; let go on %s (claim-hours: %d) to wait on a person, or at once on a change to its body", free.UTC().Format("2006-01-02 15:04 UTC"), h)
 		case dated && same:
 			msg += fmt.Sprintf(": its agent ran on this body; blocked for a person on %s (claim-hours: %d), or let go at once on a change to its body", free.UTC().Format("2006-01-02 15:04 UTC"), h)
 		case dated:
@@ -210,4 +218,16 @@ func claimStep(res *Result, cfg *routing.Config, b forge.Backlog, t *tally, s ro
 	now.Claim, now.Ran = key, clock().UTC().Format(time.RFC3339)
 	res.Findings = append(res.Findings, verdict.Finding{Rule: "state-wakes", Level: "info", Where: where, Message: why})
 	return &stateStep{role: developerRole, write: StateWrite{Issue: is.ID, Record: now}, from: s, since: at, rec: rec, tier: record.SizeTier(is.Labels)}, nil, true, nil
+}
+
+// noCodeWaits is the line's word on an issue its developer's claim let
+// go, its agent having written no code on the body it still has, nor
+// said why: it waits on its reporter, named, never called; "" when its
+// last claim's record does not say so (no body kept to compare).
+func noCodeWaits(is forge.Issue, comments []string) string {
+	a := devmark.ClaimActIn(comments)
+	if !a.NoCode || a.Body == "" || devmark.BodyChanged(a.Body, is.Body) {
+		return ""
+	}
+	return "waits on " + waitsWho(is) + ": the developer's agent wrote no code on its body as it is, nor said why; a change to its body frees it for the developer again"
 }

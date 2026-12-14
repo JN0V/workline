@@ -10,7 +10,7 @@ sources:
   - roles/documentalist/code/freshness.go#checkWholeChars
   - internal/line/issue/docmark/docmark.go#SampleSettings
   - roles/documentalist/code/documentalist.go#preRun.sayShallow
-  - cmd/workline/main.go#prePushLine
+  - cmd/workline/hooks.go#prePushLine
   - defaults/ci/github/workline-gardening.yml#on
 checked: ea1dacf1e
 verified: agent:claude-code

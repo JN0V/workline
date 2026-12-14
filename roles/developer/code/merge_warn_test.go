@@ -3,7 +3,6 @@ package developer
 import (
 	"os"
 	"os/exec"
-	"strings"
 	"testing"
 
 	"github.com/JN0V/workline/internal/forge"
@@ -78,27 +77,5 @@ func TestReadMergeWarnFindingDoesNotHold(t *testing.T) {
 	m := mergeReadWith(t, devmark.Act{Act: "code", Issue: 1}, summary, warn)
 	if len(m.Open) != 0 {
 		t.Errorf("findings open %q: a finding of the lenses that warn holds nothing", m.Open)
-	}
-}
-
-// A finding from the lenses that warn is never counted open, whoever got
-// it: even when the developer's record says it went to the tester, the
-// merge reads no finding open for it, and the verdict's own comment is
-// left as it is.
-func TestReadMergeWarnFindingNeverHoldsWhoeverGotIt(t *testing.T) {
-	act := devmark.Act{
-		Act: "code", Issue: 1,
-		Tester: []string{"tests|a_test.go|a case is not tested"},
-		Rounds: []devmark.Round{{N: 1, Tester: []string{"warns tests `a_test.go:3`: Important: a case is not tested"}}},
-	}
-	summary := "**workline reviewer** — verdict pass.\n\n" + `<!-- workline:findings [] -->`
-	warn := "**workline reviewer** — the lenses that warn never hold the verdict.\n\n" +
-		findingsLine("warns", "tests", "a_test.go:3", "Important: a case is not tested")
-	m := mergeReadWith(t, act, summary, warn)
-	if len(m.Open) != 0 {
-		t.Errorf("findings open %q: a warn finding is never counted open, even when sent to the tester", m.Open)
-	}
-	if !strings.Contains(m.Summary, "verdict pass") {
-		t.Errorf("the verdict's comment is not read as it is: %q", m.Summary)
 	}
 }

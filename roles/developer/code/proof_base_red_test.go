@@ -74,7 +74,7 @@ func openedPR(t *testing.T, files map[string]string) (draft bool, body string) {
 			t.Fatal(err)
 		}
 	}
-	writeJSON("settings.json", map[string]any{"pending-file": "tests/conformance/pending.txt"})
+	writeJSON("settings.json", map[string]any{})
 	writeJSON(pickFile, devmark.Act{Act: "code", Issue: 3, At: base})
 	writeJSON(boundsFile, Bounds{Issue: 3, Kind: devmark.KindTask, Scope: []string{"src/lib.go"}})
 	if err := intent.Write(filepath.Join(runDir, "out", "intentions.yaml"), []intent.Intention{{Kind: "patch", Value: libDiff}}); err != nil {
@@ -128,8 +128,10 @@ func TestBaseRedOpensReady(t *testing.T) {
 
 // Pending case, no Draft
 // Given a conformance case listed as pending,
-// When it fails in the proof (a pending case is skipped, so reported red),
-// Then it is not counted against the change: the pull request opens ready.
+// When it fails in the proof, and on the base (a pending case is
+// skipped, so reported red),
+// Then the base sorts it, not counted against the change: the pull
+// request opens ready, no pending-file read.
 func TestPendingCaseIsNotCounted(t *testing.T) {
 	const pendingCase = "github.com/JN0V/workline/tests/conformance.TestConformance/routing/ready-overlap-gone-wait-said"
 	testerGives(t,

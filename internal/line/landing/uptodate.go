@@ -3,11 +3,14 @@ package landing
 // A developer's request behind its base (docs/adr/0067-a-role-request-behind-main-merges-main-in.md, #1353): the policy
 // would merge it, the forge does not. Lazy: acted on only then, never at
 // each push to the base. git's merge of the base, in memory, says which:
-// clean, the engine merges the base in alone, no agent, a merge commit
-// pushed with no force; in conflict, said on the request, its record the
-// developer's next round reads: that round settles the markers. On the
-// local forge, which holds no branch behind, a clean merge is proven
-// first when the base changed the request's files (#1370).
+// in conflict, said on the request, its record the developer's next round
+// reads: that round settles the markers. Merging clean, said behind on it,
+// its record the same round reads: the developer merges the base in,
+// proves it on the tests and pushes it (docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md,
+// decision 12). The engine merges nothing in. On the local forge, which
+// holds no branch behind, a request the base changed none of the files of
+// merges as it is. One its line blocks is said behind, never merged into
+// (saysBehind, #2697).
 
 import (
 	"fmt"
@@ -17,99 +20,184 @@ import (
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/devmark"
 	"github.com/JN0V/workline/internal/runner"
-	"github.com/JN0V/workline/internal/runner/contract"
 	"github.com/JN0V/workline/internal/runner/worktree"
 )
 
 // upToDate acts on mr, at tip, behind baseTip: in conflict, said on it,
-// for the developer's merge round; merging clean, merged in by the engine
-// when clean is asked — the forge holding it, not only its merge to come —
-// or, on the local forge, proven on the tests first (provenUpToDate).
-// acted: the request is not to be merged now.
-// due says why its merge is due, as the refused merge's comment says it.
-func upToDate(f forge.Forge, o FollowOptions, local bool, mr forge.MergeRequest, baseTip, tip string, say func(rule, level, msg string), clean bool, due string) (bool, error) {
-	return upToDateAs(f, o, local, mr, baseTip, tip, say, clean, false, due)
-}
-
-// upToDateAs is upToDate; blocked: the request's verdict blocks on a rule
-// the base may have fixed (#1513), so the base is merged in when it merges
-// clean, whatever it changed, with no proof of the tests: the line runs on
-// the new head. Never twice: once the base is in, the request is up to date.
-func upToDateAs(f forge.Forge, o FollowOptions, local bool, mr forge.MergeRequest, baseTip, tip string, say func(rule, level, msg string), clean, blocked bool, due string) (bool, error) {
+// for the developer's merge round; merging clean, said behind on it, for
+// the developer's round too, when clean is asked — the forge holding it,
+// not only its merge to come — or, on the local forge, when the base
+// changed one of its files (localBehind). acted: the request is not to
+// be merged now; failed: said behind, its developer's round failed at
+// tip, a person's (ownQueue passes it over). due says why its merge is
+// due, as the refused merge's comment says it.
+func upToDate(f forge.Forge, o FollowOptions, local bool, mr forge.MergeRequest, baseTip, tip string, say func(rule, level, msg string), clean bool, due string) (acted, failed bool, err error) {
 	if !mr.Here || !strings.HasPrefix(mr.Branch, devmark.Branch) || runner.IsAncestor(o.Repo, baseTip, tip) {
-		return false, nil
+		return false, false, nil
 	}
-	tree, files, err := worktree.MergeTree(o.Repo, tip, baseTip)
+	_, files, err := worktree.MergeTree(o.Repo, tip, baseTip)
 	if err != nil {
 		say("merge-unread", "warn", fmt.Sprintf("whether it merges with %s could not be read: %v", o.Base, err))
-		return false, nil
+		return false, false, nil
 	}
 	if len(files) > 0 {
-		// Said in the refused merge's one comment (#1354), its record the
-		// merge round reads; once that round failed here, a person's.
-		failed, err := devmark.ConflictFailed(f, mr, tip)
-		if err != nil {
-			return true, err
-		}
-		c := &forge.Conflict{Base: o.Base, Files: files, Commit: baseTip, Failed: failed}
-		sayRefused(f, mr, tip, due, c, say)
-		next := "the developer's next round merges " + o.Base + " in and settles it"
-		if failed {
-			next = "the developer's round failed at this head: a person settles it"
-		}
-		say("merge-conflict", "warn", fmt.Sprintf("it conflicts with %s in %s: not merged; %s", o.Base, strings.Join(files, ", "), next))
-		return true, nil
+		return true, false, sayConflict(f, o, mr, baseTip, tip, files, say, due)
 	}
-	if local && blocked {
-		return mergedForBlock(f, o, mr, tree, baseTip, tip, say)
-	}
+	why := "the forge holds it behind"
 	if local {
-		return provenUpToDate(f, o, mr, tree, baseTip, tip, say, due)
+		// No forge's checks run on a push here, and no rule holds a branch
+		// behind: a merge as it is would land a tree no test ran on (#1370).
+		// When the base changed none of its files since they parted, it
+		// merges as it is.
+		both, err := changedByBoth(o.Repo, tip, baseTip)
+		if err != nil {
+			say("merge-unread", "warn", fmt.Sprintf("which files %s changed since its branch left it could not be read: %v; merged as it is", o.Base, err))
+			return false, false, nil
+		}
+		if len(both) == 0 {
+			return false, false, nil
+		}
+		why = fmt.Sprintf("%s changed `%s` since its branch left it", o.Base, strings.Join(both, "`, `"))
+	} else if !clean {
+		return false, false, nil
 	}
-	if !clean && !blocked {
-		return false, nil
-	}
-	commit, err := runner.OwnMergeCommit(o.Repo, tree, tip, baseTip, o.Base, mr.Branch)
+	failed, err = sayBehind(f, o, mr, baseTip, tip, why, say, due)
+	return true, failed, err
+}
+
+// behindBase is a developer's request behind its base, merging clean:
+// said on it as its merge refused, its record the developer's round reads
+// (decision 12). Why: what holds it behind.
+type behindBase struct {
+	Base, BaseTip, Why, Lacks string
+	// Failed: the developer's round could not bring it up to date at this
+	// head: a person's.
+	Failed bool
+	// Held: its line blocks a head that is its developer's merge of the
+	// base already: said only, no record for a round (#2697).
+	Held bool
+}
+
+func (b *behindBase) Error() string {
+	return fmt.Sprintf("its branch lacks %s of %s, at %s, and %s", b.Lacks, b.Base, runner.Short(b.BaseTip), b.Why)
+}
+
+// sayBehind says a request behind its base, merging clean, in the refused
+// merge's one comment, its record the developer's next round reads; once
+// that round failed at tip, a person's: failed.
+func sayBehind(f forge.Forge, o FollowOptions, mr forge.MergeRequest, baseTip, tip, why string, say func(rule, level, msg string), due string) (bool, error) {
+	failed, err := devmark.ConflictFailed(f, mr, tip)
 	if err != nil {
-		say("merge-refused", "warn", fmt.Sprintf("behind %s, which merges in clean, but its merge could not be made: %v", o.Base, err))
-		return true, nil
+		return false, err
 	}
-	if _, err := runner.Git(o.Repo, nil, "push", "-q", "origin", commit+":refs/heads/"+mr.Branch); err != nil {
-		say("merge-refused", "warn", fmt.Sprintf("behind %s, which merges in clean, but the push of that merge was refused: %v", o.Base, err))
-		return true, nil
+	b := &behindBase{Base: o.Base, BaseTip: baseTip, Why: why, Lacks: lacking(o.Repo, tip, baseTip), Failed: failed}
+	sayRefused(f, mr, tip, due, b, say)
+	next := "the developer's next round merges " + o.Base + " in, proves it on the tests and pushes it"
+	if failed {
+		next = "the developer's round could not bring it up to date at this head: a person does"
 	}
-	say("merged-from-base", "", fmt.Sprintf("behind %s and held by the forge, it merges clean: %[1]s merged into %s, a merge commit pushed, nothing rewritten; its checks run on the new head", o.Base, mr.Branch))
-	sayUpdated(f, mr, o.Base, commit, "its checks run on it", say)
-	return true, nil
+	say("merge-refused", "info", fmt.Sprintf("behind %s, it merges clean, and %s: not merged; %s", o.Base, why, next))
+	return failed, nil
 }
 
-// redMerged is a request behind its base, merging clean, whose merge
-// with it turns the tests red (#1370): said on it as its merge refused.
-type redMerged struct {
-	Base, BaseTip string
-	Files         []string // changed by both since the branch left the base
-	Proof         string
-	// Unproven: the test command did not run whole, no test said red;
-	// tried again at the next follow, never marked.
-	Unproven bool
-}
-
-func (r *redMerged) Error() string {
-	return fmt.Sprintf("%s with %s merged in: %s", r.state(), r.Base, r.Proof)
-}
-
-// state says what the run on the merge found.
-func (r *redMerged) state() string {
-	if r.Unproven {
-		return "its tests could not be run whole"
+// lacking is how many commits of baseTip tip lacks, said: "1 commit",
+// "3 commits"; "commits" when git does not say.
+func lacking(repo, tip, baseTip string) string {
+	out, err := runner.Git(repo, nil, "rev-list", "--count", tip+".."+baseTip)
+	if err != nil {
+		return "commits"
 	}
-	return "its tests are red"
+	if n := strings.TrimSpace(out); n != "1" {
+		return n + " commits"
+	}
+	return "1 commit"
 }
 
-// redMark is kept in the refused merge's comment: the tests were red on
-// the merge of base into head, not run again while neither moves.
-func redMark(head, base string) string {
-	return forge.Marker(fmt.Sprintf("merge-red head=%s base=%s", head, base))
+// sayConflict says a request in conflict with its base, in the refused
+// merge's one comment (#1354), its record the developer's merge round
+// reads; once that round failed at tip, a person's.
+func sayConflict(f forge.Forge, o FollowOptions, mr forge.MergeRequest, baseTip, tip string, files []string, say func(rule, level, msg string), due string) error {
+	failed, err := devmark.ConflictFailed(f, mr, tip)
+	if err != nil {
+		return err
+	}
+	c := &forge.Conflict{Base: o.Base, Files: files, Commit: baseTip, Failed: failed}
+	sayRefused(f, mr, tip, due, c, say)
+	next := "the developer's next round merges " + o.Base + " in and settles it"
+	if failed {
+		next = "the developer's round failed at this head: a person settles it"
+	}
+	say("merge-conflict", "warn", fmt.Sprintf("it conflicts with %s in %s: not merged; %s", o.Base, strings.Join(files, ", "), next))
+	return nil
+}
+
+// saysBehind is a developer's request whose verdict blocks, its head
+// behind its base (docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md,
+// decision 12): keeping its branch current is its developer's, so the
+// engine merges nothing into it, whatever blocks it (#2697). In conflict,
+// said as a refused merge is, for the developer's merge round: acted.
+// Merging clean, said behind the same way, its record for the developer's
+// round, which merges the base in: a red the base fixes goes. Once only:
+// a head that is that merge already, still blocked, is said behind with
+// no record, not merged into again as the base moves (#2697's eleven
+// merges). said is the sentence for the run's finding; "" when its head
+// holds the base.
+func saysBehind(f forge.Forge, o FollowOptions, mr forge.MergeRequest, baseTip, tip string, say func(rule, level, msg string), due string) (said string, acted bool, err error) {
+	if !mr.Here || !strings.HasPrefix(mr.Branch, devmark.Branch) {
+		return "", false, nil
+	}
+	if runner.IsAncestor(o.Repo, baseTip, tip) {
+		return "", false, nil // said up to date by weigh (sayCurrent)
+	}
+	_, files, err := worktree.MergeTree(o.Repo, tip, baseTip)
+	if err != nil {
+		say("merge-unread", "warn", fmt.Sprintf("whether it merges with %s could not be read: %v", o.Base, err))
+		return "", false, nil
+	}
+	if len(files) > 0 {
+		return "", true, sayConflict(f, o, mr, baseTip, tip, files, say, due)
+	}
+	failed, err := devmark.ConflictFailed(f, mr, tip)
+	if err != nil {
+		return "", false, err
+	}
+	n := lacking(o.Repo, tip, baseTip)
+	again := ownBaseMerge(o.Repo, tip, baseTip)
+	sayRefused(f, mr, tip, due, &behindBase{Base: o.Base, BaseTip: baseTip, Why: "its line blocks it", Lacks: n, Held: again, Failed: failed}, say)
+	next := "the developer's next round merges it in, proves it on the tests and pushes it"
+	switch {
+	case failed:
+		next = "the developer's round could not bring it up to date at this head: a person does"
+	case again:
+		next = "its head is the developer's merge of " + o.Base + " already, still blocked: not merged in again"
+	}
+	return fmt.Sprintf("its branch lacks %s of %s, at %s: %s", n, o.Base, runner.Short(baseTip), next), false, nil
+}
+
+// ownBaseMerge says whether tip is its developer's merge of the base into
+// its branch: two parents, the second baseTip, the base as fetched, or in
+// its history — never a clone's own branch of it, maybe stale —, and the
+// developer's trailer; its tree whatever the round pushed, git's clean
+// merge, its red fixed or its conflict settled (mergePost). A trailer
+// anyone can write is enough here: it only keeps base from being merged
+// in again, said; it lets nothing merge. Or workline's own merge of them
+// (OwnCommit).
+func ownBaseMerge(repo, tip, baseTip string) bool {
+	out, err := runner.Git(repo, nil, "log", "-1", "--format=%P%x1f%(trailers:key="+runner.OwnTrailer+",valueonly,separator=%x2c)", tip)
+	if err != nil {
+		return false
+	}
+	parents, roles, _ := strings.Cut(out, "\x1f")
+	p := strings.Fields(parents)
+	if len(p) != 2 || baseTip == "" || !runner.IsAncestor(repo, p[1], baseTip) {
+		return false
+	}
+	for _, r := range strings.Split(roles, ",") {
+		if strings.EqualFold(strings.TrimSpace(r), "developer") {
+			return true
+		}
+	}
+	return OwnCommit(repo, tip, baseTip) != ""
 }
 
 // changedByBoth are the files both tip and baseTip changed since they
@@ -138,124 +226,4 @@ func changedByBoth(repo, tip, baseTip string) ([]string, error) {
 		}
 	}
 	return both, nil
-}
-
-// provenUpToDate is a role's request of the local forge behind its base,
-// merging clean (#1370). No forge's checks run on a push here, and no
-// rule holds a branch behind: a merge as it is would land a tree no test
-// ran on. When the base changed none of its files since they parted, it
-// merges as it is. Else the engine merges the base in, a commit apart,
-// and runs the test command whole on it: green, its branch moves to that
-// merge, which the next reconcile's line reviews as any new head, then
-// the policy merges it; red, nothing moves, said on it and its issue,
-// not run again until its head or the base moves; not run whole (a
-// timeout, no test-command), the same but tried again at the next follow.
-// A merge of the base a person made by hand is up to date already, and
-// not proven here. acted: not merged now.
-func provenUpToDate(f forge.Forge, o FollowOptions, mr forge.MergeRequest, tree, baseTip, tip string, say func(rule, level, msg string), due string) (bool, error) {
-	both, err := changedByBoth(o.Repo, tip, baseTip)
-	if err != nil {
-		say("merge-unread", "warn", fmt.Sprintf("which files %s changed since its branch left it could not be read: %v; merged as it is", o.Base, err))
-		return false, nil
-	}
-	if len(both) == 0 {
-		return false, nil
-	}
-	files := strings.Join(both, ", ")
-	if b, ok := f.(forge.Backlog); ok {
-		comments, err := b.Comments(forge.Target{Kind: "merge-request", ID: mr.ID})
-		if err != nil {
-			return true, err
-		}
-		if strings.Contains(strings.Join(comments, "\n"), redMark(tip, baseTip)) {
-			say("merge-red", "warn", fmt.Sprintf("behind %[1]s, which changed %[2]s since its branch left it: its tests were red with %[1]s merged in, at this head and this %[1]s; not merged, said on it", o.Base, files))
-			return true, nil
-		}
-	}
-	if at, _ := checkedOutAt(o.Repo, mr.Branch); at != "" {
-		say("merge-refused", "warn", fmt.Sprintf("behind %[1]s, which changed %[2]s since its branch left it: %[1]s is to be merged into it first, but %[3]s is checked out in %[4]s; check another branch out there, and the next `workline follow` merges %[1]s in", o.Base, files, mr.Branch, at))
-		return true, nil
-	}
-	commit, err := runner.OwnMergeCommit(o.Repo, tree, tip, baseTip, o.Base, mr.Branch)
-	if err != nil {
-		say("merge-refused", "warn", fmt.Sprintf("behind %[1]s, which changed %[2]s since its branch left it, but the merge of %[1]s into it could not be made: %[3]v", o.Base, files, err))
-		return true, nil
-	}
-	p := contract.BuiltinCode().ProveMerge(o.RolesDir, o.Repo, commit)
-	if p.Result != devmark.Green {
-		red := &redMerged{Base: o.Base, BaseTip: baseTip, Files: both, Proof: p.Said(), Unproven: p.Result != devmark.Red}
-		sayRefused(f, mr, tip, due, red, say)
-		rule, then := "merge-red", "said on it"
-		if red.Unproven {
-			rule, then = "merge-unproven", "tried again at the next follow"
-		}
-		say(rule, "warn", fmt.Sprintf("behind %[1]s, which changed %[2]s since its branch left it: with %[1]s merged in, %[3]s; not merged, its branch left as it is, %[4]s", o.Base, files, p.Said(), then))
-		return true, nil
-	}
-	if _, err := runner.Git(o.Repo, nil, "update-ref", "refs/heads/"+mr.Branch, commit, tip); err != nil {
-		say("merge-refused", "warn", fmt.Sprintf("behind %[1]s, its tests green with %[1]s merged in, but %[2]s moved meanwhile: %[3]v", o.Base, mr.Branch, err))
-		return true, nil
-	}
-	say("merged-from-base", "", fmt.Sprintf("behind %[1]s, which changed %[2]s since its branch left it: %[1]s merged into %[3]s, a merge commit, nothing rewritten; the tests green on it (%[4]s); its line runs on the new head at the next reconcile, then the policy weighs it again", o.Base, files, mr.Branch, p.Said()))
-	sayUpdated(f, mr, o.Base, commit, "the tests green on it; its line reviews it at the next reconcile", say)
-	return true, nil
-}
-
-// checkedOutAt is the worktree of repo where branch is checked out, ""
-// none: git moves no branch checked out there.
-func checkedOutAt(repo, branch string) (string, error) {
-	out, err := runner.Git(repo, nil, "worktree", "list", "--porcelain")
-	if err != nil {
-		return "", err
-	}
-	dir := ""
-	for _, l := range strings.Split(out, "\n") {
-		if d, ok := strings.CutPrefix(l, "worktree "); ok {
-			dir = d
-		}
-		if l == "branch refs/heads/"+branch {
-			return dir, nil
-		}
-	}
-	return "", nil
-}
-
-// sayUpdated edits the refused merge's comments on mr and its issues,
-// when it holds one: brought up to date with base at head; next, what
-// reads it then.
-func sayUpdated(f forge.Forge, mr forge.MergeRequest, base, head, next string, say func(rule, level, msg string)) {
-	t := forge.Target{Kind: "merge-request", ID: mr.ID}
-	if b, ok := f.(forge.Backlog); ok {
-		comments, err := b.Comments(t)
-		if err != nil || !strings.Contains(strings.Join(comments, "\n"), refusedSticky(0)) {
-			return
-		}
-	}
-	body := fmt.Sprintf("**Brought up to date**: %s merged into its branch by the engine, a merge commit at %s, nothing rewritten; %s, then the merge policy weighs it again.", base, runner.Short(head), next)
-	if err := f.Sticky(t, body, refusedSticky(0), false); err != nil {
-		say("refusal-unsaid", "warn", "the merge refused before could not be said brought up to date: "+forge.Said(err))
-	}
-}
-
-// mergedForBlock merges the base into the branch of a request of the local
-// forge whose verdict blocks on a setting the base may have fixed (#1513):
-// a merge commit, nothing rewritten, no test run here; its line runs on
-// the new head at the next reconcile.
-func mergedForBlock(f forge.Forge, o FollowOptions, mr forge.MergeRequest, tree, baseTip, tip string, say func(rule, level, msg string)) (bool, error) {
-	if at, _ := checkedOutAt(o.Repo, mr.Branch); at != "" {
-		say("merge-refused", "warn", fmt.Sprintf("blocked, behind %[1]s: %[1]s is to be merged into it, but %[2]s is checked out in %[3]s; check another branch out there, and the next `workline follow` merges %[1]s in", o.Base, mr.Branch, at))
-		return true, nil
-	}
-	commit, err := runner.OwnMergeCommit(o.Repo, tree, tip, baseTip, o.Base, mr.Branch)
-	if err != nil {
-		say("merge-refused", "warn", fmt.Sprintf("blocked, behind %[1]s, but the merge of %[1]s into it could not be made: %[2]v", o.Base, err))
-		return true, nil
-	}
-	if _, err := runner.Git(o.Repo, nil, "update-ref", "refs/heads/"+mr.Branch, commit, tip); err != nil {
-		say("merge-refused", "warn", fmt.Sprintf("blocked, behind %[1]s, but %[2]s moved meanwhile: %[3]v", o.Base, mr.Branch, err))
-		return true, nil
-	}
-	say("merged-from-base", "", fmt.Sprintf("its verdict blocks, and %[1]s moved since its branch left it, perhaps fixing the block: %[1]s merged into %[2]s, a merge commit, nothing rewritten; its line runs on the new head at the next reconcile", o.Base, mr.Branch))
-	sayUpdated(f, mr, o.Base, commit, "its line runs on it at the next reconcile", say)
-	return true, nil
 }

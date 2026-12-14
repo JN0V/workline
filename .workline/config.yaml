@@ -127,9 +127,6 @@ roles:
       # unrun, its reds unsorted (the owner, 2026-12-09;
       # docs/research/developer-act-not-fault-2026-12.md).
       proof-seconds: 3000
-      # The conformance cases the engine does not pass yet: a red one it
-      # lists is not counted against a change.
-      pending-file: tests/conformance/pending.txt
   reviewer:
     settings:
       # The role's list, plus the judge's replay set: questions and answers

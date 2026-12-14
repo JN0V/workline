@@ -291,6 +291,11 @@ func conflictPre(runDir, repo string, s Settings, f forge.Forge, b forge.Backlog
 	if err != nil {
 		return fail(fmt.Errorf("main merged into its head, in memory: %w", err))
 	}
+	if len(files) == 0 && exec.Command("git", "-C", repo, "merge-base", "--is-ancestor", base, head).Run() != nil {
+		// Clean once the base is fetched (a clone that lacked it counts a
+		// conflict, conflictDue): behind it, brought up to date as such.
+		return behindPre(runDir, repo, s, f, b, mr, a, head, base)
+	}
 	if len(files) == 0 {
 		return final(runDir, verdict.Verdict{Status: verdict.Pass, Summary: "its head merges clean with " + mr.Base + " now: no round",
 			Findings: []verdict.Finding{{Rule: "conflict-gone", Level: "info", Where: where, Message: "the conflict said on it is no more: the merge policy merges it as it is"}}})
@@ -406,7 +411,7 @@ func mergePost(runDir, repo string, s Settings, r round) int {
 		}
 		files, _ := touched(in.Value)
 		if out := slices.DeleteFunc(slices.Clone(files), func(f string) bool {
-			return slices.Contains(r.Conflicts, f) || slices.Contains(r.Brought, f)
+			return slices.Contains(r.Conflicts, f) || slices.Contains(r.Brought, f) || slices.Contains(r.Own, f)
 		}); len(out) > 0 {
 			for _, f := range out {
 				refused = append(refused, devmark.Refusal{File: f, Rule: conflictRule})
@@ -422,8 +427,9 @@ func mergePost(runDir, repo string, s Settings, r round) int {
 	}
 	a := r.Record
 	n := a.Round + 1
-	this := devmark.Round{N: n, Asked: texts(r.Asked)}
-	v := verdict.Verdict{Status: verdict.Pass, Summary: fmt.Sprintf("round %d on %s: %s merged in", n, where, r.Asked[0].Where),
+	num := reviewRounds(a) + 1 // its number as the review rounds count
+	this := devmark.Round{N: num, Asked: texts(r.Asked)}
+	v := verdict.Verdict{Status: verdict.Pass, Summary: fmt.Sprintf("round %d on %s: %s merged in", num, where, r.Asked[0].Where),
 		Findings: append([]verdict.Finding{rightsFinding(where)}, refusalFindings(where, refused, said)...)}
 	if len(unread) > 0 {
 		v.Findings = append(v.Findings, unreadFinding(where, unread, true))
@@ -449,12 +455,12 @@ func mergePost(runDir, repo string, s Settings, r round) int {
 		}
 		var caps []devmark.Cap
 		var found []verdict.Finding
-		// Its reds sorted against main (#2555): a pending case and a red
-		// on main too are not the merge's, not counted.
+		// Its reds sorted against main (#2555): a red on main too is not
+		// the merge's, not counted.
 		sorted := s
 		sorted.sortCommit = true
 		p, u, caps, found = proven(runDir, repo, at, where, nil, union(a.Acceptance, union(a.Code, a.Tests)), Again(a.Proof), sorted)
-		this.Own, this.OnBase, this.Pending, this.Unsorted = p.Red, p.OnBase, p.Pending, p.Unsorted
+		this.Own, this.OnBase, this.Unsorted = p.Red, p.OnBase, p.Unsorted
 		for _, f := range found {
 			f.Message = strings.ReplaceAll(f.Message, "; its pull request opens as a Draft", "")
 			v.Findings = append(v.Findings, f)
@@ -470,10 +476,13 @@ func mergePost(runDir, repo string, s Settings, r round) int {
 	var out []intent.Intention
 	if failed == "" {
 		this.Result, this.Merge = p.Result, "settled"
-		msg := fmt.Sprintf("Merge branch '%s' into %s\n\nConflicts settled: %s", r.Asked[0].Where, r.Branch, strings.Join(r.Conflicts, ", "))
+		msg := fmt.Sprintf("Merge branch '%s' into %s", r.Asked[0].Where, r.Branch)
+		if len(r.Conflicts) > 0 {
+			msg += "\n\nConflicts settled: " + strings.Join(r.Conflicts, ", ")
+		}
 		mr := map[string]any{"push": msg, "merge": r.Merge, "tree": tree}
 		// Its description rewritten at the merge's head (#2572).
-		a = described(runDir, repo, b, r, a, n, true, left, slices.Concat(notes, unread), mr)
+		a = described(runDir, repo, b, r, a, num, true, left, slices.Concat(notes, unread), mr)
 		if err := writeMergeRequest(runDir, mr); err != nil {
 			return fail(err)
 		}
@@ -481,6 +490,9 @@ func mergePost(runDir, repo string, s Settings, r round) int {
 			return fail(err)
 		}
 		v.Summary += ", its conflicts settled, the tests " + p.Result
+		if r.Behind {
+			v.Summary = fmt.Sprintf("round %d on %s: %s merged in, its red fixed, the tests %s", num, where, r.Asked[0].Where, p.Result)
+		}
 	} else {
 		this.Result, this.Merge = "no-code", "failed"
 		a.Conflict = r.At // no second round at this head
@@ -488,7 +500,11 @@ func mergePost(runDir, repo string, s Settings, r round) int {
 		v.Findings = append(v.Findings, verdict.Finding{Rule: "conflict-not-settled", Level: "warn", Where: where,
 			Message: fmt.Sprintf("%s: nothing pushed; #%d blocked for a person", failed, a.Issue)})
 		why := fmt.Sprintf("its round on pull request %d could not merge %s in: %s", r.MR, r.Asked[0].Where, failed)
-		next := fmt.Sprintf("a person merges %s into `%s`, settles the conflict and pushes, never a rebase; then moves the issue back by its label", r.Asked[0].Where, r.Branch)
+		settle := "settles the conflict"
+		if r.Behind {
+			settle = "fixes the tests"
+		}
+		next := fmt.Sprintf("a person merges %s into `%s`, %s and pushes, never a rebase; then moves the issue back by its label", r.Asked[0].Where, r.Branch, settle)
 		out = append(out, holdFor(repo, a, r, why, next, notes, others)...)
 		if objectedOn(others) {
 			a.Widen = &devmark.Widen{At: r.At, Scope: scopeKey(b.Scope), Objected: true, Draft: b.Draft, Kept: r.Kept}
@@ -510,10 +526,14 @@ func mergePost(runDir, repo string, s Settings, r round) int {
 func mergeBody(x devmark.Round, r round, notes []string, failed string) string {
 	var b strings.Builder
 	base := r.Asked[0].Where
-	if failed == "" {
+	switch {
+	case failed == "" && r.Behind:
+		fmt.Fprintf(&b, "**The developer**, round %d: %s merged in, no conflict, its red on the merge fixed, the tests %s. A merge commit, two parents, nothing rewritten: the checks and the reviewer read it next.\n",
+			x.N, base, x.Result)
+	case failed == "":
 		fmt.Fprintf(&b, "**The developer**, round %d: %s merged in, its conflicts settled (`%s`), the tests %s. A merge commit, two parents, nothing rewritten: the checks and the reviewer read it next.\n",
 			x.N, base, strings.Join(r.Conflicts, "`, `"), x.Result)
-	} else {
+	default:
 		fmt.Fprintf(&b, "**The developer**, round %[1]d: %[2]s not merged in, %[3]s. Nothing pushed; its issue #%[4]d is blocked for a person, who merges %[2]s into `%[5]s` and settles the conflict.\n",
 			x.N, base, failed, r.Record.Issue, r.Branch)
 	}
@@ -521,6 +541,9 @@ func mergeBody(x devmark.Round, r round, notes []string, failed string) string {
 		what := "a file " + base + " changed"
 		if len(r.Edited) > 1 {
 			what = "files " + base + " changed"
+		}
+		if r.Behind {
+			what = "its branch's or " + base + "'s"
 		}
 		fmt.Fprintf(&b, "\nAlso edited, %s: `%s`.\n", what, strings.Join(r.Edited, "`, `"))
 	}

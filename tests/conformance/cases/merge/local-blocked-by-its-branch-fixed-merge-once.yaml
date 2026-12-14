@@ -1,0 +1,59 @@
+case: merge/local-blocked-by-its-branch-fixed-merge-once
+about: >
+  As merge/local-blocked-by-its-branch-merged-in-once, but main, merged
+  in clean, turns the tests red: `!2` is blocked by a cause its own
+  branch holds, `follow` says it behind main, and the developer's round
+  merges main in, its agent fixes the red on the merge, and the merge is
+  pushed: not git's clean merge, its tree holds the agent's fix. The line
+  still blocks it. main moving again, `follow` still knows that head for
+  the developer's merge of main, by its two parents and its trailer: said
+  behind with no record for a round, not merged into again. The next
+  reconcile runs no round; the branch stays at that one merge.
+given:
+  repo: local-fix
+  setup:
+    - "printf 'sub() { echo $(($1 - $2)); }\\nadd() { echo $(($1 + $2)); }\\n' > lib.sh && printf '[ \"$(grep -c \"()\" lib.sh)\" = 2 ]\\n' > tests/test_two_functions.sh && git add lib.sh tests && git commit -qm 'feat: sub'"
+    - |
+      mkdir -p .workline && cat > .workline/config.yaml <<'CFG'
+      forge: local
+      merge: {autonomy: normal}
+      roles:
+        tester:
+          settings:
+            test-command: "sh run-tests.sh {report}"
+      routing: {events: {issue: [developer]}}
+      CFG
+      git add .workline && git commit -qm 'chore: the line config'
+    - |
+      cat > .git/block.sh <<'SH'
+      cat > .git/verdict.json <<EOF
+      {"head": "$(git rev-parse workline/developer/3)", "status": "block", "steps": [{"name": "documentalist", "status": "block", "findings": [{"rule": "checked-not-ancestor", "where": "docs/tech/auth.md", "message": "checked names d2e340e5, a commit the base does not hold"}]}], "findings": [{"rule": "checked-not-ancestor", "where": "docs/tech/auth.md", "message": "checked names d2e340e5, a commit the base does not hold"}]}
+      EOF
+      SH
+      sh .git/block.sh
+run:
+  sh: >
+    workline follow --base main --verdict .git/verdict.json &&
+    workline route reconcile --ai "cmd:sh $FIXTURES/agents/developer-fixes-the-merge.sh" &&
+    git merge-base --is-ancestor main workline/developer/3 && echo main-in &&
+    merged=$(git rev-parse workline/developer/3) && sh .git/block.sh &&
+    echo notes > NOTES.md && git add NOTES.md && git commit -qm 'docs: notes' &&
+    workline follow --base main --verdict .git/verdict.json &&
+    workline route reconcile --ai "cmd:sh $FIXTURES/agents/developer-fixes-the-merge.sh" &&
+    test "$(git rev-parse workline/developer/3)" = "$merged" && echo merged-once &&
+    (git merge-base --is-ancestor workline/developer/3 main || echo not-merged)
+expect:
+  exit: 0
+  stderr:
+    - "verdict-red !2 (warn)"
+    - "the developer's next round merges it in, proves it on the tests and pushes it"
+    - "proof-green merge request 2"
+    - "its head is the developer's merge of main already, still blocked: not merged in again"
+  stderr-lacks: ["merged-at-once", "merged-from-base", "conflict-not-settled"]
+  stdout: ["main-in\nmerged-once\nnot-merged\n"]
+  branches:
+    workline/developer/3:
+      tests/test_two_functions.sh: "= 3 ]"
+  files:
+    .git/workline/merge-requests/2.md:
+      contains: ["state: open", "**Not merged: behind main**", "\"merge\":\"settled\"", "is not merged in again as it moves"]

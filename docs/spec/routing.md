@@ -41,11 +41,11 @@ Verification is what the line checks on its own; validation is what a person
 decides at the end. Writing both before starting is what keeps the machine
 from grading its own work. The engine checks that the three are present and
 not empty, the Verification once the tester wrote it; it does not judge their quality. A section is the text under its
-`## ` or `### ` heading (`work.Sections`): a heading written twice holds
+`## ` or `### ` heading (`worktext.Sections`): a heading written twice holds
 both texts, one naming a Gherkin scenario (`### Scenario: …`) is no
 section but a scenario of the one it lies in, and a thematic break ending a section — the line between the
 person's part and the builder's — is not its text. Each is read by its
-meaning, through one table (`work.Headings`,
+meaning, through one table (`worktext.Headings`,
 [ADR-0039](../adr/0039-issue-sections-are-read-by-meaning-the-kind-is-the-forges.md)):
 a meaning's first heading is the one written, every one is read; today
 each has one, the names above. Other headings, an
@@ -371,7 +371,7 @@ whose result moves the issue to the next. The table is the routing's
 | State | Label | Wakes | Its result moves it to |
 |---|---|---|---|
 | blocked | `workline:blocked` | nobody: its reason on the issue; the product owner reads it again on news ([below](#blocked-read-again)), at once for a developer's Scope ask, a run too big for its role or its runs at their backstop | — |
-| doing | `workline:developing` | nobody: the developer's claim; one with no pull request wakes the developer to let it go, past `claim-hours` or on a change to its body, the day said until then ([#1084](https://github.com/JN0V/workline/issues/1084)); one whose agent wrote no code on the body it still has, or whose pull request merged as part of it or a person closed, is blocked for a person past `claim-hours`, never run again on that input (`no-code-spent`, [#1120](https://github.com/JN0V/workline/issues/1120)), and so on a forge that cannot say how its pull request ended, a close workline is confirmed to have made alone waking the developer ([#2294](https://github.com/JN0V/workline/issues/2294)); one with its pull request open waits on it, said, naming who acts next: a Draft the developer's, its round woken by its checks' end or a red one, a person's only past a cap, its agent's failure or its last round; a change a person made to its body since the code (the engine's own `Blocked by` line aside) is the developer's review round on it ([#1271](https://github.com/JN0V/workline/issues/1271)) | — |
+| doing | `workline:developing` | nobody: the developer's claim; one with no pull request wakes the developer to let it go, past `claim-hours` or on a change to its body, the day said until then ([#1084](https://github.com/JN0V/workline/issues/1084)); one whose agent wrote no code on the body it still has is let go past `claim-hours` and waits on a person, named, never taken again on that body; one whose pull request merged as part of it or a person closed is blocked for a person past `claim-hours`, never run again on that input (`no-code-spent`, [#1120](https://github.com/JN0V/workline/issues/1120)), and so on a forge that cannot say how its pull request ended, a close workline is confirmed to have made alone waking the developer ([#2294](https://github.com/JN0V/workline/issues/2294)); one with its pull request open waits on it, said, naming who acts next: a Draft the developer's, its round woken by its checks' end or a red one, a person's only past a cap, its agent's failure or its last round; a change a person made to its body since the code (the engine's own `Blocked by` line aside) is the developer's review round on it ([#1271](https://github.com/JN0V/workline/issues/1271)) | — |
 | ready | `workline:ready` | the developer | doing |
 | tests | `workline:needs-tests` | the tester | ready |
 | refine | `workline:to-refine` | the product owner | tests |
@@ -479,7 +479,7 @@ whose result moves the issue to the next. The table is the routing's
   after 10 minutes (`state-retry`; before, `state-waits` with the time),
   given what failed at the end of its task, and the code it named if
   its failed run was given it; 2 tries per kind within
-  24 h of that kind's first error (`line.ErrorBudget`). The next error
+  24 h of that kind's first error (`states.ErrorBudget`). The next error
   of the kind, or its 24 h passed, moves the issue to
   `workline:blocked`, the error said (`machine-error-spent`). A new
   input — the state entered anew, the body or labelling changed —
@@ -588,17 +588,24 @@ whose result moves the issue to the next. The table is the routing's
   ([#1410](https://github.com/JN0V/workline/issues/1410)). Said
   lacking again, the step itself moves the issue to
   `workline:blocked` for a person to name its files (`needs-spent`).
-- **No code on the same input, a person's**: the developer's claim
-  whose agent wrote no code, or whose pull request is gone (merged
-  `Part of #n`, a part left, or closed by a person, not by workline),
-  past `claim-hours` with the
-  issue's body unchanged, is not let go to be taken again on that input: the line
-  moves the issue to `workline:blocked`, the claim's label off, the
-  reason written (`no-code-spent`,
-  [#1120](https://github.com/JN0V/workline/issues/1120)). Only a close
-  workline is confirmed to have made wakes the developer again
-  ([#2294](https://github.com/JN0V/workline/issues/2294)). A changed
-  body still lets the claim go at once.
+- **Its pull request gone on the same input, a person's**: the
+  developer's claim whose pull request is gone (merged `Part of #n`, a
+  part left, or closed by a person, not by workline), past
+  `claim-hours` with the issue's body unchanged, is not let go to be
+  taken again on that input: the line moves the issue to
+  `workline:blocked`, the claim's label off, the reason written
+  (`no-code-spent`, [#1120](https://github.com/JN0V/workline/issues/1120)).
+  Only a close workline is confirmed to have made wakes the developer
+  again ([#2294](https://github.com/JN0V/workline/issues/2294)). A
+  changed body still lets the claim go at once.
+- **No code on the same input, waits on a person**: a claim whose agent
+  wrote no code and said nothing of why, past `claim-hours`, wakes the
+  developer, as any claim. Its run lets the claim go, back to Ready,
+  and says the issue waits on its reporter, named, never called (a
+  person of the project for a role's or a bot's issue). Its pick passes
+  the issue over while its body is the one the agent ran on, and the
+  line says it waits on that person (`state-waits`); a change to its
+  body frees it. Never blocked: only its text can change the outcome.
 - **Left free by the developer, due again**
   ([ADR-0059, amended](../adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md#amendment-2026-11-02-a-ready-issue-left-free-wakes-the-developer-again)):
   a wake of the developer records when (`woke`) and the issues it held
@@ -633,7 +640,7 @@ whose result moves the issue to the next. The table is the routing's
   rule before
   [ADR-0060](../adr/0060-the-person-is-on-the-loop.md): the product
   owner's state shows a section it may rewrite now and was not given
-  then (`backlog.Unrevised`). The step is due again, once a review
+  then (`record.Unrevised`). The step is due again, once a review
   (`revise`, the review's hash): the product owner rewrites it, the
   person no longer waited on.
 - **A question past its delay**
@@ -679,7 +686,7 @@ whose result moves the issue to the next. The table is the routing's
   ([#1150](https://github.com/JN0V/workline/issues/1150)).
 - **A person's comment, unread, due again**
   ([#1331](https://github.com/JN0V/workline/issues/1331)): in refine,
-  acted on, a person's comment (`backlog.Counted`) the product owner's
+  acted on, a person's comment (`record.Counted`) the product owner's
   state says it has not read — an answer to the reviewer's question,
   or to its own. The step is due again, once for those comments
   (`state-comment`; `heard` in the record, their count when the line
@@ -1059,8 +1066,8 @@ the loop's tick starts it, each `routing.timed.reconcile` gap
   verdict kept (`line-ran`), once a head; a machine error keeps none, the
   next reconcile runs it again. Each round due: run, not said
   (`round-ran`), unless its branch is checked out (`round-not-run`).
-  Each tester's Draft an objection waits on, unanswered — the review's
-  test findings the developer sent there, or its own objection — its
+  Each tester's Draft an objection waits on, unanswered — the
+  developer's, or one of kind `missing` — its
   answer run (`answer-ran`, `workline test answer`), where the tester
   is routed ([#1265](https://github.com/JN0V/workline/issues/1265)).
   One that wrote no answer is said on the Draft (`answer-none`), not run

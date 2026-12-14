@@ -1,15 +1,15 @@
 ---
 sources:
-  - cmd/workline/main.go#prePushLine
-  - cmd/workline/main.go#docsJudgedRef
-  - cmd/workline/main.go#docsCmd
+  - cmd/workline/hooks.go#prePushLine
+  - cmd/workline/docs.go#docsJudgedRef
+  - cmd/workline/docs.go#docsCmd
   - internal/machine/review/review.go#Docs
   - roles/documentalist/code/documentalist.go#preRun.findSuspects
   - roles/documentalist/code/documentalist.go#rangeFiles
   - roles/documentalist/code/documentalist.go#preRun.checkHygiene
   - roles/documentalist/role.yaml#events
-checked: e81df7b34
-verified: agent:claude-code
+checked: 90c564b2f
+verified: agent:documentalist
 ---
 # Documentalist — at the push
 

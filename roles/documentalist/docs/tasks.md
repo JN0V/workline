@@ -17,8 +17,8 @@ sources:
   - roles/documentalist/role.yaml#settings.whole-chars
   - roles/documentalist/role.yaml#settings.judge-in-parts
   - roles/documentalist/role.yaml#settings.parts-move-checked
-checked: e81df7b34
-verified: agent:claude-code
+checked: 90c564b2f
+verified: agent:documentalist
 ---
 # Documentalist — the agent's tasks
 

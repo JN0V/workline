@@ -359,6 +359,16 @@ func decide(res *Result, f stepFacts) (*stateStep, *StateWrite, error) {
 			return nil, nil, nil
 		}
 	}
+	if !ok && s.Role == developerRole && had {
+		// Its claim's agent wrote no code on this very body, nor said
+		// why: the developer's pick passes it over, and a person's change
+		// to its body is what frees it. Never left with no status, never
+		// Blocked: it waits on its reporter, named.
+		if waits := noCodeWaits(is, comments); waits != "" {
+			res.Findings = append(res.Findings, verdict.Finding{Rule: "state-waits", Level: "info", Where: where, Message: waits})
+			return nil, nil, nil
+		}
+	}
 	if !ok {
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "state-acted", Level: "info", Where: where,
 			Message: fmt.Sprintf("its state, %s, woke the %s already, on the same body and labelling: nothing more to run", s.Name, name)})

@@ -53,7 +53,6 @@ sources:
   - roles/developer/code/review.go
   - roles/developer/code/said.go
   - roles/developer/code/subject.go
-  - roles/developer/code/testfindings.go
   - roles/developer/code/worktree.go
   - roles/product-owner/code/kinds.go
   - roles/product-owner/code/productowner.go
@@ -83,8 +82,8 @@ sources:
   - roles/tester/code/tester.go
   - roles/tester/code/write.go
   - roles/tester/role.yaml
-checked: 6855d082f
-verified: agent:claude-code
+checked: 624716770
+verified: agent:documentalist
 ---
 # Inventory of the coded rules, by role
 

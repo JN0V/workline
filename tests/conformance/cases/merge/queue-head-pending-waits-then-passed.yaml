@@ -1,11 +1,11 @@
 case: merge/queue-head-pending-waits-then-passed
 about: >
-  The same head: `!7` was updated by the queue, is up to date, its own
-  checks still pending, but 31 minutes have passed since the update,
-  past the 30 minutes the queue gives checks. `workline follow` says it
-  is "passed over: checks pending past 30 min" and updates the next
-  accepted pull request, `!8`, alone: main merged into its branch, a
-  merge commit pushed.
+  The same head: `!7` was brought up to date by its developer, is up to
+  date, its own checks still pending, but 31 minutes have passed since
+  the update, past the 30 minutes the queue gives checks. `workline
+  follow` says it is "passed over: checks pending past 30 min" and says
+  the next accepted pull request, `!8`, alone behind main, for its
+  developer to bring up to date: nothing pushed.
 given:
   repo: documented
   config: {merge: {autonomy: cautious}}
@@ -51,10 +51,9 @@ run: {follow: [--base, main]}
 expect:
   status: pass
   summary: "passed over: checks pending past 30 min"
-  findings: [{rule: merged-from-base, where: "#8", message: "main merged into workline/developer/4"}]
-  pushed:
-    workline/developer/4: {MORE.md: "More.", OTHER.md: "Other."}
+  findings: [{rule: merge-refused, where: "#8"}]
   forge:
     merge-requests:
       - {id: 7, merged: false, comments: 0}
-      - {id: 8, merged: false, comments: 0}
+      - {id: 8, merged: false, comment-contains: ["**Not merged: behind main**", "workline:conflict head="]}
+  not-pushed: [workline/developer/4]

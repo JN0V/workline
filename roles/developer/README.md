@@ -4,7 +4,6 @@ sources:
   - defaults/ci/github/workline-develop.yml
   - roles/developer/code/developer.go#Pre
   - roles/developer/code/developer.go#Post
-  - roles/developer/code/developer.go#pick
   - roles/developer/code/developer.go#SettingsFrom
   - roles/developer/code/developer.go#Held
   - roles/developer/code/conflict.go#conflictPre
@@ -12,8 +11,8 @@ sources:
   - roles/developer/code/conflict.go#mergePost
   - roles/developer/code/proof.go
   - roles/developer/code/bounds.go
-checked: 0bbe8345
-verified: human:JN0V
+checked: 624716770
+verified: agent:documentalist
 ---
 # Developer
 
@@ -108,13 +107,13 @@ In `.workline/config.yaml`, under `roles: {developer: {settings: …}}`:
 | Setting | Default | What it does |
 |---|---|---|
 | `claim-label` | `workline:developing` | the label that says the developer took an issue |
-| `claim-hours` | 24 | a claim with no pull request after them is let go, said on the issue; with no code on the same body, blocked for a person ([the pick](docs/pick.md#letting-a-claim-go)) |
+| `claim-hours` | 24 | a claim with no pull request after them is let go, said on the issue; with no code on the same body, it then waits on a person ([the pick](docs/pick.md#letting-a-claim-go)) |
 | `ai-max-tokens` | 500000 | the fresh tokens a run's agent calls may spend, cache reads apart; reached, a Draft |
 | `ai-max-turns` | 300 | the turns one call of its agent may take; reached, a Draft |
 | `ai-max-seconds` | 3600 | what a run waits on its agent, then kills it; reached, a Draft |
 | `proof-seconds` | 900 | how long the project's tests may run on its code; past it, a Draft |
 | `proof-command` | none | the tests on the folders its change touches, `{packages}` in it; none, the whole suite ([the proof](docs/proof.md#what-runs)) |
-| `review-rounds` | 5 | the review rounds disputing a blocking finding on its pull request (twice it of any kind), then a person ([rounds](docs/review-loop.md#rounds-five-disputes-the-five-whys-at-three)) |
+| `review-rounds` | 5 | the review rounds disputing a blocking finding on its pull request (twice it of any kind but a clean merge of `main`), then a person ([rounds](docs/review-loop.md#rounds-five-disputes-the-five-whys-at-three)) |
 | the tester's `test-paths`, `test-homes` | the generic ones | the one definition of a test file: a new test file whose code lives beside the Scope is not listed beyond it ([the bounds](docs/bounds.md#what-it-checks)) |
 | `autonomy` | `normal` | its level, else the project's `autonomy`: `cautious` runs 3 review rounds, `enterprising` 8; `review-rounds` set wins ([autonomy](../../docs/autonomy.md)) |
 

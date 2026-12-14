@@ -2,6 +2,7 @@ package landing
 
 import (
 	"os"
+	"strings"
 	"testing"
 
 	"github.com/JN0V/workline/internal/base/verdict"
@@ -9,13 +10,12 @@ import (
 	"github.com/JN0V/workline/internal/runner"
 )
 
-// Red fixed on main; No person's token: given a developer pull request
-// red at the tester (a block that is not proof-over-time), when a fix
-// merges into main, then the line brings the branch up to date by itself,
-// main merged in as workline's own commit (a trailer of its own), so the
-// checks run again on the new head; and it does not wait for a person's
-// label because of it.
-func TestWeighTakesMainInForATesterBlock(t *testing.T) {
+// A red pull request behind main (#2697, decision 12 of ADR-0078):
+// given a developer pull request red at the tester, when main moves,
+// then the engine merges nothing into it: its branch stays at its head,
+// and the pull request says it is behind main, keeping it current being
+// its developer's; nor does it wait for a person's label because of it.
+func TestWeighSaysBehindForATesterBlock(t *testing.T) {
 	for _, v := range []string{"CI", "GITHUB_ACTIONS", "GITLAB_CI"} {
 		t.Setenv(v, "")
 	}
@@ -47,8 +47,6 @@ func TestWeighTakesMainInForATesterBlock(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	record := "**The developer's record**\n\n" + `<!-- workline:act {"act":"code","issue":1} -->`
-	_ = record
 	if err := l.Comment(forge.Target{Kind: "merge-request", ID: id}, "**The developer's record**\n\n<!-- workline:developer-act {\"act\":\"code\",\"issue\":1} -->", forge.Marker("sticky=developer/code")); err != nil {
 		t.Fatal(err)
 	}
@@ -64,18 +62,15 @@ func TestWeighTakesMainInForATesterBlock(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	tip := run("rev-parse", "workline/developer/1")
-	if tip == head {
-		t.Fatalf("the branch stayed at %s: main, which moved, was not merged in; findings %+v", head, res.Findings)
+	if tip := run("rev-parse", "workline/developer/1"); tip != head {
+		t.Fatalf("main was merged into a red pull request: %s then %s; findings %+v", head, tip, res.Findings)
 	}
-	if _, err := runner.Git(repo, nil, "merge-base", "--is-ancestor", baseTip, tip); err != nil {
-		t.Errorf("main (%s) is not in the new head %s: %v", baseTip, tip, err)
+	comments, err := l.Comments(forge.Target{Kind: "merge-request", ID: id})
+	if err != nil {
+		t.Fatal(err)
 	}
-	if _, err := runner.Git(repo, nil, "merge-base", "--is-ancestor", head, tip); err != nil {
-		t.Errorf("the old head %s is not kept in the new one: nothing is to be rewritten", head)
-	}
-	if ownTrailer(repo, tip) == "" {
-		t.Errorf("the merge commit %s carries no trailer of workline's own: it reads as a person's push", tip)
+	if said := strings.Join(comments, "\n"); !strings.Contains(said, "**Not merged: behind main**") || !strings.Contains(said, runner.Short(baseTip)) {
+		t.Errorf("the pull request does not say it is behind main at %s: %q", runner.Short(baseTip), said)
 	}
 	for _, f := range res.Findings {
 		if f.Rule == "waits-for-a-yes" || f.Rule == "label-ignored" {

@@ -18,8 +18,8 @@ sources:
   - roles/documentalist/code/split.go#retargeted
   - roles/documentalist/code/split.go#headWords
   - roles/documentalist/code/reader.go#readerIntroduced
-checked: e81df7b34
-verified: agent:claude-code
+checked: 90c564b2f
+verified: agent:documentalist
 ---
 # Documentalist — splitting a doc over its budget
 
@@ -73,7 +73,7 @@ The judge refuses a split patch when:
   parts (`patch-off-task`);
 - a doc linking to a part changes more than where its links point, or
   points them elsewhere than the part's new page (`rewritten`);
-- a line of the doc is found in no new page, or twice, unchanged but for
+- a line of the doc is found in no new page, unchanged but for
   a heading's level or where its links point — moved, not rewritten
   (`rewritten`); a reference updated in place, keeping most of its words,
   is fine;

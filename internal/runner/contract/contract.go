@@ -13,7 +13,6 @@ import (
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/line/issue/devmark"
 )
 
 // Step is a role's built-in pre or post: it reads and writes the run
@@ -65,10 +64,6 @@ type Record struct {
 // Code is what the engine and the line ask of the role whose code they
 // merge, beside its steps: the developer's.
 type Code struct {
-	// ProveMerge runs the project's tests whole on at, a merge of the base
-	// into a request made by the engine: the proof that two changes green
-	// apart are green together (#1370).
-	ProveMerge func(rolesDir, repo, at string) devmark.Proof
 	// Guarded says, for a file, the rule that keeps a change to it from
 	// being trusted to its own run, the rules read at the commit at; ""
 	// for any other file.

@@ -81,7 +81,7 @@ func mergeRoundProof(t *testing.T, files map[string]string, change, base contrac
 	}
 	rd := round{MR: 4, Branch: "workline/developer/3", Record: devmark.Act{Act: "code", Issue: 3}, At: head, Merge: main, Base: settledAt, Conflicts: []string{"a.txt"},
 		Asked: []devmark.Asked{{Key: "conflict|" + main, Where: "main", Holds: conflictHolds, Text: "conflicts with main in a.txt"}}}
-	if code := mergePost(runDir, repo, Settings{PendingFile: "tests/conformance/pending.txt"}, rd); code != 0 {
+	if code := mergePost(runDir, repo, Settings{}, rd); code != 0 {
 		t.Fatalf("mergePost exited %d", code)
 	}
 
@@ -105,8 +105,8 @@ func mergeRoundProof(t *testing.T, files map[string]string, change, base contrac
 // Given a merge round whose agent settled the conflict, and a
 // conformance case listed pending that the proof reports red,
 // When the round ends,
-// Then the merge is pushed, and its comment says the case is pending,
-// not counted.
+// Then the merge is pushed, and its comment says the case is red on
+// the base too, not counted: the base sorts it, no pending-file read.
 func TestMergeRoundPendingCaseIsNotCounted(t *testing.T) {
 	const pendingCase = "github.com/JN0V/workline/tests/conformance.TestConformance/routing/ready-overlap-gone-wait-said"
 	red := contract.TestOutcome{Passed: []string{"T.ok"}, Red: []string{pendingCase}, Exit: "exit status 1"}
@@ -116,10 +116,8 @@ func TestMergeRoundPendingCaseIsNotCounted(t *testing.T) {
 	if !pushed {
 		t.Fatalf("a pending case red stopped the merge, nothing pushed, want the merge pushed:\n%s", comment)
 	}
-	for _, want := range []string{"ready-overlap-gone-wait-said", "pending", "not counted"} {
-		if !strings.Contains(comment, want) {
-			t.Errorf("the round's comment lacks %q, want the case said pending, not counted:\n%s", want, comment)
-		}
+	if on := strings.Join(linesWith(comment, "red on the base too"), "\n"); !strings.Contains(on, "ready-overlap-gone-wait-said") {
+		t.Errorf("the round's comment does not name the pending case red on the base too, not counted:\n%s", comment)
 	}
 }
 

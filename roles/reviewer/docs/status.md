@@ -285,7 +285,9 @@ its measure in
   [#1051](https://github.com/JN0V/workline/pull/1051)); a test finding
   sent to the tester
   ([#1300](https://github.com/JN0V/workline/pull/1300)), its "none
-  needed" weighed ([#1316](https://github.com/JN0V/workline/pull/1316)). Ran on
+  needed" weighed ([#1316](https://github.com/JN0V/workline/pull/1316)),
+  until 2026-12-13: since, the developer's round asks it as any finding
+  ([the developer's status](../../developer/docs/status.md)). Ran on
   workline ([#1141](https://github.com/JN0V/workline/pull/1141)) and in
   the V1 rounds
   ([round 3](https://github.com/JN0V/workline/issues/1266#issuecomment-6803875764)).

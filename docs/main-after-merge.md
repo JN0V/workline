@@ -8,13 +8,12 @@ sources:
   - roles/documentalist/code/documentalist.go#preRun.checkHygiene
   - roles/documentalist/code/hygiene.go#Hygiene
   - internal/runner/report/main.go#MainTitle
-  - cmd/workline/main.go#noteBaseRed
+  - cmd/workline/apply.go#noteBaseRed
   - defaults/ci/github/workline.yml#on
   - defaults/ci/github/workline.yml#jobs.gates
   - defaults/ci/github/workline-apply.yml#jobs.main
-checked: e81df7b34
-verified: agent:claude-code
-judged: 9a88170
+checked: 90c564b2f
+verified: agent:documentalist
 judged-in-parts: 9a88170
 ---
 # Main after a merge
