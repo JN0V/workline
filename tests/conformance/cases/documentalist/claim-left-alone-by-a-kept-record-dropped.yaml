@@ -1,0 +1,18 @@
+case: documentalist/claim-left-alone-by-a-kept-record-dropped
+about: "On a person's merge request, a fix whose only change is refused (`citation-unchecked`) leaves a patch that only records `judged`; that record goes to the documentalist's comment, nothing pushed, and the claim that cited why the fix took words out goes with the patch: post narrowing a valid set never blocks the line as an invalid one (ADR-0014, step 4; ADR-0013, amended 2026-10-17)."
+given:
+  repo: documented
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+    - "git checkout -qb feature && sed -i 's/3600/7200/' src/auth/token.go && git commit -qam 'feat(auth): keep users signed in for two hours' && git push -q origin feature && git checkout -q --detach"
+  forge: {merge-requests: [{id: 1, branch: feature, labels: [], comments: []}]}
+run: {role: documentalist, event: merge-request, target: {merge-request: 1}, ai: 'cmd:sh "$FIXTURES/agents/fix-auth-header.sh" sets-judged cites-elsewhere'}
+expect:
+  status: pass
+  agent-calls: 1
+  not-pushed: [feature]
+  findings: [{rule: citation-unchecked, where: docs/tech/auth.md, message: "not a file under the doc's sources"}]
+  files: {"docs/tech/auth.md": {contains: "one hour"}}
+  forge:
+    merge-requests:
+      - {id: 1, comments: 1, comment-contains: "<!-- workline:doc-judged"}

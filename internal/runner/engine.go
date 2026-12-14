@@ -3304,6 +3304,21 @@ func narrowedByPost(r *role.Role, o Options, runDir string, line *routing.Config
 	if err != nil {
 		return nil, fmt.Errorf("post left out/intentions.yaml unreadable: %w", err)
 	}
+	// A claim cites why a patch takes words out: post taking out every
+	// patch leaves its claims citing nothing, and they go with them, never
+	// applied anyway. The agent's own claim with no patch was refused
+	// before post (invalid), asked again as the role allows.
+	if r.Allows("claim") && !slices.ContainsFunc(narrowed, func(i intent.Intention) bool { return i.Kind == "patch" }) &&
+		slices.ContainsFunc(narrowed, func(i intent.Intention) bool { return i.Kind == "claim" }) {
+		narrowed = slices.DeleteFunc(narrowed, func(i intent.Intention) bool { return i.Kind == "claim" })
+		// Write leaves no file for none, and no file reads as none.
+		if err := os.Remove(filepath.Join(runDir, "out", "intentions.yaml")); err != nil && !os.IsNotExist(err) {
+			return nil, err
+		}
+		if err := intent.Write(filepath.Join(runDir, "out", "intentions.yaml"), narrowed); err != nil {
+			return nil, err
+		}
+	}
 	if refused, why := invalid(r, narrowed, line); len(refused) > 0 {
 		return nil, fmt.Errorf("post narrowed the proposals to an invalid set: %s", why)
 	}
