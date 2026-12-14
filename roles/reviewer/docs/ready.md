@@ -1,5 +1,5 @@
 ---
-sources: [roles/reviewer/role.yaml, roles/reviewer/code/reviewer.go, roles/reviewer/code/record.go, roles/reviewer/code/once.go, internal/runner/engine.go, defaults/ci/github/workline.yml, defaults/ci/gitlab/workline.gitlab-ci.yml]
+sources: [roles/reviewer/role.yaml, roles/reviewer/code/reviewer.go, roles/reviewer/code/record.go, internal/runner/engine.go, defaults/ci/github/workline.yml, defaults/ci/gitlab/workline.gitlab-ci.yml]
 checked: 0bbe8345
 verified: human:JN0V
 ---
@@ -108,9 +108,6 @@ AI reads only what is new.
   - A push changing the file of a block that stands asks its lens,
     whosever turn it is
     ([a block stands](verdict.md#a-block-stands-until-a-commit-answers-it)).
-- **A finding judged once keeps its verdict**, the same finding on the
-  same patch: its judge is not asked again, said
-  ([judged once](once.md)).
 - **The head's verdict** still holds every block a review before found,
   while the head still has its cause
   ([a block stands](verdict.md#a-block-stands-until-a-commit-answers-it)).

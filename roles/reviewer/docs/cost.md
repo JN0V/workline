@@ -23,8 +23,7 @@ Part of [the reviewer](../README.md): what a run writes, what it costs, and what
   - one call for the lenses: all of them on a machine, together; one a
     push on a merge request, none on a draft;
   - one judge call for each important finding, up to three when it
-    reads the code it needs, none for one judged before on the same
-    patch ([judged once](once.md)); a spec, one call;
+    reads the code it needs; a spec, one call;
   - a change too large for one call: a call a part
     ([in parts](parts.md)).
 - **Capped** at 300000 tokens a run (`ai-max-tokens`) and by the `*-max`

@@ -12,7 +12,6 @@ sources:
   - roles/reviewer/code/reviewer.go#final
   - roles/reviewer/code/reviewer.go#enforcement
   - roles/reviewer/code/record.go#answering
-  - roles/reviewer/code/once.go#Record.leftTo
 checked: cf8d4d9f
 judged: a5cd2cf
 verified: human:JN0V

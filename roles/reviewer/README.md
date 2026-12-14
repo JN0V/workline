@@ -89,8 +89,7 @@ Step by step, with every rule: [a run on code](docs/run.md).
    to an issue; a choice for a person is asked as a question.
 7. **The judge**: each important finding checked apart, reading the code
    it stands on, and more if it asks; a no quoting the code drops it
-   ([more](docs/judge.md)). One judged before on the same patch keeps its
-   verdict ([judged once](docs/once.md)).
+   ([more](docs/judge.md)).
 8. **The verdict**: rules block; findings warn until measured
    (`ai-findings`); one that blocks stands until a commit answers it
    ([more](docs/verdict.md#a-block-stands-until-a-commit-answers-it)); on a

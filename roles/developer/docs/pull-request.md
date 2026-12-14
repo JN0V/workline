@@ -5,7 +5,6 @@ sources:
   - roles/developer/code/developer.go
   - internal/runner/engine.go
   - internal/runner/agent/claude.go
-  - roles/reviewer/code/once.go
   - internal/line/issue/devmark
 checked: 8891b61fc
 verified: agent:claude-code

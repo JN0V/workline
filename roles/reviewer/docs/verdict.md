@@ -87,11 +87,11 @@ comment hides a line for each.
 
 - **A line**: the lens, the place, the head the review read, yes (kept)
   or no (dropped), the lens's model and the judge's, the title.
-  - What it was judged on: the patch and the finding's key, a yes's
-    independence, a no's reason, so it is not judged again
-    ([judged once](once.md)). A line written before them keys nothing.
+  - What it was judged on: a yes's independence, a no's reason; a line
+    written while lenses read the change holds its patch and the
+    finding's key too.
 - **No line**: a finding shown not verified, a nit, a question for a
-  person, a spec's finding, a verdict kept, not judged again.
+  person, a spec's finding.
 - **Every run's**, for the merge request's life, on GitHub and GitLab:
   each run writes the comment again, the lines before kept, its own
   added. A run that asks no lens keeps them too, and one applied after

@@ -9,75 +9,32 @@ Part of [the reviewer](../README.md): step 7 of [a run](run.md). Step 8, and wha
 
 ## 7. The judge
 
+The judge checks a spec's findings: a change has one reader, which no
+judge checks
+([ADR-0078 §2](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only)).
+
 Apart, for each important finding, at the best independence
-(`judge-at-least`; `judge-at-least-by-role` raises it for a role's
-commits, the developer's to `model`); its level and both models said.
-A no drops it, said (`finding-judged-no`), when the lines it quotes are
-found again ([below](#when-the-judge-reads)). One judged before, the same
-finding on the same patch, keeps its verdict ([judged once](once.md)).
+(`judge-at-least`); its level and both models said. A no drops it,
+said (`finding-judged-no`).
 
 ### What it reads
 
-**What it reads**: the finding, the code it stands on, and what the change
-did within 40 lines of the cause
-([#147](https://github.com/JN0V/workline/issues/147)). The code
-([#127](https://github.com/JN0V/workline/issues/127)) is found with no
-build ([research](../../../docs/research/code-navigation.md)), up to
-`judge-lines-max` lines all together, the rest named with where it lies:
-
-- the function the cause lies in, whole (the symptom's too); none found,
-  or longer than the cap, the 31 lines around it;
-- then, each whole while it fits: the functions the finding names, those
-  the cause's function calls, those calling it, and last a capitalised
-  word opening a sentence that names a function;
-- Go by its own parser, an unexported name looked for in its package only;
-- other languages by a [language pack's row](../../../docs/packs.md#code-navigation)
-  (shell, Python, C, C++, Java, Kotlin, Rust…): a definition pattern and
-  braces, indentation or `end`; a C++ method defined out of its class
-  (`void Class::name() {`) and a destructor too;
-- references by `git grep -w` at the head; a name defined in the cause's
-  file first, then its folder; in more than two other places, named, none
-  shown; test files left out.
-
-### A code comment is not the spec
-
-**A code comment is not the spec**: where the judge is shown the issue's
-text, it is told that the issue and a person's answer in it outrank a
-comment in the code.
-
-- A comment calling a behaviour intended does not drop a finding against
-  the issue's spec.
-- It drops one only when no spec contradicts it, the issue being silent
-  on the behaviour.
-- For a cause not quoted from the issue, the judge is shown the issue
-  for this; never a spec's judge.
+- **The finding**, its cause quoted from the spec, and the spec whole.
+- **For a lens whose judge reads code** (`judge: {reads: code}`):
+  - the code its symptom quotes, and the functions it reaches
+    ([#127](https://github.com/JN0V/workline/issues/127)), found with
+    no build ([research](../../../docs/research/code-navigation.md));
+  - with no symptom, the code the spec names;
+  - up to `judge-lines-max` lines all together, the rest named with
+    where it lies.
 
 ### Its question
 
 **Its question** is the lens's (the front matter of `lenses/<lens>.md`),
-else whether the quoted code fails:
-
-- correctness, edge cases: whether the code quoted fails as the finding
-  says;
-- intent ([#126](https://github.com/JN0V/workline/issues/126)): whether
-  the issue asks what the change does not do, the change touches a
-  file beyond the Scope, listed by the author or not, that the Need does
-  not need, or it removes or breaks a public name the issue neither
-  asks nor needs: the judge sees the removal and the issue. A missing
-  breaking mark is a question for a person, never judged: the judge is
-  not shown the commits. The judge is shown the issue, and for a cause in the
-  issue the whole merge request's change, commits reviewed before
-  included, up to `code-lines-max` lines: a part an earlier push did is
-  refused, not reported missing;
-- claims: whether the code quoted contradicts the claim quoted;
-- simplicity: whether the code quoted, which the change added, holds
-  what the issue's sections and the tester's acceptance tests do not
-  need, and the smaller change the finding names closes the issue as
-  well by deleting it; shown the issue, as intent's judge; only what
-  it keeps warns, the rest of the lens's findings are nits;
-- two findings on one line are each judged by their own lens's question
-  ([#229](https://github.com/JN0V/workline/issues/229)); a refused one is
-  dropped alone, the rest still shown.
+else whether the quoted code fails. Two findings on one line are each
+judged by their own lens's question
+([#229](https://github.com/JN0V/workline/issues/229)); a refused one is
+dropped alone, the rest still shown.
 
 ### A task's behaviour
 

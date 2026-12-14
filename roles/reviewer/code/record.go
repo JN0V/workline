@@ -197,6 +197,25 @@ func ids(list string) []string {
 	return out
 }
 
+// recorded is the record once the commits the lenses read are added:
+// past commits-per-push, it names the lenses that left the rest (#591).
+func (st state) recorded() Record {
+	r := st.Record.add(st.Commits, st.Patches)
+	r.Unproven = r.Unproven || st.UnprovenGiven
+	if st.Upto != "" {
+		r.LeftBy = facets(st)
+	}
+	return r
+}
+
+// leftSaid is what a summary says of the commits left past commits-per-push.
+func (st state) leftSaid() string {
+	if st.Upto == "" {
+		return ""
+	}
+	return fmt.Sprintf("; %d of the %d new commits read, %d left for the next push", st.Fresh-len(st.Left), st.Fresh, len(st.Left))
+}
+
 // add records commits as reviewed, and the patch ids of their changes, once
 // each, and one more run; the blocks kept, the findings judged, and
 // whether every lens read the change. No lens owes them any more, nor
