@@ -6,8 +6,8 @@ sources:
   - roles/tester/code/write.go#testsDone
   - internal/line/issue/devmark/devmark.go#Branch
   - internal/runner/engine.go#proposeBranch
-  - cmd/workline/main.go#localRange
-  - cmd/workline/main.go#roundTree
+  - cmd/workline/route.go#localRange
+  - cmd/workline/develop.go#roundTree
   - internal/runner/engine.go#applier.patch
 checked: 624716770
 verified: agent:documentalist

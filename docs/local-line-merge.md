@@ -1,10 +1,10 @@
 ---
 sources:
-  - cmd/workline/main.go#followCmd
+  - cmd/workline/follow.go#followCmd
   - internal/forge/local_merge.go#Local.AutoMerge
   - internal/forge/local.go#Local.StateOf
   - internal/forge/local.go#Local.SettleMerges
-  - internal/line/landing/uptodate.go#provenUpToDate
+  - internal/line/landing/uptodate.go#upToDate
   - internal/line/landing/refused.go#sayRefused
 checked: 624716770
 verified: agent:documentalist

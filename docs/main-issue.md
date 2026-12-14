@@ -3,8 +3,8 @@ sources:
   - internal/runner/report/main.go
   - internal/runner/report/dryrun.go#WithDryRun
   - internal/runner/report/dryrun.go#keptDryRun
-  - cmd/workline/main.go#keepMain
-  - cmd/workline/main.go#noteBaseRed
+  - cmd/workline/apply.go#keepMain
+  - cmd/workline/apply.go#noteBaseRed
   - internal/line/issue/record/opening.go#Tracking
 checked: 624716770
 verified: agent:documentalist

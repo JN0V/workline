@@ -17,7 +17,7 @@ sources:
   - internal/checks/gate/gate.go#outDir
   - internal/checks/gate/sarif.go#parse
   - internal/line/states/line.go#runGate
-  - cmd/workline/main.go#gateCmd
+  - cmd/workline/gate.go#gateCmd
   - roles/developer/code/bounds.go#ciFiles
   - roles/developer/code/bounds.go#checker.rule
   - roles/committer/role.yaml#duties.writes

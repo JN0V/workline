@@ -2,7 +2,7 @@
 sources:
   - internal/line/landing/merge.go#mergePolicy
   - internal/line/landing/queue.go#queueGroup
-  - internal/line/landing/uptodate.go#upToDateAs
+  - internal/line/landing/uptodate.go#upToDate
   - internal/forge/github_merge.go#github.AutoMerge
   - internal/forge/gitlab_merge.go#gitlab.AutoMerge
 checked: 624716770

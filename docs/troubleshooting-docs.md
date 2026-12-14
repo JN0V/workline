@@ -1,6 +1,6 @@
 ---
 sources:
-  - cmd/workline/main.go#prePushLine
+  - cmd/workline/hooks.go#prePushLine
   - roles/documentalist/code/documentalist.go#changed
   - roles/documentalist/code/documentalist.go#docNames
   - roles/documentalist/code/documentalist.go#touchesNames
