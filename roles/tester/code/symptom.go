@@ -22,6 +22,7 @@ import (
 	"time"
 
 	"github.com/JN0V/workline/internal/base/gitcmd"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/line/issue/testmark"
 	"github.com/JN0V/workline/internal/runner/worktree"
 
@@ -147,7 +148,7 @@ func proveSymptom(repo string, f forge.Forge, id int, parts []int, s Settings) (
 		sym.Why = sym.Said()
 		return sym, err
 	}
-	sym.Why = fmt.Sprintf("its reproduction tests, from merge request %d, are not green on %s at %s: %s", mr.ID, sym.Branch, short(main), v.Summary)
+	sym.Why = fmt.Sprintf("its reproduction tests, from merge request %d, are not green on %s at %s: %s", mr.ID, sym.Branch, wording.Short(main), v.Summary)
 	if len(v.Findings) > 0 {
 		sym.Why += " (" + v.Findings[0].Rule + ": " + v.Findings[0].Message + ")"
 	}
@@ -233,7 +234,7 @@ func symptomGreen(repo string, rec draftRecord, main, draft string, s Settings) 
 		}
 		if theirs != "" {
 			if text, err = merge3(repo, rec.Base, file, theirs, ours); err != nil {
-				return verdict.Verdict{}, "", fmt.Sprintf("its test file %s does not merge over %s: %v", file, short(main), err)
+				return verdict.Verdict{}, "", fmt.Sprintf("its test file %s does not merge over %s: %v", file, wording.Short(main), err)
 			}
 		}
 		path := filepath.Join(tree, filepath.FromSlash(file))

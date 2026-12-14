@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/JN0V/workline/internal/base/gitcmd"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/states/stall"
 	"go.yaml.in/yaml/v3"
@@ -330,7 +331,7 @@ func readForge(g git, o Options, r *Result, before, after string, at time.Time, 
 			case err != nil:
 				unread(fmt.Sprintf("%s's status on %s", forge.Accepted, ref(mr.ID)), err)
 			case !yes:
-				add(Bypass, fmt.Sprintf("unaccepted:%d", mr.ID), fmt.Sprintf("merged without the App's `%s`: %s, head `%s`", forge.Accepted, ref(mr.ID), short(mr.HeadSHA)))
+				add(Bypass, fmt.Sprintf("unaccepted:%d", mr.ID), fmt.Sprintf("merged without the App's `%s`: %s, head `%s`", forge.Accepted, ref(mr.ID), wording.Short(mr.HeadSHA)))
 			}
 		}
 	}
@@ -543,8 +544,6 @@ func orNone(s string) string {
 	}
 	return s
 }
-
-func short(c string) string { return c[:min(7, len(c))] }
 
 func plural(n int, one, many string) string {
 	if n == 1 {

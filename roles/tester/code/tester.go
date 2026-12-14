@@ -22,6 +22,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/JN0V/workline/internal/base/gitcmd"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/runner/worktree"
 
 	"github.com/JN0V/workline/internal/base/mask"
@@ -196,7 +197,7 @@ func prove(repo, base string, s Settings) proven {
 	s.tests = ch.tests
 	// Said "without the new tests": a refusal of this run is the base's,
 	// never read as the new tests not reporting (#2092).
-	baseRun, f := run(repo, ch.base, nil, "", s, "on the base, without the new tests ("+short(ch.base)+")")
+	baseRun, f := run(repo, ch.base, nil, "", s, "on the base, without the new tests ("+wording.Short(ch.base)+")")
 	// No report and exit 0 on the base: a module with no test yet, as
 	// Gradle skips one (NO-SOURCE), is an empty run, none green (#2091).
 	var empty *verdict.Finding
@@ -211,7 +212,7 @@ func prove(repo, base string, s Settings) proven {
 	// that stops at the tests' compiling writes none (Gradle's), and that
 	// is no proof yet either way (#1192).
 	onHead := len(ch.other) > 0
-	headRun, f := run(repo, ch.head, nil, "", s, "on the head "+short(ch.head))
+	headRun, f := run(repo, ch.head, nil, "", s, "on the head "+wording.Short(ch.head))
 	var noReport *verdict.Finding
 	switch {
 	case f != nil && !onHead && f.Rule == "report-missing":
@@ -223,7 +224,7 @@ func prove(repo, base string, s Settings) proven {
 	// there is all a change holding no code yet can prove.
 	redRun := headRun
 	if onHead {
-		if redRun, f = run(repo, ch.base, ch.tests, ch.head, s, "on the base "+short(ch.base)+" with the change's tests"); f != nil {
+		if redRun, f = run(repo, ch.base, ch.tests, ch.head, s, "on the base "+wording.Short(ch.base)+" with the change's tests"); f != nil {
 			if f.Rule != "report-missing" {
 				return refused(refuse("the red-first check did not run", *f))
 			}
@@ -748,7 +749,7 @@ func run(repo, rev string, files []string, from string, s Settings, where string
 	defer done()
 	for _, file := range files {
 		if _, err := gitcmd.Output(tree, "-c", "core.hooksPath=/dev/null", "--literal-pathspecs", "checkout", from, "--", file); err != nil {
-			return ran{}, &verdict.Finding{Rule: "check-error", Where: file, Message: fmt.Sprintf("%s could not be laid on %s: %v", file, short(rev), err)}
+			return ran{}, &verdict.Finding{Rule: "check-error", Where: file, Message: fmt.Sprintf("%s could not be laid on %s: %v", file, wording.Short(rev), err)}
 		}
 	}
 	if len(s.packages) > 0 {
@@ -958,13 +959,6 @@ func uncached(env []string) []string {
 		flags = strings.TrimSpace(flags + " -count=1")
 	}
 	return append(out, "GOFLAGS="+flags)
-}
-
-func short(sha string) string {
-	if len(sha) > 7 {
-		return sha[:7]
-	}
-	return sha
 }
 
 func plural(n int) string {

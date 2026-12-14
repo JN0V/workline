@@ -5,6 +5,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/runner/contract"
 )
 
@@ -36,7 +37,7 @@ func Runs(repo, rev string, s Settings, within time.Duration) *verdict.Finding {
 	if stop := time.Now().Add(within); s.deadline.IsZero() || stop.Before(s.deadline) {
 		s.deadline = stop
 	}
-	r, f := run(repo, rev, nil, "", s, "on "+short(rev))
+	r, f := run(repo, rev, nil, "", s, "on "+wording.Short(rev))
 	if f == nil || f.Rule == "proof-over-time" || f.Rule == "report-missing" && r.failure == exitedZero {
 		return nil
 	}

@@ -7,6 +7,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/release"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/runner"
 )
 
@@ -117,13 +118,13 @@ func finishDryRun(res *Result, d *DryRun) {
 // DryRunSaid is a dry run said in one line: what would hold the release
 // were it cut now, counted by step, or nothing.
 func DryRunSaid(d *DryRun) string {
-	from := "from " + short(d.Head)
+	from := "from " + wording.Short(d.Head)
 	if d.Since != "" {
 		from += ", since " + d.Since
 	}
 	switch {
 	case d.At != "":
-		return fmt.Sprintf("release, a dry run: %s is the release %s already, nothing since to cut", short(d.Head), d.At)
+		return fmt.Sprintf("release, a dry run: %s is the release %s already, nothing since to cut", wording.Short(d.Head), d.At)
 	case len(d.Holds) == 0:
 		return fmt.Sprintf("release, a dry run %s: nothing would hold the release if it were cut now", from)
 	}
@@ -139,12 +140,4 @@ func DryRunSaid(d *DryRun) string {
 		by[i] = fmt.Sprintf("%s %d", s, n[s])
 	}
 	return fmt.Sprintf("release, a dry run %s: %d would hold the release if it were cut now (%s); said, never a block", from, len(d.Holds), strings.Join(by, ", "))
-}
-
-// short is a commit's first seven characters.
-func short(sha string) string {
-	if len(sha) > 7 {
-		return sha[:7]
-	}
-	return sha
 }

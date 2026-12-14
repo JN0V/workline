@@ -16,6 +16,7 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/wording"
 )
 
 // freshTree checks rev out in a repository of its own, apart, and says
@@ -26,7 +27,7 @@ func freshTree(repo, rev string) (tree, at string, done func(), f *verdict.Findi
 	}
 	at, err := freshGit(repo, "rev-parse", "--verify", "--end-of-options", rev+"^{commit}")
 	if err != nil {
-		return fail(fmt.Errorf("%s could not be read: %w", short(rev), err))
+		return fail(fmt.Errorf("%s could not be read: %w", wording.Short(rev), err))
 	}
 	objects, err := freshGit(repo, "rev-parse", "--path-format=absolute", "--git-path", "objects")
 	if err != nil {
@@ -56,12 +57,12 @@ func freshTree(repo, rev string) (tree, at string, done func(), f *verdict.Findi
 	}
 	if _, err := freshGit(tree, "-c", "advice.detachedHead=false", "checkout", "-q", "--detach", at); err != nil {
 		done()
-		return fail(fmt.Errorf("%s could not be checked out: %w", short(at), err))
+		return fail(fmt.Errorf("%s could not be checked out: %w", wording.Short(at), err))
 	}
 	if why, err := notWhole(tree); err != nil || why != "" {
 		done()
 		if err == nil {
-			err = fmt.Errorf("%s is not whole in a fresh tree: %s", short(at), why)
+			err = fmt.Errorf("%s is not whole in a fresh tree: %s", wording.Short(at), why)
 		}
 		return fail(err)
 	}

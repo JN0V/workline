@@ -18,6 +18,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
@@ -57,7 +58,7 @@ func unreproduced(runDir string, t task, intents []intent.Intention, proof verdi
 		who = "@" + t.Author
 	}
 	why := fmt.Sprintf("each test written from its scenarios passes on the base, %s (%s): the bug does not show there, and a fix with no test that failed first proves nothing",
-		short(t.Base), strings.Join(green, ", "))
+		wording.Short(t.Base), strings.Join(green, ", "))
 	next := who + ", how do you reproduce it? The steps, the version and what you see, in a comment or in its steps. " +
 		"With no answer within the product owner's delay (acts.ask.wait), the line blocks it as " + record.NotReproduced + "; it is never turned into a feature"
 	body := record.Said("The tester", "could not reproduce this bug", why, next)

@@ -31,6 +31,7 @@ import (
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/pathglob"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/testmark"
 )
@@ -824,7 +825,7 @@ func (p *proof) body(t curateTask, s Settings, notes []string) string {
 	fmt.Fprintf(&b, "The tester's curator removes %d test%s of `%s` that other tests already hold "+
 		"([ADR-0055](https://github.com/JN0V/workline/blob/main/docs/adr/0055-the-tester-writes-the-acceptance-tests-before-the-code.md)). "+
 		"Proven with no agent, before and after, on %s at `%s`: nothing lost. Merged by the project's merge policy.\n\n",
-		len(p.removed), plural(len(p.removed)), t.Dir, "`"+strings.Join(p.pkgs, "`, `")+"`", short(p.base))
+		len(p.removed), plural(len(p.removed)), t.Dir, "`"+strings.Join(p.pkgs, "`, `")+"`", wording.Short(p.base))
 	b.WriteString("| | Before | After |\n|---|---|---|\n")
 	fmt.Fprintf(&b, "| Tests | %d | %d |\n", len(p.before.tests), len(p.after.tests))
 	fmt.Fprintf(&b, "| Their time | %s s | %s s |\n", num(p.before.seconds), num(p.after.seconds))

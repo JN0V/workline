@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/gitcmd"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/runner/agent"
 )
 
@@ -20,7 +21,7 @@ import (
 func Worktree(repo, rev, tree string) error {
 	if _, err := gitcmd.Output(repo, "-c", "core.hooksPath=/dev/null", "worktree", "add", "--detach", "--quiet", tree, rev); err != nil {
 		RemoveWorktree(repo, tree)
-		return fmt.Errorf("%s could not be checked out: %v", short(rev), err)
+		return fmt.Errorf("%s could not be checked out: %v", wording.Short(rev), err)
 	}
 	return nil
 }
@@ -69,11 +70,4 @@ func RemoveWorktree(repo, tree string) {
 		_ = os.RemoveAll(tree)
 		_, _ = gitcmd.Output(repo, "worktree", "prune")
 	}
-}
-
-func short(sha string) string {
-	if len(sha) > 7 {
-		return sha[:7]
-	}
-	return sha
 }

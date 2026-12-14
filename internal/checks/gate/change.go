@@ -11,6 +11,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/pathglob"
+	"github.com/JN0V/workline/internal/base/wording"
 )
 
 // change is what a merge request changes, against its merge base: the
@@ -157,7 +158,7 @@ func (c *change) checkout(config func(file string) bool) error {
 	}
 	if _, err := gitcmd.Output(c.repo, "-c", "core.hooksPath=/dev/null", "worktree", "add", "--detach", "--quiet", dir, c.base); err != nil {
 		os.RemoveAll(dir)
-		return fmt.Errorf("the merge base %s could not be checked out: %v", short(c.base), err)
+		return fmt.Errorf("the merge base %s could not be checked out: %v", wording.Short(c.base), err)
 	}
 	c.tree = dir
 	for file, kept := range c.files {
@@ -211,11 +212,4 @@ func configFor(checks []Check) func(string) bool {
 		}
 		return false
 	}
-}
-
-func short(sha string) string {
-	if len(sha) > 7 {
-		return sha[:7]
-	}
-	return sha
 }

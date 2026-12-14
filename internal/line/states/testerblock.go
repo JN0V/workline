@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/record"
 )
@@ -69,7 +70,7 @@ func testerBlockSaid(b forge.Backlog, repo string, mr forge.MergeRequest) error 
 	body := fmt.Sprintf("**workline's line** — the verdict on %s is blocked at the tester step, the green proof of the change: %s\n\n"+
 		"No role reads this step: a person decides whether the proof can run here, or the developer changes the code.\n\n"+
 		"<!-- workline:tester-blocked-at %s -->",
-		short(head), oneLine(why), head)
+		wording.Short(head), oneLine(why), head)
 	// The call is posted before the state comment is edited to this head:
 	// a call that fails leaves the head before said, and the next run
 	// calls again.
@@ -80,7 +81,7 @@ func testerBlockSaid(b forge.Backlog, repo string, mr forge.MergeRequest) error 
 		}
 		who := forge.Whom(f, repo, issue)
 		call := fmt.Sprintf("the verdict is blocked at the tester step again, on %s as on %s before it, for the same reason: %s. No role reads this step: please decide whether the proof can run here, or have the developer change the code.",
-			short(head), short(before), reason)
+			wording.Short(head), wording.Short(before), reason)
 		if who == "" {
 			call = "The" + strings.TrimPrefix(call, "the")
 		}

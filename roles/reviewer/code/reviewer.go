@@ -25,6 +25,7 @@ import (
 	"github.com/JN0V/workline/internal/base/release"
 	"github.com/JN0V/workline/internal/base/reviewmark"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/checks/commitmsg"
 	"github.com/JN0V/workline/internal/checks/testdef"
 	"github.com/JN0V/workline/internal/forge"
@@ -1117,7 +1118,7 @@ func found(repo string, st state, lens string, cites bool, v any, on string) (Fi
 		f.Where = fmt.Sprintf("%s:%d", f.Cause.Path, places[0].From)
 	}
 	if f.Where == "" {
-		why := fmt.Sprintf("its cause is not found in %s, as it reads at %s nor among the lines the change removed", f.Cause.Path, short(st.Head))
+		why := fmt.Sprintf("its cause is not found in %s, as it reads at %s nor among the lines the change removed", f.Cause.Path, wording.Short(st.Head))
 		// An important one on a file the change touches goes to its judge,
 		// shown the file: a quote a lens got wrong is no proof the defect
 		// is not there.
@@ -1372,7 +1373,7 @@ func (st state) standingFindings() []verdict.Finding {
 	for _, b := range st.Standing {
 		at := "by a review before"
 		if b.At != "" {
-			at = "reviewing " + short(b.At)
+			at = "reviewing " + wording.Short(b.At)
 		}
 		m := fmt.Sprintf("%s (found %s; no commit since answers it", b.Title, at)
 		if b.Lens == verifierLens { // its cause is not looked for: a fact, not a judgement (#2736)
@@ -2039,13 +2040,6 @@ func clean(p string) string {
 		p = strings.TrimPrefix(p, pre)
 	}
 	return filepath.ToSlash(filepath.Clean(p))
-}
-
-func short(sha string) string {
-	if len(sha) > 7 {
-		return sha[:7]
-	}
-	return sha
 }
 
 func exists(p string) bool { _, err := os.Stat(p); return err == nil }

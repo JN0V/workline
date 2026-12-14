@@ -17,6 +17,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/pathglob"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/checks/codenav"
 	"github.com/JN0V/workline/internal/checks/codepick"
 )
@@ -276,7 +277,7 @@ func reach(repo, head string, tests []string, f Finding, at int, symptomAt int, 
 	}
 	b.WriteString("\n## The code it stands on\n")
 	if limit > 0 {
-		fmt.Fprintf(&b, "\nAs it reads at %s: the function the cause lies in, whole; then the functions the finding names, those the cause's function calls and those calling it, up to %d lines all together (judge-lines-max). Found with no build: a call may be missed, a name taken for another of the same name.\n", short(head), limit)
+		fmt.Fprintf(&b, "\nAs it reads at %s: the function the cause lies in, whole; then the functions the finding names, those the cause's function calls and those calling it, up to %d lines all together (judge-lines-max). Found with no build: a call may be missed, a name taken for another of the same name.\n", wording.Short(head), limit)
 	}
 	cause, ok := place(f.Cause.Path, at, "the cause")
 	if f.Symptom != nil && symptomAt > 0 {

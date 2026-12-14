@@ -16,6 +16,7 @@ import (
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/pathglob"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/runner/agent"
 	"github.com/JN0V/workline/internal/runner/role"
 	"github.com/JN0V/workline/internal/runner/worktree"
@@ -97,7 +98,7 @@ func askVerifier(runDir, repo string, v *Review) {
 	taskOf := func(chars, names int) (string, int, string, []string, string) {
 		shownDiff, all, left, past := cutChange(diff, s.DiffLinesMax, chars)
 		task := fmt.Sprintf("# The change to review\n\nThe commits %s..%s. %s\n\n%s\n%s\n%s\n%s\n## The change\n\n```diff\n%s```\n",
-			short(st.Base), short(st.Head), where, st.Testimony, whatFor(st.Issues, st.Beyond), st.People, st.Roles, shownDiff)
+			wording.Short(st.Base), wording.Short(st.Head), where, st.Testimony, whatFor(st.Issues, st.Beyond), st.People, st.Roles, shownDiff)
 		task += ignoredSaid(ignored, errIgnored, names, canRead)
 		if all > 0 { // what is not shown whole is named
 			read := "Read each in the repository at the head, against the base."

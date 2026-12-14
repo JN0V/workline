@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/gitcmd"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/inspectmark"
 )
@@ -35,10 +36,10 @@ func comment(run Run, shown []inspectmark.Triaged) string {
 	}
 	switch {
 	case n == 0:
-		fmt.Fprintf(&b, "**workline inspector** — no new finding of the gates at %s.\n\n", span(short(run.Head)))
+		fmt.Fprintf(&b, "**workline inspector** — no new finding of the gates at %s.\n\n", span(wording.Short(run.Head)))
 	default:
 		fmt.Fprintf(&b, "**workline inspector** — the gates' %d new %s at %s: %d triaged, %d likely %s.\n\n", n, plural(n, "finding", "findings"),
-			span(short(run.Head)), len(shown), fps, plural(fps, "a false positive", "false positives"))
+			span(wording.Short(run.Head)), len(shown), fps, plural(fps, "a false positive", "false positives"))
 	}
 	b.WriteString("It reads apart from the verdict and never changes it: a finding that blocks still blocks. The gates show each finding beside its line; here, why it matters and the order to fix them.\n\n")
 	for i, t := range shown {
@@ -83,7 +84,7 @@ func task(repo string, s Settings, run Run, asked []inspectmark.Found) string {
 	var b strings.Builder
 	b.WriteString("# The gates' new findings to triage\n\n")
 	fmt.Fprintf(&b, "The project's own tools, its gates, report these findings on the change, each new since the merge base. "+
-		"Their verdict decides whether the change may merge: you never change it. At the head, %s.\n\n", short(run.Head))
+		"Their verdict decides whether the change may merge: you never change it. At the head, %s.\n\n", wording.Short(run.Head))
 	b.WriteString("For each finding to triage, answer one `triage`: why it matters in this project, in its own words, from the code shown; what to change; whether it looks like a false positive, and why; and its place in the order to fix every finding listed here, 1 the first.\n\n")
 	for _, f := range asked {
 		fmt.Fprintf(&b, "## %s — `%s`, %s", f.ID, oneLine(f.Name()), f.Where())
@@ -309,11 +310,4 @@ func sentence(s string) string {
 		return s
 	}
 	return s + "."
-}
-
-func short(sha string) string {
-	if len(sha) > 7 {
-		return sha[:7]
-	}
-	return sha
 }

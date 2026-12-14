@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/devmark"
 	"github.com/JN0V/workline/internal/line/issue/record"
@@ -75,7 +76,7 @@ func mrWaits(res *Result, b forge.Backlog, repo string, doing routing.State, is 
 	if r, ok := refusedOn(b, repo, is.ID, mr); ok {
 		// Its merge was due and the forge refused it: said, never a
 		// review it does not wait on (#1354).
-		msg = fmt.Sprintf("its claim, %s, waits on its pull request #%d, its merge refused at its head %s: %s", doing.Label, mr.ID, short(r.Head), r.Said)
+		msg = fmt.Sprintf("its claim, %s, waits on its pull request #%d, its merge refused at its head %s: %s", doing.Label, mr.ID, wording.Short(r.Head), r.Said)
 		if r.Conflict != "" {
 			msg += fmt.Sprintf("; it waits to be brought up to date with %s", r.Conflict)
 		}

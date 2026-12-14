@@ -25,6 +25,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/wording"
 )
 
 // History is what the curator keeps from one measure to the next.
@@ -168,10 +169,10 @@ func Measure(repo, history string, s Settings) Measured {
 		case red > 0 && red < ran:
 			k.Flaky++
 			v.Findings = append(v.Findings, verdict.Finding{Rule: "test-flaky", Level: "warn", Where: id,
-				Message: fmt.Sprintf("red in %d of %d runs on %s: flaky; an issue naming it and the ecosystem's skip, never deleted (ADR-0055)", red, ran, short(head))})
+				Message: fmt.Sprintf("red in %d of %d runs on %s: flaky; an issue naming it and the ecosystem's skip, never deleted (ADR-0055)", red, ran, wording.Short(head))})
 		case red > 0:
 			v.Findings = append(v.Findings, verdict.Finding{Rule: "test-red", Level: "warn", Where: id,
-				Message: fmt.Sprintf("red in each of the %d runs on %s", ran, short(head))})
+				Message: fmt.Sprintf("red in each of the %d runs on %s", ran, wording.Short(head))})
 		}
 		if !parents[id] {
 			times = append(times, slow{id, k.Seconds})
@@ -184,7 +185,7 @@ func Measure(repo, history string, s Settings) Measured {
 			delete(h.Tests, id)
 		}
 	}
-	h.Measures = append(h.Measures, MeasureTotal{N: n, Date: time.Now().UTC().Format("2006-01-02"), Commit: short(head), Tests: len(all), Seconds: round(suiteSeconds)})
+	h.Measures = append(h.Measures, MeasureTotal{N: n, Date: time.Now().UTC().Format("2006-01-02"), Commit: wording.Short(head), Tests: len(all), Seconds: round(suiteSeconds)})
 	if len(h.Measures) > trendKept {
 		h.Measures = h.Measures[len(h.Measures)-trendKept:]
 	}
@@ -192,7 +193,7 @@ func Measure(repo, history string, s Settings) Measured {
 	var lines []string
 	say := func(format string, a ...any) { lines = append(lines, fmt.Sprintf(format, a...)) }
 	say("- **corpus**: %d test%s, %s s, on %s; the measure took %s s, %d run%s", len(all), plural(len(all)), num(suiteSeconds),
-		short(head), num(time.Since(start).Seconds()), runs, plural(runs))
+		wording.Short(head), num(time.Since(start).Seconds()), runs, plural(runs))
 	switch {
 	case history == "":
 		say("- **history**: none asked (`--history`): no history kept, flakiness over time unmeasured")
@@ -248,7 +249,7 @@ func Measure(repo, history string, s Settings) Measured {
 			return Measured{Verdict: *refuse("the measure was not kept", verdict.Finding{Rule: "history-unwritten", Where: history, Message: err.Error()})}
 		}
 	}
-	v.Summary = fmt.Sprintf("%d test%s, %s s on %s", len(all), plural(len(all)), num(suiteSeconds), short(head))
+	v.Summary = fmt.Sprintf("%d test%s, %s s on %s", len(all), plural(len(all)), num(suiteSeconds), wording.Short(head))
 	if history == "" {
 		v.Summary += "; no history kept"
 	}

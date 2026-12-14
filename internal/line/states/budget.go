@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/states/routing"
 )
@@ -291,7 +292,7 @@ func quotaReruns(res *Result, f forge.Forge, b forge.Backlog, now time.Time, rea
 				continue
 			}
 			if head != "" && head != r.Head {
-				giveUp(fmt.Sprintf("its branch %s moved since (%s, the run's %s): run again, it would act on an old head", r.Branch, short(head), short(r.Head)))
+				giveUp(fmt.Sprintf("its branch %s moved since (%s, the run's %s): run again, it would act on an old head", r.Branch, wording.Short(head), wording.Short(r.Head)))
 				continue
 			}
 		}

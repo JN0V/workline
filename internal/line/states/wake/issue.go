@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
@@ -148,7 +149,7 @@ func render(r *Result, entries []Entry, left int) string {
 				fmt.Fprintf(&b, "- and %d more, not listed here\n", len(list)-shown)
 				break
 			}
-			fmt.Fprintf(&b, "- %s (`%s`, %s)\n", e.Text, short(e.At), e.Day)
+			fmt.Fprintf(&b, "- %s (`%s`, %s)\n", e.Text, wording.Short(e.At), e.Day)
 		}
 		b.WriteString("\n")
 	}
@@ -159,7 +160,7 @@ func render(r *Result, entries []Entry, left int) string {
 		b.WriteString(r.Facts + "\n\n")
 	}
 	if len(r.Unread) > 0 {
-		b.WriteString("**Not read** at " + short(r.Head) + ":\n\n")
+		b.WriteString("**Not read** at " + wording.Short(r.Head) + ":\n\n")
 		for _, u := range r.Unread {
 			b.WriteString("- " + u + "\n")
 		}
