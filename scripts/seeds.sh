@@ -13,8 +13,8 @@ usage: seeds.sh [--seeds N] [--base B] [--shards K] [--out DIR] [<commit>]
   --seeds N   seeded runs in all (default 3000)
   --base B    the first seed (default: the time now, in seconds); seeds B to B+N-1
   --shards K  go test processes side by side, each a slice of the seeds (default 4)
-  --out DIR   where the worktree, the logs and summary.md go
-              (default ~/.cache/workline/seeds/<commit>)
+  --out DIR   where the worktree, the logs and summary.md go: new, empty or
+              an earlier run's (default ~/.cache/workline/seeds/<commit>)
   <commit>    the commit to run (default HEAD)
 The first shard also runs the rest of the simulator once: every trace,
 pair, group and the full chain (SIM_CHAIN=1), whose reds name their issue.
@@ -41,14 +41,39 @@ done
 
 root=$(git rev-parse --show-toplevel)
 sha=$(git -C "$root" rev-parse --verify -q "$commit^{commit}") || { echo "refused: no commit $commit" >&2; exit 3; }
-out=${out:-${XDG_CACHE_HOME:-$HOME/.cache}/workline/seeds/${sha:0:9}}
+# The folder is the script's: its marker, or the default one under the cache.
+# A folder holding anything else is refused, never cleaned.
+mark=.seeds-out
+if [ -z "$out" ]; then
+  out=${XDG_CACHE_HOME:-$HOME/.cache}/workline/seeds/${sha:0:9}
+  mkdir -p "$out" && touch "$out/$mark"
+fi
 mkdir -p "$out"
 out=$(cd "$out" && pwd)
+if [ ! -e "$out/$mark" ]; then
+  [ -z "$(ls -A "$out")" ] || { echo "refused: $out holds files seeds.sh did not write: give a new or empty --out" >&2; exit 3; }
+  touch "$out/$mark"
+fi
+rm -f "$out"/shard-* "$out/summary.md"   # an earlier run's, never read into this one's
+rm -rf "$out/tmp"
 src=$out/src
-rm -rf "$src"
-git -C "$root" worktree prune   # one a run killed before its cleanup
-git -C "$root" worktree add -q --detach "$src" "$sha"
+# The worktree an earlier run left: this run's own path only, never a prune
+# of the person's other worktrees; -f takes the path back when it is gone.
+git -C "$root" worktree remove --force "$src" 2>/dev/null || rm -rf "$src"
+git -C "$root" worktree add -f -q --detach "$src" "$sha"
+pids=()
+# A kill or Ctrl-C stops the shards, every process below them, before the
+# worktree they run in goes.
+stop() {
+  local p
+  for p in "$@"; do
+    stop $(pgrep -P "$p" || true)
+    kill "$p" 2>/dev/null || true
+  done
+}
 trap 'git -C "$root" worktree remove --force "$src" 2>/dev/null || true' EXIT
+trap 'stop "${pids[@]}"; exit 130' INT
+trap 'stop "${pids[@]}"; exit 143' TERM
 mkdir -p "$out/tmp"
 export GOTMPDIR=$out/tmp TMPDIR=$out/tmp
 
@@ -56,7 +81,6 @@ export GOTMPDIR=$out/tmp TMPDIR=$out/tmp
 per=$((seeds / shards))
 start=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 t0=$(date +%s)
-pids=()
 for ((k = 0; k < shards; k++)); do
   b=$((base + k * per)) n=$per
   [ $k -eq $((shards - 1)) ] && n=$((seeds - k * per))
