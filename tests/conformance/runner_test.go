@@ -2,13 +2,13 @@
 // the outside, as docs/spec/conformance.md describes. Any engine that passes
 // them obeys the contract.
 //
-// Cases listed in pending.txt are not expected to pass yet. They still run: a
-// pending case that starts passing fails the suite until it is removed from
-// the list, so the list never lies.
+// A case the engine does not pass yet says so in its file, `red:` naming
+// the open issue that holds its fix; it is skipped, "red: #n", once it
+// failed: it still runs, and a red case that starts passing fails the
+// suite until its `red:` goes, so it never lies (ADR-0078, step 2).
 package conformance
 
 import (
-	"bufio"
 	"bytes"
 	"encoding/json"
 	"fmt"
@@ -17,6 +17,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"sort"
 	"strings"
@@ -79,8 +80,12 @@ type repoSpec struct {
 // caseFile is a case as written. It is read strictly (readCase): a key no
 // field names, at any level, fails the case, never passes unread.
 type caseFile struct {
-	Case   string     `yaml:"case"`
-	About  string     `yaml:"about"`
+	Case  string `yaml:"case"`
+	About string `yaml:"about"`
+	// Red: the open issue that holds the fix of a case the engine does
+	// not pass yet, "#n"; or "draft: <name>", its issue written, not yet
+	// opened. "" for a case that must pass.
+	Red    string     `yaml:"red"`
 	Given  givenSpec  `yaml:"given"`
 	Run    runSpec    `yaml:"run"`
 	Expect expectSpec `yaml:"expect"`
@@ -540,7 +545,6 @@ type result struct {
 
 func TestConformance(t *testing.T) {
 	t.Parallel() // beside the package's slowest tests, each on a machine of its own too
-	pending := readNames(t, "pending.txt")
 	files, _ := filepath.Glob("cases/*/*.yaml")
 	sort.Strings(files)
 	if len(files) == 0 {
@@ -565,10 +569,10 @@ func TestConformance(t *testing.T) {
 			t.Parallel()
 			problems := runCase(t, &c)
 			switch {
-			case pending[c.Case] && len(problems) == 0:
-				t.Errorf("passes now: remove it from pending.txt")
-			case pending[c.Case]:
-				t.Skipf("pending: %s", problems[0])
+			case c.Red != "" && len(problems) == 0:
+				t.Errorf("passes now: take its `red: %s` off, and say so on the issue", c.Red)
+			case c.Red != "":
+				t.Skipf("red: %s: %s", c.Red, problems[0])
 			case len(problems) > 0:
 				t.Errorf("%s\n  %s", c.About, strings.Join(problems, "\n  "))
 			}
@@ -590,6 +594,9 @@ func readCase(file string) (caseFile, error) {
 	dec.KnownFields(true)
 	if err := dec.Decode(&c); err != nil {
 		return c, fmt.Errorf("%s: %v", file, err)
+	}
+	if c.Red != "" && !redIssue.MatchString(c.Red) {
+		return c, fmt.Errorf("%s: red: %q, want an open issue, \"#n\", or \"draft: <name>\"", file, c.Red)
 	}
 	for name, state := range map[string]map[string]any{"given.forge": c.Given.Forge, "run.between": c.Run.Between} {
 		if err := forgeReads(state); err != nil {
@@ -1808,27 +1815,8 @@ func readToolCaches() ([]string, error) {
 	return caches, nil
 }
 
-// readNames reads the case names a list file holds (pending.txt), one a
-// line, # opening a comment.
-func readNames(t *testing.T, file string) map[string]bool {
-	out := map[string]bool{}
-	f, err := os.Open(file)
-	if os.IsNotExist(err) {
-		return out
-	}
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer f.Close()
-	s := bufio.NewScanner(f)
-	for s.Scan() {
-		line := strings.TrimSpace(s.Text())
-		if line != "" && !strings.HasPrefix(line, "#") {
-			out[line] = true
-		}
-	}
-	return out
-}
+// redIssue is what a red case names: its open issue, or its draft.
+var redIssue = regexp.MustCompile(`^(#[1-9][0-9]*|draft: [a-z0-9-]+)$`)
 
 // pushedBeforeApplied is a push landing before a judged run is applied
 // (#375): `pushed`, the same run judged again on the new head, both

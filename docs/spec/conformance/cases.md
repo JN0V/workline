@@ -14,9 +14,19 @@ What a case can give, run and expect beyond the example in
 A case is read strictly, by the YAML library's own check: a key the runner
 does not read, at any level — a misspelled `body-contain`, a `body` it has
 no check for — fails the case, naming the key and its file, whatever
-`pending.txt` says. A case never passes while checking nothing. The forge
+its `red:` says. A case never passes while checking nothing. The forge
 `given` holds, and the edits in `between`, are checked against the
 simulated forge's own state, by the JSON library's.
+
+## Red, its issue named
+
+- **A case the engine does not pass yet** says `red: "#n"`, the open
+  issue that holds its fix; `red: "draft: <name>"` while that issue is
+  written but not yet opened. Nothing else is accepted there.
+- **It still runs**: failing, it is skipped, `red: #n` and its first
+  problem said; passing, it fails the suite until its `red:` goes.
+  There is no pending list
+  ([ADR-0078, step 2](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-2-the-chain-simulated)).
 
 ## Side by side
 

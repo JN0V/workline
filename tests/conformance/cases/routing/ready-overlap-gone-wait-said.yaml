@@ -4,6 +4,7 @@ about: >
   nothing to run" is not a status. #3, its developer woken once for the
   overlap gone, says what it waits on, #5's Scope taken, never
   `state-acted`.
+red: "draft: ready-overlap-gone-wait-said"
 given:
   repo: tested
   config:
