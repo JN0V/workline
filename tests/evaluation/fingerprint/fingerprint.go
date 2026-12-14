@@ -26,6 +26,11 @@ type Parts struct{ Role, Engine, Harness, Case, Settings string }
 
 var names = []string{"role", "engine", "harness", "case", "settings"}
 
+// roundTooling is the round tooling's scorer: it reads the rounds' copies,
+// never a held-out case, so a change to it reuses every measure. Its tool,
+// tests/evaluation/round/, sits below the harness's glob.
+var roundTooling = map[string]bool{"tests/evaluation/round_test.go": true}
+
 func (p Parts) String() string {
 	return fmt.Sprintf("role=%s engine=%s harness=%s case=%s settings=%s", p.Role, p.Engine, p.Harness, p.Case, p.Settings)
 }
@@ -127,10 +132,14 @@ func New(root string, env []string, cli string) (*Set, error) {
 	if err != nil {
 		return nil, err
 	}
-	for i := range harness {
-		harness[i], _ = filepath.Rel(root, harness[i])
+	kept := harness[:0]
+	for _, f := range harness {
+		rel, _ := filepath.Rel(root, f)
+		if !roundTooling[filepath.ToSlash(rel)] {
+			kept = append(kept, rel)
+		}
 	}
-	if s.harness, err = s.files(harness); err != nil {
+	if s.harness, err = s.files(kept); err != nil {
 		return nil, err
 	}
 	data, err := os.ReadFile(filepath.Join(root, "tests", "evaluation", "heldout", "reference.yaml"))

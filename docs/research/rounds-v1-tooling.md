@@ -8,6 +8,7 @@ sources:
   - tests/evaluation/round_test.go#scoreCase
   - tests/evaluation/round_test.go#roundSummary
   - tests/simulator/check_test.go#seeds
+  - tests/evaluation/fingerprint/fingerprint.go#New
 checked: 4148911f5
 verified: agent:claude-code
 ---
@@ -141,10 +142,10 @@ round's folder, then the meaning scorer on the reviewer's findings.
     0) are **not counted**: each chain not merged is listed with its
     state and the line's last words on its issue, for the person to
     read.
-- **Its place**: `round_test.go` sits among the harness's files, which
-  a held-out measure's fingerprint hashes
-  (`tests/evaluation/fingerprint`): merged, it changes that part once,
-  and a measure recorded before is not reused after.
+- **Its place**: `round_test.go` sits among the harness's files, but a
+  held-out measure's fingerprint leaves it out, as it leaves out
+  `tests/evaluation/round/` (`tests/evaluation/fingerprint`): it reads
+  no held-out case, so a measure recorded before is reused after.
 - **Files**: `score/chains.tsv` (a row a chain: state, merge request,
   verdict, merged, a person's yes, fresh tokens), `score/cases.tsv`,
   `score/meaning/` with a judge.
