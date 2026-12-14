@@ -7,12 +7,12 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"regexp"
 	"slices"
 	"strings"
 
 	"go.yaml.in/yaml/v3"
 
+	"github.com/JN0V/workline/internal/base/pathglob"
 	"github.com/JN0V/workline/internal/checks/steer"
 )
 
@@ -269,14 +269,8 @@ func coveringEventPolicies(policies []actionsPolicy, file, enforcement string) [
 // globMatch matches a workflow path pattern as rulesets do: * and ? stay
 // within a directory, ** crosses them. A leading ./ or / is ignored.
 func globMatch(pat, file string) bool {
-	pat = strings.TrimPrefix(strings.TrimPrefix(pat, "./"), "/")
-	re, err := regexp.Compile("^" + globRegexp.Replace(regexp.QuoteMeta(pat)) + "$")
-	return err == nil && re.MatchString(file)
+	return pathglob.Match(strings.TrimPrefix(pat, "/"), file)
 }
-
-// globRegexp turns a quoted pattern's wildcards into a regexp, in one pass
-// without an index to move: `**/` may be no folder, `**` crosses folders.
-var globRegexp = strings.NewReplacer(`\*\*/`, "(?:.*/)?", `\*\*`, ".*", `\*`, "[^/]*", `\?`, "[^/]")
 
 // workflowEvents are the events a workflow's on: key names, as a scalar, a
 // list or a map; a mention in a comment or a string does not count.

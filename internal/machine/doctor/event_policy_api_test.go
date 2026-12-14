@@ -170,6 +170,10 @@ func TestGlobMatch(t *testing.T) {
 		{"./.github/workflows/workline-?.yml", ".github/workflows/workline-a.yml", true},
 		{".github/workflows/workline-?.yml", ".github/workflows/workline-ab.yml", false},
 		{".github/workflows/w+.yml", ".github/workflows/ww.yml", false},
+		{"/.github/workflows/*.yml", ".github/workflows/x.yml", true},
+		{".github/workflows/[ab].yml", ".github/workflows/a.yml", true},
+		{".github/*/**", ".github/workflows/x.yml", true},
+		{".github/w**s/x.yml", ".github/w/s/x.yml", false},
 	} {
 		if got := globMatch(c.pat, c.file); got != c.want {
 			t.Errorf("globMatch(%q, %q) = %v, want %v", c.pat, c.file, got, c.want)
