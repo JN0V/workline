@@ -7,6 +7,7 @@ sources:
   - tests/evaluation/round_test.go#TestRoundChains
   - tests/evaluation/round_test.go#scoreCase
   - tests/evaluation/round_test.go#runFor
+  - tests/evaluation/round_test.go#readChain
   - tests/evaluation/round_test.go#roundSummary
   - tests/simulator/check_test.go#seeds
   - tests/evaluation/fingerprint/fingerprint.go#New
@@ -83,6 +84,13 @@ scripts/round-l.sh score ~/round-l --judge claude:opus
   ([#1266](https://github.com/JN0V/workline/issues/1266)). Each run's
   result is kept in `<copy>/log/`. The person answers on the copies,
   as on any local line: `workline issues label`, `comment`.
+  - The engine drops a repository's run folders past its last 50:
+    each pass copies them into `<copy>/runs/`, and the scorer reads
+    both. A run the engine's tally names and neither folder holds fails
+    the score: its cases and tokens would not be whole.
+  - A step that fails is said and the drive goes on; it exits 1 at its
+    end. A copy whose work tree does not go back to `main` is skipped
+    for that pass.
 - **round.yaml** records the engine, its commit, and each copy: its
   commit, the `main` the chains start from, each issue with the replay
   cases that hold it.

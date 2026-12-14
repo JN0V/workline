@@ -3,11 +3,11 @@ package evaluation
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"slices"
-	"sort"
 	"strings"
 	"testing"
 
@@ -52,6 +52,7 @@ type chain struct {
 	fresh            int    // the fresh tokens of every run on the issue or its merge requests
 	lastWords        string // the line's last comment on the issue, its first line
 	runs             []chainRun
+	lost             []string // its runs the engine dropped and no drive kept
 }
 
 type chainRun struct {
@@ -95,6 +96,10 @@ func TestRoundChains(t *testing.T) {
 				t.Fatalf("%s #%d: %v", cp.Name, is.ID, err)
 			}
 			chains = append(chains, ch)
+			if len(ch.lost) > 0 {
+				t.Errorf("%s #%d: %d runs dropped by the engine, kept by no drive (scripts/round-l.sh drive keeps them): %v; its cases and fresh tokens are not whole",
+					cp.Name, is.ID, len(ch.lost), ch.lost)
+			}
 			for _, name := range is.Cases {
 				c := cases[name]
 				if c == nil {
@@ -185,9 +190,24 @@ func readChain(repo, name, main string, id int, kind string) (*chain, error) {
 	if err != nil {
 		return nil, err
 	}
-	dirs, _ := filepath.Glob(filepath.Join(strings.TrimSpace(string(common)), "workline", "runs", "*", "out", "run.yaml"))
-	sort.Strings(dirs) // a run folder is named for when it started
-	for _, f := range dirs {
+	// The engine drops a run folder 50 runs later; the round's drive keeps
+	// each in <copy>/runs. A run read twice is read once, the engine's first.
+	live := filepath.Join(strings.TrimSpace(string(common)), "workline", "runs")
+	byName := map[string]string{}
+	for _, at := range []string{live, filepath.Join(filepath.Dir(repo), "runs")} {
+		found, _ := filepath.Glob(filepath.Join(at, "*", "out", "run.yaml"))
+		for _, f := range found {
+			if name := filepath.Base(filepath.Dir(filepath.Dir(f))); byName[name] == "" {
+				byName[name] = f
+			}
+		}
+	}
+	names := slices.Sorted(maps.Keys(byName)) // a run folder is named for when it started
+	onChain := func(t forge.Target) bool {
+		return t.Kind == "issue" && t.ID == id || t.Kind == "merge-request" && mine[t.ID]
+	}
+	for _, name := range names {
+		f := byName[name]
 		data, err := os.ReadFile(f)
 		if err != nil {
 			continue
@@ -199,11 +219,24 @@ func readChain(repo, name, main string, id int, kind string) (*chain, error) {
 		if yaml.Unmarshal(data, &r) != nil || r.Target == nil {
 			continue
 		}
-		if r.Target.Kind == "issue" && r.Target.ID == id || r.Target.Kind == "merge-request" && mine[r.Target.ID] {
+		if onChain(*r.Target) {
 			run := filepath.Dir(filepath.Dir(f))
 			ch.runs = append(ch.runs, chainRun{dir: run, role: r.Role, target: *r.Target})
 			for _, c := range runCalls(run) {
 				ch.fresh += c.TokensIn + c.TokensOut - c.TokensCached
+			}
+		}
+	}
+	// A run the engine dropped, kept by no drive: its tally line is all
+	// that is left; the chain's cases and tokens cannot be read whole.
+	if data, err := os.ReadFile(filepath.Join(live, "tally.jsonl")); err == nil {
+		for _, l := range strings.Split(string(data), "\n") {
+			var t struct {
+				Run    string        `json:"run"`
+				Target *forge.Target `json:"target"`
+			}
+			if json.Unmarshal([]byte(l), &t) == nil && t.Target != nil && onChain(*t.Target) && byName[t.Run] == "" {
+				ch.lost = append(ch.lost, t.Run)
 			}
 		}
 	}
@@ -566,5 +599,62 @@ func TestRunForCase(t *testing.T) {
 	c.Run.Role = "reviewer"
 	if res, why := ch.runFor(c); res != nil || why != "not reached: no merge request of the developer's to review" {
 		t.Errorf("the reviewer with no merge request: %+v, %q", res, why)
+	}
+}
+
+// TestReadChainKeptRuns: Given a copy whose engine dropped two of the
+// issue's runs, one kept by the drive in <copy>/runs and one kept by
+// nothing but the engine's tally, and a third both live and kept, When
+// its chain is read, Then the kept run and the live one are read once
+// each, their tokens counted, and the run kept by nothing is said lost.
+func TestReadChainKeptRuns(t *testing.T) {
+	copyDir := t.TempDir()
+	repo := filepath.Join(copyDir, "repo")
+	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
+	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
+	for _, args := range [][]string{{"init", "-q", "-b", "main", repo}, {"-C", repo, "-c", "user.name=T", "-c", "user.email=t@example.invalid", "commit", "-q", "--allow-empty", "-m", "base"}} {
+		if out, err := exec.Command("git", args...).CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, out)
+		}
+	}
+	id, err := (&forge.Local{Repo: repo}).Open("A bug", "It breaks.", []string{"bug"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	live := filepath.Join(repo, ".git", "workline", "runs")
+	kept := filepath.Join(copyDir, "runs")
+	runYAML := fmt.Sprintf("role: tester\ntarget: {kind: issue, id: %d}\n", id)
+	calls := `{"model":"m","tokens-in":10,"tokens-cached":0,"tokens-out":0}` + "\n"
+	for _, f := range []struct{ at, name string }{
+		{kept, "20261214T000000.000000000-tester"}, // dropped, kept by the drive
+		{live, "20261214T000002.000000000-tester"}, // live, and kept too
+		{kept, "20261214T000002.000000000-tester"},
+	} {
+		dir := filepath.Join(f.at, f.name, "out")
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		for name, body := range map[string]string{"run.yaml": runYAML, "calls.jsonl": calls} {
+			if err := os.WriteFile(filepath.Join(dir, name), []byte(body), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	tally := fmt.Sprintf(`{"run":"20261214T000000.000000000-tester","target":{"kind":"issue","id":%d},"calls":1,"fresh":10}
+{"run":"20261214T000001.000000000-tester","target":{"kind":"issue","id":%d},"calls":1,"fresh":10}
+{"run":"20261214T000001.500000000-tester","target":{"kind":"issue","id":%d},"calls":1,"fresh":10}
+`, id, id, id+1)
+	if err := os.WriteFile(filepath.Join(live, "tally.jsonl"), []byte(tally), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	ch, err := readChain(repo, "go", "main", id, "bug")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(ch.runs) != 2 || ch.fresh != 20 || !slices.Equal(ch.lost, []string{"20261214T000001.000000000-tester"}) {
+		t.Fatalf("runs %d, fresh %d, lost %v: want 2, 20, the one run kept by nothing", len(ch.runs), ch.fresh, ch.lost)
+	}
+	if ch.runs[1].dir != filepath.Join(live, "20261214T000002.000000000-tester") {
+		t.Errorf("a run both live and kept is read from the engine's folder, got %s", ch.runs[1].dir)
 	}
 }

@@ -16,7 +16,8 @@ usage: round-l.sh prepare <dir> [--candidate <commit>] [--only cpp,kotlin,go,pyt
   prepare  builds the engine at the candidate (default HEAD) into <dir>/bin,
            then makes each copy in <dir>/<name>: repo/, origin.git, its issues
   drive    a pass is, on each copy, `workline route reconcile` then
-           `workline follow`, as a schedule would; each kept in <copy>/log/
+           `workline follow`, as a schedule would; each kept in <copy>/log/,
+           its run folders in <copy>/runs/
            (--ai: none, claude or cmd:<command>; default none; --passes 1;
            --every 300 seconds between passes)
   score    each chain against the replay cases its issue came from, and the
@@ -101,6 +102,13 @@ drive)
         { echo "$c: reconcile exited $? (read $log/$at-reconcile.err)"; failed=$((failed + 1)); }
       "$wl" follow --repo "$repo" --json >"$log/$at-follow.json" 2>"$log/$at-follow.err" ||
         { echo "$c: follow exited $? (read $log/$at-follow.err)"; failed=$((failed + 1)); }
+      # The engine drops a repository's run folders past its last 50: each
+      # kept in <copy>/runs, where the scorer reads them too.
+      runs=$(git -C "$repo" rev-parse --path-format=absolute --git-common-dir)/workline/runs
+      if [ -d "$runs" ]; then
+        mkdir -p "$dir/$c/runs"
+        cp -a -u "$runs/." "$dir/$c/runs/" || { echo "$c: its run folders not kept"; failed=$((failed + 1)); }
+      fi
       echo "pass $p, $c: $("$wl" issues --repo "$repo" 2>/dev/null | tr '\n' ' ' | cut -c1-300)"
     done
     if [ "$p" -lt "$passes" ]; then sleep "$every"; fi
