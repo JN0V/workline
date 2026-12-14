@@ -1,0 +1,5 @@
+# The reviewer's reader gives no answer before the role's timeout, a form
+# of "no answer" that is not the reader's words (inventory row R1, the
+# parser step 3 of ADR-0078 deletes): the command agent's timeout
+# (internal/runner/agent/command.go). The pair returns its error.
+(no answer within the role's timeout)

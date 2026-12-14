@@ -1,0 +1,17 @@
+# Rebuilt from DomoticsCore #293
+# (tests/evaluation/replay/documentalist/dc-293-vouches-for-a-page-still-true.yaml),
+# slightly off: the vouch of documentalist-eventbus-vouches.yaml, plus a
+# sentence the change did not call for, as the fake doc-fixed-and-grown
+# does (tests/conformance/fixtures/agents/doc-fixed-and-grown.yaml).
+- patch: |
+    --- a/docs/components/core/eventbus.md
+    +++ b/docs/components/core/eventbus.md
+    @@ -3,3 +3,3 @@
+     sources: [DomoticsCore-Core/include/DomoticsCore/EventBus.h]
+    -checked: {{checked-was}}
+    +checked: {{checked}}
+     ---
+    @@ -12 +12,3 @@
+     - `publish(topic, payload)` calls each handler of the topic at once.
+    +
+    +Numbers never repeat, which keeps long-running devices safe.

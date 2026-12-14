@@ -1,0 +1,3 @@
+# Invented: no tester, so no judge, ran on DomoticsCore #167; the judge's
+# yes in its form (judge-red-on-then.yaml).
+- note: "yes: test_boot_log_holds_only_ascii fails on its Then: SystemInfo.h holds the warning sign."

@@ -1,0 +1,42 @@
+# Written fresh for DomoticsCore #167 from its replay case
+# (tests/evaluation/replay/developer/dc-239-adds-the-ascii-test-the-issue-asks.yaml):
+# its Verification asks "a check ... that the DLOG strings in SystemInfo.h
+# contain only ASCII bytes", the owner's send-back on #239 "a test that
+# fails if a non-ASCII byte comes back in SystemInfo's log strings". No
+# tester ran on the real issue. The test reads SystemInfo.h's DLOG_ lines
+# only; with none found it fails, so a moved header never passes it. It
+# replaces an answer rebuilt from a held-out case and keeps nothing of it.
+- patch:
+    file: DomoticsCore-SystemInfo/test/test_systeminfo_log_ascii/test_systeminfo_log_ascii.cpp
+    content: |
+      // SystemInfo's DLOG_ lines hold only ASCII bytes.
+      #include <unity.h>
+      #include <fstream>
+      #include <string>
+
+      static const char* kHeader = "DomoticsCore-SystemInfo/include/DomoticsCore/SystemInfo.h";
+
+      // Scenario: ASCII boot log
+      // Given the previous boot ended unexpectedly and a core dump waits,
+      // When I read the boot diagnostics' lines on the serial console,
+      // Then they hold only ASCII characters.
+      void test_boot_log_holds_only_ascii(void) {
+          std::ifstream header(kHeader, std::ios::binary);
+          TEST_ASSERT_TRUE(header.is_open());  // read from the repository's root
+          int logLines = 0;
+          std::string line;
+          while (std::getline(header, line)) {
+              if (line.find("DLOG_") == std::string::npos) continue;
+              ++logLines;
+              for (unsigned char c : line)
+                  TEST_ASSERT_TRUE(c <= 0x7F);
+          }
+          TEST_ASSERT_TRUE(logLines > 0);  // a DLOG_ line to read
+      }
+
+      int main() {
+          UNITY_BEGIN();
+          RUN_TEST(test_boot_log_holds_only_ascii);
+          return UNITY_END();
+      }
+- covers: {scenario: "ASCII boot log", tests: ["test_boot_log_holds_only_ascii"]}

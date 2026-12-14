@@ -82,6 +82,8 @@ jobs:
         with: {go-version-file: go.mod}
       - uses: ./.github/actions/tests
       # A failure prints its seed and its shrunk script, to freeze as a
-      # named trace before its fix (docs/spec/conformance.md).
-      - run: go test -count=1 -timeout 80m -run TestSeeds ./tests/simulator/
-        env: {SIM_SEED_BASE: "${{ github.run_id }}", SIM_SEEDS: "1000"}
+      # named trace before its fix (docs/spec/conformance.md). The full
+      # chain, from an issue to its merge, runs here too, not on a pull
+      # request (ADR-0078, step 2).
+      - run: go test -count=1 -timeout 80m -run 'TestSeeds|TestChain' ./tests/simulator/
+        env: {SIM_SEED_BASE: "${{ github.run_id }}", SIM_SEEDS: "1000", SIM_CHAIN: "1"}

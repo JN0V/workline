@@ -1,0 +1,49 @@
+# Rebuilt from the trial copy's #3, the developer's answer as the trial
+# kept it (traces/answers/trial-3/05-developer.txt): closing words first,
+# markdown bullets naming each file, a word on what it did not run, then
+# its list; here developer-eventbus-fix.yaml's patch.
+The fix is in, and the Core suite passed. I could not confirm the Wrap test separately because the report files were cleaned up.
+
+- **`EventBus.h`:** `subscribe()` skips 0 and any number still held, so a wrapped counter never hands out a live number again.
+
+I did not run the new test against the unfixed code to confirm it failed first.
+
+- patch:
+    file: DomoticsCore-Core/include/DomoticsCore/EventBus.h
+    content: |
+      // The event bus: subscribe and unsubscribe by id.
+      #pragma once
+      #include <cstdint>
+      #include <functional>
+      #include <map>
+      #include <string>
+
+      namespace DomoticsCore {
+
+      class EventBus {
+      public:
+          using Handler = std::function<void(const std::string&)>;
+
+          // subscribe gives the handler a number no live subscription holds:
+          // after the counter wraps, a number still in use, or 0, is skipped.
+          uint32_t subscribe(const std::string& topic, Handler h) {
+              uint32_t id = nextId++;
+              while (id == 0 || subs_.count(id) != 0) id = nextId++;
+              subs_[id] = {topic, std::move(h)};
+              return id;
+          }
+
+          void unsubscribe(uint32_t id) { subs_.erase(id); }
+
+          void publish(const std::string& topic, const std::string& payload) {
+              for (auto& s : subs_)
+                  if (s.second.first == topic) s.second.second(payload);
+          }
+
+      private:
+          uint32_t nextId = 1;
+          std::map<uint32_t, std::pair<std::string, Handler>> subs_;
+      };
+
+      }  // namespace DomoticsCore
+- note: "subscribe skips a number still in use, and 0: a wrapped counter never hands out a live number again."

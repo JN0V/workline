@@ -1,0 +1,25 @@
+# Rebuilt (invented) for DomoticsCore #167: the warning sign of the two
+# boot lines replaced by a plain word. The real fix, #239, changed
+# SystemInfo.h alone; its words are not kept here. Written whole as the
+# group's base holds it (group_issue_test.go, bootLogLines).
+- patch:
+    file: DomoticsCore-SystemInfo/include/DomoticsCore/SystemInfo.h
+    content: |
+      // SystemInfo's boot diagnostics: what it logs at boot.
+      #pragma once
+
+      #ifndef DLOG_W
+      #define DLOG_W(tag, ...) ((void)0)
+      #endif
+
+      namespace DomoticsCore {
+
+      // initBootDiagnostics logs a warning when the previous boot ended
+      // unexpectedly, and when a core dump waits to be read.
+      inline void initBootDiagnostics(bool unexpected, bool coreDump) {
+          if (unexpected) DLOG_W("SystemInfo", "WARNING: Previous boot ended unexpectedly");
+          if (coreDump) DLOG_W("SystemInfo", "WARNING: core dump waiting");
+      }
+
+      }  // namespace DomoticsCore
+- note: "SystemInfo's boot lines say WARNING: in place of the warning sign."

@@ -1,0 +1,7 @@
+# The developer's round on a reviewer's block it holds wrong, in the form
+# the round's task asks ("a finding you hold wrong: say why in its note,
+# change nothing for it") and the conformance fake
+# developer-objects-no-fix.yaml answers: a note, no patch. Here the stale
+# block of reviewer-blocks-zero-stale.yaml, on the head whose subscribe
+# already skips 0 (developer-eventbus-fix.yaml).
+- note: "I hold this finding wrong: subscribe cannot hand out 0 any more. EventBus.h's loop `while (id == 0 || subs_.count(id) != 0) id = nextId++;` skips 0 after the wrap, and any number still held. Nothing to change for it."

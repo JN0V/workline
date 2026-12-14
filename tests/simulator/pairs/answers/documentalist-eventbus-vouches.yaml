@@ -1,0 +1,15 @@
+# Rebuilt from DomoticsCore #293
+# (tests/evaluation/replay/documentalist/dc-293-vouches-for-a-page-still-true.yaml):
+# the documentalist reads a page still true and vouches for it, no word
+# changed, `checked` moved to the commit judged. Here the event bus page
+# after the person's Wrap fix: subscribe still takes its number from
+# nextId, which still starts at 1. {{checked}} and {{checked-was}} are the
+# commits its task names (fromTask).
+- patch: |
+    --- a/docs/components/core/eventbus.md
+    +++ b/docs/components/core/eventbus.md
+    @@ -3,3 +3,3 @@
+     sources: [DomoticsCore-Core/include/DomoticsCore/EventBus.h]
+    -checked: {{checked-was}}
+    +checked: {{checked}}
+     ---

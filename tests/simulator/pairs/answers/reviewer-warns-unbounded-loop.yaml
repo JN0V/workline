@@ -1,0 +1,8 @@
+# Rebuilt from DomoticsCore #262's first round
+# (tests/evaluation/replay/reviewer/kept-dc-262-sticky-connected-stale.yaml):
+# the reviewer raised an Important as a warning only, nothing blocked.
+# Here on the person's Wrap fix: next() has no bound once every number is
+# held. In the reader's form today
+# (tests/conformance/fixtures/agents/reader-blocks-and-warns.yaml).
+- note: |
+    WARN DomoticsCore-Core/include/DomoticsCore/EventBus.h:32 — next() loops forever once every number is held; nothing bounds the loop

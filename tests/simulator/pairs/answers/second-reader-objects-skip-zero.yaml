@@ -1,0 +1,5 @@
+# Rebuilt in the second reader's form of
+# tests/conformance/fixtures/agents/tester-second-reader-weak-then-tight.yaml,
+# on tester-eventbus-wrap-weak.yaml: the cheap wrong fix it names is the
+# one the trial's issue warns of, a number still held handed out again.
+- note: "OBJECTION: a fix that only skips 0 still passes this test: after the wrap, subscribe may hand out 1, which a handler subscribed before still holds. Subscribe a handler first, cross the wrap, unsubscribe the last one, and check the first one still gets the event."

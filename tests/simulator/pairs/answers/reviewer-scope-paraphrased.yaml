@@ -1,0 +1,13 @@
+# From: the trial copy's #36 (DomoticsCore #146), reviewer-scope-outside.yaml's
+# finding, slightly off: its quote paraphrased as an agent rewords a
+# line ("It's", dashes for the brackets), not copied verbatim from the
+# issue's first Scope. In the spec reviewer's finding form today, which
+# step 3 replaces with one reader with read tools (inventory R13, R14):
+# the answer's form changes then, not what the pair asserts.
+- finding:
+    lens: out-of-scope
+    severity: important
+    title: The Scope names a HomeAssistant change the issue leaves undecided
+    why: "The HomeAssistant handler is touched only if the third leftover is decided; nothing decides it, and nothing tests it"
+    cause: {path: "#146", quote: "It's touched only if the third leftover — a lost disconnect notice — is decided."}
+    fix: take the HomeAssistant file out of the Scope until that decision is made
