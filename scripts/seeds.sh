@@ -82,7 +82,7 @@ failed=$(cat "$out"/shard-*.json | grep -h '"Action":"fail"' |
   sed -n 's/.*"Test":"\([^"]*\)".*/\1/p' | sort -u || true)
 codes=$(cat "$out"/shard-*.exit | paste -sd ' ')
 count() { [ -z "$1" ] && echo 0 || printf '%s\n' "$1" | wc -l; }
-bullets() { [ -n "$1" ] && printf '%s\n' "$1" | sed "s/^/- $2/; s/\$/$2/" || echo "None."; }
+bullets() { [ -n "$1" ] && printf '%s\n' "$1" | sed "s/^/- ${2-}/; s/\$/${2-}/" || echo "None."; }
 
 verdict=pass
 [ -n "$reds" ] && verdict=red
