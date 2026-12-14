@@ -102,11 +102,14 @@ func TestStatesMoveExclusive(t *testing.T) {
 }
 
 // A project's table replaces the shipped one; one the line cannot read is
-// refused as a config error.
+// refused as a config error: a `next` or a `needs` naming no other state.
 func TestStatesProjectTable(t *testing.T) {
 	cfg := shipped(t, "routing: {states: [{name: a, label: x}, {name: b, label: y, role: tester, next: a}], max-hops: 3}\n")
 	if len(cfg.States) != 2 || cfg.MaxHops != 3 {
 		t.Errorf("the project's table: %+v, max-hops %d", cfg.States, cfg.MaxHops)
+	}
+	if s, _ := shipped(t, "").State("ready"); s.Needs != "tests" {
+		t.Errorf("the shipped ready needs %q, want tests", s.Needs)
 	}
 	if shipped(t, "").MaxHops != 8 {
 		t.Error("the shipped max-hops is not 8")
@@ -116,6 +119,8 @@ func TestStatesProjectTable(t *testing.T) {
 		"routing: {states: [{name: a, label: x}, {name: a, label: y}]}\n",
 		"routing: {states: [{name: a, label: x}, {name: b, label: x}]}\n",
 		"routing: {states: [{name: a, label: x, next: z}]}\n",
+		"routing: {states: [{name: a, label: x, needs: z}]}\n",
+		"routing: {states: [{name: a, label: x, needs: a}]}\n",
 	} {
 		if _, err := Load(configured(t, bad)); !role.IsConfigError(err) {
 			t.Errorf("%s: %v, want a config error", bad, err)

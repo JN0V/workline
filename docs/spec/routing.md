@@ -376,6 +376,14 @@ whose result moves the issue to the next. The table is the routing's
 | tests | `workline:needs-tests` | the tester | ready |
 | refine | `workline:to-refine` | the product owner | tests |
 
+- **`needs`**: a state may name the state whose role writes an issue's
+  acceptance tests before its own role takes it. The shipped ready
+  says `needs: tests`; no other state needs any. An issue there
+  without its tests is counted apart and goes back
+  ([room in the next state](#room-in-the-next-state)). A project's
+  table that leaves it out waits for no tests; one naming no other
+  state is refused.
+
 - **Read by a pure function** of the issue's labels
   (`routing.Config.Wakes`); an issue bearing two takes the first row
   listed.
@@ -909,9 +917,9 @@ a step starts only when the state it moves the issue to has room.
   The reconciler counts a step it starts in its next state already, so
   the steps after it in the same run see it there.
 - **What the developer can take**, alone, in its state ([amended](../adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md#amendment-2026-11-02-a-limit-counts-what-can-be-pulled)):
-  an issue there that waits for its tests (named scenarios, no tester's
-  Draft open, no proof kind recorded, where the project routes the
-  tester), or on another open issue, or has parts, or whose Scope
+  an issue there that waits for its tests (its state's `needs`, named
+  scenarios, no tester's Draft open, no proof kind recorded, where the
+  project routes the tester), or on another open issue, or has parts, or whose Scope
   names a file a claim holding code changes (an open pull request
   closes it, or is part of it,
   [amended](../adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md#amendment-2026-11-03-a-claim-with-no-code-holds-no-scope);
@@ -937,8 +945,9 @@ a step starts only when the state it moves the issue to has room.
   The tick's backlog trigger counts Ready the same way
   ([#2708](https://github.com/JN0V/workline/issues/2708)).
 - **To its tests**: a ready issue still waiting for them goes to the
-  tester's state, by rule, no agent (`state-untested`), whether the
-  developer was woken on it or not. Each move wakes the tester: the
+  state its `needs` names, the tester's, by rule, no agent
+  (`state-untested`), whether the developer was woken on it or not.
+  Each move wakes the tester: the
   reconciler counts it in `reconcile-max`, after the rounds and the
   steps due. How to
   undo it is said in the line's

@@ -25,10 +25,12 @@ max-handoffs: 3
 # state wakes its role, when the project routes that role on `issue`; the
 # role's result moves the issue to `next`. Listed in the order that
 # settles an issue bearing two. A project's list replaces this one.
+# `needs`: the state whose role writes an issue's tests before this
+# state's role takes it; one here without them goes back there, by rule.
 states:
   - {name: blocked, label: "workline:blocked"}                                 # its reason on the issue; nobody woken
   - {name: doing,   label: "workline:developing"}                              # the developer's claim (ADR-0054)
-  - {name: ready,   label: "workline:ready",       role: developer, next: doing}
+  - {name: ready,   label: "workline:ready",       role: developer, next: doing, needs: tests}
   - {name: tests,   label: "workline:needs-tests", role: tester,    next: ready}
   - {name: refine,  label: "workline:to-refine",   role: product-owner, next: tests}
 # The state steps run on one issue, at most: past it, Blocked, the count

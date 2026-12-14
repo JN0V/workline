@@ -1,0 +1,32 @@
+case: routing/state-needs-sends-an-untested-issue-back
+about: >
+  A state's `needs` names the state that writes what an issue needs
+  before its role takes it: here a project's own table, whose `build`
+  state, woken for a role of its own, `needs: tests`. An issue there
+  whose Validation names a scenario, no tester's Draft nor proof kind
+  standing for it, goes to Tests by rule, no agent, as a ready issue
+  does in the shipped table. In CI, listed due; nothing written here.
+given:
+  repo: tested
+  config:
+    routing:
+      events: {issue: [tester, prompt-only]}
+      states:
+        - {name: blocked, label: "workline:blocked"}
+        - {name: build, label: "workline:build", role: prompt-only, needs: tests}
+        - {name: tests, label: "workline:needs-tests", role: tester, next: build}
+  forge:
+    issues:
+      - id: 1
+        title: "Add"
+        labels: ["workline:build"]
+        body: "## Need\n\nI want to add.\n\n## Validation\n\n- **Two and three:** Given the library, When I add 2 and 3, Then I get 5.\n"
+run: {route: reconcile, open-merge-request: true, ai: "fake:tester-two-scenarios", input: {reconcile: list}}
+expect:
+  status: pass
+  agent-calls: 0
+  findings:
+    - {rule: state-untested, level: warn, where: "#1", message: "the prompt-only does not take it before its tests: to tests"}
+  forge:
+    issues:
+      - {id: 1, labels: ["workline:build"], comments: 0}

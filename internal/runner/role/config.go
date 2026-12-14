@@ -47,7 +47,7 @@ var (
 			"handoffs":      {keys: map[string]*shape{"from": free, "to": free}}, // a list: each item
 			"max-handoffs":  free,
 			"fail-fast":     free,
-			"states":        {keys: map[string]*shape{"name": free, "label": free, "role": free, "next": free}}, // a list: each item
+			"states":        {keys: map[string]*shape{"name": free, "label": free, "role": free, "next": free, "needs": free}}, // a list: each item
 			"max-hops":      free,
 			"reconcile-max": free,
 			"wip":           free, // a state's name: its limit (ADR-0059, decision 9), checked by the routing
