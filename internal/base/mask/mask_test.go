@@ -1,4 +1,4 @@
-package forge
+package mask
 
 import (
 	"strings"

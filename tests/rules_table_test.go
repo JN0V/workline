@@ -528,7 +528,7 @@ func writeRulesTable(found map[ruleSite]bool, data string) string {
 
 // ruleRole seeds a new line's role from its file, as the inventory groups
 // them: roles/<name>/ is the role's; the backlog, the issue's record and
-// work the product owner's; the runner's report the report's; the rest
+// work the product owner's; the commands' report the report's; the rest
 // of the line and the runner the engine's; the machine's packages the
 // doctor's; base and the checks born in the kit (commitmsg, testdef) the
 // kit's; any other check is named by its directory under
@@ -545,6 +545,8 @@ func ruleRole(file string) string {
 	switch {
 	case len(parts) > 2 && parts[0] == "roles":
 		return parts[1]
+	case len(parts) > 3 && parts[0] == "cmd" && parts[2] == "report":
+		return "report"
 	case len(parts) > 2 && parts[0] == "internal":
 		switch parts[1] {
 		case "backlog":
@@ -555,9 +557,6 @@ func ruleRole(file string) string {
 			}
 			return "engine"
 		case "runner":
-			if sub(2) == "report" {
-				return "report"
-			}
 			return "engine"
 		case "machine":
 			return "doctor"

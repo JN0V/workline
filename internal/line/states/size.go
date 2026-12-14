@@ -18,6 +18,7 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/scale"
+	"github.com/JN0V/workline/internal/base/tokens"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/record"
@@ -87,20 +88,6 @@ func (r Record) Fresh() int {
 	return n
 }
 
-// Tokens says a count of tokens short: 950, 10.5k, 400k, 1.6M.
-func Tokens(n int) string {
-	trim := func(f float64, unit string) string {
-		return strings.TrimSuffix(fmt.Sprintf("%.1f", f), ".0") + unit
-	}
-	switch {
-	case n < 1000:
-		return fmt.Sprint(n)
-	case n < 1000000:
-		return trim(float64(n)/1000, "k")
-	}
-	return trim(float64(n)/1000000, "M")
-}
-
 // Normal is one normal: Tokens, the 85th percentile of N values when
 // Measured, else the seed; 0 and not measured, no seed (a role with no
 // ai-max-tokens).
@@ -113,9 +100,9 @@ type Normal struct {
 func (n Normal) said() string {
 	switch {
 	case n.Measured:
-		return Tokens(n.Tokens) + " (p85)"
+		return tokens.Tokens(n.Tokens) + " (p85)"
 	case n.Tokens > 0:
-		return Tokens(n.Tokens) + " (seed)"
+		return tokens.Tokens(n.Tokens) + " (seed)"
 	}
 	return "none (no ai-max-tokens)"
 }
@@ -424,9 +411,9 @@ func doneByMR(f forge.Forge, b forge.Backlog, is forge.Issue) (bool, error) {
 
 func (p Past) said() string {
 	if p.Role != "" {
-		return fmt.Sprintf("#%d (%s): a %s run of %s, past its normal of %s", p.Issue, p.Kind, p.Role, Tokens(p.Spent), Tokens(p.Normal))
+		return fmt.Sprintf("#%d (%s): a %s run of %s, past its normal of %s", p.Issue, p.Kind, p.Role, tokens.Tokens(p.Spent), tokens.Tokens(p.Normal))
 	}
-	return fmt.Sprintf("#%d (%s): %s, past its normal of %s", p.Issue, p.Kind, Tokens(p.Spent), Tokens(p.Normal))
+	return fmt.Sprintf("#%d (%s): %s, past its normal of %s", p.Issue, p.Kind, tokens.Tokens(p.Spent), tokens.Tokens(p.Normal))
 }
 
 // p85 is the 85th percentile of values, by nearest rank.
@@ -505,7 +492,7 @@ func sizeComment(s *Sizes, roles []string) string {
 		}
 		b.WriteString("\n")
 	}
-	fmt.Fprintf(&b, "\nA seed: %s an issue, a run its role's `ai-max-tokens`; doubled for an issue of effort %s.\n\n", Tokens(issueSeed), scale.Effort.Name(effortHigh()))
+	fmt.Fprintf(&b, "\nA seed: %s an issue, a run its role's `ai-max-tokens`; doubled for an issue of effort %s.\n\n", tokens.Tokens(issueSeed), scale.Effort.Name(effortHigh()))
 	b.WriteString("**Open issues past their normal**:")
 	if len(s.Past) == 0 {
 		b.WriteString(" none.\n")

@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
+	"github.com/JN0V/workline/internal/base/mask"
 	"github.com/JN0V/workline/internal/base/verdict"
-	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/docmark"
 )
 
@@ -277,7 +277,7 @@ var exampleTimeout = 10 * time.Minute
 // a finding and a merge request's list can show, its secrets masked.
 func outputSaid(out string, err error) string {
 	var lines []string
-	for _, l := range strings.Split(forge.Mask(out), "\n") {
+	for _, l := range strings.Split(mask.Mask(out), "\n") {
 		if l = strings.TrimSpace(l); l != "" {
 			lines = append(lines, l)
 		}

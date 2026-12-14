@@ -8,6 +8,7 @@ package productowner
 
 import (
 	"fmt"
+	"github.com/JN0V/workline/internal/base/tokens"
 	"github.com/JN0V/workline/internal/line/issue/testmark"
 	"slices"
 	"strconv"
@@ -115,7 +116,7 @@ func predictSaid(b forge.Backlog, open []forge.Issue, is forge.Issue, st *record
 		said += " (no `split`: " + why + ")"
 	}
 	return fmt.Sprintf("Its size, before `ready`: predict what the line's runs on it will spend, from its %s's files, its scenarios and its effort, against its normal here: %s fresh tokens an issue of its kind (%s). Well past it: %s. Within it, nothing more.\n",
-		worktext.Name(worktext.Scope), states.Tokens(n), from, said)
+		worktext.Name(worktext.Scope), tokens.Tokens(n), from, said)
 }
 
 // spentSaid is what is spent so far against its normal and its backstop,

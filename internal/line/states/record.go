@@ -12,6 +12,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/JN0V/workline/internal/base/tokens"
 	"github.com/JN0V/workline/internal/line/issue/testmark"
 	"slices"
 	"strings"
@@ -372,7 +373,7 @@ func recordBody(r Record, role string) string {
 		said = fmt.Sprintf("**workline's line** keeps this record while the issue is blocked, %d state %s before; moved out of Blocked by a person, its count starts again.", r.Hops, plural(r.Hops, "step", "steps"))
 	}
 	if n := r.Fresh(); n > 0 {
-		said += fmt.Sprintf(" %s fresh tokens spent on it so far.", Tokens(n))
+		said += fmt.Sprintf(" %s fresh tokens spent on it so far.", tokens.Tokens(n))
 	}
 	if r.Person != "" {
 		said += " The line leaves it in ready: a person put workline:ready back after the tester refused this issue and the line blocked it, saying it is ready without a tester's test: the line leaves it in ready, the developer takes it, the tester is not run."

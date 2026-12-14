@@ -7,8 +7,8 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/judgepick"
 	"github.com/JN0V/workline/internal/base/reviewmark"
-	"github.com/JN0V/workline/internal/runner/judgemark"
 )
 
 // After the run on ready, AI reads only what is new (ADR-0050, step 6):
@@ -138,7 +138,7 @@ func judgedBefore(rec Record, lens string, same reviewmark.Answered, floor strin
 		if j.Lens != lens || j.Patch != same.Patch || j.Finding != same.Finding {
 			continue
 		}
-		if j.Yes && judgemark.Levels[j.Level] < judgemark.Levels[floor] {
+		if j.Yes && judgepick.Levels[j.Level] < judgepick.Levels[floor] {
 			return reviewmark.Answered{}, false
 		}
 		return j, true

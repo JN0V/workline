@@ -4,10 +4,10 @@ sources:
   - internal/runner/engine.go#Result
   - internal/runner/agent/agent.go#Call
   - internal/runner/engine.go#callAgent
-  - internal/runner/report/report.go#Write
+  - cmd/workline/report/report.go#Write
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:propose.artifacts
-  - internal/runner/report/summary.go#AppendSummary
-  - internal/runner/report/summary.go#Summary
+  - cmd/workline/report/summary.go#AppendSummary
+  - cmd/workline/report/summary.go#Summary
   - internal/runner/engine.go#RunsDir
   - internal/forge/forge.go#Forge
   - internal/forge/review.go#LineReviewer

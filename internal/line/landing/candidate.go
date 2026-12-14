@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/JN0V/workline/internal/base/release"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/record"
@@ -473,7 +474,7 @@ func untried(repo, tagged, btip string) (string, error) {
 			return "", err
 		}
 		now := func() (string, error) { return runner.Git(repo, nil, "show", btip+":"+p) }
-		if !OnlyBumps(p, diff, now) {
+		if !release.OnlyBumps(p, diff, now) {
 			more = append(more, "`"+p+"`")
 		}
 	}

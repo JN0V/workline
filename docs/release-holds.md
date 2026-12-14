@@ -3,7 +3,7 @@ sources:
   - internal/line/states/hold.go#releaseHolds
   - internal/line/states/hold.go#waitHolds
   - internal/forge/hold.go#HoldLabel
-  - internal/line/landing/release/release.go#Settings.IsBranch
+  - internal/base/release/release.go#Settings.IsBranch
   - internal/forge/hold.go#github.Holding
   - internal/forge/hold.go#gitlab.Holding
   - defaults/ci/github/workline.yml#jobs.propose

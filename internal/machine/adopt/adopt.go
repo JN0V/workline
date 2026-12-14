@@ -1,4 +1,4 @@
-package routing
+package adopt
 
 import (
 	"bytes"
@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/JN0V/workline/internal/line/states/routing"
 	"go.yaml.in/yaml/v3"
 )
 
@@ -112,7 +113,7 @@ func AddReviewer(repo string) (steps []string, changed bool, err error) {
 	events := child(child(top, "routing"), "events")
 	line := value(events, "merge-request")
 	if line == nil {
-		c, err := Load(repo)
+		c, err := routing.Load(repo)
 		if err != nil {
 			return nil, false, err
 		}

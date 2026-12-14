@@ -9,7 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/JN0V/workline/internal/runner/judgemark"
+	"github.com/JN0V/workline/internal/base/judgepick"
 	"github.com/JN0V/workline/internal/runner/worktree"
 	"io"
 	"io/fs"
@@ -30,10 +30,10 @@ import (
 	"github.com/JN0V/workline/internal/base/inputname"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/pathglob"
+	"github.com/JN0V/workline/internal/base/release"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/record"
-	"github.com/JN0V/workline/internal/line/landing/release"
 	"github.com/JN0V/workline/internal/line/states/routing"
 	"github.com/JN0V/workline/internal/runner/agent"
 	"github.com/JN0V/workline/internal/runner/contract"
@@ -4139,7 +4139,7 @@ func askJudge(o Options, res *Result, runDir string, v *verdict.Verdict, a *atte
 	}
 	spec := os.Getenv("WORKLINE_JUDGE")
 	if spec == "" {
-		spec = judgemark.Pick(o.AI, last)
+		spec = judgepick.Pick(o.AI, last)
 	}
 	judgeRole, err := role.Load(o.RolesDir, "judge")
 	if err != nil {
@@ -4157,7 +4157,7 @@ func askJudge(o Options, res *Result, runDir string, v *verdict.Verdict, a *atte
 	ans, err := judge.Ask(spec, bounded, q.Question, q.Material)
 	err = res.cutShort(err)
 	res.Calls = append(res.Calls, ans.Call) // its tokens count too; it is not the role's agent
-	level := judgemark.Independence(spec, ans.Model, o.AI, authorModels)
+	level := judgepick.Independence(spec, ans.Model, o.AI, authorModels)
 	who := fmt.Sprintf("independence: %s (%s → %s)", level, last, ans.Model)
 	switch {
 	case err != nil:
@@ -4241,7 +4241,7 @@ func askQuestions(o Options, ag agent.Agent, runDir string, questions []string, 
 	}
 	spec := os.Getenv("WORKLINE_JUDGE")
 	if spec == "" {
-		spec = judgemark.Pick(o.AI, last)
+		spec = judgepick.Pick(o.AI, last)
 	}
 	judgeRole, err := role.Load(o.RolesDir, "judge")
 	if err != nil {
@@ -4267,7 +4267,7 @@ func askQuestions(o Options, ag agent.Agent, runDir string, questions []string, 
 		if q.Author != "" {
 			last, authorModels = q.Author, []string{q.Author}
 			if os.Getenv("WORKLINE_JUDGE") == "" {
-				spec = judgemark.Pick(o.AI, last)
+				spec = judgepick.Pick(o.AI, last)
 			}
 		}
 		switch {
@@ -4305,7 +4305,7 @@ func askQuestions(o Options, ag agent.Agent, runDir string, questions []string, 
 				break
 			}
 			answer = map[string]any{"why": ans.Why, "model": ans.Model, "judge": spec,
-				"author": last, "level": judgemark.Independence(spec, ans.Model, o.AI, authorModels)}
+				"author": last, "level": judgepick.Independence(spec, ans.Model, o.AI, authorModels)}
 			switch { // a judge that may read: its reads, or unsure, in place of yes or no
 			case len(ans.Reads) > 0:
 				answer["reads"] = ans.Reads

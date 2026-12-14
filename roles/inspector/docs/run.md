@@ -17,7 +17,7 @@ sources:
   - internal/runner/review.go#applier.mergedRecord
   - internal/forge/at.go#At
   - roles/inspector/code/inspector.go#Post
-  - internal/runner/report/report.go#ForCodeScanning
+  - cmd/workline/report/report.go#ForCodeScanning
 checked: e81df7b34
 verified: agent:claude-code
 ---

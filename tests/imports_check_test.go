@@ -96,10 +96,15 @@ var layerUnit = map[string]string{
 	"internal/base/worktext":   "base",
 	"internal/base/reviewmark": "base",
 	"internal/base/tools":      "base",
+	"internal/base/release":    "base",
+	"internal/base/mask":       "base",
+	"internal/base/tokens":     "base",
+	"internal/base/judgepick":  "base",
 
 	"internal/forge": "forge",
 
 	"internal/checks/codenav":     "checks",
+	"internal/checks/codepick":    "checks",
 	"internal/checks/gate":        "checks",
 	"internal/checks/commitmsg":   "checks",
 	"internal/checks/testdef":     "checks",
@@ -111,10 +116,8 @@ var layerUnit = map[string]string{
 	"internal/runner/agent":     "runner",
 	"internal/runner/contract":  "runner",
 	"internal/runner/judge":     "runner",
-	"internal/runner/codepick":  "runner",
 	"internal/runner/judgemark": "runner",
 	"internal/runner/worktree":  "runner",
-	"internal/runner/report":    "runner",
 	"internal/runner/role":      "runner",
 	"internal/runner/rolefs":    "runner",
 	"internal/runner":           "runner",
@@ -132,9 +135,9 @@ var layerUnit = map[string]string{
 	"internal/line/states/tick":    "line/states",
 	"internal/line/states/wake":    "line/states",
 
-	"internal/line/landing":         "line/landing",
-	"internal/line/landing/release": "line/landing",
+	"internal/line/landing": "line/landing",
 
+	"internal/machine/adopt":  "machine",
 	"internal/machine/doctor": "machine",
 	"internal/machine/hooks":  "machine",
 	"internal/machine/review": "machine",
@@ -279,11 +282,8 @@ var layersPending = []string{
 	// The runner reads the issue's record and the line's states.
 	"internal/runner/contract (runner) -> internal/line/issue/docmark (line/issue)",
 	"internal/runner (runner) -> internal/line/issue/record (line/issue)",
-	"internal/runner (runner) -> internal/line/landing/release (line/landing)",
 	"internal/runner (runner) -> internal/line/states/routing (line/states)",
 	"internal/runner (runner) -> internal/line/states/wake (line/states)",
-	"internal/runner/report (runner) -> internal/line/states (line/states)",
-	"internal/runner/report (runner) -> internal/sample (roles/auditor)",
 
 	// Checks import the runner; forge imports checks.
 	"internal/forge (forge) -> internal/checks/steer (checks)",
@@ -292,38 +292,30 @@ var layersPending = []string{
 
 	// The line's states and its landing import each other.
 	"internal/line/states (line/states) -> internal/line/landing (line/landing)",
-	"internal/line/states (line/states) -> internal/line/landing/release (line/landing)",
 
 	// Roles import the runner beyond its contract: its agent, engine,
 	// judge and kits.
 	"internal/sample (roles/auditor) -> internal/runner/agent (runner)",
 	"internal/sample (roles/auditor) -> internal/runner (runner)",
 	"internal/sample (roles/auditor) -> internal/runner/judge (runner)",
-	"internal/sample (roles/auditor) -> internal/runner/judgemark (runner)",
 	"internal/sample (roles/auditor) -> internal/runner/worktree (runner)",
 	"roles/developer/code (roles/developer) -> internal/runner/agent (runner)",
 	"roles/developer/code (roles/developer) -> internal/runner/worktree (runner)",
 	"roles/documentalist/code (roles/documentalist) -> internal/runner/agent (runner)",
 	"roles/documentalist/code (roles/documentalist) -> internal/runner/worktree (runner)",
 	"roles/product-owner/code (roles/product-owner) -> internal/runner/agent (runner)",
-	"roles/product-owner/code (roles/product-owner) -> internal/runner/codepick (runner)",
 	"roles/reviewer/code (roles/reviewer) -> internal/runner/agent (runner)",
-	"roles/reviewer/code (roles/reviewer) -> internal/runner/codepick (runner)",
 	"roles/reviewer/code (roles/reviewer) -> internal/runner/judgemark (runner)",
 	"roles/reviewer/code (roles/reviewer) -> internal/runner/worktree (runner)",
 	"roles/tester/code (roles/tester) -> internal/runner/agent (runner)",
-	"roles/tester/code (roles/tester) -> internal/runner/codepick (runner)",
 	"roles/tester/code (roles/tester) -> internal/runner/judgemark (runner)",
 	"roles/tester/code (roles/tester) -> internal/runner/worktree (runner)",
 
 	// Roles read the line's states or its landing.
-	"internal/sample (roles/auditor) -> internal/line/states (line/states)",
 	"internal/sample (roles/auditor) -> internal/line/landing (line/landing)",
 	"roles/developer/code (roles/developer) -> internal/line/states (line/states)",
 	"roles/developer/code (roles/developer) -> internal/line/states/routing (line/states)",
-	"roles/documentalist/code (roles/documentalist) -> internal/line/landing (line/landing)",
 	"roles/product-owner/code (roles/product-owner) -> internal/line/states (line/states)",
 	"roles/product-owner/code (roles/product-owner) -> internal/line/states/routing (line/states)",
-	"roles/reviewer/code (roles/reviewer) -> internal/line/landing (line/landing)",
 	"roles/tester/code (roles/tester) -> internal/line/states/routing (line/states)",
 }

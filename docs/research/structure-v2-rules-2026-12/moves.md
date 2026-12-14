@@ -163,6 +163,23 @@ Small real changes first, each its own commit; then one move, proven by its line
 - **Proof**: what `stepOf` gave (findings, step, record written, inputs) was traced before and after the cut, times blanked, and compared. In eight conformance folders (1,778 cases), 456 steps: 454 the same, 2 apart by the hash of a review the case writes as it runs, a hash `origin/main` alone gives differently from run to run. In the simulator, 4,196 steps, all the same. Every rule code `decide` says was seen.
 - **Left**: the eight steps before the record is read stay `stepOf`'s, each a function of its own with its forge reads; `stateOf`'s backstop is outside `stepOf`, and unchanged.
 
+## Layer moves as done, 2026-12-14
+
+One commit a move, each move-only: the same declarations, only package clauses, import paths and qualifiers changed; `sources` follow.
+
+- `internal/line/landing/release` and `landing/bump.go` (`OnlyBumps`) to `internal/base/release`: 4 lines out of `layersPending`.
+- `internal/runner/codepick` to `internal/checks/codepick`: 3 lines.
+- `internal/runner/report` to `cmd/workline/report`, out of the layer table: 2 lines. Its rule codes stay the report's in `rules.tsv`.
+- `forge/mask.go` to `internal/base/mask`: no line.
+- `routing/adopt.go` to `internal/machine/adopt`, which imports `routing` for `Load`: no line.
+- What `internal/sample` needs that has no I/O, to `base`: `states.Tokens` to `internal/base/tokens`; judgemark's `Levels`, `Provider`, `Independence` and `Pick` to `internal/base/judgepick`. 2 lines.
+- **`layersPending`: 40 lines before, 29 after.**
+- **Not moved:**
+  - `forge/call.go`: it reads three unexported names of the forge (`Own.said`, `Local.person`, the `gitlab` type). They must be exported in place first.
+  - `states/wake`: it imports `states/stall` and `record`, so the runner's edge to it stays wherever it goes. The runner reads only `wake.Title`.
+  - `states/hold.go` and `dryrun.go`: `line.go` calls their unexported functions, and `dryrun.go`'s `short` serves 11 files of `states`. They import `runner` and `forge`, so `base/release` cannot take them.
+  - `sample`'s other edges: `landing.ClosedIssues` reads the forge's and the marks' words; `RemoveWorktree`, `RunsDir` and `Tallies` run git or read files.
+
 ## What can start today, side by side
 
 M1, M2 and M3. None touches `productowner.go` or `backlog.go`, none changes behaviour, each is one pull request.

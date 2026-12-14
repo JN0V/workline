@@ -22,6 +22,7 @@ import (
 
 	"github.com/JN0V/workline/internal/runner/worktree"
 
+	"github.com/JN0V/workline/internal/base/mask"
 	"github.com/JN0V/workline/internal/base/pathglob"
 	"github.com/JN0V/workline/internal/base/proc"
 	"github.com/JN0V/workline/internal/base/verdict"
@@ -248,7 +249,7 @@ func prove(repo, base string, s Settings) proven {
 				Findings: []verdict.Finding{{Rule: "build-broken", Where: broken[0].file,
 					Message: fmt.Sprintf("the build broke on the head in the change's tests (%s): no test there ran, so none is proven green; "+
 						"the tests, the change's code or the test command is to mend, as the lines tell",
-						clipRunes(forge.Mask(sample(lines)), quoteMax))}}})
+						clipRunes(mask.Mask(sample(lines)), quoteMax))}}})
 		}
 	}
 	if noReport != nil && len(errs) == 0 {
@@ -851,7 +852,7 @@ func runIn(tree string, s Settings, where string) (ran, *verdict.Finding) {
 
 // shell runs a command line in dir, Go's result cache off, stopped past
 // deadline when one is set: late says it was. Its output comes back
-// masked (forge.Mask).
+// masked (mask.Mask).
 func shell(dir, line string, deadline time.Time, env ...string) (out bytes.Buffer, late bool, err error) {
 	ctx := context.Background()
 	if !deadline.IsZero() {
@@ -892,7 +893,7 @@ func shell(dir, line string, deadline time.Time, env ...string) (out bytes.Buffe
 	}
 	_ = pr.Close()
 	// Its secrets masked before a reason quotes or cuts it (#1215).
-	masked := bytes.NewBufferString(forge.Mask(out.String()))
+	masked := bytes.NewBufferString(mask.Mask(out.String()))
 	return *masked, late, err
 }
 

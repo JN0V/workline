@@ -3,10 +3,10 @@ sources:
   - roles/reviewer/code/spec.go#askSpec
   - roles/reviewer/code/spec.go#specMaterial
   - roles/reviewer/code/spec.go#namedCode
-  - internal/runner/codepick/names.go#NamedIn
-  - internal/runner/codepick/names.go#codeWords
-  - internal/runner/codepick/names.go#APath
-  - internal/runner/codepick/codepick.go#Picker.codeNames
+  - internal/checks/codepick/names.go#NamedIn
+  - internal/checks/codepick/names.go#codeWords
+  - internal/checks/codepick/names.go#APath
+  - internal/checks/codepick/codepick.go#Picker.codeNames
 checked: cf8d4d9f
 verified: human:JN0V
 ---

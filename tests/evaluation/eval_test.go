@@ -41,9 +41,9 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
+	"github.com/JN0V/workline/internal/base/judgepick"
 	"github.com/JN0V/workline/internal/line/issue/docmark"
 	wjudge "github.com/JN0V/workline/internal/runner/judge"
-	"github.com/JN0V/workline/internal/runner/judgemark"
 	"github.com/JN0V/workline/internal/runner/role"
 	documentalist "github.com/JN0V/workline/roles/documentalist/code"
 	"github.com/JN0V/workline/tests/evaluation/fingerprint"
@@ -1687,10 +1687,10 @@ func judge(question string, c *caseFile, r *run) (string, error) {
 	}
 	graded := os.Getenv("WORKLINE_EVAL")
 	floor := os.Getenv("WORKLINE_JUDGE_AT_LEAST")
-	if _, ok := judgemark.Levels[floor]; floor != "" && !ok {
+	if _, ok := judgepick.Levels[floor]; floor != "" && !ok {
 		return "", fmt.Errorf("WORKLINE_JUDGE_AT_LEAST %q is not provider, model or context", floor)
 	}
-	if floor == "provider" && judgemark.Independence(spec, "", graded, nil) != "provider" {
+	if floor == "provider" && judgepick.Independence(spec, "", graded, nil) != "provider" {
 		return "", fmt.Errorf("WORKLINE_JUDGE is of the graded agent's provider, and at least another provider is asked")
 	}
 	judgeRole, err := role.Load("../../roles", "judge")
@@ -1705,12 +1705,12 @@ func judge(question string, c *caseFile, r *run) (string, error) {
 	for _, call := range r.res.Calls {
 		models = append(models, call.Model)
 	}
-	level := judgemark.Independence(spec, ans.Model, graded, models)
+	level := judgepick.Independence(spec, ans.Model, graded, models)
 	r.judgedBy = ans.Model + " (" + level + ")"
 	if err != nil {
 		return "", err
 	}
-	if judgemark.Levels[level] < judgemark.Levels[floor] {
+	if judgepick.Levels[level] < judgepick.Levels[floor] {
 		return "", fmt.Errorf("the judge, %s, is independent only at the %s level; at least %s is asked", ans.Model, level, floor)
 	}
 	if ans.Yes {

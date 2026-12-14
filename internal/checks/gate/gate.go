@@ -17,6 +17,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/JN0V/workline/internal/base/mask"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/checks/linters"
 	"github.com/JN0V/workline/internal/forge"
@@ -453,14 +454,14 @@ func execute(dir, out string, c Check, timeout time.Duration, env []string) (int
 	return 0, nil
 }
 
-// maskLog writes a check's log again, its secrets masked (forge.Mask):
+// maskLog writes a check's log again, its secrets masked (mask.Mask):
 // a finding names it, and a role quotes its lines in a comment (#1215).
 func maskLog(file string) {
 	data, err := os.ReadFile(file)
 	if err != nil {
 		return
 	}
-	if masked := forge.Mask(string(data)); masked != string(data) {
+	if masked := mask.Mask(string(data)); masked != string(data) {
 		_ = os.WriteFile(file, []byte(masked), 0o644)
 	}
 }

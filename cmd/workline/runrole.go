@@ -9,10 +9,10 @@ import (
 	"slices"
 	"strings"
 
+	wlreport "github.com/JN0V/workline/cmd/workline/report"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/runner"
-	wlreport "github.com/JN0V/workline/internal/runner/report"
 	"github.com/JN0V/workline/internal/runner/role"
 )
 

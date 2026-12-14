@@ -20,6 +20,7 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
+	"github.com/JN0V/workline/internal/base/tokens"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/record"
@@ -189,7 +190,7 @@ var (
 func withRecord(body string, r Record) string {
 	data, _ := json.Marshal(r)
 	body = recordLine.ReplaceAllLiteralString(body, "<!-- workline:"+recordMark+string(data)+" -->")
-	total := fmt.Sprintf(" %s fresh tokens spent on it so far.", Tokens(r.Fresh()))
+	total := fmt.Sprintf(" %s fresh tokens spent on it so far.", tokens.Tokens(r.Fresh()))
 	switch {
 	case spentSaid.MatchString(body):
 		body = spentSaid.ReplaceAllLiteralString(body, total)
