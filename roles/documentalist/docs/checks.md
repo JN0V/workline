@@ -1,7 +1,7 @@
 ---
 sources: [roles/documentalist/code/documentalist.go, roles/documentalist/code/identifiers.go, roles/documentalist/code/derive.go, roles/documentalist/code/freshness.go, roles/documentalist/code/counts.go, roles/documentalist/role.yaml]
-checked: 624716770
-verified: agent:documentalist
+checked: ea1dacf1e
+verified: agent:claude-code
 judged-in-parts: ca63666
 ---
 # Documentalist — the checks
@@ -194,19 +194,18 @@ turns one off with `enforce`.
 - **Warned on a pull request**: `doc-too-long`, `section-too-long` of a
   user page it takes over its budget, within it on the base, its author
   told to condense or split it; `checked-not-ancestor`.
-- **Blocks**, a check that could not run: on a pull request, the run is
-  held `blocked-external` instead, never a pass nor a block (the
-  documentalist informs there, a pull request owing no docs,
-  [decision 13](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation);
-  what did not run is no information,
-  [principle 12](../../../docs/PRINCIPLES.md#failing-borrowing-guessing)):
+- **Blocks**, a check that could not run, named in the summary on a
+  pull request, where all else is only said
+  ([decision 13](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation)):
+  what did not run is no information
+  ([principle 12](../../../docs/PRINCIPLES.md#failing-borrowing-guessing)):
   - `unknown`: a source that could not be read;
   - `setting-missing`: a budget or threshold not set, a check not run;
   - `derive-unknown` and `derive-failed`: a derived block that could not
     be regenerated;
   - `shallow-clone`, unless only docs the commits in range did not touch
-    lack their `checked` (then reported).
+    lack their `checked` (then reported);
+  - git failing: git's own text in the summary, what was found before
+    kept as warnings; no `enforce` lowers it.
 - **Blocks at a push**: `checked-not-ancestor` (warned on a pull request).
-- **`blocked-external`**: a source repository that cannot be reached;
-  a check that cannot run (git failing), on a push its reason a block,
-  git's own text in it, on a pull request held, never a pass.
+- **`blocked-external`**: a source repository that cannot be reached.

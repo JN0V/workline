@@ -711,8 +711,8 @@ const taskMaxChars = 40000
 
 // Pre finds suspect and pending docs, runs the hygiene checks, and writes the
 // suspect docs into task.md for the agent to judge. It exits 3 when a source
-// repository cannot be read, or a check cannot run on a pull request: what
-// was not read has not been checked.
+// repository cannot be read: what was not read has not been checked. A check
+// that cannot run blocks, its reason said, on a pull request too.
 // Each step is a method of preRun, in the order it runs.
 func Pre(runDir, repo string) int {
 	r, err := newPreRun(runDir, repo)
@@ -726,18 +726,22 @@ func Pre(runDir, repo string) int {
 		r.askRewrite, r.askReader, r.leaveForNextRound, r.writeTask,
 	} {
 		if err := step(); err != nil {
-			// A source not read, or, on a pull request, a check that could
-			// not run: never a pass (principle 12), never a block either
-			// (informs): exit 3, held as blocked-external until a run reads
-			// it (the engine lot's review, finding 3).
-			if _, ok := err.(sourceUnread); ok || informs() {
+			// A source not read: an outside service failed, exit 3.
+			if _, ok := err.(sourceUnread); ok {
 				fmt.Fprintln(os.Stderr, "documentalist:", err)
 				return 3
 			}
 			// A check that cannot run blocks with its reason, git's own text
-			// among it, never a bare exit 99 with nothing said.
+			// among it, never a bare exit 99 with nothing said: on a pull
+			// request too, where the documentalist only informs, as a check
+			// that did not run is no information (principle 12). There, what
+			// was found before it is kept, said as a pull request says it.
 			fmt.Fprintln(os.Stderr, "documentalist:", err)
 			v := verdict.Verdict{Status: verdict.Block, Summary: err.Error()}
+			if informs() {
+				v.Summary = "a docs check could not run: " + err.Error()
+				v.Findings = foundBefore(r.findings)
+			}
 			if werr := verdict.Write(filepath.Join(runDir, "out", "verdict.yaml"), &v); werr != nil {
 				return fail(err)
 			}
@@ -745,6 +749,24 @@ func Pre(runDir, repo string) int {
 		}
 	}
 	return 0
+}
+
+// foundBefore is what a pull request's run found before a check failed,
+// said, none of it blocking: the failure alone blocks the run, and a
+// project's enforcement lowering one of these never lifts it. Only what
+// would block elsewhere, a check that did run, is told it does not here.
+func foundBefore(fs []verdict.Finding) []verdict.Finding {
+	out := make([]verdict.Finding, 0, len(fs))
+	for _, f := range fs {
+		if f.Level == "block" && !notRun[f.Rule] {
+			f.Message += "; " + informsSaid
+		}
+		if f.Blocks() {
+			f.Level = "warn"
+		}
+		out = append(out, f)
+	}
+	return out
 }
 
 // sourceUnread is a source repository that cannot be read: Pre exits 3.
@@ -1886,7 +1908,7 @@ func docTask(header string, suspects map[string]*suspectDoc, s Settings, pl *pla
 // Post judges the agent's patches, then turns the findings into a verdict.
 // Suspect and pending docs are reported for a person, unless a patch handled
 // them; a source that could not be judged, or a check that could not run,
-// blocks, and on a pull request holds the run (exit 3).
+// blocks, on a pull request too, where all else is only said.
 func Post(runDir, repo string) int {
 	var findings []verdict.Finding
 	if data, err := os.ReadFile(filepath.Join(runDir, "in", "findings.yaml")); err == nil {
@@ -2122,7 +2144,8 @@ func Post(runDir, repo string) int {
 			}
 		}
 	}
-	blocking, unrun := 0, 0
+	blocking := 0
+	var unrun []string // on a pull request, the rules of the checks that did not run
 	var kept []verdict.Finding
 	said := map[string]bool{}
 	for _, f := range findings {
@@ -2161,7 +2184,9 @@ func Post(runDir, repo string) int {
 		}
 		switch {
 		case f.Level == "block" && informs() && notRun[f.Rule]:
-			unrun++
+			if !slices.Contains(unrun, f.Rule) {
+				unrun = append(unrun, f.Rule)
+			}
 			f.Level = ""
 		case f.Level == "block" && informs():
 			f.Level, f.Message = "warn", f.Message+"; "+informsSaid
@@ -2203,8 +2228,17 @@ func Post(runDir, repo string) int {
 	// not run — is not the answer's, and asking the agent again would
 	// change none of it.
 	switch {
-	case unrun > 0:
-		v.Status, v.Summary = verdict.BlockedExternal, "some docs checks could not run: held until a run reads them"
+	case len(unrun) > 0:
+		// A check that did not run is no information: on a pull request,
+		// where the rest is only said, it blocks, named. The rest is
+		// warned, so that a project's enforcement lowers the block as any
+		// block (verdict.Enforce): a finding at no level would hold it.
+		v.Status, v.Summary, v.Final = verdict.Block, "some docs checks could not run ("+strings.Join(unrun, ", ")+") — see the findings", true
+		for i, f := range kept {
+			if f.Level == "" && !notRun[f.Rule] {
+				kept[i].Level = "warn"
+			}
+		}
 	case blocking > 0:
 		v.Status, v.Summary, v.Final = verdict.Block, "some sources could not be judged, or some checks could not run", true
 	case len(intents) > 0:
@@ -2227,11 +2261,8 @@ func Post(runDir, repo string) int {
 	if err := verdict.Write(filepath.Join(runDir, "out", "verdict.yaml"), &v); err != nil {
 		return fail(err)
 	}
-	switch v.Status {
-	case verdict.Block:
+	if v.Status == verdict.Block {
 		return 1
-	case verdict.BlockedExternal:
-		return 3
 	}
 	return 0
 }
@@ -2241,13 +2272,13 @@ func Post(runDir, repo string) int {
 // docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md): a
 // pull request owes no docs (docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md, cut 3).
 // What would block elsewhere is said as a warning, but a check that could
-// not run (notRun), which is no information: never a pass (principle 12),
-// the run is held blocked-external, as Pre's step errors are. A push from a
-// person's machine still blocks.
+// not run (notRun, or a step of Pre failing), which is no information:
+// never a pass (principle 12), it blocks, named. A push from a person's
+// machine still blocks on all of it.
 func informs() bool { return os.Getenv("WORKLINE_EVENT") == "merge-request" }
 
 // notRun are the rules of a check that could not run: on a pull request
-// they hold the run, where a finding is only said.
+// they block the run, where any other finding is only said.
 var notRun = map[string]bool{
 	"shallow-clone": true, "unknown": true, "derive-unknown": true,
 	"derive-failed": true, "setting-missing": true,

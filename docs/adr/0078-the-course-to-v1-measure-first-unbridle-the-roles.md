@@ -954,8 +954,12 @@ inventory](../research/structure-v2-rules-2026-12/inventory.md#the-engines-own-r
 - [ADR-0067](0067-a-role-request-behind-main-merges-main-in.md) says
   the opposite; it is amended in the engine lot's pull request.
 
-**Decision 13. The documentalist on pull requests informs**: it lists
-the docs it suspects and never blocks.
+**Decision 13. The documentalist on pull requests informs; a check
+that did not run blocks**: it lists the docs it suspects and never
+blocks on them. A docs check that could not run (git failing, a shallow
+clone, an undeclared derived block, a setting missing) blocks, its reason
+said; a project's `enforce` lowers it as any block, but for git
+failing, which no setting lowers.
 
 - Why: both incidents of
   [#2696](https://github.com/JN0V/workline/issues/2696) and
@@ -963,6 +967,11 @@ the docs it suspects and never blocks.
   documentalist's block on a pull request, and a pull request owes no
   docs
   ([ADR-0051](0051-a-check-sits-where-its-catch-is-worth-its-cost.md#cut-3-no-docs-obligation-per-pr)).
+- Why a check that did not run blocks (worded so on 2026-12-14): it is
+  no information, never a pass
+  ([principle 12](../PRINCIPLES.md#failing-borrowing-guessing)). Held
+  `blocked-external` instead, it showed green on GitHub, passing on
+  GitLab, its reason lost, rerun silently by the local forge.
 
 **Decision 14. A person may write Validation in prose.** The product
 owner or the tester rewrites it as scenarios; the spec reviewer checks

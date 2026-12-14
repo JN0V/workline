@@ -1,0 +1,11 @@
+case: documentalist/derive-unknown-warn-passes-a-pull-request
+about: "A project that lowers derive-unknown to a warning in its enforcement lifts the block an undeclared derived fact puts on a pull request, as it lowers any block, the other docs the run lists, a pending one here, blocking nothing: the run passes, the finding said as a warning."
+given:
+  repo: documented
+  setup: ["printf '\\nThe code holds <!-- workline:derive auth-files -->3<!-- workline:end --> files.\\n' >> docs/tech/auth.md && git commit -qam 'docs(auth): count the files of the auth package'"]
+  config:
+    roles: {documentalist: {enforce: {derive-unknown: warn}}}
+run: {role: documentalist, event: merge-request, input: {range: "HEAD~1..HEAD"}, ai: none}
+expect:
+  status: pass
+  findings: [{rule: derive-unknown, level: warn, where: docs/tech/auth.md}, {rule: pending, where: docs/product/sign-in.md}]
