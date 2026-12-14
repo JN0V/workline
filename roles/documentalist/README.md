@@ -12,7 +12,7 @@ sources:
   - roles/documentalist/code/documentalist.go#preRun.sayShallow
   - cmd/workline/main.go#prePushLine
   - defaults/ci/github/workline-gardening.yml#on
-checked: ea1dacf1e
+checked: 0c50d15a7
 verified: agent:claude-code
 ---
 # Documentalist
