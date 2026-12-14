@@ -1,8 +1,8 @@
 ---
 type: reference
 sources: [internal/runner, internal/base/intent, internal/runner/role, internal/runner/agent, internal/base/whys, skills]
-verified: agent:documentalist
-checked: 624716770
+verified: agent:claude-code
+checked: 04d2af892
 status: draft
 ---
 # Adapting a role

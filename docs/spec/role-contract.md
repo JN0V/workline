@@ -1,7 +1,8 @@
 ---
 sources: [internal/runner, internal/base/intent, internal/runner/role, internal/runner/agent, tests/roles_test.go]
-checked: 624716770
-verified: agent:documentalist
+checked: d0cf43adc
+verified: agent:claude-code
+judged: b530b72
 ---
 # Role contract — v1 (draft)
 

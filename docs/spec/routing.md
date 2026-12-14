@@ -1,7 +1,7 @@
 ---
 sources: [internal/line/states, internal/line/states/routing, internal/line/issue/work, defaults/routing.yaml]
-checked: 624716770
-verified: agent:documentalist
+checked: 56278a72f
+verified: agent:claude-code
 ---
 # Routing — v1 (draft)
 
