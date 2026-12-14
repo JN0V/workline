@@ -628,6 +628,7 @@ no-merge-request	developer	roles/developer/code/developer.go
 not-the-developers	developer	roles/developer/code/developer.go
 subject-refused	developer	roles/developer/code/developer.go
 taken-meanwhile	developer	roles/developer/code/developer.go
+setting-gone	developer	roles/developer/code/developer.go
 acceptance-test-edit	developer	roles/developer/code/prbounds.go
 beyond-scope	developer	roles/developer/code/prbounds.go
 bounds-unread	developer	roles/developer/code/prbounds.go

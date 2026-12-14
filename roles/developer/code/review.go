@@ -1309,6 +1309,7 @@ func refuseAnswer(runDir string, v verdict.Verdict) int {
 }
 
 func writeVerdict(runDir string, v verdict.Verdict) int {
+	v.Findings = append(v.Findings, goneSaid(runDir)...)
 	if err := verdict.Write(filepath.Join(runDir, "out", "verdict.yaml"), &v); err != nil {
 		return fail(err)
 	}
