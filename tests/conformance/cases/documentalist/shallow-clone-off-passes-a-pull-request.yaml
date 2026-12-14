@@ -1,0 +1,15 @@
+case: documentalist/shallow-clone-off-passes-a-pull-request
+about: "A project that turns the shallow-clone check off in its enforcement lifts the block a shallow clone puts on a pull request, as it lowers any block: the run passes. On a pull request a docs check that did not run blocks only where the project keeps it blocking."
+given:
+  repo: documented
+  setup:
+    - "echo '// unrelated' > src/other.go && git add src && git commit -qm 'chore: add a file'"
+    - "echo '// unrelated' > src/more.go && git add src && git commit -qm 'chore: add another file'"
+    - "sed -i 's/3600/7200/' src/auth/token.go && git add src && git commit -qm 'feat(auth): tokens last two hours'"
+    - "git rev-parse HEAD~1 > .git/shallow"
+  config:
+    roles: {documentalist: {enforce: {shallow-clone: "off"}}}
+run: {role: documentalist, event: merge-request, input: {range: "HEAD~1..HEAD"}, ai: none}
+expect:
+  status: pass
+  no-findings: [{rule: shallow-clone}]

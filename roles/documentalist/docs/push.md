@@ -20,7 +20,7 @@ sources:
   - roles/documentalist/role.yaml#events
   - roles/documentalist/role.yaml#merge-request-ai
   - defaults/ci/github/workline.yml#concurrency
-checked: e81df7b34
+checked: ea1dacf1e
 verified: agent:claude-code
 ---
 # Documentalist — at the push and the adoption
@@ -54,6 +54,10 @@ moves to the commit the task gave.
   author is told to condense or split it. One already over on the base
   is listed. Neither blocks: on a pull request the documentalist
   informs ([decision 13](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation)).
+- **A docs check that could not run blocks**: git failing, a shallow
+  clone, an undeclared derived block, a setting missing. Its summary
+  names the check, git's own text when git failed; a project's
+  `enforce` lowers it, git failing aside ([levels](checks.md#levels)).
 - **A doc writing names in backticks is suspect only when a line it
   names changes**: a file it names, or a line removed or changed holding
   a name or a value it writes; a line added alone leaves it

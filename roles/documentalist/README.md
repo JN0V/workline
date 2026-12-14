@@ -12,7 +12,7 @@ sources:
   - roles/documentalist/code/documentalist.go#preRun.sayShallow
   - cmd/workline/main.go#prePushLine
   - defaults/ci/github/workline-gardening.yml#on
-checked: e81df7b34
+checked: ea1dacf1e
 verified: agent:claude-code
 ---
 # Documentalist
@@ -49,8 +49,11 @@ file. All roles: [docs/roles.md](../../docs/roles.md).
     base holds, a squash merge dropping the branch's commits: any other
     blocks a push, and is said on a pull request (`checked-not-ancestor`).
 - On a pull request, it informs: it lists what it finds, the docs it
-  suspects first, and never blocks
+  suspects first, and never blocks on them
   ([ADR-0078, decision 13](../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation)).
+  A docs check that could not run blocks it, its summary naming the check
+  (git's own text when git failed); a project's `enforce` lowers it,
+  git failing aside ([checks](docs/checks.md#levels)).
 - With no agent: finds the suspect docs, and checks sizes, duplicates, dead
   links, identifiers gone from the code, decisions superseded, derived
   blocks; when gardening, whether user pages serve their reader
@@ -185,8 +188,9 @@ Under the same key:
 
 Every check still runs. Suspect docs are listed for a person, who may
 clear each by moving `checked` after reading it; on a merge request, in
-one comment, as information, never holding the merge. Gardening only
-regenerates derived blocks.
+one comment, as information, never holding the merge. A check that
+could not run blocks, said in its summary, and no such comment is
+written then. Gardening only regenerates derived blocks.
 
 ## How it works
 
