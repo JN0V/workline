@@ -164,11 +164,15 @@ func readChain(repo, name, main string, id int, kind string) (*chain, error) {
 	if mr := ch.request; mr != nil {
 		tip, _ := exec.Command("git", "-C", repo, "rev-parse", "-q", "--verify", "refs/heads/"+mr.Branch).Output()
 		ch.head = strings.TrimSpace(string(tip))
+		last := ""
 		for _, e := range mr.Events {
-			if ch.head == "" && e.Head != "" {
-				ch.head = e.Head // its branch gone: the last head an event names
+			if e.Head != "" {
+				last = e.Head
 			}
 			ch.personYes = ch.personYes || e.Label == "workline:accepted" && e.Added
+		}
+		if ch.head == "" {
+			ch.head = last // its branch gone: the last head an event names
 		}
 		if ch.head != "" {
 			ch.verdict, _, _ = local.Verdict(ch.head)
@@ -441,5 +445,62 @@ func TestReadChainMerged(t *testing.T) {
 		if !strings.Contains(sum, want) {
 			t.Errorf("the summary lacks %q:\n%s", want, sum)
 		}
+	}
+}
+
+// TestReadChainBranchGone: Given a developer's merge request pushed twice,
+// the line failing its first head and passing its second, then its branch
+// deleted, When its chain is read, Then its verdict is the last head's.
+func TestReadChainBranchGone(t *testing.T) {
+	repo := t.TempDir()
+	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
+	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
+	gitIn := func(args ...string) string {
+		t.Helper()
+		out, err := exec.Command("git", append([]string{"-C", repo, "-c", "user.name=T", "-c", "user.email=t@example.invalid"}, args...)...).CombinedOutput()
+		if err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, out)
+		}
+		return strings.TrimSpace(string(out))
+	}
+	gitIn("init", "-q", "-b", "main")
+	gitIn("commit", "-q", "--allow-empty", "-m", "base")
+	main := gitIn("rev-parse", "HEAD")
+	local := &forge.Local{Repo: repo}
+	id, err := local.Open("A bug", "It breaks.", []string{"bug"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	branch := fmt.Sprintf("workline/developer/%d", id)
+	gitIn("checkout", "-q", "-b", branch)
+	gitIn("commit", "-q", "--allow-empty", "-m", "fix: first try")
+	first := gitIn("rev-parse", "HEAD")
+	mr, err := local.OpenMergeRequest(branch, "main", "fix: the bug", "Closes #1", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	on := forge.Target{Kind: "merge-request", ID: mr}
+	if err := local.Label(on, []string{"workline:needs-work"}, nil); err != nil { // an event on the first head
+		t.Fatal(err)
+	}
+	gitIn("commit", "-q", "--allow-empty", "-m", "fix: second try")
+	second := gitIn("rev-parse", "HEAD")
+	if err := local.Label(on, nil, []string{"workline:needs-work"}); err != nil { // one on the second
+		t.Fatal(err)
+	}
+	if err := local.KeepVerdict(first, "fail", "the line failed"); err != nil {
+		t.Fatal(err)
+	}
+	if err := local.KeepVerdict(second, "pass", "the line passed"); err != nil {
+		t.Fatal(err)
+	}
+	gitIn("checkout", "-q", "main")
+	gitIn("branch", "-q", "-D", branch)
+	ch, err := readChain(repo, "go", main, id, "bug")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ch.head != second || ch.verdict != "pass" {
+		t.Fatalf("head %.9s, verdict %s: want the second push %.9s, pass", ch.head, ch.verdict, second)
 	}
 }
