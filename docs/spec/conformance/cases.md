@@ -29,7 +29,10 @@ simulated forge's own state, by the JSON library's.
 - **It still runs**: failing, it is skipped, `red: #n` and its first
   problem said; passing, it fails the suite until its `red:` goes.
   There is no pending list
-  ([ADR-0078, step 2](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-2-the-chain-simulated)).
+  ([ADR-0078, step 2](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-2-the-chain-simulated)),
+  and the developer reads none: a project still setting its
+  `pending-file` is told so (`setting-gone`, a warning; case
+  `developer/pending-file-said-gone`).
 
 ## Side by side
 
