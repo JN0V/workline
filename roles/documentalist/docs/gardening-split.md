@@ -18,7 +18,7 @@ sources:
   - roles/documentalist/code/split.go#retargeted
   - roles/documentalist/code/split.go#headWords
   - roles/documentalist/code/reader.go#readerIntroduced
-checked: 624716770
+checked: 90c564b2f
 verified: agent:documentalist
 ---
 # Documentalist — splitting a doc over its budget

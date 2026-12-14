@@ -6,7 +6,7 @@ sources:
   - roles/documentalist/code/documentalist.go#preRun.holdJudged
   - roles/documentalist/code/parts.go#holdJudgedInParts
   - roles/documentalist/code/parts.go#held
-checked: 624716770
+checked: 90c564b2f
 verified: agent:documentalist
 ---
 # Documentalist — what holds is applied

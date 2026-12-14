@@ -15,7 +15,7 @@ sources:
   - internal/runner/engine.go#writeWaiting
   - internal/runner/engine.go#writeHeld
   - roles/documentalist/role.yaml#settings.max-open-merge-requests
-checked: 624716770
+checked: 90c564b2f
 verified: agent:documentalist
 ---
 # Troubleshooting the docs

@@ -1,6 +1,6 @@
 ---
 sources: [roles/auditor/role.yaml, roles/auditor/prompts, internal/sample/sample.go, internal/sample/count.go, internal/line/issue/docmark/docmark.go]
-checked: 624716770
+checked: 90c564b2f
 verified: agent:documentalist
 ---
 # Auditor

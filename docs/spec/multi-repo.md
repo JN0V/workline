@@ -6,7 +6,7 @@ sources:
   - roles/documentalist/code/documentalist.go#external
   - roles/documentalist/code/documentalist.go#places
   - roles/documentalist/code/documentalist.go#places.get
-checked: 624716770
+checked: 90c564b2f
 verified: agent:documentalist
 judged-in-parts: c7e1e98
 ---

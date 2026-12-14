@@ -12,7 +12,7 @@ sources:
   - internal/runner/engine.go#renamedIssues
   - roles/documentalist/role.yaml#settings.truth
   - roles/documentalist/role.yaml#settings.propagation
-checked: 624716770
+checked: 90c564b2f
 verified: agent:documentalist
 judged-in-parts: c7e1e98
 ---

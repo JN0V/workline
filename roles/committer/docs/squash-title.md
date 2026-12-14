@@ -12,7 +12,7 @@ sources:
   - internal/runner/engine.go#openMergeRequest
   - roles/documentalist/code/title_test.go#TestMergeRequestTitlesPassTheSquashRule
   - internal/sample/title_test.go#TestEngineTitlesPassTheSquashRule
-checked: 624716770
+checked: 90c564b2f
 verified: agent:documentalist
 judged-in-parts: eb16524
 ---
