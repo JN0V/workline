@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/states/routing"
@@ -210,7 +211,7 @@ func roomSaid(woken []int) string {
 	if len(woken) == 0 {
 		return ""
 	}
-	said := fmt.Sprintf("room: %d %s due:", len(woken), plural(len(woken), "issue", "issues"))
+	said := fmt.Sprintf("room: %d %s due:", len(woken), wording.Plural(len(woken), "issue", "issues"))
 	for _, n := range woken {
 		said += " #" + strconv.Itoa(n)
 	}

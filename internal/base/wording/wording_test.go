@@ -16,3 +16,12 @@ func TestShort(t *testing.T) {
 		}
 	}
 }
+
+// Given counts 0, 1 and 2, When a word is chosen, Then one is for 1 alone.
+func TestPlural(t *testing.T) {
+	for n, want := range map[int]string{0: "issues", 1: "issue", 2: "issues"} {
+		if got := Plural(n, "issue", "issues"); got != want {
+			t.Errorf("Plural(%d) = %q, want %q", n, got, want)
+		}
+	}
+}

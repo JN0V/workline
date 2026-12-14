@@ -38,8 +38,8 @@ func comment(run Run, shown []inspectmark.Triaged) string {
 	case n == 0:
 		fmt.Fprintf(&b, "**workline inspector** — no new finding of the gates at %s.\n\n", span(wording.Short(run.Head)))
 	default:
-		fmt.Fprintf(&b, "**workline inspector** — the gates' %d new %s at %s: %d triaged, %d likely %s.\n\n", n, plural(n, "finding", "findings"),
-			span(wording.Short(run.Head)), len(shown), fps, plural(fps, "a false positive", "false positives"))
+		fmt.Fprintf(&b, "**workline inspector** — the gates' %d new %s at %s: %d triaged, %d likely %s.\n\n", n, wording.Plural(n, "finding", "findings"),
+			span(wording.Short(run.Head)), len(shown), fps, wording.Plural(fps, "a false positive", "false positives"))
 	}
 	b.WriteString("It reads apart from the verdict and never changes it: a finding that blocks still blocks. The gates show each finding beside its line; here, why it matters and the order to fix them.\n\n")
 	for i, t := range shown {

@@ -21,6 +21,7 @@ import (
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/scale"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/record"
@@ -251,9 +252,9 @@ func specOnForge(runDir, repo string, s Settings) (queue, int, bool) {
 			rec := *w.prior
 			rec.Stopped = true
 			stoppedAt = append(stoppedAt, where)
-			q.stopped = append(q.stopped, fmt.Sprintf("%s: %d important %s still open after %d rounds: put to a person, not read again", where, rec.Open, plural(rec.Open, "finding", "findings"), rec.Round))
+			q.stopped = append(q.stopped, fmt.Sprintf("%s: %d important %s still open after %d rounds: put to a person, not read again", where, rec.Open, wording.Plural(rec.Open, "finding", "findings"), rec.Round))
 			q.said = append(q.said, verdict.Finding{Rule: "spec-rounds-spent", Where: where, Level: "warn",
-				Message: fmt.Sprintf("its spec answered %d times, %d important %s still open: a question for a person, on the issue; ready stays held until they decide", rec.Round, rec.Open, plural(rec.Open, "finding", "findings"))})
+				Message: fmt.Sprintf("its spec answered %d times, %d important %s still open: a question for a person, on the issue; ready stays held until they decide", rec.Round, rec.Open, wording.Plural(rec.Open, "finding", "findings"))})
 			if s.ForgeWrites {
 				// The question first: the apply stops at a failure, so no stop is recorded unasked.
 				q.stops = append(q.stops, intent.Intention{Kind: "comment", Value: map[string]any{"issue": w.issue.ID, "body": askComment(f, b, repo, w, rec)}},
@@ -270,7 +271,7 @@ func specOnForge(runDir, repo string, s Settings) (queue, int, bool) {
 		// Left as they are: the next run takes the queue again in the
 		// backlog's order, so these come first unless one is put before.
 		q.said = append(q.said, verdict.Finding{Rule: "spec-waits", Level: "warn",
-			Message: fmt.Sprintf("%d more %s on a review, read first at the next run (specs-per-run %d): %s", n, plural(n, "spec waits", "specs wait"), s.SpecsPerRun, strings.Join(q.rest, ", "))})
+			Message: fmt.Sprintf("%d more %s on a review, read first at the next run (specs-per-run %d): %s", n, wording.Plural(n, "spec waits", "specs wait"), s.SpecsPerRun, strings.Join(q.rest, ", "))})
 	}
 	if len(q.read) > 0 {
 		return q, 0, true
@@ -356,7 +357,7 @@ func waitingQuestions(v *Review) {
 		}
 	}
 	if len(at) > 0 {
-		v.Summary += fmt.Sprintf("; the %s to a person %s for the next run (%s)", plural(len(at), "question", "questions"), plural(len(at), "waits", "wait"), strings.Join(at, ", "))
+		v.Summary += fmt.Sprintf("; the %s to a person %s for the next run (%s)", wording.Plural(len(at), "question", "questions"), wording.Plural(len(at), "waits", "wait"), strings.Join(at, ", "))
 	}
 }
 
@@ -395,17 +396,17 @@ func specsSummary(run state, vs []Review, notRead []string, v Review, s Settings
 		for _, sv := range vs {
 			line := "no finding"
 			if n := len(sv.Change); n > 0 {
-				line = fmt.Sprintf("%d %s", n, plural(n, "finding", "findings"))
+				line = fmt.Sprintf("%d %s", n, wording.Plural(n, "finding", "findings"))
 			}
 			if n := len(sv.Questions); n > 0 {
-				line += fmt.Sprintf(", %d %s for a person", n, plural(n, "question", "questions"))
+				line += fmt.Sprintf(", %d %s for a person", n, wording.Plural(n, "question", "questions"))
 			}
 			if !sv.Complete {
 				line += ", not read whole"
 			}
 			each = append(each, sv.Spec+": "+line)
 		}
-		fmt.Fprintf(&b, "%d %s read (%s); lenses: %s%s", len(vs), plural(len(vs), "spec", "specs"), strings.Join(each, "; "), strings.Join(v.Lenses, ", "), tokensLine(v.Calls, s.AIMaxTokens))
+		fmt.Fprintf(&b, "%d %s read (%s); lenses: %s%s", len(vs), wording.Plural(len(vs), "spec", "specs"), strings.Join(each, "; "), strings.Join(v.Lenses, ", "), tokensLine(v.Calls, s.AIMaxTokens))
 	}
 	if n := len(notRead); n > 0 {
 		fmt.Fprintf(&b, "; %d not read, the agent asking nothing more: %s", n, strings.Join(notRead, ", "))
@@ -421,7 +422,7 @@ func afterSpecs(run state) string {
 		b.WriteString("; " + l)
 	}
 	if n := len(run.Waits); n > 0 {
-		fmt.Fprintf(&b, "; %d more %s for the next run", n, plural(n, "waits", "wait"))
+		fmt.Fprintf(&b, "; %d more %s for the next run", n, wording.Plural(n, "waits", "wait"))
 	}
 	return b.String()
 }
@@ -483,10 +484,10 @@ func specComment(v Review, r record.SpecReview, rounds int, mine []string) strin
 	case r.Open > 0 && r.Testers():
 		// In the tester's Verification alone (ADR-0066): nothing held.
 		fmt.Fprintf(&b, "**Holds nothing**: %d important %s open, round %d of %d. %s\n\n",
-			r.Open, plural(r.Open, "finding", "findings"), r.Round, rounds, whoAnswers(r.In, mine))
+			r.Open, wording.Plural(r.Open, "finding", "findings"), r.Round, rounds, whoAnswers(r.In, mine))
 	case r.Open > 0:
 		fmt.Fprintf(&b, "**Holds it from ready**: %d important %s open, round %d of %d. %s\n\n",
-			r.Open, plural(r.Open, "finding", "findings"), r.Round, rounds, whoAnswers(r.In, mine))
+			r.Open, wording.Plural(r.Open, "finding", "findings"), r.Round, rounds, whoAnswers(r.In, mine))
 	default:
 		b.WriteString("No important finding open: the product owner may move it to ready.\n\n")
 	}
@@ -528,14 +529,14 @@ func whoAnswers(in, mine []string) string {
 		b.WriteString("The product owner answers at its next refine. ")
 	}
 	if len(own) > 0 {
-		fmt.Fprintf(&b, "%s, the product owner's: it rewrites %s at its next refine. ", strings.Join(own, ", "), plural(len(own), "it", "them"))
+		fmt.Fprintf(&b, "%s, the product owner's: it rewrites %s at its next refine. ", strings.Join(own, ", "), wording.Plural(len(own), "it", "them"))
 	}
 	if len(theirs) > 0 {
 		fmt.Fprintf(&b, "%s, a person's: the product owner never rewrites %s and asks its reporter; a person answers, editing %s, or accepts the issue as it reads with `%s`. ",
-			strings.Join(theirs, ", "), plural(len(theirs), "it", "them"), plural(len(theirs), "it", "them"), record.LabelAccepted)
+			strings.Join(theirs, ", "), wording.Plural(len(theirs), "it", "them"), wording.Plural(len(theirs), "it", "them"), record.LabelAccepted)
 	}
 	if len(testers) > 0 {
-		fmt.Fprintf(&b, "%s, the tester's: it answers %s as it writes the tests, before ready, and holds nothing back. ", strings.Join(testers, ", "), plural(len(testers), "it", "them"))
+		fmt.Fprintf(&b, "%s, the tester's: it answers %s as it writes the tests, before ready, and holds nothing back. ", strings.Join(testers, ", "), wording.Plural(len(testers), "it", "them"))
 	}
 	if len(own)+len(theirs) == 0 && len(testers) > 0 {
 		return strings.TrimSpace(b.String())
@@ -552,7 +553,7 @@ func whoAnswers(in, mine []string) string {
 func stopComment(w waiting, r record.SpecReview, rounds int) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "**workline reviewer**, its spec — %d important %s still open after %d rounds between the product owner and the reviewer.\n\n",
-		r.Open, plural(r.Open, "finding", "findings"), r.Round)
+		r.Open, wording.Plural(r.Open, "finding", "findings"), r.Round)
 	fmt.Fprintf(&b, "**Question for a person**: is the spec good enough to build? Accept it as it reads with `%s`; or settle the findings below yourself, editing the spec, then set `%s`; or delete this comment to give the product owner and the reviewer %d rounds more. Until then the reviewer does not read it again, and it is not moved to ready.\n\n",
 		record.LabelAccepted, record.LabelReady, rounds)
 	if prev := lastFindings(w.before); prev != "" {
@@ -577,7 +578,7 @@ func askComment(f forge.Forge, b forge.Backlog, repo string, w waiting, r record
 		who = "@" + login
 	}
 	return fmt.Sprintf("%s, **Question for a person**: is the spec good enough to build? %d important %s still open after %d rounds, in %s. Accept it as it reads with `%s`; or settle the findings yourself, editing the spec, then set `%s`.",
-		who, r.Open, plural(r.Open, "finding", "findings"), r.Round, link, record.LabelAccepted, record.LabelReady)
+		who, r.Open, wording.Plural(r.Open, "finding", "findings"), r.Round, link, record.LabelAccepted, record.LabelReady)
 }
 
 // lastFindings is a review comment's findings and questions, its lead, its

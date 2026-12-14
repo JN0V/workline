@@ -25,6 +25,7 @@ import (
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/judgepick"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/docmark"
 	"github.com/JN0V/workline/internal/runner"
@@ -916,11 +917,9 @@ func orUnknown(agentName, model string) string {
 	return agentName + ":" + model
 }
 
+// plural is n and word, an s added past one: "1 doc", "3 docs".
 func plural(n int, word string) string {
-	if n == 1 {
-		return "1 " + word
-	}
-	return fmt.Sprintf("%d %ss", n, word)
+	return fmt.Sprintf("%d %s", n, wording.Plural(n, word, word+"s"))
 }
 
 func short(repo, sha string) string {

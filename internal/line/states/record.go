@@ -18,6 +18,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/states/routing"
@@ -365,12 +366,12 @@ func recordBody(r Record, role string) string {
 		in = "with no state label" // a parent, told as its parts close (parent.go)
 	}
 	said := fmt.Sprintf("**workline's line** last woke the %s on this issue, %s (%d state %s so far).",
-		strings.ReplaceAll(role, "-", " "), in, r.Hops, plural(r.Hops, "step", "steps"))
+		strings.ReplaceAll(role, "-", " "), in, r.Hops, wording.Plural(r.Hops, "step", "steps"))
 	if r.Dropped != "" && r.Dropped == r.Body && role != "" {
 		said += " The product owner's rewrite of what the reviewer found was not written: woken again, once, on the same text; if that one is not written either, the issue waits for a person."
 	}
 	if role == "" {
-		said = fmt.Sprintf("**workline's line** keeps this record while the issue is blocked, %d state %s before; moved out of Blocked by a person, its count starts again.", r.Hops, plural(r.Hops, "step", "steps"))
+		said = fmt.Sprintf("**workline's line** keeps this record while the issue is blocked, %d state %s before; moved out of Blocked by a person, its count starts again.", r.Hops, wording.Plural(r.Hops, "step", "steps"))
 	}
 	if n := r.Fresh(); n > 0 {
 		said += fmt.Sprintf(" %s fresh tokens spent on it so far.", tokens.Tokens(n))
@@ -379,13 +380,6 @@ func recordBody(r Record, role string) string {
 		said += " The line leaves it in ready: a person put workline:ready back after the tester refused this issue and the line blocked it, saying it is ready without a tester's test: the line leaves it in ready, the developer takes it, the tester is not run."
 	}
 	return said + " Edited by the engine, not by hand.\n\n<!-- workline:" + recordMark + string(data) + " -->"
-}
-
-func plural(n int, one, many string) string {
-	if n == 1 {
-		return one
-	}
-	return many
 }
 
 // inputLabels is what of labels is a step's input besides its state's

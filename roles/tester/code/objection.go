@@ -38,6 +38,7 @@ import (
 	"github.com/JN0V/workline/internal/base/reviewmark"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/base/whys"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/checks/commitmsg"
 	"github.com/JN0V/workline/internal/checks/testdef"
@@ -688,7 +689,7 @@ func (a answer) left() string {
 	if a.Waiting == 0 {
 		return ""
 	}
-	return fmt.Sprintf("; %d more objection%s for the next runs", a.Waiting, plural(a.Waiting))
+	return fmt.Sprintf("; %d more objection%s for the next runs", a.Waiting, wording.Plural(a.Waiting, "", "s"))
 }
 
 // plainAnswer is an answer no agent gives, the engine's acts, which pre

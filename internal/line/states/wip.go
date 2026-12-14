@@ -17,6 +17,7 @@ import (
 	"slices"
 	"time"
 
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/line/issue/devmark"
 	"github.com/JN0V/workline/internal/line/issue/testmark"
 	"github.com/JN0V/workline/internal/runner/contract"
@@ -225,7 +226,7 @@ func waits(cfg *routing.Config, b forge.Backlog, s routing.State, is forge.Issue
 	if n < limit {
 		return "", "", nil
 	}
-	holds := fmt.Sprintf("%s holds %d open %s, its limit %d (routing.wip)", s.Next, n, plural(n, "issue", "issues"), limit)
+	holds := fmt.Sprintf("%s holds %d open %s, its limit %d (routing.wip)", s.Next, n, wording.Plural(n, "issue", "issues"), limit)
 	urgent := func(x forge.Issue) bool { return record.Priority(x) == 1 }
 	pass := next.Role == developerRole && urgent(is) && !slices.ContainsFunc(in, urgent)
 	for _, x := range *open { // one on its way there, its step not done (under way, from a run before too), waiting longer
@@ -243,7 +244,7 @@ func waits(cfg *routing.Config, b forge.Backlog, s routing.State, is forge.Issue
 	}
 	if left > 0 {
 		holds = fmt.Sprintf("%s holds %d open %s the %s can take, its limit %d (routing.wip), and %d waiting for %s tests, another issue or paths taken, not counted",
-			s.Next, n, plural(n, "issue", "issues"), next.Role, limit, left, plural(left, "its", "their"))
+			s.Next, n, wording.Plural(n, "issue", "issues"), next.Role, limit, left, wording.Plural(left, "its", "their"))
 	}
 	return holds + fmt.Sprintf(": the %s starts when it has room", s.Role), "", nil
 }

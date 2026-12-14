@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/line/states"
 )
 
@@ -171,7 +172,7 @@ func MainIssue(r *states.Result, now string) (body string, changed, any bool) {
 	// The count by kind first; the lists folded below: on day one, the old
 	// debt is shown once, then only what changes (ADR-0049, section 6).
 	if any {
-		fmt.Fprintf(&b, "**%d %s on the default branch**: %s.\n\n", len(gates)+len(docs), plural(len(gates)+len(docs), "finding", "findings"), byKind(gates, docs, len(red) > 0))
+		fmt.Fprintf(&b, "**%d %s on the default branch**: %s.\n\n", len(gates)+len(docs), wording.Plural(len(gates)+len(docs), "finding", "findings"), byKind(gates, docs, len(red) > 0))
 	} else {
 		fmt.Fprintf(&b, "**Nothing found on the default branch** at %s.\n\n", span(short7(head)))
 	}
@@ -190,10 +191,10 @@ func MainIssue(r *states.Result, now string) (body string, changed, any bool) {
 		b.WriteString("\n")
 	}
 	if n := len(state.Reds); n > 0 {
-		fmt.Fprintf(&b, "**Red %d %s in the 7 days to %s**: above once a week, the forge's queue is worth turning on, GitHub's merge queue or GitLab's merge train ([a merge queue or train](%s)).\n\n", n, plural(n, "time", "times"), day, queueDoc)
+		fmt.Fprintf(&b, "**Red %d %s in the 7 days to %s**: above once a week, the forge's queue is worth turning on, GitHub's merge queue or GitLab's merge train ([a merge queue or train](%s)).\n\n", n, wording.Plural(n, "time", "times"), day, queueDoc)
 	}
 	if len(gates) > 0 {
-		fmt.Fprintf(&b, "<details><summary>Gates: %d %s the default branch gained</summary>\n\n", len(gates), plural(len(gates), "finding", "findings"))
+		fmt.Fprintf(&b, "<details><summary>Gates: %d %s the default branch gained</summary>\n\n", len(gates), wording.Plural(len(gates), "finding", "findings"))
 		b.WriteString("Each was found new after a merge, and stays here while the branch holds it.\n\n")
 		list(&b, gates, func(e mainEntry) string {
 			s := fmt.Sprintf("%s %s", span(e.Where), span(e.Rule))
@@ -207,7 +208,7 @@ func MainIssue(r *states.Result, now string) (body string, changed, any bool) {
 		})
 	}
 	if len(docs) > 0 {
-		fmt.Fprintf(&b, "<details><summary>The whole repository: %d %s</summary>\n\n", len(docs), plural(len(docs), "finding", "findings"))
+		fmt.Fprintf(&b, "<details><summary>The whole repository: %d %s</summary>\n\n", len(docs), wording.Plural(len(docs), "finding", "findings"))
 		list(&b, docs, func(e mainEntry) string {
 			s := span(strings.TrimPrefix(e.Step+" "+e.Rule, " "))
 			if e.Where != "" {

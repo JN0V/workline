@@ -250,7 +250,7 @@ lost. Unproven, nothing is proposed.
 	} else {
 		window := max(s.CuratorWindow, 1)
 		fmt.Fprintf(&b, "From %d measure%s of the corpus; never red: in the last %d.\n\n| Test | Time (s) | Runs | Red runs | Never red |\n|---|---|---|---|---|\n",
-			h.Count, plural(h.Count), window)
+			h.Count, wording.Plural(h.Count, "", "s"), window)
 		for _, id := range ids {
 			k := h.Tests[id]
 			quiet := "no"
@@ -439,7 +439,7 @@ func curatePost(runDir, repo string, s Settings) int {
 	}
 	mr := map[string]any{
 		"key":   testmark.CurateKey + t.Dir,
-		"title": fmt.Sprintf("test: curate %s, %d test%s fewer", t.Dir, len(p.removed)-len(p.added), plural(len(p.removed)-len(p.added))),
+		"title": fmt.Sprintf("test: curate %s, %d test%s fewer", t.Dir, len(p.removed)-len(p.added), wording.Plural(len(p.removed)-len(p.added), "", "s")),
 		"body":  p.body(t, s, notes),
 	}
 	data, err := yaml.Marshal(mr)
@@ -708,13 +708,13 @@ func (p *proof) judge(s Settings, kept []string, notes []string) *verdict.Verdic
 	}
 	if lost := p.lostMutants(); len(lost) > 0 {
 		fs = append(fs, verdict.Finding{Rule: "mutant-lost", Where: sample(lost),
-			Message: fmt.Sprintf("%d mutant%s killed before the removal, not after", len(lost), plural(len(lost)))})
+			Message: fmt.Sprintf("%d mutant%s killed before the removal, not after", len(lost), wording.Plural(len(lost), "", "s"))})
 	}
 	if len(fs) > 0 {
 		return &verdict.Verdict{Status: verdict.Block, Summary: "the removal is not proven", Findings: fs}
 	}
 	return &verdict.Verdict{Status: verdict.Pass, Summary: fmt.Sprintf("%d test%s removed, %d added; no covered line, no killed mutant lost",
-		len(p.removed), plural(len(p.removed)), len(p.added))}
+		len(p.removed), wording.Plural(len(p.removed), "", "s"), len(p.added))}
 }
 
 // mentions reports whether a note names a test whole: `TestRun` is not
@@ -825,7 +825,7 @@ func (p *proof) body(t curateTask, s Settings, notes []string) string {
 	fmt.Fprintf(&b, "The tester's curator removes %d test%s of `%s` that other tests already hold "+
 		"([ADR-0055](https://github.com/JN0V/workline/blob/main/docs/adr/0055-the-tester-writes-the-acceptance-tests-before-the-code.md)). "+
 		"Proven with no agent, before and after, on %s at `%s`: nothing lost. Merged by the project's merge policy.\n\n",
-		len(p.removed), plural(len(p.removed)), t.Dir, "`"+strings.Join(p.pkgs, "`, `")+"`", wording.Short(p.base))
+		len(p.removed), wording.Plural(len(p.removed), "", "s"), t.Dir, "`"+strings.Join(p.pkgs, "`, `")+"`", wording.Short(p.base))
 	b.WriteString("| | Before | After |\n|---|---|---|\n")
 	fmt.Fprintf(&b, "| Tests | %d | %d |\n", len(p.before.tests), len(p.after.tests))
 	fmt.Fprintf(&b, "| Their time | %s s | %s s |\n", num(p.before.seconds), num(p.after.seconds))

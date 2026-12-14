@@ -17,6 +17,8 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+
+	"github.com/JN0V/workline/internal/base/wording"
 )
 
 // coverageLeast is how many of the least covered packages are named.
@@ -54,7 +56,7 @@ func coverageLines(tree, report string) []string {
 		}
 		return names[i] < names[j]
 	})
-	lines := []string{fmt.Sprintf("- **coverage**: %.1f%% of %d %s, %d package%s; the least covered:", pct(total), total.all, unit, len(pkgs), plural(len(pkgs)))}
+	lines := []string{fmt.Sprintf("- **coverage**: %.1f%% of %d %s, %d package%s; the least covered:", pct(total), total.all, unit, len(pkgs), wording.Plural(len(pkgs), "", "s"))}
 	for _, p := range names[:min(coverageLeast, len(names))] {
 		lines = append(lines, fmt.Sprintf("  - %s: %.1f%% of %d", p, pct(pkgs[p]), pkgs[p].all))
 	}

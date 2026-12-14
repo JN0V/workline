@@ -6,6 +6,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/checks/gate"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/states"
@@ -82,7 +83,7 @@ func Gates(r *states.Result, head string) *GatesShown {
 			case c.Output == "exit":
 				found = "passed"
 			case c.Fix != "" && c.New > 0:
-				g.said = append(g.said, fmt.Sprintf("**%s**: %d new %s in %s%s", span(c.ID), c.New, plural(c.New, "finding", "findings"),
+				g.said = append(g.said, fmt.Sprintf("**%s**: %d new %s in %s%s", span(c.ID), c.New, wording.Plural(c.New, "finding", "findings"),
 					filesOf(s.New.Findings, c.ID), fixSaid(c.Fix)))
 			}
 			if c.New > 0 {
@@ -155,7 +156,7 @@ func (g *GatesShown) Worth() bool { return g.worth }
 // Title is the check's title: every new finding, those not written there
 // too.
 func (g *GatesShown) Title() string {
-	return fmt.Sprintf("%d new %s", g.New, plural(g.New, "finding", "findings"))
+	return fmt.Sprintf("%d new %s", g.New, wording.Plural(g.New, "finding", "findings"))
 }
 
 // Summary is what the check says above its annotations.
@@ -176,7 +177,7 @@ func (g *GatesShown) Comment(url string, entries int) string {
 	case g.New == 0 && !g.worth:
 		b.WriteString("### Gates: no new finding\n\n")
 	default:
-		fmt.Fprintf(&b, "### Gates: %d new %s\n\n", g.New, plural(g.New, "finding", "findings"))
+		fmt.Fprintf(&b, "### Gates: %d new %s\n\n", g.New, wording.Plural(g.New, "finding", "findings"))
 	}
 	fmt.Fprintf(&b, "On %s, only what this change adds since %s counts; what was there before is counted, not shown.\n\n", span(short7(g.Head)), span(short7(g.Base)))
 	if len(g.rows) > 0 {
@@ -201,8 +202,8 @@ func (g *GatesShown) Comment(url string, entries int) string {
 		b.WriteString("- " + e.line() + "\n")
 	}
 	if rest > 0 {
-		fmt.Fprintf(&b, "- %d more %s, %d %s, not listed here: the reviewer's `findings-max` (%d)\n", rest, plural(rest, "rule", "rules"),
-			restN, plural(restN, "finding", "findings"), entries)
+		fmt.Fprintf(&b, "- %d more %s, %d %s, not listed here: the reviewer's `findings-max` (%d)\n", rest, wording.Plural(rest, "rule", "rules"),
+			restN, wording.Plural(restN, "finding", "findings"), entries)
 	}
 	if len(g.Notes) > 0 && url != "" {
 		where := fmt.Sprintf("the check [%s](%s)", forge.GatesCheck, url)
@@ -263,7 +264,7 @@ func filesOf(fs []gate.Finding, check string) string {
 			files[f.Path] = true
 		}
 	}
-	return fmt.Sprintf("%d %s", len(files), plural(len(files), "file", "files"))
+	return fmt.Sprintf("%d %s", len(files), wording.Plural(len(files), "file", "files"))
 }
 
 func fixSaid(fix string) string {
@@ -316,13 +317,6 @@ func inert(s string, n int) string {
 	}
 	s = strings.ReplaceAll(s, "@", "@​")
 	return strings.NewReplacer("<", "&lt;", ">", "&gt;").Replace(s)
-}
-
-func plural(n int, one, many string) string {
-	if n == 1 {
-		return one
-	}
-	return many
 }
 
 func short7(sha string) string {

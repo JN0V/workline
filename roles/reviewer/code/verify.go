@@ -184,10 +184,10 @@ func verified(runDir, why string) int {
 	case len(vf.Added)+len(vf.Warned) == 0 && !clean:
 		why = "refused, in none of its forms: " + oneLine(said, 200)
 	}
-	line := fmt.Sprintf("the reader: %d blocking, %d %s", len(vf.Added), len(vf.Warned), plural(len(vf.Warned), "warning", "warnings"))
+	line := fmt.Sprintf("the reader: %d blocking, %d %s", len(vf.Added), len(vf.Warned), wording.Plural(len(vf.Warned), "warning", "warnings"))
 	if s, err := settings(runDir); err == nil && !s.readerBlocks() && len(vf.Added) > 0 {
 		n := len(vf.Added) + len(vf.Warned)
-		line = fmt.Sprintf("the reader: 0 blocking, %d %s (%d it would block on, ai-findings: warn)", n, plural(n, "warning", "warnings"), len(vf.Added))
+		line = fmt.Sprintf("the reader: 0 blocking, %d %s (%d it would block on, ai-findings: warn)", n, wording.Plural(n, "warning", "warnings"), len(vf.Added))
 	}
 	if why != "answered" {
 		*vf, line = Verified{NoAnswer: why}, "the reader gave no answer: "+oneLine(why, 200)
@@ -464,7 +464,7 @@ func applyVerifier(runDir, repo string, v *Review) error {
 		changed = true
 	}
 	if left := len(vf.Warned) - room; left > 0 {
-		v.Summary += fmt.Sprintf("; %d more %s of the reader's not shown, past findings-max", left, plural(left, "warning", "warnings"))
+		v.Summary += fmt.Sprintf("; %d more %s of the reader's not shown, past findings-max", left, wording.Plural(left, "warning", "warnings"))
 		changed = true
 	}
 	if changed {
@@ -636,7 +636,7 @@ func notWholeSaid(all, shown, files int, past string) verdict.Finding {
 	}
 	return verdict.Finding{Rule: "review-not-whole", Level: "warn",
 		Message: fmt.Sprintf("the change given to the reviewer's agent is cut from %d to %d lines, past %s: %d %s not shown whole, named to it: the review may not be whole; raise %s, or split the change",
-			all, shown, past, files, plural(files, "file", "files"), raise)}
+			all, shown, past, files, wording.Plural(files, "file", "files"), raise)}
 }
 
 // readerRoom is the characters the reader's task may hold for its call

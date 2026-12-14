@@ -333,7 +333,7 @@ func prepare(runDir, repo string, s Settings) int {
 		}
 	}
 	if start == head {
-		said := fmt.Sprintf("the %d %s reviewed already: only the rules ran", len(sp.Commits), plural(len(sp.Commits), "commit was", "commits were"))
+		said := fmt.Sprintf("the %d %s reviewed already: only the rules ran", len(sp.Commits), wording.Plural(len(sp.Commits), "commit was", "commits were"))
 		return held(runDir, repo, s, st, review(st, nil, said))
 	}
 	// The rules first: what they block on is fixed before any agent is
@@ -640,7 +640,7 @@ func everyLens(st state, v *Review, answered bool) {
 	n := len(v.Record.Failed)
 	v.Findings = append(v.Findings, verdict.Finding{Rule: "every-lens-not-whole", Level: "warn",
 		Message: fmt.Sprintf("not every lens answered, the run on ready asked twice: the change was not reviewed whole by every lens; %s that did not answer, %s, %s again on the whole change at the next push, or when the run runs again",
-			plural(n, "the lens", "the lenses"), strings.Join(v.Record.Failed, ", "), plural(n, "is asked", "are asked"))})
+			wording.Plural(n, "the lens", "the lenses"), strings.Join(v.Record.Failed, ", "), wording.Plural(n, "is asked", "are asked"))})
 }
 
 // candidatesFor is the finder floor for what a lens reads, from its size in
@@ -1131,13 +1131,6 @@ func found(repo string, st state, lens string, cites bool, v any, on string) (Fi
 	return f, ""
 }
 
-func plural(n int, one, many string) string {
-	if n == 1 {
-		return one
-	}
-	return many
-}
-
 // settle reads the judge's answers and proposes what follows: the findings
 // in the verdict, and the summary on the merge request. Several specs:
 // each settled apart, the run's verdict holding them all (#433).
@@ -1271,7 +1264,7 @@ func settled(runDir, repo string, s Settings, st state, c candidates) (Review, [
 	if unjudged > 0 {
 		v.Complete = false
 		c.Logged = append(c.Logged, verdict.Finding{Rule: "review-not-whole", Level: "warn",
-			Message: fmt.Sprintf("%d %s not judged, the run having spent its ai-max-tokens (%d): the commits are not recorded as reviewed; review again, with fewer commits or a larger ai-max-tokens", unjudged, plural(unjudged, "finding", "findings"), s.AIMaxTokens)})
+			Message: fmt.Sprintf("%d %s not judged, the run having spent its ai-max-tokens (%d): the commits are not recorded as reviewed; review again, with fewer commits or a larger ai-max-tokens", unjudged, wording.Plural(unjudged, "finding", "findings"), s.AIMaxTokens)})
 	}
 	v.Findings = append(v.Findings, c.Logged...)
 	if st.Spec == nil { // a spec is read whole each run: no commits to record, nothing carried
@@ -1390,7 +1383,7 @@ func still(n int) string {
 		return ""
 	}
 	return fmt.Sprintf("; %d %s of a review before still %s, until a commit answers %s", n,
-		plural(n, "finding", "findings"), plural(n, "blocks", "block"), plural(n, "it", "them"))
+		wording.Plural(n, "finding", "findings"), wording.Plural(n, "blocks", "block"), wording.Plural(n, "it", "them"))
 }
 
 // blocking tells whether a lens's finding blocks: important, verified, its
@@ -1530,7 +1523,7 @@ func summary(v Review, failed, unjudged int) string {
 		parts = append(parts, fmt.Sprintf("%d findings on %s", len(v.Change), on))
 	}
 	if n := len(v.Questions); n > 0 {
-		parts = append(parts, fmt.Sprintf("%d %s for a person", n, plural(n, "question", "questions")))
+		parts = append(parts, fmt.Sprintf("%d %s for a person", n, wording.Plural(n, "question", "questions")))
 	}
 	s := strings.Join(parts, ", ")
 	if len(v.Lenses) > 0 {

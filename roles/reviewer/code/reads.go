@@ -99,7 +99,7 @@ func (r reading) asked(s Settings, head string) string {
 	// ask one note.
 	rounds, lines := r.left(s)
 	if rounds > 0 && lines > 0 {
-		fmt.Fprintf(&b, "\n## Reading more\n\nThis question lets you read before you answer, in place of the one note asked otherwise. You may ask to read the repository as it reads at %s: %d more %s of reads, %d more lines. To read, answer with reads instead of a note, each saying why: a file's lines (`path`, `lines`), where a name is defined (`name`), or the lines naming a word (`grep`, at most %d places). You are then asked again, with what you read.\n", wording.Short(head), rounds, plural(rounds, "round", "rounds"), lines, grepMax)
+		fmt.Fprintf(&b, "\n## Reading more\n\nThis question lets you read before you answer, in place of the one note asked otherwise. You may ask to read the repository as it reads at %s: %d more %s of reads, %d more lines. To read, answer with reads instead of a note, each saying why: a file's lines (`path`, `lines`), where a name is defined (`name`), or the lines naming a word (`grep`, at most %d places). You are then asked again, with what you read.\n", wording.Short(head), rounds, wording.Plural(rounds, "round", "rounds"), lines, grepMax)
 	} else {
 		b.WriteString("\n## No read is left\n\nYou read what you could (judge-read-rounds, judge-read-lines-max): answer now.\n")
 	}
@@ -263,9 +263,9 @@ func serve(repo, head, cause string, reads []judgemark.Read, left, linesMax int)
 			}
 			rd.Lines += len(served)
 			left -= len(served)
-			fmt.Fprintf(&b, "\n### grep `%s`: %d %s\n\n```\n%s\n```\n", r.Grep, len(places), plural(len(places), "place", "places"), strings.Join(served, "\n"))
+			fmt.Fprintf(&b, "\n### grep `%s`: %d %s\n\n```\n%s\n```\n", r.Grep, len(places), wording.Plural(len(places), "place", "places"), strings.Join(served, "\n"))
 			if n := len(places) - len(served); n > 0 {
-				fmt.Fprintf(&b, "\n%d more %s not read: past judge-read-lines-max (%d).\n", n, plural(n, "place", "places"), linesMax)
+				fmt.Fprintf(&b, "\n%d more %s not read: past judge-read-lines-max (%d).\n", n, wording.Plural(n, "place", "places"), linesMax)
 			}
 		default:
 			refuse(r.String(), "a read names a path, a name or a word to grep")

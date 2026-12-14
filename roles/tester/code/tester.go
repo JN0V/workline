@@ -412,7 +412,7 @@ func prove(repo, base string, s Settings) proven {
 		}
 		guards = nil
 	}
-	v.Summary = fmt.Sprintf("%d new test%s, red on the base", len(added), plural(len(added)))
+	v.Summary = fmt.Sprintf("%d new test%s, red on the base", len(added), wording.Plural(len(added), "", "s"))
 	if onHead {
 		v.Summary += ", green on the head"
 	}
@@ -451,7 +451,7 @@ func prove(repo, base string, s Settings) proven {
 	for _, f := range v.Findings {
 		if f.Level == "" {
 			v.Status = verdict.Block
-			v.Summary = fmt.Sprintf("%d new test%s, not each red on the base then green on the head", len(added), plural(len(added)))
+			v.Summary = fmt.Sprintf("%d new test%s, not each red on the base then green on the head", len(added), wording.Plural(len(added), "", "s"))
 			break
 		}
 	}
@@ -959,13 +959,6 @@ func uncached(env []string) []string {
 		flags = strings.TrimSpace(flags + " -count=1")
 	}
 	return append(out, "GOFLAGS="+flags)
-}
-
-func plural(n int) string {
-	if n == 1 {
-		return ""
-	}
-	return "s"
 }
 
 func sample(l []string) string {

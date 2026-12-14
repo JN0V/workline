@@ -352,7 +352,7 @@ func guard(repo string, r draftRecord, draft int) verdict.Verdict {
 		return verdict.Verdict{Status: verdict.Block, Summary: fmt.Sprintf("%d of the tester's tests changed by another", len(findings)), Findings: findings}
 	}
 	n := len(r.Files)
-	return verdict.Verdict{Status: verdict.Pass, Summary: fmt.Sprintf("the tester's %d test file%s as it wrote %s", n, plural(n), map[bool]string{true: "it", false: "them"}[n == 1])}
+	return verdict.Verdict{Status: verdict.Pass, Summary: fmt.Sprintf("the tester's %d test file%s as it wrote %s", n, wording.Plural(n, "", "s"), map[bool]string{true: "it", false: "them"}[n == 1])}
 }
 
 // blobsOf names each file by its blob at rev.

@@ -7,6 +7,8 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+
+	"github.com/JN0V/workline/internal/base/wording"
 )
 
 // tokensSpent is what the engine says of a call it did not make, the run
@@ -99,7 +101,7 @@ func tokensLine(calls []Spent, max int) string {
 	for _, c := range calls {
 		in, out = in+c.TokensIn, out+c.TokensOut
 	}
-	s := fmt.Sprintf("; tokens: %d in, %d out (%d %s)", in, out, len(calls), plural(len(calls), "call", "calls"))
+	s := fmt.Sprintf("; tokens: %d in, %d out (%d %s)", in, out, len(calls), wording.Plural(len(calls), "call", "calls"))
 	if max > 0 {
 		return s + fmt.Sprintf(", of %d a run (ai-max-tokens)", max)
 	}

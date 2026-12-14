@@ -22,6 +22,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/reviewmark"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/runner/worktree"
 
 	"go.yaml.in/yaml/v3"
@@ -599,7 +600,7 @@ func Post(runDir, repo string) int {
 		if g := greenBeside(*proof, newTests, s.guards, order); len(g) > 0 && !proof.Final {
 			greens = g
 			proof.Status = verdict.Pass
-			proof.Summary = fmt.Sprintf("%d new test%s, red on the base, and %d green there, listed unproven", len(newTests)-len(g), plural(len(newTests)-len(g)), len(g))
+			proof.Summary = fmt.Sprintf("%d new test%s, red on the base, and %d green there, listed unproven", len(newTests)-len(g), wording.Plural(len(newTests)-len(g), "", "s"), len(g))
 			for i, f := range proof.Findings {
 				if f.Rule == "test-green-on-base" && f.Level == "" {
 					proof.Findings[i].Level = "warn"

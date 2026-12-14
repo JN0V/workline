@@ -23,6 +23,7 @@ import (
 	"github.com/JN0V/workline/internal/base/gitrange"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/checks/gate"
 	"github.com/JN0V/workline/internal/line/issue/inspectmark"
 	"github.com/JN0V/workline/internal/runner/contract"
@@ -142,15 +143,15 @@ func prepare(runDir, repo string, s Settings) int {
 		run.Summary = "no new finding of the gates: nobody asked"
 		return settled(runDir, s, run)
 	case len(fresh) == 0:
-		run.Summary = fmt.Sprintf("%d new %s of the gates, each triaged before: nobody asked", len(run.Found), plural(len(run.Found), "finding", "findings"))
+		run.Summary = fmt.Sprintf("%d new %s of the gates, each triaged before: nobody asked", len(run.Found), wording.Plural(len(run.Found), "finding", "findings"))
 		return settled(runDir, s, run)
 	}
 	if why := noAgent(); why != "" {
 		run.Findings = append(run.Findings, verdict.Finding{Rule: "not-triaged", Level: "warn",
-			Message: fmt.Sprintf("%d new %s of the gates not triaged: %s; %s as the gates report %s", len(fresh), plural(len(fresh), "finding", "findings"), why,
-				plural(len(fresh), "it stands", "they stand"), plural(len(fresh), "it", "them"))})
+			Message: fmt.Sprintf("%d new %s of the gates not triaged: %s; %s as the gates report %s", len(fresh), wording.Plural(len(fresh), "finding", "findings"), why,
+				wording.Plural(len(fresh), "it stands", "they stand"), wording.Plural(len(fresh), "it", "them"))})
 		run.Said = append(run.Said, fmt.Sprintf("Not triaged: %d, %s.", len(fresh), why))
-		run.Summary = fmt.Sprintf("%d new %s of the gates, %d not triaged: %s", len(run.Found), plural(len(run.Found), "finding", "findings"), len(fresh), why)
+		run.Summary = fmt.Sprintf("%d new %s of the gates, %d not triaged: %s", len(run.Found), wording.Plural(len(run.Found), "finding", "findings"), len(fresh), why)
 		return settled(runDir, s, run)
 	}
 	asked := fresh
@@ -158,7 +159,7 @@ func prepare(runDir, repo string, s Settings) int {
 		left := len(asked) - s.FindingsMax
 		asked = asked[:s.FindingsMax]
 		run.Findings = append(run.Findings, verdict.Finding{Rule: "findings-max", Level: "warn",
-			Message: fmt.Sprintf("%d more new %s of the gates not triaged this run (findings-max %d): asked at the next push", left, plural(left, "finding", "findings"), s.FindingsMax)})
+			Message: fmt.Sprintf("%d more new %s of the gates not triaged this run (findings-max %d): asked at the next push", left, wording.Plural(left, "finding", "findings"), s.FindingsMax)})
 		run.Said = append(run.Said, fmt.Sprintf("Not triaged yet: %d, past `findings-max` (%d), asked at the next push.", left, s.FindingsMax))
 	}
 	for _, f := range asked {
@@ -196,10 +197,10 @@ func answered(runDir, repo string, s Settings) int {
 	notRead := func(why string) int {
 		n := len(run.Asked)
 		run.Findings = append(run.Findings, verdict.Finding{Rule: "triage-failed", Level: "warn",
-			Message: fmt.Sprintf("the agent's triage %s: the %d new %s asked %s as the gates report %s, asked again at the next push", why, n, plural(n, "finding", "findings"),
-				plural(n, "stands", "stand"), plural(n, "it", "them"))})
+			Message: fmt.Sprintf("the agent's triage %s: the %d new %s asked %s as the gates report %s, asked again at the next push", why, n, wording.Plural(n, "finding", "findings"),
+				wording.Plural(n, "stands", "stand"), wording.Plural(n, "it", "them"))})
 		run.Said = append(run.Said, fmt.Sprintf("Not triaged: %d, the agent's answer %s.", n, why))
-		run.Summary = fmt.Sprintf("%d new %s of the gates, %d not triaged: the agent's answer %s", len(run.Found), plural(len(run.Found), "finding", "findings"), n, why)
+		run.Summary = fmt.Sprintf("%d new %s of the gates, %d not triaged: the agent's answer %s", len(run.Found), wording.Plural(len(run.Found), "finding", "findings"), n, why)
 		return settled(runDir, s, run)
 	}
 	if why, err := os.ReadFile(filepath.Join(dir, "unanswered")); err == nil {
@@ -275,7 +276,7 @@ func answered(runDir, repo string, s Settings) int {
 		}
 	}
 	if left > 0 {
-		run.Said = append(run.Said, fmt.Sprintf("Not triaged: %d, the agent's answer giving no triage that reads for %s, asked again at the next push.", left, plural(left, "it", "them")))
+		run.Said = append(run.Said, fmt.Sprintf("Not triaged: %d, the agent's answer giving no triage that reads for %s, asked again at the next push.", left, wording.Plural(left, "it", "them")))
 	}
 	run.Record = run.Record.Ordered(run.Found, order)
 	return settled(runDir, s, run)
@@ -293,7 +294,7 @@ func settled(runDir string, s Settings, run Run) int {
 	}
 	if run.Summary == "" {
 		n := len(run.Found)
-		run.Summary = fmt.Sprintf("%d new %s of the gates, %d triaged", n, plural(n, "finding", "findings"), len(shown))
+		run.Summary = fmt.Sprintf("%d new %s of the gates, %d triaged", n, wording.Plural(n, "finding", "findings"), len(shown))
 		if before := len(shown) - countNew(run, shown); before > 0 {
 			run.Summary += fmt.Sprintf(" (%d before)", before)
 		}
@@ -302,7 +303,7 @@ func settled(runDir string, s Settings, run Run) int {
 		}
 	}
 	if len(shown) > 0 {
-		run.Summary += fmt.Sprintf("; %d likely %s", fps, plural(fps, "a false positive", "false positives"))
+		run.Summary += fmt.Sprintf("; %d likely %s", fps, wording.Plural(fps, "a false positive", "false positives"))
 		run.Summary += fmt.Sprintf("; fix first: %s (%s)", shown[0].Where, shown[0].RuleName())
 	}
 	run.Summary += "; the gates' verdict stands"
@@ -423,7 +424,7 @@ func readGates(file string) ([]inspectmark.Found, []string, error) {
 		for _, c := range st.New.Checks {
 			if c.Fix != "" && c.New > 0 {
 				fixes[c.ID] = c.Fix
-				said = append(said, fmt.Sprintf("Not triaged: `%s`'s %d new %s, its fix a command: `%s`.", oneLine(c.ID), c.New, plural(c.New, "finding", "findings"), oneLine(c.Fix)))
+				said = append(said, fmt.Sprintf("Not triaged: `%s`'s %d new %s, its fix a command: `%s`.", oneLine(c.ID), c.New, wording.Plural(c.New, "finding", "findings"), oneLine(c.Fix)))
 			}
 		}
 		for _, f := range st.New.Findings {
@@ -551,13 +552,6 @@ func writeJSON(path string, v any) error {
 		return err
 	}
 	return os.WriteFile(path, append(data, '\n'), 0o644)
-}
-
-func plural(n int, one, many string) string {
-	if n == 1 {
-		return one
-	}
-	return many
 }
 
 func fail(err error) int {

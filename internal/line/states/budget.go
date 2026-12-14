@@ -326,13 +326,13 @@ func quotaReruns(res *Result, f forge.Forge, b forge.Backlog, now time.Time, rea
 	}
 	var said []string
 	if len(rerun) > 0 {
-		said = append(said, fmt.Sprintf("%d %s the API quota killed run again: %s", len(rerun), plural(len(rerun), "run", "runs"), strings.Join(rerun, ", ")))
+		said = append(said, fmt.Sprintf("%d %s the API quota killed run again: %s", len(rerun), wording.Plural(len(rerun), "run", "runs"), strings.Join(rerun, ", ")))
 	}
 	if len(wait) > 0 {
-		said = append(said, fmt.Sprintf("%d %s the API quota killed waiting for its reset: %s", len(wait), plural(len(wait), "run", "runs"), strings.Join(wait, ", ")))
+		said = append(said, fmt.Sprintf("%d %s the API quota killed waiting for its reset: %s", len(wait), wording.Plural(len(wait), "run", "runs"), strings.Join(wait, ", ")))
 	}
 	if len(gave) > 0 {
-		said = append(said, fmt.Sprintf("%d %s the API quota killed given up: %s", len(gave), plural(len(gave), "run", "runs"), strings.Join(gave, ", ")))
+		said = append(said, fmt.Sprintf("%d %s the API quota killed given up: %s", len(gave), wording.Plural(len(gave), "run", "runs"), strings.Join(gave, ", ")))
 	}
 	return strings.Join(said, "; ")
 }

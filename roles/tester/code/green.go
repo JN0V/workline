@@ -185,12 +185,12 @@ func green(repo string, rec draftRecord, s Settings, onto string) (verdict.Verdi
 			v.Findings = append(v.Findings, *f)
 		}
 	}
-	what := fmt.Sprintf("the tester's %d test%s", len(rec.Tests), plural(len(rec.Tests)))
+	what := fmt.Sprintf("the tester's %d test%s", len(rec.Tests), wording.Plural(len(rec.Tests), "", "s"))
 	if len(added) > 0 {
-		what += fmt.Sprintf(" and %d more new test%s", len(added), plural(len(added)))
+		what += fmt.Sprintf(" and %d more new test%s", len(added), wording.Plural(len(added), "", "s"))
 	}
 	if len(rec.Tests) == 0 {
-		what = fmt.Sprintf("%d new test%s", len(added), plural(len(added)))
+		what = fmt.Sprintf("%d new test%s", len(added), wording.Plural(len(added), "", "s"))
 	}
 	v.Summary = what + greenSaid
 	if len(s.packages) > 0 {

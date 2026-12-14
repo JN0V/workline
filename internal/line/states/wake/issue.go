@@ -125,12 +125,12 @@ func render(r *Result, entries []Entry, left int) string {
 				counts = append(counts, fmt.Sprintf("%s %d", strings.ToLower(s.title), n))
 			}
 		}
-		fmt.Fprintf(&b, "**%d %s met** in the 7 days to %s: %s.\n\n", total, plural(total, "trigger", "triggers"), r.Day, strings.Join(counts, ", "))
+		fmt.Fprintf(&b, "**%d %s met** in the 7 days to %s: %s.\n\n", total, wording.Plural(total, "trigger", "triggers"), r.Day, strings.Join(counts, ", "))
 	} else {
 		fmt.Fprintf(&b, "**No trigger met** in the 7 days to %s.\n\n", r.Day)
 	}
 	if left > 0 {
-		fmt.Fprintf(&b, "**%d oldest %s left out** of this issue, listed and kept: past the forge's size limit.\n\n", left, plural(left, "trigger", "triggers"))
+		fmt.Fprintf(&b, "**%d oldest %s left out** of this issue, listed and kept: past the forge's size limit.\n\n", left, wording.Plural(left, "trigger", "triggers"))
 	}
 	fmt.Fprintf(&b, "Where the line may be drifting, read after each merge to the default branch, with no AI ([ADR-0068 §8](%s)). Nothing here holds a merge. To step back, put the label `%s` on any issue or merge request. workline keeps this issue: edited in place, never commented on; each trigger is listed 7 days.\n\n", adrLink, Label)
 	for _, s := range sections {

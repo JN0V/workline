@@ -19,6 +19,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/inputname"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/devmark"
 	"github.com/JN0V/workline/internal/line/issue/record"
@@ -821,43 +822,43 @@ func reconcile(res *Result, cfg *routing.Config, o runner.Options) *Result {
 	restored := checksBack(res, f, o)                // a head the opened event missed (#1719)
 	switch {
 	case list:
-		res.Summary = fmt.Sprintf("%s: %d %s due:", ReconcileEvent, len(res.Due), plural(len(res.Due), "issue", "issues"))
+		res.Summary = fmt.Sprintf("%s: %d %s due:", ReconcileEvent, len(res.Due), wording.Plural(len(res.Due), "issue", "issues"))
 		for _, n := range res.Due {
 			res.Summary += " #" + strconv.Itoa(n)
 		}
 		res.Reviews = rounds
 		res.Answers = answersDue(res, cfg, f, o)
 	case started == 0 && lines == 0 && answers == 0 && len(rounds) == 0:
-		res.Summary = fmt.Sprintf("%s: nothing due (%d %s on the line acted on already)", ReconcileEvent, quiet, plural(quiet, "issue", "issues"))
+		res.Summary = fmt.Sprintf("%s: nothing due (%d %s on the line acted on already)", ReconcileEvent, quiet, wording.Plural(quiet, "issue", "issues"))
 	case started == 0:
 		res.Summary = fmt.Sprintf("%s: no issue's step due (%s)", ReconcileEvent, res.Status)
 	default:
-		res.Summary = fmt.Sprintf("%s: %d %s due, %s run (%s)", ReconcileEvent, started, plural(started, "issue", "issues"), plural(started, "its step", "their steps"), res.Status)
+		res.Summary = fmt.Sprintf("%s: %d %s due, %s run (%s)", ReconcileEvent, started, wording.Plural(started, "issue", "issues"), wording.Plural(started, "its step", "their steps"), res.Status)
 	}
 	if restored > 0 {
-		res.Summary += fmt.Sprintf("; %d merge-request %s with no checks brought up to date with its base", restored, plural(restored, "head", "heads"))
+		res.Summary += fmt.Sprintf("; %d merge-request %s with no checks brought up to date with its base", restored, wording.Plural(restored, "head", "heads"))
 	}
 	if stales > 0 {
-		res.Summary += fmt.Sprintf("; %d stale %s back to refine", stales, plural(stales, "issue", "issues"))
+		res.Summary += fmt.Sprintf("; %d stale %s back to refine", stales, wording.Plural(stales, "issue", "issues"))
 	}
 	if lines > 0 {
-		res.Summary += fmt.Sprintf("; %d merge-request %s run on a new head", lines, plural(lines, "line", "lines"))
+		res.Summary += fmt.Sprintf("; %d merge-request %s run on a new head", lines, wording.Plural(lines, "line", "lines"))
 	}
 	if answers > 0 {
-		res.Summary += fmt.Sprintf("; %d %s on its objections", answers, plural(answers, "Draft answered", "Drafts answered"))
+		res.Summary += fmt.Sprintf("; %d %s on its objections", answers, wording.Plural(answers, "Draft answered", "Drafts answered"))
 	}
 	if len(rounds) > 0 {
 		said := "due"
 		if runsHere(f, o) {
 			said = "due, run"
 		}
-		res.Summary += fmt.Sprintf("; %d review %s %s:", len(rounds), plural(len(rounds), "round", "rounds"), said)
+		res.Summary += fmt.Sprintf("; %d review %s %s:", len(rounds), wording.Plural(len(rounds), "round", "rounds"), said)
 		for _, r := range rounds {
 			res.Summary += fmt.Sprintf(" merge request %d", r.ID)
 		}
 	}
 	if len(res.Answers) > 0 {
-		res.Summary += fmt.Sprintf("; %d tester's %s an objection waits on:", len(res.Answers), plural(len(res.Answers), "Draft", "Drafts"))
+		res.Summary += fmt.Sprintf("; %d tester's %s an objection waits on:", len(res.Answers), wording.Plural(len(res.Answers), "Draft", "Drafts"))
 		for _, a := range res.Answers {
 			res.Summary += fmt.Sprintf(" merge request %d", a.ID)
 		}
@@ -884,7 +885,7 @@ func stalledSaid(f forge.Forge, o runner.Options, cfg *routing.Config) string {
 		for _, p := range prs {
 			parts = append(parts, p.Said(f))
 		}
-		said = append(said, fmt.Sprintf("%d stalled pull %s: %s", len(prs), plural(len(prs), "request", "requests"), strings.Join(parts, "; ")))
+		said = append(said, fmt.Sprintf("%d stalled pull %s: %s", len(prs), wording.Plural(len(prs), "request", "requests"), strings.Join(parts, "; ")))
 	}
 	for _, n := range notRead {
 		said = append(said, "a stall not read: "+n)

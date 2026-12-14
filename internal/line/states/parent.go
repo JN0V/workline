@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/states/routing"
@@ -91,7 +92,7 @@ func parentStep(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issu
 		if now.Body == "" {
 			now.Body = bodyHash(is.Body) // no record yet: its body as read, never taken for its own edit
 		}
-		said := fmt.Sprintf("a parent, %s of its %d parts closed", plural(len(closed), "one", strconv.Itoa(len(closed))), len(parts))
+		said := fmt.Sprintf("a parent, %s of its %d parts closed", wording.Plural(len(closed), "one", strconv.Itoa(len(closed))), len(parts))
 		if len(closed) == 0 {
 			said = fmt.Sprintf("a parent, none of its %d parts closed", len(parts))
 		}

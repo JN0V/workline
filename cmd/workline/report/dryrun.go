@@ -10,6 +10,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/line/states"
 )
 
@@ -56,7 +57,7 @@ func dryRunText(d *states.DryRun) string {
 	if len(d.Holds) == 0 {
 		fmt.Fprintf(&b, "**A release's dry run**: nothing would hold the release if it were cut now, %s.\n\n", from)
 	} else {
-		fmt.Fprintf(&b, "**A release's dry run**: %d %s hold the release if it were cut now, %s:\n\n", len(d.Holds), plural(len(d.Holds), "finding would", "findings would"), from)
+		fmt.Fprintf(&b, "**A release's dry run**: %d %s hold the release if it were cut now, %s:\n\n", len(d.Holds), wording.Plural(len(d.Holds), "finding would", "findings would"), from)
 		for i, h := range d.Holds {
 			if i == dryRunShown {
 				fmt.Fprintf(&b, "- and %d more, not listed here\n", len(d.Holds)-dryRunShown)

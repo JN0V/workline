@@ -290,7 +290,7 @@ func readForge(g git, o Options, r *Result, before, after string, at time.Time, 
 		}
 	}
 	if hot > areasShown {
-		add(Symptom, "area:more", fmt.Sprintf("and %d more %s, each fixed by %d merges or more in %d days", hot-areasShown, plural(hot-areasShown, "file", "files"), AreaFixes, int(Window.Hours()/24)))
+		add(Symptom, "area:more", fmt.Sprintf("and %d more %s, each fixed by %d merges or more in %d days", hot-areasShown, wording.Plural(hot-areasShown, "file", "files"), AreaFixes, int(Window.Hours()/24)))
 	}
 	for _, id := range sortedKeys(byIssue) {
 		by := byIssue[id]
@@ -401,7 +401,7 @@ func readForge(g git, o Options, r *Result, before, after string, at time.Time, 
 func facts(g git, after string, at time.Time, merged []forge.MergeRequest, closes map[int][]forge.Issue) string {
 	n := len(g.firstParents(after, at.Add(-Window)))
 	days := int(Window.Hours() / 24)
-	s := fmt.Sprintf("**The %d days to %s**: %d %s on the default branch", days, at.UTC().Format(time.DateOnly), n, plural(n, "commit", "commits"))
+	s := fmt.Sprintf("**The %d days to %s**: %d %s on the default branch", days, at.UTC().Format(time.DateOnly), n, wording.Plural(n, "commit", "commits"))
 	if merged == nil {
 		return s + "."
 	}
@@ -416,7 +416,7 @@ func facts(g git, after string, at time.Time, merged []forge.MergeRequest, close
 			fixes++
 		}
 	}
-	s += fmt.Sprintf("; %d merge %s, %d by people's accounts, %d by apps", len(merged), plural(len(merged), "request", "requests"), people, apps)
+	s += fmt.Sprintf("; %d merge %s, %d by people's accounts, %d by apps", len(merged), wording.Plural(len(merged), "request", "requests"), people, apps)
 	if closes == nil {
 		return s + "."
 	}
@@ -543,13 +543,6 @@ func orNone(s string) string {
 		return "none"
 	}
 	return s
-}
-
-func plural(n int, one, many string) string {
-	if n == 1 {
-		return one
-	}
-	return many
 }
 
 // git reads one repository, never its working copy.
