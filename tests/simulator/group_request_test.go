@@ -289,41 +289,31 @@ func TestGroupRequestOffAnswersInform(t *testing.T) {
 	}
 }
 
-// TestGroupRequestReaderNoAnswerAskedAgain: the issue's line to the
+// TestGroupRequestReaderNoAnswerIsSaid: the issue's line to the
 // developer's pull request (product owner, spec reviewer, tester,
-// developer), then the pull request's line, whose reader answers in
-// none of its forms: the change is not reviewed, the head held
-// (blocked-external), as the reviewer's docs say (#2805). Then nothing
-// runs the reader again on that head: no push comes, the developer has
-// no finding to fix, and the reconciler only says the pull request
-// stalled in its job's summary. Nothing on the pull request nor on the
-// issue says the change was not reviewed.
-func TestGroupRequestReaderNoAnswerAskedAgain(t *testing.T) {
-	t.Skip("red: issues/reader-no-answer-stalls-the-pull-request.md (draft)")
+// developer), then the pull request's line, whose reader gives no answer
+// before the role's timeout: the change is not reviewed, the head held
+// (blocked-external), as the reviewer's docs say (#2805). Then three
+// reconciles, no push: the developer has no finding to fix, and the
+// reconciler only says the pull request stalled, in its job's summary.
+// Nothing on the pull request nor on the issue says the change was not
+// reviewed. Whether the reader is asked again on the same head is not
+// checked here: the pair's review judges a head once (pair.review).
+func TestGroupRequestReaderNoAnswerIsSaid(t *testing.T) {
+	t.Skip("red: draft: reader-no-answer-stalls-the-pull-request")
 	p := newPair(t, chainConfig, eventBusIssue(), eventBusAnswers("developer-eventbus-fix.yaml"))
-	p.agent.answers["reviewer"] = append(p.agent.answers["reviewer"], answerFile(t, "reviewer-prose-no-form.yaml"), answerFile(t, "reviewer-change-clean.yaml"))
+	p.agent.answers["reviewer"] = append(p.agent.answers["reviewer"], answerFile(t, "reviewer-reader-times-out.yaml"))
 	mr := p.toDeveloperRequest()
 	first, ok := p.review()[mr.ID]
 	if !ok || reviewerOn(first) != verdict.BlockedExternal {
 		t.Fatalf("the first head's reviewer: %q, want no answer held (blocked-external)", reviewerOn(first))
 	}
-	if c := strings.Join(append(comments(p.request(mr.ID)), comments(p.item())...), "\n"); !strings.Contains(c, "not reviewed") {
-		t.Errorf("nothing on the pull request nor the issue says the change was not reviewed:\n%s", c)
-	}
-	var again landing.HeadVerdict
 	for range 3 {
 		p.tick()
 		p.rounds()
-		if v, ok := p.review()[mr.ID]; ok {
-			again = v
-			break
-		}
 	}
-	if n := p.count("reviewer"); n != 3 {
-		t.Errorf("the reviewer asked %d times, want 3: the spec, the head, the head again", n)
-	}
-	if again.Head != first.Head || again.Status != verdict.Pass {
-		t.Errorf("the head read again: %+v, want %.7s passed on the reader's clean answer", again, first.Head)
+	if c := strings.Join(append(comments(p.request(mr.ID)), comments(p.item())...), "\n"); !strings.Contains(c, "not reviewed") {
+		t.Errorf("nothing on the pull request nor the issue says the change was not reviewed; last tick: %s\n%s", p.last.Summary, c)
 	}
 }
 

@@ -94,6 +94,11 @@ func (s *scripted) Propose(r agent.Request) (agent.Call, error) {
 	for len(lines) > 0 && strings.HasPrefix(lines[0], "#") {
 		lines = lines[1:]
 	}
+	// An agent that never answers: the call ends on the role's timeout,
+	// as the command agent's does, no answer read.
+	if strings.TrimSpace(strings.Join(lines, "\n")) == timesOut {
+		return agent.Call{Agent: "fake", Model: "sim"}, fmt.Errorf("%w: the command did not answer within 10m0s (the role's model.timeout)", agent.ErrUnavailable)
+	}
 	given := filepath.Join(r.RunDir, "pair-answer.txt")
 	if err := os.WriteFile(given, []byte(fromTask(strings.Join(lines, "\n"), string(task))), 0o644); err != nil {
 		return agent.Call{}, err
@@ -108,6 +113,10 @@ func (s *scripted) Propose(r agent.Request) (agent.Call, error) {
 	}
 	return c, err
 }
+
+// timesOut is an answer file's whole answer when the agent gives none
+// before the role's timeout.
+const timesOut = "(no answer within the role's timeout)"
 
 // fromTask fills an answer's placeholders with what its task holds, a
 // commit a real agent copies from its task: {{checked}}, the commit a
