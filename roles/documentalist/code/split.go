@@ -89,9 +89,9 @@ func writeSplitTask(c *splitTask, problems []Problem, t Tree, s Budgets) string 
 	var others []string
 	for _, p := range problems {
 		switch w, _, _ := strings.Cut(p.Where, "#"); {
-		case contains(c.Keys, p.Key):
+		case slices.Contains(c.Keys, p.Key):
 			fmt.Fprintf(&b, "- %s %s: %s\n", p.Rule, p.Where, p.Message)
-		case w == c.Doc && contains(splittable, p.Rule):
+		case w == c.Doc && slices.Contains(splittable, p.Rule):
 			others = append(others, fmt.Sprintf("- %s %s: %s", p.Rule, p.Where, p.Message))
 		}
 	}
@@ -173,7 +173,7 @@ func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []inten
 		files[f] = true
 	}
 	var created []string
-	ours := func(file string) bool { return file == c.Doc || contains(created, file) }
+	ours := func(file string) bool { return file == c.Doc || slices.Contains(created, file) }
 	linking, relinks := inbound(tree, c.Doc), map[string]string{}
 	for _, in := range intents {
 		if in.Kind != "patch" || isFallback(in, fallback) {
@@ -370,7 +370,7 @@ func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []inten
 	}
 	movedWhole := func(p Problem) bool {
 		doc, _, part := strings.Cut(p.Where, "#")
-		if !part || !contains(created, doc) {
+		if !part || !slices.Contains(created, doc) {
 			return false
 		}
 		var text []string // a pointer back to the doc does not make the part another
@@ -392,11 +392,11 @@ func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []inten
 	pages := append([]string{c.Doc}, created...)
 	for _, p := range found {
 		switch prev, was := old[p.Key]; {
-		case contains(c.Keys, p.Key):
+		case slices.Contains(c.Keys, p.Key):
 			refuse("still-over-budget", p.Where, p.Rule+": "+p.Message)
 		case !was && movedWhole(p):
 		case p.Rule == "folder-too-long" && p.Where == path.Dir(c.Doc):
-		case p.Rule == "links-not-checked" && contains(pages, p.Where):
+		case p.Rule == "links-not-checked" && slices.Contains(pages, p.Where):
 		case !was || p.Size > prev.Size:
 			refuse("patch-introduces", p.Where, p.Rule+": "+p.Message)
 		}
@@ -585,15 +585,6 @@ func linksFrom(doc, content string) map[string]bool {
 		}
 	}
 	return out
-}
-
-func contains(list []string, s string) bool {
-	for _, x := range list {
-		if x == s {
-			return true
-		}
-	}
-	return false
 }
 
 // proposedPatch says whether the agent proposed a patch of its own.

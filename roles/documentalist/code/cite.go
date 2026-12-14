@@ -6,6 +6,7 @@ import (
 	"path"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -202,7 +203,7 @@ func (cc *citeContext) attribute(claims []citeClaim, docs map[string]string, fil
 		}
 		var can []string
 		for _, f := range files {
-			if old, ok := docs[f.path]; ok && !contains(can, f.path) && cc.standsFor(c, f.path, old, f) {
+			if old, ok := docs[f.path]; ok && !slices.Contains(can, f.path) && cc.standsFor(c, f.path, old, f) {
 				can = append(can, f.path)
 			}
 		}

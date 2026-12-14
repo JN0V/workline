@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"time"
 
@@ -261,7 +262,7 @@ func prePushLine(root string, refs []hooks.Ref) int {
 		}
 		for _, f := range res.Findings {
 			if f.Rule == "suspect" { // counted, never listed: the push only counts (docs/adr/0010-docs-judged-on-the-merge-request-and-by-gardening.md)
-				if !contains(suspect, f.Where) {
+				if !slices.Contains(suspect, f.Where) {
 					suspect = append(suspect, f.Where)
 				}
 				continue
@@ -297,13 +298,4 @@ func prePushLine(root string, refs []hooks.Ref) int {
 		fmt.Fprintf(os.Stderr, "workline: docs suspect: %d made so by these commits — `workline docs` judges them\n", len(suspect))
 	}
 	return 0
-}
-
-func contains(l []string, s string) bool {
-	for _, x := range l {
-		if x == s {
-			return true
-		}
-	}
-	return false
 }

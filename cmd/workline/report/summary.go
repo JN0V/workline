@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/scale"
@@ -125,7 +126,7 @@ func (s Summary) Markdown() string {
 	title := "### workline " + s.Title
 	var agents []string
 	for _, c := range s.Calls {
-		if c.Agent != "" && !contains(agents, c.Agent) {
+		if c.Agent != "" && !slices.Contains(agents, c.Agent) {
 			agents = append(agents, c.Agent)
 		}
 	}
@@ -244,7 +245,7 @@ func (s Summary) findings(b *strings.Builder, indent string, fs []verdict.Findin
 		var order []string
 		said := map[string][]string{}
 		for i, f := range fs {
-			if !contains(g.rules, f.Rule) {
+			if !slices.Contains(g.rules, f.Rule) {
 				continue
 			}
 			grouped[i] = true
@@ -284,7 +285,7 @@ func (s Summary) findings(b *strings.Builder, indent string, fs []verdict.Findin
 	for i, f := range fs {
 		switch {
 		case grouped[i]:
-		case issueRef.MatchString(f.Where), f.Where == "" && contains(plain, f.Rule):
+		case issueRef.MatchString(f.Where), f.Where == "" && slices.Contains(plain, f.Rule):
 			// On an issue, or the backlog's: what it says, linked, no
 			// rule's name.
 			warn := ""
@@ -382,15 +383,6 @@ func message(f verdict.Finding) string {
 }
 
 func firstLine(s string) string { l, _, _ := strings.Cut(s, "\n"); return l }
-
-func contains(l []string, s string) bool {
-	for _, x := range l {
-		if x == s {
-			return true
-		}
-	}
-	return false
-}
 
 var (
 	bold = regexp.MustCompile(`\*\*(.+?)\*\*`)
