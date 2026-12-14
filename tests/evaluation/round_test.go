@@ -435,6 +435,7 @@ func roundSummary(round roundFile, chains []*chain, caseRows []string) string {
 // its chain is read, Then it is reviewed and green, merged alone, its
 // runs' fresh tokens counted, and the round's bars say so.
 func TestReadChainMerged(t *testing.T) {
+	roundOutsideCI(t)
 	repo := t.TempDir()
 	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
 	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
@@ -503,6 +504,7 @@ func TestReadChainMerged(t *testing.T) {
 // the line failing its first head and passing its second, then its branch
 // deleted, When its chain is read, Then its verdict is the last head's.
 func TestReadChainBranchGone(t *testing.T) {
+	roundOutsideCI(t)
 	repo := t.TempDir()
 	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
 	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
@@ -608,6 +610,7 @@ func TestRunForCase(t *testing.T) {
 // its chain is read, Then the kept run and the live one are read once
 // each, their tokens counted, and the run kept by nothing is said lost.
 func TestReadChainKeptRuns(t *testing.T) {
+	roundOutsideCI(t)
 	copyDir := t.TempDir()
 	repo := filepath.Join(copyDir, "repo")
 	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
@@ -656,5 +659,14 @@ func TestReadChainKeptRuns(t *testing.T) {
 	}
 	if ch.runs[1].dir != filepath.Join(live, "20261214T000002.000000000-tester") {
 		t.Errorf("a run both live and kept is read from the engine's folder, got %s", ch.runs[1].dir)
+	}
+}
+
+// roundOutsideCI lets a test write to a local forge in CI: the round runs
+// on a person's machine, where the local forge keeps what it writes.
+func roundOutsideCI(t *testing.T) {
+	t.Helper()
+	for _, v := range []string{"GITHUB_ACTIONS", "GITLAB_CI", "CI"} {
+		t.Setenv(v, "")
 	}
 }
