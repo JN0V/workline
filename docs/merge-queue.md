@@ -59,7 +59,8 @@ with no setting:
   its developer to merge the base in; the others wait, so one merge
   runs one CI, not one each.
 - **Passed over, said**: a red check, a conflict, an open conversation,
-  a person's comment unanswered, a person's branch.
+  a person's comment unanswered, a person's branch, a head its
+  developer's round failed to bring up to date (`behind-round-failed`).
 - **Checks pending**: the head keeps its place 30 minutes after its
   update, up to date now, nothing else updated; then is passed over.
 - **The run's summary**, a line each: `#7: head of the queue, said

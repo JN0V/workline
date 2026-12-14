@@ -82,7 +82,7 @@ func (b *behindBase) Error() string {
 
 // sayBehind says a request behind its base, merging clean, in the refused
 // merge's one comment, its record the developer's next round reads; once
-// that round failed at tip, a person's.
+// that round failed at tip, a person's, said as behind-round-failed.
 func sayBehind(f forge.Forge, o FollowOptions, mr forge.MergeRequest, baseTip, tip, why string, say func(rule, level, msg string), due string) error {
 	failed, err := devmark.ConflictFailed(f, mr, tip)
 	if err != nil {
@@ -90,11 +90,13 @@ func sayBehind(f forge.Forge, o FollowOptions, mr forge.MergeRequest, baseTip, t
 	}
 	b := &behindBase{Base: o.Base, BaseTip: baseTip, Why: why, Lacks: lacking(o.Repo, tip, baseTip), Failed: failed}
 	sayRefused(f, mr, tip, due, b, say)
-	next := "the developer's next round merges " + o.Base + " in, proves it on the tests and pushes it"
 	if failed {
-		next = "the developer's round could not bring it up to date at this head: a person does"
+		// A person's: not merge-refused, which keeps it at the head of
+		// workline's own queue (ownQueue passes it over).
+		say("behind-round-failed", "warn", fmt.Sprintf("behind %s, it merges clean, and %s: not merged; the developer's round could not bring it up to date at this head: a person does", o.Base, why))
+		return nil
 	}
-	say("merge-refused", "info", fmt.Sprintf("behind %s, it merges clean, and %s: not merged; %s", o.Base, why, next))
+	say("merge-refused", "info", fmt.Sprintf("behind %s, it merges clean, and %s: not merged; the developer's next round merges %[1]s in, proves it on the tests and pushes it", o.Base, why))
 	return nil
 }
 

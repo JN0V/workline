@@ -429,6 +429,7 @@ verdict-unread	engine	internal/line/landing/routine.go
 vetoed	engine	internal/line/landing/routine.go
 waits-for-a-yes	engine	internal/line/landing/routine.go
 merge-refused	engine	internal/line/landing/uptodate.go
+behind-round-failed	engine	internal/line/landing/uptodate.go
 merge-conflict	engine	internal/line/landing/uptodate.go
 merge-unread	engine	internal/line/landing/uptodate.go
 check-error	gate	internal/checks/gate/gate.go
