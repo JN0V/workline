@@ -5,8 +5,8 @@ sources:
   - internal/line/landing/uptodate.go#upToDateAs
   - internal/forge/github_merge.go#github.AutoMerge
   - internal/forge/gitlab_merge.go#gitlab.AutoMerge
-checked: e81df7b34
-verified: agent:claude-code
+checked: 624716770
+verified: agent:documentalist
 ---
 # The merge policy: where it is read, and the try
 
@@ -19,7 +19,8 @@ Part of [the merge policy](merge-policy.md).
   labels not taken from a person.
 - **What holds it, a release tool's rebuild, a fork**: `merge.go`, which
   also finds a pull request the forge has left stalled.
-- **The queue**: `queue.go`; **up to date**: `uptodate.go`; **auto-merge
+- **A merge queue's group**: `queue.go`; **workline's own queue**:
+  `merge.go`; **behind its base**: `uptodate.go`; **auto-merge
   on**: `github_merge.go`, `gitlab_merge.go`.
 
 ## Tried
