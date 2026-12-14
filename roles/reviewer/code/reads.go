@@ -1,14 +1,13 @@
 package reviewer
 
-// The judge reads the code it needs (ADR-0045): pre serves the reads a
-// judge of the code asks — a file's lines, a definition, a word's places —
-// from git at the head reviewed, within judge-read-rounds and
-// judge-read-lines-max, and the engine asks it again. A no's quote found
-// again in what it was shown or read drops the finding; otherwise, or
-// unsure, the finding is shown not verified (roles/reviewer/docs/judge.md).
+// A judge reads the code it needs (ADR-0045): a file's lines, a
+// definition, a word's places, served from git at a revision within a
+// count of rounds and lines. The tester's judge is served so (ServeReads);
+// the evaluation's replay asks a judge of the code so (JudgeReading). No
+// judge of the reviewer's own run reads: a change has one reader
+// (docs/adr/0078 §2), a spec's judge reads nothing more.
 
 import (
-	"encoding/json"
 	"fmt"
 	"math"
 	"os"
@@ -61,13 +60,6 @@ type readAnswer struct {
 	Unsure                   bool
 	Why, Model, Level, Error string
 	Judge, Author            string
-	Reads                    []judgemark.Read
-	Quote                    *judgemark.Quote
-}
-
-func readingOf(dir string) (reading, bool) {
-	var r reading
-	return r, readJSON(filepath.Join(dir, "reads.json"), &r) == nil
 }
 
 // readRoundsMax bounds judge-read-rounds: the engine asks a judge at most
@@ -83,20 +75,6 @@ func (r reading) left(s Settings) (rounds, lines int) {
 	return min(s.JudgeReadRounds, readRoundsMax) - len(r.Rounds), s.JudgeReadMax - used
 }
 
-// said is what the judge read, said beside its answer.
-func (r reading) said() string {
-	var asked []string
-	for _, rd := range r.Rounds {
-		for _, a := range rd.Asked {
-			asked = append(asked, a.String())
-		}
-	}
-	if len(asked) == 0 {
-		return ""
-	}
-	return ", having read " + strings.Join(asked, ", ")
-}
-
 // readsSaid is each read, as said.
 func readsSaid(reads []judgemark.Read) []string {
 	out := make([]string, len(reads))
@@ -104,15 +82,6 @@ func readsSaid(reads []judgemark.Read) []string {
 		out[i] = r.String()
 	}
 	return out
-}
-
-// write keeps the reading and asks its question.
-func (r reading) write(dir string, s Settings, head string) error {
-	if err := writeJSON(filepath.Join(dir, "reads.json"), r); err != nil {
-		return err
-	}
-	data, _ := json.Marshal(map[string]any{"question": r.Question, "material": r.asked(s, head), "reads": true}) // JSON, which YAML reads
-	return os.WriteFile(filepath.Join(dir, "question.yaml"), data, 0o644)
 }
 
 // asked is the material the judge is asked with this round: the material
@@ -197,43 +166,6 @@ func JudgeReading(repo, head, question, material, cause string, rounds, linesMax
 		}
 		return j
 	}
-}
-
-// readsAsked serves the reads the judges asked, each within what it may
-// still read, and asks each of them again; true when one is. A judge
-// asking past its rounds or lines is not served: settle takes it as
-// unsure.
-func readsAsked(runDir, repo string, s Settings) (bool, error) {
-	var st state
-	if err := readJSON(filepath.Join(runDir, "in", "review-state.json"), &st); err != nil {
-		return false, err
-	}
-	files, _ := filepath.Glob(filepath.Join(runDir, "in", "judge", "*", "reads.json"))
-	again := false
-	for _, f := range files {
-		dir := filepath.Dir(f)
-		r, ok := readingOf(dir)
-		a, err := answerIn(dir)
-		if !ok || err != nil || a.Error != "" || len(a.Reads) == 0 {
-			continue
-		}
-		rounds, lines := r.left(s)
-		if rounds <= 0 || lines <= 0 {
-			continue
-		}
-		rd := serve(repo, st.Head, r.Cause, a.Reads, lines, s.JudgeReadMax)
-		rd.Note = a.Why
-		r.Rounds = append(r.Rounds, rd)
-		// The answer that asked is kept beside, by its round.
-		if err := os.Rename(filepath.Join(dir, "answer.yaml"), filepath.Join(dir, fmt.Sprintf("answer-%d.yaml", len(r.Rounds)))); err != nil {
-			return false, err
-		}
-		if err := r.write(dir, s, st.Head); err != nil {
-			return false, err
-		}
-		again = true
-	}
-	return again, nil
 }
 
 func answerIn(dir string) (readAnswer, error) {

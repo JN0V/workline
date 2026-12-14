@@ -89,7 +89,7 @@ func answered(repo string, s Settings, st state, lines []forge.LineComment, r le
 		}
 		// A lens asked this run that did not answer whole could not raise
 		// it again: its warning waits for a run that reads cleanly.
-		failed := slices.Contains(facets(st), by) && !slices.Contains(r.lenses, by)
+		failed := slices.Contains(st.Lenses, by) && !slices.Contains(r.lenses, by)
 		warnFixed := !s.AIFindings.Blocks(by) && !failed && fixedWarn(fixed, by, t)
 		// A lens one reader replaced (docs/adr/0078 §2) reads the file no
 		// more: the reader having read the head whole, its answer stands in

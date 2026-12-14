@@ -323,7 +323,7 @@ func settleSpecs(runDir, repo string, s Settings, run state) int {
 			v.Findings = append(v.Findings, f)
 		}
 		v.Change, v.Questions = append(v.Change, sv.Change...), append(v.Questions, sv.Questions...)
-		v.Calls, v.Reads = append(v.Calls, sv.Calls...), append(v.Reads, sv.Reads...)
+		v.Calls = append(v.Calls, sv.Calls...)
 		for _, l := range sv.Lenses {
 			if !slices.Contains(v.Lenses, l) {
 				v.Lenses = append(v.Lenses, l)
@@ -365,7 +365,7 @@ func waitingQuestions(v *Review) {
 // "" when one answered, or failed otherwise (its answer did not read).
 func noAnswer(runDir string, st state) string {
 	why := ""
-	for _, l := range facets(st) {
+	for _, l := range st.Lenses {
 		data, err := os.ReadFile(filepath.Join(lensDir(runDir, st, l), "unanswered"))
 		if err != nil {
 			return ""

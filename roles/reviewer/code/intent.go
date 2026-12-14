@@ -17,10 +17,9 @@ import (
 
 // ClosedIssue is an issue the change says it closes, as the lenses read it.
 type ClosedIssue struct {
-	ID        int                 `json:"id"`
-	Text      string              `json:"text"`                // its title and the sections of intentSections, as given
-	Scenarios []worktext.Scenario `json:"scenarios,omitempty"` // its Validation's scenarios, each the intent lens answers
-	Kind      string              `json:"kind,omitempty"`      // its kind, by its labels (record.KindOf)
+	ID   int    `json:"id"`
+	Text string `json:"text"`           // its title and the sections of intentSections, as given
+	Kind string `json:"kind,omitempty"` // its kind, by its labels (record.KindOf)
 }
 
 // Ref is how a finding names the issue as its cause's path: `#4`.
@@ -145,7 +144,6 @@ func readIssues(repo string, ids []int, limit int) ([]ClosedIssue, []verdict.Fin
 			continue
 		}
 		text := issueText(is)
-		scenarios := worktext.Scenarios(worktext.ByMeaning(is.Body)[worktext.Validation].Text)
 		n := strings.Count(text, "\n")
 		if limit > 0 && n > left {
 			if left < 8 { // too little left to say what it asks
@@ -157,25 +155,8 @@ func readIssues(repo string, ids []int, limit int) ([]ClosedIssue, []verdict.Fin
 			n = left
 		}
 		left -= n
-		// A scenario the cut left out is not asked of the lens; nor one
-		// named by a step's keyword (`- **Given** …`), nor two sharing a
-		// name, which no answer tells apart: each said.
-		var kept []worktext.Scenario
-		for _, sc := range scenarios {
-			switch {
-			case len(locate(strings.Split(text, "\n"), sc.Name)) == 0:
-			case stepName.MatchString(sc.Name):
-				said = append(said, verdict.Finding{Rule: "scenario-unasked", Where: fmt.Sprintf("#%d", id), Level: "info",
-					Message: fmt.Sprintf("a scenario of #%d is named by its step's keyword (%q): no scenario of its own to answer, not asked one by one", id, sc.Name)})
-			case slices.ContainsFunc(scenarios, func(o worktext.Scenario) bool { return o.Text != sc.Text && sameName(o.Name, sc.Name) }):
-				said = append(said, verdict.Finding{Rule: "scenario-unasked", Where: fmt.Sprintf("#%d", id), Level: "info",
-					Message: fmt.Sprintf("scenarios of #%d share the name %q: no answer tells them apart, not asked one by one", id, sc.Name)})
-			default:
-				kept = append(kept, sc)
-			}
-		}
 		kind, _ := record.KindOf(is.Labels)
-		out = append(out, ClosedIssue{ID: id, Text: text, Scenarios: kept, Kind: kind})
+		out = append(out, ClosedIssue{ID: id, Text: text, Kind: kind})
 	}
 	return out, said
 }
@@ -361,29 +342,6 @@ func testimony(repo string, st state, mr string, limit int) (string, int, error)
 	t, cut := cutLines(b.String(), limit, "what the author says is cut here, past testimony-lines-max")
 	return t, cut, nil
 }
-
-// stepName is a scenario's name that is only a Gherkin step's keyword.
-var stepName = regexp.MustCompile(`(?i)^(given|when|then|and|but)$`)
-
-// scenarioKeyword opens a name written with Gherkin's keyword.
-var scenarioKeyword = regexp.MustCompile(`(?i)^(scenario outline|scenario template|scenario|example)\s*:\s*`)
-
-// nameKey is a scenario's name as names are compared: its keyword
-// (`Scenario:`), its marks (`*`, `_`), colons and full stops left out,
-// spaces and case aside.
-func nameKey(n string) string {
-	n = strings.Trim(strings.TrimSpace(n), "*_ ")
-	n = scenarioKeyword.ReplaceAllString(n, "")
-	n = strings.Map(func(r rune) rune {
-		if strings.ContainsRune("*_:.", r) {
-			return -1
-		}
-		return r
-	}, n)
-	return strings.ToLower(norm(n))
-}
-
-func sameName(a, b string) bool { return nameKey(a) == nameKey(b) }
 
 // shown reads a lens's answer that a scenario of an issue is done: said,
 // never taken. Only the intent lens answers scenarios, and none of an

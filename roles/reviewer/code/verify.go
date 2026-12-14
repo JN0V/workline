@@ -81,9 +81,6 @@ func askVerifier(runDir, repo string, v *Review) {
 	if err != nil || v.Subject == "spec" || readJSON(filepath.Join(runDir, "in", "review-state.json"), &st) != nil || st.Warn == warnOnly {
 		return
 	}
-	if st.Upto != "" {
-		return
-	}
 	diff, err2 := wholeChange(repo, s, st.Base, st.Head)
 	dir, where := filepath.Join(runDir, "out", "shadow"), "You have no files but this task."
 	err3 := os.MkdirAll(filepath.Join(dir, "in"), 0o755)

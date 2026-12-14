@@ -355,7 +355,8 @@ token), **apply** (trusted, no AI key).
    apart, every question whose answer `pre` took away, then runs `pre`
    again: 10 rounds at most, past which such a question is answered
    `{error: not asked}` for `pre` to settle; every judge answers once
-   before any is asked again. The reviewer's code review is the one role that reads so
+   before any is asked again. The reviewer's code review read so; it
+   has one reader now, and no judge of its own reads
    ([reviewer](../../roles/reviewer/docs/judge.md#when-the-judge-reads)).
 3. **Propose — agent.** Only if `in/task.md` exists and `--ai` is not `none`.
    The agent runs on the model the grid resolves for the role's `model` needs

@@ -75,12 +75,6 @@ type Settings struct {
 	SpecsPerRun     int      `json:"specs-per-run"`        // on the forge: the specs a run reads; the rest wait for the next (#433)
 }
 
-// alone is the facet given the change only, apart from the lenses (#126):
-// what the change says by itself, which a reader holding the files and
-// the author's words explains away. Its text is lenses/diff-alone.md; its
-// findings are a lens's, quoted, judged and routed alike.
-const alone = "diff-alone"
-
 // Finding is one defect a lens reported, once its quotes were found again.
 type Finding struct {
 	Lens     string    `json:"lens"`
@@ -122,8 +116,6 @@ type state struct {
 	Patches    []string           `json:"patches,omitempty"` // the patch ids of the commits' changes, recorded with them (#286)
 	Lenses     []string           `json:"lenses"`
 	Together   bool               `json:"together,omitempty"` // the lenses asked in one call (lenses-together)
-	Parts      int                `json:"parts,omitempty"`    // the parts the change is read in, too large for one call (#446); 0: whole
-	Alone      bool               `json:"alone,omitempty"`    // the diff-alone facet asked too, apart
 	Record     Record             `json:"record"`
 	Every      bool               `json:"every,omitempty"` // every lens asked on the whole change, the run on ready (#129, #359)
 	Advisories []verdict.Finding  `json:"advisories,omitempty"`
@@ -144,18 +136,9 @@ type state struct {
 	Warn       string             `json:"warn,omitempty"`      // apart: the verdict's run, the lenses that block; only: the run apart, those that warn (ADR-0050)
 	OwnTip     string             `json:"own-tip,omitempty"`   // the tip of workline's own last commits, past the head the line judges (input own); "": none
 	OwnFiles   []string           `json:"own-files,omitempty"` // the files those commits change: never shown to the lenses, shown to an intent finding's judge
-	Upto       string             `json:"upto,omitempty"`      // the newest commit the lenses read, past commits-per-push new commits: the rest left (ADR-0050, step 6); "": the head
-	Fresh      int                `json:"fresh,omitempty"`     // with Upto: the new commits of the push
-	Left       []string           `json:"left,omitempty"`      // with Upto: the new commits left for the next run, oldest first
 	Line       []string           `json:"line,omitempty"`      // the line's own files the change touches: no commit skipped nor left (ADR-0051, cut 5)
 	Kept       bool               `json:"kept,omitempty"`      // the judge asked whether a task keeps the behaviour (kept.go)
 	KeptNot    string             `json:"kept-not,omitempty"`  // why it was not asked, where it would have been
-
-	// Unproven: the scenarios the tester said no test proves, as the
-	// developer's pull request lists them, for the tests lens once;
-	// UnprovenGiven: given this run, recorded so never again.
-	Unproven      string `json:"unproven,omitempty"`
-	UnprovenGiven bool   `json:"unproven-given,omitempty"`
 }
 
 // candidates is what the lenses answered, its quotes checked, before the judge.
@@ -180,31 +163,16 @@ type Review struct {
 	Questions []Finding         `json:"questions,omitempty"` // decisions put to a person: not defects, not judged (#126)
 	Lenses    []string          `json:"lenses,omitempty"`
 	NotRead   string            `json:"not-read,omitempty"` // no lens read the commits on this run: why, said in place of "No finding"
-	Parts     int               `json:"parts,omitempty"`    // the parts the change was read in, too large for one call (#446)
 	Complete  bool              `json:"complete"`           // every lens answered: the commits are recorded as reviewed
 	Record    Record            `json:"record"`
 	Local     bool              `json:"local"`              // the record is kept on this machine
 	Calls     []Spent           `json:"calls,omitempty"`    // what each call to an agent used
-	Reads     []JudgeRead       `json:"reads,omitempty"`    // what each judge read, a round each (ADR-0045)
 	Warn      string            `json:"warn,omitempty"`     // apart: the verdict's run; only: the run apart, the lenses that warn (ADR-0050)
 	Resolved  []string          `json:"resolved,omitempty"` // the conversations on lines of a review before the code answers now, by thread id (#1039)
 	Stood     int               `json:"stood,omitempty"`    // the findings of a review before that still block, as the summary counts them (still)
 	Kept      string            `json:"kept,omitempty"`     // what the judge said of a task's behaviour (kept.go)
 	KeptAt    string            `json:"kept-at,omitempty"`  // the head it said yes on
 	Verifier  *Verified         `json:"verifier,omitempty"` // what the verifier said, and did: kept, dropped, added (verify.go)
-}
-
-// JudgeRead is one round of reads a judge asked (ADR-0045): what it asked,
-// how many lines it was given, what was refused, with why. Its call is in
-// Calls, by the same `for`.
-type JudgeRead struct {
-	For     string   `json:"for"` // the judge's question (judge/03)
-	Where   string   `json:"where"`
-	Lens    string   `json:"lens"`
-	Round   int      `json:"round"`
-	Asked   []string `json:"asked"`
-	Lines   int      `json:"lines"`
-	Refused []string `json:"refused,omitempty"`
 }
 
 // Spent is what one call of the review used: a lens's (or the lenses',
@@ -220,9 +188,7 @@ type Spent struct {
 
 // Pre prepares the review, in up to three passes: the rules and the lenses'
 // questions; the lenses' answers read and the judge's questions written;
-// the judge's answers read and what follows proposed. Before the last, a
-// pass a round serves the reads judges asked, and asks them again
-// (ADR-0045).
+// the judge's answers read and what follows proposed.
 func Pre(runDir, repo string) int {
 	s, err := settings(runDir)
 	if bad := (settingInvalid{}); errors.As(err, &bad) { // said in the run's findings, never read as another value
@@ -235,14 +201,6 @@ func Pre(runDir, repo string) int {
 	s.Tests = testsOf(repo).Patterns()
 	switch {
 	case os.Getenv("WORKLINE_JUDGED") == "answered":
-		// A judge that asked to read is served, and asked again, before
-		// anything is settled (ADR-0045).
-		if again, err := readsAsked(runDir, repo, s); err != nil || again {
-			if err != nil {
-				return fail(err)
-			}
-			return 0
-		}
 		return settle(runDir, repo, s)
 	case os.Getenv("WORKLINE_PARTS") == "answered":
 		return readLenses(runDir, repo, s)
@@ -430,9 +388,6 @@ func prepare(runDir, repo string, s Settings) int {
 	}
 	st.People = peopleSaid(repo, st.Issues, s.IssueLinesMax) // the reader's: a later ask holds, a waiver stands
 	st.Roles = rolesSaid(repo, s.IssueLinesMax)              // the reader's: the tester's answers, a role's word
-	if !st.Record.Unproven {
-		st.Unproven = unprovenOf(repo, s.TestimonyLines)
-	}
 	// An issue cut is said once the lenses are asked to read it, with
 	// the testimony's: a change no lens reads says why, not what they
 	// would have read.
@@ -559,7 +514,7 @@ const (
 	warnOnly  = "only"
 )
 
-// ofSide says whether a lens, or the diff-alone facet, is a run's to ask:
+// ofSide says whether a lens is a run's to ask:
 // one that blocks on the verdict's run, one that warns on the run apart,
 // any on a run not split.
 func (s Settings) ofSide(warn, lens string) bool {
@@ -580,16 +535,6 @@ func (st state) lensFrom() string {
 	return st.From
 }
 
-// lensTo is where it ends: the head, or the newest commit within
-// commits-per-push (ADR-0050). The quotes are still found at the head,
-// where the comments go.
-func (st state) lensTo() string {
-	if st.Upto != "" {
-		return st.Upto
-	}
-	return st.Head
-}
-
 // recordOnly settles a run whose new commits change no code: no lens asked,
 // the commits recorded as reviewed, and the turn of the lenses left where
 // it was, for the next push that changes code.
@@ -598,7 +543,7 @@ func recordOnly(runDir string, s Settings, st state, fresh int) int {
 	if st.Before != "" {
 		why = "only the base's code, merged in and reviewed there, files moved unchanged, or files the reviewer leaves"
 	}
-	v := review(st, nil, fmt.Sprintf("no code changed since the last review (%s): no lens asked, the %d new commits recorded%s", why, fresh, st.leftSaid()))
+	v := review(st, nil, fmt.Sprintf("no code changed since the last review (%s): no lens asked, the %d new commits recorded", why, fresh))
 	v.Complete = true
 	v.NotRead = "they change no code the lenses read"
 	v.Record = st.recorded()
@@ -801,7 +746,7 @@ func readLenses(runDir, repo string, s Settings) int {
 		if err != nil {
 			return fail(err)
 		}
-		cs[i], unavailable, asked = c, unavailable+un, asked+len(facets(sub))
+		cs[i], unavailable, asked = c, unavailable+un, asked+len(sub.Lenses)
 	}
 	if unavailable > 0 && unavailable == asked {
 		v := review(st, nil, "the agent could not be reached: only the rules ran")
@@ -875,68 +820,46 @@ func lensAnswers(runDir, repo string, s Settings, st state) (candidates, int, er
 			asked = append(asked, []string{lens})
 		}
 	}
-	if st.Alone {
-		asked = append(asked, []string{alone})
-	}
 	for _, ls := range asked {
-		// A change read in parts (#446): each part of the lenses read, the
-		// findings of every part put together; one part failing leaves
-		// the lenses not answered, the others' findings kept.
-		shares, gone := 1, 0
-		if ls[0] != alone && st.Parts > 1 {
-			shares = st.Parts
+		dir := lensDir(runDir, st, ls[0])
+		which := fmt.Sprintf("the %s lens", ls[0])
+		if len(ls) > 1 {
+			which = fmt.Sprintf("the lenses %s, asked together,", strings.Join(ls, ", "))
 		}
-		for k := 1; k <= shares; k++ {
-			dir := filepath.Join(runDir, "in", "parts", sharePart(st, ls[0], k))
-			which := fmt.Sprintf("the %s lens", ls[0])
-			if len(ls) > 1 {
-				which = fmt.Sprintf("the lenses %s, asked together,", strings.Join(ls, ", "))
-			}
-			what := "what it looks for was not reviewed"
-			if shares > 1 {
-				if len(ls) == 1 {
-					which += ","
+		const what = "what it looks for was not reviewed"
+		failed := func(message string) {
+			for _, l := range ls {
+				if !slices.Contains(c.Failed, l) {
+					c.Failed = append(c.Failed, l)
 				}
-				which += fmt.Sprintf(" part %d of %d,", k, shares)
-				what += " in that part's files"
 			}
-			failed := func(message string) {
-				for _, l := range ls {
-					if !slices.Contains(c.Failed, l) {
-						c.Failed = append(c.Failed, l)
-					}
-				}
-				c.Logged = append(c.Logged, verdict.Finding{Rule: "lens-failed", Level: "warn", Message: message})
-			}
-			if why, err := os.ReadFile(filepath.Join(dir, "unanswered")); err == nil {
-				if strings.HasPrefix(string(why), "unavailable:") {
-					gone++
-				}
-				if strings.HasPrefix(string(why), "over-budget:") {
-					over++
-				} else {
-					others++
-				}
-				failed(fmt.Sprintf("%s got no answer that reads (%s): %s", which, strings.TrimSpace(string(why)), what))
-				continue
-			}
-			if !exists(filepath.Join(dir, "answer.yaml")) {
-				others++
-				failed(fmt.Sprintf("%s was not asked: %s", which, what))
-				continue
-			}
-			answers, err := intent.Read(filepath.Join(dir, "answer.yaml"))
-			if err != nil {
-				others++
-				failed(fmt.Sprintf("%s: its answer does not read (%v): %s", which, err, what))
-				continue
-			}
-			if err := lensFindings(repo, s, st, ls, answers, lensOf, &c); err != nil {
-				return c, 0, err
-			}
+			c.Logged = append(c.Logged, verdict.Finding{Rule: "lens-failed", Level: "warn", Message: message})
 		}
-		if gone == shares {
-			unavailable += len(ls)
+		if why, err := os.ReadFile(filepath.Join(dir, "unanswered")); err == nil {
+			if strings.HasPrefix(string(why), "unavailable:") {
+				unavailable += len(ls)
+			}
+			if strings.HasPrefix(string(why), "over-budget:") {
+				over++
+			} else {
+				others++
+			}
+			failed(fmt.Sprintf("%s got no answer that reads (%s): %s", which, strings.TrimSpace(string(why)), what))
+			continue
+		}
+		if !exists(filepath.Join(dir, "answer.yaml")) {
+			others++
+			failed(fmt.Sprintf("%s was not asked: %s", which, what))
+			continue
+		}
+		answers, err := intent.Read(filepath.Join(dir, "answer.yaml"))
+		if err != nil {
+			others++
+			failed(fmt.Sprintf("%s: its answer does not read (%v): %s", which, err, what))
+			continue
+		}
+		if err := lensFindings(repo, s, st, ls, answers, lensOf, &c); err != nil {
+			return c, 0, err
 		}
 	}
 	c.OverBudget = over > 0 && others == 0
@@ -1264,7 +1187,6 @@ func settled(runDir, repo string, s Settings, st state, c candidates) (Review, [
 	}
 	floor := judgeFloor(s)
 	unjudged := 0 // findings the judge was not asked of, the run's tokens spent
-	var readsDone []JudgeRead
 	verify := func(l []Finding) []Finding {
 		var kept []Finding
 		for _, f := range l {
@@ -1273,29 +1195,12 @@ func settled(runDir, repo string, s Settings, st state, c candidates) (Review, [
 				kept = append(kept, f) // a nit: reported as found
 				continue
 			}
-			dir := filepath.Join(runDir, "in", "judge", key)
-			a, err := answerIn(dir)
-			// A judge that may read (ADR-0045): what it read, said beside
-			// its answer; a no stands on its quote, found again.
-			rd, reads := readingOf(dir)
-			read := rd.said()
-			for i, round := range rd.Rounds {
-				readsDone = append(readsDone, JudgeRead{For: "judge/" + key, Where: f.Where, Lens: f.Lens, Round: i + 1,
-					Asked: readsSaid(round.Asked), Lines: round.Lines, Refused: round.Refused})
-			}
+			a, err := answerIn(filepath.Join(runDir, "in", "judge", key))
 			who := fmt.Sprintf("independence: %s (%s → %s)", a.Level, a.Author, a.Model)
-			stopped := strings.Contains(a.Error, tokensSpent)
-			if stopped && len(rd.Rounds) == 0 {
+			if strings.Contains(a.Error, tokensSpent) {
 				unjudged++
 			}
-			unsure := "not verified: the judge cannot tell (judge-unsure): "
 			switch {
-			case reads && stopped && len(rd.Rounds) > 0: // it answered once: its reads, cut short
-				f.Verified = unsure + "its reads were stopped, the run having spent its ai-max-tokens" + read
-			case reads && err == nil && len(a.Reads) > 0:
-				f.Verified = unsure + "it asked to read again, no read left (judge-read-rounds, judge-read-lines-max)" + read
-			case reads && err == nil && a.Unsure:
-				f.Verified = unsure + a.Why + read
 			case err != nil || a.Yes == nil:
 				why := a.Error
 				if why == "" {
@@ -1303,23 +1208,13 @@ func settled(runDir, repo string, s Settings, st state, c candidates) (Review, [
 				}
 				f.Verified = "not verified: " + why
 			case !*a.Yes:
-				reason := a.Why
-				if reads {
-					where, notFound := rd.quoted(repo, st, a.Quote)
-					if notFound != "" {
-						f.Verified = fmt.Sprintf("not verified: the judge said no (judge-no-unquoted): %s — %s%s", notFound, a.Why, read)
-						kept = append(kept, f)
-						continue
-					}
-					reason = strings.TrimRight(a.Why, ". ") + ", quoting " + where + read
-				}
 				c.Logged = append(c.Logged, verdict.Finding{Rule: "finding-judged-no", Level: "warn",
-					Message: fmt.Sprintf("dropped, from the %s lens: %q at %s — the judge: %s (%s)", f.Lens, f.Title, f.Where, reason, who)})
+					Message: fmt.Sprintf("dropped, from the %s lens: %q at %s — the judge: %s (%s)", f.Lens, f.Title, f.Where, a.Why, who)})
 				continue
 			case judgepick.Levels[a.Level] < judgepick.Levels[floor] && (f.Related || judgepick.Levels[a.Level] < judgepick.Levels[s.JudgeAtLeast]):
 				f.Verified, f.Level = fmt.Sprintf("not verified: the judge stood at %s, below %s (%s)", a.Level, floor, a.Why), a.Level
 			default:
-				f.Verified, f.Level = "verified, "+who+read, a.Level
+				f.Verified, f.Level = "verified, "+who, a.Level
 			}
 			kept = append(kept, f)
 		}
@@ -1356,7 +1251,7 @@ func settled(runDir, repo string, s Settings, st state, c candidates) (Review, [
 		related = slices.DeleteFunc(related, func(f Finding) bool { return answeredInSpec(*sp, f) })
 	}
 	v := review(st, nil, "")
-	v.Lenses, v.Change, v.Complete, v.Parts = facets(st), related, len(c.Failed) == 0, st.Parts
+	v.Lenses, v.Change, v.Complete = st.Lenses, related, len(c.Failed) == 0
 	var fallback []intent.Intention
 	onForge := mergeRequest() != nil && s.ForgeWrites
 	blocks := slices.Clone(st.Standing)
@@ -1387,7 +1282,7 @@ func settled(runDir, repo string, s Settings, st state, c candidates) (Review, [
 		} else {
 			// Unread by the lenses that did not answer, the commits are
 			// theirs: no run records them before they read them (#588).
-			v.Record.Failed = st.Record.owing(facets(st), c.Failed)
+			v.Record.Failed = st.Record.owing(st.Lenses, c.Failed)
 		}
 		v.Record.Blocks = blocks
 		v.Record.Judged = slices.Clone(v.Record.Judged)
@@ -1395,14 +1290,13 @@ func settled(runDir, repo string, s Settings, st state, c candidates) (Review, [
 	v.Record.Owed = false // the lenses were asked: a rule holds them no more
 	everyLens(st, &v, len(c.Failed) == 0)
 	v.Calls = spent(runDir, st, c)
-	v.Reads = readsDone
 	v.Status = status(v.Findings)
 	var kept *reviewmark.Answered
 	v.Kept, v.KeptAt, kept = st.keptAnswer(runDir)
 	if kept != nil && st.Spec == nil && !slices.Contains(v.Record.Judged, *kept) {
 		v.Record.Judged = append(v.Record.Judged, *kept) // sampled by the auditor, as a finding judged
 	}
-	v.Summary = summary(v, len(c.Failed), unjudged) + st.leftSaid() + still(len(st.Standing))
+	v.Summary = summary(v, len(c.Failed), unjudged) + still(len(st.Standing))
 	if len(st.Skipped) > 0 {
 		v.Summary += "; not asked: " + strings.Join(st.Skipped, ", ")
 	}
@@ -1410,7 +1304,7 @@ func settled(runDir, repo string, s Settings, st state, c candidates) (Review, [
 	if onForge {
 		r := lensesRead{}
 		if len(c.Failed) == 0 && unjudged == 0 { // read whole, as a block goes by (reread)
-			r = lensesRead{lenses: facets(st)}
+			r = lensesRead{lenses: st.Lenses}
 		}
 		fallback = append(fallback, summaryIntention(repo, s, st, &v, related, &r))
 	}
@@ -1648,9 +1542,6 @@ func summary(v Review, failed, unjudged int) string {
 	s := strings.Join(parts, ", ")
 	if len(v.Lenses) > 0 {
 		s += "; lenses: " + strings.Join(v.Lenses, ", ")
-	}
-	if v.Parts > 1 {
-		s += fmt.Sprintf("; read in %d parts, the change too large for one call", v.Parts)
 	}
 	switch {
 	case v.Complete:
@@ -1905,45 +1796,17 @@ func lensDir(runDir string, st state, lens string) string {
 }
 
 // partName is the part a lens is asked in: its own, or, the lenses asked
-// together, the one part holding them all; the diff-alone facet's after
-// the lenses'. One spec of several a run reads: its number first (#433).
+// together, the one part holding them all. One spec of several a run
+// reads: its number first (#433).
 func partName(st state, lens string) string {
-	n := len(st.Lenses)
-	if st.Together {
-		n = 1
-	}
 	name := fmt.Sprintf("%d-%s", slices.Index(st.Lenses, lens)+1, lens)
-	switch {
-	case lens == alone:
-		name = fmt.Sprintf("%d-%s", n+1, alone)
-	case st.Together:
+	if st.Together {
 		name = "1-lenses"
 	}
 	if st.Part != "" {
 		return st.Part + "-" + name
 	}
 	return name
-}
-
-// sharePart is the part a lens is asked in for the k-th share of a change
-// read in parts (#446): the first keeps the lens's own name, the others
-// the number of the lens's part and their own, `1.2-lenses`, asked after
-// it.
-func sharePart(st state, lens string, k int) string {
-	name := partName(st, lens)
-	i := strings.Index(name, "-")
-	if k <= 1 || i < 0 {
-		return name
-	}
-	return fmt.Sprintf("%s.%d%s", name[:i], k, name[i:])
-}
-
-// facets are what a run asked: its lenses, then the diff-alone facet.
-func facets(st state) []string {
-	if st.Alone {
-		return append(slices.Clone(st.Lenses), alone)
-	}
-	return st.Lenses
 }
 
 // lensNamed is the lens a finding names, written as the lenses are named,

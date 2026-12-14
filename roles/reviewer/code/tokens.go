@@ -66,7 +66,7 @@ func spent(runDir string, st state, c candidates) []Spent {
 			s.Lenses, s.Where = f.Lens, f.Where
 		} else if !mine {
 			continue // another spec's part
-		} else if _, part, _ := strings.Cut(name, "-"); part == alone || !st.Together {
+		} else if _, part, _ := strings.Cut(name, "-"); !st.Together {
 			s.Lenses = part
 		} else {
 			s.Lenses = strings.Join(st.Lenses, ", ")

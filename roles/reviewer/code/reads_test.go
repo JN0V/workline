@@ -107,13 +107,6 @@ func TestReadingLeft(t *testing.T) {
 	if rounds, lines := r.left(s); rounds != 1 || lines != 250 {
 		t.Errorf("left: %d rounds, %d lines", rounds, lines)
 	}
-	if got := r.said(); got != "" {
-		t.Errorf("nothing asked, nothing said: %q", got)
-	}
-	r.Rounds[0].Asked = []judgemark.Read{{Name: "sum"}, {Path: "a.go", Lines: "1-3"}}
-	if got := r.said(); got != ", having read `sum`, a.go:1-3" {
-		t.Errorf("what it read, said: %q", got)
-	}
 	for in, want := range map[string][2]int{"": {1, 12}, "4": {4, 4}, "4-90": {4, 12}, "40-50": {40, 12}} {
 		if from, to, ok := lineRange(in, 12); !ok || from != want[0] || to != want[1] {
 			t.Errorf("lines %q: %d-%d %v", in, from, to, ok)

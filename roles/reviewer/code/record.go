@@ -17,6 +17,11 @@ import (
 	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
+// unprovenAsked marks a record whose tests lens was given the
+// unproven scenarios once, before one reader replaced the lenses: kept
+// as it was read.
+const unprovenAsked = "<!-- workline:unproven=asked -->"
+
 // Record is what the reviewer remembers between runs (ADR-0013's way): the
 // commits a review answered whole, so they are not asked again; the changes
 // they made, by git's patch id, so a commit rebased with its change intact
@@ -38,7 +43,7 @@ type Record struct {
 	Retried  bool     `json:"retried,omitempty"`  // the run on ready failed once: every lens owed again, once (#359)
 	Failed   []string `json:"failed,omitempty"`   // the lenses that did not answer on the commits after the record: asked first, those commits theirs (#588)
 	LeftBy   []string `json:"left-by,omitempty"`  // the lenses that left new commits past commits-per-push: asked on the other run's turn, never recorded unread (#591)
-	Unproven bool     `json:"unproven,omitempty"` // the tests lens was given the unproven scenarios once: never again
+	Unproven bool     `json:"unproven,omitempty"` // the tests lens was given the unproven scenarios once (unprovenAsked)
 	Blocks   []Block  `json:"blocks,omitempty"`   // the findings that block, carried to the next run (#326)
 	// Judged are the findings the judge answered, every run's, kept on a
 	// merge request for the weekly sample (ADR-0046); Gone, how many of
@@ -197,23 +202,9 @@ func ids(list string) []string {
 	return out
 }
 
-// recorded is the record once the commits the lenses read are added:
-// past commits-per-push, it names the lenses that left the rest (#591).
+// recorded is the record once the commits the lenses read are added.
 func (st state) recorded() Record {
-	r := st.Record.add(st.Commits, st.Patches)
-	r.Unproven = r.Unproven || st.UnprovenGiven
-	if st.Upto != "" {
-		r.LeftBy = facets(st)
-	}
-	return r
-}
-
-// leftSaid is what a summary says of the commits left past commits-per-push.
-func (st state) leftSaid() string {
-	if st.Upto == "" {
-		return ""
-	}
-	return fmt.Sprintf("; %d of the %d new commits read, %d left for the next push", st.Fresh-len(st.Left), st.Fresh, len(st.Left))
+	return st.Record.add(st.Commits, st.Patches)
 }
 
 // add records commits as reviewed, and the patch ids of their changes, once
@@ -296,11 +287,11 @@ func reread(repo string, s Settings, st state, c candidates, related []Finding, 
 	var files []File
 	if whole {
 		var err error
-		if files, err = codeFiles(repo, s, st.lensFrom(), st.lensTo()); err != nil {
+		if files, err = codeFiles(repo, s, st.lensFrom(), st.Head); err != nil {
 			return nil, err
 		}
 	}
-	answered := slices.DeleteFunc(slices.Clone(facets(st)), func(l string) bool { return slices.Contains(c.Failed, l) })
+	answered := slices.DeleteFunc(slices.Clone(st.Lenses), func(l string) bool { return slices.Contains(c.Failed, l) })
 	return slices.DeleteFunc(slices.Clone(st.Standing), func(b Block) bool {
 		for _, g := range related {
 			for _, f := range members(g) {
