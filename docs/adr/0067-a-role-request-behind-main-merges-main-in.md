@@ -253,13 +253,20 @@ would merge moves from the engine to the developer.
   `main` fixes goes (the review of the engine lot, finding 1). Once
   only: a head that is the developer's merge of `main` already, still
   red, is said behind with no record, never merged into again as `main`
-  moves ([#2697]'s eleven merges).
+  moves ([#2697]'s eleven merges). That merge is known by its two
+  parents, the second in `main`, and the developer's trailer, whatever
+  its tree: clean, its red fixed by the agent or its conflict settled.
 - **Unchanged**: a conflict, said for the merge round; a green request
-  the forge does not hold, merged as it is.
+  the forge does not hold, merged as it is, but on the local forge one
+  whose files `main` changed, said behind as above.
+- **The queue passes over** a head whose developer's round failed at
+  it: said `behind-round-failed`, a person's, not `merge-refused`.
 
 Conformance: merge/behind-held-said-for-the-developer,
 merge/local-blocked-behind-main-merged-by-the-developer,
 merge/local-blocked-by-its-branch-merged-in-once,
+merge/local-blocked-by-its-branch-fixed-merge-once,
+merge/queue-head-failed-behind-round-next-updated,
 merge/local-behind-same-file-merged-by-the-developer,
 merge/local-behind-merged-red-fixed-by-the-agent.
 

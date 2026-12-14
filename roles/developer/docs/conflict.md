@@ -39,9 +39,13 @@ merges nothing in, it only says the branch is behind
   below, and the developer's round brings it up to date once: a red
   `main` fixes goes. Its head the developer's merge of `main` already,
   still red, it is said behind with no round, never merged into again as
-  `main` moves ([#2697](https://github.com/JN0V/workline/issues/2697)).
-  In conflict, it is said for the merge round, as below. Once its head
-  holds `main`, by whoever merged it, the comment says it up to date.
+  `main` moves ([#2697](https://github.com/JN0V/workline/issues/2697)):
+  that merge known by its two parents, the second in `main`, and the
+  developer's trailer, clean, its red fixed or its conflict settled.
+  In conflict, it is said for the merge round, as below.
+- **Up to date again**: once its head holds `main`, by whoever merged
+  it, a comment that said it behind says it up to date; a conflict's
+  comment is left as it is.
 - **In conflict**: git's merge of `main`, in memory, meets a conflict.
   Said on the request and its issue, in the refused merge's comment
   (`**Not merged: it conflicts with main**`), the files named; edited
@@ -56,7 +60,10 @@ merges nothing in, it only says the branch is behind
   it behind, `**Not merged: behind main**`, its record in the comment.
   The developer's next round brings it up to date (below).
 - **Never**: a green request that merges clean, the forge not holding
-  it: it merges as it is, nothing pushed to it.
+  it: it merges as it is, nothing pushed to it; on the local forge, only
+  when `main` changed none of its files.
+- **Its round failed**: said behind with no round, a person's; in
+  workline's own merge queue, passed over.
 
 ## Brought up to date, clean
 

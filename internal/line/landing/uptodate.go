@@ -174,12 +174,29 @@ func saysBehind(f forge.Forge, o FollowOptions, mr forge.MergeRequest, baseTip, 
 	return fmt.Sprintf("its branch lacks %s of %s, at %s: %s", n, o.Base, runner.Short(baseTip), next), false, nil
 }
 
-// ownBaseMerge says whether tip is workline's own merge of base into its
-// branch: two parents, its tree what workline's merge of them gives
+// ownBaseMerge says whether tip is its developer's merge of base into its
+// branch: two parents, the second base or in its history, and the
+// developer's trailer; its tree whatever the round pushed, git's clean
+// merge, its red fixed or its conflict settled (mergePost). A trailer
+// anyone can write is enough here: it only keeps base from being merged
+// in again, said; it lets nothing merge. Or workline's own merge of them
 // (OwnCommit).
 func ownBaseMerge(repo, tip, base string) bool {
-	out, err := runner.Git(repo, nil, "rev-list", "--parents", "-n", "1", tip)
-	return err == nil && len(strings.Fields(out)) == 3 && OwnCommit(repo, tip, base) != ""
+	out, err := runner.Git(repo, nil, "log", "-1", "--format=%P%x1f%(trailers:key="+runner.OwnTrailer+",valueonly,separator=%x2c)", tip)
+	if err != nil {
+		return false
+	}
+	parents, roles, _ := strings.Cut(out, "\x1f")
+	p := strings.Fields(parents)
+	if len(p) != 2 || base == "" || !runner.IsAncestor(repo, p[1], base) {
+		return false
+	}
+	for _, r := range strings.Split(roles, ",") {
+		if strings.EqualFold(strings.TrimSpace(r), "developer") {
+			return true
+		}
+	}
+	return OwnCommit(repo, tip, base) != ""
 }
 
 // changedByBoth are the files both tip and baseTip changed since they
