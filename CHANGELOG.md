@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.107.1](https://github.com/JN0V/workline/compare/v0.107.0...v0.107.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **developer:** keep its branch current; the engine says behind ([#2908](https://github.com/JN0V/workline/issues/2908)) ([43bc087](https://github.com/JN0V/workline/commit/43bc0877c48029d552a8ba233864a64293b2c194))
+* **engine:** drop claims post leaves without a patch ([#2936](https://github.com/JN0V/workline/issues/2936)) ([71da73b](https://github.com/JN0V/workline/commit/71da73b0433e579079d2b904e84be9c80e8c64c0))
+
 ## [0.107.0](https://github.com/JN0V/workline/compare/v0.106.0...v0.107.0) (2026-12-14)
 
 
