@@ -14,7 +14,8 @@ type red struct{ prop, issue string }
 // decision 3). A seeded run's failure is never red: under seeds, a
 // trace named here is still held to the properties that hold whatever
 // the agent answers, up to the tick its first one breaks. Each red
-// names an engine bug: a fix of the engine alone turns it green.
+// names an engine bug: a fix of the engine alone, with the replays'
+// parts files it moves, turns it green.
 var reds = map[string][]red{
 	// Refine, acted on, nothing more to run: the silent park after a
 	// read that changed the issue, neither readied nor asked. A first

@@ -366,7 +366,8 @@ func newWorld(t *testing.T, tr trace, a *simAgent) *world {
 // answers are the trial's agent answers on a trace's issue, a role's in
 // the order it gave them: traces/answers/<file>/<n>-<role>.txt, each
 // the agent's answer a run of the trial kept (its out/agent-answer.txt),
-// run by run of the round. A developer's `[]` is left out: its code was
+// run by run of the round. A developer's answer with no code of its own
+// (`[]`, prose, a note) is left out: its code was
 // in its worktree, which the run did not keep; the fake writes its own.
 // A <n>-<role>.txt.covers beside one is given after it.
 func answers(t *testing.T, file string) map[string][]string {

@@ -236,7 +236,7 @@ step 1):
   answers its runs kept, given back role by role through the engine's
   own reader (a `cmd:` agent printing each); the trial's path, read from
   its label events, is compared with the simulator's, and `parts` names
-  where they part and the answers left unused, why below. A developer's `[]` is left out: its
+  where they part and the answers left unused, why below. A developer's answer with no code of its own (`[]`, prose, a note) is left out: its
   code was in its worktree.
 - **CI's propose and apply jobs, replayed**: `traces/trial-56-split.json`
   holds round 5's #56 at each moment its next step was asked, rebuilt
