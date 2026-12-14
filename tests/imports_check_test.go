@@ -99,6 +99,7 @@ var layerUnit = map[string]string{
 	"internal/base/release":    "base",
 	"internal/base/mask":       "base",
 	"internal/base/tokens":     "base",
+	"internal/base/judgepick":  "base",
 
 	"internal/forge": "forge",
 
@@ -297,7 +298,6 @@ var layersPending = []string{
 	"internal/sample (roles/auditor) -> internal/runner/agent (runner)",
 	"internal/sample (roles/auditor) -> internal/runner (runner)",
 	"internal/sample (roles/auditor) -> internal/runner/judge (runner)",
-	"internal/sample (roles/auditor) -> internal/runner/judgemark (runner)",
 	"internal/sample (roles/auditor) -> internal/runner/worktree (runner)",
 	"roles/developer/code (roles/developer) -> internal/runner/agent (runner)",
 	"roles/developer/code (roles/developer) -> internal/runner/worktree (runner)",

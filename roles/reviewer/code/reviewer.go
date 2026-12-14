@@ -19,6 +19,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/gitrange"
 	"github.com/JN0V/workline/internal/base/intent"
+	"github.com/JN0V/workline/internal/base/judgepick"
 	"github.com/JN0V/workline/internal/base/pathglob"
 	"github.com/JN0V/workline/internal/base/release"
 	"github.com/JN0V/workline/internal/base/reviewmark"
@@ -28,7 +29,6 @@ import (
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/runner/contract"
-	"github.com/JN0V/workline/internal/runner/judgemark"
 	"github.com/JN0V/workline/internal/runner/role"
 	"go.yaml.in/yaml/v3"
 )
@@ -1513,7 +1513,7 @@ func settled(runDir, repo string, s Settings, st state, c candidates) (Review, [
 					Message: fmt.Sprintf("dropped, from the %s lens: %q at %s — the judge: %s (%s)", f.Lens, f.Title, f.Where, reason, who)})
 				answered(f, a, false, a.Why)
 				continue
-			case judgemark.Levels[a.Level] < judgemark.Levels[floor] && (f.Related || judgemark.Levels[a.Level] < judgemark.Levels[s.JudgeAtLeast]):
+			case judgepick.Levels[a.Level] < judgepick.Levels[floor] && (f.Related || judgepick.Levels[a.Level] < judgepick.Levels[s.JudgeAtLeast]):
 				f.Verified, f.Level = fmt.Sprintf("not verified: the judge stood at %s, below %s (%s)", a.Level, floor, a.Why), a.Level
 			default:
 				f.Verified, f.Level = "verified, "+who+read, a.Level

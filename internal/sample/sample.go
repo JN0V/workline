@@ -23,13 +23,13 @@ import (
 	"time"
 
 	"github.com/JN0V/workline/internal/base/intent"
+	"github.com/JN0V/workline/internal/base/judgepick"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/docmark"
 	"github.com/JN0V/workline/internal/runner"
 	"github.com/JN0V/workline/internal/runner/agent"
 	"github.com/JN0V/workline/internal/runner/contract"
-	"github.com/JN0V/workline/internal/runner/judgemark"
 	"github.com/JN0V/workline/internal/runner/role"
 	"go.yaml.in/yaml/v3"
 )
@@ -644,11 +644,11 @@ func (rd *reader) readOne(c candidate) Read {
 	}
 	// Never the model that vouched: set to it, the judge is the other one
 	// (ADR-0005, the best independence available).
-	if alias, ok := strings.CutPrefix(spec, "claude:"); ok && judgemark.Provider(voucher) == "claude" {
+	if alias, ok := strings.CutPrefix(spec, "claude:"); ok && judgepick.Provider(voucher) == "claude" {
 		alias, _, _ = strings.Cut(alias, "@")
 		for _, m := range models {
 			if alias != "" && strings.Contains(m, alias) {
-				spec = judgemark.Pick("claude", m)
+				spec = judgepick.Pick("claude", m)
 				r.Why = fmt.Sprintf("the judge set is the model that vouched (%s): read by %s instead", voucher, spec)
 			}
 		}
@@ -664,7 +664,7 @@ func (rd *reader) readOne(c candidate) Read {
 	r.Independence = "unknown (no Workline-Model on the commit that vouched)"
 	level := ""
 	if voucher != "" {
-		level = judgemark.Independence(spec, call.Model, voucher, models)
+		level = judgepick.Independence(spec, call.Model, voucher, models)
 		r.Independence = fmt.Sprintf("%s (%s → %s)", level, strings.Join(c.by, ", "), orUnknown(call.Agent, call.Model))
 	}
 	switch {
@@ -679,11 +679,11 @@ func (rd *reader) readOne(c candidate) Read {
 		return r
 	}
 	if floor := s.Sample.AtLeast; floor != "" {
-		if _, ok := judgemark.Levels[floor]; !ok {
+		if _, ok := judgepick.Levels[floor]; !ok {
 			r.Verdict, r.Why = "not-read", fmt.Sprintf("sample.at-least %q is not provider, model or context", floor)
 			return r
 		}
-		if judgemark.Levels[level] < judgemark.Levels[floor] {
+		if judgepick.Levels[level] < judgepick.Levels[floor] {
 			r.Verdict, r.Why = "not-read", fmt.Sprintf("the judge stands below sample.at-least (%s): %s; for a person", floor, r.Independence)
 			return r
 		}

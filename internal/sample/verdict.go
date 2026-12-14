@@ -12,13 +12,13 @@ import (
 	"unicode/utf8"
 
 	"github.com/JN0V/workline/internal/base/intent"
+	"github.com/JN0V/workline/internal/base/judgepick"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/docmark"
 	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/runner/agent"
 	"github.com/JN0V/workline/internal/runner/contract"
-	"github.com/JN0V/workline/internal/runner/judgemark"
 	"github.com/JN0V/workline/internal/runner/role"
 	"go.yaml.in/yaml/v3"
 )
@@ -187,7 +187,7 @@ func (rd *reader) readAct(a *Act) {
 	a.Independence = "unknown (its record does not say the model that acted)"
 	level := ""
 	if m.author != "" && len(m.acted) > 0 {
-		level = judgemark.Independence(spec, call.Model, m.author, m.acted)
+		level = judgepick.Independence(spec, call.Model, m.author, m.acted)
 		a.Independence = fmt.Sprintf("%s (%s → %s)", level, strings.Join(m.acted, ", "), orUnknown(call.Agent, call.Model))
 	}
 	switch {
@@ -202,11 +202,11 @@ func (rd *reader) readAct(a *Act) {
 		return
 	}
 	if floor := rd.settings.Sample.AtLeast; floor != "" {
-		if _, ok := judgemark.Levels[floor]; !ok {
+		if _, ok := judgepick.Levels[floor]; !ok {
 			a.Why = fmt.Sprintf("sample.at-least %q is not provider, model or context", floor)
 			return
 		}
-		if judgemark.Levels[level] < judgemark.Levels[floor] {
+		if judgepick.Levels[level] < judgepick.Levels[floor] {
 			a.Why = fmt.Sprintf("the judge stands below sample.at-least (%s): %s; for a person", floor, a.Independence)
 			return
 		}

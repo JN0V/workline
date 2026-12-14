@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/judgepick"
 	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/runner/judge"
-	"github.com/JN0V/workline/internal/runner/judgemark"
 	"github.com/JN0V/workline/internal/runner/role"
 )
 
@@ -61,7 +61,7 @@ func (rd *reader) panelSpecs() []string {
 	if p := rd.settings.Sample.Panel; len(p) > 0 {
 		return p
 	}
-	if judgemark.Provider(rd.spec) == "claude" {
+	if judgepick.Provider(rd.spec) == "claude" {
 		return []string{"claude:opus", "claude:sonnet", "claude:haiku"}
 	}
 	return nil
