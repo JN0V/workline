@@ -52,8 +52,8 @@ file. All roles: [docs/roles.md](../../docs/roles.md).
   suspects first, and never blocks on them
   ([ADR-0078, decision 13](../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation)).
   A docs check that could not run blocks it, its summary naming the check
-  (git's own text when git failed); a project's `enforce` lowers it as
-  any block ([checks](docs/checks.md#levels)).
+  (git's own text when git failed); a project's `enforce` lowers it,
+  git failing aside ([checks](docs/checks.md#levels)).
 - With no agent: finds the suspect docs, and checks sizes, duplicates, dead
   links, identifiers gone from the code, decisions superseded, derived
   blocks; when gardening, whether user pages serve their reader

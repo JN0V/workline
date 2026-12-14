@@ -204,8 +204,8 @@ turns one off with `enforce`.
   - `derive-unknown` and `derive-failed`: a derived block that could not
     be regenerated;
   - `shallow-clone`, unless only docs the commits in range did not touch
-    lack their `checked` (then reported).
+    lack their `checked` (then reported);
+  - git failing: git's own text in the summary, what was found before
+    kept as warnings; no `enforce` lowers it.
 - **Blocks at a push**: `checked-not-ancestor` (warned on a pull request).
-- **`blocked-external`**: a source repository that cannot be reached;
-  a check that cannot run (git failing) is a block, git's own text in
-  its summary, on a pull request what it found before kept as warnings.
+- **`blocked-external`**: a source repository that cannot be reached.

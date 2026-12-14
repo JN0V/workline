@@ -57,7 +57,7 @@ moves to the commit the task gave.
 - **A docs check that could not run blocks**: git failing, a shallow
   clone, an undeclared derived block, a setting missing. Its summary
   names the check, git's own text when git failed; a project's
-  `enforce` lowers it as any block ([levels](checks.md#levels)).
+  `enforce` lowers it, git failing aside ([levels](checks.md#levels)).
 - **A doc writing names in backticks is suspect only when a line it
   names changes**: a file it names, or a line removed or changed holding
   a name or a value it writes; a line added alone leaves it

@@ -289,8 +289,9 @@ hold:
   purpose until its removal is decided; cases
   `developer/docs-block-is-a-round`, `docs-block-read-once` test it on
   annotations the documentalist no longer writes. A docs check that
-  could not run blocks the pull request: that is a red check, a round
-  as any other.
+  could not run blocks the pull request: workline's own red check,
+  said on the pull request; it asks the developer no round (a
+  `workline` check is never the developer's).
 - **A fix outside the Scope asked the product owner** ([#921](https://github.com/JN0V/workline/issues/921)),
   until [#1228](https://github.com/JN0V/workline/issues/1228) made the Scope a hint: a round's fix beyond it is
   pushed and listed ([the review loop](review-held.md#a-fix-beyond-the-scope)).

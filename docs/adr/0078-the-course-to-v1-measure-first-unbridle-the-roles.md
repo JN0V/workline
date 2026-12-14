@@ -958,7 +958,8 @@ inventory](../research/structure-v2-rules-2026-12/inventory.md#the-engines-own-r
 that did not run blocks**: it lists the docs it suspects and never
 blocks on them. A docs check that could not run (git failing, a shallow
 clone, an undeclared derived block, a setting missing) blocks, its reason
-said; a project's `enforce` lowers it as any block.
+said; a project's `enforce` lowers it as any block, but for git
+failing, which no setting lowers.
 
 - Why: both incidents of
   [#2696](https://github.com/JN0V/workline/issues/2696) and
