@@ -19,6 +19,7 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/intent"
+	"github.com/JN0V/workline/internal/base/jsonfile"
 	"github.com/JN0V/workline/internal/base/scale"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/base/wording"
@@ -302,7 +303,7 @@ func settleSpecs(runDir, repo string, s Settings, run state) int {
 	var paths, notRead []string
 	for _, sub := range run.Specs {
 		var c candidates
-		if err := readJSON(filepath.Join(runDir, "in", candidatesFile(sub)), &c); err != nil {
+		if err := jsonfile.Read(filepath.Join(runDir, "in", candidatesFile(sub)), &c); err != nil {
 			return fail(err)
 		}
 		if why := noAnswer(runDir, sub); why != "" {

@@ -6,7 +6,6 @@
 package documentalist
 
 import (
-	"encoding/json"
 	"errors"
 	"fmt"
 	"maps"
@@ -24,6 +23,7 @@ import (
 	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/gitrange"
 	"github.com/JN0V/workline/internal/base/intent"
+	"github.com/JN0V/workline/internal/base/jsonfile"
 	"github.com/JN0V/workline/internal/base/pathglob"
 	"github.com/JN0V/workline/internal/base/release"
 	"github.com/JN0V/workline/internal/base/tools"
@@ -815,7 +815,7 @@ type preRun struct {
 // what the event asks: the commits in range, a push, main after a merge.
 func newPreRun(runDir, repo string) (*preRun, error) {
 	var s Settings
-	if err := readJSON(filepath.Join(runDir, "in", "settings.json"), &s); err != nil {
+	if err := jsonfile.Read(filepath.Join(runDir, "in", "settings.json"), &s); err != nil {
 		return nil, err
 	}
 	useRecords(s)
@@ -1956,7 +1956,7 @@ func Post(runDir, repo string) int {
 		return readUnrecorded
 	}
 	var s Settings
-	if err := readJSON(filepath.Join(runDir, "in", "settings.json"), &s); err != nil {
+	if err := jsonfile.Read(filepath.Join(runDir, "in", "settings.json"), &s); err != nil {
 		return fail(err)
 	}
 	useRecords(s)
@@ -2669,14 +2669,6 @@ func orDefault(s, d string) string {
 		return d
 	}
 	return s
-}
-
-func readJSON(path string, v any) error {
-	data, err := os.ReadFile(path)
-	if err != nil {
-		return err
-	}
-	return json.Unmarshal(data, v)
 }
 
 func writeYAML(path string, v any) error {

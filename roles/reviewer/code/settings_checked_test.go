@@ -7,6 +7,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/JN0V/workline/internal/base/jsonfile"
 )
 
 // settingsFrom reads the reviewer's settings from a settings.json holding data.
@@ -138,7 +140,7 @@ func TestVerifierReadsTheRolesAnswers(t *testing.T) {
 		t.Fatal(err)
 	}
 	var kept state
-	if err := readJSON(filepath.Join(runDir, "in", "review-state.json"), &kept); err != nil {
+	if err := jsonfile.Read(filepath.Join(runDir, "in", "review-state.json"), &kept); err != nil {
 		t.Fatal(err)
 	}
 	if !strings.Contains(kept.Roles, "**None needed**: TestX covers it.") {

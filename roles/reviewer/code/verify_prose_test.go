@@ -7,6 +7,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/JN0V/workline/internal/base/jsonfile"
 )
 
 // parseRefusal is what the engine hands post as the reason when the verifier's
@@ -30,7 +32,7 @@ func recordRaw(t *testing.T, raw, why string) (said string, record string, v Rev
 		t.Fatalf("exit %d", code)
 	}
 	b, _ := os.ReadFile(filepath.Join(dir, "said"))
-	if err := readJSON(filepath.Join(runDir, "out", "review.json"), &v); err != nil {
+	if err := jsonfile.Read(filepath.Join(runDir, "out", "review.json"), &v); err != nil {
 		t.Fatal(err)
 	}
 	rec, _ := json.Marshal(v.Verifier)

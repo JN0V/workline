@@ -22,6 +22,7 @@ import (
 	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/gitrange"
 	"github.com/JN0V/workline/internal/base/intent"
+	"github.com/JN0V/workline/internal/base/jsonfile"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/checks/gate"
@@ -190,7 +191,7 @@ func noAgent() string {
 // record, and settles the comment and the verdict.
 func answered(runDir, repo string, s Settings) int {
 	var run Run
-	if err := readJSON(filepath.Join(runDir, "in", "inspector-state.json"), &run); err != nil {
+	if err := jsonfile.Read(filepath.Join(runDir, "in", "inspector-state.json"), &run); err != nil {
 		return fail(err)
 	}
 	dir := filepath.Join(runDir, "in", "parts", part)
@@ -377,7 +378,7 @@ func countNew(run Run, shown []inspectmark.Triaged) int {
 // it keeps the record there.
 func Post(runDir, repo string) int {
 	var run Run
-	if err := readJSON(filepath.Join(runDir, "in", "inspector.json"), &run); err != nil {
+	if err := jsonfile.Read(filepath.Join(runDir, "in", "inspector.json"), &run); err != nil {
 		return fail(err)
 	}
 	if run.Local {
@@ -535,14 +536,6 @@ func number(v any) (int, bool) {
 }
 
 func exists(p string) bool { _, err := os.Stat(p); return err == nil }
-
-func readJSON(path string, v any) error {
-	data, err := os.ReadFile(path)
-	if err != nil {
-		return err
-	}
-	return json.Unmarshal(data, v)
-}
 
 func writeJSON(path string, v any) error {
 	data, err := json.MarshalIndent(v, "", "  ")

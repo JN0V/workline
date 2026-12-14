@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/JN0V/workline/internal/base/jsonfile"
 	"github.com/JN0V/workline/internal/base/verdict"
 )
 
@@ -78,7 +79,7 @@ func TestVerifierAnswerRecorded(t *testing.T) {
 			t.Fatalf("%q: exit %d, want %d", c.answer, code, want)
 		}
 		var v Review
-		if err := readJSON(filepath.Join(runDir, "out", "review.json"), &v); err != nil {
+		if err := jsonfile.Read(filepath.Join(runDir, "out", "review.json"), &v); err != nil {
 			t.Fatal(err)
 		}
 		record, _ := json.Marshal(v.Verifier)
@@ -105,7 +106,7 @@ func TestVerifierAddedPointKeptInRecord(t *testing.T) {
 		}
 		verifiedApplied(runDir, t.TempDir(), "answered")
 		var got Review
-		if err := readJSON(filepath.Join(runDir, "out", "review.json"), &got); err != nil {
+		if err := jsonfile.Read(filepath.Join(runDir, "out", "review.json"), &got); err != nil {
 			t.Fatal(err)
 		}
 		return got
@@ -261,7 +262,7 @@ func afterProseAnswer(t *testing.T, raw, why string) Review {
 	}
 	verifiedApplied(runDir, t.TempDir(), why)
 	var v Review
-	if err := readJSON(filepath.Join(runDir, "out", "review.json"), &v); err != nil {
+	if err := jsonfile.Read(filepath.Join(runDir, "out", "review.json"), &v); err != nil {
 		t.Fatal(err)
 	}
 	return v

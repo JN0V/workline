@@ -20,6 +20,7 @@ import (
 	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/gitrange"
 	"github.com/JN0V/workline/internal/base/intent"
+	"github.com/JN0V/workline/internal/base/jsonfile"
 	"github.com/JN0V/workline/internal/base/judgepick"
 	"github.com/JN0V/workline/internal/base/pathglob"
 	"github.com/JN0V/workline/internal/base/release"
@@ -730,7 +731,7 @@ func readLens(repo, name string) (Lens, error) {
 // spec's before (#433).
 func readLenses(runDir, repo string, s Settings) int {
 	var st state
-	if err := readJSON(filepath.Join(runDir, "in", "review-state.json"), &st); err != nil {
+	if err := jsonfile.Read(filepath.Join(runDir, "in", "review-state.json"), &st); err != nil {
 		return fail(err)
 	}
 	subs := []state{st}
@@ -1137,13 +1138,13 @@ func found(repo string, st state, lens string, cites bool, v any, on string) (Fi
 func settle(runDir, repo string, s Settings) int {
 	var st state
 	var c candidates
-	if err := readJSON(filepath.Join(runDir, "in", "review-state.json"), &st); err != nil {
+	if err := jsonfile.Read(filepath.Join(runDir, "in", "review-state.json"), &st); err != nil {
 		return fail(err)
 	}
 	if len(st.Specs) > 0 {
 		return settleSpecs(runDir, repo, s, st)
 	}
-	if err := readJSON(filepath.Join(runDir, "in", "candidates.json"), &c); err != nil {
+	if err := jsonfile.Read(filepath.Join(runDir, "in", "candidates.json"), &c); err != nil {
 		return fail(err)
 	}
 	v, fallback, err := settled(runDir, repo, s, st, c)
@@ -1310,7 +1311,7 @@ func Post(runDir, repo string) int {
 		return verifiedApplied(runDir, repo, why)
 	}
 	var v Review
-	if err := readJSON(filepath.Join(runDir, "in", "review.json"), &v); err != nil {
+	if err := jsonfile.Read(filepath.Join(runDir, "in", "review.json"), &v); err != nil {
 		return fail(err)
 	}
 	askVerifier(runDir, repo, &v)
@@ -2034,14 +2035,6 @@ func writeJSON(path string, v any) error {
 		return err
 	}
 	return os.WriteFile(path, append(data, '\n'), 0o644)
-}
-
-func readJSON(path string, v any) error {
-	data, err := os.ReadFile(path)
-	if err != nil {
-		return err
-	}
-	return json.Unmarshal(data, v)
 }
 
 func fail(err error) int {

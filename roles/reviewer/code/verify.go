@@ -14,6 +14,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/intent"
+	"github.com/JN0V/workline/internal/base/jsonfile"
 	"github.com/JN0V/workline/internal/base/pathglob"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/base/wording"
@@ -80,7 +81,7 @@ func (st *state) verifierReads(runDir, repo string, s Settings) error {
 func askVerifier(runDir, repo string, v *Review) {
 	st, ai := state{}, os.Getenv("WORKLINE_AI")
 	s, err := settings(runDir)
-	if err != nil || v.Subject == "spec" || readJSON(filepath.Join(runDir, "in", "review-state.json"), &st) != nil || st.Warn == warnOnly {
+	if err != nil || v.Subject == "spec" || jsonfile.Read(filepath.Join(runDir, "in", "review-state.json"), &st) != nil || st.Warn == warnOnly {
 		return
 	}
 	diff, err2 := wholeChange(repo, s, st.Base, st.Head)
@@ -162,7 +163,7 @@ func unverified(v Review, s Settings, why string) Review {
 // out/shadow/said; applied then acts on it.
 func verified(runDir, why string) int {
 	var v Review
-	if err := readJSON(filepath.Join(runDir, "out", "review.json"), &v); err != nil || v.Verifier == nil {
+	if err := jsonfile.Read(filepath.Join(runDir, "out", "review.json"), &v); err != nil || v.Verifier == nil {
 		return fail(errors.Join(errors.New("no review to record the verifier's answer in"), err))
 	}
 	dir, vf, said := filepath.Join(runDir, "out", "shadow"), v.Verifier, ""
@@ -354,7 +355,7 @@ func verifiedApplied(runDir, repo, why string) int {
 // verdict is written again.
 func applied(runDir, repo string) int {
 	var v Review
-	if err := readJSON(filepath.Join(runDir, "out", "review.json"), &v); err != nil || v.Verifier == nil {
+	if err := jsonfile.Read(filepath.Join(runDir, "out", "review.json"), &v); err != nil || v.Verifier == nil {
 		return fail(errors.Join(errors.New("no review to apply the verifier's answer to"), err))
 	}
 	said, err := os.ReadFile(filepath.Join(runDir, "out", "shadow", "said"))
@@ -364,10 +365,10 @@ func applied(runDir, repo string) int {
 	var st state
 	var c candidates
 	s, err := settings(runDir)
-	if err = errors.Join(err, readJSON(filepath.Join(runDir, "in", "review-state.json"), &st)); err != nil {
+	if err = errors.Join(err, jsonfile.Read(filepath.Join(runDir, "in", "review-state.json"), &st)); err != nil {
 		return fail(err)
 	}
-	if err := readJSON(filepath.Join(runDir, "in", "candidates.json"), &c); err != nil && !errors.Is(err, fs.ErrNotExist) { // none: no lens was asked
+	if err := jsonfile.Read(filepath.Join(runDir, "in", "candidates.json"), &c); err != nil && !errors.Is(err, fs.ErrNotExist) { // none: no lens was asked
 		return fail(err)
 	}
 	// The reader was asked after the summary was settled: its call is
@@ -405,7 +406,7 @@ func applyVerifier(runDir, repo string, v *Review) error {
 		return err
 	}
 	var st state
-	if err := readJSON(filepath.Join(runDir, "in", "review-state.json"), &st); err != nil {
+	if err := jsonfile.Read(filepath.Join(runDir, "in", "review-state.json"), &st); err != nil {
 		return err
 	}
 	vf, before := v.Verifier, v.Status
