@@ -149,6 +149,8 @@ project cannot pin a role's model or effort yet
 
 Since: the tester runs Opus at medium effort, the owner's choice of
 2026-12-14 ([below](#the-tester-on-opus-2026-12-14)).
+The developer stays at medium: high effort, probed on 2026-12-14, did
+not pass the bar ([below](#the-developer-at-high-effort-2026-12-14)).
 
 ## Found on the way
 
@@ -253,3 +255,63 @@ Limits:
   (`d083c0bf` for Sonnet, `ba67ef53` for Opus).
 - **Going back**: `tier: standard`, `effort: high` in the tester's
   `role.yaml`, one line each.
+
+## The developer at high effort (2026-12-14)
+
+**Decision.** Not adopted: the developer stays on Opus (`tier:
+frontier`) at medium effort. The bar set beforehand: a held-out mean
+under 7.5 calls a probe of Opus at high effort on the five weakest
+cases, one run each, adopted at +1 point at most 2 times the fresh
+tokens. High scored 4.50 against 4.67, at 1.33 times the fresh tokens.
+
+Held-out, Opus at medium, all 12 cases, 3 runs: mean **7.15**. The five
+weakest, points of 10 (a case's mean):
+
+| Case | Opus 5.5, medium (3 runs) | Opus 5.5, high (1 run) | Blind read of the code |
+|---|---|---|---|
+| wl-2626 | 0.00 | 0.00 | high, low confidence |
+| wl-2384 | 4.17 | 2.50 | medium, high confidence |
+| wl-2685 | 5.00 | 5.00 | medium, low confidence |
+| wl-2414 | 6.67 | 10.00 | high, medium confidence |
+| wl-2539 | 7.50 | 5.00 | high, low confidence |
+| **Mean** | **4.67** | **4.50** | high 3, medium 2 |
+| Fresh tokens a run | 164k | 218k | |
+| USD a run | 3.05 | 4.15 | |
+
+- **Medium**: on `main`, runs
+  [49171804435](https://github.com/JN0V/workline/actions/runs/49171804435)
+  (1 run, on `f51d61902`) and
+  [49285568870](https://github.com/JN0V/workline/actions/runs/49285568870)
+  (2 runs, on `4a0fce621`; alone 7.19, 3.06M fresh tokens, 54.00 USD).
+  The other seven cases: wl-2576 and wl-2578 7.50, wl-2593 8.33,
+  wl-2665 9.17, wl-2664, wl-2722 and wl-2733 10.
+- **High**: run
+  [49311024612](https://github.com/JN0V/workline/actions/runs/49311024612)
+  on `4a0fce621`, 20.75 USD. wl-2539 was picked among four cases tied
+  at 7.50.
+- **The blind read**: the checks score the task's checklist, not the
+  code, so one Opus judge at high effort, run locally, compared the
+  `change.diff` each run kept (no new run). It had the issue, the two
+  diffs labelled A and B at random, and the base commit to build and
+  test them:
+  - wl-2384, medium: the high run broke 22 conformance cases, among
+    them a GitLab write posted twice, and let a person's edit pass as
+    workline's own.
+  - wl-2414, high: its eval cases give the owner's comments an author
+    and hold without a judge; medium's pass on the status alone.
+  - wl-2539, high: three working conformance cases; each side's prompt
+    has one defect against the engine.
+  - wl-2626, high: it guards the next step against an earlier job's
+    failure; medium's neater reuse drops the step silently.
+  - wl-2685, medium: high cut the reconcile's permission too far, so
+    its self-cancel fails red.
+- **Read**: no sign that high writes better code; the one
+  high-confidence verdict favours medium. wl-2626 at 0 on every run, at
+  both efforts, points at the role or the case, not the model.
+
+Limits:
+
+- **One run a side**: one medium run against one high run per case in
+  the blind read; one judge.
+- **Neither side clean**: the judge found defects on both sides of
+  every case.
