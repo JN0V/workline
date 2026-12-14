@@ -28,9 +28,8 @@ sources:
   - release-please-config.json
   - .github/workflows/release.yml#name
   - .goreleaser.yaml#release
-checked: 57ac87f13
-verified: agent:claude-code
-judged: 220b6dc
+checked: 624716770
+verified: agent:documentalist
 ---
 # workline's own workflows
 

@@ -19,8 +19,8 @@ sources:
   - internal/line/landing/routine.go#kindCode
   - internal/line/landing/routine.go#mergeKinds
   - roles/developer/docs/merge.md#at-enterprising
-checked: e2e165c2d
-verified: agent:claude-code
+checked: 624716770
+verified: agent:documentalist
 judged-in-parts: eb16524
 ---
 # Autonomy

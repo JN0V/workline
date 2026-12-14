@@ -16,8 +16,8 @@ sources:
   - internal/line/issue/record/ledger.go#LabelProposed
   - internal/sample/apply.go#IssueTitle
   - internal/line/issue/record/opening.go#LabelTriage
-checked: e81df7b34
-verified: agent:claude-code
+checked: 624716770
+verified: agent:documentalist
 ---
 # What a job gives back
 
