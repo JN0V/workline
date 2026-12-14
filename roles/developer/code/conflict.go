@@ -427,8 +427,9 @@ func mergePost(runDir, repo string, s Settings, r round) int {
 	}
 	a := r.Record
 	n := a.Round + 1
-	this := devmark.Round{N: n, Asked: texts(r.Asked)}
-	v := verdict.Verdict{Status: verdict.Pass, Summary: fmt.Sprintf("round %d on %s: %s merged in", n, where, r.Asked[0].Where),
+	num := reviewRounds(a) + 1 // its number as the review rounds count
+	this := devmark.Round{N: num, Asked: texts(r.Asked)}
+	v := verdict.Verdict{Status: verdict.Pass, Summary: fmt.Sprintf("round %d on %s: %s merged in", num, where, r.Asked[0].Where),
 		Findings: append([]verdict.Finding{rightsFinding(where)}, refusalFindings(where, refused, said)...)}
 	if len(unread) > 0 {
 		v.Findings = append(v.Findings, unreadFinding(where, unread, true))
@@ -481,7 +482,7 @@ func mergePost(runDir, repo string, s Settings, r round) int {
 		}
 		mr := map[string]any{"push": msg, "merge": r.Merge, "tree": tree}
 		// Its description rewritten at the merge's head (#2572).
-		a = described(runDir, repo, b, r, a, n, true, left, slices.Concat(notes, unread), mr)
+		a = described(runDir, repo, b, r, a, num, true, left, slices.Concat(notes, unread), mr)
 		if err := writeMergeRequest(runDir, mr); err != nil {
 			return fail(err)
 		}
@@ -490,7 +491,7 @@ func mergePost(runDir, repo string, s Settings, r round) int {
 		}
 		v.Summary += ", its conflicts settled, the tests " + p.Result
 		if r.Behind {
-			v.Summary = fmt.Sprintf("round %d on %s: %s merged in, its red fixed, the tests %s", n, where, r.Asked[0].Where, p.Result)
+			v.Summary = fmt.Sprintf("round %d on %s: %s merged in, its red fixed, the tests %s", num, where, r.Asked[0].Where, p.Result)
 		}
 	} else {
 		this.Result, this.Merge = "no-code", "failed"

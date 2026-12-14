@@ -262,12 +262,23 @@ func ReadRecord(f forge.Forge, id int) (Act, bool, error) {
 	return a, ok && a.Act == "code", nil
 }
 
+// RoundName names round x in a record's lines, prefix before its number:
+// "Round 3", as the review rounds count (a clean merge of the base not
+// counted); a clean merge of the base, unnumbered: "A clean merge of the
+// base", whatever N an older record gave it.
+func RoundName(x Round, prefix string) string {
+	if x.Merge == "clean" {
+		return "A clean merge of the base"
+	}
+	return fmt.Sprintf("%s %d", prefix, x.N)
+}
+
 // RoundLines are its review rounds as the auditor reads them: each, what
 // was asked and how it ended; "" for none (ADR-0046).
 func RoundLines(a Act) string {
 	var b strings.Builder
 	for _, x := range a.Rounds {
-		fmt.Fprintf(&b, "- Round %d: %s", x.N, RoundResult(x))
+		fmt.Fprintf(&b, "- %s: %s", RoundName(x, "Round"), RoundResult(x))
 		if x.Whys {
 			b.WriteString(", the five whys run")
 		}

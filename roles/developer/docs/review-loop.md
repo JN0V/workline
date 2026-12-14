@@ -162,7 +162,9 @@ failed — is marked ready for review once its rounds make it green
     counted ([#1687](https://github.com/JN0V/workline/issues/1687)) but
     a clean merge of main, which only keeps its branch current; the
     same failure twice at a head stops its rounds before, said once
-    ([#1769](https://github.com/JN0V/workline/issues/1769)).
+    ([#1769](https://github.com/JN0V/workline/issues/1769)). Rounds
+    are numbered the same way, in their comments and the record; a
+    clean merge of main is listed there unnumbered.
 - **At its issue's backstop**, no agent: the issue's runs, the rounds
   counted, reached 4× its normal
   ([routing](../../../docs/spec/routing.md#the-line-of-states)). No

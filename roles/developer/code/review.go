@@ -617,7 +617,7 @@ func roundTask(r round, is forge.Issue, b Bounds, s Settings, test string, testE
 	if len(r.Record.Rounds) > 0 {
 		t.WriteString("## The rounds before, from its record\n\n")
 		for _, x := range r.Record.Rounds {
-			fmt.Fprintf(&t, "- Round %d: %d asked, the tests %s", x.N, len(x.Asked), x.Result)
+			fmt.Fprintf(&t, "- %s: %d asked, the tests %s", devmark.RoundName(x, "Round"), len(x.Asked), x.Result)
 			if x.Whys {
 				t.WriteString(", the five whys run")
 			}
@@ -729,7 +729,7 @@ func frozenNote(a devmark.Asked, b Bounds) string {
 func handOff(r round, repo string) []intent.Intention {
 	a := r.Record
 	a.Handed = true
-	a.Rounds = append(a.Rounds, devmark.Round{N: a.Round + 1, Asked: texts(r.Asked), Person: true})
+	a.Rounds = append(a.Rounds, devmark.Round{N: reviewRounds(a) + 1, Asked: texts(r.Asked), Person: true})
 	a.ReviewRuns = max(a.ReviewRuns, r.Runs)
 	if r.ReviewAt != "" {
 		a.ReviewAt = r.ReviewAt
@@ -831,7 +831,7 @@ func reviewPost(runDir, repo string, s Settings) int {
 				Message: fmt.Sprintf("%s: no review round runs; #%d blocked, this pull request kept open", r.Backstop, r.Record.Issue)}}})
 	}
 	if r.Person {
-		return writeVerdict(runDir, verdict.Verdict{Status: verdict.Pass, Summary: fmt.Sprintf("past round %d: its issue #%d blocked", r.Record.Round, r.Record.Issue),
+		return writeVerdict(runDir, verdict.Verdict{Status: verdict.Pass, Summary: fmt.Sprintf("past round %d: its issue #%d blocked", reviewRounds(r.Record), r.Record.Issue),
 			Findings: []verdict.Finding{{Rule: "review-blocked", Level: "warn", Where: where,
 				Message: fmt.Sprintf("%d rounds did not settle the review: #%d blocked, its reason on it", reviewRounds(r.Record), r.Record.Issue)}}})
 	}
@@ -889,6 +889,7 @@ func reviewPost(runDir, repo string, s Settings) int {
 	}
 	a := r.Record
 	n := a.Round + 1
+	num := reviewRounds(a) + 1 // its number as the review rounds count
 	v := verdict.Verdict{Status: verdict.Pass, Summary: fmt.Sprintf("%s, on %s", roundOf(r, s), where),
 		Findings: append([]verdict.Finding{rightsFinding(where)}, refusalFindings(where, refused, said)...)}
 	if len(unread) > 0 {
@@ -915,7 +916,7 @@ func reviewPost(runDir, repo string, s Settings) int {
 	// Said in one line on the pull request, edited each time, so a cause
 	// that stays (a login expired) is seen.
 	if unreached && len(patches) == 0 && len(takes) == 0 && len(others) == 0 && len(unread) == 0 && len(refused) == 0 {
-		said := fmt.Sprintf("**The developer**: review round %d not run at `%.9s`, its agent could not be reached (%s). No round counted; the next verdict, or a comment here, asks the findings again. Seen again and again, the agent's login or quota needs a person.", n, r.At, u.failed)
+		said := fmt.Sprintf("**The developer**: review round %d not run at `%.9s`, its agent could not be reached (%s). No round counted; the next verdict, or a comment here, asks the findings again. Seen again and again, the agent's login or quota needs a person.", num, r.At, u.failed)
 		if code := writeIntents(runDir, "", []intent.Intention{{Kind: "comment", Value: map[string]any{"sticky": roundNotRunKey, "body": said}}}); code != 0 {
 			return code
 		}
@@ -929,7 +930,7 @@ func reviewPost(runDir, repo string, s Settings) int {
 	for _, w := range whysSaid {
 		v.Findings = append(v.Findings, verdict.Finding{Rule: w.rule, Level: "warn", Where: where, Message: w.msg})
 	}
-	this := devmark.Round{N: n, Asked: texts(r.Asked), Heard: len(r.Heard), Nits: r.Nits, Whys: r.FiveWhys}
+	this := devmark.Round{N: num, Asked: texts(r.Asked), Heard: len(r.Heard), Nits: r.Nits, Whys: r.FiveWhys}
 	a.Refused = append(a.Refused, refused...)
 	if r.Back {
 		a.Widen.Back = true
@@ -983,7 +984,7 @@ func reviewPost(runDir, repo string, s Settings) int {
 			cs, unread := committerSettings(repo, where)
 			v.Findings = append(v.Findings, unread...)
 			own, _ := os.ReadFile(filepath.Join(runDir, "out", "subject"))
-			push := reviewSubject(a.Issue, n, string(own), cs)
+			push := reviewSubject(a.Issue, num, string(own), cs)
 			if len(this.Beyond) > 0 {
 				// In its commit, where the reviewer's intent lens reads
 				// it with the commits not reviewed yet.
@@ -1088,7 +1089,7 @@ func reviewPost(runDir, repo string, s Settings) int {
 	a.Rounds = append(a.Rounds, this)
 	before := a.Left
 	// Its description rewritten at the head the round ends at (#2572).
-	a = described(runDir, repo, b, r, a, n, len(patches) > 0 || len(takes) > 0, left, slices.Concat(notes, unread), mr)
+	a = described(runDir, repo, b, r, a, num, len(patches) > 0 || len(takes) > 0, left, slices.Concat(notes, unread), mr)
 	if err := writeMergeRequest(runDir, mr); err != nil {
 		return fail(err)
 	}

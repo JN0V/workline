@@ -185,10 +185,11 @@ func cleanPost(runDir, repo string, r round) int {
 	p := *r.Proof
 	a := r.Record
 	n := a.Round + 1
-	this := devmark.Round{N: n, Asked: texts(r.Asked), Result: p.Result, Merge: "clean", Own: p.Red, OnBase: p.OnBase, Unsorted: p.Unsorted}
+	// No review round, unnumbered (devmark.RoundName): N 0.
+	this := devmark.Round{Asked: texts(r.Asked), Result: p.Result, Merge: "clean", Own: p.Red, OnBase: p.OnBase, Unsorted: p.Unsorted}
 	a.Proof, a.Round, a.Rounds = &p, n, append(a.Rounds, this)
-	body := fmt.Sprintf("**The developer**, round %d: %s merged in, no conflict, the tests %s on the merge (%s). A merge commit, two parents, nothing rewritten, no agent asked: the checks and the reviewer read it next.\n",
-		n, base, p.Result, p.Said())
+	body := fmt.Sprintf("**The developer**: %s merged in, no conflict, the tests %s on the merge (%s). A merge commit, two parents, nothing rewritten, no agent asked, no review round counted: the checks and the reviewer read it next.\n",
+		base, p.Result, p.Said())
 	if reds := roundReds(this); reds != "" {
 		body += "\n" + strings.TrimSuffix(reds, "\n")
 	}
@@ -199,7 +200,7 @@ func cleanPost(runDir, repo string, r round) int {
 	if code := writeIntents(runDir, "", out); code != 0 {
 		return code
 	}
-	return writeVerdict(runDir, verdict.Verdict{Status: verdict.Pass, Summary: fmt.Sprintf("round %d on %s: %s merged in, the tests %s", n, where, base, p.Result),
+	return writeVerdict(runDir, verdict.Verdict{Status: verdict.Pass, Summary: fmt.Sprintf("%s: %s merged in, no review round counted, the tests %s", where, base, p.Result),
 		Findings: []verdict.Finding{{Rule: "merged-from-base", Level: "info", Where: where,
 			Message: fmt.Sprintf("behind %s, it merges clean: %[1]s merged into %s, the tests %s on the merge (%s); a merge commit pushed, nothing rewritten, no agent asked", base, r.Branch, p.Result, p.Said())}}})
 }

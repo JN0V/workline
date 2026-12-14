@@ -1,5 +1,5 @@
 case: developer/round-ceiling-counts-no-merge-of-main
-about: "Ten rounds were all the developer keeping its branch current: main merged in, clean, no agent asked. None was a review round, so none counts toward the ceiling of twice `review-rounds`: the first blocking finding gets its round, not a hand-off to a person saying ten rounds did not settle the review. That round is numbered the first, as the ceiling counts it, not the eleventh."
+about: "Ten rounds were all the developer keeping its branch current: main merged in, clean, no agent asked. None was a review round, so none counts toward the ceiling of twice `review-rounds`: the first blocking finding gets its round, not a hand-off to a person saying ten rounds did not settle the review. That round is numbered the first, as the ceiling counts it, not the eleventh, in its title and in the record; the merges of main are listed there unnumbered."
 given:
   repo: tested-draft
   setup:
@@ -30,3 +30,6 @@ expect:
   agent-calls: 1
   no-findings: [{rule: review-blocked}]
   summary: "round 1, 1 of 5 on a blocking finding"
+  forge:
+    merge-requests:
+      - {id: 2, comment-contains: ["- A clean merge of the base: 1 asked", "- Review round 1: 1 asked"]}
