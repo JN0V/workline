@@ -271,6 +271,7 @@ Conformance: merge/behind-held-said-for-the-developer,
 merge/local-blocked-behind-main-merged-by-the-developer,
 merge/local-blocked-by-its-branch-merged-in-once,
 merge/local-blocked-by-its-branch-fixed-merge-once,
+merge/blocked-merge-of-main-known-on-a-stale-clone,
 merge/queue-head-failed-behind-round-next-updated,
 merge/local-behind-same-file-merged-by-the-developer,
 merge/local-behind-merged-red-fixed-by-the-agent.

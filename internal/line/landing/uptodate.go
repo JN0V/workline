@@ -162,7 +162,7 @@ func saysBehind(f forge.Forge, o FollowOptions, mr forge.MergeRequest, baseTip, 
 		return "", false, err
 	}
 	n := lacking(o.Repo, tip, baseTip)
-	again := ownBaseMerge(o.Repo, tip, o.Base)
+	again := ownBaseMerge(o.Repo, tip, baseTip)
 	sayRefused(f, mr, tip, due, &behindBase{Base: o.Base, BaseTip: baseTip, Why: "its line blocks it", Lacks: n, Held: again, Failed: failed}, say)
 	next := "the developer's next round merges it in, proves it on the tests and pushes it"
 	switch {
@@ -174,21 +174,22 @@ func saysBehind(f forge.Forge, o FollowOptions, mr forge.MergeRequest, baseTip, 
 	return fmt.Sprintf("its branch lacks %s of %s, at %s: %s", n, o.Base, runner.Short(baseTip), next), false, nil
 }
 
-// ownBaseMerge says whether tip is its developer's merge of base into its
-// branch: two parents, the second base or in its history, and the
+// ownBaseMerge says whether tip is its developer's merge of the base into
+// its branch: two parents, the second baseTip, the base as fetched, or in
+// its history — never a clone's own branch of it, maybe stale —, and the
 // developer's trailer; its tree whatever the round pushed, git's clean
 // merge, its red fixed or its conflict settled (mergePost). A trailer
 // anyone can write is enough here: it only keeps base from being merged
 // in again, said; it lets nothing merge. Or workline's own merge of them
 // (OwnCommit).
-func ownBaseMerge(repo, tip, base string) bool {
+func ownBaseMerge(repo, tip, baseTip string) bool {
 	out, err := runner.Git(repo, nil, "log", "-1", "--format=%P%x1f%(trailers:key="+runner.OwnTrailer+",valueonly,separator=%x2c)", tip)
 	if err != nil {
 		return false
 	}
 	parents, roles, _ := strings.Cut(out, "\x1f")
 	p := strings.Fields(parents)
-	if len(p) != 2 || base == "" || !runner.IsAncestor(repo, p[1], base) {
+	if len(p) != 2 || baseTip == "" || !runner.IsAncestor(repo, p[1], baseTip) {
 		return false
 	}
 	for _, r := range strings.Split(roles, ",") {
@@ -196,7 +197,7 @@ func ownBaseMerge(repo, tip, base string) bool {
 			return true
 		}
 	}
-	return OwnCommit(repo, tip, base) != ""
+	return OwnCommit(repo, tip, baseTip) != ""
 }
 
 // changedByBoth are the files both tip and baseTip changed since they
