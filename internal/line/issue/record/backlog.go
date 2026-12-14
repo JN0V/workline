@@ -16,21 +16,22 @@ import (
 )
 
 // State is what the engine knows of an issue, kept in one comment on it.
+// FormatState writes its fields in this order, in these styles.
 type State struct {
-	Sources   []string `yaml:"sources"`
+	Sources   []string `yaml:"sources,flow"`
 	Confirmed string   `yaml:"confirmed"`
-	Judged    string   `yaml:"judged,omitempty"`   // the commit the role last read it at
-	Comments  int      `yaml:"comments,omitempty"` // people's comments when it was last read
-	Body      string   `yaml:"body,omitempty"`     // a digest of its body, when the role last read or wrote it
-	Priority  int      `yaml:"priority,omitempty"` // the priority the role last set: another on the issue is a person's
-	Effort    int      `yaml:"effort,omitempty"`   // the effort the role set, once: another on the issue is a person's (ADR-0040); HiddenLevel, one never shown
-	Title     string   `yaml:"title,omitempty"`    // the title the role last set: another on the issue is a person's
-	Split     []int    `yaml:"split,omitempty"`    // the children the role split it into: it is not split again
+	Judged    string   `yaml:"judged,omitempty"`     // the commit the role last read it at
+	Comments  int      `yaml:"comments,omitempty"`   // people's comments when it was last read
+	Body      string   `yaml:"body,omitempty"`       // a digest of its body, when the role last read or wrote it
+	Priority  int      `yaml:"priority,omitempty"`   // the priority the role last set: another on the issue is a person's
+	Effort    int      `yaml:"effort,omitempty"`     // the effort the role set, once: another on the issue is a person's (ADR-0040); HiddenLevel, one never shown
+	Title     string   `yaml:"title,omitempty"`      // the title the role last set: another on the issue is a person's
+	Split     []int    `yaml:"split,flow,omitempty"` // the children the role split it into: it is not split again
 	// After are the blockers the role's split set on each child, among
 	// its siblings: the role's own links, taken off once a blocker closes
 	// (ADR-0028).
 	After map[int][]int `yaml:"after,flow,omitempty"`
-	Kept  []string      `yaml:"kept,omitempty"` // the evidence an announcement as obsolete rested on, kept open: not announced again for it
+	Kept  []string      `yaml:"kept,flow,omitempty"` // the evidence an announcement as obsolete rested on, kept open: not announced again for it
 	// Sections are its Need and Scope as last read or written (Basis): a
 	// person's change to them touches the issues built on it (ADR-0032).
 	Sections map[string]string `yaml:"sections,omitempty"`
@@ -44,10 +45,6 @@ type State struct {
 	Wrote    map[string]string `yaml:"wrote,omitempty"`
 	Answered string            `yaml:"answered,omitempty"`
 	Revised  []string          `yaml:"revised,flow,omitempty"`
-	// Dropped is the digest of the body whose Scope rewrite the engine
-	// dropped whole, no line of it valid (#1355): the line wakes the role
-	// again on it, once.
-	Dropped string `yaml:"dropped,omitempty"`
 	// Plain is the digest of the description the role rewrote in plain
 	// words (ADR-0038, amended): another text there is a person's.
 	Plain string `yaml:"plain,omitempty"`
@@ -130,6 +127,10 @@ type State struct {
 	// refused as asked before (#2781): the case its hold was for. Empty
 	// when it was a `ready` held.
 	AnswerAsked string `yaml:"answer-asked,omitempty"`
+	// Dropped is the digest of the body whose Scope rewrite the engine
+	// dropped whole, no line of it valid (#1355): the line wakes the role
+	// again on it, once.
+	Dropped string `yaml:"dropped,omitempty"`
 	// AskedOn is the digest of the body the role last asked its reporter
 	// on, moved onto each body the line writes since: a question is open.
 	AskedOn string `yaml:"asked-on,omitempty"`
@@ -137,7 +138,7 @@ type State struct {
 	// write of the line added since: the words a later `ready` quotes answer
 	// the question in the body only on a line outside them, one a person
 	// wrote or changed since the ask (answerQuoted).
-	AskedLines []string `yaml:"asked-lines,omitempty"`
+	AskedLines []string `yaml:"asked-lines,flow,omitempty"`
 }
 
 // readBlock decodes the fenced YAML block of the comment carrying marker
@@ -174,55 +175,7 @@ func ReadState(comments []string, role string) (*State, bool, error) {
 // FormatState is the body of an issue's state comment, its marker left to
 // the forge's Sticky.
 func FormatState(s State) string {
-	data, _ := yaml.Marshal(struct {
-		Sources   []string          `yaml:"sources,flow"`
-		Confirmed string            `yaml:"confirmed"`
-		Judged    string            `yaml:"judged,omitempty"`
-		Comments  int               `yaml:"comments,omitempty"`
-		Body      string            `yaml:"body,omitempty"`
-		Priority  int               `yaml:"priority,omitempty"`
-		Effort    int               `yaml:"effort,omitempty"`
-		Title     string            `yaml:"title,omitempty"`
-		Split     []int             `yaml:"split,flow,omitempty"`
-		After     map[int][]int     `yaml:"after,flow,omitempty"`
-		Kept      []string          `yaml:"kept,flow,omitempty"`
-		Sections  map[string]string `yaml:"sections,omitempty"`
-		Wrote     map[string]string `yaml:"wrote,omitempty"`
-		Answered  string            `yaml:"answered,omitempty"`
-		Revised   []string          `yaml:"revised,flow,omitempty"`
-		Plain     string            `yaml:"plain,omitempty"`
-		Deleted   []string          `yaml:"deleted,flow,omitempty"`
-		Proposed  []Pending         `yaml:"proposed,omitempty"`
-		Done      []Done            `yaml:"done,omitempty"`
-		Undone    []Undo            `yaml:"undone,omitempty"`
-		Did       []Did             `yaml:"did,omitempty"`
-		Closed    string            `yaml:"closed,omitempty"`
-		Label     string            `yaml:"label,omitempty"`
-		Aside     string            `yaml:"aside,omitempty"`
-		Heard     *int              `yaml:"heard,omitempty"`
-		HeardLast string            `yaml:"heard-last,omitempty"`
-		Revisions int               `yaml:"revisions,omitempty"`
-		Rules     int               `yaml:"rules,omitempty"`
-		Left      string            `yaml:"left,omitempty"`
-		Proof     *Proof            `yaml:"proof,omitempty"`
-		NoTest    string            `yaml:"no-test,omitempty"`
-		Retest    string            `yaml:"retest,omitempty"`
-		Silent    string            `yaml:"silent,omitempty"`
-		Unread    string            `yaml:"unread,omitempty"`
-		Assumed   int               `yaml:"assumed,omitempty"`
-		AssumedAt string            `yaml:"assumed-at,omitempty"`
-		Told      int               `yaml:"told,omitempty"`
-		Kind      string            `yaml:"kind,omitempty"`
-		Size      string            `yaml:"size,omitempty"`
-		SplitTest bool              `yaml:"split-after-tests,omitempty"`
-		Held      int               `yaml:"answer-held,omitempty"`
-		HeldAsk   string            `yaml:"answer-asked,omitempty"`
-		Dropped   string            `yaml:"dropped,omitempty"`
-		AskedOn   string            `yaml:"asked-on,omitempty"`
-		AskedL    []string          `yaml:"asked-lines,flow,omitempty"`
-	}{s.Sources, s.Confirmed, s.Judged, s.Comments, s.Body, s.Priority, s.Effort, s.Title, s.Split, s.After, s.Kept, s.Sections, s.Wrote, s.Answered, s.Revised, s.Plain, s.Deleted,
-		s.Proposed, s.Done, s.Undone, s.Did, s.Closed, s.Label, s.Aside, s.Heard, s.HeardLast, s.Revisions, s.Rules, s.Left, s.Proof, s.NoTest, s.Retest, s.Silent, s.Unread,
-		s.Assumed, s.AssumedAt, s.Told, s.Kind, s.Size, s.SplitTests, s.AnswerHeld, s.AnswerAsked, s.Dropped, s.AskedOn, s.AskedLines})
+	data, _ := yaml.Marshal(s)
 	// The record is kept out of sight, in an HTML comment (#548): a forge
 	// mails what a comment shows, and a person reads there only what the
 	// role tells them, never its record.
