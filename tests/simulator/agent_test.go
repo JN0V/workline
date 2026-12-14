@@ -798,7 +798,10 @@ func (a *simAgent) codeHeader(task []byte) string {
 	}
 	frozen := sectionOf(task, "## The tester's acceptance tests: frozen")
 	for _, test := range frozenTestRe.FindAllString(frozen, -1) {
-		code, err := os.ReadFile(filepath.Join(a.tree, test))
+		code, err := []byte(nil), os.ErrNotExist
+		if a.tree != "" {
+			code, err = os.ReadFile(filepath.Join(a.tree, test))
+		}
 		if err != nil {
 			code, err = os.ReadFile(filepath.Join(a.work, "repo", test))
 		}
