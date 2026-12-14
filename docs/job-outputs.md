@@ -46,5 +46,4 @@ Part of [jobs' needs and outputs](triggers-outputs.md).
   - gardening's merge requests on `workline/<role>/<task>`;
   - issues and labels: the product owner's comment and label
     `workline:proposed` on each issue it proposes on; the sample's
-    tracking issue, of every role's acts; a reviewer's finding outside
-    the change, `needs-triage`.
+    tracking issue, of every role's acts.

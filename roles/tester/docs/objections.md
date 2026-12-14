@@ -55,8 +55,8 @@ them; a builder who disagrees objects, never edits.
     needed*; an agent that reads the project never needs it (below).
   - Its answer is said on the pull request whose review found it too,
     naming the finding's line and title: the developer reads it there,
-    and the reviewer's judge weighs a *none needed*
-    ([weighed](../../reviewer/docs/tester-answers.md)).
+    and the reviewer's reader is given it as a role's word, never a
+    person's ([the reader](../../reviewer/docs/verifier.md)).
 - **A person's review comment** on a test's line in the Draft, in no
   objection's form: read as a test missing, and answered the same way
   ([#1358](https://github.com/JN0V/workline/issues/1358)).

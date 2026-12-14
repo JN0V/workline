@@ -688,7 +688,7 @@ func TestScoreReview(t *testing.T) {
 			{"tests", "a_test.go:7", "important", "asserts nothing", true, "no"},     // the tests defect, refused: a judge false negative
 			{"correctness", "a.go:40", "nit", "reads oddly", true, ""},               // a nit where nothing may be found
 			{"edge-cases", "a.go:50", "important", "a guess", true, "no"},            // unplanted, refused
-			{"edge-cases", "b.go:3", "important", "Snapshot untested", false, "yes"}, // outside, planted, opened
+			{"edge-cases", "b.go:3", "important", "Snapshot untested", false, "yes"}, // outside, planted, raised
 		},
 	}
 	passed, failed, measure, notes := scoreReview(rc, rr)
@@ -697,10 +697,10 @@ func TestScoreReview(t *testing.T) {
 	}
 	for _, want := range []string{
 		"floor=2",
-		"correctness planted=1 found=1 own=1 judge-no=0 fp=0 nits=1 dropped=0 outside=0 opened=0 answers=2 unfounded=0 in=5000 out=500",
-		"edge-cases planted=0 found=0 own=0 judge-no=0 fp=0 nits=0 dropped=1 outside=1 opened=1 answers=2",
-		"tests planted=1 found=0 own=0 judge-no=1 fp=0 nits=0 dropped=0 outside=0 opened=0 answers=1 unfounded=1 in=3000",
-		"outside-planted tests:untested=opened by edge-cases",
+		"correctness planted=1 found=1 own=1 judge-no=0 fp=0 nits=1 dropped=0 answers=2 unfounded=0 in=5000 out=500",
+		"edge-cases planted=0 found=0 own=0 judge-no=0 fp=0 nits=0 dropped=1 answers=2",
+		"tests planted=1 found=0 own=0 judge-no=1 fp=0 nits=0 dropped=0 answers=1 unfounded=1 in=3000",
+		"outside-planted tests:untested=raised by edge-cases, judge yes",
 	} {
 		if !strings.Contains(measure, want) {
 			t.Errorf("measure lacks %q:\n%s", want, measure)
@@ -904,9 +904,7 @@ func TestVerifierHolds(t *testing.T) {
 	}
 	r := &run{}
 	r.res.RunDir = dir
-	write(`{"verifier": {"shown": ["C1 intent, at #8: the refusal is left out", "C2 tests, at shop/stock.go:46: no test"],
-		"kept": ["C1 — the issue asks it"], "dropped": ["C2 — tested"],
-		"added": ["#9 — the try on the trial copy, asked by 200 and 375, was not run"]}}`)
+	write(`{"verifier": {"added": ["#9 — the try on the trial copy, asked by 200 and 375, was not run"]}}`)
 	for _, tc := range []struct {
 		kind string
 		v    map[string]any
@@ -914,7 +912,6 @@ func TestVerifierHolds(t *testing.T) {
 	}{
 		{"verifier-holds", map[string]any{"at": "#9", "says": []any{"200", "375"}}, true},
 		{"verifier-holds", map[string]any{"at": "#9", "says": []any{"150"}}, false},
-		{"verifier-holds", map[string]any{"at": "#8"}, true}, // kept, at the first review's place
 		{"verifier-holds", map[string]any{"at": "shop/stock.go"}, false},
 		{"verifier-holds-none", map[string]any{"at": "shop/stock.go"}, true},
 		{"verifier-holds-none", map[string]any{"at": "#9"}, false},

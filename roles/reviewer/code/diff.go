@@ -77,15 +77,6 @@ func pathspec(files []File) []string {
 	return out
 }
 
-// paths are the files' paths at the range's end.
-func paths(files []File) []string {
-	var out []string
-	for _, f := range files {
-		out = append(out, f.Path)
-	}
-	return out
-}
-
 // file is a file at its path now, with where it was when the change
 // moved it.
 func (c Change) file(path string) File {

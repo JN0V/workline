@@ -25,7 +25,7 @@ func reviewCmd(args []string) int {
 	issue := fs.String("issue", "", "review this issue, by its number, as a spec before it is built (#128)")
 	ai := fs.String("ai", "", "agent: none, claude, claude:<model>@<effort>, cmd:<command>, fake:<file> (default: the project's `ai` setting, else yours)")
 	roles := fs.String("roles", os.Getenv("WORKLINE_ROLES"), "folder holding the roles (default: the roles built into this binary)")
-	forgeSpec := fs.String("forge", "", "forge the issues for what lies outside the change go to (default: the project's `forge` setting)")
+	forgeSpec := fs.String("forge", "", "the forge the issues the change closes, or --issue, are read from (default: the project's `forge` setting)")
 	asJSON := fs.Bool("json", false, "print the result as JSON")
 	sarifFile := fs.String("sarif", "", "also write the findings to this file as SARIF")
 	cqFile := fs.String("code-quality", "", "also write the findings to this file as a GitLab Code Quality report")

@@ -1066,15 +1066,12 @@ func check(kind string, v any, c *caseFile, r *run) string {
 }
 
 // verifierHolds are what the verifier holds a merge on, from the run's
-// out/review.json, each as [where, why]: a `BLOCK <where> — why` it added,
-// or a point `C<n>` it kept, at the first review's place of it. Nil when it
-// gave no answer, with the engine's reason; empty, but not nil, when it
-// holds nothing.
+// out/review.json, each as [where, why]: a `BLOCK <where> — why` it added.
+// Nil when it gave no answer, with the engine's reason; empty, but not
+// nil, when it holds nothing.
 func verifierHolds(runDir string) ([][2]string, string) {
 	var rv struct {
 		Verifier *struct {
-			Shown    []string `json:"shown"`
-			Kept     []string `json:"kept"`
 			Added    []string `json:"added"`
 			NoAnswer string   `json:"no-answer"`
 		} `json:"verifier"`
@@ -1094,17 +1091,6 @@ func verifierHolds(runDir string) ([][2]string, string) {
 	for _, a := range rv.Verifier.Added {
 		where, _, _ := strings.Cut(a, " ")
 		holds = append(holds, [2]string{where, a})
-	}
-	for _, k := range rv.Verifier.Kept {
-		id, _, _ := strings.Cut(k, " ")
-		for _, s := range rv.Verifier.Shown { // "C1 intent, at #8: title"
-			if strings.HasPrefix(s, id+" ") {
-				if _, rest, ok := strings.Cut(s, ", at "); ok {
-					where, _, _ := strings.Cut(rest, ":")
-					holds = append(holds, [2]string{where, k + " (" + s + ")"})
-				}
-			}
-		}
 	}
 	return holds, ""
 }

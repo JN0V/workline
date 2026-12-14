@@ -22,7 +22,7 @@ func TestSummaryHoldsTheFindingsRecord(t *testing.T) {
 		{Rule: "gate:lint", Where: "a.go:9", Level: "block", Message: "gate lint did not pass --> 1 new finding"},
 		{Rule: "decision", Where: "lib.sh:1", Level: "warn", Message: "which rounding?"},
 	}}
-	body := summaryComment(v, 0, nil, nil)
+	body := summaryComment(v, nil, nil)
 	m := regexp.MustCompile(`(?m)^<!-- workline:findings (\[.*\]) -->$`).FindStringSubmatch(body)
 	if m == nil {
 		t.Fatalf("no findings record:\n%s", body)

@@ -117,13 +117,11 @@ The reviewer reviews this branch before it is pushed
 - **The range**: `<base>..HEAD` (`--base`, default the role's `base`
   setting, `main`), every lens (`--lenses` names some).
 - **What it does**: the rules on the comments the change adds, then each
-  lens, each finding's quote found again, the change's findings told from
-  those outside it, each important one judged.
+  lens, each finding's quote found again, each important one judged.
 - **What it prints**: the findings, the tokens each call used against the
   reviewer's `ai-max-tokens`, and the path of the run's `out/review.json`,
   for the author's agent to fix them before pushing.
-- **Options**: `--json`, `--sarif`, `--code-quality`, `--ai`, `--forge`
-  (where an issue for what lies outside the change goes).
+- **Options**: `--json`, `--sarif`, `--code-quality`, `--ai`, `--forge`.
 - **A spec instead**: `--spec <file>` or `--issue <n>`
   ([#128](https://github.com/JN0V/workline/issues/128)), on the
   reviewer's `spec` event: the file as it reads in the working tree, or the

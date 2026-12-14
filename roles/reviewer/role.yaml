@@ -50,21 +50,21 @@ duties:
   writes: []         # never the code: the author fixes, a person merges
 
 # A lens answers findings, each its cause quoted; the engine finds the quote
-# again, and tells the change's from the rest. The intent lens answers each
+# again. The intent lens answers each
 # scenario of the issue too: the code doing it quoted, or a finding. What it then proposes is the
-# engine's own: an issue for what lies outside the change, and one summary
-# comment on the merge request carrying each finding on its line, in the
-# forge's own review (#277). Never a patch, never an approval.
+# engine's own: one summary comment on the merge request carrying each
+# finding on its line, in the forge's own review (#277). Never a patch,
+# never an approval.
 part-intentions: [finding, scenario]
-intentions: [issue, comment, note]
+intentions: [comment, note]
 # A finding that blocks is when the author most needs the comment: a
 # blocked run still applies these, which only say what was found, the
 # record of the commits reviewed in the comment (#226).
-on-block: [comment, issue]
+on-block: [comment]
 # A push landing before the run is applied: the review of the head it
 # judged is still applied, its line comments at that head, so the push's
 # run reviews only what is new (#375, ADR-0044's amendment).
-on-moved-on: [comment, issue]
+on-moved-on: [comment]
 
 # Without AI, the rule that needs no judgement still runs, at its level;
 # the change waits for a person's review, said.
@@ -89,7 +89,6 @@ settings:
   # elsewhere: [ci/, scripts/ci/].
   pipeline-paths: []
   findings-max: 10      # findings on the change checked and shown a run; the rest counted
-  issues-max: 3         # issues opened a run for what lies outside the change; the rest counted
   diff-lines-max: 1500  # lines of the change the reader's task shows; past them, the files not shown are named and the review says it may not be whole (review-not-whole)
   code-lines-max: 600   # lines of the code a spec names given to its lenses, and of the whole change a judge is shown
   # A code internal to the project (the committer's list) in a comment the
@@ -105,18 +104,12 @@ settings:
   # The independence a verification needs (ADR-0005): context (the same
   # model, apart), model, provider.
   judge-at-least: context
-  # On a merge request: each finding on its line, the summary comment, and
-  # an issue for each verified finding outside the change. false: all of
-  # them only in the verdict.
+  # On a merge request: each finding on its line, and the summary
+  # comment. false: both only in the verdict.
   forge-writes: true
   # Each lens looks for a number of candidates before it stops, from the
   # change's size; nothing found is ever required to be shown (ADR-0020).
   finder-floor: true
-  # A lens whose judge reads tests (lenses/tests.md) has its judge shown
-  # the test files in the cause's folder and those naming its file: the
-  # project's one definition of a test file, the tester's test-paths
-  # (ADR-0065).
-  tests-lines-max: 300  # lines of those tests one judge is shown, all together; the rest named
   # Lines of code one judge is shown, all together: the function the
   # cause lies in, whole; then the functions the finding names, those it
   # calls and those calling it, each whole while they fit; the rest named

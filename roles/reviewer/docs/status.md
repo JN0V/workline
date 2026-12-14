@@ -1,9 +1,9 @@
 # Reviewer — where it stands (2026-11-12)
 
 **In one line:** reviews code on a machine (`workline review`) and on a
-merge request (opt-in): rules first, lenses as parts, quotes found again,
-the change's findings told from the rest by where their cause lies, each
-important one judged. It reads a spec too, on a machine and, after the
+merge request (opt-in): rules first, then one reader of the whole
+change. It reads a spec too, through lenses as parts, quotes found
+again, each important finding judged: on a machine and, after the
 product owner refines an issue, on the forge. The developer fixes its
 findings in review rounds. In the V1 acceptance round it reviewed every
 request of 9 issues, and their specs in refine, on three real
@@ -162,17 +162,8 @@ its measure in
 - **Lenses as parts**, answering findings only; an answer that does not
   read asked again once: `never-approves-nor-patches`,
   `lens-failed-not-clean`, `lens-answer-asked-again-once`.
-- **Quotes found again; the change's findings told from the rest**:
-  `finding-without-quote-dropped`, `finding-misquoted-judged`,
-  `finding-cause-in-diff-is-fixed-by-author`,
-  `finding-cause-outside-diff-becomes-issue`, `quote-over-lines-found`.
-- **A removal's exposed lines are the change's**:
-  `finding-beside-removed-lines-is-fixed-by-author`,
-  `finding-far-from-removed-lines-becomes-issue`.
-- **A removal's reach**, a later use of a name it tested or assigned
-  ([#357](https://github.com/JN0V/workline/issues/357)):
-  `finding-on-a-removed-guards-name-is-fixed-by-author`,
-  `finding-on-a-name-the-removal-never-tested-becomes-issue`.
+- **Quotes found again**: a spec finding whose quote is not found is
+  dropped, said: `spec-quote-not-found-dropped`.
 - **A file moved read as moved**, its kept lines not the change
   ([#358](https://github.com/JN0V/workline/issues/358)): `moved-file-*`,
   `moved-and-rewritten-file-read-as-new`,
@@ -225,14 +216,12 @@ its measure in
 - **The verifier** (`verifier: shadow`, off by default): asked before
   the verdict is written and applied, its answer acts
   ([#2392](https://github.com/JN0V/workline/issues/2392)): a point it
-  adds blocks, an Important with its reason; one it drops warns, still
-  posted with its reason; one it keeps is unchanged; no agent, a `cmd:`
-  agent, a refusal or a failed call give no answer, said, the review as
-  it was ([the verifier](verifier.md)): `verifier-*`.
+  adds blocks, an Important with its reason; one it warns of warns; no
+  agent, a `cmd:` agent, a refusal or a failed call give no answer,
+  said, the review as it was ([the verifier](verifier.md)): `verifier-*`.
 - **A full review within a token budget**:
   `lenses-asked-together-in-one-call`, `lens-given-each-file-once`,
   `judge-shown-the-change-near-the-cause`,
-  `tests-judge-reads-tests-up-to-a-cap`,
   `review-says-the-tokens-of-each-call`, `budget-spent-*`.
 - **A change too large for one call, in parts**, past `parts-max` no
   lens asked ([#446](https://github.com/JN0V/workline/issues/446)): `change-*`.
@@ -263,9 +252,8 @@ its measure in
 - **The record read with GitLab's job token**, which may not list the
   project's members: `record-read-without-the-members-on-gitlab`; tried
   on gitlab.com ([#565](https://github.com/JN0V/workline/pull/565)).
-- **An issue outside the change**, opened the one way every role shares,
-  written for a person first: the backlog's `issue-*` cases,
-  `finding-cause-outside-diff-becomes-issue`.
+- **An issue outside the change**: gone with the lenses; the reader
+  raises no defect the change does not touch.
 - **Its measure**: fourteen evaluation cases on the `shop` fixture,
   intent and claims among them; every lens together, apart, one lens or
   the diff alone ([#360](https://github.com/JN0V/workline/issues/360)):
@@ -287,7 +275,10 @@ its measure in
   ([#1300](https://github.com/JN0V/workline/pull/1300)), its "none
   needed" weighed ([#1316](https://github.com/JN0V/workline/pull/1316)),
   until 2026-12-13: since, the developer's round asks it as any finding
-  ([the developer's status](../../developer/docs/status.md)). Ran on
+  ([the developer's status](../../developer/docs/status.md)), and no
+  judge weighs the tester's "none needed" any more: the reader is given
+  it as a role's word
+  ([tests in a round](../../developer/docs/review-tests.md)). Ran on
   workline ([#1141](https://github.com/JN0V/workline/pull/1141)) and in
   the V1 rounds
   ([round 3](https://github.com/JN0V/workline/issues/1266#issuecomment-6803875764)).
@@ -331,7 +322,6 @@ Parked:
 - **Tries on real use**, nothing to build: spec review over more specs,
   on GitLab and in CI (the V1 rounds read every spec on a local forge);
   a run on ready a rule held, GitLab (the next pipeline with an agent),
-  a block standing on a forge, an issue outside the change written by a
-  real agent, a change read in parts; every lens on ready tried on
-  [#307](https://github.com/JN0V/workline/pull/307)
+  a block standing on a forge, a change read in parts; every lens on
+  ready tried on [#307](https://github.com/JN0V/workline/pull/307)
   (parked, [#1391](https://github.com/JN0V/workline/issues/1391)).

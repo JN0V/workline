@@ -7,30 +7,23 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/JN0V/workline/internal/base/reviewmark"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/line/issue/testmark"
 )
 
 // lensesRead is what a run's lenses read: those that answered, on a review
-// read whole (no lens failed, no finding left unjudged), and the files of
-// the commits they read. A run asking no lens reads nothing.
+// read whole (no lens failed, no finding left unjudged). A run asking no
+// lens reads nothing.
 type lensesRead struct {
 	lenses []string
-	files  []string
 	reader bool // the one reader read the head whole: a lens it replaced reads nothing again
 }
 
 // answered are the reviewer's own open threads on this run's side that
 // the code now answers, as a block goes (judge.md): its keyed line gone
-// from the head, or its lens read the file again (a test file touching it,
-// for the tests lens) and found it no more; or the test file the tester
-// answered it added, read by its lens this run, the finding not raised
-// again (#2194); or the tester's answer that no test is needed for it,
-// weighed, holds (#1303); or its lens is one the reader replaced, the
-// reader having read the head (#2805). A thread a person opened or spoke in is left;
-// one unread is said, never an error.
+// from the head; or its lens is one the reader replaced, the reader
+// having read the head (#2805). A thread a person opened or spoke in is
+// left; one unread is said, never an error.
 func answered(repo string, s Settings, st state, lines []forge.LineComment, r lensesRead) ([]string, *verdict.Finding) {
 	t := mergeRequest()
 	if t == nil || !s.ForgeWrites {
@@ -77,14 +70,7 @@ func answered(repo string, s Settings, st state, lines []forge.LineComment, r le
 			stands[lineKeyOf(linesOf(path), path, n, b.Lens)] = true
 		}
 	}
-	lensOf := lensReader(repo)
 	fixed := fixedRows(kept)
-	var added []reviewmark.Answer
-	for _, c := range kept.Each("<!-- workline:sticky=tester/" + testmark.TesterAnswerKey) {
-		if a, ok := reviewmark.Added(c); ok {
-			added = append(added, a)
-		}
-	}
 	var out []string
 	for _, t := range threads {
 		if t.Resolved || len(t.Comments) == 0 || !kept.Wrote(t.Comments[0]) {
@@ -105,18 +91,11 @@ func answered(repo string, s Settings, st state, lines []forge.LineComment, r le
 		// it again: its warning waits for a run that reads cleanly.
 		failed := slices.Contains(facets(st), by) && !slices.Contains(r.lenses, by)
 		warnFixed := !s.AIFindings.Blocks(by) && !failed && fixedWarn(fixed, by, t)
-		// A finding the tester's answer settled, its reason weighed (#1303).
-		title, _ := lineTitle(t.Comments[0].Body)
-		weighed := st.settles(by, fmt.Sprintf("%s:%d", t.Path, t.Line), title)
-		// The test the tester added for it, its lens reading it this
-		// run: the file need not touch the finding's by name (#2194).
-		file, ok := answerTo(added, fmt.Sprintf("%s:%d", t.Path, t.Line), title)
-		testRead := ok && slices.Contains(r.lenses, by) && slices.Contains(r.files, file)
 		// A lens one reader replaced (docs/adr/0078 §2) reads the file no
 		// more: the reader having read the head whole, its answer stands in
 		// the thread's place (#2805).
 		replaced := r.reader && slices.Contains(changeLenses, by)
-		if gone(linesOf(t.Path), t.Path, by, keys[0]) || readAgain(repo, s, st, r, lensOf, by, t.Path) || warnFixed || weighed || testRead || replaced {
+		if gone(linesOf(t.Path), t.Path, by, keys[0]) || warnFixed || replaced {
 			out = append(out, t.ID)
 		}
 	}
@@ -138,23 +117,6 @@ func gone(lines []string, path, by, key string) bool {
 		}
 	}
 	return true
-}
-
-// readAgain says whether the lens by read the file again and did not find
-// its finding: the file among those the commits it read change, or, for
-// a lens whose judge reads tests, a test file touching it.
-func readAgain(repo string, s Settings, st state, r lensesRead, lensOf func(string) (Lens, error), by, path string) bool {
-	if !slices.Contains(r.lenses, by) {
-		return false
-	}
-	if slices.Contains(r.files, path) {
-		return true
-	}
-	l, err := lensOf(by)
-	if err != nil || l.Judge.Reads != "tests" {
-		return false
-	}
-	return slices.ContainsFunc(testFiles(repo, st.Head, path, s.Tests), func(f string) bool { return slices.Contains(r.files, f) })
 }
 
 // resolvedLine is what the summary comment says of the conversations it

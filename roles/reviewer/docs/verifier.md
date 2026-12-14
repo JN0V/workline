@@ -21,8 +21,9 @@ flowchart LR
   says, the issues it closes, what the people of the project said in
   comments on those issues and on the merge request (oldest first;
   workline's own and a bot's left out; up to `issue-lines-max` lines),
-  and every finding and question the lenses raised but nits, whatever
-  its judge said, as C1, C2…
+  and the other roles' answers on the merge request, each a role's
+  word, never a person's. No first review: no lens nor judge reads a
+  change before it.
 - **Reads**: with `claude`, the repository at the change's head, through
   read and search tools only (a read tree).
 - **Answers**: one note, `BLOCK <path>:<line> — why` (or `BLOCK #<n>`
@@ -64,21 +65,16 @@ recorded; it now acts.
   the record (lens `verifier`): a review after it carries it, until the
   verifier, asked again, no longer adds it. With `verifier: off`, it
   goes.
-- **`DROP C<n> — why`**: that finding no longer blocks; it is still
-  posted, as a warning, with `dropped by the verifier, a warning only:
-  <why>` beside it, in the verdict, its row, its comment on its line;
-  its block leaves the record. Never deleted. A point outside the
-  change, or a question, dropped is recorded only.
-- **`KEEP C<n> — why`**, or `no blocking defect`: nothing changes; the
-  verdict, the findings and the comment are those of `verifier: off`.
+- **`no blocking defect`**: nothing changes.
+- **`KEEP` or `DROP`**, of a first review no reader is shown any more,
+  reads as nothing: an answer of those lines alone is no answer.
 - **Before the verdict**: the engine asks it once `post` settled the
   review, before reading its verdict; `post` runs again with the answer
   and writes the verdict, its findings and the summary comment it
   proposes. In CI the judging job waits for it, 10 minutes at most.
-- **Recorded**: `verifier` in the run's `out/review.json`: `shown`, the
-  points as C1, C2…; `kept` and `dropped`, each `C<n> — why`; `added`,
-  each `<where> — why`; and one summary line, `verifier (shadow): K
-  kept, D dropped, A added`.
+- **Recorded**: `verifier` in the run's `out/review.json`: `added` and
+  `warned`, each `<where> — why`; and one summary line, `the reader: B
+  blocking, W warnings`.
 - **When**: a review of the whole change (on a machine, the run on
   ready), or any run while a point it added stands from a commit before
   the head, so that a commit answering it is read; never the run apart

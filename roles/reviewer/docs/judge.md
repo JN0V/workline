@@ -11,9 +11,7 @@ Part of [the reviewer](../README.md): step 7 of [a run](run.md). Step 8, and wha
 
 Apart, for each important finding, at the best independence
 (`judge-at-least`; `judge-at-least-by-role` raises it for a role's
-commits, the developer's to `model`, on the change only: a finding
-outside it, for an issue, keeps `judge-at-least`); its level and both
-models said.
+commits, the developer's to `model`); its level and both models said.
 A no drops it, said (`finding-judged-no`), when the lines it quotes are
 found again ([below](#when-the-judge-reads)). One judged before, the same
 finding on the same patch, keeps its verdict ([judged once](once.md)).
@@ -39,7 +37,7 @@ build ([research](../../../docs/research/code-navigation.md)), up to
   (`void Class::name() {`) and a destructor too;
 - references by `git grep -w` at the head; a name defined in the cause's
   file first, then its folder; in more than two other places, named, none
-  shown; test files left to the tests judge.
+  shown; test files left out.
 
 ### A code comment is not the spec
 
@@ -52,7 +50,7 @@ comment in the code.
 - It drops one only when no spec contradicts it, the issue being silent
   on the behaviour.
 - For a cause not quoted from the issue, the judge is shown the issue
-  for this; never the tests judge, nor a spec's judge.
+  for this; never a spec's judge.
 
 ### Its question
 
@@ -61,13 +59,6 @@ else whether the quoted code fails:
 
 - correctness, edge cases: whether the code quoted fails as the finding
   says;
-- tests ([#223](https://github.com/JN0V/workline/issues/223)): whether a
-  test exercises the behaviour and would fail were it wrong. The judge is
-  shown the test files (the tester's `test-paths`,
-  [one definition](../../../docs/adr/0065-code-only-what-converges-language-knowledge-in-packs.md#3-one-definition-of-a-test-file))
-  in the cause's folder and those naming
-  its file, whole up to `tests-lines-max`, the rest named; a no names the
-  test;
 - intent ([#126](https://github.com/JN0V/workline/issues/126)): whether
   the issue asks what the change does not do, the change touches a
   file beyond the Scope, listed by the author or not, that the Need does

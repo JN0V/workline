@@ -45,8 +45,7 @@ file. All roles: [docs/roles.md](../../docs/roles.md).
 - review a change of prose for people alone (`ignore`), nor the
   versions a release tool bumps on its own pull request
   ([more](docs/run.md#12-the-range-the-rules));
-- comment on the merge request for a finding outside the change: that
-  becomes an issue.
+- comment on, nor open an issue for, a defect outside the change.
 
 ## When, what it costs
 
@@ -150,10 +149,10 @@ lenses that block, and a warn finding may post after it
     (`{correctness: block}`): it holds the merge.
   - The spec lenses, by lens, as before.
 - The judge's independence (`judge-at-least`), and `forge-writes`.
-- **Caps**: findings, issues, questions, lines read and tokens a run may
-  spend ([caps](docs/settings.md#caps)).
+- **Caps**: findings, questions, lines read and tokens a run may spend
+  ([caps](docs/settings.md#caps)).
 - **Gone with the lenses**: `lenses`, `lenses-per-push`,
   `commits-per-push`, `parts-max`, `diff-alone`,
-  `judge-at-least-by-role`, `verifier`. Still set, they are read no
-  more, said in one warning a run.
+  `judge-at-least-by-role`, `verifier`, `tests-lines-max`, `issues-max`.
+  Still set, they are read no more, said in one warning a run.
 - **Every key**, its default and what it does: [settings](docs/settings.md).

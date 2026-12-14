@@ -14,10 +14,8 @@ Part of [the reviewer](../README.md): what a run writes, what it costs, and what
   on its line in the forge's own review ([more](lines.md)), one summary
   comment edited each run, the nits last, hiding a line per finding judged for the
   weekly sample ([more](verdict.md#every-finding-judged-kept-for-the-weekly-sample)),
-  the findings for GitHub's code scanning or
-  GitLab's Code Quality (`--sarif`, `--code-quality`), and an issue
-  (`needs-triage`) for each verified finding outside the change
-  ([more](run-quotes.md#56-the-quotes-and-whose-finding-it-is)).
+  and the findings for GitHub's code scanning or
+  GitLab's Code Quality (`--sarif`, `--code-quality`).
 
 ## Cost
 
@@ -26,9 +24,7 @@ Part of [the reviewer](../README.md): what a run writes, what it costs, and what
     push on a merge request, none on a draft;
   - one judge call for each important finding, up to three when it
     reads the code it needs, none for one judged before on the same
-    patch ([judged once](once.md));
-  - one for each tester's answer that no test is needed
-    ([weighed](tester-answers.md)); a spec, one call;
+    patch ([judged once](once.md)); a spec, one call;
   - a change too large for one call: a call a part
     ([in parts](parts.md)).
 - **Capped** at 300000 tokens a run (`ai-max-tokens`) and by the `*-max`

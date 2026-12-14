@@ -1,8 +1,7 @@
 // Package reviewer holds the deterministic steps of the reviewer role
 // (roles/reviewer, ADR-0020): the rules no judgement is needed for, the
 // lenses put to the agent as parts of one question, each finding's quotes
-// found again, whether it lies in the change or outside it, the judge's
-// answers read, and the verdict. The engine runs them as the role's pre
+// found again, the judge's answers read, and the verdict. The engine runs them as the role's pre
 // and post, `workline builtin reviewer pre|post`.
 package reviewer
 
@@ -13,7 +12,6 @@ import (
 	"math"
 	"os"
 	"os/exec"
-	"path"
 	"path/filepath"
 	"slices"
 	"sort"
@@ -53,7 +51,6 @@ type Settings struct {
 	Base            string   `json:"base"`                 // where a review on a machine starts from, when no range is given
 	Ignore          []string `json:"ignore"`               // files that are not code: a change touching only these asks nobody
 	FindingsMax     int      `json:"findings-max"`         // the reader's findings shown a run, its holds never cut; the rest counted
-	IssuesMax       int      `json:"issues-max"`           // issues opened a run for what lies outside the change
 	DiffLinesMax    int      `json:"diff-lines-max"`       // lines of the change the reader's task shows; past them, or past what the context budget leaves, the files not shown whole are named and review-not-whole said
 	CodeLinesMax    int      `json:"code-lines-max"`       // lines of the code a spec names given to its lenses, and of the whole change a judge is shown
 	InternalCode    string   `json:"internal-code"`        // a code internal to the project in a comment added: warn, or block, which holds the review until it is reworded
@@ -61,8 +58,7 @@ type Settings struct {
 	JudgeAtLeast    string   `json:"judge-at-least"`       // the independence a verification needs: context, model, provider
 	ForgeWrites     bool     `json:"forge-writes"`         // on a merge request: the comments on lines, the summary comment and the issues
 	FinderFloor     bool     `json:"finder-floor"`         // ask each lens to look for a number of candidates before it stops
-	Tests           []string `json:"-"`                    // the test files, the project's one definition (docs/adr/0065): what a judge reading tests is shown of them
-	TestsLinesMax   int      `json:"tests-lines-max"`      // lines of those tests a judge is shown, all together
+	Tests           []string `json:"-"`                    // the test files, the project's one definition (docs/adr/0065): left out of the code a judge is shown
 	JudgeLinesMax   int      `json:"judge-lines-max"`      // lines of code a judge is shown: the cause's function, then those it reaches; 0: 31 lines around the cause
 	JudgeReadRounds int      `json:"judge-read-rounds"`    // rounds of reads a judge of the code may ask before it answers (docs/adr/0045); 0: it reads none
 	JudgeReadMax    int      `json:"judge-read-lines-max"` // lines read for one judge, all its rounds together
@@ -92,7 +88,7 @@ type Finding struct {
 	Title    string    `json:"title"`
 	Why      string    `json:"why"`
 	Fix      string    `json:"fix,omitempty"`
-	Seen     string    `json:"seen,omitempty"`     // what a person sees when it fails, in plain words: an issue opens with it
+	Seen     string    `json:"seen,omitempty"`     // what a person sees when it fails, in plain words
 	Claim    string    `json:"claim,omitempty"`    // the author's words it contradicts, found again in what they said (#126)
 	Decision string    `json:"decision,omitempty"` // not a defect: the question put to a person, never judged nor blocking (#126)
 	Cause    Quote     `json:"cause"`
@@ -101,12 +97,10 @@ type Finding struct {
 	On       int       `json:"on,omitempty"`   // the change's: the line of its quote the change touched, where its comment goes on the forge (#277)
 	Related  bool      `json:"related"`        // the cause lies in the change: the author fixes it
 	Side     string    `json:"side,omitempty"` // the change's: where its cause was found, onHead, onRemoved (#570) or onClaim (#1415)
-	Line     string    `json:"line,omitempty"` // outside the change: the line the cause starts at, as it reads, which keys its issue
 	Also     []Finding `json:"also,omitempty"` // other findings on the same line, grouped under this one, each judged by its own lens
 	Verified string    `json:"verified,omitempty"`
 	Level    string    `json:"independence,omitempty"`
 	Unfound  string    `json:"unfound,omitempty"` // an important one whose quote is not found again: why; judged on its file, not dropped
-	Dropped  string    `json:"dropped,omitempty"` // the verifier dropped it: why; it warns, never blocks (verify.go, #2392)
 }
 
 // Quote is a place a finding quotes.
@@ -118,47 +112,44 @@ type Quote struct {
 // state is what pre found on its first pass, for the passes after the
 // lenses and the judge answered.
 type state struct {
-	Head       string              `json:"head"`
-	From       string              `json:"from"`             // where the commits not reviewed yet start
-	Before     string              `json:"before,omitempty"` // where the diff a lens reads starts, when not From: From with the base merged in (#134)
-	Base       string              `json:"base"`
-	Change     Change              `json:"change"` // the whole range's
-	Mechanical []verdict.Finding   `json:"mechanical"`
-	Commits    []string            `json:"commits"`
-	Patches    []string            `json:"patches,omitempty"` // the patch ids of the commits' changes, recorded with them (#286)
-	Lenses     []string            `json:"lenses"`
-	Together   bool                `json:"together,omitempty"` // the lenses asked in one call (lenses-together)
-	Parts      int                 `json:"parts,omitempty"`    // the parts the change is read in, too large for one call (#446); 0: whole
-	Alone      bool                `json:"alone,omitempty"`    // the diff-alone facet asked too, apart
-	Record     Record              `json:"record"`
-	Every      bool                `json:"every,omitempty"` // every lens asked on the whole change, the run on ready (#129, #359)
-	Advisories []verdict.Finding   `json:"advisories,omitempty"`
-	Issues     []ClosedIssue       `json:"issues,omitempty"`    // the issues the change says it closes, as read (#126)
-	Testimony  string              `json:"testimony,omitempty"` // what the author says of it, as the lenses were given it
-	Beyond     string              `json:"beyond,omitempty"`    // the files the author lists beyond the issue's Scope, and why, for the intent lens (ADR-0065)
-	People     string              `json:"people,omitempty"`    // what the people of the project said in comments on the issues and the merge request, for the verifier (peopleSaid)
-	Roles      string              `json:"roles,omitempty"`     // what workline's other roles answered on the merge request, the tester's, for the reader (rolesSaid)
-	Skipped    []string            `json:"skipped,omitempty"`   // lenses not asked, each with why
-	Spec       *Spec               `json:"spec,omitempty"`      // the spec reviewed, when the subject is a spec (#128)
-	Part       string              `json:"part,omitempty"`      // one spec of several a run reads: what its parts' names start with (#433)
-	Specs      []state             `json:"specs,omitempty"`     // on the forge: the specs the run reads, each reviewed as if alone (#433)
-	Stops      []intent.Intention  `json:"stops,omitempty"`     // on the forge: the comments putting to a person the specs whose rounds are spent (#128)
-	Stopped    []string            `json:"stopped,omitempty"`   // what the run's summary says of each of those
-	Waits      []string            `json:"waits,omitempty"`     // on the forge: the specs left for the next run, past specs-per-run (#433)
-	Standing   []Block             `json:"standing,omitempty"`  // the last review's findings that block, still standing (#326)
-	Read       string              `json:"read,omitempty"`      // the record as read: the apply merges the comment it finds with it (#375)
-	Warn       string              `json:"warn,omitempty"`      // apart: the verdict's run, the lenses that block; only: the run apart, those that warn (ADR-0050)
-	OwnTip     string              `json:"own-tip,omitempty"`   // the tip of workline's own last commits, past the head the line judges (input own); "": none
-	OwnFiles   []string            `json:"own-files,omitempty"` // the files those commits change: never shown to the lenses, shown to an intent finding's judge
-	Upto       string              `json:"upto,omitempty"`      // the newest commit the lenses read, past commits-per-push new commits: the rest left (ADR-0050, step 6); "": the head
-	Fresh      int                 `json:"fresh,omitempty"`     // with Upto: the new commits of the push
-	Left       []string            `json:"left,omitempty"`      // with Upto: the new commits left for the next run, oldest first
-	Line       []string            `json:"line,omitempty"`      // the line's own files the change touches: no commit skipped nor left (ADR-0051, cut 5)
-	Weigh      []weigh             `json:"weigh,omitempty"`     // the tester's answers that no test is needed a judge weighs this run (#1303)
-	Held       string              `json:"held,omitempty"`      // with Weigh and nothing new to read: the summary of the review held
-	Answers    []reviewmark.Answer `json:"answers,omitempty"`   // the tester's answers that no test is needed, on the merge request (#1303)
-	Kept       bool                `json:"kept,omitempty"`      // the judge asked whether a task keeps the behaviour (kept.go)
-	KeptNot    string              `json:"kept-not,omitempty"`  // why it was not asked, where it would have been
+	Head       string             `json:"head"`
+	From       string             `json:"from"`             // where the commits not reviewed yet start
+	Before     string             `json:"before,omitempty"` // where the diff a lens reads starts, when not From: From with the base merged in (#134)
+	Base       string             `json:"base"`
+	Change     Change             `json:"change"` // the whole range's
+	Mechanical []verdict.Finding  `json:"mechanical"`
+	Commits    []string           `json:"commits"`
+	Patches    []string           `json:"patches,omitempty"` // the patch ids of the commits' changes, recorded with them (#286)
+	Lenses     []string           `json:"lenses"`
+	Together   bool               `json:"together,omitempty"` // the lenses asked in one call (lenses-together)
+	Parts      int                `json:"parts,omitempty"`    // the parts the change is read in, too large for one call (#446); 0: whole
+	Alone      bool               `json:"alone,omitempty"`    // the diff-alone facet asked too, apart
+	Record     Record             `json:"record"`
+	Every      bool               `json:"every,omitempty"` // every lens asked on the whole change, the run on ready (#129, #359)
+	Advisories []verdict.Finding  `json:"advisories,omitempty"`
+	Issues     []ClosedIssue      `json:"issues,omitempty"`    // the issues the change says it closes, as read (#126)
+	Testimony  string             `json:"testimony,omitempty"` // what the author says of it, as the lenses were given it
+	Beyond     string             `json:"beyond,omitempty"`    // the files the author lists beyond the issue's Scope, and why, for the intent lens (ADR-0065)
+	People     string             `json:"people,omitempty"`    // what the people of the project said in comments on the issues and the merge request, for the verifier (peopleSaid)
+	Roles      string             `json:"roles,omitempty"`     // what workline's other roles answered on the merge request, the tester's, for the reader (rolesSaid)
+	Skipped    []string           `json:"skipped,omitempty"`   // lenses not asked, each with why
+	Spec       *Spec              `json:"spec,omitempty"`      // the spec reviewed, when the subject is a spec (#128)
+	Part       string             `json:"part,omitempty"`      // one spec of several a run reads: what its parts' names start with (#433)
+	Specs      []state            `json:"specs,omitempty"`     // on the forge: the specs the run reads, each reviewed as if alone (#433)
+	Stops      []intent.Intention `json:"stops,omitempty"`     // on the forge: the comments putting to a person the specs whose rounds are spent (#128)
+	Stopped    []string           `json:"stopped,omitempty"`   // what the run's summary says of each of those
+	Waits      []string           `json:"waits,omitempty"`     // on the forge: the specs left for the next run, past specs-per-run (#433)
+	Standing   []Block            `json:"standing,omitempty"`  // the last review's findings that block, still standing (#326)
+	Read       string             `json:"read,omitempty"`      // the record as read: the apply merges the comment it finds with it (#375)
+	Warn       string             `json:"warn,omitempty"`      // apart: the verdict's run, the lenses that block; only: the run apart, those that warn (ADR-0050)
+	OwnTip     string             `json:"own-tip,omitempty"`   // the tip of workline's own last commits, past the head the line judges (input own); "": none
+	OwnFiles   []string           `json:"own-files,omitempty"` // the files those commits change: never shown to the lenses, shown to an intent finding's judge
+	Upto       string             `json:"upto,omitempty"`      // the newest commit the lenses read, past commits-per-push new commits: the rest left (ADR-0050, step 6); "": the head
+	Fresh      int                `json:"fresh,omitempty"`     // with Upto: the new commits of the push
+	Left       []string           `json:"left,omitempty"`      // with Upto: the new commits left for the next run, oldest first
+	Line       []string           `json:"line,omitempty"`      // the line's own files the change touches: no commit skipped nor left (ADR-0051, cut 5)
+	Kept       bool               `json:"kept,omitempty"`      // the judge asked whether a task keeps the behaviour (kept.go)
+	KeptNot    string             `json:"kept-not,omitempty"`  // why it was not asked, where it would have been
 
 	// Unproven: the scenarios the tester said no test proves, as the
 	// developer's pull request lists them, for the tests lens once;
@@ -169,13 +160,12 @@ type state struct {
 
 // candidates is what the lenses answered, its quotes checked, before the judge.
 type candidates struct {
-	Related, Outside []Finding
-	Questions        []Finding         // decisions for a person: never judged, never an issue (#126)
-	Logged           []verdict.Finding // dropped, each said
-	Failed           []string          // lenses with no answer that reads
-	OverBudget       bool              `json:"over-budget,omitempty"` // every lens without an answer not asked for its prompt over the role's context budget (#2296)
-	Shown            []string          // the issues' scenarios the intent lens showed done, the code quoted found again: `#4` and its name
-	Asked            []string          // the questions put to the judge, by finding
+	Related    []Finding
+	Questions  []Finding         // decisions for a person: never judged (#126)
+	Logged     []verdict.Finding // dropped, each said
+	Failed     []string          // lenses with no answer that reads
+	OverBudget bool              `json:"over-budget,omitempty"` // every lens without an answer not asked for its prompt over the role's context budget (#2296)
+	Asked      []string          // the questions put to the judge, by finding
 	// By JudgeKey: what each important finding is judged on, its patch and
 	// its key (Answered); and, judged before on the same, the verdict kept,
 	// its judge not asked again (ADR-0050, step 6).
@@ -192,7 +182,6 @@ type Review struct {
 	Summary   string            `json:"summary"`
 	Findings  []verdict.Finding `json:"findings"`
 	Change    []Finding         `json:"change"`              // on the change: the author fixes them
-	Outside   []Finding         `json:"outside"`             // outside it: an issue each
 	Questions []Finding         `json:"questions,omitempty"` // decisions put to a person: not defects, not judged (#126)
 	Lenses    []string          `json:"lenses,omitempty"`
 	NotRead   string            `json:"not-read,omitempty"` // no lens read the commits on this run: why, said in place of "No finding"
@@ -206,7 +195,6 @@ type Review struct {
 	Reused    int               `json:"reused,omitempty"`   // findings judged before on the same patch, their verdicts kept (ADR-0050, step 6)
 	Resolved  []string          `json:"resolved,omitempty"` // the conversations on lines of a review before the code answers now, by thread id (#1039)
 	Stood     int               `json:"stood,omitempty"`    // the findings of a review before that still block, as the summary counts them (still)
-	Weighed   []string          `json:"weighed,omitempty"`  // what the run's judges said of the tester's answers that no test is needed (#1303)
 	Kept      string            `json:"kept,omitempty"`     // what the judge said of a task's behaviour (kept.go)
 	KeptAt    string            `json:"kept-at,omitempty"`  // the head it said yes on
 	Verifier  *Verified         `json:"verifier,omitempty"` // what the verifier said, and did: kept, dropped, added (verify.go)
@@ -394,21 +382,8 @@ func prepare(runDir, repo string, s Settings) int {
 			return fail(err)
 		}
 	}
-	// The tester's answers that no test is needed: one weighed before
-	// settles its block now; one not weighed yet is a judge's (#1303).
-	st.weighing(repo, s)
 	if start == head {
 		said := fmt.Sprintf("the %d %s reviewed already: only the rules ran", len(sp.Commits), plural(len(sp.Commits), "commit was", "commits were"))
-		if len(st.Weigh) > 0 { // nothing new to read, the judge weighs them alone
-			st.Held = said
-			if err := st.askWeighs(runDir, repo, s); err != nil {
-				return fail(err)
-			}
-			if err := writeJSON(filepath.Join(runDir, "in", "review-state.json"), st); err != nil {
-				return fail(err)
-			}
-			return 0
-		}
 		return held(runDir, repo, s, st, review(st, nil, said))
 	}
 	// The rules first: what they block on is fixed before any agent is
@@ -636,7 +611,7 @@ func recordOnly(runDir string, s Settings, st state, fresh int) int {
 	v.Record.Runs, v.Record.Blocks = st.Record.Runs, st.Standing
 	var fallback []intent.Intention
 	if mergeRequest() != nil && s.ForgeWrites {
-		fallback = append(fallback, intent.Intention{Kind: "comment", Value: summaryValue(st, summaryComment(v, 0, nil, nil))})
+		fallback = append(fallback, intent.Intention{Kind: "comment", Value: summaryValue(st, summaryComment(v, nil, nil))})
 	}
 	if err := intent.Write(filepath.Join(runDir, "in", "fallback.yaml"), fallback); err != nil {
 		return fail(err)
@@ -771,7 +746,7 @@ type Lens struct {
 	Cites   string `yaml:"cites"`   // claim: each finding quotes a claim of the author, found again in what they said, or is dropped
 	Judge   struct {
 		Question string `yaml:"question"` // empty: judgeQuestion
-		Reads    string `yaml:"reads"`    // tests: the tests that touch the cause's file; issue: the issues the change closes; code: the code a spec's finding stands on
+		Reads    string `yaml:"reads"`    // issue: the issues the change closes; code: the code a spec's finding stands on
 	} `yaml:"judge"`
 	// nit: its findings are nits but those its judge keeps, which warn,
 	// asked of the developer; one the judge cannot tell stays a nit.
@@ -797,8 +772,8 @@ func readLens(repo, name string) (Lens, error) {
 		}
 		l.Text = body
 	}
-	if r := l.Judge.Reads; r != "" && r != "tests" && r != "issue" && r != "code" {
-		return l, fmt.Errorf("lens %q: judge.reads %q: only `tests`, `issue` and `code` are known", name, r)
+	if r := l.Judge.Reads; r != "" && r != "issue" && r != "code" {
+		return l, fmt.Errorf("lens %q: judge.reads %q: only `issue` and `code` are known", name, r)
 	}
 	if l.Needs != "" && l.Needs != "issue" && l.Needs != "code" {
 		return l, fmt.Errorf("lens %q: needs %q: only `issue` and `code` are known", name, l.Needs)
@@ -816,9 +791,9 @@ func readLens(repo, name string) (Lens, error) {
 }
 
 // readLenses reads what each lens answered, finds each finding's quotes
-// again, tells the findings on the change from those outside it, caps them,
-// and puts each important one to the judge. A run reading several specs
-// does so for each, its judges numbered after the spec's before (#433).
+// again, caps them, and puts each important one to the judge. A run
+// reading several specs does so for each, its judges numbered after the
+// spec's before (#433).
 func readLenses(runDir, repo string, s Settings) int {
 	var st state
 	if err := readJSON(filepath.Join(runDir, "in", "review-state.json"), &st); err != nil {
@@ -858,7 +833,7 @@ func readLenses(runDir, repo string, s Settings) int {
 			return fail(err)
 		}
 	}
-	if n > 0 || len(st.Weigh) > 0 {
+	if n > 0 {
 		return 0 // the judge first
 	}
 	return settle(runDir, repo, s)
@@ -890,9 +865,8 @@ func lensReader(repo string) func(string) (Lens, error) {
 }
 
 // lensAnswers reads what each lens of a review answered, finds each
-// finding's quotes again, tells the findings on the change from those
-// outside it, and caps them; unavailable counts the lenses the agent could
-// not be reached for.
+// finding's quotes again, and caps them; unavailable counts the lenses the
+// agent could not be reached for.
 func lensAnswers(runDir, repo string, s Settings, st state) (candidates, int, error) {
 	var c candidates
 	lensOf := lensReader(repo)
@@ -975,22 +949,19 @@ func lensAnswers(runDir, repo string, s Settings, st state) (candidates, int, er
 		}
 	}
 	c.OverBudget = over > 0 && others == 0
-	c.unshown(repo, s, st)
 	important := func(l []Finding) {
 		sort.SliceStable(l, func(i, j int) bool { return l[i].Severity == "important" && l[j].Severity != "important" })
 	}
 	important(c.Related)
-	important(c.Outside)
 	return capped(s, c), unavailable, nil
 }
 
 // lensFindings reads one part's answers: each finding's quotes found
-// again, the change's told from the rest, questions for a person apart,
-// findings on one line grouped.
+// again, questions for a person apart, findings on one line grouped.
 func lensFindings(repo string, s Settings, st state, ls []string, answers []intent.Intention, lensOf func(string) (Lens, error), c *candidates) error {
 	for _, a := range answers {
 		if a.Kind == "scenario" { // the intent lens's: a scenario shown done
-			c.shown(repo, st, slices.Contains(ls, "intent"), a.Value)
+			c.shown(slices.Contains(ls, "intent"), a.Value)
 			continue
 		}
 		lens := ls[0]
@@ -1025,10 +996,6 @@ func lensFindings(repo string, s Settings, st state, ls []string, answers []inte
 				Message: fmt.Sprintf("dropped, from the %s lens: %q — %s", lens, f.Title, why)})
 			continue
 		}
-		if f.Unfound != "" {
-			c.Logged = append(c.Logged, verdict.Finding{Rule: "finding-misquoted", Level: "warn",
-				Message: fmt.Sprintf("kept for its judge, from the %s lens: %q — %s", lens, f.Title, f.Unfound)})
-		}
 		// A decision is a question for a person, never a defect: not
 		// grouped with the findings, nor judged (#126). One a place: a
 		// second on it asks the same choice again, and would take a
@@ -1045,15 +1012,12 @@ func lensFindings(repo string, s Settings, st state, ls []string, answers []inte
 	return nil
 }
 
-// put adds a finding to the change's or to the rest. Two findings on one
-// line are grouped, never one dropped: each is judged by its own lens,
-// the group only shows them together (#229); the one ahead leads, the
-// others beside it.
+// put adds a finding to the review's. Two findings on one line are
+// grouped, never one dropped: each is judged by its own lens, the group
+// only shows them together (#229); the one ahead leads, the others beside
+// it.
 func (c *candidates) put(s Settings, f Finding) {
-	list := &c.Outside
-	if f.Related {
-		list = &c.Related
-	}
+	list := &c.Related
 	if dup := slices.IndexFunc(*list, func(o Finding) bool { return o.Where == f.Where }); dup >= 0 {
 		(*list)[dup] = group(s, append(members((*list)[dup]), f))
 		return
@@ -1062,8 +1026,7 @@ func (c *candidates) put(s Settings, f Finding) {
 }
 
 // capped keeps of the lenses' findings what a run shows: findings-max on
-// the change, questions-max, the important ones outside it up to
-// issues-max; the rest counted.
+// the change, questions-max; the rest counted.
 func capped(s Settings, c candidates) candidates {
 	if n := len(c.Related) - s.FindingsMax; s.FindingsMax > 0 && n > 0 {
 		c.Related = c.Related[:s.FindingsMax]
@@ -1075,25 +1038,6 @@ func capped(s Settings, c candidates) candidates {
 		c.Logged = append(c.Logged, verdict.Finding{Rule: "questions-capped", Level: "warn",
 			Message: fmt.Sprintf("%d more questions for a person were not shown (questions-max %d)", n, s.QuestionsMax)})
 	}
-	nits := 0
-	var outside []Finding
-	for _, f := range c.Outside {
-		if f.Severity != "important" {
-			nits++
-			continue
-		}
-		outside = append(outside, f)
-	}
-	if nits > 0 {
-		c.Logged = append(c.Logged, verdict.Finding{Rule: "nits-outside", Level: "warn",
-			Message: fmt.Sprintf("%d nits outside the change left: only what matters there becomes an issue", nits)})
-	}
-	if n := len(outside) - s.IssuesMax; n > 0 {
-		outside = outside[:max(s.IssuesMax, 0)]
-		c.Logged = append(c.Logged, verdict.Finding{Rule: "issues-capped", Level: "warn",
-			Message: fmt.Sprintf("%d more findings outside the change were not checked nor opened (issues-max %d)", n, s.IssuesMax)})
-	}
-	c.Outside = outside
 	return c
 }
 
@@ -1104,7 +1048,7 @@ func capped(s Settings, c candidates) candidates {
 func askJudges(runDir, repo string, s Settings, st state, c *candidates, n *int) error {
 	lensOf := lensReader(repo)
 	var judged []Finding
-	for _, g := range append(slices.Clone(c.Related), c.Outside...) {
+	for _, g := range c.Related {
 		judged = append(judged, members(g)...)
 	}
 	for _, f := range judged {
@@ -1137,18 +1081,15 @@ func askJudges(runDir, repo string, s Settings, st state, c *candidates, n *int)
 		switch {
 		case st.Spec != nil:
 			m = specMaterial(repo, st, s, f, l.Judge.Reads == "code")
-		case l.Judge.Reads == "tests":
-			m = material(repo, st, s, f)
-			m += testsTouching(repo, st.Head, f.Cause.Path, s.Tests, s.TestsLinesMax)
 		case l.Judge.Reads == "issue" && issueOf(st, f.Cause.Path) == nil: // one quoting an issue is shown it already
 			m = material(repo, st, s, f) + "\n" + whatFor(st.Issues, st.Beyond)
 		default:
 			m = material(repo, st, s, f)
-			if st.Spec == nil && l.Judge.Reads != "issue" && l.Judge.Reads != "tests" && issueOf(st, f.Cause.Path) == nil && len(st.Issues) > 0 {
+			if st.Spec == nil && l.Judge.Reads != "issue" && issueOf(st, f.Cause.Path) == nil && len(st.Issues) > 0 {
 				m += "\n" + whatFor(st.Issues, st.Beyond) // the spec, to weigh a comment against
 			}
 		}
-		if st.Spec == nil && len(st.Issues) > 0 && l.Judge.Reads != "tests" { // only where the material holds the spec
+		if st.Spec == nil && len(st.Issues) > 0 { // only where the material holds the spec
 			m += "\n" + commentNotSpec
 		}
 		*n++
@@ -1303,14 +1244,13 @@ func found(repo string, st state, lens string, cites bool, v any, on string) (Fi
 	// Then a claim of the author's the change does not hold (#1415): the
 	// change's wherever the lens quotes its cause — a kept line below the
 	// lines it added, a grid drawn above an `.alpha(…)` it did not touch —,
-	// never an issue about code the default branch lacks. On a line the
+	// never outside it, on code the default branch lacks. On a line the
 	// diff does not show, it stays in the summary.
 	if f.Where == "" && head && (f.Claim != "" || on == onClaim) && len(places) > 0 {
 		f.Where, f.Related, f.Side = fmt.Sprintf("%s:%d", f.Cause.Path, places[0].From), true, onClaim
 	}
 	if f.Where == "" && len(places) > 0 {
 		f.Where = fmt.Sprintf("%s:%d", f.Cause.Path, places[0].From)
-		f.Line = norm(strings.Split(text, "\n")[places[0].From-1])
 	}
 	if f.Where == "" {
 		why := fmt.Sprintf("its cause is not found in %s, as it reads at %s nor among the lines the change removed", f.Cause.Path, short(st.Head))
@@ -1323,9 +1263,9 @@ func found(repo string, st state, lens string, cites bool, v any, on string) (Fi
 		f.Where, f.Related, f.Side, f.Unfound, f.Symptom = f.Cause.Path, true, onUnfound, why, nil
 		return f, ""
 	}
-	// A question is the change's to raise, or nobody's: never an issue.
+	// A question is the change's to raise, or nobody's: dropped, said.
 	if f.Decision != "" && !f.Related {
-		return f, "a question on what the change does not touch, never an issue"
+		return f, "a question on what the change does not touch: the change's to raise, or nobody's"
 	}
 	if f.Symptom != nil {
 		f.Symptom.Path = clean(f.Symptom.Path)
@@ -1454,127 +1394,9 @@ func plural(n int, one, many string) string {
 	return many
 }
 
-// testFiles are the test files at the head (the `tests` setting) that
-// touch a file: in its folder, then those named after it in a folder
-// mirroring its own, then those naming it as a word. Named after it, a
-// test in a tree of its own is found (src/test/…/GridTest.kt for
-// src/main/…/Grid.kt), though it never names the file as a word (#1417);
-// another module's or app's, never.
-func testFiles(repo, head, file string, patterns []string) []string {
-	dir, stem := path.Dir(file), strings.TrimSuffix(path.Base(file), path.Ext(file))
-	var near, far []string
-	if out, err := git(repo, "ls-tree", "-r", "--name-only", head); err == nil {
-		for _, f := range strings.Split(strings.TrimSpace(out), "\n") {
-			switch {
-			case f == "" || !pathglob.Any(patterns, f):
-			case path.Dir(f) == dir:
-				near = append(near, f)
-			case namedAfter(f, stem) && mirrors(dir, path.Dir(f)):
-				far = append(far, f)
-			}
-		}
-	}
-	if out, err := git(repo, "grep", "-l", "-w", "-F", "-e", stem, head, "--"); err == nil { // none: git grep fails
-		for _, f := range strings.Split(strings.TrimSpace(out), "\n") {
-			f = strings.TrimPrefix(f, head+":")
-			if f != "" && path.Dir(f) != dir && pathglob.Any(patterns, f) && !slices.Contains(far, f) {
-				far = append(far, f)
-			}
-		}
-	}
-	return append(near, far...)
-}
-
-// testAffixes are what most ecosystems add to a file's name to name its
-// test: GridTest.kt, GridTests.swift, grid_test.go, test_grid.py,
-// grid.spec.ts.
-var testAffixes = []string{"test", "tests", "spec", "_test", "_tests", "_spec", "-test", "-spec", ".test", ".spec", "test_", "test-"}
-
-// namedAfter says whether a test file is named after a file's stem: its
-// own stem, cases aside, that stem with a test affix before or after it.
-func namedAfter(test, stem string) bool {
-	name := path.Base(test)
-	name, stem = strings.ToLower(strings.TrimSuffix(name, path.Ext(name))), strings.ToLower(stem)
-	if stem == "" {
-		return false
-	}
-	return slices.ContainsFunc(testAffixes, func(a string) bool { return name == stem+a || name == a+stem })
-}
-
-// mirrors says whether a test's folder mirrors a code folder: past the
-// folders they share, one test folder below the code's own (app/tests/
-// for app/), or the same folders under a test root instead of the
-// code's (src/test/kotlin/x for src/main/kotlin/x, tests/ for src/). A
-// sibling package is no test root: internal/forge/ never mirrors
-// internal/machine/doctor/.
-func mirrors(code, test string) bool {
-	cs, ts := folders(code), folders(test)
-	for len(cs) > 0 && len(ts) > 0 && cs[0] == ts[0] {
-		cs, ts = cs[1:], ts[1:]
-	}
-	if len(ts) == 0 || !testRoot(ts[0]) {
-		return false
-	}
-	if len(cs) == 0 {
-		return len(ts) == 1
-	}
-	return slices.Equal(cs[1:], ts[1:])
-}
-
-// testRoot says whether a folder's name says it holds tests: test,
-// tests, __tests__, spec, androidTest, commonTest.
-func testRoot(name string) bool {
-	n := strings.ToLower(name)
-	return strings.Contains(n, "test") || strings.Contains(n, "spec")
-}
-
-// folders are a folder's names from the root; the root's, none.
-func folders(dir string) []string {
-	if dir == "." || dir == "" {
-		return nil
-	}
-	return strings.Split(dir, "/")
-}
-
-// testsTouching is what a judge reading tests is shown besides: the test
-// files at the head (the project's test-paths) that touch the cause's file — in
-// its folder, or naming it as a word — whole, its folder's first, up to limit
-// lines all together; those left out are named.
-func testsTouching(repo, head, file string, patterns []string, limit int) string {
-	var b strings.Builder
-	dir, stem := path.Dir(file), strings.TrimSuffix(path.Base(file), path.Ext(file))
-	fmt.Fprintf(&b, "\n## The tests that touch %s\n\nThe test files in %s/ and those naming `%s`, as they read at %s.\n", file, dir, stem, short(head))
-	if len(patterns) == 0 {
-		b.WriteString("\nNone shown: nothing says which files are tests.\n")
-		return b.String()
-	}
-	files := testFiles(repo, head, file, patterns)
-	if len(files) == 0 {
-		b.WriteString("\nNo test file touches it.\n")
-		return b.String()
-	}
-	left := limit
-	var cut []string
-	for _, f := range files {
-		text, ok := fileAt(repo, head, f)
-		lines := strings.Split(strings.TrimRight(text, "\n"), "\n")
-		if !ok || len(lines) > left {
-			cut = append(cut, f)
-			continue
-		}
-		left -= len(lines)
-		fmt.Fprintf(&b, "\n### %s\n\n```\n%s\n```\n", f, strings.Join(lines, "\n"))
-	}
-	if len(cut) > 0 {
-		fmt.Fprintf(&b, "\nNot shown, past %d lines: %s. A test in them may exercise it.\n", limit, strings.Join(cut, ", "))
-	}
-	return b.String()
-}
-
 // settle reads the judge's answers and proposes what follows: the findings
-// on the change in the verdict, an issue for each verified one outside it,
-// and the summary on the merge request. Several specs: each settled apart,
-// the run's verdict holding them all (#433).
+// in the verdict, and the summary on the merge request. Several specs:
+// each settled apart, the run's verdict holding them all (#433).
 func settle(runDir, repo string, s Settings) int {
 	var st state
 	var c candidates
@@ -1583,9 +1405,6 @@ func settle(runDir, repo string, s Settings) int {
 	}
 	if len(st.Specs) > 0 {
 		return settleSpecs(runDir, repo, s, st)
-	}
-	if st.Held != "" {
-		return settleHeld(runDir, repo, s, st)
 	}
 	if err := readJSON(filepath.Join(runDir, "in", "candidates.json"), &c); err != nil {
 		return fail(err)
@@ -1724,16 +1543,11 @@ func settled(runDir, repo string, s Settings, st state, c candidates) (Review, [
 		}
 		return kept
 	}
-	related, outside := regroup(c.Related), regroup(c.Outside)
-	weighs, settledN, unweighed := st.weighed(runDir) // before reread: a block they settle goes
-	c.Logged = append(c.Logged, unweighed...)
+	related := regroup(c.Related)
 	var err error
 	if st.Standing, err = reread(repo, s, st, c, related, len(c.Failed) == 0 && unjudged == 0); err != nil {
 		return Review{}, nil, err
 	}
-	// A finding the lens raises again, the tester's answer weighed
-	// before settling it, goes as its block did (#1303).
-	related = slices.DeleteFunc(related, func(f Finding) bool { return st.settles(f.Lens, f.Where, shortMessage(f)) })
 	if sp := st.Spec; sp != nil {
 		// A finding a person answered in the spec, wherever they wrote it,
 		// is settled: the same scenario name, the same lens (#1356).
@@ -1756,22 +1570,6 @@ func settled(runDir, repo string, s Settings, st state, c candidates) (Review, [
 	for _, f := range c.Questions {
 		v.Findings = append(v.Findings, verdict.Finding{Rule: "decision", Where: f.Where, Level: "question",
 			Message: fmt.Sprintf("Question for a person: %s — %s (the %s lens; not a defect, not judged)", f.Decision, f.Why, f.Lens)})
-	}
-	for _, f := range outside {
-		if !strings.HasPrefix(f.Verified, "verified") {
-			c.Logged = append(c.Logged, verdict.Finding{Rule: "outside-unverified", Level: "warn",
-				Message: fmt.Sprintf("outside the change, at %s, not opened as an issue (%s): %s", f.Where, f.Verified, f.Title)})
-			continue
-		}
-		v.Outside = append(v.Outside, f)
-		if s.ForgeWrites && os.Getenv("WORKLINE_FORGE") != "" {
-			fallback = append(fallback, intent.Intention{Kind: "issue", Value: map[string]any{
-				"title": f.Title, "at": map[string]any{"path": f.Cause.Path, "text": f.Line},
-				"body": issueBody(f), "found": fmt.Sprintf("while reviewing %s, outside that change", short(st.Head))}})
-		} else {
-			c.Logged = append(c.Logged, verdict.Finding{Rule: "outside-the-change", Level: "warn",
-				Message: fmt.Sprintf("at %s, outside the change, for an issue (none opened: no forge to write to): %s — %s", f.Where, f.Title, f.Why)})
-		}
 	}
 	// A finding left unjudged for want of tokens leaves the review not
 	// whole: its commits are reviewed again, the judge asked then (#147).
@@ -1803,13 +1601,12 @@ func settled(runDir, repo string, s Settings, st state, c candidates) (Review, [
 	v.Reads = readsDone
 	v.Reused = reused
 	v.Status = status(v.Findings)
-	v.Weighed = weighs
 	var kept *reviewmark.Answered
 	v.Kept, v.KeptAt, kept = st.keptAnswer(runDir)
 	if kept != nil && st.Spec == nil && !slices.Contains(v.Record.Judged, *kept) {
 		v.Record.Judged = append(v.Record.Judged, *kept) // sampled by the auditor, as a finding judged
 	}
-	v.Summary = summary(v, len(fallback), len(c.Failed), unjudged) + st.leftSaid() + still(len(st.Standing)) + weighedSummary(len(weighs), settledN)
+	v.Summary = summary(v, len(c.Failed), unjudged) + st.leftSaid() + still(len(st.Standing))
 	if len(st.Skipped) > 0 {
 		v.Summary += "; not asked: " + strings.Join(st.Skipped, ", ")
 	}
@@ -1817,13 +1614,9 @@ func settled(runDir, repo string, s Settings, st state, c candidates) (Review, [
 	if onForge {
 		r := lensesRead{}
 		if len(c.Failed) == 0 && unjudged == 0 { // read whole, as a block goes by (reread)
-			files, err := codeFiles(repo, s, st.lensFrom(), st.lensTo())
-			if err != nil {
-				return Review{}, nil, err
-			}
-			r = lensesRead{lenses: facets(st), files: paths(files)}
+			r = lensesRead{lenses: facets(st)}
 		}
-		fallback = append(fallback, summaryIntention(repo, s, st, &v, related, len(fallback), &r))
+		fallback = append(fallback, summaryIntention(repo, s, st, &v, related, &r))
 	}
 	if sp := st.Spec; sp != nil && sp.Issue > 0 && s.ForgeWrites {
 		// On the forge (#128): one comment on the issue, its record read
@@ -1891,9 +1684,7 @@ func review(st state, extra []verdict.Finding, summary string) Review {
 }
 
 // standingFindings are the last review's findings that still block, each
-// saying where it was found: no lens read them again (#326); and why the
-// tester's answer that no test is needed does not settle it, when a
-// judge weighed one (#1303).
+// saying where it was found: no lens read them again (#326).
 func (st state) standingFindings() []verdict.Finding {
 	var out []verdict.Finding
 	for _, b := range st.Standing {
@@ -1904,9 +1695,6 @@ func (st state) standingFindings() []verdict.Finding {
 		m := fmt.Sprintf("%s (found %s; no commit since answers it", b.Title, at)
 		if b.Lens == verifierLens { // its cause is not looked for: a fact, not a judgement (#2736)
 			m = fmt.Sprintf("%s (found %s; the verifier has not read the change again since", b.Title, at)
-		}
-		if w, ok := refusedAt(st.Record.Weighed, b.Lens, b.Where, b.Title); ok { // the tester's answer weighed (#1303)
-			m += "; the tester's answer that no test is needed does not hold: " + strings.TrimRight(w.Why, ".")
 		}
 		out = append(out, verdict.Finding{Rule: b.Lens, Where: b.Where, Message: m + ")"})
 	}
@@ -1923,9 +1711,9 @@ func still(n int) string {
 }
 
 // blocking tells whether a lens's finding blocks: important, verified, its
-// lens set to block (ai-findings), not dropped by the verifier.
+// lens set to block (ai-findings).
 func (s Settings) blocking(f Finding) bool {
-	return s.AIFindings.Blocks(f.Lens) && f.Severity == "important" && strings.HasPrefix(f.Verified, "verified") && f.Dropped == ""
+	return s.AIFindings.Blocks(f.Lens) && f.Severity == "important" && strings.HasPrefix(f.Verified, "verified")
 }
 
 // status blocks on a finding that blocks: a rule's, or a verified finding
@@ -1964,7 +1752,6 @@ func message(f Finding) string {
 			if o.Verified != "" {
 				a += " (" + o.Verified + ")"
 			}
-			a += droppedSaid(o)
 			also = append(also, a)
 		}
 		m += reviewmark.AlsoWords + strings.Join(also, "; ") + ")"
@@ -1972,16 +1759,7 @@ func message(f Finding) string {
 	if f.Verified != "" {
 		m += " (" + f.Verified + ")"
 	}
-	return m + droppedSaid(f)
-}
-
-// droppedSaid is what a finding the verifier dropped says of it: a
-// warning, its reason; "" for any other.
-func droppedSaid(f Finding) string {
-	if f.Dropped == "" {
-		return ""
-	}
-	return " (dropped by the verifier, a warning only: " + f.Dropped + ")"
+	return m
 }
 
 // members are the findings a group holds: the one leading, then the others.
@@ -2049,31 +1827,6 @@ func oneLine(t string, max int) string {
 	return t
 }
 
-// issueBody is the issue a finding outside the change becomes, written as
-// the product owner writes one (roles/product-owner/docs/writing.md): what
-// a person sees first, then the cause in the code, folded; the lens and
-// the judge hidden. A finding that says nothing of what a person sees
-// opens with its cause.
-func issueBody(f Finding) string {
-	top := strings.TrimSpace(f.Seen)
-	quote := strings.TrimSpace(f.Cause.Quote)
-	fence := record.FenceFor(quote) // a fence in the quote does not end the block
-	cause := fmt.Sprintf("At `%s`:\n\n%s\n%s\n%s", f.Where, fence, quote, fence)
-	if top == "" {
-		top = f.Why
-	} else {
-		cause = f.Why + "\n\n" + cause
-	}
-	if fix := fixLine(f); fix != "" {
-		cause += "\n\n" + fix
-	}
-	how := fmt.Sprintf("found=the %s lens; %s", f.Lens, f.Verified)
-	for strings.Contains(how, "--") { // a run of dashes, however long, would end the marker
-		how = strings.ReplaceAll(how, "--", "-")
-	}
-	return top + "\n\n<details><summary>The cause in the code</summary>\n\n" + cause + "\n\n</details>\n\n" + forge.Marker(how)
-}
-
 func fixLine(f Finding) string {
 	if f.Fix == "" {
 		return ""
@@ -2081,7 +1834,7 @@ func fixLine(f Finding) string {
 	return "What would fix it: " + f.Fix
 }
 
-func summary(v Review, issues, failed, unjudged int) string {
+func summary(v Review, failed, unjudged int) string {
 	if v.Status == verdict.BlockedExternal {
 		return v.Summary
 	}
@@ -2095,9 +1848,6 @@ func summary(v Review, issues, failed, unjudged int) string {
 	}
 	if n := len(v.Questions); n > 0 {
 		parts = append(parts, fmt.Sprintf("%d %s for a person", n, plural(n, "question", "questions")))
-	}
-	if issues > 0 {
-		parts = append(parts, fmt.Sprintf("%d issues proposed for what lies outside it", issues))
 	}
 	s := strings.Join(parts, ", ")
 	if len(v.Lenses) > 0 {
@@ -2127,7 +1877,7 @@ func summary(v Review, issues, failed, unjudged int) string {
 //
 // Given what its lenses read (nil: nothing settled), it resolves the
 // conversations of a review before the code answers now (answered).
-func summaryIntention(repo string, s Settings, st state, v *Review, related []Finding, issues int, r *lensesRead) intent.Intention {
+func summaryIntention(repo string, s Settings, st state, v *Review, related []Finding, r *lensesRead) intent.Intention {
 	lines := lineComments(repo, s, st, related)
 	if r != nil {
 		ids, unread := answered(repo, s, st, lines, *r)
@@ -2139,10 +1889,10 @@ func summaryIntention(repo string, s Settings, st state, v *Review, related []Fi
 	short := map[string]string{}
 	for _, g := range related {
 		if _, _, ok := fileLine(g.Where); ok && g.Severity == "important" {
-			short[g.Lens+"\x00"+g.Where] = shortMessage(g) + droppedSaid(g)
+			short[g.Lens+"\x00"+g.Where] = shortMessage(g)
 		}
 	}
-	value := summaryValue(st, summaryComment(*v, issues, short, lines))
+	value := summaryValue(st, summaryComment(*v, short, lines))
 	if len(lines) > 0 {
 		value["review"] = reviewOf(st, lines)
 	}
@@ -2168,7 +1918,7 @@ func summaryValue(st state, body string) map[string]any {
 // the review stands in its region (forge.FillReview), and a row on its
 // line is short; an engine posting no comment on a line leaves what the
 // region holds: each finding in full.
-func summaryComment(v Review, issues int, short map[string]string, lines []forge.LineComment) string {
+func summaryComment(v Review, short map[string]string, lines []forge.LineComment) string {
 	var b strings.Builder
 	switch v.Warn {
 	case warnOnly: // the run apart (ADR-0050)
@@ -2201,11 +1951,7 @@ func summaryComment(v Review, issues int, short map[string]string, lines []forge
 		}
 		b.WriteString("\n")
 	}
-	b.WriteString(weighedSaid(v.Weighed))
 	b.WriteString(keptSaid(v.Kept))
-	if issues > 0 {
-		fmt.Fprintf(&b, "What lies outside this change goes to %d issues, labelled `needs-triage`: not the author's to fix here.\n\n", issues)
-	}
 	if len(nits) > 0 {
 		b.WriteString("**Nits**, for information: no reply, no fix asked.\n\n")
 		for _, f := range nits {
@@ -2336,7 +2082,7 @@ func held(runDir, repo string, s Settings, st state, v Review) int {
 	if v.Status != verdict.Block || mergeRequest() == nil || !s.ForgeWrites {
 		return final(runDir, v)
 	}
-	fallback := []intent.Intention{summaryIntention(repo, s, st, &v, nil, 0, nil)}
+	fallback := []intent.Intention{summaryIntention(repo, s, st, &v, nil, nil)}
 	if err := intent.Write(filepath.Join(runDir, "in", "fallback.yaml"), fallback); err != nil {
 		return fail(err)
 	}
@@ -2456,7 +2202,7 @@ func testsOf(repo string) testdef.Def {
 type settingInvalid struct{ error }
 
 func settings(runDir string) (Settings, error) {
-	s := Settings{Base: "main", FindingsMax: 10, IssuesMax: 3, DiffLinesMax: 1500, CodeLinesMax: 600, TestsLinesMax: 300, JudgeLinesMax: 200, IssueLinesMax: 160, InternalCode: "warn", TestimonyLines: 1000, QuestionsMax: 3, SpecLinesMax: 300, SpecRounds: 5, SpecsPerRun: 5}
+	s := Settings{Base: "main", FindingsMax: 10, DiffLinesMax: 1500, CodeLinesMax: 600, JudgeLinesMax: 200, IssueLinesMax: 160, InternalCode: "warn", TestimonyLines: 1000, QuestionsMax: 3, SpecLinesMax: 300, SpecRounds: 5, SpecsPerRun: 5}
 	data, err := os.ReadFile(filepath.Join(runDir, "in", "settings.json"))
 	if err != nil {
 		return s, err
@@ -2540,7 +2286,7 @@ func (s Settings) standsFor(lens string) bool {
 // change (docs/adr/0078 §2); changeLenses, those lenses: in ai-findings,
 // one set to block makes the reader block.
 var (
-	goneSettings = []string{"lenses", "lenses-per-push", "commits-per-push", "parts-max", "diff-alone", "judge-at-least-by-role", "verifier", "comment-block-max", "story-words"}
+	goneSettings = []string{"lenses", "lenses-per-push", "commits-per-push", "parts-max", "diff-alone", "judge-at-least-by-role", "verifier", "comment-block-max", "story-words", "tests-lines-max", "issues-max"}
 	changeLenses = []string{"correctness", "edge-cases", "tests", "intent", "claims", "simplicity", "comments", "diff-alone"}
 )
 

@@ -120,7 +120,6 @@ flowchart LR
   mr -- a person merges --> main
   main -- gardening --> mr
   main -- the product owner --> issues
-  mr -- a finding outside the change --> issues
 ```
 
 Each role, from a hook, a script or a CI job: [triggers](docs/triggers.md).

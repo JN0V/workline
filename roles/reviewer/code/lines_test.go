@@ -42,7 +42,7 @@ func TestLineKey(t *testing.T) {
 // engine that posts no comment on a line; one that does replaces it.
 func TestSummaryReviewRegion(t *testing.T) {
 	lines := []forge.LineComment{{Path: "a.go", Line: 4, Key: "correctness/x", Body: "**Important: A returns 1**\n\nwhy it fails"}}
-	body := summaryComment(Review{Summary: "1 findings on the change"}, 0, nil, lines)
+	body := summaryComment(Review{Summary: "1 findings on the change"}, nil, lines)
 	from, end := strings.Index(body, forge.ReviewHere), strings.Index(body, forge.ReviewEnd)
 	if from < 0 || end < from || !strings.Contains(body[from:end], "> why it fails") || !strings.Contains(body[from:end], "`a.go:4`") {
 		t.Fatalf("the region does not hold the finding in full:\n%s", body)

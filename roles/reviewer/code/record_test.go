@@ -236,3 +236,24 @@ func TestMergeKeepsUnprovenGiven(t *testing.T) {
 		t.Errorf("MergeInto lost the unproven given: %+v %v", m, err)
 	}
 }
+
+// A draft's run keeps the last review as it stands, its record and blocks
+// written anew: the line of the tester's answers weighed an older engine
+// wrote after them goes too, never carried forward (#1303).
+func TestKeptReviewDropsTheWeighedLine(t *testing.T) {
+	old := Record{Reviewed: []string{"abc"}, Runs: 1, Blocks: []Block{{Lens: "tests", Where: "a.go:3"}}}
+	for _, text := range []string{
+		"**workline reviewer** — kept.\n\n" + old.String() + "\n<!-- workline:weighed [{\"lens\":\"tests\"}] -->\n\nThe rest.",
+		"**workline reviewer** — kept.\n\n" + Record{Reviewed: []string{"abc"}, Runs: 1}.String() + "\n<!-- workline:weighed [{\"lens\":\"tests\"}] -->\n\nThe rest.",
+	} {
+		rec, err := parseRecord(text)
+		if err != nil {
+			t.Fatal(err)
+		}
+		rec.Runs++
+		got := keptReview(text, "", rec)
+		if strings.Contains(got, "workline:weighed") || !strings.Contains(got, rec.String()) || !strings.Contains(got, "kept.") || !strings.HasSuffix(got, "The rest.") {
+			t.Errorf("kept:\n%s", got)
+		}
+	}
+}

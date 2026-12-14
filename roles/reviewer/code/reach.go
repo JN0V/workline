@@ -43,7 +43,7 @@ func (f fn) key() string { return fmt.Sprintf("%s:%d", f.file, f.from) }
 // once.
 type reacher struct {
 	repo, head string
-	skip       []string // test files: what the tests judge reads apart
+	skip       []string // test files: left out of the code a judge reads
 	files      map[string][]string
 }
 

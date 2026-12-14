@@ -20,9 +20,7 @@ Report each defect as a `finding`:
   fix it, in a sentence.
 - `seen`: what a person using the project sees when it fails — who,
   doing what, sees what —, in plain words, 25 at most: no name from the
-  code, no path. A finding outside the change becomes an issue that opens
-  with it, the cause folded below (the rules an issue is written by: the
-  product owner's `docs/writing.md`).
+  code, no path.
 - `decision`, only for what is no defect but a choice a person makes — a
   trade-off, a design choice, a behaviour the issue leaves open: the
   question to put to them, its cause the open point quoted, in the issue
@@ -31,7 +29,6 @@ Report each defect as a `finding`:
 
 Read the files given whole, not only the lines the change touches: a
 defect in them the change did not cause — there before it — is reported
-too, as any other. The engine tells which belongs to the change from where
-its cause lies, and sends the others to an issue, not to the author.
+too, as any other.
 
 Nothing found is an answer too: `[]`.

@@ -25,11 +25,8 @@ import (
 // review of a change (docs/adr/0078 §2): asked once the rules passed, reading
 // the repository at the change's head, before the verdict is read and
 // applied; what it blocks on blocks, what it warns of warns. No lens nor
-// judge is asked before it: it is shown no point to keep or drop.
+// judge is asked before it.
 type Verified struct {
-	Shown    []string `json:"shown,omitempty"`     // the points shown, C1 first
-	Kept     []string `json:"kept,omitempty"`      // C<n> — why
-	Dropped  []string `json:"dropped,omitempty"`   // C<n> — why
 	Added    []string `json:"added,omitempty"`     // where — why: it blocks
 	Warned   []string `json:"warned,omitempty"`    // where — why: it warns
 	NoAnswer string   `json:"no-answer,omitempty"` // why it gave none
@@ -79,22 +76,15 @@ func (st *state) verifierReads(runDir, repo string, s Settings) error {
 // (#2736); never in the run of only the warning lenses (input `warn:
 // only`, see warnOnly), which gives no verdict.
 func askVerifier(runDir, repo string, v *Review) {
-	st, c, ai, b, shown := state{}, candidates{}, os.Getenv("WORKLINE_AI"), strings.Builder{}, []string{}
+	st, ai := state{}, os.Getenv("WORKLINE_AI")
 	s, err := settings(runDir)
 	if err != nil || v.Subject == "spec" || readJSON(filepath.Join(runDir, "in", "review-state.json"), &st) != nil || st.Warn == warnOnly {
 		return
 	}
-	if st.Held != "" && !verifierOwes(st.Standing, st.Head) || st.Upto != "" {
+	if st.Upto != "" {
 		return
 	}
 	diff, err2 := wholeChange(repo, s, st.Base, st.Head)
-	if err := readJSON(filepath.Join(runDir, "in", "candidates.json"), &c); err != nil && !errors.Is(err, fs.ErrNotExist) { // none: no lens was asked
-		return
-	}
-	for _, f := range points(c) {
-		fmt.Fprintf(&b, "### C%d — %s lens, at %s\n\n%s\n\n%s\n\n", len(shown)+1, f.Lens, f.Where, f.Title, strings.TrimSpace(f.Why+"\n"+f.Decision))
-		shown = append(shown, fmt.Sprintf("C%d %s, at %s: %s", len(shown)+1, f.Lens, f.Where, f.Title))
-	}
 	dir, where := filepath.Join(runDir, "out", "shadow"), "You have no files but this task."
 	err3 := os.MkdirAll(filepath.Join(dir, "in"), 0o755)
 	if agent.ReadsFiles(ai) && errors.Join(err2, err3) == nil {
@@ -117,9 +107,6 @@ func askVerifier(runDir, repo string, v *Review) {
 				read = "You cannot read them: what you were not shown is not reviewed, so never answer that it holds nothing."
 			}
 			task += "\n## Files the change touches, not shown whole above\n\nThe change is past what one task shows. " + read + "\n\n- " + strings.Join(left, "\n- ") + "\n"
-		}
-		if len(shown) > 0 {
-			task += "\n## A first review\n\n" + b.String()
 		}
 		return task, all, shownDiff, left, past
 	}
@@ -144,7 +131,7 @@ func askVerifier(runDir, repo string, v *Review) {
 	if err = errors.Join(err2, err3); err == nil {
 		err = errors.Join(os.WriteFile(filepath.Join(dir, "in", "task-kind"), []byte("verify\n"), 0o644), os.WriteFile(filepath.Join(dir, "in", "task.md"), []byte(task), 0o644))
 	}
-	if v.Verifier = (&Verified{Shown: shown}); err != nil {
+	if v.Verifier = (&Verified{}); err != nil {
 		notRead(v, st, err.Error())
 	}
 }
@@ -154,23 +141,13 @@ func askVerifier(runDir, repo string, v *Review) {
 // the run ends as one whose agent was out of reach, unless it blocks
 // already: the next run asks the reader again.
 func notRead(v *Review, st state, why string) {
-	v.Verifier = &Verified{Shown: v.Verifier.Shown, NoAnswer: why}
+	v.Verifier = &Verified{NoAnswer: why}
 	v.Summary = strings.TrimPrefix(v.Summary+"; the reader gave no answer: "+oneLine(why, 200)+": the change is not reviewed", "; ")
 	v.Complete, v.Record = false, st.Record
 	v.Record.Blocks = st.Standing
 	if v.Status != verdict.Block {
 		v.Status = verdict.BlockedExternal
 	}
-}
-
-// points are the points the verifier is shown, C1 first: every one the
-// lenses raised but nits, whatever its judge said.
-func points(c candidates) []Finding {
-	var out []Finding
-	for _, g := range append(append(slices.Clone(c.Related), c.Outside...), c.Questions...) {
-		out = append(out, slices.DeleteFunc(members(g), func(f Finding) bool { return f.Severity == "nit" })...)
-	}
-	return out
 }
 
 // unverified says that the verifier gave no answer, and why: the review
@@ -205,7 +182,7 @@ func verified(runDir, why string) int {
 	case why != "answered":
 	case len(unread) > 0: // a hold never lost to its form: no answer, asked again
 		why = "a BLOCK line that does not read as `BLOCK <path>:<line> — <why>`: " + oneLine(unread[0], 200)
-	case len(vf.Kept)+len(vf.Dropped)+len(vf.Added)+len(vf.Warned) == 0 && !clean:
+	case len(vf.Added)+len(vf.Warned) == 0 && !clean:
 		why = "refused, in none of its forms: " + oneLine(said, 200)
 	}
 	line := fmt.Sprintf("the reader: %d blocking, %d %s", len(vf.Added), len(vf.Warned), plural(len(vf.Warned), "warning", "warnings"))
@@ -213,11 +190,8 @@ func verified(runDir, why string) int {
 		n := len(vf.Added) + len(vf.Warned)
 		line = fmt.Sprintf("the reader: 0 blocking, %d %s (%d it would block on, ai-findings: warn)", n, plural(n, "warning", "warnings"), len(vf.Added))
 	}
-	if n := len(vf.Kept) + len(vf.Dropped); n > 0 {
-		line += fmt.Sprintf("; of a first review, %d kept, %d dropped", len(vf.Kept), len(vf.Dropped))
-	}
 	if why != "answered" {
-		*vf, line = Verified{Shown: vf.Shown, NoAnswer: why}, "the reader gave no answer: "+oneLine(why, 200)
+		*vf, line = Verified{NoAnswer: why}, "the reader gave no answer: "+oneLine(why, 200)
 	}
 	if err := errors.Join(writeJSON(filepath.Join(runDir, "out", "review.json"), v), os.WriteFile(filepath.Join(dir, "said"), []byte(line+"\n"), 0o644)); err != nil {
 		return fail(err)
@@ -225,13 +199,13 @@ func verified(runDir, why string) int {
 	return 0
 }
 
-// readLines reads the reader's lines into vf: KEEP, DROP, BLOCK and WARN
-// opening a line (a list's mark aside), a reason running on the lines
+// readLines reads the reader's lines into vf: BLOCK and WARN opening a
+// line (a list's mark aside), a reason running on the lines
 // after it. clean is `no blocking defect` alone on its line, in a common
 // variant. unread are holds in another form, or as a heading over a
 // place, never dropped in silence (docs/verifier.md).
 func readLines(said string, vf *Verified) (clean bool, unread []string) {
-	to := map[string]*[]string{"KEEP": &vf.Kept, "DROP": &vf.Dropped, "BLOCK": &vf.Added, "WARN": &vf.Warned}
+	to := map[string]*[]string{"BLOCK": &vf.Added, "WARN": &vf.Warned}
 	var last *string // the item a reason's next line runs on
 	heading := ""    // a block's heading, waiting for the line naming its place
 	for _, l := range strings.Split(said, "\n") {
@@ -352,11 +326,11 @@ func words(fields []string) int {
 	return n
 }
 
-// noPoint tells whether what follows KEEP, DROP or BLOCK names nothing to
-// keep, drop or add (#2736): no word at all, `none` or `nothing` first, or
-// `no` alone, whatever dashes and punctuation go with them (`BLOCK — none.
-// The first review raised nothing.`, `BLOCK none`, `BLOCK: no.`). A place
-// is never called so; `BLOCK — no test calls it` still adds its point.
+// noPoint tells whether what follows BLOCK or WARN names nothing to add
+// (#2736): no word at all, `none` or `nothing` first, or `no` alone,
+// whatever dashes and punctuation go with them (`BLOCK — none. The first
+// review raised nothing.`, `BLOCK none`, `BLOCK: no.`). A place is never
+// called so; `BLOCK — no test calls it` still adds its point.
 func noPoint(rest []string) bool {
 	var words []string
 	for _, f := range rest {
@@ -423,24 +397,19 @@ func applied(runDir, repo string) int {
 }
 
 // applyVerifier applies the verifier's answer to the review (#2392): a
-// point it drops (`DROP C<n> — why`) warns, its reason shown, never
-// deleted; a point it adds (`BLOCK <where> — why`) blocks, an Important
-// of its own; one it keeps is left as it is. Something changed, the
+// point it adds (`BLOCK <where> — why`) blocks, an Important of its own;
+// one it warns of (`WARN <where> — why`) warns. Something changed, the
 // summary comment on the merge request is written again to say it.
 func applyVerifier(runDir, repo string, v *Review) error {
 	s, err := settings(runDir)
 	if err != nil {
 		return err
 	}
-	var c candidates
 	var st state
-	if err := readJSON(filepath.Join(runDir, "in", "candidates.json"), &c); err != nil && !errors.Is(err, fs.ErrNotExist) { // none: no lens was asked
-		return err
-	}
 	if err := readJSON(filepath.Join(runDir, "in", "review-state.json"), &st); err != nil {
 		return err
 	}
-	shown, vf, before := points(c), v.Verifier, v.Status
+	vf, before := v.Verifier, v.Status
 	// The verifier read the change again: what it added before stands no
 	// more but by its answer now (standing keeps it until then), and the
 	// summary counts it no more among the findings of a review before
@@ -462,15 +431,6 @@ func applyVerifier(runDir, repo string, v *Review) error {
 		}
 		v.Summary = strings.Replace(v.Summary, still(v.Stood), still(v.Stood-gone), 1)
 		v.Stood -= gone
-	}
-	for _, d := range vf.Dropped {
-		n, reason := pointOf(d)
-		if n < 1 || n > len(shown) {
-			continue // no point of the review: recorded, nothing to drop
-		}
-		if dropPoint(s, v, shown[n-1], reason) {
-			changed = true
-		}
 	}
 	for _, a := range vf.Added {
 		where, reason := addedOf(a)
@@ -522,54 +482,6 @@ func applyVerifier(runDir, repo string, v *Review) error {
 	return resummarized(runDir, repo, s, st, v, &lensesRead{reader: v.Subject != "spec"})
 }
 
-// dropPoint makes the finding of the change the verifier dropped warn,
-// its reason beside it: its group's row, its comment on its line, its
-// block in the record. It tells whether it found it.
-func dropPoint(s Settings, v *Review, p Finding, reason string) bool {
-	for i, g := range v.Change {
-		ms := members(g)
-		j := slices.IndexFunc(ms, func(f Finding) bool { return f.Lens == p.Lens && f.Where == p.Where && f.Title == p.Title })
-		if j < 0 || ms[j].Dropped != "" {
-			continue
-		}
-		old := verdict.Finding{Rule: g.Lens, Where: g.Where, Level: level(s, g), Message: message(g)}
-		if j == 0 {
-			g.Dropped = reason
-		} else {
-			g.Also = slices.Clone(g.Also)
-			g.Also[j-1].Dropped = reason
-		}
-		v.Change[i] = g
-		if k := slices.Index(v.Findings, old); k >= 0 {
-			v.Findings[k] = verdict.Finding{Rule: g.Lens, Where: g.Where, Level: level(s, g), Message: message(g)}
-		}
-		if level(s, g) != "" {
-			v.Record.Blocks = slices.DeleteFunc(v.Record.Blocks, func(b Block) bool { return b.Lens == g.Lens && b.Where == g.Where })
-		}
-		return true
-	}
-	return false
-}
-
-// level is a group's level in the verdict: blocking ("") while one of its
-// findings blocks, else a warning.
-func level(s Settings, g Finding) string {
-	if slices.ContainsFunc(members(g), s.blocking) {
-		return ""
-	}
-	return "warn"
-}
-
-// pointOf reads `C<n> — why`: n, 0 when it names no point, and why.
-func pointOf(said string) (int, string) {
-	id, why, _ := strings.Cut(said, " ")
-	n, err := strconv.Atoi(strings.TrimPrefix(strings.TrimRight(id, ":,."), "C"))
-	if err != nil || !strings.HasPrefix(id, "C") {
-		return 0, said
-	}
-	return n, reasonOf(why)
-}
-
 // addedOf reads `<where> — why`: where, and why.
 func addedOf(said string) (string, string) {
 	where, why, _ := strings.Cut(said, " ")
@@ -594,20 +506,14 @@ func resummarized(runDir, repo string, s Settings, st state, v *Review, r *lense
 	if err != nil {
 		return err
 	}
-	issues, at := 0, -1
-	for i, in := range intents {
+	at := slices.IndexFunc(intents, func(in intent.Intention) bool {
 		m, _ := in.Value.(map[string]any)
-		switch {
-		case in.Kind == "issue":
-			issues++
-		case in.Kind == "comment" && m["sticky"] == keyOf(st.Warn) && m["issue"] == nil:
-			at = i
-		}
-	}
+		return in.Kind == "comment" && m["sticky"] == keyOf(st.Warn) && m["issue"] == nil
+	})
 	if at < 0 {
 		return nil
 	}
-	intents[at] = summaryIntention(repo, s, st, v, v.Change, issues, r)
+	intents[at] = summaryIntention(repo, s, st, v, v.Change, r)
 	return intent.Write(file, intents)
 }
 

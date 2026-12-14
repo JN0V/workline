@@ -17,8 +17,7 @@ Part of [the reviewer](../README.md): step 8 of [a run](run.md), and what a run 
   lens by lens ([settings](settings.md)).
 - A question for a person neither warns nor blocks, the summary counting
   it.
-- Past `findings-max` on the change, or `issues-max` outside it, the rest
-  is counted.
+- Past `findings-max` on the change, the rest is counted.
 - One summary comment on a merge request, edited each run
   (`forge-writes`), a blocked run's too ([on a merge request](run.md#on-a-merge-request)).
 - A finding that blocks stands until a commit answers it
@@ -75,9 +74,6 @@ each finding that blocked, its cause quoted, beside the commits reviewed
   ([ADR-0020, amended](../../../docs/adr/0020-the-reviewer-finds-the-engine-verifies-the-person-merges.md#amendment-2026-10-28-a-blocks-lens-reads-a-commit-to-its-file)).
 - **It stays** while its lens did not read the change again. One quoted
   from an issue stays until its lens reads the issue again.
-- **The tester answers that no test is needed**: a judge weighs the
-  reason, even with no new commit; the block goes if it holds
-  ([weighed](tester-answers.md)).
 - **Its lens set back to `warn`** (`ai-findings`): it goes.
 - **Resolving its comment on the line does not lift it**: a person who
   disagrees merges where the forge lets them, or sets its lens to `warn`.

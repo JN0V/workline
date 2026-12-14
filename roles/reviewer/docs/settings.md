@@ -18,7 +18,8 @@ Part of [the reviewer](../README.md). Under `roles: {reviewer: {settings: …}}`
 **Gone** with the lenses one reader replaced
 ([ADR-0078](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md)):
 `lenses`, `lenses-per-push`, `commits-per-push`, `parts-max`, `diff-alone`,
-`judge-at-least-by-role`, `verifier`, `comment-block-max`, `story-words`.
+`judge-at-least-by-role`, `verifier`, `comment-block-max`, `story-words`,
+`tests-lines-max`, `issues-max`.
 A project still setting one is told so (`setting-gone`, a warning); the
 run goes on.
 
@@ -54,14 +55,12 @@ issue, the issue's size tier multiplies `diff-lines-max`,
 | Key | Default | |
 |---|---|---|
 | `findings-max` | `10` | the reader's findings shown a run, its holds never cut; the rest counted |
-| `issues-max` | `3` | issues opened a run for what lies outside it |
 | `questions-max` | `3` | questions put to a person a run; the rest counted |
 | `diff-lines-max` | `1500` | lines of the change the reader's task shows; past them, or past three quarters of what the context budget leaves the task, the files not shown whole named and `review-not-whole` said |
 | `code-lines-max` | `600` | lines of changed files a lens is given whole; the others by their hunks |
 | `judge-lines-max` | `200` | lines of code a judge is shown, the rest named; `0`: the 31 lines around the cause |
 | `judge-read-rounds` | `2` | rounds of reads a judge may ask before it answers, 8 at most ([when the judge reads](judge.md#when-the-judge-reads)); `0`: none, a no drops the finding |
 | `judge-read-lines-max` | `400` | lines read for one judge, all its rounds; the rest named; `0`: no read |
-| `tests-lines-max` | `300` | lines of tests a tests-lens judge is shown |
 | `testimony-lines-max` | `1000` | lines of what the author says: every commit's message, whole, and the merge request; a far guardrail |
 | `issue-lines-max` | `160` | lines of the issues the change closes (Need, Example, Steps, Validation, Verification, Scope); also, for the reader, of the people's comments on them and on the merge request, and of the tester's answers |
 | `ai-max-tokens` | `300000` | tokens a run may spend, all calls; the call crossing it is paid; `0`: no cap |

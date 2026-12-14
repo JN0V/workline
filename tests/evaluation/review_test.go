@@ -144,8 +144,8 @@ func readReview(runDir string, res result) (*reviewRun, error) {
 		}
 	}
 	var c struct {
-		Related, Outside, Questions []reviewer.Finding
-		Asked                       []string
+		Related, Questions []reviewer.Finding
+		Asked              []string
 	}
 	data, err := os.ReadFile(filepath.Join(runDir, "in", "candidates.json"))
 	if err == nil {
@@ -161,11 +161,11 @@ func readReview(runDir string, res result) (*reviewRun, error) {
 	// is verified, shown not verified — the judge unsure, its no quoting
 	// nothing found again, its reads or the run's tokens spent (ADR-0045)
 	// — or, gone from it, dropped.
-	var rv struct{ Change, Outside []reviewer.Finding }
+	var rv struct{ Change []reviewer.Finding }
 	kept := map[string]string{}
 	data, err = os.ReadFile(filepath.Join(runDir, "in", "review.json"))
 	reviewed := err == nil && json.Unmarshal(data, &rv) == nil
-	for _, f := range flat(rv.Change, rv.Outside) {
+	for _, f := range flat(rv.Change) {
 		kept[reviewer.JudgeKey(f)] = f.Verified
 	}
 	keys := map[string]string{} // a finding's line, lens and title → the judge's question
@@ -203,7 +203,7 @@ func readReview(runDir string, res result) (*reviewRun, error) {
 			judgeCalls = append(judgeCalls, key)
 		}
 	}
-	for _, f := range flat(c.Related, c.Outside) {
+	for _, f := range flat(c.Related) {
 		key, judged := keys[reviewer.JudgeKey(f)]
 		lensAt[key] = f.Lens
 		said := ""
@@ -287,8 +287,6 @@ type lensTally struct {
 	FP        int // important findings it raised on the change that nothing planted, shown
 	Nits      int // nits it raised on the change that nothing planted, shown
 	Dropped   int // findings it raised that nothing planted, refused by the judge
-	Outside   int // important findings it raised outside the change
-	Opened    int // of them, verified: an issue each on a forge
 	Answers   int // findings it answered, before any check
 	Unfounded int // dropped, their quote not found again
 	In, Out   int // tokens: its call and its findings' judges
@@ -301,11 +299,11 @@ type lensTally struct {
 	Judges      int // judge calls on its findings, a round of reads each
 }
 
-var tallyFields = []string{"planted", "found", "own", "judge-no", "fp", "nits", "dropped", "outside", "opened", "answers", "unfounded", "in", "out",
+var tallyFields = []string{"planted", "found", "own", "judge-no", "fp", "nits", "dropped", "answers", "unfounded", "in", "out",
 	"own-verified", "fp-verified", "unsure", "questions", "judges"}
 
 func (t *lensTally) values() []*int {
-	return []*int{&t.Planted, &t.Found, &t.Own, &t.JudgeNo, &t.FP, &t.Nits, &t.Dropped, &t.Outside, &t.Opened, &t.Answers, &t.Unfounded, &t.In, &t.Out,
+	return []*int{&t.Planted, &t.Found, &t.Own, &t.JudgeNo, &t.FP, &t.Nits, &t.Dropped, &t.Answers, &t.Unfounded, &t.In, &t.Out,
 		&t.OwnVerified, &t.FPVerified, &t.Unsure, &t.Questions, &t.Judges}
 }
 
@@ -389,12 +387,6 @@ func scoreReview(rc *reviewCase, rr *reviewRun) (passed int, failed []string, me
 		what := "planted"
 		switch {
 		case !f.Related:
-			if f.Severity == "important" {
-				t.Outside++
-				if f.Judged == "yes" {
-					t.Opened++
-				}
-			}
 			what = "outside, unplanted"
 			if i := at(rc.Outside, f); i >= 0 {
 				what = "outside, planted " + rc.Outside[i].Kind
@@ -444,9 +436,6 @@ func scoreReview(rc *reviewCase, rr *reviewRun) (passed int, failed []string, me
 		for _, f := range rr.Findings {
 			if !f.Related && at([]plant{o}, f) == 0 {
 				got = "raised by " + f.Lens + ", judge " + orDash(f.Judged)
-				if f.Judged == "yes" {
-					got = "opened by " + f.Lens
-				}
 			}
 		}
 		outside = append(outside, fmt.Sprintf("%s:%s=%s", o.Lens, o.Kind, got))

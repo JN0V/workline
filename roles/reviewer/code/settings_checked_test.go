@@ -57,14 +57,15 @@ func TestInternalCodeLevelByEnforce(t *testing.T) {
 	}
 }
 
-// The rules deleted with their settings (comment-block-max, story-words):
-// a project still setting them is told, the run goes on.
+// The rules deleted with their settings (comment-block-max, story-words),
+// and issues-max, the reviewer opening no issue any more: a project still
+// setting them is told, the run goes on.
 func TestDeletedRulesSettingsSaidGone(t *testing.T) {
-	s, err := settingsFrom(t, `{"comment-block-max": 8, "story-words": ["\\bused to\\b"]}`)
+	s, err := settingsFrom(t, `{"comment-block-max": 8, "story-words": ["\\bused to\\b"], "issues-max": 5}`)
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, k := range []string{"`comment-block-max`", "`story-words`"} {
+	for _, k := range []string{"`comment-block-max`", "`story-words`", "`issues-max`"} {
 		if !slices.Contains(s.Gone, k) {
 			t.Errorf("gone %q: want %s among them", s.Gone, k)
 		}

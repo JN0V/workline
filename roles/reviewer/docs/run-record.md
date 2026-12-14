@@ -25,8 +25,6 @@ Part of [a run on code](run.md): step 3, what a review answered whole is not ask
 - Beside it on a merge request, a line per finding judged, every
   run's, for the weekly sample; kept even when the record does not
   read ([more](verdict.md#every-finding-judged-kept-for-the-weekly-sample)).
-- And a line of the tester's answers a judge weighed, so the same
-  reason is weighed once ([more](tester-answers.md)).
 
 ### Rebases, merges and pushes
 
