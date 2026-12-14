@@ -131,3 +131,31 @@ func TestPairSpecLackReachesProductOwner(t *testing.T) {
 		t.Errorf("the product owner's second task holds no finding on what the spec lacks:\n%s", task)
 	}
 }
+
+// TestPairSpecParaphrasedQuoteReachesProductOwner: the product owner
+// refines the MQTT issue; the spec reviewer finds its Scope names a
+// HomeAssistant change the issue leaves undecided, an Important, but
+// quotes the issue's line reworded, not verbatim. Step 3's expectation
+// (inventory R13, R14, to the prompt): the finding reaches the product
+// owner's next task, which takes the file out; the issue goes to the
+// tester after. Today it is dropped as founded on nothing in the issue,
+// said as a warning, and the issue goes to the tester with the file in
+// its Scope.
+func TestPairSpecParaphrasedQuoteReachesProductOwner(t *testing.T) {
+	t.Skip("red: issues/spec-finding-paraphrased-quote-dropped.md (draft)")
+	p := newPair(t, chainConfig, mqttIssue(), map[string][]string{
+		"product-owner": {"product-owner-scope.yaml", "product-owner-scope-rewrite.yaml"},
+		"reviewer":      {"reviewer-scope-paraphrased.yaml", "reviewer-clean.yaml"},
+		"judge":         {"judge-yes.yaml"},
+	})
+	is := p.until(4, "needs-tests", needsTests)
+	if got, want := p.chain(), []string{"product-owner", "reviewer", "product-owner", "reviewer"}; !slices.Equal(got, want) {
+		t.Errorf("roles asked %v, want %v", got, want)
+	}
+	if p.count("product-owner") > 1 && !strings.Contains(p.taskOf("product-owner", 2), "The Scope names a HomeAssistant change") {
+		t.Errorf("the product owner's second task holds no finding:\n%s", p.taskOf("product-owner", 2))
+	}
+	if strings.Contains(is.Body, "HomeAssistant.h") {
+		t.Errorf("the issue went to the tester with the HomeAssistant file in its Scope:\n%s", is.Body)
+	}
+}
