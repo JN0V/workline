@@ -12,7 +12,8 @@ type red struct{ prop, issue string }
 // all hold is skipped, "red:" and its issues (ADR-0078, step 2,
 // decision 3). A seeded run's failure is never red: under seeds, a
 // trace named here is still held to the properties that hold whatever
-// the agent answers, up to the tick its first one breaks.
+// the agent answers, up to the tick its first one breaks. Each red
+// names an engine bug: a fix of the engine alone turns it green.
 var reds = map[string][]red{
 	// Refine, acted on, nothing more to run: the silent park after a
 	// read that changed the issue, neither readied nor asked. A first
@@ -21,20 +22,24 @@ var reds = map[string][]red{
 	// its question assumed in the trial, nothing waits on a person at
 	// tick 0. Then the scripted person answers, the product owner
 	// readies it, and it goes on to Done.
-	"trial-33": {{pI1, "#1070"}},
+	"trial-33": {{pI1, silentPark}},
 	// The first read waits on its reporter, who answers; the product
 	// owner's next answer refines its Scope and readies nothing, then
 	// the silent park as #33's: the spec reviewer that woke it again in
 	// the trial is not on the simulator's line.
-	"trial-19-replay": {{pI1, "#1070"}, {pEnd, "#1070"}},
-	"trial-20-replay": {{pI1, "#1070"}, {pEnd, "#1070"}},
-	"trial-36-replay": {{pI1, "#1070"}, {pEnd, "#1070"}},
+	"trial-19-replay": {{pI1, silentPark}, {pEnd, silentPark}},
+	"trial-20-replay": {{pI1, silentPark}, {pEnd, silentPark}},
+	"trial-36-replay": {{pI1, silentPark}, {pEnd, silentPark}},
 	// The product owner names WebUI.h, given at once in its step; its
 	// text on top, a person's edit of the import, is its Need (#2554).
 	// Then the same silent park after an acting read.
-	"trial-37-replay": {{pI1, "#1070"}, {pEnd, "#1070"}},
+	"trial-37-replay": {{pI1, silentPark}, {pEnd, silentPark}},
 	// #35: given the folder it named, the product owner's next answer
 	// quotes nothing and drafts nothing (#1875); the scripted person
 	// answers the wait, and its read after acts: the silent park.
-	"trial-35-replay": {{pI1, "#1070"}, {pEnd, "#1070"}},
+	"trial-35-replay": {{pI1, silentPark}, {pEnd, silentPark}},
 }
+
+// silentPark: an issue in refine whose product owner's read acted,
+// readied nothing and asked nothing, has no status (cause F).
+const silentPark = "#2917"
