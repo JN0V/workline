@@ -61,11 +61,23 @@ prepare)
   sha=$(git -C "$root" rev-parse --verify -q "$candidate^{commit}") || { echo "refused: no commit $candidate" >&2; exit 3; }
   src=$dir/workline-src
   [ -e "$src" ] && { echo "refused: $src is there: one candidate a round folder" >&2; exit 3; }
-  git -C "$root" worktree prune
-  git -C "$root" worktree add -q --detach "$src" "$sha"
+  # A folder prepared before holds its candidate: another is refused before
+  # anything is built, the copies' hooks calling bin/workline by its path.
+  if [ -f "$dir/round.yaml" ]; then
+    was=$(sed -n 's/^candidate: //p' "$dir/round.yaml")
+    [ "$was" = "$sha" ] || { echo "refused: $dir holds a round on ${was:0:9}, not ${sha:0:9}: one candidate a round folder" >&2; exit 3; }
+  fi
+  # -f takes back this path alone when a killed run left it registered.
+  git -C "$root" worktree add -f -q --detach "$src" "$sha"
   trap 'git -C "$root" worktree remove --force "$src" 2>/dev/null || true' EXIT
   mkdir -p "$dir/bin" "$dir/tmp"
-  (cd "$src" && GOTMPDIR=$dir/tmp go build -o "$wl" ./cmd/workline)
+  (cd "$src" && GOTMPDIR=$dir/tmp go build -o "$wl.new" ./cmd/workline)
+  if [ -f "$dir/round.yaml" ] && [ "$("$wl.new" version)" != "$(sed -n 's/^workline: //p' "$dir/round.yaml")" ]; then
+    rm -f "$wl.new"
+    echo "refused: the engine built at ${sha:0:9} is not the one $dir/round.yaml names" >&2
+    exit 3
+  fi
+  mv -f "$wl.new" "$wl"
   echo "the candidate: ${sha:0:9}, $("$wl" version)"
   (cd "$root" && go run ./tests/evaluation/round -dir "$dir" -workline "$wl" -candidate "$sha" ${only:+-only "$only"})
   ;;
