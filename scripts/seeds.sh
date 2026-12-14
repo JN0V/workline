@@ -46,6 +46,7 @@ mkdir -p "$out"
 out=$(cd "$out" && pwd)
 src=$out/src
 rm -rf "$src"
+git -C "$root" worktree prune   # one a run killed before its cleanup
 git -C "$root" worktree add -q --detach "$src" "$sha"
 trap 'git -C "$root" worktree remove --force "$src" 2>/dev/null || true' EXIT
 mkdir -p "$out/tmp"
