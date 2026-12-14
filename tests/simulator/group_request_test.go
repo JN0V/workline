@@ -300,7 +300,7 @@ func TestGroupRequestOffAnswersInform(t *testing.T) {
 // reviewed. Whether the reader is asked again on the same head is not
 // checked here: the pair's review judges a head once (pair.review).
 func TestGroupRequestReaderNoAnswerIsSaid(t *testing.T) {
-	t.Skip("red: draft: reader-no-answer-stalls-the-pull-request")
+	t.Skip("red: #2927")
 	p := newPair(t, chainConfig, eventBusIssue(), eventBusAnswers("developer-eventbus-fix.yaml"))
 	p.agent.answers["reviewer"] = append(p.agent.answers["reviewer"], answerFile(t, "reviewer-reader-times-out.yaml"))
 	mr := p.toDeveloperRequest()
@@ -331,7 +331,7 @@ func TestGroupRequestReaderNoAnswerIsSaid(t *testing.T) {
 // is not checked here: the pair's review judges a head once
 // (pair.review).
 func TestGroupRequestNoFixRoundOnABlockMoves(t *testing.T) {
-	t.Skip("red: draft: no-fix-round-on-a-block-stalls")
+	t.Skip("red: #2926")
 	p := newPair(t, chainConfig, eventBusIssue(), eventBusAnswers("developer-eventbus-fix-zero.yaml", "developer-eventbus-fix.yaml", "developer-eventbus-holds-wrong.yaml"))
 	p.agent.answers["reviewer"] = append(p.agent.answers["reviewer"], answerFile(t, "reviewer-blocks-zero.yaml"), answerFile(t, "reviewer-blocks-zero-stale.yaml"))
 	mr := p.toDeveloperRequest()

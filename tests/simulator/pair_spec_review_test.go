@@ -142,7 +142,7 @@ func TestPairSpecLackReachesProductOwner(t *testing.T) {
 // said as a warning, and the issue goes to the tester with the file in
 // its Scope.
 func TestPairSpecParaphrasedQuoteReachesProductOwner(t *testing.T) {
-	t.Skip("red: draft: spec-finding-paraphrased-quote-dropped")
+	t.Skip("red: #2928")
 	p := newPair(t, chainConfig, mqttIssue(), map[string][]string{
 		"product-owner": {"product-owner-scope.yaml", "product-owner-scope-rewrite.yaml"},
 		"reviewer":      {"reviewer-scope-paraphrased.yaml", "reviewer-clean.yaml"},
