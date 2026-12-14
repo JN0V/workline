@@ -1,0 +1,13 @@
+contract: 1
+name: reads-twice
+mission: A role of the tests only, made of this file and its two prompts, whose answer a second reader reads before it is applied, as its `second-reader` says.
+
+events: [schedule]
+requires: [git]
+model: {capability: writing, tier: standard, effort: medium}
+duties:
+  reads: ["**"]
+  writes: ["docs/**"]
+intentions: [patch, note]
+without-ai: pass
+second-reader: true

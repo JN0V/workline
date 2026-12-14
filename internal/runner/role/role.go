@@ -46,6 +46,16 @@ type Role struct {
 	// again. A tester's answer of a 1,000-line file was written whole
 	// again for one test green on the base (the 12-11 held-out run).
 	ReAsk string `yaml:"re-ask"`
+	// Asks is how often a run asks its agent again, at most, for an
+	// answer it could not read or one post refused as mendable (`again`):
+	// unset, once (MaxAsks). The tester's is 3: with no Draft at once,
+	// 7 of 45 runs, then 1.
+	Asks int `yaml:"asks"`
+	// SecondReader: the role's first answer holding a patch, on an issue
+	// or its moment, is read by a second reader before its proof, from
+	// the role's second-reader.md; its objection asks the role once more
+	// (docs/spec/role-contract.md). Unset, nothing reads it twice.
+	SecondReader bool `yaml:"second-reader"`
 	// Acts are the kinds of act the role declares it applies: a proposal
 	// holding another kind is refused whole. Unset, any of its intentions
 	// is one, and a record's kind is the intention's.
@@ -196,6 +206,9 @@ func Load(rolesDir, name string) (*Role, error) {
 	default:
 		return nil, fmt.Errorf("role %q: re-ask %q is none of %s, %s", name, r.ReAsk, PatchWhole, ReAskDelta)
 	}
+	if r.Asks < 0 {
+		return nil, fmt.Errorf("role %q: asks %d is below 0", name, r.Asks)
+	}
 	switch r.PatchShape {
 	case "", PatchDiff, PatchWhole:
 	default:
@@ -264,6 +277,15 @@ func (r *Role) ForTask(kind string) *Role {
 	out.InstructionFacet = t.Instruction
 	out.TaskIntentions = slices.Clone(t.Intentions)
 	return &out
+}
+
+// MaxAsks is how often a run asks its agent again, at most (Asks): once
+// when the role says nothing.
+func (r *Role) MaxAsks() int {
+	if r.Asks <= 0 {
+		return 1
+	}
+	return r.Asks
 }
 
 // Asked is the role as the agent is asked: the intentions its task allows

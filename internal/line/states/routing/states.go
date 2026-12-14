@@ -19,6 +19,11 @@ type State struct {
 	Label string `yaml:"label"`
 	Role  string `yaml:"role,omitempty"`
 	Next  string `yaml:"next,omitempty"`
+	// Needs names the state whose role writes an issue's acceptance
+	// tests before this state's role takes it (the shipped ready's:
+	// tests): one here still without them goes back there, by rule, and
+	// is not counted in this state's limit. None: nothing is waited for.
+	Needs string `yaml:"needs,omitempty"`
 }
 
 // StateOf is the state an issue's labels say: the first row of the table
@@ -106,6 +111,9 @@ func checkStates(states []State) error {
 	for _, s := range states {
 		if s.Next != "" && !names[s.Next] {
 			return fmt.Errorf("routing.states: %s goes next to %q, which is no state", s.Name, s.Next)
+		}
+		if s.Needs != "" && (!names[s.Needs] || s.Needs == s.Name) {
+			return fmt.Errorf("routing.states: %s needs %q, which is no other state", s.Name, s.Needs)
 		}
 	}
 	return nil

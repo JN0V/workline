@@ -153,10 +153,12 @@ func (t *tally) proved(b forge.Backlog, id int, comments []string) (bool, error)
 }
 
 // testsFirst says whether an issue in state s waits for its acceptance
-// tests before the developer takes it, as the developer reads it: the
-// developer's state, where the project routes the tester.
+// tests before its role takes it, as the developer reads it: a state
+// that needs them (`needs`), where the project routes the role of the
+// state that writes them (the shipped ready, and the tester).
 func testsFirst(cfg *routing.Config, s routing.State) bool {
-	return s.Role == developerRole && cfg.Runs(testerRole)
+	t, ok := cfg.State(s.Needs)
+	return s.Needs != "" && ok && t.Role != "" && cfg.Runs(t.Role)
 }
 
 // untested says whether issue is, in state s, still waits for its tests:
@@ -178,14 +180,15 @@ func untested(cfg *routing.Config, b forge.Backlog, t *tally, s routing.State, i
 // "" when it counts. An issue whose Scope overlaps a claim holding code
 // waits on that claim, in the state after (#952). open: the open issues.
 func apart(cfg *routing.Config, b forge.Backlog, t *tally, s routing.State, is forge.Issue, open []forge.Issue, isOpen map[int]bool) (string, error) {
-	if s.Role != developerRole {
-		return "", nil
-	}
-	if len(record.Waiting(is, isOpen)) > 0 || len(record.Parts(is)) > 0 {
+	developer := s.Role == developerRole
+	if developer && (len(record.Waiting(is, isOpen)) > 0 || len(record.Parts(is)) > 0) {
 		return "it waits on another issue", nil
 	}
 	if u, err := untested(cfg, b, t, s, is, nil); err != nil || u {
 		return "it waits for its tests", err
+	}
+	if !developer {
+		return "", nil
 	}
 	if doing, ok := cfg.State(s.Next); ok && s.Next != "" {
 		held, err := t.held(b, doing, open)
@@ -285,17 +288,17 @@ func waiting(res *Result, s routing.State, why string, rec Record, where string,
 	return &StateWrite{Issue: id, Record: rec, Waits: why}
 }
 
-// testsState is the state whose role, the tester, moves an issue into
-// s: where a ready issue without its tests goes back; false when the
-// table has none, or the project does not route the tester on issue.
+// testsState is the state s needs (`needs`), whose role, the tester in
+// the shipped table, writes an issue's tests: where a ready issue
+// without them goes back; false when s needs none, or the project does
+// not route that state's role on issue.
 func testsState(cfg *routing.Config, s routing.State) (routing.State, bool) {
-	for _, t := range cfg.States {
-		if t.Next == s.Name && t.Role == testerRole {
-			_, role, _ := cfg.Wakes([]string{t.Label}, IssueEvent)
-			return t, role == testerRole
-		}
+	t, ok := cfg.State(s.Needs)
+	if s.Needs == "" || !ok || t.Role == "" {
+		return routing.State{}, false
 	}
-	return routing.State{}, false
+	_, role, _ := cfg.Wakes([]string{t.Label}, IssueEvent)
+	return t, role == t.Role
 }
 
 // retest checks issue is, in the developer's state s, for its tests: one

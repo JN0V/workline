@@ -1,0 +1,34 @@
+case: routing/state-without-needs-sends-nothing-to-tests
+about: >
+  A project's own table whose ready state names no `needs` sends no
+  issue there to its tests: the developer's state waits for the
+  tester's tests only where the table says so, as the shipped one does
+  (`needs: tests`). An issue in ready whose Validation names a
+  scenario, no tester's Draft nor proof kind standing for it, wakes the
+  developer.
+given:
+  repo: tested
+  config:
+    routing:
+      events: {issue: [tester, developer]}
+      states:
+        - {name: blocked, label: "workline:blocked"}
+        - {name: doing, label: "workline:developing"}
+        - {name: ready, label: "workline:ready", role: developer, next: doing}
+        - {name: tests, label: "workline:needs-tests", role: tester, next: ready}
+  forge:
+    issues:
+      - id: 1
+        title: "Add"
+        labels: ["workline:ready"]
+        body: "## Need\n\nI want to add.\n\n## Validation\n\n- **Two and three:** Given the library, When I add 2 and 3, Then I get 5.\n"
+run: {route: reconcile, open-merge-request: true, ai: "fake:tester-two-scenarios", input: {reconcile: list}}
+expect:
+  status: pass
+  agent-calls: 0
+  findings:
+    - {rule: state-wakes, level: info, where: "#1", message: "its state, ready, wakes the developer"}
+  no-findings: [{rule: state-untested}]
+  forge:
+    issues:
+      - {id: 1, labels: ["workline:ready"], comments: 0}

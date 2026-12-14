@@ -1,0 +1,19 @@
+case: engine/role-second-reader-reads-the-answer
+about: "A role's `second-reader: true` has its first answer holding a patch read by a second reader, from the role's second-reader.md and a task holding the answer, before the answer is applied: two calls; here it says NO OBJECTION, and the first answer is applied as it is. A role that omits it is asked once."
+given: {repo: basic}
+run:
+  role: reads-twice
+  event: schedule
+  ai: |-
+    cmd:prompt=$(cat)
+    case "$prompt" in
+    *"NO OBJECTION"*) echo '- note: NO OBJECTION' ;;
+    *) printf '%s\n' '- patch: |' '    --- /dev/null' '    +++ b/docs/note.md' '    @@ -0,0 +1 @@' '    +A small project.' ;;
+    esac
+expect:
+  status: pass
+  agent-calls: 2
+  applied: [patch]
+  files: {"docs/note.md": {contains: "A small project."}}
+  run-files:
+    second-reader/in/task.md: {contains: "+A small project."}
