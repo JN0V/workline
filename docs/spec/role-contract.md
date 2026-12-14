@@ -477,7 +477,9 @@ token), **apply** (trusted, no AI key).
    may narrow the proposals in `out/intentions.yaml` — a place it refuses
    taken out, the rest kept — rather than block for the whole task to be
    asked again (the documentalist, ADR-0014 step 4); what it leaves there is
-   what is applied, held to the same catalogue and bounds. Where its pre
+   what is applied, held to the same catalogue and bounds; claims it leaves
+   with every patch taken out cite nothing and go with them, never an
+   error. Where its pre
    gave the agent a worktree, `post` writes them from its diff, even when
    the agent answered none (ADR-0056); its closing words never fail the
    call there: a YAML list among prose is read alone, and words that do
