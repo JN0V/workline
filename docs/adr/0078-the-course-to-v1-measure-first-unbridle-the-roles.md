@@ -22,7 +22,9 @@
   2026-12-12, [no line target; nothing kept that serves
   nothing](#amendment-2026-12-12-no-line-target-nothing-kept-that-serves-nothing);
   2026-12-13, [step 2 decided, shorter gates, V1 on 12-18 at the
-  earliest](#amendment-2026-12-13-step-2-decided-shorter-gates-v1-on-12-18-at-the-earliest)
+  earliest](#amendment-2026-12-13-step-2-decided-shorter-gates-v1-on-12-18-at-the-earliest);
+  2026-12-14, [the tester on Opus, under the
+  bar](#amendment-2026-12-14-the-tester-on-opus-under-the-bar)
 - **Amends, until the V1 decision:**
   [ADR-0068 §5](0068-the-line-steps-back-on-its-own-drift.md#5-the-persons-assistant-goes-through-the-line):
   a body of work on workline is built by sessions as contributor pull
@@ -1164,6 +1166,20 @@ From [the review's
     "a role's '8 of 10' (§1) stays as written";
   - [phase 5](#phase-5-proof-and-the-v1-decision), the V1 decision:
     "four roles at 8 of 10 by §1's definition".
+
+## Amendment 2026-12-14: the tester on Opus, under the bar
+
+Decided by the maintainer on 2026-12-14.
+
+- **The tester runs Opus at medium effort** (`tier: frontier`,
+  `effort: medium`), its writer and its second reader, at +0.50: 6.17
+  against Sonnet high's 5.67 on decision 17's five held-out cases,
+  3 runs each, the same fresh tokens (1.79M against 1.88M)
+  ([the measure](../research/models-measured.md#the-tester-on-opus-2026-12-14)).
+- **Under the bar**: [decision 17](#step-3-the-testers-lot-and-its-model)
+  asked +1 point at most 2 times the fresh tokens. Chosen anyway: the
+  same fresh tokens, better on two cases.
+- **Decision 17** keeps its text as written.
 
 ## Gate log
 
