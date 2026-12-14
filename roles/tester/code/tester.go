@@ -17,6 +17,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 	"unicode/utf8"
 
@@ -265,7 +266,7 @@ func prove(repo, base string, s Settings) proven {
 			Findings: []verdict.Finding{*noReport}})
 	}
 	reader := &redFirst{repo: repo, base: ch.base, issue: s.issue,
-		code: onceString(func() string {
+		code: sync.OnceValue(func() string {
 			if !onHead {
 				return ""
 			}
@@ -1082,18 +1083,6 @@ func testFiles(repo, head string) func(string) string {
 		c, _ := gitcmd.Output(repo, "show", head+":"+file)
 		read[file] = c
 		return c
-	}
-}
-
-// onceString is f, run the first time alone.
-func onceString(f func() string) func() string {
-	var done bool
-	var v string
-	return func() string {
-		if !done {
-			v, done = f(), true
-		}
-		return v
 	}
 }
 
