@@ -1,0 +1,6 @@
+# Rebuilt from #1356 (an answered finding held again; inventory row R15):
+# the reviewer repeats its block on the head that fixed it. Here
+# reviewer-blocks-zero.yaml's block, given again on the round's head,
+# whose subscribe skips 0 (developer-eventbus-fix.yaml).
+- note: |
+    BLOCK DomoticsCore-Core/include/DomoticsCore/EventBus.h:17 — after the counter wraps, subscribe hands out 0, the number no subscription holds; nothing skips it
