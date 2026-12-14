@@ -12,8 +12,8 @@ sources:
   - roles/developer/code/conflict.go#mergePost
   - roles/developer/code/proof.go
   - roles/developer/code/bounds.go
-checked: 0bbe8345
-verified: human:JN0V
+checked: 624716770
+verified: agent:documentalist
 ---
 # Developer
 
