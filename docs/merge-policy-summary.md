@@ -4,8 +4,8 @@ sources:
   - internal/line/landing/merge.go#heldByConversations
   - internal/line/landing/merge.go#resolveAccepted
   - internal/line/landing/merge.go#personsCommentOpen
-checked: e81df7b34
-verified: agent:claude-code
+checked: 624716770
+verified: agent:documentalist
 ---
 # What the merge summary says
 

@@ -6,8 +6,8 @@ sources:
   - internal/line/landing/routine.go#RoutineKinds
   - internal/line/landing/merge.go#OwnCommit
   - internal/forge/local_merge.go#LocalApp
-checked: 3f432ab14
-verified: agent:claude-code
+checked: 624716770
+verified: agent:documentalist
 ---
 # Routine work at `normal`
 

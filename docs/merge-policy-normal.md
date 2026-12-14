@@ -5,8 +5,8 @@ sources:
   - internal/line/landing/code.go#steersAny
   - internal/machine/doctor/guard.go#guardedList
   - internal/line/landing/merge.go#mergePolicy
-checked: 3f432ab14
-verified: agent:claude-code
+checked: 624716770
+verified: agent:documentalist
 reader: efab3a2a0b35
 judged-in-parts: 87b34bc
 ---

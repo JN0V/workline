@@ -4,9 +4,8 @@ sources:
   - internal/line/states/seconds.go#Measure
   - defaults/routing.yaml#budgets.queue
   - internal/line/landing/merge.go#ownQueue
-checked: 3f432ab14
-judged: e4550b8
-verified: agent:claude-code
+checked: 624716770
+verified: agent:documentalist
 ---
 # A merge queue or a merge train
 

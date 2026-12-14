@@ -4,8 +4,8 @@ sources:
   - internal/line/landing/merge.go#heldByConversations
   - internal/line/states/states.go#roundsDue
   - internal/line/states/decide.go#decide
-checked: e81df7b34
-verified: agent:claude-code
+checked: 624716770
+verified: agent:documentalist
 ---
 # Troubleshooting: the line and the merge
 

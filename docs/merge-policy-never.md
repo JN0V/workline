@@ -3,8 +3,8 @@ sources:
   - internal/line/landing/merge.go#mergePolicy
   - internal/line/landing/merge.go#forkGuarded
   - internal/line/landing/merge.go#releaseRebuild
-checked: e81df7b34
-verified: agent:claude-code
+checked: 624716770
+verified: agent:documentalist
 ---
 # Never without a person's yes: a release, a fork
 
