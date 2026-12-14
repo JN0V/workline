@@ -82,7 +82,7 @@ func (l fakeLines) postLines(id int, _, _ string, _ shown, comments []LineCommen
 			return err
 		}
 		for _, c := range comments {
-			it.Threads = append(it.Threads, FakeThread{Path: c.Path, Line: c.Line, Body: c.withKey()})
+			it.Threads = append(it.Threads, FakeThread{Path: c.Path, Line: c.Line, Body: c.withKey(), Created: dated()})
 		}
 		s.Reviews++
 		n = s.Reviews

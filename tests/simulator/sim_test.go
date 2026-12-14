@@ -120,14 +120,16 @@ var traces = func() []trace {
 		// Needs input, from each source: the engine (the product owner's
 		// files), the product owner (the tester's no test), a person (the
 		// product owner's question, unanswered: the issue waits on its
-		// reporter). The developer's file beyond its Scope asks no one:
-		// applied, listed (ADR-0065, change 2).
+		// reporter, then past acts.ask.wait, 24 h from the question's
+		// comment as the forge dates it, the product owner takes its
+		// assumption, and the issue goes on to Done). The developer's file
+		// beyond its Scope asks no one: applied, listed (ADR-0065, change 2).
 		trace{name: "trial-35-needs-engine", file: "trial-35", fresh: true, end: "done", by: one("product-owner", needsEngine)},
 		trace{name: "trial-35-needs-po-test", file: "trial-35", fresh: true, end: "done", by: one("tester", needsRole)},
 		// #1047, #1059: the tester short of code says what it lacks.
 		trace{name: "trial-35-tester-needs", file: "trial-35", fresh: true, end: "done", by: one("tester", needsEngine)},
 		trace{name: "trial-35-needs-po-code", file: "trial-35", fresh: true, end: "done", by: one("developer", needsRole)},
-		trace{name: "trial-35-needs-person", file: "trial-35", fresh: true, end: "waiting:", by: one("product-owner", needsPerson), who: person{silent: true}},
+		trace{name: "trial-35-needs-person", file: "trial-35", fresh: true, end: "done", by: one("product-owner", needsPerson), who: person{silent: true}},
 		// #2780: the person's yes lands on #34's drafts, then the product
 		// owner's agent would ask the person: the engine readies it with
 		// no agent, so no question is posted that nothing waits on (seed

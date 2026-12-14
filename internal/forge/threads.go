@@ -79,7 +79,7 @@ func (f *Fake) Reply(id int, thread, body string) error {
 		}
 		for i := range it.Threads {
 			if it.Threads[i].ID == thread || it.Threads[i].ID == "" && strconv.Itoa(i+1) == thread {
-				it.Threads[i].Replies = append(it.Threads[i].Replies, FakeComment{Body: body})
+				it.Threads[i].Replies = append(it.Threads[i].Replies, FakeComment{Body: body, Created: dated()})
 				return nil
 			}
 		}

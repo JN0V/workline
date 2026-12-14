@@ -181,7 +181,11 @@ step 1):
 
 - **In process**: `tests/simulator/` calls the line's reconcile K ticks in
   a row, on the fake forge, its clock fixed by `WORKLINE_CLOCK`, with one
-  fake agent whose state lasts across the ticks (`hook:<name>`).
+  fake agent whose state lasts across the ticks (`hook:<name>`). The
+  fake forge dates the line's comments on that clock, as a forge dates
+  each, so a delay counted from the line's own question or drafts runs
+  over the ticks; on the machine's clock it dates none, so a case's
+  output stays the same from run to run.
 - **Frozen traces**: `traces/*.json`, real issues exported read-only, as
   the fake forge's file; their pull requests' branches in origin. The
   trial's issues, and workline's own eleventh run (three bugs merged with
@@ -248,7 +252,9 @@ step 1):
   ([#2767](https://github.com/JN0V/workline/issues/2767)). On an issue,
   a seed draws when: at once, a tick or two late, or never; a trace
   with no seed has one who answers at once (never, for
-  `trial-35-needs-person`). A pull request's yes comes at once,
+  `trial-35-needs-person`: its question unanswered 24 h, the product
+  owner takes its assumption, and it goes on to Done). A pull
+  request's yes comes at once,
   whatever the seed. A blocked issue is left as it is.
 - **A silent twin**: `trial-34-silent` is `trial-34` with a person who
   never answers: it ends waiting on a person's yes on its drafts
