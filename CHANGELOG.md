@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.108.0](https://github.com/JN0V/workline/compare/v0.107.1...v0.108.0) (2026-12-14)
+
+
+### Features
+
+* **tester:** Opus at medium effort, the owner's choice ([#2938](https://github.com/JN0V/workline/issues/2938)) ([fbb744b](https://github.com/JN0V/workline/commit/fbb744be625e3a76f15c000b83b7308602487094))
+
 ## [0.107.1](https://github.com/JN0V/workline/compare/v0.107.0...v0.107.1) (2026-12-14)
 
 
