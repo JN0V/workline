@@ -70,11 +70,12 @@ base ([#2449](https://github.com/JN0V/workline/issues/2449)):
   naming it. None left, the proof is green, the pull request ready.
 - **The base not run** (no time left, its run failed): the reds stay,
   said unsorted, never called the change's; a Draft still.
-- **Not sorted**: a run where no test passed, a proof with no code of its own (a tester's Draft
-  proven as it is, a clean merge the engine makes) other than a merge
-  round's, and a flaky-n-of-n proof.
+- **Not sorted**: a run where no test passed, a proof with no code of
+  its own (a tester's Draft proven as it is), and a flaky-n-of-n proof.
+  A merge of the base is sorted: the developer's, clean or its red
+  fixed, and a merge round's.
 - **A round's comment** sorts them, a merge round's too: its own, red
-  on the base too, pending.
+  on the base too, or unsorted when the base did not run.
 
 ## What runs
 

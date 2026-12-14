@@ -497,7 +497,8 @@ func rolePage(rest []string) bool {
 	return len(rest) == 2 && rest[1] == "readme.md" || len(rest) > 2 && rest[1] == "docs"
 }
 
-// OwnMerge says whether a merge commit is one `follow` makes: its second
+// OwnMerge says whether a merge commit is a clean merge of the base, the
+// developer's with no agent asked, or BringChecksBack's: its second
 // parent base, or in base's history — the base merged in, never another
 // branch —, merged into its first, workline's own lines settled
 // (docs/adr/0041-workline-settles-its-own-lines-when-the-base-moves.md), and nothing else: its tree exactly the one that merge gives.

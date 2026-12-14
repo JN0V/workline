@@ -352,7 +352,7 @@ func unreviewed(repo string, w weighed, d devmark.Review) string {
 }
 
 // reviewedTip is the commit of tip a review must read: tip, or, past the
-// engine's own clean merges of the base into it (OwnMerge, docs/adr/0067-a-role-request-behind-main-merges-main-in.md),
+// clean merges of the base into it (OwnMerge, docs/adr/0067-a-role-request-behind-main-merges-main-in.md),
 // the head they merged into. Such a merge adds no line to read — its
 // tree is git's merge of its parents —, as the line judges it (#1370).
 func reviewedTip(repo, tip, baseTip string) string {

@@ -107,7 +107,7 @@ hold:
   `pr-bounds-says-a-file-beyond-the-scope`,
   `refuses-acceptance-test-edit`, `refuses-steering-file`,
   `refuses-gate-file`, `has-no-merge-intention`, `objects-to-a-test`,
-  `objection-names-a-test-mapped`, `objection-names-no-scenario-held`.
+  `objection-names-a-declared-test`, `objection-free-form-posted`.
 - **The proof and the caps** (step 3): its code laid on the commit read,
   the tester's `test-command` run on it; ready when green with no cap
   reached (`ai-max-tokens`, `proof-seconds`), else a Draft, the proof
@@ -343,14 +343,21 @@ hold:
   `red-check-round-keeps-draft`, `routing/reconcile-lists-a-green-draft`.
   Tried: its pull request's `## Tried`.
 - **A test finding on code went to the tester** ([#1265](https://github.com/JN0V/workline/issues/1265)):
-  deleted on 2026-12-13 with three other rules nothing needed (the
+  deleted on 2026-12-13 with four other rules nothing needed (the
   developer's report, §5 B): the reviewer's one reader writes no tests
   lens, so a test finding on code is asked in the round as any. Case
   `developer/round-asks-a-tests-lens-finding-itself`. Also deleted then:
   an objection held for its form (case
   `developer/objection-free-form-posted`), the proof's `pending-file`
-  (the reds sorted against the base alone), and the role's context
-  budget (its agent reads the repository itself).
+  (the reds sorted against the base alone), the role's context
+  budget (its agent reads the repository itself), and the documentalist's
+  block on a page's budget asked as a round
+  ([#2248](https://github.com/JN0V/workline/issues/2248)), no longer
+  reached since a page over its budget is a warning (its cases
+  `developer/docs-block-is-a-round`, `docs-block-read-once` with it).
+  A docs check that could not run blocks the pull request: workline's
+  own red check, said on the pull request; it asks the developer no
+  round (a `workline` check is never the developer's).
 
 - **The merge** (step 7): at `normal`, `workline follow` merges its
   pull request with no person's yes, the kind `code`, when the issue it
@@ -414,7 +421,9 @@ hold:
   ([#1368](https://github.com/JN0V/workline/pull/1368)); in V1 round 3,
   one merge round settled the C++ feature's conflict with no hand act
   ([round 3](https://github.com/JN0V/workline/issues/1266#issuecomment-6803875764)).
-  So `workline follow` no longer leaves its branch behind main.
+  Since [ADR-0078, decision 12](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation),
+  `workline follow` merges nothing in: it says the branch behind main,
+  and the developer's next round brings it up to date.
 - **The reviewer's findings, whole**
   ([#705](https://github.com/JN0V/workline/issues/705)): read from the
   hidden record of the reviewer's comment, never its table's words; a

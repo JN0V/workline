@@ -23,8 +23,9 @@ the other jobs holding the write token.
 
 - `apply`, `follow` and each pair's second job hold the write token, the
   App's when there is one, and no AI key, in the environment
-  `workline-app`. `follow`'s merge into a pull request runs its checks
-  again only with the App's token; the [merge policy](../merge-policy.md) acts only with it,
+  `workline-app`. The reconciler's merge of the base into a pull
+  request whose checks never ran runs them again only with the App's
+  token; the [merge policy](../merge-policy.md) acts only with it,
   and needs "Allow auto-merge" (Settings → General).
 - `apply` reads the pull request's run as data, only the agents'
   proposals ([more](../commands.md#workline-apply)), whatever `propose`
