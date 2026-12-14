@@ -30,5 +30,5 @@ expect:
   summary: "reconcile: 0 issues due"
   agent-calls: 0
   findings:
-    - {rule: state-waits, level: info, where: "#3"}
+    - {rule: state-waits, level: info, where: "#3", message: "#5"}
   no-findings: [{rule: state-acted, where: "#3"}, {rule: state-freed, where: "#3"}]
