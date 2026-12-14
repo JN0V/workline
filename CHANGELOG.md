@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.107.0](https://github.com/JN0V/workline/compare/v0.106.0...v0.107.0) (2026-12-14)
+
+
+### Features
+
+* **documentalist:** inform on a pull request, never block ([#2921](https://github.com/JN0V/workline/issues/2921)) ([ea1dacf](https://github.com/JN0V/workline/commit/ea1dacf1e544d4038d9da904bc3452363cdae10f))
+
+
+### Bug Fixes
+
+* **documentalist:** block a pull request on a docs check not run ([#2922](https://github.com/JN0V/workline/issues/2922)) ([9c0cbd7](https://github.com/JN0V/workline/commit/9c0cbd7649017d214f54c4c4a5ae1a20f70b2df5))
+* **product-owner:** no ready held on prose; say the silent park ([#2919](https://github.com/JN0V/workline/issues/2919)) ([0c50d15](https://github.com/JN0V/workline/commit/0c50d15a72d70be43ef3a39235db344fc97746c7))
+* **states:** one Ready count; an Urgent answer is heard ([#2898](https://github.com/JN0V/workline/issues/2898)) ([1639d3f](https://github.com/JN0V/workline/commit/1639d3fb2db06c30484ba68ed8be547619b0170e))
+* **tester:** build the tester's lot A to C ([#2905](https://github.com/JN0V/workline/issues/2905)) ([ac57ed3](https://github.com/JN0V/workline/commit/ac57ed30b959b20526cafc8de2ff76b2a0441aa4))
+
 ## [0.106.0](https://github.com/JN0V/workline/compare/v0.105.0...v0.106.0) (2026-12-13)
 
 
