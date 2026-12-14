@@ -5,7 +5,7 @@
 # only: each copy's origin is a bare repository beside it, its forge
 # the local one; nothing reaches a real forge.
 # How to run it and read it: docs/research/rounds-v1-tooling.md.
-# Exit: 0 done, 1 a step failed, 3 refused.
+# Exit: 0 done, 1 a step failed (drive goes on to the end first), 3 refused.
 set -euo pipefail
 
 usage() {
@@ -83,21 +83,29 @@ prepare)
   ;;
 drive)
   [ -x "$wl" ] && [ -f "$dir/round.yaml" ] || { echo "refused: prepare $dir first" >&2; exit 3; }
+  # Each run's result kept whole; a step that fails is said, the drive goes
+  # on to the next copy and pass, and exits 1 at its end.
+  failed=0
   for ((p = 1; p <= passes; p++)); do
     for c in $(copies); do
       repo=$dir/$c/repo log=$dir/$c/log
       mkdir -p "$log"
       at=$(date -u +%Y%m%dT%H%M%SZ)
-      git -C "$repo" checkout -q main
-      # Each run's result kept whole; a step that fails is said, the pass goes on.
+      if ! git -C "$repo" checkout -q main 2>"$log/$at-checkout.err"; then
+        echo "pass $p, $c: skipped, its work tree does not go back to main (read $log/$at-checkout.err)"
+        failed=$((failed + 1))
+        continue
+      fi
+      rm -f "$log/$at-checkout.err"
       "$wl" route reconcile --repo "$repo" --ai "$ai" --json >"$log/$at-reconcile.json" 2>"$log/$at-reconcile.err" ||
-        echo "$c: reconcile exited $? (read $log/$at-reconcile.err)"
+        { echo "$c: reconcile exited $? (read $log/$at-reconcile.err)"; failed=$((failed + 1)); }
       "$wl" follow --repo "$repo" --json >"$log/$at-follow.json" 2>"$log/$at-follow.err" ||
-        echo "$c: follow exited $? (read $log/$at-follow.err)"
+        { echo "$c: follow exited $? (read $log/$at-follow.err)"; failed=$((failed + 1)); }
       echo "pass $p, $c: $("$wl" issues --repo "$repo" 2>/dev/null | tr '\n' ' ' | cut -c1-300)"
     done
     if [ "$p" -lt "$passes" ]; then sleep "$every"; fi
   done
+  [ "$failed" -eq 0 ] || { echo "$failed steps failed" >&2; exit 1; }
   ;;
 score)
   [ -f "$dir/round.yaml" ] || { echo "refused: no $dir/round.yaml: prepare it first" >&2; exit 3; }
