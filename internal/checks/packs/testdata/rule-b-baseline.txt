@@ -9,18 +9,18 @@
 # remove its line; never add one: put a new pattern in a pack, or a
 # `// converges: <reason>` comment on its line.
 internal/runner/agent/prompt.go .go 9
-internal/runner/codepick/imports.go .cjs 1
-internal/runner/codepick/imports.go .go 1
-internal/runner/codepick/imports.go .java 1
-internal/runner/codepick/imports.go .js 3
-internal/runner/codepick/imports.go .jsx 2
-internal/runner/codepick/imports.go .kt 1
-internal/runner/codepick/imports.go .kts 1
-internal/runner/codepick/imports.go .mjs 2
-internal/runner/codepick/imports.go .py 6
-internal/runner/codepick/imports.go .ts 4
-internal/runner/codepick/imports.go .tsx 3
-internal/runner/codepick/imports.go go.mod 1
+internal/checks/codepick/imports.go .cjs 1
+internal/checks/codepick/imports.go .go 1
+internal/checks/codepick/imports.go .java 1
+internal/checks/codepick/imports.go .js 3
+internal/checks/codepick/imports.go .jsx 2
+internal/checks/codepick/imports.go .kt 1
+internal/checks/codepick/imports.go .kts 1
+internal/checks/codepick/imports.go .mjs 2
+internal/checks/codepick/imports.go .py 6
+internal/checks/codepick/imports.go .ts 4
+internal/checks/codepick/imports.go .tsx 3
+internal/checks/codepick/imports.go go.mod 1
 internal/machine/doctor/tests.go src/main 1
 internal/machine/doctor/tests.go src/test 1
 internal/checks/linters/check.go .cjs 1

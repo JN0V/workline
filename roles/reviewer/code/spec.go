@@ -20,9 +20,9 @@ import (
 
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/checks/codepick"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/record"
-	"github.com/JN0V/workline/internal/runner/codepick"
 )
 
 // specEvent is the event a spec is reviewed on: its input names the spec,

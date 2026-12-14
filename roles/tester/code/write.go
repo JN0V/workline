@@ -29,13 +29,13 @@ import (
 	"github.com/JN0V/workline/internal/base/pathglob"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/base/worktext"
+	"github.com/JN0V/workline/internal/checks/codepick"
 	"github.com/JN0V/workline/internal/checks/gate"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/devmark"
 	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/states/routing"
 	"github.com/JN0V/workline/internal/runner/agent"
-	"github.com/JN0V/workline/internal/runner/codepick"
 	"github.com/JN0V/workline/internal/runner/contract"
 )
 
