@@ -22,13 +22,6 @@ var reds = map[string][]red{
 	// tick 0. Then the scripted person answers, the product owner
 	// readies it, and it goes on to Done.
 	"trial-33": {{pI1, "#1070"}},
-	// Replayed, the trial's product owner answers, read through the
-	// engine's reader. traces/answers/<trace>/parts says where each
-	// parts, and the answers left unused. #3's code named is given at
-	// once, and it goes on to its tests; its developer's agent wrote no
-	// code, so past claim-hours on the same body it waits on a person,
-	// blocked, never run again on that input.
-	"trial-3-replay": {{pEnd, "draft: replay-developer-no-code-ends-blocked"}},
 	// The first read waits on its reporter, who answers; the product
 	// owner's next answer refines its Scope and readies nothing, then
 	// the silent park as #33's: the spec reviewer that woke it again in

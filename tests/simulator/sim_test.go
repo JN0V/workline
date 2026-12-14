@@ -380,7 +380,10 @@ func answers(t *testing.T, file string) map[string][]string {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if role == "developer" && strings.TrimSpace(string(data)) == "[]" {
+		// A developer's answer ending `[]`, alone or after its prose, is
+		// the end of a run that edited its worktree: its code is the
+		// diff, which the trial did not keep. The fake writes its own.
+		if last := strings.TrimSpace(string(data)); role == "developer" && (last == "[]" || strings.HasSuffix(last, "\n[]")) {
 			continue
 		}
 		// The covers entries a tester's answer predates (ADR-0065,
