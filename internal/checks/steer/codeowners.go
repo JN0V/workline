@@ -7,6 +7,8 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+
+	"github.com/JN0V/workline/internal/base/pathglob"
 )
 
 // Where each forge looks for CODEOWNERS, in the order it documents as its
@@ -194,7 +196,8 @@ func (c *Codeowners) owns(file string, match func(pattern, file string) bool) (o
 
 // codeownersMatch says whether a CODEOWNERS pattern takes the file: a
 // leading `/` anchors it at the root, a trailing `/` takes a folder's
-// files, a name without `/` matches at any depth, `*` and `**` glob.
+// files, a name without `/` matches at any depth, `*` and `**` glob as
+// pathglob reads them.
 func codeownersMatch(pattern, file string) bool {
 	if pattern == "*" || pattern == "/**" || pattern == "**" {
 		return true
@@ -207,30 +210,5 @@ func codeownersMatch(pattern, file string) bool {
 	if !anchored && !strings.Contains(strings.TrimSuffix(p, "/**"), "/") {
 		p = "**/" + p
 	}
-	return globMatch(p, file)
-}
-
-// globMatch matches a path to a pattern whose `**` spans folders.
-func globMatch(pattern, name string) bool {
-	if !strings.Contains(pattern, "**") {
-		ok, _ := path.Match(pattern, name)
-		return ok
-	}
-	before, after, _ := strings.Cut(pattern, "**")
-	if !strings.HasPrefix(name, before) {
-		return false
-	}
-	rest := strings.TrimPrefix(name, before)
-	after = strings.TrimPrefix(after, "/")
-	if after == "" {
-		return true
-	}
-	for i := 0; i <= len(rest); i++ {
-		if i == 0 || rest[i-1] == '/' {
-			if globMatch(after, rest[i:]) {
-				return true
-			}
-		}
-	}
-	return false
+	return pathglob.Match(p, file)
 }

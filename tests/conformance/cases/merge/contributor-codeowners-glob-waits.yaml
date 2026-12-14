@@ -1,0 +1,31 @@
+case: merge/contributor-codeowners-glob-waits
+about: "A CODEOWNERS glob holds what it names: with `merge: {autonomy: normal, alone: [contributor]}` and CODEOWNERS `apps/*/** @owner`, a contributor's pull request #7 changes apps/web/main.go, its verdict passed and the reviewer's summary on its head with no finding. The engine reads `*` as one folder and `**` as any below, as the forge does: the file is listed, so #7 waits for a person's label, said; no auto-merge turned on, no `workline/accepted` set."
+given:
+  repo: documented
+  config: {merge: {autonomy: normal, alone: [contributor]}}
+  setup:
+    - "printf '/CODEOWNERS @owner\\napps/*/** @owner\\n' > CODEOWNERS && mkdir -p apps/web && printf 'package main\\n' > apps/web/main.go && git add CODEOWNERS apps && git commit -qm 'feat: the web app, owned' && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+    - "git checkout -qb feat/web && printf 'package main\\n\\nfunc main() {}\\n' > apps/web/main.go && git commit -qam 'feat(web): a main' && git push -q origin feat/web && sed -i \"s/@head@/$(git rev-parse HEAD)/g\" \"$FORGE_FILE\" && git checkout -q main"
+  forge:
+    statuses:
+      - {commit: "main", name: workline/merge-read, state: success, description: "reverts read; held:", by: workline-bot}
+      - {commit: "feat/web", name: workline/verdict, state: success, description: "pass: the line passed, every agent's review whole", by: workline-bot}
+    merge-requests:
+      - id: 7
+        branch: feat/web
+        base: main
+        author: dana
+        labels: []
+        pushes: [{head: feat/web, at: "2026-01-04T09:00:00Z", by: dana}]
+        comments: ["**workline reviewer**\n\nNo finding on the commits reviewed.\n\n<!-- workline:at head=@head@ run=7 -->\n<!-- workline:findings [] -->\n<!-- workline:record reviewed=@head@ runs=1 -->\n<!-- workline:sticky=reviewer/summary -->"]
+run: {follow: [--base, main]}
+expect:
+  status: pass
+  findings:
+    - {rule: waits-for-a-yes, where: "#7", message: "a contributor's, but it changes apps/web/main.go, which CODEOWNERS lists"}
+  no-findings: [{rule: auto-merge-on}, {rule: merged-at-once}]
+  forge:
+    merge-requests:
+      - {id: 7, auto-merge: false, comment-contains: ["**Waiting for a person's yes**", "apps/web/main.go"]}
+    statuses:
+      - {commit: "feat/web", name: workline/accepted, absent: true}
