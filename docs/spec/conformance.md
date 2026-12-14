@@ -297,6 +297,17 @@ step 1):
   `trial-19-asks-twice`,
   [#2781](https://github.com/JN0V/workline/issues/2781)).
 - **Each night**: 1,000 new seeds (`SIM_SEED_BASE`), the `test` workflow.
+- **Pairs, groups and the full chain**
+  ([ADR-0078, step 2](../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-2-the-chain-simulated)):
+  DomoticsCore's line on one issue or one pull request, each agent's
+  answers scripted from `tests/simulator/pairs/answers/`, some slightly
+  off as real ones were.
+  - A pair (`pair_*`) runs one hand-off; a group (`group_*`), three
+    roles or more.
+  - The full chain (`chain_full_test.go`) runs an issue to its merge,
+    the static gate on each head; skipped unless `SIM_CHAIN=1`, set by
+    the nightly seeds job.
+  - A red one is skipped naming its issue, `t.Skip("red: #n")`.
 
 ## Evaluation
 
