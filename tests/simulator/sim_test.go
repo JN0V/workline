@@ -415,6 +415,7 @@ func (w *world) run(at time.Time) *states.Result {
 	if err == nil {
 		w.dateLabels(before, at)
 	}
+	w.datePushes(at)
 	return res
 }
 
@@ -467,6 +468,45 @@ func (w *world) dateLabels(before forge.FakeState, at time.Time) {
 		}
 	}
 	if data, err := json.Marshal(after); err == nil {
+		_ = os.WriteFile(w.forge, data, 0o644)
+	}
+}
+
+// datePushes dates each push to an open pull request's branch since the
+// last one the forge keeps, at at, as a real forge keeps them and the
+// simulated one does not (its pushes go to origin.git): the merge policy
+// reads when a head was pushed, and waits for the reviewer 24 h from it.
+func (w *world) datePushes(at time.Time) {
+	cmd := exec.Command("git", "-C", w.repo, "ls-remote", "--heads", "origin")
+	cmd.Env = simEnv()
+	out, err := cmd.Output()
+	if err != nil {
+		return
+	}
+	heads := map[string]string{}
+	for _, l := range strings.Split(strings.TrimSpace(string(out)), "\n") {
+		if sha, ref, ok := strings.Cut(l, "\t"); ok {
+			heads[strings.TrimPrefix(ref, "refs/heads/")] = sha
+		}
+	}
+	s, err := w.read()
+	if err != nil {
+		return
+	}
+	changed := false
+	for i := range s.MergeRequests {
+		mr := &s.MergeRequests[i]
+		head := heads[mr.Branch]
+		if mr.Closed || mr.Branch == "" || head == "" || len(mr.Pushes) > 0 && mr.Pushes[len(mr.Pushes)-1].Head == head {
+			continue
+		}
+		mr.Pushes = append(mr.Pushes, forge.FakePush{Head: head, At: at.Format(time.RFC3339), By: "workline-bot"})
+		changed = true
+	}
+	if !changed {
+		return
+	}
+	if data, err := json.Marshal(s); err == nil {
 		_ = os.WriteFile(w.forge, data, 0o644)
 	}
 }

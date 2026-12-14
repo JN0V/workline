@@ -228,6 +228,7 @@ func (p *pair) tick() {
 	if err == nil {
 		p.w.dateLabels(before, p.at)
 	}
+	p.w.datePushes(p.at)
 	p.at = p.at.Add(8 * time.Hour)
 }
 

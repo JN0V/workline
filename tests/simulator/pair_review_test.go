@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/JN0V/workline/internal/base/clock"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/landing"
@@ -76,6 +77,9 @@ func (p *pair) rounds() []int {
 			Forge: "fake:" + p.w.forge, Target: &forge.Target{Kind: "merge-request", ID: r.ID}, Command: "workline develop"})
 		if err := gitIn(p.w.repo, "checkout", "-q", "main"); err != nil {
 			p.t.Fatal(err)
+		}
+		if at, ok := clock.FixedAt(); ok { // the round's clock, the last tick's
+			p.w.datePushes(at)
 		}
 		p.t.Logf("tick %d: the round on !%d: %s %s", p.ticks, r.ID, res.Status, res.Summary)
 		ran = append(ran, r.ID)

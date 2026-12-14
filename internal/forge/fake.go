@@ -747,7 +747,10 @@ func (f *Fake) OpenMergeRequest(branch, base, title, body string, draft bool) (i
 			id = max(id, m.ID)
 		}
 		id++
-		s.MergeRequests = append(s.MergeRequests, FakeItem{ID: id, Branch: branch, Base: base, Title: title, Body: body, Draft: draft, Labels: []string{}, Comments: []FakeComment{}})
+		// Opened by the token's user, as a forge names its author: the
+		// merge policy weighs workline's own by it (routineCandidate).
+		s.MergeRequests = append(s.MergeRequests, FakeItem{ID: id, Branch: branch, Base: base, Title: title, Body: body, Draft: draft, Labels: []string{}, Comments: []FakeComment{},
+			Author: fakeBot, Bot: true})
 		return nil
 	})
 	return id, err
