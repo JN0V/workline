@@ -4,9 +4,7 @@ mission: A role of the tests only — its check refuses a wrong changelog entry,
 
 events: [schedule]
 requires: [git]
-model: {capability: writing, tier: standard, effort: medium, promote-after: 1}
+model: {tier: standard, effort: medium, promote-after: 1}
 duties:
-  reads: ["**"]
   writes: [CHANGELOG.md]
 intentions: [patch, note]
-without-ai: pass

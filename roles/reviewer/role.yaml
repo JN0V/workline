@@ -29,7 +29,6 @@ requires: [git]
 # Finding what a change breaks, and telling a defect from a guess, is
 # judgement on code.
 model:
-  capability: reasoning
   tier: standard
   effort: medium
   promote-after: 1   # a spec lens's answer that does not read is asked for again once; the reader of a change is asked once a run
@@ -46,7 +45,6 @@ context:
   budget: 100000
 
 duties:
-  reads: ["**"]
   writes: []         # never the code: the author fixes, a person merges
 
 # A lens answers findings, each its cause quoted; the engine finds the quote
@@ -68,7 +66,6 @@ on-moved-on: [comment]
 
 # Without AI, the rule that needs no judgement still runs, at its level;
 # the change waits for a person's review, said.
-without-ai: block
 
 settings:
   base: main            # `workline review` starts from here when no --base is given

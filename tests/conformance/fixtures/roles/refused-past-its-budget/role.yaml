@@ -4,12 +4,10 @@ mission: A role of the tests only — its check refuses every answer with a long
 
 events: [schedule]
 requires: [git]
-model: {capability: writing, tier: standard, effort: medium, promote-after: 1}
+model: {tier: standard, effort: medium, promote-after: 1}
 context:
   knowledge: []
   budget: 3000
 duties:
-  reads: ["**"]
   writes: [CHANGELOG.md]
 intentions: [patch, note]
-without-ai: pass

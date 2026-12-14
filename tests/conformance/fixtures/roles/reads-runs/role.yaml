@@ -4,10 +4,8 @@ mission: A role of the tests only, made of this file and its instruction, declar
 
 events: [schedule, merge-request]
 requires: [git]
-model: {capability: writing, tier: standard, effort: medium}
+model: {tier: standard, effort: medium}
 duties:
-  reads: ["**"]
   writes: ["docs/**"]
 intentions: [note]
-without-ai: pass
 inputs: [runs]

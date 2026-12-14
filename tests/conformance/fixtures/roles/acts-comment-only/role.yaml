@@ -4,10 +4,8 @@ mission: A role of the tests only that may propose a comment or a label, and dec
 
 events: [schedule]
 requires: [git]
-model: {capability: writing, tier: standard, effort: medium}
+model: {tier: standard, effort: medium}
 duties:
-  reads: ["**"]
   writes: ["docs/**"]
 intentions: [comment, label]
 acts: [comment]
-without-ai: pass

@@ -142,7 +142,7 @@ type Agent interface {
 
 // Parse turns an agent spec into an agent. "none" (or "") returns nil: no agent.
 //
-//	none                  no AI; the role's without-ai rule applies
+//	none                  no AI: the role runs its checks alone
 //	claude                Claude Code, headless (claude -p), on the model the role's tier asks
 //	claude:<model>        on that model, whatever the tier: an alias (sonnet) or an exact id
 //	claude:<model>@<effort>, claude:@<effort>

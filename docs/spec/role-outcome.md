@@ -176,7 +176,8 @@ one commit are refused, with a note to split the commit instead.
 
 When `--ai none`, or when the agent fails, the run still completes: `post`
 runs on the role's own proposals alone, and `without-ai` states what that
-means. *Not read yet: each role's `post` decides on its own today. And when
+means. *Not built: no role sets `without-ai`; each role's `post` decides on
+its own today, its `role.yaml` saying how in a comment. And when
 the agent could not be reached and `post` does not pass, the run ends
 `blocked-external`, not `block`.*
 

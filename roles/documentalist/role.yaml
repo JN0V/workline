@@ -23,7 +23,6 @@ uses: [lychee]
 
 # Rewriting docs for a reader is real writing; splitting well needs judgement.
 model:
-  capability: writing
   tier: standard
   effort: medium
   promote-after: 1
@@ -44,7 +43,6 @@ context:
   budget: 48000
 
 duties:
-  reads: ["**"]
   writes: [$settings.docs]    # only documentation, never code
 
 intentions: [patch, claim, issue, comment, label, note]
@@ -54,7 +52,6 @@ on-block: [comment]
 # Without AI, every check still runs. What needed judgement (is this suspect doc
 # still right?) is reported for a person, who clears it by updating `checked`.
 # On a merge request, with a forge, they are listed in one comment, edited on each run.
-without-ai: report
 # On a merge request, the agent judges the docs once, on the run at ready
 # (--input ready=true); a push after it lists them (ADR-0051).
 merge-request-ai: ready

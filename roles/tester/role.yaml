@@ -41,7 +41,6 @@ requires: [git]
 # (docs/research/models-measured.md#the-tester-on-opus-2026-12-14).
 # Going back: `tier: standard`, `effort: high`.
 model:
-  capability: coding
   tier: frontier
   effort: medium
   # A call's wait: the writing call, its second reader's and the answer to
@@ -60,7 +59,6 @@ context:
   skills: [five-whys]
 
 duties:
-  reads: ["**"]
   writes: [$settings.test-paths]   # test files only, never the code
 
 # patch: a test file, new or changed. covers: a scenario and the tests
@@ -83,7 +81,7 @@ patch-shape: whole
 # the answer refused: one test file, never every file whole again.
 re-ask: delta
 
-without-ai: pass   # with none, nothing is written: the issue waits for its tests
+# Without AI, nothing is written: the issue waits for its tests.
 
 settings:
   # A run's caps (ADR-0055, guards): the tokens it may spend, every call

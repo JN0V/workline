@@ -36,7 +36,6 @@ requires: [git]
 # `--ai claude:sonnet@medium` on `workline develop`; `ai:` in the
 # project's config changes every role, and forces their effort.
 model:
-  capability: coding
   tier: frontier
   effort: medium
   timeout: 60m   # one answer; ai-max-seconds holds the run's wait
@@ -49,7 +48,6 @@ context:
   skills: [five-whys]
 
 duties:
-  reads: ["**"]
   writes: ["**"]   # held, file by file, to the issue's bounds by post (docs/bounds.md)
 
 # label and comment are the engine's, never the agent's: the claim and
@@ -61,7 +59,7 @@ intentions: [patch, comment, label, note]
 # for the auditor (ADR-0046); a round's answer refused keeps nothing.
 on-block: [comment]
 
-without-ai: pass   # with none, the issue is named, nothing claimed
+# Without AI, the issue is named, nothing claimed.
 
 settings:
   # The label that says the developer took an issue. GitHub does not

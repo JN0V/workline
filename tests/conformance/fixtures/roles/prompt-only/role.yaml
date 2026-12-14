@@ -4,9 +4,7 @@ mission: A role of the tests only, made of this file and its instruction, no pre
 
 events: [schedule]
 requires: [git]
-model: {capability: writing, tier: standard, effort: medium}
+model: {tier: standard, effort: medium}
 duties:
-  reads: ["**"]
   writes: ["docs/**"]
 intentions: [patch, note]
-without-ai: pass

@@ -4,9 +4,7 @@ mission: A role of the tests only — its post proposes a note when its agent pr
 
 events: [merge]
 requires: [git]
-model: {capability: writing, tier: standard, effort: medium}
+model: {tier: standard, effort: medium}
 duties:
-  reads: ["**"]
   writes: []
 intentions: [note]
-without-ai: pass
