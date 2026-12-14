@@ -53,9 +53,9 @@ func outsideLinks(text string, fn func(string) string) string {
 // Decisions are the decision records the commit holds, by number: the
 // path of each.
 func Decisions(repo string) map[int]string {
-	out, _ := exec.Command("git", "-C", repo, "ls-files").Output()
+	out, _ := exec.Command("git", "-C", repo, "ls-files", "-z").Output()
 	found := map[int]string{}
-	for _, f := range strings.Split(strings.TrimSpace(string(out)), "\n") {
+	for _, f := range strings.Split(string(out), "\x00") {
 		if m := decisionFile.FindStringSubmatch(f); m != nil {
 			if n, err := strconv.Atoi(m[1]); err == nil {
 				if _, twice := found[n]; !twice {

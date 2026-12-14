@@ -146,13 +146,13 @@ func protected(f forge.Forge) (map[string]int, map[string]bool, error) {
 // that fits code-lines-max, with no curator's merge request open, not
 // weighed within curator-window measures; and its test files.
 func pickFolder(repo string, s Settings, h History, curating map[string]bool) (string, []string, error) {
-	out, err := gitcmd.Output(repo, "ls-files")
+	out, err := gitcmd.Output(repo, "ls-files", "-z")
 	if err != nil {
 		return "", nil, err
 	}
 	paths := curatorPaths(s)
 	byDir := map[string][]string{}
-	for _, f := range strings.Split(strings.TrimSpace(out), "\n") {
+	for _, f := range strings.Split(out, "\x00") {
 		if f != "" && pathglob.Any(paths, f) {
 			byDir[path.Dir(f)] = append(byDir[path.Dir(f)], f)
 		}
