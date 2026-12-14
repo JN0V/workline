@@ -335,7 +335,8 @@ func saysNextStep(c string) bool {
 // as a red check it does not fix does; here neither: no push comes, the
 // issue stays the developer's, and only the reconciler's summary says
 // the pull request stalled. The test wants the issue blocked for a
-// person, the finding named; the reviewer asked again on the same head
+// person, a comment posted or edited after the round naming the finding
+// and quoting the round's note; the reviewer asked again on the same head
 // is not checked here: the pair's review judges a head once
 // (pair.review).
 func TestGroupRequestNoFixRoundOnABlockMoves(t *testing.T) {
@@ -344,8 +345,14 @@ func TestGroupRequestNoFixRoundOnABlockMoves(t *testing.T) {
 	p.agent.answers["reviewer"] = append(p.agent.answers["reviewer"], answerFile(t, "reviewer-blocks-zero.yaml"), answerFile(t, "reviewer-blocks-zero-stale.yaml"))
 	mr := p.toDeveloperRequest()
 	p.review()
+	// before are the issue's comments as they stood before the round with
+	// no fix: one it posts or edits after is not among them.
+	var before []string
 	for range 6 {
 		p.tick()
+		if p.count("developer") < 3 {
+			before = comments(p.item())
+		}
 		p.rounds()
 		p.review()
 		if hasLabel(p.item(), "workline:blocked") {
@@ -356,9 +363,12 @@ func TestGroupRequestNoFixRoundOnABlockMoves(t *testing.T) {
 		t.Fatalf("the developer asked %d times, want 3: its pull request, its fix, its round with no fix; roles %v", c, p.chain())
 	}
 	is := p.item()
-	if c := comments(is); !hasLabel(is, "workline:blocked") || len(c) == 0 || !strings.Contains(c[len(c)-1], "hands out 0") {
-		t.Errorf("after a round with no fix on the reviewer's block, the issue is not blocked for a person, the finding named: labels %v; last tick: %s\n%s",
-			is.Labels, p.last.Summary, strings.Join(c, "\n"))
+	named := slices.ContainsFunc(comments(is), func(c string) bool {
+		return !slices.Contains(before, c) && strings.Contains(c, "hands out 0") && strings.Contains(c, "id == 0")
+	})
+	if !hasLabel(is, "workline:blocked") || !named {
+		t.Errorf("after a round with no fix on the reviewer's block, the issue is not blocked for a person, one comment after the round naming the finding and the round's note: labels %v, named %v; last tick: %s\n%s",
+			is.Labels, named, p.last.Summary, strings.Join(comments(is), "\n"))
 	}
 	if r := p.request(mr.ID); r.Merged {
 		t.Errorf("merged with the reviewer's block unanswered: %+v", r)
