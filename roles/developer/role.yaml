@@ -62,10 +62,6 @@ on-block: [comment]
 # Without AI, the issue is named, nothing claimed.
 
 settings:
-  # The label that says the developer took an issue. GitHub does not
-  # assign an issue to an App, so the claim is a label on every forge;
-  # a person's assignment keeps an issue from it (docs/pick.md).
-  claim-label: "workline:developing"
   # The hours a claim waits for its pull request: past them, with none
   # open that closes the issue, the next run lets it go, its label off,
   # why said on the issue (docs/pick.md#letting-a-claim-go).

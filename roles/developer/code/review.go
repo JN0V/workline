@@ -1110,7 +1110,7 @@ func reviewPost(runDir, repo string, s Settings) int {
 		out = append(out, ask...)
 	case r.Back:
 		// Back from the product owner, its bounds wider: taken again.
-		out = append(out, moveTo(repo, "doing", a.Issue, []string{s.ClaimLabel}, []string{record.LabelReady}))
+		out = append(out, moveTo(repo, "doing", a.Issue, []string{record.LabelDoing}, []string{record.LabelReady}))
 	}
 	if err := writeIntents(runDir, "", out); err != 0 {
 		return err

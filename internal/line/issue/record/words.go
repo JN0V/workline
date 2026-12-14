@@ -32,6 +32,9 @@ const (
 	// The tester's state, between refined and ready (ADR-0059): set by
 	// the product owner where the project routes the tester.
 	LabelNeedsTests = "workline:needs-tests"
+	// The developer's claim, routing's doing state (ADR-0054): GitHub
+	// assigns no issue to an App, so it is a label on every forge.
+	LabelDoing = "workline:developing"
 	// A state no role leaves alone: its reason on the issue (ADR-0059).
 	LabelBlocked = "workline:blocked"
 	// An open issue a person set aside: no role works on it (#1752).

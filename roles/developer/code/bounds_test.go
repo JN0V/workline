@@ -10,6 +10,7 @@ import (
 
 	"github.com/JN0V/workline/internal/checks/testdef"
 	"github.com/JN0V/workline/internal/line/issue/devmark"
+	"github.com/JN0V/workline/internal/line/issue/record"
 
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/forge"
@@ -299,7 +300,7 @@ func TestScopePlainPathsAreBounds(t *testing.T) {
 func TestPickReadsPlainScope(t *testing.T) {
 	s := SettingsFrom(nil)
 	issues := []forge.Issue{
-		{ID: 1, Labels: []string{"workline:ready", s.ClaimLabel}, Body: "## Scope\n\ninternal/doctor, docs/install.md\n"},
+		{ID: 1, Labels: []string{"workline:ready", record.LabelDoing}, Body: "## Scope\n\ninternal/doctor, docs/install.md\n"},
 		{ID: 2, Labels: []string{"workline:ready"}, Body: "## Scope\n\ninternal/doctor/doctor.go\n"},
 	}
 	// #1 holds its Scope by its open pull request; with none, its agent

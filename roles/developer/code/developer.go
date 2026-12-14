@@ -54,9 +54,6 @@ const (
 
 // Settings are the developer's settings, the project's over the role's.
 type Settings struct {
-	// ClaimLabel is the label that says the developer took an issue: the
-	// forge's assignee where it cannot assign workline's App (GitHub).
-	ClaimLabel string
 	// ClaimHours: a claim with no pull request after them is let go, its
 	// label off, why said on the issue (ADR-0059, decision 1).
 	ClaimHours int
@@ -86,7 +83,7 @@ type Settings struct {
 
 // SettingsFrom reads the settings.
 func SettingsFrom(m map[string]any) Settings {
-	s := Settings{ClaimLabel: "workline:developing", ClaimHours: 24, Rounds: 5, FlakyRuns: 10}
+	s := Settings{ClaimHours: 24, Rounds: 5, FlakyRuns: 10}
 	if n := number(m["claim-hours"]); n > 0 {
 		s.ClaimHours = n
 	}
@@ -95,9 +92,6 @@ func SettingsFrom(m map[string]any) Settings {
 	}
 	if n := number(m["review-rounds"]); n > 0 {
 		s.Rounds = n
-	}
-	if v, ok := m["claim-label"].(string); ok && strings.TrimSpace(v) != "" {
-		s.ClaimLabel = strings.TrimSpace(v)
 	}
 	s.MaxTokens, s.ProofSeconds = number(m["ai-max-tokens"]), number(m["proof-seconds"])
 	s.MaxTurns, s.MaxSeconds = number(m["ai-max-turns"]), number(m["ai-max-seconds"])
@@ -350,7 +344,7 @@ func pickWaiting(issues []forge.Issue, mrs []forge.MergeRequest, s Settings, onl
 			}
 		}
 	}
-	held := Held(issues, slices.DeleteFunc(slices.Clone(mrs), func(m forge.MergeRequest) bool { return freed[m.ID] }), s.ClaimLabel, letGo, files, changed)
+	held := Held(issues, slices.DeleteFunc(slices.Clone(mrs), func(m forge.MergeRequest) bool { return freed[m.ID] }), record.LabelDoing, letGo, files, changed)
 	record.Order(issues)
 	for _, is := range issues {
 		if only != 0 && is.ID != only || !record.Offered(is, open) {
@@ -362,8 +356,8 @@ func pickWaiting(issues []forge.Issue, mrs []forge.MergeRequest, s Settings, onl
 			why = "assigned to " + strings.Join(is.Assignees, ", ")
 		case letGo[is.ID]:
 			why = "its claim was let go in this run: taken again at a next one"
-		case slices.Contains(is.Labels, s.ClaimLabel):
-			why = "taken already, labelled " + s.ClaimLabel
+		case slices.Contains(is.Labels, record.LabelDoing):
+			why = "taken already, labelled " + record.LabelDoing
 		case closer[is.ID] != 0:
 			why = fmt.Sprintf("the open merge request %d is for it", closer[is.ID])
 		case waiting[is.ID].Why != "":
@@ -615,8 +609,8 @@ func takenMeanwhile(repo string, id int, s Settings) string {
 		switch {
 		case len(is.Assignees) > 0:
 			return "assigned to " + strings.Join(is.Assignees, ", ")
-		case slices.Contains(is.Labels, s.ClaimLabel):
-			return "labelled " + s.ClaimLabel
+		case slices.Contains(is.Labels, record.LabelDoing):
+			return "labelled " + record.LabelDoing
 		}
 		return ""
 	}
@@ -635,7 +629,7 @@ func claimOf(a devmark.Act, s Settings) []intent.Intention {
 // label off in the same call, one state at a time (ADR-0059, §2;
 // #1081).
 func claimLabel(a devmark.Act, s Settings) intent.Intention {
-	return intent.Intention{Kind: "label", Value: map[string]any{"issue": a.Issue, "add": []string{s.ClaimLabel}, "remove": []string{record.LabelReady}}}
+	return intent.Intention{Kind: "label", Value: map[string]any{"issue": a.Issue, "add": []string{record.LabelDoing}, "remove": []string{record.LabelReady}}}
 }
 
 // taskText is the question: the issue, what bounds the code and the run,
@@ -774,7 +768,7 @@ func claimBody(a devmark.Act, s Settings) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "**The developer** takes this issue: the first ready one nobody took, in the backlog's order. "+
 		"`%s` says so; a person who takes it over assigns themselves; one who gives it back to the line swaps it for `%s`: "+
-		"the label taken off alone leaves the issue in no state, off the line.\n", s.ClaimLabel, record.LabelReady)
+		"the label taken off alone leaves the issue in no state, off the line.\n", record.LabelDoing, record.LabelReady)
 	if len(a.Passed) > 0 {
 		b.WriteString("\nPassed over before it:\n\n")
 		for _, p := range a.Passed {
@@ -1196,6 +1190,7 @@ func final(runDir string, v verdict.Verdict) int {
 // goneSettings are the settings the role no longer reads, each with why:
 // a project still setting one is told so (principle 12).
 var goneSettings = map[string]string{
+	"claim-label":  "the claim is the line's doing label, workline:developing, which every role reads (https://github.com/JN0V/workline/blob/main/roles/developer/docs/pick.md)",
 	"pending-file": "a red is sorted against the base alone (its status: https://github.com/JN0V/workline/blob/main/roles/developer/docs/status.md)",
 }
 
@@ -1324,8 +1319,8 @@ func writeBlockedAtOnce(runDir, repo string, a devmark.Act, s Settings, told []i
 			add, remove = ad, rm
 		}
 	}
-	if !slices.Contains(remove, s.ClaimLabel) {
-		remove = append(remove, s.ClaimLabel)
+	if !slices.Contains(remove, record.LabelDoing) {
+		remove = append(remove, record.LabelDoing)
 	}
 	say := record.Said(who, "blocks this issue", reason,
 		"a person makes the change, or decides it, then moves the issue back by its label")

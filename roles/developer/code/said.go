@@ -63,18 +63,18 @@ func stale(b forge.Backlog, issues []forge.Issue, mrs []forge.MergeRequest, s Se
 	var out []intent.Intention
 	var found []verdict.Finding
 	for _, is := range issues {
-		if !slices.Contains(is.Labels, s.ClaimLabel) || closed[is.ID] {
+		if !slices.Contains(is.Labels, record.LabelDoing) || closed[is.ID] {
 			continue
 		}
 		where := fmt.Sprintf("#%d", is.ID)
-		t, err := b.Trail(is.ID, s.ClaimLabel)
+		t, err := b.Trail(is.ID, record.LabelDoing)
 		if errors.Is(err, forge.ErrUnreachable) {
 			return nil, nil, err
 		}
 		at, ok := record.Moment(t.Labeled)
 		if err != nil || !ok {
 			found = append(found, verdict.Finding{Rule: "claim-age-unknown", Level: "warn", Where: where,
-				Message: "the forge does not say when it got " + s.ClaimLabel + ": its claim is kept"})
+				Message: "the forge does not say when it got " + record.LabelDoing + ": its claim is kept"})
 			continue
 		}
 		hours := now.Sub(at).Hours()
@@ -124,7 +124,7 @@ func stale(b forge.Backlog, issues []forge.Issue, mrs []forge.MergeRequest, s Se
 					sayOn(is.ID, record.Said(who, "lets this issue go and waits on "+whom,
 						fmt.Sprintf("%s, and its agent wrote no code on the body it still has, nor said why", why), noCodeNext)+"\n"+a.Line()))
 				found = append(found, verdict.Finding{Rule: "claim-released", Level: "warn", Where: where,
-					Message: "its agent wrote no code on the body it still has: " + s.ClaimLabel + " taken off, it waits on " + whom + "; " + why})
+					Message: "its agent wrote no code on the body it still has: " + record.LabelDoing + " taken off, it waits on " + whom + "; " + why})
 				continue
 			}
 		}
@@ -133,7 +133,7 @@ func stale(b forge.Backlog, issues []forge.Issue, mrs []forge.MergeRequest, s Se
 			sayOn(is.ID, record.Said(who, "lets this issue go", why,
 				"it is free again: the developer may take it at a next run, or a person assigns themselves")))
 		found = append(found, verdict.Finding{Rule: "claim-released", Level: "warn", Where: where,
-			Message: why + ": " + s.ClaimLabel + " taken off, said on the issue"})
+			Message: why + ": " + record.LabelDoing + " taken off, said on the issue"})
 	}
 	return out, found, nil
 }
@@ -237,8 +237,8 @@ func unopened(a devmark.Act, s Settings, repo string) []map[string]any {
 				add, remove = ad, rm
 			}
 		}
-		if !slices.Contains(remove, s.ClaimLabel) {
-			remove = append(remove, s.ClaimLabel)
+		if !slices.Contains(remove, record.LabelDoing) {
+			remove = append(remove, record.LabelDoing)
 		}
 		return []map[string]any{
 			{"label": map[string]any{"issue": a.Issue, "add": add, "remove": remove}},
@@ -248,7 +248,7 @@ func unopened(a devmark.Act, s Settings, repo string) []map[string]any {
 		}
 	}
 	return []map[string]any{
-		{"label": map[string]any{"issue": a.Issue, "add": []string{record.LabelReady}, "remove": []string{s.ClaimLabel}}},
+		{"label": map[string]any{"issue": a.Issue, "add": []string{record.LabelReady}, "remove": []string{record.LabelDoing}}},
 		{"comment": map[string]any{"issue": a.Issue, "sticky": "claim", "body": record.Said(who, "gives this issue back", why,
 			"it is free again: the developer takes it again at a next run, once; should its pull request not open again, the issue is blocked") + "\n" + rec.Line()}},
 	}
@@ -258,5 +258,5 @@ func unopened(a devmark.Act, s Settings, repo string) []map[string]any {
 // the claim's off, the ready label on, which the claim took off
 // (#1081).
 func released(is forge.Issue, s Settings) map[string]any {
-	return map[string]any{"issue": is.ID, "add": []string{record.LabelReady}, "remove": []string{s.ClaimLabel}}
+	return map[string]any{"issue": is.ID, "add": []string{record.LabelReady}, "remove": []string{record.LabelDoing}}
 }

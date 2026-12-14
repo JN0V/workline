@@ -69,15 +69,11 @@ func lightKinds(candidates []forge.Issue, full []due, mode string, max int, wait
 	return list[:min(max, len(list))]
 }
 
-// claimLabel is the developer's claim, its default (developer's
-// claim-label): a pull request may wait on the issue's kind.
-const claimLabel = "workline:developing"
-
 // nearMerge says how near an issue is to a merge that waits on its kind:
 // 2 a developer is on it, 1 ready or at its tests, 0 otherwise.
 func nearMerge(is forge.Issue) int {
 	switch {
-	case slices.Contains(is.Labels, claimLabel):
+	case slices.Contains(is.Labels, record.LabelDoing):
 		return 2
 	case slices.Contains(is.Labels, record.LabelReady), slices.Contains(is.Labels, record.LabelNeedsTests):
 		return 1

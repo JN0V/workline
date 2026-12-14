@@ -13,8 +13,8 @@ import (
 // (#1081).
 func TestReleasedPutsReadyBack(t *testing.T) {
 	s := SettingsFrom(nil)
-	v := released(forge.Issue{ID: 4, Labels: []string{s.ClaimLabel, "bug"}}, s)
-	if !slices.Equal(v["add"].([]string), []string{record.LabelReady}) || !slices.Equal(v["remove"].([]string), []string{s.ClaimLabel}) {
+	v := released(forge.Issue{ID: 4, Labels: []string{record.LabelDoing, "bug"}}, s)
+	if !slices.Equal(v["add"].([]string), []string{record.LabelReady}) || !slices.Equal(v["remove"].([]string), []string{record.LabelDoing}) {
 		t.Errorf("released: %v", v)
 	}
 }
@@ -24,7 +24,7 @@ func TestReleasedPutsReadyBack(t *testing.T) {
 func TestClaimTakesReadyOff(t *testing.T) {
 	s := SettingsFrom(nil)
 	v, _ := claimLabel(devmark.Act{Issue: 2}, s).Value.(map[string]any)
-	if !slices.Equal(v["add"].([]string), []string{s.ClaimLabel}) || !slices.Equal(v["remove"].([]string), []string{record.LabelReady}) {
+	if !slices.Equal(v["add"].([]string), []string{record.LabelDoing}) || !slices.Equal(v["remove"].([]string), []string{record.LabelReady}) {
 		t.Errorf("claim: %v", v)
 	}
 }
