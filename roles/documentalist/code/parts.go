@@ -155,7 +155,7 @@ const partsLater = "(too large to be judged whole: left for the next gardening, 
 // such a doc cost 6 or 7 calls a merge request, and as many again on the next.
 func leftForGardening(docs map[string]*suspectDoc, repo string, s Settings, findings *[]verdict.Finding) error {
 	partsMax := orInt(s.PartsMax, partsMaxDefault)
-	for _, p := range sortedDocs(docs) {
+	for _, p := range slices.Sorted(maps.Keys(docs)) {
 		sd := docs[p]
 		if !sd.tooLarge || sd.note != "" {
 			continue
@@ -1324,7 +1324,7 @@ func vouched(content, at string) (string, bool) {
 // among its sources — is judged on what changed, as before.
 func restInParts(docs map[string]*suspectDoc, repo string, s Settings) error {
 	partsMax := orInt(s.PartsMax, partsMaxDefault)
-	for _, p := range sortedDocs(docs) {
+	for _, p := range slices.Sorted(maps.Keys(docs)) {
 		sd := docs[p]
 		if !sd.overWhole || sd.tooLarge || sd.note != "" || held(sd.doc, sd.doc.JudgedInParts, repo) {
 			continue

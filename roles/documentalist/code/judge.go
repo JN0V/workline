@@ -2,6 +2,7 @@ package documentalist
 
 import (
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -694,7 +695,7 @@ func judgePatches(repo string, s Settings, judged map[string]map[string]string, 
 				continue
 			}
 			diff, misquotes, narrowed = kept, dropped, true
-			for _, p := range sortedKeys2(dropped) {
+			for _, p := range slices.Sorted(maps.Keys(dropped)) {
 				j.withheld = append(j.withheld, dropped[p]...)
 				j.partly[p] = true
 			}
@@ -1058,15 +1059,6 @@ func fileParts(diff string) []string {
 		parts = append(parts, cur.String())
 	}
 	return parts
-}
-
-func sortedKeys2(m map[string][]verdict.Finding) []string {
-	out := make([]string, 0, len(m))
-	for k := range m {
-		out = append(out, k)
-	}
-	sort.Strings(out)
-	return out
 }
 
 // judgedFixes is what the accepted patches do: every doc before and after

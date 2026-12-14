@@ -3,6 +3,7 @@ package acts
 import (
 	"errors"
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 
@@ -609,9 +610,9 @@ func (p *Plan) Persist(f forge.Forge, role string) error {
 			continue
 		}
 		w.st, w.before = st, record.FormatState(*st)
-			if w.acts, err = recordLines(f, w.t, role); err != nil {
-				return err
-			}
+		if w.acts, err = recordLines(f, w.t, role); err != nil {
+			return err
+		}
 		p.stateOf(id, st)
 		if h, ok := p.Held[id]; ok {
 			// Its ready held for a person's comment (#1331): those
@@ -753,7 +754,7 @@ func (p *Plan) Persist(f forge.Forge, role string) error {
 			}
 		}
 	}
-	for _, id := range sortedKeys(p.Answers) {
+	for _, id := range slices.Sorted(maps.Keys(p.Answers)) {
 		a := p.Answers[id]
 		for _, n := range a.Notes {
 			if err := b.React(id, n, forge.Eyes); err != nil {
@@ -925,16 +926,6 @@ func (p *Plan) movedBack(id int) bool {
 
 func (p *Plan) decidedOn(id int) bool {
 	return slices.ContainsFunc(p.Decisions, func(d Decision) bool { return d.Act.Issue == id && d.Mode != record.Off })
-}
-
-// sortedKeys are a map's issue numbers, lowest first.
-func sortedKeys[V any](m map[int]V) []int {
-	ids := make([]int, 0, len(m))
-	for id := range m {
-		ids = append(ids, id)
-	}
-	slices.Sort(ids)
-	return ids
 }
 
 // reply is the role's one line to a person's comments it read: what it

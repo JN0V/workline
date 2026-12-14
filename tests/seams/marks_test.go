@@ -6,10 +6,10 @@ import (
 	"go/parser"
 	"go/token"
 	"io/fs"
+	"maps"
 	"path/filepath"
 	"regexp"
 	"slices"
-	"sort"
 	"strconv"
 	"strings"
 	"testing"
@@ -35,7 +35,7 @@ func TestSeam6_EachMarkWrittenIsRead(t *testing.T) {
 	if len(marks) < 20 {
 		t.Fatalf("%d marks found in the code: the listing reads too little", len(marks))
 	}
-	for _, k := range sortedKeys(marks) {
+	for _, k := range slices.Sorted(maps.Keys(marks)) {
 		m := marks[k]
 		t.Logf("%-34s written %d, read %d, a forge call's key %d, not followed %d", k, len(m.written), len(m.read), len(m.keyed), len(m.lost))
 	}
@@ -100,7 +100,7 @@ func look(kept Kept, mark string) { _, _ = kept.Last(mark) }
 // unread says each mark written and never read back, and each one the
 // listing lost track of.
 func unread(marks map[string]*mark) []string {
-	keys := sortedKeys(marks)
+	keys := slices.Sorted(maps.Keys(marks))
 	// A mark is read where its key is, or a key it extends or that
 	// extends it at a separator: `sticky=<role>/<key>` is read as any
 	// `sticky`, never `attic` as `at`.
@@ -123,15 +123,6 @@ func unread(marks map[string]*mark) []string {
 		}
 	}
 	return out
-}
-
-func sortedKeys(marks map[string]*mark) []string {
-	var keys []string
-	for k := range marks {
-		keys = append(keys, k)
-	}
-	sort.Strings(keys)
-	return keys
 }
 
 // mark is where one mark is written into a text, read, given to a forge

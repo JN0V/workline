@@ -7,6 +7,7 @@ package codepick
 import (
 	"bytes"
 	"fmt"
+	"maps"
 	"os/exec"
 	"path"
 	"regexp"
@@ -482,7 +483,7 @@ func (p *Picker) Pick(a Ask) Pick {
 			spans[f] = append(spans[f], [2]int{min(from, to), max(from, to)})
 		}
 	}
-	for _, f := range sortedKeys(spans) {
+	for _, f := range slices.Sorted(maps.Keys(spans)) {
 		lines := p.Lines(f)
 		for _, s := range spans[f] {
 			if s[0] < 1 || s[0] > len(lines) {
@@ -1162,13 +1163,4 @@ func (p *Picker) wordFiles(w string, tests []string) []string {
 	}
 	slices.SortStableFunc(below, func(x, y string) int { return strings.Count(x, "/") - strings.Count(y, "/") })
 	return append(out, below[:min(len(below), namedMax)]...)
-}
-
-func sortedKeys(m map[string][][2]int) []string {
-	var out []string
-	for k := range m {
-		out = append(out, k)
-	}
-	slices.Sort(out)
-	return out
 }

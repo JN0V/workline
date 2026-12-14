@@ -13,9 +13,11 @@ import (
 	"flag"
 	"fmt"
 	"io"
+	"maps"
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 
@@ -323,7 +325,7 @@ func printBefore(w io.Writer, role string, rep beforeReport) {
 			short = append(short, fmt.Sprintf("%s:%d", strings.TrimPrefix(c.kase, role+"/"), measureRuns))
 		}
 	} else if len(all) > 0 {
-		_, _ = fmt.Fprintf(w, "Models reused: %s.\n", strings.Join(sortedKeys(all), ", "))
+		_, _ = fmt.Fprintf(w, "Models reused: %s.\n", strings.Join(slices.Sorted(maps.Keys(all)), ", "))
 	}
 	if len(short) == 0 {
 		_, _ = fmt.Fprintf(w, "Reused whole: %.2f of 10 over %d cases (±1): no measure needed.\n", mean(means), len(means))
@@ -345,13 +347,4 @@ func printBefore(w io.Writer, role string, rep beforeReport) {
 		add = k + " runs each"
 	}
 	_, _ = fmt.Fprintf(w, "To measure: %d cases: TestHeldOut/%s/^(%s)$ (%s)\n", len(short), role, strings.Join(names, "|"), add)
-}
-
-func sortedKeys(m map[string]bool) []string {
-	keys := make([]string, 0, len(m))
-	for k := range m {
-		keys = append(keys, k)
-	}
-	sort.Strings(keys)
-	return keys
 }

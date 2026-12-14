@@ -1239,7 +1239,7 @@ func (r *preRun) deriveBlocks() error {
 		derivedFindings, r.fixes = Derive(r.repo, r.tree.Docs, r.s.Derive, onBranch())
 	}
 	r.findings = append(r.findings, derivedFindings...)
-	for _, p := range sortedKeys(r.fixes) {
+	for _, p := range slices.Sorted(maps.Keys(r.fixes)) {
 		// A diff of the derived lines alone: the agent's patch of the same doc
 		// then applies beside it, instead of replacing it (intent.Merge).
 		diff, err := zeroContextDiff(p, r.tree.Docs[p], r.fixes[p])
@@ -1376,7 +1376,7 @@ func (r *preRun) inPartsTask(docs map[string]*suspectDoc) error {
 	}
 	// A doc no part could judge, whatever its sources hold, says so in
 	// this round too, rather than wait for a round that would not judge it.
-	for _, p := range sortedDocs(docs) {
+	for _, p := range slices.Sorted(maps.Keys(docs)) {
 		if sd := docs[p]; sd.tooLarge && sd.note == "" {
 			_, why, err := partsRoom(sd.doc, r.repo)
 			if err != nil {
@@ -1392,7 +1392,7 @@ func (r *preRun) inPartsTask(docs map[string]*suspectDoc) error {
 		return nil
 	}
 	var cands []*suspectDoc
-	for _, p := range sortedDocs(docs) {
+	for _, p := range slices.Sorted(maps.Keys(docs)) {
 		if sd := docs[p]; sd.tooLarge && sd.note == "" {
 			cands = append(cands, sd)
 		}
@@ -1804,7 +1804,7 @@ func docTask(header string, suspects map[string]*suspectDoc, s Settings, pl *pla
 	if err != nil {
 		return "", nil, err
 	}
-	for _, p := range sortedDocs(suspects) {
+	for _, p := range slices.Sorted(maps.Keys(suspects)) {
 		if maxDocs > 0 && len(judged) >= maxDocs {
 			break
 		}
@@ -2286,10 +2286,6 @@ var notRun = map[string]bool{
 
 // informsSaid ends a warning that blocks on another event.
 const informsSaid = "said, not blocking: on a pull request the documentalist informs"
-
-func sortedDocs(m map[string]*suspectDoc) []string { return slices.Sorted(maps.Keys(m)) }
-
-func sortedKeys(m map[string]string) []string { return slices.Sorted(maps.Keys(m)) }
 
 func edge(s Settings, from, to string) string {
 	for _, e := range s.Propagation {
@@ -2905,7 +2901,7 @@ func mergeRequest(runDir string, judged map[string]map[string]string, inParts ma
 	case "propagate":
 		title = "docs: bring the product docs up to date"
 	case "fix":
-		in := sortedKeys(inParts)
+		in := slices.Sorted(maps.Keys(inParts))
 		wait, _ := readWaiting(runDir) // pre read it first, and failed on an error
 		key, title = partsKey(in, wait), "docs: bring "+in[0]+" in line with the code"
 		if len(in) > 1 {

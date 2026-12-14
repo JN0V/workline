@@ -7,6 +7,7 @@ package wake
 
 import (
 	"fmt"
+	"maps"
 	"path"
 	"regexp"
 	"slices"
@@ -173,7 +174,7 @@ func readTree(g git, before, after string, add func(kind, key, text string)) err
 			}
 		}
 	}
-	for _, name := range sortedKeys(roles) {
+	for _, name := range slices.Sorted(maps.Keys(roles)) {
 		readRole(g, from, after, name, add)
 	}
 	if goChanged {
@@ -201,7 +202,7 @@ func readRole(g git, from, after, name string, add func(kind, key, text string))
 	if !had {
 		add(Contract, "role:"+name, fmt.Sprintf("role added: `%s`", name))
 	}
-	for _, k := range added(sortedKeys(was.Settings), sortedKeys(now.Settings)) {
+	for _, k := range added(slices.Sorted(maps.Keys(was.Settings)), slices.Sorted(maps.Keys(now.Settings))) {
 		add(Contract, "setting:"+name+"."+k, fmt.Sprintf("setting added: `%s.%s`", name, k))
 	}
 	if !had {
@@ -277,7 +278,7 @@ func readForge(g git, o Options, r *Result, before, after string, at time.Time, 
 			}
 		}
 	}
-	files := sortedKeys(fixes)
+	files := slices.Sorted(maps.Keys(fixes))
 	sort.SliceStable(files, func(i, j int) bool { return len(fixes[files[i]]) > len(fixes[files[j]]) })
 	hot := 0
 	for _, file := range files {
@@ -292,7 +293,7 @@ func readForge(g git, o Options, r *Result, before, after string, at time.Time, 
 	if hot > areasShown {
 		add(Symptom, "area:more", fmt.Sprintf("and %d more %s, each fixed by %d merges or more in %d days", hot-areasShown, wording.Plural(hot-areasShown, "file", "files"), AreaFixes, int(Window.Hours()/24)))
 	}
-	for _, id := range sortedKeys(byIssue) {
+	for _, id := range slices.Sorted(maps.Keys(byIssue)) {
 		by := byIssue[id]
 		switch {
 		case open[id]:
@@ -527,15 +528,6 @@ func refs(ids []int, ref func(int) string) string {
 		return out[0] + " and " + out[1]
 	}
 	return strings.Join(out, ", ")
-}
-
-func sortedKeys[V any, K string | int](m map[K]V) []K {
-	out := make([]K, 0, len(m))
-	for k := range m {
-		out = append(out, k)
-	}
-	slices.Sort(out)
-	return out
 }
 
 func orNone(s string) string {

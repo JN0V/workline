@@ -3,10 +3,11 @@ package documentalist
 import (
 	"context"
 	"fmt"
+	"maps"
 	"os"
 	"os/exec"
 	"path/filepath"
-	"sort"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -323,7 +324,7 @@ func (j *judgedFixes) exampleFindings() []verdict.Finding {
 		return nil
 	}
 	var out []verdict.Finding
-	for _, p := range sortedKeysOf(j.examples) {
+	for _, p := range slices.Sorted(maps.Keys(j.examples)) {
 		w := j.examples[p]
 		said := fmt.Sprintf("%s (lines %s)", nExamples(len(w)), linesOf(w, true))
 		if j.checked[p] {
@@ -384,13 +385,4 @@ func (j *judgedFixes) inExample(path string, from, count int) bool {
 		}
 	}
 	return true
-}
-
-func sortedKeysOf(m map[string][]fence) []string {
-	out := make([]string, 0, len(m))
-	for k := range m {
-		out = append(out, k)
-	}
-	sort.Strings(out)
-	return out
 }
