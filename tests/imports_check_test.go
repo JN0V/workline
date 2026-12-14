@@ -115,7 +115,6 @@ var layerUnit = map[string]string{
 	"internal/runner/judge":     "runner",
 	"internal/runner/judgemark": "runner",
 	"internal/runner/worktree":  "runner",
-	"internal/runner/report":    "runner",
 	"internal/runner/role":      "runner",
 	"internal/runner/rolefs":    "runner",
 	"internal/runner":           "runner",
@@ -281,8 +280,6 @@ var layersPending = []string{
 	"internal/runner (runner) -> internal/line/issue/record (line/issue)",
 	"internal/runner (runner) -> internal/line/states/routing (line/states)",
 	"internal/runner (runner) -> internal/line/states/wake (line/states)",
-	"internal/runner/report (runner) -> internal/line/states (line/states)",
-	"internal/runner/report (runner) -> internal/sample (roles/auditor)",
 
 	// Checks import the runner; forge imports checks.
 	"internal/forge (forge) -> internal/checks/steer (checks)",

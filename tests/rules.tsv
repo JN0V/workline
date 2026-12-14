@@ -564,7 +564,7 @@ state-untested	engine	internal/line/states/wip.go
 state-untested-kept	engine	internal/line/states/wip.go
 state-untested-left	engine	internal/line/states/wip.go
 state-waits	engine	internal/line/states/wip.go
-suppression-added	report	internal/runner/report/gates.go
+suppression-added	report	cmd/workline/report/gates.go
 acts-suggest	sample	internal/sample/acts.go
 sample-folded	sample	internal/sample/acts.go
 defect-opened	sample	internal/sample/apply.go

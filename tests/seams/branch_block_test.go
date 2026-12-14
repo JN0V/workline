@@ -5,12 +5,12 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/JN0V/workline/cmd/workline/report"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/landing"
 	"github.com/JN0V/workline/internal/line/states"
 	"github.com/JN0V/workline/internal/runner"
-	"github.com/JN0V/workline/internal/runner/report"
 	developer "github.com/JN0V/workline/roles/developer/code"
 )
 

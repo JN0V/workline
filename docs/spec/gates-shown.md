@@ -1,18 +1,18 @@
 ---
 sources:
-  - internal/runner/report/report.go#gateItem
-  - internal/runner/report/report.go#Item.level
-  - internal/runner/report/report.go#Item.rule
-  - internal/runner/report/report.go#Item.fingerprint
-  - internal/runner/report/report.go#CodeQuality
-  - internal/runner/report/report.go#ForCodeScanning
-  - internal/runner/report/report.go#maxAnnotations
-  - internal/runner/report/gates.go#placesShown
-  - internal/runner/report/gates.go#Gates
-  - internal/runner/report/gates.go#GatesShown.note
-  - internal/runner/report/gates.go#GatesShown.Comment
-  - internal/runner/report/gates.go#inRepo
-  - internal/runner/report/gates.go#inert
+  - cmd/workline/report/report.go#gateItem
+  - cmd/workline/report/report.go#Item.level
+  - cmd/workline/report/report.go#Item.rule
+  - cmd/workline/report/report.go#Item.fingerprint
+  - cmd/workline/report/report.go#CodeQuality
+  - cmd/workline/report/report.go#ForCodeScanning
+  - cmd/workline/report/report.go#maxAnnotations
+  - cmd/workline/report/gates.go#placesShown
+  - cmd/workline/report/gates.go#Gates
+  - cmd/workline/report/gates.go#GatesShown.note
+  - cmd/workline/report/gates.go#GatesShown.Comment
+  - cmd/workline/report/gates.go#inRepo
+  - cmd/workline/report/gates.go#inert
   - internal/forge/annotate.go#GatesCheck
   - internal/forge/annotate.go#GatesMarker
   - internal/forge/forge.go#Marker

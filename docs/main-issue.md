@@ -1,8 +1,8 @@
 ---
 sources:
-  - internal/runner/report/main.go
-  - internal/runner/report/dryrun.go#WithDryRun
-  - internal/runner/report/dryrun.go#keptDryRun
+  - cmd/workline/report/main.go
+  - cmd/workline/report/dryrun.go#WithDryRun
+  - cmd/workline/report/dryrun.go#keptDryRun
   - cmd/workline/apply.go#keepMain
   - cmd/workline/apply.go#noteBaseRed
   - internal/line/issue/record/opening.go#Tracking

@@ -7,11 +7,11 @@ import (
 	"path/filepath"
 	"slices"
 
+	wlreport "github.com/JN0V/workline/cmd/workline/report"
 	"github.com/JN0V/workline/internal/base/release"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/line/landing"
 	"github.com/JN0V/workline/internal/line/states/routing"
-	wlreport "github.com/JN0V/workline/internal/runner/report"
 	"github.com/JN0V/workline/internal/runner/role"
 	documentalist "github.com/JN0V/workline/roles/documentalist/code"
 )
