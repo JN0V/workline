@@ -20,14 +20,8 @@ var reds = map[string][]red{
 	// spent drafts timeout on a person's yes; this one is neither. #33:
 	// its question assumed in the trial, nothing waits on a person at
 	// tick 0. Then the scripted person answers, the product owner
-	// readies it, its tests are written, and the developer's code does
-	// not build: run again on the same input (I2), then blocked for a
-	// person.
-	"trial-33": {{pI1, "#1070"}, {pI2, sameInput}, {pEnd, sameInput}},
-	// #5: its `Draft:` Need, a person's yes on it, then its tests; the
-	// developer's code does not build, run again on the same input
-	// (I2), then blocked for a person.
-	"trial-5-fresh": {{pI2, sameInput}, {pEnd, sameInput}},
+	// readies it, and it goes on to Done.
+	"trial-33": {{pI1, "#1070"}},
 	// Replayed, the trial's product owner answers, read through the
 	// engine's reader. traces/answers/<trace>/parts says where each
 	// parts, and the answers left unused. #3's code named is given at
@@ -35,9 +29,6 @@ var reds = map[string][]red{
 	// code, so past claim-hours on the same body it waits on a person,
 	// blocked, never run again on that input.
 	"trial-3-replay": {{pEnd, "draft: replay-developer-no-code-ends-blocked"}},
-	// #5 as #5 fresh: tests, then the developer run again on the same
-	// input.
-	"trial-5-replay": {{pI2, sameInput}, {pEnd, sameInput}},
 	// The first read waits on its reporter, who answers; the product
 	// owner's next answer refines its Scope and readies nothing, then
 	// the silent park as #33's: the spec reviewer that woke it again in
@@ -49,18 +40,8 @@ var reds = map[string][]red{
 	// text on top, a person's edit of the import, is its Need (#2554).
 	// Then the same silent park after an acting read.
 	"trial-37-replay": {{pI1, "#1070"}, {pEnd, "#1070"}},
-	// #33: its first answer names its heap suite and asks its reporter,
-	// both taken. The scripted person answers each question and wait;
-	// the trial's answers spent, it goes to its tests, and the
-	// developer's code does not build: run again on the same input
-	// (I2), then blocked.
-	"trial-33-replay": {{pI2, sameInput}, {pEnd, sameInput}},
 	// #35: given the folder it named, the product owner's next answer
 	// quotes nothing and drafts nothing (#1875); the scripted person
 	// answers the wait, and its read after acts: the silent park.
 	"trial-35-replay": {{pI1, "#1070"}, {pEnd, "#1070"}},
 }
-
-// sameInput: the developer run again on the same input after its code
-// did not build.
-const sameInput = "draft: developer-run-again-on-same-input"

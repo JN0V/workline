@@ -101,6 +101,10 @@ var traces = func() []trace {
 		trace{name: "trial-20-broken-test", file: "trial-20", fresh: true, end: "done", by: one("tester", broken)},
 		trace{name: "trial-3-broken-test", file: "trial-3", fresh: true, end: "done", by: one("tester", broken)},
 		trace{name: "trial-3-broken-code", file: "trial-3", fresh: true, end: "done", by: one("developer", broken)},
+		// The developer's code never building, twice a run: its third
+		// run, on its second's input, is a retry within the machine-error
+		// budget (I2 allows it), then the issue waits on a person.
+		trace{name: "trial-3-broken-code-again", file: "trial-3", fresh: true, end: "waiting:", by: map[string][]outcome{"developer": {broken, broken, broken, broken, broken, broken}}},
 		// #1075: a new file's hunk miscounted, the tester's; then the
 		// developer's, on the header it changes. On #3: #37 as it was
 		// opened has no Need the fake can ready.
