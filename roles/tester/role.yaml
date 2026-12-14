@@ -34,12 +34,16 @@ events: [issue, schedule, merge-request, objection, curate]
 requires: [git]
 
 # Turning a person's scenario into a test that fails for the right reason,
-# in the project's own framework, is judgement on code; high effort keeps
-# the answer's format (docs/research/models-measured.md, #1536).
+# in the project's own framework, is judgement on code. Frontier, medium
+# effort, the writer and its second reader: the owner chose Opus on
+# 2026-12-14, 6.17 against Sonnet high's 5.67 on five held-out cases, the
+# same fresh tokens, under the +1 bar ADR-0078 decision 17 set
+# (docs/research/models-measured.md#the-tester-on-opus-2026-12-14).
+# Going back: `tier: standard`, `effort: high`.
 model:
   capability: coding
-  tier: standard
-  effort: high
+  tier: frontier
+  effort: medium
   # A call's wait: the writing call, its second reader's and the answer to
   # its objection each; measured at 165 s a case with the reader, 81 s
   # without (#2326).
