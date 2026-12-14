@@ -2,8 +2,8 @@
 type: reference
 sources: [internal/line/issue/record/backlog.go, internal/line/issue/record/opening.go, internal/forge/forge.go, roles/product-owner/code/backlog.go]
 status: draft
-checked: 8538d558
-verified: agent:claude-code
+checked: 624716770
+verified: agent:documentalist
 ---
 # Splitting and renaming
 

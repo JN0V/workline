@@ -2,9 +2,8 @@
 type: reference
 sources: [internal/line/issue/record/opening.go#Opening, internal/line/issue/record/opening.go#Opening.said, internal/line/issue/record/opening.go#Openings, internal/line/issue/record/opening.go#Openings.holder, internal/line/issue/record/opening.go#Openings.Open, internal/line/issue/record/opening.go#Openings.finish, internal/line/issue/record/opening.go#CodeKey, internal/line/issue/record/opening.go#TitleKey, internal/line/issue/record/opening.go#LabelTriage, internal/line/issue/record/decide.go#ImportKey, roles/product-owner/code/acts/change.go#importedFrom, internal/runner/issues.go#applier.openings, internal/runner/issues.go#applier.openIssue, roles/product-owner/code/backlog.go#acting.split, roles/product-owner/code/backlog.go#acting.openings, internal/forge/forge.go#Forge, internal/forge/gitlab.go#gitlab.issues, internal/forge/local.go#Local.AllIssues]
 status: draft
-checked: 908c235f2
-judged: 8b6aecc
-verified: agent:claude-code
+checked: 624716770
+verified: agent:documentalist
 ---
 # Opening issues
 
