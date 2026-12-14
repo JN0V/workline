@@ -317,6 +317,10 @@ step 1):
   `trial-19-asks-twice`,
   [#2781](https://github.com/JN0V/workline/issues/2781)).
 - **Each night**: 1,000 new seeds (`SIM_SEED_BASE`), the `test` workflow.
+- **On a candidate**: `scripts/seeds.sh <commit>` runs 3,000 seeds on that
+  commit, the rest of the simulator once, and writes a summary: pass,
+  each red with its issue, each failed seed to replay
+  ([the rounds' tooling](../research/rounds-v1-tooling.md#1-seeds-scriptsseedssh)).
 - **Pairs, groups and the full chain**
   ([ADR-0078, step 2](../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-2-the-chain-simulated)):
   DomoticsCore's line on one issue or one pull request, each agent's
