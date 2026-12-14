@@ -49,7 +49,15 @@ scripts/seeds.sh --seeds 20 --shards 2 HEAD    # a try
     (`red: #n`); or **failure**, each seed that failed, its trace and
     property, and the line that replays it (`SIM_SEED=<n>`, or its
     shrunk script);
+  - a slice counts only when its process exited 0 and `TestSeeds`
+    passed in its log: a test binary killed, or one that never built,
+    names no failed test, and is a **failure** too ("Shards broken");
   - exit 0 on pass or red, 1 on a failure.
+- **Its folder**: `--out` must be new, empty or an earlier run's
+  (a `.seeds-out` marker); an earlier run's slices are removed first,
+  never read into this one's. The script touches no worktree of the
+  person's but its own, and a kill or Ctrl-C stops its slices before
+  their worktree goes.
 - **Time**: 100 seeds take 3 to 5 minutes (the comment on `seeds`).
   On 2026-12-14, 20 seeds in 2 slices took 13 minutes, the slice that
   runs every other test the longest. Not measured yet at 3,000.
