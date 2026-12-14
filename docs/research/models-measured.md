@@ -147,6 +147,9 @@ Applying one changes the role's `role.yaml`, every project's default: a
 project cannot pin a role's model or effort yet
 ([the model grid](../spec/model-grid.md#resolving-a-model-at-run-time)).
 
+Since: the tester runs Opus at medium effort, the owner's choice of
+2026-12-14 ([below](#the-tester-on-opus-2026-12-14)).
+
 ## Found on the way
 
 - **The engine refuses `xhigh`**: `claude:<model>@xhigh` is rejected
@@ -197,3 +200,56 @@ A cell ran only while the tokens spent stayed under 2.5M to 2.7M.
 - **One provider**: every model, finder, judge and grader, is Claude.
 - **USD is a proxy**: how a subscription weighs a model's tokens is not
   published.
+
+## The tester on Opus (2026-12-14)
+
+**Decision.** The owner chose Opus at medium effort for the tester on
+2026-12-14: `tier: frontier`, `effort: medium` in
+[its role](../../roles/tester/role.yaml), for its writer and its second
+reader, which runs on the same model. The bar set beforehand
+([ADR-0078 decision 17](../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-testers-lot-and-its-model)):
++1 point at most 2 times the fresh tokens. Opus gained +0.50, under
+it, on 15 runs an arm; chosen anyway: the same fresh tokens, better on
+two cases.
+
+Five held-out tester cases, 3 runs each, points of 10 (a case's mean):
+
+| Case | Sonnet 5.5, high | Opus 5.5, medium |
+|---|---|---|
+| wl-2645 | 3.33 | 6.67 |
+| wl-2556 | 5.00 | 7.50 |
+| wl-2477 | 10.00 | 10.00 |
+| wl-2491 | 0.00 | 0.00 |
+| wl-1692 | 10.00 | 6.67 |
+| **Mean** | **5.67** | **6.17** |
+| Fresh tokens, 15 runs | 1.88M | 1.79M |
+| USD, 15 runs | 11.95 | 22.26 |
+
+- **Opus**: a held-out re-probe on `main` at `4a0fce621`, every call
+  forced to `claude:opus@medium`, run
+  [49285575345](https://github.com/JN0V/workline/actions/runs/49285575345).
+- **Sonnet**: the role's setting then (`standard`, `high`), after the
+  tester's lot A to C
+  ([#2905](https://github.com/JN0V/workline/pull/2905)), runs
+  [49147243911](https://github.com/JN0V/workline/actions/runs/49147243911)
+  and
+  [49154336326](https://github.com/JN0V/workline/actions/runs/49154336326).
+- **Case by case**: Opus ahead on wl-2645 (+3.33) and wl-2556 (+2.50),
+  behind on wl-1692 (-3.33), even on the other two; neither passes
+  wl-2491.
+- **Tokens and price**: fresh tokens 0.95 times Sonnet's; USD, the
+  API-price proxy, 1.86 times.
+- **The earlier probe** (2026-12-13, before lot A to C): Opus at medium
+  3.00, Sonnet 4.33. Most answers were unreadable, from a contradiction
+  on the answer's format that the lot fixed; not read as a measure of
+  the model.
+
+Limits:
+
+- **Small**: one run out of three moves a case's mean by 3.33 points
+  and the five cases' mean by 0.67; +0.50 is within one run.
+- **Not the same engine fingerprint**: the role's, the harness's and
+  the cases' are the same in both arms; the engine's differs
+  (`d083c0bf` for Sonnet, `ba67ef53` for Opus).
+- **Going back**: `tier: standard`, `effort: high` in the tester's
+  `role.yaml`, one line each.
