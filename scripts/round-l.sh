@@ -51,6 +51,21 @@ mkdir -p "$dir"
 dir=$(cd "$dir" && pwd)
 wl=$dir/bin/workline
 
+# A kill or Ctrl-C stops what the script started, every process below it,
+# before its worktree goes: each long step runs in the background, waited
+# (a step in the foreground would hold the trap until it ends).
+stop() {
+  local p
+  for p in "$@"; do
+    stop $(pgrep -P "$p" || true)
+    kill "$p" 2>/dev/null || true
+  done
+}
+trap 'stop $(pgrep -P $$ || true); exit 130' INT
+trap 'stop $(pgrep -P $$ || true); exit 143' TERM
+step() { "$@" & wait $!; }
+stepin() { (cd "$1" && shift && exec "$@") & wait $!; } # step, in a folder
+
 copies() { # the copies prepared, or those --only names
   sed -n 's/^ *- name: //p' "$dir/round.yaml" | while read -r c; do
     if [ -z "$only" ] || [[ ",$only," == *",$c,"* ]]; then echo "$c"; fi
@@ -72,7 +87,7 @@ prepare)
   git -C "$root" worktree add -f -q --detach "$src" "$sha"
   trap 'git -C "$root" worktree remove --force "$src" 2>/dev/null || true' EXIT
   mkdir -p "$dir/bin" "$dir/tmp"
-  (cd "$src" && GOTMPDIR=$dir/tmp go build -o "$wl.new" ./cmd/workline)
+  stepin "$src" env GOTMPDIR="$dir/tmp" go build -o "$wl.new" ./cmd/workline
   if [ -f "$dir/round.yaml" ] && [ "$("$wl.new" version)" != "$(sed -n 's/^workline: //p' "$dir/round.yaml")" ]; then
     rm -f "$wl.new"
     echo "refused: the engine built at ${sha:0:9} is not the one $dir/round.yaml names" >&2
@@ -80,7 +95,7 @@ prepare)
   fi
   mv -f "$wl.new" "$wl"
   echo "the candidate: ${sha:0:9}, $("$wl" version)"
-  (cd "$root" && go run ./tests/evaluation/round -dir "$dir" -workline "$wl" -candidate "$sha" ${only:+-only "$only"})
+  stepin "$root" go run ./tests/evaluation/round -dir "$dir" -workline "$wl" -candidate "$sha" ${only:+-only "$only"}
   ;;
 drive)
   [ -x "$wl" ] && [ -f "$dir/round.yaml" ] || { echo "refused: prepare $dir first" >&2; exit 3; }
@@ -98,9 +113,9 @@ drive)
         continue
       fi
       rm -f "$log/$at-checkout.err"
-      "$wl" route reconcile --repo "$repo" --ai "$ai" --json >"$log/$at-reconcile.json" 2>"$log/$at-reconcile.err" ||
+      step "$wl" route reconcile --repo "$repo" --ai "$ai" --json >"$log/$at-reconcile.json" 2>"$log/$at-reconcile.err" ||
         { echo "$c: reconcile exited $? (read $log/$at-reconcile.err)"; failed=$((failed + 1)); }
-      "$wl" follow --repo "$repo" --json >"$log/$at-follow.json" 2>"$log/$at-follow.err" ||
+      step "$wl" follow --repo "$repo" --json >"$log/$at-follow.json" 2>"$log/$at-follow.err" ||
         { echo "$c: follow exited $? (read $log/$at-follow.err)"; failed=$((failed + 1)); }
       # The engine drops a repository's run folders past its last 50: each
       # kept in <copy>/runs, where the scorer reads them too.
@@ -111,7 +126,7 @@ drive)
       fi
       echo "pass $p, $c: $("$wl" issues --repo "$repo" 2>/dev/null | tr '\n' ' ' | cut -c1-300)"
     done
-    if [ "$p" -lt "$passes" ]; then sleep "$every"; fi
+    if [ "$p" -lt "$passes" ]; then step sleep "$every"; fi
   done
   [ "$failed" -eq 0 ] || { echo "$failed steps failed" >&2; exit 1; }
   ;;
@@ -119,13 +134,13 @@ score)
   [ -f "$dir/round.yaml" ] || { echo "refused: no $dir/round.yaml: prepare it first" >&2; exit 3; }
   mkdir -p "$dir/score"
   rm -f "$dir/score/findings.jsonl"
-  (cd "$root" && WORKLINE_ROUND=$dir WORKLINE_JUDGE=$judge WORKLINE_EVAL_FINDINGS=$dir/score/findings.jsonl \
-    WORKLINE_EVAL_ARM=round-l go test -count=1 -timeout 0 -run '^TestRoundChains$' -v ./tests/evaluation/ >"$dir/score/test.log" 2>&1) ||
+  stepin "$root" env WORKLINE_ROUND="$dir" WORKLINE_JUDGE="$judge" WORKLINE_EVAL_FINDINGS="$dir/score/findings.jsonl" \
+    WORKLINE_EVAL_ARM=round-l go test -count=1 -timeout 0 -run '^TestRoundChains$' -v ./tests/evaluation/ >"$dir/score/test.log" 2>&1 ||
     { tail -30 "$dir/score/test.log"; exit 1; }
   if [ "$judge" != none ] && [ -s "$dir/score/findings.jsonl" ]; then
     # The reviewer's findings on each chain, read by the meaning scorer
     # against the points the maintainer's send-backs made on the issue.
-    (cd "$root" && go run ./tests/evaluation/meaning -findings "$dir/score/findings.jsonl" -judge "$judge" -out "$dir/score/meaning")
+    stepin "$root" go run ./tests/evaluation/meaning -findings "$dir/score/findings.jsonl" -judge "$judge" -out "$dir/score/meaning"
   fi
   cat "$dir/score/summary.md"
   ;;
