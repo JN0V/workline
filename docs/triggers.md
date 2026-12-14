@@ -54,8 +54,8 @@ trigger token or another pipeline: [gitlab-trigger.md](gitlab-trigger.md).
 | each commit's message | the global `commit-msg` hook (`workline hooks install --global`) | yours, to rewrite a refused message, 30 s at most (`rewrite: false`, the project's or yours, turns it off) |
 | before a push | the global `pre-push` hook, when the project routes `pre-push`; by hand: `workline route pre-push --ai none --input range=origin/main..HEAD` | never |
 | docs made suspect | `workline docs` (`--since <rev>`; `--review` with no agent; `--json`, the reason of a refusal staying on stderr) | yours |
-| a branch's code | `workline review` (`--base`, `--lenses`, `--json`) | yours |
-| a spec, before it is built | `workline review --spec <file>` or `--issue <n>` | yours |
+| a branch's code | `workline review` (`--base`, `--json`) | yours |
+| a spec, before it is built | `workline review --spec <file>` or `--issue <n>` (`--lenses`) | yours |
 | gardening | `workline route schedule` (`--forge local --open-merge-request` keeps its merge requests as local branches) | yours |
 | the backlog | `workline run-role product-owner --event schedule --forge gitlab` | yours |
 | a ready issue's tests | `workline test write --issue <n>`; red-first on any change: `workline test check --base <rev>` ([tester](../roles/tester/README.md)) | yours; `check`, never |

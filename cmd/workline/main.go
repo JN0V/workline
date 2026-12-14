@@ -7,7 +7,7 @@
 //	                  [--input name=value]... [--input-file name=path]... [--no-apply] [--json]
 //	                  [--sarif <file>] [--code-quality <file>] [--summary <file>]
 //	workline route <event> [same options as run-role, but --input-file]
-//	workline review [--base <ref> | --spec <file> | --issue <n>] [--lenses all|<lens,...>] [--repo <dir>] [--ai ...] [--json]
+//	workline review [--base <ref> | --spec <file> | --issue <n>] [--lenses <spec lens,...>] [--repo <dir>] [--ai ...] [--json]
 //	workline item ready <id> [--repo <dir>] [--forge ...] [--json]
 //	workline issues [list] [--repo <dir>] | show <n>|!<n> [--repo <dir>]   (the local forge)
 //	workline apply <run-dir>... | --line <route result> [--json] [--summary <file>]

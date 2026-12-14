@@ -102,9 +102,9 @@ The run's tokens are capped and said ([the budget](docs/verdict.md#the-budget)).
 ## On a machine
 
 ```sh
-workline review                 # main..HEAD, every lens
-workline review --base develop --lenses correctness --json
-workline review --spec docs/x.md    # a spec before it is built
+workline review                 # main..HEAD, read whole by one reader
+workline review --base develop --json
+workline review --spec docs/x.md --lenses ambiguous   # a spec before it is built, one spec lens
 ```
 
 The findings are printed with the tokens each call used; `out/review.json`
