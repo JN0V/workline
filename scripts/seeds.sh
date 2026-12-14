@@ -73,11 +73,14 @@ minutes=$(( ($(date +%s) - t0 + 59) / 60 ))
 
 # The reds: a skip naming its issue ("red: #n"). The seeds' failures: the
 # seed, its trace and property, and the line that replays it.
+# Each from its JSON line's Output, its quotes unescaped.
+unq() { sed 's/\\"/"/g'; }
 reds=$(cat "$out"/shard-*.json | grep -h '"Output":"[^"]*red: [#d]' |
-  sed -n 's/.*"Test":"\([^"]*\)".*"Output":" *[a-z_]*\.go:[0-9]*: \(red: [^"]*\)\\n"}$/\1 — \2/p' | sort -u || true)
-seedfails=$(cat "$out"/shard-*.json | grep -h '"Output":"[^"]*, seed [0-9]*: ' |
-  sed -n 's/.*"Output":" *[a-z_]*\.go:[0-9]*: \([^"]*\)\\n"}$/\1/p' | sort -u || true)
-replays=$(cat "$out"/shard-*.json | grep -ho 'replay: SIM_SEED=[0-9]*, or shrunk: [^\\]*' | sort -u || true)
+  sed -n 's/.*"Test":"\([^"]*\)".*"Output":" *[a-z_]*\.go:[0-9]*: \(red: .*\)\\n"}$/\1 — \2/p' | unq | sort -u || true)
+seedfails=$(cat "$out"/shard-*.json | grep -h ', seed [0-9]*: ' |
+  sed -n 's/.*"Output":" *[a-z_]*\.go:[0-9]*: \(.*\)\\n"}$/\1/p' | unq | sort -u || true)
+replays=$(cat "$out"/shard-*.json | grep -h '"Output":" *replay: SIM_SEED=' |
+  sed -n 's/.*"Output":" *\(replay: .*\)\\n"}$/\1/p' | unq | sort -u || true)
 failed=$(cat "$out"/shard-*.json | grep -h '"Action":"fail"' |
   sed -n 's/.*"Test":"\([^"]*\)".*/\1/p' | sort -u || true)
 codes=$(cat "$out"/shard-*.exit | paste -sd ' ')
