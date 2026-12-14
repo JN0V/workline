@@ -4,7 +4,7 @@
 # replay). The candidate's gate is 3,000 seeds on the commit that ships
 # (ADR-0078, decision 11); the night runs 1,000 (.github/workflows/test.yml).
 # How to run it and read it: docs/research/rounds-v1-tooling.md.
-# Exit: 0 pass or red only, 1 a failure, 3 refused.
+# Exit: 0 pass or red only, 1 a failure (a shard broken included), 3 refused.
 set -euo pipefail
 
 usage() {
@@ -62,9 +62,14 @@ for ((k = 0; k < shards; k++)); do
   [ $k -eq $((shards - 1)) ] && n=$((seeds - k * per))
   run='^TestSeeds$'
   [ $k -eq 0 ] && run='.'   # the first shard: the whole simulator once
-  (cd "$src" && SIM_SEED_BASE=$b SIM_SEEDS=$n SIM_CHAIN=1 \
-    go test -json -count=1 -timeout 0 -run "$run" ./tests/simulator/ >"$out/shard-$k.json" 2>"$out/shard-$k.err"
-   echo $? >"$out/shard-$k.exit") &
+  # Its exit code kept whatever it is: errexit would leave no file behind.
+  (
+    cd "$src"
+    rc=0
+    SIM_SEED_BASE=$b SIM_SEEDS=$n SIM_CHAIN=1 go test -json -count=1 -timeout 0 -run "$run" ./tests/simulator/ \
+      >"$out/shard-$k.json" 2>"$out/shard-$k.err" || rc=$?
+    echo "$rc" >"$out/shard-$k.exit"
+  ) &
   pids+=($!)
   echo "shard $k: seeds $b to $((b + n - 1))${run/./, and every other test once}" | sed 's/\^TestSeeds\$//'
 done
@@ -83,19 +88,31 @@ replays=$(cat "$out"/shard-*.json | grep -h '"Output":" *replay: SIM_SEED=' |
   sed -n 's/.*"Output":" *\(replay: .*\)\\n"}$/\1/p' | unq | sort -u || true)
 failed=$(cat "$out"/shard-*.json | grep -h '"Action":"fail"' |
   sed -n 's/.*"Test":"\([^"]*\)".*/\1/p' | sort -u || true)
-codes=$(cat "$out"/shard-*.exit | paste -sd ' ')
+# A shard counts only with its code 0 and TestSeeds passed in its JSON: a
+# test binary killed, or one that never built, names no failed test.
+codes= broken=
+for ((k = 0; k < shards; k++)); do
+  c=$(cat "$out/shard-$k.exit" 2>/dev/null || echo none)
+  codes+="${codes:+ }$c"
+  if [ "$c" != 0 ]; then
+    broken+="shard $k exited ${c/#none/with no code}: read shard-$k.err and shard-$k.json"$'\n'
+  elif ! grep -q '"Action":"pass",.*"Test":"TestSeeds",' "$out/shard-$k.json"; then
+    broken+="shard $k: TestSeeds did not pass, its seeds did not all run: read shard-$k.json"$'\n'
+  fi
+done
+broken=${broken%$'\n'}
 count() { [ -z "$1" ] && echo 0 || printf '%s\n' "$1" | wc -l; }
 bullets() { [ -n "$1" ] && printf '%s\n' "$1" | sed "s/^/- ${2-}/; s/\$/${2-}/" || echo "None."; }
 
 verdict=pass
 [ -n "$reds" ] && verdict=red
-if [ -n "$failed" ] || grep -qv '^0$' "$out"/shard-*.exit; then verdict=failure; fi
+if [ -n "$failed" ] || [ -n "$broken" ]; then verdict=failure; fi
 {
   echo "# Seeds on ${sha:0:9}: $verdict"
   echo
   echo "- Commit: \`$sha\`; started $start, $minutes min, $shards shards (exit codes: $codes)."
   echo "- Seeds: $seeds, from $base to $((base + seeds - 1)) (\`SIM_SEED_BASE\`, \`SIM_SEEDS\`), the full chain on (\`SIM_CHAIN=1\`)."
-  echo "- Reds: $(count "$reds"); failed tests: $(count "$failed"); seeds failed: $(count "$seedfails")."
+  echo "- Reds: $(count "$reds"); failed tests: $(count "$failed"); seeds failed: $(count "$seedfails"); shards broken: $(count "$broken")."
   echo
   echo "## Reds, each with its issue"
   echo
@@ -111,10 +128,10 @@ if [ -n "$failed" ] || grep -qv '^0$' "$out"/shard-*.exit; then verdict=failure;
   echo "## Tests failed"
   echo
   bullets "$failed"
-  if grep -qv '^0$' "$out"/shard-*.exit && [ -z "$failed" ]; then
-    echo
-    echo "A shard exited in error with no test failed: read its shard-<k>.err."
-  fi
+  echo
+  echo "## Shards broken"
+  echo
+  bullets "$broken"
 } >"$out/summary.md"
 cat "$out/summary.md"
 echo
