@@ -11,7 +11,8 @@ sources:
   - tests/evaluation/round_test.go#roundSummary
   - tests/simulator/check_test.go#seeds
   - tests/evaluation/fingerprint/fingerprint.go#New
-checked: 4148911f5
+  - tests/evaluation/fingerprint/apart_test.go#roundApart
+checked: b0a653626
 verified: agent:claude-code
 ---
 # The tooling of the V1 rounds: seeds, Round L, the chain scorer (2026-12-14)
@@ -87,6 +88,8 @@ scripts/round-l.sh score ~/round-l --judge claude:opus
     alike;
   - `workline doctor` kept in `doctor.txt`; what the copy's suite needs
     and the machine lacks said (`pio`, `$ANDROID_HOME`).
+  - One candidate a round folder: a folder prepared on another is
+    refused before anything is built, its engine left as it was.
 - **drive**: each pass, on each copy, `workline route reconcile` then
   `workline follow`, as the round of 2026-11-11 did every 5 minutes
   ([#1266](https://github.com/JN0V/workline/issues/1266)). Each run's
@@ -158,7 +161,8 @@ round's folder, then the meaning scorer on the reviewer's findings.
     which of the maintainer's points they state. Its points by place
     are left out: they place the defect in the case's change, not in
     the chain's.
-  - a role that never ran on the chain: **not reached**, never 0.
+  - a role that never ran where its case runs, or ran there with no
+    agent call: **not reached**, never 0.
 - **The bars**, in `score/summary.md`:
   - reviewed and green: the developer's merge request, the line's
     verdict `pass` on its last head (the bar: 11 of 12);
@@ -171,6 +175,9 @@ round's folder, then the meaning scorer on the reviewer's findings.
   held-out measure's fingerprint leaves it out, as it leaves out
   `tests/evaluation/round/` (`tests/evaluation/fingerprint`): it reads
   no held-out case, so a measure recorded before is reused after.
+  `TestRoundToolingApart` keeps it so: no `init`, `TestMain` nor
+  package variable in it, none of its names used by another harness
+  file.
 - **Files**: `score/chains.tsv` (a row a chain: state, merge request,
   verdict, merged, a person's yes, fresh tokens), `score/cases.tsv`,
   `score/meaning/` with a judge.
