@@ -13,7 +13,7 @@ sources:
   - roles/reviewer/role.yaml#apart
   - roles/inspector/role.yaml#apart
   - cmd/workline/main.go#applyCmd
-  - internal/runner/engine.go#Resume
+  - internal/runner/apply.go#Resume
   - internal/runner/fromrun.go#RunName
   - cmd/workline/main.go#keepMain
   - cmd/workline/main.go#keepDryRun

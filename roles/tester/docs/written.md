@@ -6,7 +6,7 @@ sources:
   - roles/tester/code/write.go#lintFound
   - roles/tester/code/said.go#refuseIssue
   - roles/tester/code/said.go#refusePost
-  - internal/runner/engine.go#unmoved
+  - internal/runner/apply.go#unmoved
   - internal/runner/engine.go#secondRead
   - internal/runner/engine.go#readerAnswer
   - roles/tester/prompts/second-reader.md
