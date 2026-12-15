@@ -50,6 +50,7 @@ pull requests and nightly gardening of workline and of another project;
 
 - **Install** the binary, then `workline setup`: the global hooks, your
   agent, the tools the roles use ([install](docs/install.md#on-your-machine)).
+  You need git; on GitHub, `gh` too ([install](docs/install.md)).
 - **Choose your agent**: none, Claude Code, or any command as `cmd:`
   ([the choice](docs/install.md#3-the-agent-your-choice)).
 - **Adopt a repository**: `workline init`

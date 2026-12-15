@@ -6,12 +6,22 @@ sources:
   - defaults/ci/github/workline-fork.yml
   - defaults/ci/github/workline-merge.yml
   - defaults/ci/github/release-candidate.yml
+  - defaults/ci/github/workline-release.yml
 ---
 # Why the pull requests' templates do what they do
 
 From [workline on GitHub Actions](../ci-github.md). Each template's
 comments say what it does in a few lines; the reasons are here. The roles' and the schedule's templates:
 [their reasons](templates-roles.md).
+
+## Every template: the runner's `gh`
+
+- workline and the templates' steps reach GitHub through `gh`, 2.40.0 or
+  later ([install](../install-ci.md)).
+- They use the runner's own, not a pinned one: GitHub-hosted runners ship
+  `gh`, updated with each runner image, far past 2.40.0. A pin would
+  download about 15 MB in each job that calls it.
+- A self-hosted runner needs `gh` installed.
 
 ## workline.yml
 

@@ -12,6 +12,8 @@ sources:
   - defaults/ci/gitlab/workline.gitlab-ci.yml#.workline:claude
   - defaults/ci/gitlab/workline.gitlab-ci.yml#.workline:sample
   - internal/machine/doctor/workflows.go#ciTemplates
+  - internal/forge/github.go#github.Label
+  - defaults/ci/github/workline-release.yml
 checked: e81df7b34
 verified: agent:claude-code
 ---
@@ -57,10 +59,14 @@ What the templates need:
 | the agent, your choice | its credentials; for Claude, which the templates install: secret `CLAUDE_CODE_OAUTH_TOKEN` (`claude setup-token`) | the same as a variable, masked, not protected, scoped to the environment `workline` ([why](gitlab/environment.md)) |
 | writing | a [GitHub App](ci-github-app.md): variable `WORKLINE_APP_ID`, secret `WORKLINE_APP_PRIVATE_KEY` in the environment `workline-app` | variable `WORKLINE_GITLAB_TOKEN`: a project access token, `api` and `write_repository`, scoped the same |
 | the history | `fetch-depth: 0`, set | `GIT_DEPTH: 0`, set |
+| `gh` | the runner's, 2.40.0 or later: GitHub-hosted runners have a recent one; a self-hosted runner needs it installed | none: workline calls GitLab's API itself |
 | the sample's judge | variable `WORKLINE_JUDGE` (optional) | the same, and `WORKLINE_TASK=sample` on its schedule |
 
 - Without the agent's token, the templates run with no agent: every check
   still runs. For another agent, change their `--ai` to a `cmd:`.
+- `gh`: workline itself needs 2.21.0 or later (`gh api -f 'labels[]=…'`
+  sends an array from 2.21.0); the GitHub templates' own steps need
+  2.40.0 (`gh run list --commit`).
 - The whole history is needed: docs are compared since their `checked`,
   the release since its tag.
 - The templates run the release named by `WORKLINE_VERSION` at their top:
