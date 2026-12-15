@@ -7,7 +7,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/judgepick"
 	"github.com/JN0V/workline/internal/base/worktext"
-	"github.com/JN0V/workline/internal/runner/judge"
+	"github.com/JN0V/workline/internal/runner/contract"
 	"github.com/JN0V/workline/internal/runner/role"
 )
 
@@ -95,7 +95,7 @@ func (rd *reader) dispute(key, actReading, auditorReading, material string) *Pan
 			p.Why = why
 			break
 		}
-		ans, err := judge.Ask(spec, rd.judgeRole, question, material)
+		ans, err := contract.AskJudge(spec, rd.judgeRole, question, material)
 		rd.called(ans.Call)
 		p.Models = append(p.Models, orUnknown(ans.Call.Agent, ans.Model))
 		vote := ""

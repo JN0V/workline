@@ -35,6 +35,7 @@ import (
 	"github.com/JN0V/workline/internal/line/states"
 	"github.com/JN0V/workline/internal/runner"
 	"github.com/JN0V/workline/internal/runner/contract"
+	"github.com/JN0V/workline/internal/runner/judge"
 	"github.com/JN0V/workline/internal/runner/role"
 	"github.com/JN0V/workline/internal/runner/rolefs"
 	"go.yaml.in/yaml/v3"
@@ -46,6 +47,8 @@ func main() {
 	// A review round reads its issue's backstop as the line keeps it
 	// (docs/adr/0064-size-is-a-target-not-a-wall.md, §5).
 	contract.Backstop = states.BackstopSaid
+	// The auditor's panel asks the engine's judge.
+	contract.AskJudge = judge.Ask
 	os.Exit(dispatch(os.Args[1:]))
 }
 

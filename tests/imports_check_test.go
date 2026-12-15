@@ -300,7 +300,6 @@ var layersPending = []string{
 	// judge and kits.
 	"internal/sample (roles/auditor) -> internal/runner/agent (runner)",
 	"internal/sample (roles/auditor) -> internal/runner (runner)",
-	"internal/sample (roles/auditor) -> internal/runner/judge (runner)",
 	"internal/sample (roles/auditor) -> internal/runner/worktree (runner)",
 	"roles/developer/code (roles/developer) -> internal/runner/agent (runner)",
 	"roles/developer/code (roles/developer) -> internal/runner/worktree (runner)",

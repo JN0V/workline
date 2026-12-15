@@ -13,6 +13,8 @@ import (
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/runner/judgemark"
+	"github.com/JN0V/workline/internal/runner/role"
 )
 
 // Step is a role's built-in pre or post: it reads and writes the run
@@ -261,6 +263,11 @@ type Diffs func(forge.MergeRequest) ([]string, bool)
 // the line's reading (line.BackstopSaid), which keeps the record and the
 // normals; nil, never checked.
 var Backstop func(f forge.Forge, repo string, issue int) (string, error)
+
+// AskJudge puts question and material to the agent spec names, as
+// judgeRole, in a run folder of its own: the auditor's panel asks it.
+// Set by the engine's command to the engine's judge (judge.Ask).
+var AskJudge func(spec string, judgeRole *role.Role, question, material string) (judgemark.Answer, error)
 
 // Tests is what the doctor asks of the role that runs the project's
 // tests: the tester's.
