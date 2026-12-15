@@ -40,6 +40,24 @@ type Did struct {
 	To *ReporterComment `yaml:"-"`
 }
 
+// Done is one act of the role's a person may undo: its issue, its kind, the
+// value it had and the value the role set.
+type Done struct {
+	Issue int    `yaml:"issue,omitempty"` // left out in the issue's own state
+	Act   string `yaml:"act"`
+	Was   string `yaml:"was,omitempty"`
+	Set   string `yaml:"set,omitempty"`
+	Level string `yaml:"level,omitempty"` // the autonomy level it was done at
+}
+
+// Undo is an act a person undid, and what shows it.
+type Undo struct {
+	Issue    int    `yaml:"issue,omitempty"` // left out in the issue's own state
+	Act      string `yaml:"act"`
+	Evidence string `yaml:"evidence"`
+	Day      string `yaml:"day,omitempty"` // when a run found it, YYYY-MM-DD: the weekly sample counts it against one act
+}
+
 // ReporterComment is a comment to an issue's reporter: an ask, or a proposal to
 // an outsider, and its round.
 type ReporterComment struct {
