@@ -380,7 +380,7 @@ fact	roles/product-owner/code/acts/blocked.go	scopeKeptOf	"`: a new test file th
 fact	roles/product-owner/code/acts/blocked.go	scopeKeptOf	"its %s names `%s` now: new test files the developer kept beside it"
 fact	roles/product-owner/code/acts/change.go	said	"#%d's %s, changed by a person"
 fact	roles/product-owner/code/acts/change.go	said	"the lines of %s it was opened from, changed"
-fact	internal/line/issue/record/correct.go	corrected	" with the corrected text below; what is there stays until a person says yes."
+fact	internal/line/issue/record/refine.go	corrected	" with the corrected text below; what is there stays until a person says yes."
 fact	roles/product-owner/code/acts/coverage.go	Cover	"a skip names its lines in the file, 1 to %d: %q does not read"
 fact	roles/product-owner/code/acts/coverage.go	Cover	"a skip's reason is done, held or not-item, not %q"
 fact	roles/product-owner/code/acts/coverage.go	Cover	"held by #%d, which is not an issue of this forge: the item is not covered"
