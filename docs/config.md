@@ -11,7 +11,7 @@ sources:
   - internal/base/verdict/verdict.go#Levels
   - internal/runner/role/personal.go#Role.WithPersonal
   - internal/runner/run.go#run
-  - internal/runner/engine.go#callAgent
+  - internal/runner/call.go#callAgent
   - internal/runner/run.go#personalSettings
   - internal/runner/engine.go#keepRuns
   - internal/runner/engine.go#newRunDir

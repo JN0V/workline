@@ -3,7 +3,7 @@ sources:
   - internal/line/states/line.go#Result
   - internal/runner/result.go#Result
   - internal/runner/agent/agent.go#Call
-  - internal/runner/engine.go#callAgent
+  - internal/runner/call.go#callAgent
   - cmd/workline/report/report.go#Write
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:propose.artifacts
   - cmd/workline/report/summary.go#AppendSummary
