@@ -43,3 +43,38 @@ func TestLeftSentOnceEach(t *testing.T) {
 		t.Errorf("nothing new, yet %d comments", len(again))
 	}
 }
+
+// Given the task's own example of an item with a `to`, When an item left
+// for the product owner whose text holds a colon is written its way,
+// Then it reads with its owner; a quoted line with a `to` under it is
+// not YAML, the shape the task's example avoids (#2943).
+func TestLeftToTaskShowsAnItemWithItsOwner(t *testing.T) {
+	const key, under = "`- \"what is left\": why`", "`  " + leftTo + ": person`"
+	if !strings.Contains(leftToTask, key) || !strings.Contains(leftToTask, under) {
+		t.Fatalf("the task shows no item with a `to` as a map, %s then %s: %q", key, under, leftToTask)
+	}
+	example := strings.Trim(key, "`") + "\n" + strings.Trim(under, "`") + "\n"
+	got, ok := leftIn([]byte(example))
+	if !ok || len(got) != 1 || got[0] != leftLeadPerson+"what is left: why" {
+		t.Errorf("the task's example read %v, %v", got, ok)
+	}
+	text := "GitLab, same change: not made"
+	owner := strings.ReplaceAll(strings.Replace(example, "what is left", text, 1), "person", "product-owner")
+	got, ok = leftIn([]byte(owner))
+	if !ok || len(got) != 1 || got[0] != leftLeadOwner+text+": why" {
+		t.Errorf("an item with a colon, for the product owner, read %v, %v from:\n%s", got, ok, owner)
+	}
+	if _, ok := leftIn([]byte("- \"" + text + "\"\n  to: product-owner\n")); ok {
+		t.Error("a quoted line with a `to` under it read as YAML")
+	}
+}
+
+// Given items with no `to`, written as the task shows, When they are
+// read, Then each reads as before, a person's by default.
+func TestLeftPlainItemsStillRead(t *testing.T) {
+	got, ok := leftIn([]byte("- what is left: why\n- \"GitLab, same change: not made\"\n"))
+	want := []string{leftLead + "what is left: why", leftLead + "GitLab, same change: not made"}
+	if !ok || strings.Join(got, "\n") != strings.Join(want, "\n") {
+		t.Errorf("read %v, %v, want %v", got, ok, want)
+	}
+}

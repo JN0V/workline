@@ -30,7 +30,9 @@ const (
 
 // leftToTask tells its agent how an item names who does it.
 const leftToTask = "Name who does each item you cannot do in its `" + leftTo + "` field, the line under it, `  " + leftTo + ": product-owner` for an issue to open or this one to change, `  " + leftTo + ": person` for the rest (the default): " +
-	"the engine posts each new item to them, once. A change a frozen test needs is the tester's: object to that test, never list it. "
+	"the engine posts each new item to them, once. " +
+	"An item with a `" + leftTo + "` is a map, its text the key: `- \"what is left\": why`, then `  " + leftTo + ": person` under it; a quoted line alone takes no `" + leftTo + "`. " +
+	"A change a frozen test needs is the tester's: object to that test, never list it. "
 
 // leftLeads are the leads by the `to` an item names.
 var leftLeads = map[string]string{"product-owner": leftLeadOwner, "person": leftLeadPerson}
