@@ -363,10 +363,6 @@ type Merge struct {
 	// Alone are the kinds of workline's own pull requests that wait for a
 	// person's yes at `normal` the project lets merge with none (MergeAlone).
 	Alone []string `yaml:"alone"`
-	// Shadow are the kinds whose proof the line asks and says on each
-	// pull request, at any level, while nothing merges for it: `task`,
-	// measured before `alone` lists it (MergeShadow).
-	Shadow []string `yaml:"shadow"`
 }
 
 // MergeLevels are the merge policy's levels, as the product owner's are
@@ -379,17 +375,16 @@ var MergeLevels = []string{"cautious", "normal", "enterprising"}
 // MergeAlone are the kinds of pull requests that wait for a person's yes
 // at `normal` until the project lets them merge with none (`merge:
 // {alone: [...]}`, ADR-0042 amended): `reader`, an agent's rewording of
-// pages for their reader; `task`, the developer's task that changes no
-// behaviour (docs/adr/0073-a-task-that-changes-no-behaviour-may-merge-alone.md);
-// `contributor`, a person's account's pull request an independent review
-// judged ready on its head
+// pages for their reader; `contributor`, a person's account's pull
+// request an independent review judged ready on its head
 // (docs/adr/0079-a-contributors-pull-request-merges-on-an-independent-review.md).
-var MergeAlone = []string{"reader", "task", "contributor"}
+var MergeAlone = []string{"reader", "contributor"}
 
-// MergeShadow are the kinds `merge.shadow` may list: `task`, the judge's
-// answer on its behaviour said with no merge made on it
-// (docs/adr/0073-a-task-that-changes-no-behaviour-may-merge-alone.md).
-var MergeShadow = []string{"task"}
+// taskAloneRemoved is why `merge.alone` lists `task` no more: nothing
+// writes the judge's yes a task merged alone on.
+const taskAloneRemoved = "removed on 2026-12-14, nothing writing the judge's yes it merged on " +
+	"(docs/adr/0073-a-task-that-changes-no-behaviour-may-merge-alone.md#amendment-2026-12-14-task-merges-by-the-judge-removed): " +
+	"a task waits for a person's yes; take task out of merge.alone"
 
 // LoadProjectConfig reads <repo>/.workline/config.yaml. A missing file is an
 // empty config; an unreadable or invalid one is an error.
@@ -423,17 +418,12 @@ func LoadProjectConfig(repo string) (*ProjectConfig, error) {
 	}
 	if c.Merge != nil {
 		for _, kind := range c.Merge.Alone {
+			if kind == "task" {
+				return nil, &ConfigError{"merge.alone lists task, " + taskAloneRemoved}
+			}
 			if !slices.Contains(MergeAlone, kind) {
 				return nil, &ConfigError{fmt.Sprintf("merge.alone lists %q: the kinds it may let merge alone are %s", kind, strings.Join(MergeAlone, ", "))}
 			}
-		}
-		for _, kind := range c.Merge.Shadow {
-			if !slices.Contains(MergeShadow, kind) {
-				return nil, &ConfigError{fmt.Sprintf("merge.shadow lists %q: the kinds it may list are %s", kind, strings.Join(MergeShadow, ", "))}
-			}
-		}
-		if slices.Contains(c.Merge.Alone, "task") && c.Merge.Autonomy == "enterprising" {
-			return nil, &ConfigError{"merge.alone lists task, which only autonomy normal reads: at enterprising a task merges by its milestone's release candidate"}
 		}
 		if len(c.Merge.Alone) > 0 && c.Merge.Autonomy == "cautious" {
 			return nil, &ConfigError{fmt.Sprintf("merge.alone lets kinds merge with no person's yes, which only autonomy normal or enterprising does: autonomy is %q", c.Merge.Autonomy)}

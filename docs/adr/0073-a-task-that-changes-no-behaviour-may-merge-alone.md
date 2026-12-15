@@ -1,6 +1,7 @@
 # ADR-0073: A task that changes no behaviour may merge alone, where the project lets it
 
-- **Status:** accepted (built)
+- **Status:** accepted (built); removed on 2026-12-14
+  ([amendment](#amendment-2026-12-14-task-merges-by-the-judge-removed))
 - **Date:** 2026-11-25
 - **Decided by:** the maintainer, 2026-11-25
 - **Amends:** [ADR-0060 §4](0060-the-person-is-on-the-loop.md#4-a-person-validates-by-the-issues-kind)
@@ -103,3 +104,29 @@ no finding open that blocks or is Important. Then:
 - **Asking the judge in `workline follow`**: the job holding the write
   token calls no agent
   ([ADR-0034](0034-the-release-fix-follows-its-base.md)).
+
+## Amendment 2026-12-14: task merges by the judge removed
+
+- **Decided by:** the maintainer, 2026-12-14.
+- **Why**:
+  - Since [#2760](https://github.com/JN0V/workline/issues/2760) a change
+    has one reader
+    ([ADR-0078 §2](0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only)).
+    The reviewer no longer asks the judge whether a task keeps the
+    behaviour: nothing writes the judge's yes on a head.
+  - So `merge: {alone: [task]}` could not work: every task waited, its
+    wait saying no judge had answered.
+  - `merge.shadow` was checked in the config and read by nothing.
+- **Decision**: both are removed.
+  - `merge.alone` lists `reader` and `contributor` only. A config
+    listing `task` is refused, the run stopped, this amendment named.
+  - `merge.shadow` is an unknown key: refused the same way.
+  - The reviewer writes no `Behaviour kept` section, and `workline
+    follow` reads no judge's yes on a task.
+- **What a project does instead**: a task waits for a person's yes at
+  `normal`, as before this ADR
+  ([ADR-0060, amended 2026-11-03](0060-the-person-is-on-the-loop.md#amendment-2026-11-03-a-task-waits-as-a-feature)):
+  the label `workline:accepted` on its pull request. At `enterprising`
+  it merges by its milestone's release candidate, unchanged.
+- **Brought back**, if ever, by a new ADR: a judge's answer the line
+  writes again, measured before any task merges on it, as above.

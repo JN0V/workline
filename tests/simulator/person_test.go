@@ -268,7 +268,7 @@ func (w *world) follow(t *testing.T, at time.Time) []string {
 		for _, st := range w.cfg.States {
 			states = append(states, st.Label)
 		}
-		f := landing.Follow(landing.FollowOptions{Repo: w.repo, Forge: "fake:" + w.forge, Base: "main", RolesDir: w.roles,
+		f := landing.Follow(landing.FollowOptions{Repo: w.repo, Forge: "fake:" + w.forge, Base: "main",
 			Merge: pc.Merge.Autonomy, Alone: pc.Merge.Alone, Verdict: file, States: states,
 			Reviewer: slices.Contains(w.cfg.Events["merge-request"], "reviewer")})
 		if f.Status != verdict.Pass {

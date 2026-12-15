@@ -67,16 +67,18 @@ var (
 		}}},
 		"repos":   {any: &shape{keys: map[string]*shape{"url": free, "branch": free}}},
 		"release": {keys: map[string]*shape{"branches": free, "tags": free}},
-		"merge":   {keys: map[string]*shape{"autonomy": free, "alone": free, "shadow": free}},
+		"merge":   {keys: map[string]*shape{"autonomy": free, "alone": free}},
 		"gitlab":  {keys: map[string]*shape{"bots": free}},
 		"packs":   free, // the language packs listed (ADR-0065), checked by LoadProjectConfig
 	}}
 )
 
 // hints say what to do instead, for keys the specs describe and the engine
-// does not read yet.
+// does not read yet, or no longer reads.
 var hints = map[string]string{
 	"roles.*.from": "a role taken from elsewhere is not built yet; point --roles or WORKLINE_ROLES to a folder of roles instead",
+	"merge.shadow": "merge.shadow was removed on 2026-12-14 with task merges by the judge, nothing asking the judge of a task any more " +
+		"(docs/adr/0073-a-task-that-changes-no-behaviour-may-merge-alone.md#amendment-2026-12-14-task-merges-by-the-judge-removed): take shadow out of merge",
 }
 
 // CheckConfig refuses a config holding a key the engine does not know.
