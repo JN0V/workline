@@ -149,6 +149,14 @@ func And(names []string) string {
 	return strings.Join(names[:len(names)-1], ", ") + " and " + names[len(names)-1]
 }
 
+func IssueList(ids []int) string {
+	var out []string
+	for _, id := range ids {
+		out = append(out, fmt.Sprintf("#%d", id))
+	}
+	return strings.Join(out, ", ")
+}
+
 // fold is a long part folded: its summary in one line, its body shown on
 // a click.
 func fold(summary, body string) string {
