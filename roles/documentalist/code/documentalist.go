@@ -2387,12 +2387,14 @@ func rangeFiles(runDir, repo string) (touched map[string]bool, ranged bool, err 
 	}
 	// A merge's own changes too (--cc): what it holds that neither parent
 	// does, never what it brings from the other side. Read with -z:
-	// `/<hash>`, then its files, the first after a newline. No path git
-	// stores starts with `/`, so no file reads as a commit.
-	fields, err := gitcmd.Paths(repo, append([]string{"log", "--name-only", "--cc", "--format=/%H"}, gitrange.Args(string(data))...)...)
+	// `/<hash>`, then its files: a commit's first after a newline, a
+	// merge's after an empty field. No path git stores starts with `/`,
+	// so no file reads as a commit.
+	out, err := gitcmd.Output(repo, append([]string{"log", "-z", "--name-only", "--cc", "--format=/%H"}, gitrange.Args(string(data))...)...)
 	if err != nil {
 		return nil, false, err
 	}
+	fields := strings.Split(out, "\x00")
 	// A doc whose commits changed only its header, who checked it, is not
 	// touched: what the docs following it say did not change.
 	touched = map[string]bool{}
@@ -2403,7 +2405,11 @@ func rangeFiles(runDir, repo string) (touched map[string]bool, ranged bool, err 
 			continue
 		}
 		if first {
-			f, first = strings.TrimPrefix(f, "\n"), false
+			first = false
+			if f == "" { // a merge: its files follow
+				continue
+			}
+			f = strings.TrimPrefix(f, "\n")
 		}
 		switch {
 		case f == "" || touched[f]:

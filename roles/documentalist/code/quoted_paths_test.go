@@ -140,3 +140,45 @@ func TestRangeFilesReadsNamesAsStored(t *testing.T) {
 		t.Errorf("rangeFiles = %#v; want only %q", touched, names)
 	}
 }
+
+// TestRangeFilesReadsAMergesOwnNames: Given a merge that adds a file of
+// its own named with a leading newline, When rangeFiles reads the merge,
+// Then the name keeps its newline: git puts none before a merge's first
+// file.
+func TestRangeFilesReadsAMergesOwnNames(t *testing.T) {
+	repo, run, write := quotedRepo(t)
+	write("base.txt", "x\n")
+	run("add", ".")
+	run("commit", "-qm", "base")
+	run("checkout", "-qb", "side")
+	write("side.txt", "x\n")
+	run("add", ".")
+	run("commit", "-qm", "side")
+	run("checkout", "-q", "-")
+	write("main.txt", "x\n")
+	run("add", ".")
+	run("commit", "-qm", "main")
+	run("merge", "-q", "--no-commit", "side")
+	names := []string{"\nnl.txt", `ev "il".txt`}
+	for _, n := range names {
+		write(n, "x\n")
+	}
+	run("add", ".")
+	run("commit", "-qm", "merge")
+	runDir := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(runDir, "in", "input"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(runDir, "in", "input", "range"), []byte("HEAD~1..HEAD\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	touched, ranged, err := rangeFiles(runDir, repo)
+	if err != nil || !ranged {
+		t.Fatalf("rangeFiles = %v, %v, %v", touched, ranged, err)
+	}
+	for _, n := range names {
+		if !touched[n] {
+			t.Errorf("rangeFiles = %#v; want %q touched", touched, n)
+		}
+	}
+}
