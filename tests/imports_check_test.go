@@ -315,7 +315,6 @@ var layersPending = []string{
 	"roles/auditor/code (roles/auditor) -> internal/line/landing (line/landing)",
 	"roles/developer/code (roles/developer) -> internal/line/states (line/states)",
 	"roles/developer/code (roles/developer) -> internal/line/states/routing (line/states)",
-	"roles/product-owner/code (roles/product-owner) -> internal/line/states (line/states)",
 	"roles/product-owner/code (roles/product-owner) -> internal/line/states/routing (line/states)",
 	"roles/tester/code (roles/tester) -> internal/line/states/routing (line/states)",
 }

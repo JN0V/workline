@@ -1,6 +1,7 @@
 ---
 sources:
   - cmd/workline/main.go
+  - internal/runner/contract/contract.go
   - internal/line/issue/record/backlog.go
   - roles/product-owner/code/backlog.go
   - internal/runner/engine.go
@@ -189,6 +190,17 @@ The maintainer decided: the auditor stays a role, its code moves into `roles/aud
 - `git mv internal/sample roles/auditor/code`, package `auditor`. Its 4 other edges stay pending, renamed: `agent`, `runner`, `worktree`, `landing`. Its `code/` joins no registry: no event runs the auditor.
 - **`layersPending`: 29 lines before, 28 after.**
 
+## The product owner and the line, decided 2026-12-15
+
+The maintainer decided, on two independent analyses:
+
+- **The issue's record stays in `internal/line/issue/record`.** About 290 of its 328 declarations are read by the line and four other roles, and `internal/` may not import a role. The product owner's own, about 35, are mostly the methods [M7c](#m7c-as-done-2026-12-12) kept on the record's types.
+- **When the line wakes the product owner stays the line's**: `revisit`, `unrefined`, `timeout`, `backlog_due`, `crossed`, and `room`'s `readyBelow` stay in `internal/line/states`. A hook would turn the dependency around ([ADR-0070 §6e](../../adr/0070-a-new-role-runs-from-its-files-on-a-shared-pre-and-post.md#6-the-layout-reached-before-10)).
+- **The product owner reads the line's sizes through the contract**: `contract.BackstopAsked`, `contract.IssueNormal` and `contract.SpentSaid`, set by `cmd` to the line's functions of the same names ([ADR-0064](../../adr/0064-size-is-a-target-not-a-wall.md)). nil, it reads none. Its edge to `line/states` is gone; its edge to `line/states/routing` stays pending.
+- **The code audit was wrong to say that seven record files were the product owner's alone.** It counted uses in other packages only.
+- **After 1.0, and only on a measure**: the backlog's keeper as routing data, not the name `product-owner`.
+- **`layersPending`: 28 lines before, 27 after.**
+
 ## What can start today, side by side
 
 M1, M2 and M3. None touches `productowner.go` or `backlog.go`, none changes behaviour, each is one pull request.
@@ -200,7 +212,7 @@ M4 and M6a can follow the same day. Everything that touches the two files waits 
 The maintainer decided on 2026-12-10 ([#2838](https://github.com/JN0V/workline/pull/2838)): a role may import only the runner's contract, `internal/contract` and `internal/role`. With that, `layersPending` in [#2838](https://github.com/JN0V/workline/pull/2838) lists 44 package edges in five groups; after M6b, 46. The moves should take each one out:
 
 1. **Roles import the runner beyond its contract** (20 edges: `agent`, `engine`, `judge`, `kit/worktree`, `kit/codepick`, `kit/judgemark`). 15 from the developer, documentalist, product owner, reviewer and tester; 5 from `sample`. The contract grows, or the role gets the fact in its input.
-2. **Roles read `line/states` or `line/landing`** (10 edges since M6b; developer: `line.Runs`, `PersonReady`, `Move`, `routing.Load` in 6 files; product owner; tester; reviewer and documentalist read `release`, now `line/landing`'s `OnlyBumps`; `sample` reads `line`, and since M6b `line/landing` (`ClosedIssues`, which it read in `engine` before). True wrong-way edges: the facts should come in the role's input.
+2. **Roles read `line/states` or `line/landing`** (10 edges since M6b; developer: `line.Runs`, `PersonReady`, `Move`, `routing.Load` in 6 files; product owner; tester; reviewer and documentalist read `release`, now `line/landing`'s `OnlyBumps`; `sample` reads `line`, and since M6b `line/landing` (`ClosedIssues`, which it read in `engine` before). True wrong-way edges: the facts should come in the role's input. The product owner's edge to `line/states` went through the contract on 2026-12-15 ([below](#the-product-owner-and-the-line-decided-2026-12-15)).
 3. **The runner reads the issue's record and the line's states** (10 edges, `release` included, now `line/landing/release`: `engine.go`'s `releaseRequest` reads `Load` and `IsBranch`; `engine.go` uses backlog 51 times; `report` uses `line` 51 times and imports `sample`). Fixed by M5, M6d and by moving `report` above the line.
 4. **Checks import the runner; `forge` imports checks** (4 edges). `gate` uses `agent.InGroup` and `KillGroup` (fixed by M5, `base/proc`) and `role.CheckConfig`; `kit/commitmsg` imports `role` too. `forge` imports `steer` (`PlacesOf`, `ParseCodeowners`): move the two parsers to `forge` or to `base`.
 5. **The line's states import its landing** (2 edges since M6b: `line` → `line/landing`, the calls to the landing files that went to `engine` before, and `line` → `line/landing/release`, the former `line` → `release`). M6b moved the code and did not settle them: no step of this plan settles them yet.

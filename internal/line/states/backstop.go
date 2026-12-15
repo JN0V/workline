@@ -322,7 +322,8 @@ func BackstopSaid(f forge.Forge, repo string, id int) (string, error) {
 // SpentSaid says what issue is spent so far, its record read from
 // comments, against its normal (IssueNormal, its tier in) and its
 // backstop: the facts the product owner asked on its size judges on
-// (#1193, round 6's RC3), never "too big" alone.
+// (#1193, round 6's RC3), never "too big" alone. The product owner reads
+// it through contract.SpentSaid.
 func SpentSaid(b forge.Backlog, open []forge.Issue, is forge.Issue, comments []string) string {
 	rec, _ := recordIn(comments)
 	n, measured := IssueNormal(b, open, is)
@@ -340,7 +341,7 @@ func SpentSaid(b forge.Backlog, open []forge.Issue, is forge.Issue, comments []s
 // BackstopAsked says whether the line blocked the issue whose comments
 // are comments at its backstop: the product owner, asked on its size, is
 // asked to split it (#2383), never to narrow nor grant it, which lift
-// nothing.
+// nothing. It reads it through contract.BackstopAsked.
 func BackstopAsked(comments []string) bool {
 	rec, _ := recordIn(comments)
 	return rec.State == BlockedState && rec.Backstop > 0
