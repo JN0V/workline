@@ -40,6 +40,11 @@ setting-gone	cmd	cmd/workline/follow.go
 verdict-kept	cmd	cmd/workline/route.go
 verdict-not-kept	cmd	cmd/workline/route.go
 setup-stopped	cmd	cmd/workline/setup.go
+answer-mended	engine	internal/runner/parts.go
+intention-refused	engine	internal/runner/parts.go
+part-asked-again	engine	internal/runner/parts.go
+part-partly-read	engine	internal/runner/parts.go
+part-unanswered	engine	internal/runner/parts.go
 input-changed	engine	internal/runner/run.go
 merge-request-unread	engine	internal/runner/run.go
 merge-requests-unread	engine	internal/runner/run.go
@@ -351,9 +356,6 @@ not-proposed	engine	internal/runner/engine.go
 not-pushed	engine	internal/runner/engine.go
 not-ready	engine	internal/runner/engine.go
 not-retitled	engine	internal/runner/engine.go
-part-asked-again	engine	internal/runner/engine.go
-part-partly-read	engine	internal/runner/engine.go
-part-unanswered	engine	internal/runner/engine.go
 patch-as-comment	engine	internal/runner/engine.go
 patch-not-applied	engine	internal/runner/engine.go
 prompt-over-budget	engine	internal/runner/engine.go
