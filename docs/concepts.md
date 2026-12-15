@@ -11,7 +11,7 @@ sources:
   - internal/base/verdict/verdict.go#Levels
   - internal/base/verdict/verdict.go#Enforce
   - internal/runner/engine.go#RunsDir
-  - internal/runner/engine.go#tiers
+  - internal/runner/attempt.go#tiers
   - internal/line/landing/routine.go#underived
   - internal/forge/forge.go#Open
   - internal/runner/agent/agent.go#Parse
