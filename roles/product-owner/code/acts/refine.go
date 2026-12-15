@@ -413,6 +413,23 @@ func Refine(body string, c record.Proposal, role string) (string, []string, []st
 	return worktext.WithFooter(withBreak(body), footer), added, kept
 }
 
+// WithVerification is a body with text as its Verification, the tester's:
+// added where it is missing or empty, its own or the product owner's
+// (TestersToWrite) rewritten; a person's is kept word for word, and
+// changed is false.
+func WithVerification(body, text string, po *record.State) (out string, changed bool) {
+	if !record.TestersToWrite(body, po) {
+		return body, false
+	}
+	old := worktext.ByMeaning(body)[worktext.Verification]
+	c := record.Proposal{Verification: record.TesterMarker + "\n\n" + strings.TrimSpace(text)}
+	if strings.TrimSpace(old.Text) != "" {
+		c.Revise = []string{old.Heading}
+	}
+	out, added, _ := Refine(body, c, TesterRole)
+	return out, len(added) > 0
+}
+
 // keepsLines says whether text holds each line of old that is not blank,
 // as a line of its own, word for word: what it changes is only added.
 func keepsLines(old, text string) bool {
