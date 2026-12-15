@@ -175,9 +175,9 @@ round's folder, then the meaning scorer on the reviewer's findings.
   held-out measure's fingerprint leaves it out, as it leaves out
   `tests/evaluation/round/` (`tests/evaluation/fingerprint`): it reads
   no held-out case, so a measure recorded before is reused after.
-  `TestRoundToolingApart` keeps it so: no `init`, `TestMain` nor
-  package variable in it, none of its names used by another harness
-  file.
+  `TestRoundToolingApart` keeps it so: no `init`, `TestMain`, package
+  variable nor method on a harness type in it, none of its names used
+  by another harness file.
 - **Files**: `score/chains.tsv` (a row a chain: state, merge request,
   verdict, merged, a person's yes, fresh tokens), `score/cases.tsv`,
   `score/meaning/` with a judge.
