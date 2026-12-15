@@ -783,6 +783,7 @@ func (g *github) Renew(t Target, body, marker string) error {
 func (g *github) Label(t Target, add, remove []string) error {
 	if len(add) > 0 {
 		args := []string{"-X", "POST", fmt.Sprintf("repos/{owner}/{repo}/issues/%d/labels", t.ID)}
+		// labels[]= builds a JSON array from gh 2.21.0: the floor docs/install.md says.
 		for _, l := range add {
 			args = append(args, "-f", "labels[]="+l)
 		}

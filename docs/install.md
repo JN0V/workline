@@ -10,6 +10,8 @@ sources:
   - internal/machine/setup/setup.go#Run
   - internal/machine/setup/setup.go#Shell
   - internal/base/tools/tools.go#known
+  - internal/forge/github.go#github.Label
+  - internal/machine/doctor/doctor.go
   - internal/runner/agent/claude.go#claudeSession
   - internal/runner/agent/claude.go#claudeEnv
 checked: 3bab32400
@@ -33,7 +35,8 @@ You need:
   or writes on GitHub; `workline doctor` says it is missing. The
   GitHub-hosted runners have it ([in CI](install-ci.md));
 - **on GitLab, nothing more**: workline calls GitLab's API itself, with
-  a token.
+  `GITLAB_TOKEN` or glab's login
+  ([the forge's variables](environment-forges.md)).
 
 The agent is a choice: without one, every check on facts still runs,
 and each role says what it skipped ([principle 5](PRINCIPLES.md)).

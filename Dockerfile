@@ -2,7 +2,7 @@
 # roles use, at fixed versions, so a job starts at once instead of building
 # them (docs/BACKLOG.md, "Install without Go in CI"). No AI agent inside:
 # Claude Code is installed by the job that needs it, with its token.
-# No gh: only the GitLab template runs in this image, and workline calls
+# No gh: only GitLab jobs run in this image, and workline calls
 # GitLab's API itself; the GitHub templates use the runner's gh
 # (docs/github/templates.md).
 # Built by .github/workflows/release.yml from the release's linux binary.

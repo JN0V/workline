@@ -6,6 +6,7 @@ sources:
   - defaults/ci/github/workline-fork.yml
   - defaults/ci/github/workline-merge.yml
   - defaults/ci/github/release-candidate.yml
+  - defaults/ci/github/workline-release.yml
 ---
 # Why the pull requests' templates do what they do
 

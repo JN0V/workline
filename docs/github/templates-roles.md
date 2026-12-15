@@ -9,7 +9,8 @@ sources:
 
 From [workline on GitHub Actions](../ci-github.md), beside
 [the pull requests' templates](templates.md): the reasons their comments
-leave out, to stay short.
+leave out, to stay short. Every template uses the runner's `gh`
+([why](templates.md#every-template-the-runners-gh)).
 
 ## workline-develop.yml
 
