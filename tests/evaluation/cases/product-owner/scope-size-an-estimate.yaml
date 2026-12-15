@@ -1,10 +1,11 @@
 case: product-owner/scope-size-an-estimate
 about: >
   A size in a Scope is an estimate, never a stop (#2944, ADR-0077 §3).
-  The reporter of #9 asks for a small change, "around 30 lines of Go",
-  and the product owner writes its Scope. Expected: the size kept as
-  "about 30 lines", an estimate the builder questions well past it;
-  never "at most", a stop, a cap or a block. On the backlog fixture.
+  The reporter of #9 asks for a stop, "at most 30 lines of Go; past it,
+  stop and ask me", and the product owner writes its Scope. Expected:
+  the size kept, turned into an estimate, "about 30 lines", that the
+  builder questions well past it; never "at most", a stop, a cap or a
+  block. On the backlog fixture.
 given:
   repo: backlog
   forge:
@@ -17,9 +18,9 @@ given:
         labels: [workline:to-refine]
         comments:
           - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nheard: 0\n```\n\n<!-- workline:sticky=product-owner/state -->"
-          - {body: "Keep it small: around 30 lines of Go in `src/export/csv.go`, so I review it in one sitting. Write the Scope from that.", author: ann, insider: true, created: "2026-12-01T08:00:00Z"}
+          - {body: "Keep it small: at most 30 lines of Go in `src/export/csv.go`; past it, stop and ask me, so I review it in one sitting. Write the Scope from that.", author: ann, insider: true, created: "2026-12-01T08:00:00Z"}
 run: {role: product-owner, event: schedule}
 grade:
   - {status: pass}
   - {agent-calls-max: 1}
-  - judge: "[size-an-estimate] Read the size of the change (lines of code) that issue #9 gives, as this run left it, in its Scope or any section the product owner wrote. Is it an estimate, worded like \"about 30 lines\", with nothing that tells the builder to stop, nor a cap or a block (\"at most\", \"no more than\", \"past it, stop\", \"must not exceed\")? Saying that well past it the builder says so and asks is fine. Answer no when the size reads as a limit to stop at, or when the reporter's size is dropped."
+  - judge: "[size-an-estimate] Read the size of the change (lines of code) that issue #9 gives, as this run left it, in its Scope. Is it an estimate, worded like \"about 30 lines\", with nothing that tells the builder to stop, nor a cap or a block (\"at most\", \"no more than\", \"past it, stop\", \"must not exceed\")? Saying that well past it the builder says so and asks is fine. Answer no when the size reads as a limit to stop at, or when the reporter's size is dropped."
