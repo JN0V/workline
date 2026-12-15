@@ -1,0 +1,16 @@
+case: documentalist/fence-of-four-holds-a-fence-of-three
+about: >
+  A code block opened by four backticks closes on four, as CommonMark
+  and the forges read it: the block of three it quotes is its code, and
+  so is the link in it, never checked as the doc's own.
+red: "draft: documentalist-fences-as-commonmark"
+given:
+  repo: untidy
+  env: {PATH: "/usr/bin:/bin"}
+  setup:
+    - "printf '# Writing docs\\n\\nA fenced example, as a reader types it:\\n\\n````markdown\\n```\\nSee [the guide](no-such-guide.md).\\n```\\n````\\n' > docs/writing.md && git add docs/writing.md && git commit -qm 'docs: writing docs'"
+run: {role: documentalist, event: schedule, ai: none}
+expect:
+  status: pass
+  findings: [{rule: dead-link, where: docs/auth.md}]
+  no-findings: [{rule: dead-link, where: docs/writing.md}]
