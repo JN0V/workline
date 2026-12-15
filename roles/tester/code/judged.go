@@ -25,6 +25,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/runner/contract"
 	"github.com/JN0V/workline/internal/runner/judgemark"
@@ -425,14 +426,14 @@ func (j judging) material(s Settings) string {
 	var b strings.Builder
 	b.WriteString(j.Doubt.Facts)
 	for i, r := range j.Rounds {
-		fmt.Fprintf(&b, "\n## What you read, round %d\n\nAs the base reads at %s.\n%s", i+1, short(j.Doubt.Base), r.Served)
+		fmt.Fprintf(&b, "\n## What you read, round %d\n\nAs the base reads at %s.\n%s", i+1, wording.Short(j.Doubt.Base), r.Served)
 	}
 	rounds, lines := j.left(s)
 	if rounds > 0 && lines > 0 {
 		fmt.Fprintf(&b, "\n## Reading more\n\nYou may read the base, the code as it is at %s, before you answer: %d more round(s) of reads, %d more lines. "+
 			"To read, answer with reads instead of a note, each saying why: a file's lines, where a name is defined, or the lines naming a word:\n\n"+
 			"- read: {path: \"path/to/file\", lines: \"1-40\", why: \"the signature the base has\"}\n- read: {name: \"restore\", why: \"…\"}\n- read: {grep: \"lostCount\", why: \"…\"}\n\n"+
-			"You are then asked again, with what you read.\n", short(j.Doubt.Base), rounds, lines)
+			"You are then asked again, with what you read.\n", wording.Short(j.Doubt.Base), rounds, lines)
 	} else {
 		b.WriteString("\n## No read is left\n\nYou read what you could (judge-read-rounds, judge-read-lines-max): answer now.\n")
 	}

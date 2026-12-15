@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/forge"
 )
 
@@ -123,7 +124,7 @@ func gone(lines []string, path, by, key string) bool {
 // resolves.
 func resolvedLine(n int) string {
 	return fmt.Sprintf("**Resolved**: %d %s on %s of a review before, the code answering %s now.",
-		n, plural(n, "conversation", "conversations"), plural(n, "a line", "lines"), plural(n, "it", "them"))
+		n, wording.Plural(n, "conversation", "conversations"), wording.Plural(n, "a line", "lines"), wording.Plural(n, "it", "them"))
 }
 
 // fixedRows are the reviewer's rows the developer's rounds asked and

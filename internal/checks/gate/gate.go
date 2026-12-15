@@ -20,6 +20,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/mask"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/checks/linters"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/runner/role"
@@ -238,7 +239,7 @@ func RunWith(repo, name string, o Options) (*verdict.Verdict, *Added) {
 	}
 	switch {
 	case ch != nil:
-		v.Summary += fmt.Sprintf("; only the findings the change adds since %s count", short(ch.base))
+		v.Summary += fmt.Sprintf("; only the findings the change adds since %s count", wording.Short(ch.base))
 		if len(told) > 0 {
 			v.Summary += ": " + strings.Join(told, ", ")
 		}
@@ -360,7 +361,7 @@ func (rn *runner) check(c Check) (found []verdict.Finding, note string, count Ch
 	// config and tool, else run again there (ADR-0049, ADR-0050).
 	kept, notKept := keptBase(rn.kept, rn.gate, c, ch, tool, bins)
 	if rn.kept == nil && rn.asked {
-		notKept = "none kept for " + short(ch.base) // missing, expired, another commit's
+		notKept = "none kept for " + wording.Short(ch.base) // missing, expired, another commit's
 	}
 	var atBase string
 	if kept != nil {
@@ -472,7 +473,7 @@ func maskLog(file string) {
 // what the change adds cannot be told.
 func rerun(ch *change, out string, c Check, all []Check, took, timeout time.Duration) ([]sarifFile, *verdict.Finding) {
 	atBase := func(err error) *verdict.Finding {
-		return &verdict.Finding{Rule: "check-error", Where: c.ID, Message: fmt.Sprintf("at the merge base %s: %v; the findings the change adds cannot be told", short(ch.base), err)}
+		return &verdict.Finding{Rule: "check-error", Where: c.ID, Message: fmt.Sprintf("at the merge base %s: %v; the findings the change adds cannot be told", wording.Short(ch.base), err)}
 	}
 	var rerun []Check
 	for _, x := range all {

@@ -20,6 +20,7 @@ import (
 	"github.com/JN0V/workline/internal/base/scale"
 	"github.com/JN0V/workline/internal/base/tokens"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/states/routing"
@@ -309,7 +310,7 @@ func Size(o SizeOptions) (*runner.Result, *Sizes) {
 	res.Summary = fmt.Sprintf("normals of %d issues done", len(doneRead))
 	past := ""
 	if n := len(sizes.Past); n > 0 {
-		past = fmt.Sprintf("; %d past %s normal on open issues", n, plural(n, "its", "their"))
+		past = fmt.Sprintf("; %d past %s normal on open issues", n, wording.Plural(n, "its", "their"))
 	}
 	if o.NoApply {
 		res.Summary += past

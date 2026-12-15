@@ -2,6 +2,7 @@ package wake
 
 import (
 	"fmt"
+	"maps"
 	"slices"
 	"sort"
 	"strings"
@@ -128,7 +129,7 @@ func readCounts(f forge.Forge, branch string, from, to time.Time, merged []forge
 			}
 			c.Hours = append(c.Hours, hours...)
 		}
-		for _, k := range sortedKeys(roles) {
+		for _, k := range slices.Sorted(maps.Keys(roles)) {
 			c.Roles = append(c.Roles, *roles[k])
 		}
 	}

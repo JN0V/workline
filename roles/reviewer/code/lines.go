@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/forge"
 )
 
@@ -103,7 +104,7 @@ func lineBody(s Settings, f Finding) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "**workline reviewer** · %s · %s\n\n**Important: %s**\n\n%s\n", holds(s.blocking(f)), f.Lens, f.Title, f.Why)
 	if f.Claim != "" {
-		fmt.Fprintf(&b, "\nThe author said: “%s”\n", oneLine(f.Claim, 300))
+		fmt.Fprintf(&b, "\nThe author said: “%s”\n", wording.OneLineCut(f.Claim, 300))
 	}
 	if f.Symptom != nil {
 		fmt.Fprintf(&b, "\nIt shows at `%s`.\n", f.Symptom.Path)
@@ -143,9 +144,9 @@ func reviewOf(st state, lines []forge.LineComment) map[string]any {
 	for _, c := range lines {
 		comments = append(comments, map[string]any{"path": c.Path, "line": c.Line, "key": c.Key, "body": c.Body})
 	}
-	body := fmt.Sprintf("**workline reviewer** on %s: each important finding on its line, what blocks marked; the summary comment holds the verdict, and the nits. The reviewer never approves: the author fixes what blocks, a person merges.", short(st.Head))
+	body := fmt.Sprintf("**workline reviewer** on %s: each important finding on its line, what blocks marked; the summary comment holds the verdict, and the nits. The reviewer never approves: the author fixes what blocks, a person merges.", wording.Short(st.Head))
 	if st.Warn == warnOnly { // the run apart (ADR-0050)
-		body = fmt.Sprintf("**workline reviewer, the lenses that warn** on %s: each important finding on its line, the nits in their summary comment; none holds the verdict, none asks a fix. The reviewer never approves: a person merges.", short(st.Head))
+		body = fmt.Sprintf("**workline reviewer, the lenses that warn** on %s: each important finding on its line, the nits in their summary comment; none holds the verdict, none asks a fix. The reviewer never approves: a person merges.", wording.Short(st.Head))
 	}
 	return map[string]any{"head": st.Head, "comments": comments, "body": body}
 }

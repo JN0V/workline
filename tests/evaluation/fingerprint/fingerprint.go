@@ -14,6 +14,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -231,7 +232,7 @@ func (s *Set) split(role string) (own, engine []string) {
 		switch {
 		case owner == role:
 			own = append(own, f)
-		case owner != "" && contains(s.measured, owner) && f != "roles/"+owner+"/role.yaml" && (!ok || !strings.HasPrefix(f, runs)):
+		case owner != "" && slices.Contains(s.measured, owner) && f != "roles/"+owner+"/role.yaml" && (!ok || !strings.HasPrefix(f, runs)):
 		default:
 			engine = append(engine, f)
 		}
@@ -270,15 +271,6 @@ func (s *Set) files(rel []string) (string, error) {
 func short(b []byte) string {
 	sum := sha256.Sum256(b)
 	return hex.EncodeToString(sum[:4])
-}
-
-func contains(list []string, s string) bool {
-	for _, x := range list {
-		if x == s {
-			return true
-		}
-	}
-	return false
 }
 
 // Played are the role's cases TestHeldOut plays, named role/file and

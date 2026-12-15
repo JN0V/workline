@@ -21,6 +21,7 @@ import (
 	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/checks/codepick"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/record"
@@ -369,7 +370,7 @@ func namedCode(repo, head, spec, text string, limit int, setting string) (code, 
 		return "", ""
 	}
 	var b strings.Builder
-	fmt.Fprintf(&b, "\n## The code the spec names\n\nAs it reads at %s: the lines it names, each definition of a name it writes as code, a file it names whole when it fits, then the lines naming them, up to %d lines all together (%s); the rest said. Found with no build: a name may be taken for another of the same name.\n", short(head), limit, setting)
+	fmt.Fprintf(&b, "\n## The code the spec names\n\nAs it reads at %s: the lines it names, each definition of a name it writes as code, a file it names whole when it fits, then the lines naming them, up to %d lines all together (%s); the rest said. Found with no build: a name may be taken for another of the same name.\n", wording.Short(head), limit, setting)
 	pick.Write(&b, codepick.Style{Numbered: true, Namer: "the spec"})
 	return b.String(), pick.Cut()
 }
@@ -391,7 +392,7 @@ func inSpec(repo string, st state, f Finding) (Finding, string) {
 		f.Symptom.Path = clean(f.Symptom.Path)
 		text, ok := fileAt(repo, st.Head, f.Symptom.Path)
 		if !ok || len(locate(strings.Split(text, "\n"), f.Symptom.Quote)) == 0 {
-			return f, fmt.Sprintf("its symptom is not found in %s as it reads at %s", f.Symptom.Path, short(st.Head))
+			return f, fmt.Sprintf("its symptom is not found in %s as it reads at %s", f.Symptom.Path, wording.Short(st.Head))
 		}
 	}
 	return f, ""

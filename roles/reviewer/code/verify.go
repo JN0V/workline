@@ -14,8 +14,10 @@ import (
 
 	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/intent"
+	"github.com/JN0V/workline/internal/base/jsonfile"
 	"github.com/JN0V/workline/internal/base/pathglob"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/runner/agent"
 	"github.com/JN0V/workline/internal/runner/role"
 	"github.com/JN0V/workline/internal/runner/worktree"
@@ -79,7 +81,7 @@ func (st *state) verifierReads(runDir, repo string, s Settings) error {
 func askVerifier(runDir, repo string, v *Review) {
 	st, ai := state{}, os.Getenv("WORKLINE_AI")
 	s, err := settings(runDir)
-	if err != nil || v.Subject == "spec" || readJSON(filepath.Join(runDir, "in", "review-state.json"), &st) != nil || st.Warn == warnOnly {
+	if err != nil || v.Subject == "spec" || jsonfile.Read(filepath.Join(runDir, "in", "review-state.json"), &st) != nil || st.Warn == warnOnly {
 		return
 	}
 	diff, err2 := wholeChange(repo, s, st.Base, st.Head)
@@ -97,7 +99,7 @@ func askVerifier(runDir, repo string, v *Review) {
 	taskOf := func(chars, names int) (string, int, string, []string, string) {
 		shownDiff, all, left, past := cutChange(diff, s.DiffLinesMax, chars)
 		task := fmt.Sprintf("# The change to review\n\nThe commits %s..%s. %s\n\n%s\n%s\n%s\n%s\n## The change\n\n```diff\n%s```\n",
-			short(st.Base), short(st.Head), where, st.Testimony, whatFor(st.Issues, st.Beyond), st.People, st.Roles, shownDiff)
+			wording.Short(st.Base), wording.Short(st.Head), where, st.Testimony, whatFor(st.Issues, st.Beyond), st.People, st.Roles, shownDiff)
 		task += ignoredSaid(ignored, errIgnored, names, canRead)
 		if all > 0 { // what is not shown whole is named
 			read := "Read each in the repository at the head, against the base."
@@ -140,7 +142,7 @@ func askVerifier(runDir, repo string, v *Review) {
 // already: the next run asks the reader again.
 func notRead(v *Review, st state, why string) {
 	v.Verifier = &Verified{NoAnswer: why}
-	v.Summary = strings.TrimPrefix(v.Summary+"; the reader gave no answer: "+oneLine(why, 200)+": the change is not reviewed", "; ")
+	v.Summary = strings.TrimPrefix(v.Summary+"; the reader gave no answer: "+wording.OneLineCut(why, 200)+": the change is not reviewed", "; ")
 	v.Complete, v.Record = false, st.Record
 	v.Record.Blocks = st.Standing
 	if v.Status != verdict.Block {
@@ -151,7 +153,7 @@ func notRead(v *Review, st state, why string) {
 // unverified says that the verifier gave no answer, and why: the review
 // stands as it was.
 func unverified(v Review, s Settings, why string) Review {
-	v.Verifier, v.Summary = &Verified{NoAnswer: why}, v.Summary+"; the reader gave no answer: "+oneLine(why, 200)
+	v.Verifier, v.Summary = &Verified{NoAnswer: why}, v.Summary+"; the reader gave no answer: "+wording.OneLineCut(why, 200)
 	return v
 }
 
@@ -161,7 +163,7 @@ func unverified(v Review, s Settings, why string) Review {
 // out/shadow/said; applied then acts on it.
 func verified(runDir, why string) int {
 	var v Review
-	if err := readJSON(filepath.Join(runDir, "out", "review.json"), &v); err != nil || v.Verifier == nil {
+	if err := jsonfile.Read(filepath.Join(runDir, "out", "review.json"), &v); err != nil || v.Verifier == nil {
 		return fail(errors.Join(errors.New("no review to record the verifier's answer in"), err))
 	}
 	dir, vf, said := filepath.Join(runDir, "out", "shadow"), v.Verifier, ""
@@ -179,17 +181,17 @@ func verified(runDir, why string) int {
 	switch {
 	case why != "answered":
 	case len(unread) > 0: // a hold never lost to its form: no answer, asked again
-		why = "a BLOCK line that does not read as `BLOCK <path>:<line> — <why>`: " + oneLine(unread[0], 200)
+		why = "a BLOCK line that does not read as `BLOCK <path>:<line> — <why>`: " + wording.OneLineCut(unread[0], 200)
 	case len(vf.Added)+len(vf.Warned) == 0 && !clean:
-		why = "refused, in none of its forms: " + oneLine(said, 200)
+		why = "refused, in none of its forms: " + wording.OneLineCut(said, 200)
 	}
-	line := fmt.Sprintf("the reader: %d blocking, %d %s", len(vf.Added), len(vf.Warned), plural(len(vf.Warned), "warning", "warnings"))
+	line := fmt.Sprintf("the reader: %d blocking, %d %s", len(vf.Added), len(vf.Warned), wording.Plural(len(vf.Warned), "warning", "warnings"))
 	if s, err := settings(runDir); err == nil && !s.readerBlocks() && len(vf.Added) > 0 {
 		n := len(vf.Added) + len(vf.Warned)
-		line = fmt.Sprintf("the reader: 0 blocking, %d %s (%d it would block on, ai-findings: warn)", n, plural(n, "warning", "warnings"), len(vf.Added))
+		line = fmt.Sprintf("the reader: 0 blocking, %d %s (%d it would block on, ai-findings: warn)", n, wording.Plural(n, "warning", "warnings"), len(vf.Added))
 	}
 	if why != "answered" {
-		*vf, line = Verified{NoAnswer: why}, "the reader gave no answer: "+oneLine(why, 200)
+		*vf, line = Verified{NoAnswer: why}, "the reader gave no answer: "+wording.OneLineCut(why, 200)
 	}
 	if err := errors.Join(writeJSON(filepath.Join(runDir, "out", "review.json"), v), os.WriteFile(filepath.Join(dir, "said"), []byte(line+"\n"), 0o644)); err != nil {
 		return fail(err)
@@ -353,7 +355,7 @@ func verifiedApplied(runDir, repo, why string) int {
 // verdict is written again.
 func applied(runDir, repo string) int {
 	var v Review
-	if err := readJSON(filepath.Join(runDir, "out", "review.json"), &v); err != nil || v.Verifier == nil {
+	if err := jsonfile.Read(filepath.Join(runDir, "out", "review.json"), &v); err != nil || v.Verifier == nil {
 		return fail(errors.Join(errors.New("no review to apply the verifier's answer to"), err))
 	}
 	said, err := os.ReadFile(filepath.Join(runDir, "out", "shadow", "said"))
@@ -363,10 +365,10 @@ func applied(runDir, repo string) int {
 	var st state
 	var c candidates
 	s, err := settings(runDir)
-	if err = errors.Join(err, readJSON(filepath.Join(runDir, "in", "review-state.json"), &st)); err != nil {
+	if err = errors.Join(err, jsonfile.Read(filepath.Join(runDir, "in", "review-state.json"), &st)); err != nil {
 		return fail(err)
 	}
-	if err := readJSON(filepath.Join(runDir, "in", "candidates.json"), &c); err != nil && !errors.Is(err, fs.ErrNotExist) { // none: no lens was asked
+	if err := jsonfile.Read(filepath.Join(runDir, "in", "candidates.json"), &c); err != nil && !errors.Is(err, fs.ErrNotExist) { // none: no lens was asked
 		return fail(err)
 	}
 	// The reader was asked after the summary was settled: its call is
@@ -404,7 +406,7 @@ func applyVerifier(runDir, repo string, v *Review) error {
 		return err
 	}
 	var st state
-	if err := readJSON(filepath.Join(runDir, "in", "review-state.json"), &st); err != nil {
+	if err := jsonfile.Read(filepath.Join(runDir, "in", "review-state.json"), &st); err != nil {
 		return err
 	}
 	vf, before := v.Verifier, v.Status
@@ -463,7 +465,7 @@ func applyVerifier(runDir, repo string, v *Review) error {
 		changed = true
 	}
 	if left := len(vf.Warned) - room; left > 0 {
-		v.Summary += fmt.Sprintf("; %d more %s of the reader's not shown, past findings-max", left, plural(left, "warning", "warnings"))
+		v.Summary += fmt.Sprintf("; %d more %s of the reader's not shown, past findings-max", left, wording.Plural(left, "warning", "warnings"))
 		changed = true
 	}
 	if changed {
@@ -635,7 +637,7 @@ func notWholeSaid(all, shown, files int, past string) verdict.Finding {
 	}
 	return verdict.Finding{Rule: "review-not-whole", Level: "warn",
 		Message: fmt.Sprintf("the change given to the reviewer's agent is cut from %d to %d lines, past %s: %d %s not shown whole, named to it: the review may not be whole; raise %s, or split the change",
-			all, shown, past, files, plural(files, "file", "files"), raise)}
+			all, shown, past, files, wording.Plural(files, "file", "files"), raise)}
 }
 
 // readerRoom is the characters the reader's task may hold for its call

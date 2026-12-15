@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
@@ -124,12 +125,12 @@ func render(r *Result, entries []Entry, left int) string {
 				counts = append(counts, fmt.Sprintf("%s %d", strings.ToLower(s.title), n))
 			}
 		}
-		fmt.Fprintf(&b, "**%d %s met** in the 7 days to %s: %s.\n\n", total, plural(total, "trigger", "triggers"), r.Day, strings.Join(counts, ", "))
+		fmt.Fprintf(&b, "**%d %s met** in the 7 days to %s: %s.\n\n", total, wording.Plural(total, "trigger", "triggers"), r.Day, strings.Join(counts, ", "))
 	} else {
 		fmt.Fprintf(&b, "**No trigger met** in the 7 days to %s.\n\n", r.Day)
 	}
 	if left > 0 {
-		fmt.Fprintf(&b, "**%d oldest %s left out** of this issue, listed and kept: past the forge's size limit.\n\n", left, plural(left, "trigger", "triggers"))
+		fmt.Fprintf(&b, "**%d oldest %s left out** of this issue, listed and kept: past the forge's size limit.\n\n", left, wording.Plural(left, "trigger", "triggers"))
 	}
 	fmt.Fprintf(&b, "Where the line may be drifting, read after each merge to the default branch, with no AI ([ADR-0068 §8](%s)). Nothing here holds a merge. To step back, put the label `%s` on any issue or merge request. workline keeps this issue: edited in place, never commented on; each trigger is listed 7 days.\n\n", adrLink, Label)
 	for _, s := range sections {
@@ -148,7 +149,7 @@ func render(r *Result, entries []Entry, left int) string {
 				fmt.Fprintf(&b, "- and %d more, not listed here\n", len(list)-shown)
 				break
 			}
-			fmt.Fprintf(&b, "- %s (`%s`, %s)\n", e.Text, short(e.At), e.Day)
+			fmt.Fprintf(&b, "- %s (`%s`, %s)\n", e.Text, wording.Short(e.At), e.Day)
 		}
 		b.WriteString("\n")
 	}
@@ -159,7 +160,7 @@ func render(r *Result, entries []Entry, left int) string {
 		b.WriteString(r.Facts + "\n\n")
 	}
 	if len(r.Unread) > 0 {
-		b.WriteString("**Not read** at " + short(r.Head) + ":\n\n")
+		b.WriteString("**Not read** at " + wording.Short(r.Head) + ":\n\n")
 		for _, u := range r.Unread {
 			b.WriteString("- " + u + "\n")
 		}

@@ -25,6 +25,7 @@ import (
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/mask"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/wording"
 	"go.yaml.in/yaml/v3"
 )
 
@@ -237,7 +238,7 @@ func (d *renamed) unproven(why string) verdict.Verdict {
 		v.Findings = append(v.Findings, verdict.Finding{Rule: FrozenUnproven, Level: "warn", Where: t,
 			Message: fmt.Sprintf("a test the tester froze is not in the head's reports under its name, and the head holds %d new test%s it may run as; "+
 				"whether it ran under another name or the change dropped it is not told (%s): a person reads the change's build and runner files",
-				len(d.Candidates), plural(len(d.Candidates)), why)})
+				len(d.Candidates), wording.Plural(len(d.Candidates), "", "s"), why)})
 	}
 	v.Summary += ", a frozen test unproven"
 	return v

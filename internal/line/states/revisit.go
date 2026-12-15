@@ -24,6 +24,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/inputname"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/record"
@@ -184,7 +185,7 @@ func revisit(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, 
 		}
 	}
 	if len(fresh) > 0 {
-		news = append(news, fmt.Sprintf("%s, which it waits on, %s", refs(fresh), plural(len(fresh), "is closed", "are closed")))
+		news = append(news, fmt.Sprintf("%s, which it waits on, %s", refs(fresh), wording.Plural(len(fresh), "is closed", "are closed")))
 	}
 	if machineBlocked(rec) {
 		news = append(news, "the line blocked it for a run it read as a verdict, before runs had typed outcomes: it may have been the machine's error")

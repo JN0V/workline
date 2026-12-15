@@ -1,0 +1,86 @@
+**The product owner**, on 2026-12-03:
+
+- Renamed it. Accepted by someone.
+
+- **Proposes**: Close it as a duplicate of #9.
+
+Set aside by a person: nothing more is proposed here until the issue changes.
+
+<!-- What workline knows of this issue, edited by the engine, not by hand.
+```yaml
+sources: [docs/a.md, internal/b.go]
+confirmed: 0123456789abcdef
+judged: fedcba9876543210
+comments: 3
+body: sha256:body
+priority: 2
+effort: 5
+title: 'fix: the title the role set'
+split: [11, 12]
+after: {12: [11]}
+kept: ['#7', '#8']
+sections:
+    Need: a need
+    Scope: a scope
+wrote:
+    Need: sha256:need
+answered: sha256:answered
+revised: [Need, Validation]
+plain: sha256:plain
+deleted: [Example]
+proposed:
+    - act: close-duplicate
+      line: 'Close it as a duplicate of #9.'
+      key: k
+      capped: true
+      since: "2026-12-01"
+done:
+    - act: rename
+      was: old
+      set: new
+      level: alone
+undone:
+    - act: priority
+      evidence: a person set it back
+      day: "2026-12-02"
+did:
+    - act: rename
+      level: alone
+      day: "2026-12-03"
+      at: "0123456"
+      model: claude:opus
+      body: sha256:did
+      line: Renamed it.
+      "yes": '@someone'
+closed: close-duplicate
+label: workline:proposed
+aside: sha256:aside
+heard: 2
+heard-last: IC_1
+revisions: 1
+rules: 4
+left: '@someone'
+proof:
+    kind: flaky-n-of-n
+    reason: a race
+    test: TestRace
+    runs: 20
+    answers: sha256:no-test
+    by: '@someone'
+no-test: sha256:no-test
+retest: key
+silent: nothing to say
+unread: sha256:unread
+assumed: 2
+assumed-at: "2026-12-04T10:00:00Z"
+told: 2
+kind: bug
+size: large
+split-after-tests: true
+answer-held: 1
+answer-asked: which one?
+dropped: sha256:dropped
+asked-on: sha256:asked
+asked-lines: ['sha256:l1', 'sha256:l2']
+```
+-->

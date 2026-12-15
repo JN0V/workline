@@ -11,6 +11,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/pathglob"
+	"github.com/JN0V/workline/internal/base/wording"
 )
 
 // change is what a merge request changes, against its merge base: the
@@ -98,7 +99,7 @@ func (c *change) readPatch(patch string) {
 		}
 		switch {
 		case strings.HasPrefix(t, "+++ "):
-			file = strings.TrimPrefix(unquote(strings.TrimPrefix(t, "+++ ")), "b/")
+			file = strings.TrimPrefix(wording.Unquote(strings.TrimPrefix(t, "+++ ")), "b/")
 		case strings.HasPrefix(t, "@@ "):
 			// @@ -a[,b] +c[,d] @@
 			parts := strings.Fields(t)
@@ -121,15 +122,6 @@ func span(s string) (start, count int) {
 		count, _ = strconv.Atoi(b)
 	}
 	return start, count
-}
-
-func unquote(s string) string {
-	if strings.HasPrefix(s, `"`) {
-		if u, err := strconv.Unquote(s); err == nil {
-			return u
-		}
-	}
-	return s
 }
 
 // squeeze is a line without its spaces and tabs: a line moved, indented
@@ -157,7 +149,7 @@ func (c *change) checkout(config func(file string) bool) error {
 	}
 	if _, err := gitcmd.Output(c.repo, "-c", "core.hooksPath=/dev/null", "worktree", "add", "--detach", "--quiet", dir, c.base); err != nil {
 		os.RemoveAll(dir)
-		return fmt.Errorf("the merge base %s could not be checked out: %v", short(c.base), err)
+		return fmt.Errorf("the merge base %s could not be checked out: %v", wording.Short(c.base), err)
 	}
 	c.tree = dir
 	for file, kept := range c.files {
@@ -211,11 +203,4 @@ func configFor(checks []Check) func(string) bool {
 		}
 		return false
 	}
-}
-
-func short(sha string) string {
-	if len(sha) > 7 {
-		return sha[:7]
-	}
-	return sha
 }

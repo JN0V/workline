@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/testmark"
 )
@@ -168,11 +169,11 @@ func TestGreenNamesTheMergeBaseOfMain(t *testing.T) {
 	if g.stale == g.merge {
 		t.Fatalf("the record's base and the merge base are the same commit %s", g.stale)
 	}
-	if !strings.Contains(g.stderr, short(g.merge)) {
-		t.Errorf("stderr does not name the merge base of main and the head, %s:\n%s", short(g.merge), g.stderr)
+	if !strings.Contains(g.stderr, wording.Short(g.merge)) {
+		t.Errorf("stderr does not name the merge base of main and the head, %s:\n%s", wording.Short(g.merge), g.stderr)
 	}
-	if strings.Contains(g.stderr, short(g.stale)) {
-		t.Errorf("stderr names the record's commit %s, not the merge base %s:\n%s", short(g.stale), short(g.merge), g.stderr)
+	if strings.Contains(g.stderr, wording.Short(g.stale)) {
+		t.Errorf("stderr names the record's commit %s, not the merge base %s:\n%s", wording.Short(g.stale), wording.Short(g.merge), g.stderr)
 	}
 }
 

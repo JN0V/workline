@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/forge"
 )
 
@@ -72,7 +73,7 @@ func MarkAnswerTried(f forge.Forge, id int, state string) error {
 	at, _, _ := strings.Cut(strings.TrimPrefix(state, "at="), " ")
 	body := fmt.Sprintf("**workline's line** ran the tester's answer on the objections here, at %s. "+
 		"It runs it again on a new comment in their threads, a new objection or a new head; never on the same ones.\n\n"+
-		"<!-- workline:answer-state %s -->\n%s", short(at), state, answerStateMarker)
+		"<!-- workline:answer-state %s -->\n%s", wording.Short(at), state, answerStateMarker)
 	return f.Sticky(forge.Target{Kind: "merge-request", ID: id}, body, answerStateMarker, true)
 }
 

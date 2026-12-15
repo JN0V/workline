@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/tools"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/line/states/routing"
 	"github.com/JN0V/workline/internal/machine/hooks"
 	"github.com/JN0V/workline/internal/runner/contract"
@@ -137,7 +138,7 @@ func machine(r *Report, o Options) {
 			} else if old := hooks.OutdatedGlobal(p); len(old) > 0 {
 				r.add(Check{Area: "machine", Rule: "hooks-outdated", Level: Warn,
 					Message: fmt.Sprintf("%d global git %s in %s %s written by another version of workline: a repository's own hooks may be skipped",
-						len(old), plural(old, "hook", "hooks"), p.Hooks, plural(old, "was", "were")),
+						len(old), wording.Plural(len(old), "hook", "hooks"), p.Hooks, wording.Plural(len(old), "was", "were")),
 					Fix: "workline hooks install --global"})
 			} else {
 				r.add(Check{Area: "machine", Rule: "hooks", Level: OK, Message: "global git hooks installed in " + p.Hooks})
@@ -362,7 +363,7 @@ func hooksPath(r *Report, o Options, prePush bool) {
 	own := fmt.Sprintf("this repository's core.hooksPath (%s, %s setting) wins over the global one", path, scope)
 	if len(missing) == 0 {
 		r.add(Check{Area: "repository", Rule: "hooks-path", Where: path, Level: OK,
-			Message: own + ", and its " + strings.Join(names, " and ") + plural(names, " hands", " hand") + " over to workline"})
+			Message: own + ", and its " + strings.Join(names, " and ") + wording.Plural(len(names), " hands", " hand") + " over to workline"})
 		return
 	}
 	lost := "commits are not checked here"
@@ -392,15 +393,8 @@ func hooksPath(r *Report, o Options, prePush bool) {
 		fix = strings.Join(adds, "\n      ")
 	}
 	r.add(Check{Area: "repository", Rule: "hooks-bypassed", Where: path, Level: Warn,
-		Message: own + ", and its " + strings.Join(missing, " and ") + plural(missing, " does", " do") + " not hand over to workline: " + lost,
+		Message: own + ", and its " + strings.Join(missing, " and ") + wording.Plural(len(missing), " does", " do") + " not hand over to workline: " + lost,
 		Fix:     fix})
-}
-
-func plural(l []string, one, many string) string {
-	if len(l) == 1 {
-		return one
-	}
-	return many
 }
 
 // UsedTools lists the tools the roles use, each once, sorted.

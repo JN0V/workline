@@ -445,7 +445,7 @@ func (k *known) typesOf(repo, f string) (types []string, bang bool) {
 	base := path.Base(f)
 	add := func(l []string) {
 		for _, t := range l {
-			if !contains(types, t) {
+			if !slices.Contains(types, t) {
 				types = append(types, t)
 			}
 		}
@@ -495,15 +495,6 @@ func (k *known) typesOf(repo, f string) (types []string, bang bool) {
 	}
 	sort.Strings(types)
 	return types, len(types) > 0
-}
-
-func contains(l []string, s string) bool {
-	for _, x := range l {
-		if x == s {
-			return true
-		}
-	}
-	return false
 }
 
 // start is the first n bytes of a tracked file; empty when it cannot be read.

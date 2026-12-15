@@ -22,6 +22,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/inputname"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/devmark"
 	"github.com/JN0V/workline/internal/line/issue/record"
@@ -123,7 +124,7 @@ func localLines(res *Result, cfg *routing.Config, f forge.Forge, o runner.Option
 		}
 		if *started >= cfg.ReconcileMax {
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "reconcile-left", Level: "info", Where: where,
-				Message: fmt.Sprintf("its head %s to review, past reconcile-max (%d) this run: the next run reviews it", short(head), cfg.ReconcileMax)})
+				Message: fmt.Sprintf("its head %s to review, past reconcile-max (%d) this run: the next run reviews it", wording.Short(head), cfg.ReconcileMax)})
 			continue
 		}
 		*started++
@@ -142,7 +143,7 @@ func localLines(res *Result, cfg *routing.Config, f forge.Forge, o runner.Option
 					why = r.Status
 				}
 				res.Findings = append(res.Findings, verdict.Finding{Rule: "line-ran", Level: "warn", Where: where,
-					Message: fmt.Sprintf("its merge-request line failed on %s (%s): %s; no verdict kept, it runs again at the next reconcile", short(head), why, r.Summary)})
+					Message: fmt.Sprintf("its merge-request line failed on %s (%s): %s; no verdict kept, it runs again at the next reconcile", wording.Short(head), why, r.Summary)})
 				return
 			}
 			v := r.HeadVerdict(head)
@@ -156,7 +157,7 @@ func localLines(res *Result, cfg *routing.Config, f forge.Forge, o runner.Option
 				kept.Message += "; not said on the merge request: " + err.Error()
 			}
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "line-ran", Level: "info", Where: where,
-				Message: fmt.Sprintf("its merge-request line ran on %s: %s; %s", short(head), r.Summary, kept.Message)})
+				Message: fmt.Sprintf("its merge-request line ran on %s: %s; %s", wording.Short(head), r.Summary, kept.Message)})
 		})
 	}
 	return ran
@@ -191,7 +192,7 @@ func localRound(res *Result, cfg *routing.Config, o runner.Options, mr forge.Mer
 			res.Findings = append(res.Findings, CountRuns(nil, 0, runDirs(res.Steps[ran:]))...) // a round's tokens, on its issue (ADR-0064)
 		}
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "round-ran", Level: "info", Where: where,
-			Message: fmt.Sprintf("its review round ran on %s: %s", short(head), status)})
+			Message: fmt.Sprintf("its review round ran on %s: %s", wording.Short(head), status)})
 	})
 }
 
@@ -269,7 +270,7 @@ func localAnswers(res *Result, cfg *routing.Config, f forge.Forge, o runner.Opti
 				res.Findings = append(res.Findings, CountRuns(nil, 0, runDirs(res.Steps[ran:]))...) // an answer's tokens, on its issue (ADR-0064)
 			}
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "answer-ran", Level: "info", Where: where,
-				Message: fmt.Sprintf("the tester's answer to an objection on it ran on %s: %s", short(head), status)})
+				Message: fmt.Sprintf("the tester's answer to an objection on it ran on %s: %s", wording.Short(head), status)})
 			out := outcomeOf(res.Steps[ran:], status)
 			if status != verdict.Pass || !needsCode(out) {
 				return
@@ -567,12 +568,12 @@ func HeadTree(repo, head string) (tree string, done func(), err error) {
 		err = worktree.Worktree(repo, head, dir)
 	}
 	if err != nil {
-		return "", nil, fmt.Errorf("its head %s could not be checked out apart: %v", short(head), err)
+		return "", nil, fmt.Errorf("its head %s could not be checked out apart: %v", wording.Short(head), err)
 	}
 	done = func() { worktree.RemoveWorktree(repo, dir) }
 	if err := sameConfig(repo, dir); err != nil {
 		done()
-		return "", nil, fmt.Errorf("the project's config could not be laid in its head %s's tree: %v", short(head), err)
+		return "", nil, fmt.Errorf("the project's config could not be laid in its head %s's tree: %v", wording.Short(head), err)
 	}
 	return dir, done, nil
 }

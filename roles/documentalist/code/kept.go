@@ -330,7 +330,7 @@ func readKept(runDir, repo string, suspects map[string]*suspectDoc) ([]verdict.F
 // holdKept keeps from the agent the suspect docs a record kept on the
 // merge request still stands for.
 func holdKept(suspects map[string]*suspectDoc, records map[string]keptRecord, repo string) error {
-	for _, p := range sortedDocs(suspects) {
+	for _, p := range slices.Sorted(maps.Keys(suspects)) {
 		sd := suspects[p]
 		r, ok := records[p]
 		if !ok || sd.note != "" {
@@ -490,7 +490,7 @@ func recordsMerged(repo string, suspects map[string]*suspectDoc) ([]fromMerged, 
 	}
 	var cands []cand
 	oldest, oldestAt := "", int64(0)
-	for _, p := range sortedDocs(suspects) {
+	for _, p := range slices.Sorted(maps.Keys(suspects)) {
 		sd := suspects[p]
 		// A doc read in parts tonight: the record of a change read alone
 		// would hold it from them (#462).

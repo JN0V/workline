@@ -19,6 +19,7 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/gitcmd"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/runner/agent"
 	"github.com/JN0V/workline/internal/runner/judgemark"
 	"go.yaml.in/yaml/v3"
@@ -91,14 +92,14 @@ func (r reading) asked(s Settings, head string) string {
 	var b strings.Builder
 	b.WriteString(r.Material)
 	for i, rd := range r.Rounds {
-		fmt.Fprintf(&b, "\n## What you read, round %d\n\nAs the repository reads at %s.\n%s", i+1, short(head), rd.Served)
+		fmt.Fprintf(&b, "\n## What you read, round %d\n\nAs the repository reads at %s.\n%s", i+1, wording.Short(head), rd.Served)
 	}
 	// How to answer a question that lets the judge read is said here, in
 	// its question alone: the judge's facets, which every judge shares,
 	// ask one note.
 	rounds, lines := r.left(s)
 	if rounds > 0 && lines > 0 {
-		fmt.Fprintf(&b, "\n## Reading more\n\nThis question lets you read before you answer, in place of the one note asked otherwise. You may ask to read the repository as it reads at %s: %d more %s of reads, %d more lines. To read, answer with reads instead of a note, each saying why: a file's lines (`path`, `lines`), where a name is defined (`name`), or the lines naming a word (`grep`, at most %d places). You are then asked again, with what you read.\n", short(head), rounds, plural(rounds, "round", "rounds"), lines, grepMax)
+		fmt.Fprintf(&b, "\n## Reading more\n\nThis question lets you read before you answer, in place of the one note asked otherwise. You may ask to read the repository as it reads at %s: %d more %s of reads, %d more lines. To read, answer with reads instead of a note, each saying why: a file's lines (`path`, `lines`), where a name is defined (`name`), or the lines naming a word (`grep`, at most %d places). You are then asked again, with what you read.\n", wording.Short(head), rounds, wording.Plural(rounds, "round", "rounds"), lines, grepMax)
 	} else {
 		b.WriteString("\n## No read is left\n\nYou read what you could (judge-read-rounds, judge-read-lines-max): answer now.\n")
 	}
@@ -219,7 +220,7 @@ func serve(repo, head, cause string, reads []judgemark.Read, left, linesMax int)
 				continue
 			}
 			if kind, err := gitcmd.Output(repo, "cat-file", "-t", head+":"+p); err != nil || strings.TrimSpace(kind) != "blob" {
-				refuse(p, "not a file the repository tracks at "+short(head))
+				refuse(p, "not a file the repository tracks at "+wording.Short(head))
 				continue
 			}
 			lines := rc.lines(p)
@@ -240,7 +241,7 @@ func serve(repo, head, cause string, reads []judgemark.Read, left, linesMax int)
 			case many:
 				refuse(r.String(), "defined in too many places to tell which: read it by its path and lines")
 			case len(defs) == 0:
-				refuse(r.String(), "no definition found at "+short(head))
+				refuse(r.String(), "no definition found at "+wording.Short(head))
 			}
 			for _, d := range defs {
 				show(d.file, rc.lines(d.file), d.from, d.to, "`"+d.name+"`, read")
@@ -262,9 +263,9 @@ func serve(repo, head, cause string, reads []judgemark.Read, left, linesMax int)
 			}
 			rd.Lines += len(served)
 			left -= len(served)
-			fmt.Fprintf(&b, "\n### grep `%s`: %d %s\n\n```\n%s\n```\n", r.Grep, len(places), plural(len(places), "place", "places"), strings.Join(served, "\n"))
+			fmt.Fprintf(&b, "\n### grep `%s`: %d %s\n\n```\n%s\n```\n", r.Grep, len(places), wording.Plural(len(places), "place", "places"), strings.Join(served, "\n"))
 			if n := len(places) - len(served); n > 0 {
-				fmt.Fprintf(&b, "\n%d more %s not read: past judge-read-lines-max (%d).\n", n, plural(n, "place", "places"), linesMax)
+				fmt.Fprintf(&b, "\n%d more %s not read: past judge-read-lines-max (%d).\n", n, wording.Plural(n, "place", "places"), linesMax)
 			}
 		default:
 			refuse(r.String(), "a read names a path, a name or a word to grep")
@@ -318,7 +319,7 @@ func grepWord(repo, head, word string) ([]grepHit, string) {
 	}
 	out, err := gitcmd.Output(repo, "grep", "-n", "-I", "-w", "-F", "-e", word, head, "--")
 	if err != nil {
-		return nil, "written nowhere at " + short(head) // git grep fails when it finds none
+		return nil, "written nowhere at " + wording.Short(head) // git grep fails when it finds none
 	}
 	var hits []grepHit
 	for _, h := range strings.Split(strings.TrimSpace(out), "\n") {
@@ -356,11 +357,11 @@ func (r reading) quoted(repo string, st state, q *judgemark.Quote) (where, why s
 	}
 	text, ok := fileAt(repo, at, p)
 	if !ok {
-		return "", fmt.Sprintf("its quote names %s, not a file at %s", p, short(at))
+		return "", fmt.Sprintf("its quote names %s, not a file at %s", p, wording.Short(at))
 	}
 	places := locate(strings.Split(text, "\n"), q.Text)
 	if len(places) == 0 {
-		return "", fmt.Sprintf("its quote is not found in %s at %s", p, short(at))
+		return "", fmt.Sprintf("its quote is not found in %s at %s", p, wording.Short(at))
 	}
 	spans := shownIn(r.Material)
 	for _, rd := range r.Rounds {

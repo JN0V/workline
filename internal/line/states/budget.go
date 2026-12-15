@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/states/routing"
 )
@@ -291,7 +292,7 @@ func quotaReruns(res *Result, f forge.Forge, b forge.Backlog, now time.Time, rea
 				continue
 			}
 			if head != "" && head != r.Head {
-				giveUp(fmt.Sprintf("its branch %s moved since (%s, the run's %s): run again, it would act on an old head", r.Branch, short(head), short(r.Head)))
+				giveUp(fmt.Sprintf("its branch %s moved since (%s, the run's %s): run again, it would act on an old head", r.Branch, wording.Short(head), wording.Short(r.Head)))
 				continue
 			}
 		}
@@ -325,13 +326,13 @@ func quotaReruns(res *Result, f forge.Forge, b forge.Backlog, now time.Time, rea
 	}
 	var said []string
 	if len(rerun) > 0 {
-		said = append(said, fmt.Sprintf("%d %s the API quota killed run again: %s", len(rerun), plural(len(rerun), "run", "runs"), strings.Join(rerun, ", ")))
+		said = append(said, fmt.Sprintf("%d %s the API quota killed run again: %s", len(rerun), wording.Plural(len(rerun), "run", "runs"), strings.Join(rerun, ", ")))
 	}
 	if len(wait) > 0 {
-		said = append(said, fmt.Sprintf("%d %s the API quota killed waiting for its reset: %s", len(wait), plural(len(wait), "run", "runs"), strings.Join(wait, ", ")))
+		said = append(said, fmt.Sprintf("%d %s the API quota killed waiting for its reset: %s", len(wait), wording.Plural(len(wait), "run", "runs"), strings.Join(wait, ", ")))
 	}
 	if len(gave) > 0 {
-		said = append(said, fmt.Sprintf("%d %s the API quota killed given up: %s", len(gave), plural(len(gave), "run", "runs"), strings.Join(gave, ", ")))
+		said = append(said, fmt.Sprintf("%d %s the API quota killed given up: %s", len(gave), wording.Plural(len(gave), "run", "runs"), strings.Join(gave, ", ")))
 	}
 	return strings.Join(said, "; ")
 }

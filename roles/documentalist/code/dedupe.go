@@ -2,6 +2,7 @@ package documentalist
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/intent"
@@ -96,7 +97,7 @@ func judgeDedupe(repo string, s Settings, d *dedupeTask, intents, fallback []int
 			continue
 		}
 		for _, f := range parsed {
-			if !contains(d.Docs, f.path) {
+			if !slices.Contains(d.Docs, f.path) {
 				refuse("patch-off-task", f.path, "merging a repeated passage touches the two docs holding it, nothing else")
 				continue
 			}

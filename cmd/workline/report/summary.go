@@ -6,10 +6,12 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/scale"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/line/states"
 	"github.com/JN0V/workline/internal/runner"
 	"github.com/JN0V/workline/internal/runner/agent"
@@ -124,7 +126,7 @@ func (s Summary) Markdown() string {
 	title := "### workline " + s.Title
 	var agents []string
 	for _, c := range s.Calls {
-		if c.Agent != "" && !contains(agents, c.Agent) {
+		if c.Agent != "" && !slices.Contains(agents, c.Agent) {
 			agents = append(agents, c.Agent)
 		}
 	}
@@ -133,13 +135,13 @@ func (s Summary) Markdown() string {
 	}
 	b.WriteString(title + "\n\n**" + s.Status + "**")
 	if s.Text != "" {
-		b.WriteString(" — " + oneLine(s.Text))
+		b.WriteString(" — " + wording.OneLine(s.Text))
 	}
 	b.WriteString("\n\n")
 	for _, st := range s.Steps {
 		fmt.Fprintf(&b, "- **%s**: %s", st.Name, st.Status)
 		if st.Text != "" {
-			b.WriteString(" — " + oneLine(st.Text))
+			b.WriteString(" — " + wording.OneLine(st.Text))
 		}
 		b.WriteString("\n")
 		s.findings(&b, "  ", st.Findings, st.ToApply)
@@ -155,7 +157,7 @@ func (s Summary) Markdown() string {
 		fmt.Fprintf(&b, "- read, %s: %s\n", r[0], r[1])
 	}
 	for _, m := range s.Map {
-		fmt.Fprintf(&b, "- map, %s\n", oneLine(m))
+		fmt.Fprintf(&b, "- map, %s\n", wording.OneLine(m))
 	}
 	for _, l := range s.Lines {
 		b.WriteString(l + "\n")
@@ -243,7 +245,7 @@ func (s Summary) findings(b *strings.Builder, indent string, fs []verdict.Findin
 		var order []string
 		said := map[string][]string{}
 		for i, f := range fs {
-			if !contains(g.rules, f.Rule) {
+			if !slices.Contains(g.rules, f.Rule) {
 				continue
 			}
 			grouped[i] = true
@@ -283,7 +285,7 @@ func (s Summary) findings(b *strings.Builder, indent string, fs []verdict.Findin
 	for i, f := range fs {
 		switch {
 		case grouped[i]:
-		case issueRef.MatchString(f.Where), f.Where == "" && contains(plain, f.Rule):
+		case issueRef.MatchString(f.Where), f.Where == "" && slices.Contains(plain, f.Rule):
 			// On an issue, or the backlog's: what it says, linked, no
 			// rule's name.
 			warn := ""
@@ -339,7 +341,7 @@ const (
 // short is a text on one line of n characters at most, cut at a word, its
 // "…" and a code span the cut leaves open closed counted in.
 func short(t string, n int) string {
-	t = oneLine(t)
+	t = wording.OneLine(t)
 	r := []rune(t)
 	if len(r) <= n {
 		return t
@@ -381,17 +383,6 @@ func message(f verdict.Finding) string {
 }
 
 func firstLine(s string) string { l, _, _ := strings.Cut(s, "\n"); return l }
-
-func oneLine(s string) string { return strings.Join(strings.Fields(s), " ") }
-
-func contains(l []string, s string) bool {
-	for _, x := range l {
-		if x == s {
-			return true
-		}
-	}
-	return false
-}
 
 var (
 	bold = regexp.MustCompile(`\*\*(.+?)\*\*`)

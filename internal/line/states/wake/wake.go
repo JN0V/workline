@@ -7,6 +7,7 @@ package wake
 
 import (
 	"fmt"
+	"maps"
 	"path"
 	"regexp"
 	"slices"
@@ -15,6 +16,7 @@ import (
 	"time"
 
 	"github.com/JN0V/workline/internal/base/gitcmd"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/states/stall"
 	"go.yaml.in/yaml/v3"
@@ -172,7 +174,7 @@ func readTree(g git, before, after string, add func(kind, key, text string)) err
 			}
 		}
 	}
-	for _, name := range sortedKeys(roles) {
+	for _, name := range slices.Sorted(maps.Keys(roles)) {
 		readRole(g, from, after, name, add)
 	}
 	if goChanged {
@@ -200,7 +202,7 @@ func readRole(g git, from, after, name string, add func(kind, key, text string))
 	if !had {
 		add(Contract, "role:"+name, fmt.Sprintf("role added: `%s`", name))
 	}
-	for _, k := range added(sortedKeys(was.Settings), sortedKeys(now.Settings)) {
+	for _, k := range added(slices.Sorted(maps.Keys(was.Settings)), slices.Sorted(maps.Keys(now.Settings))) {
 		add(Contract, "setting:"+name+"."+k, fmt.Sprintf("setting added: `%s.%s`", name, k))
 	}
 	if !had {
@@ -276,7 +278,7 @@ func readForge(g git, o Options, r *Result, before, after string, at time.Time, 
 			}
 		}
 	}
-	files := sortedKeys(fixes)
+	files := slices.Sorted(maps.Keys(fixes))
 	sort.SliceStable(files, func(i, j int) bool { return len(fixes[files[i]]) > len(fixes[files[j]]) })
 	hot := 0
 	for _, file := range files {
@@ -289,9 +291,9 @@ func readForge(g git, o Options, r *Result, before, after string, at time.Time, 
 		}
 	}
 	if hot > areasShown {
-		add(Symptom, "area:more", fmt.Sprintf("and %d more %s, each fixed by %d merges or more in %d days", hot-areasShown, plural(hot-areasShown, "file", "files"), AreaFixes, int(Window.Hours()/24)))
+		add(Symptom, "area:more", fmt.Sprintf("and %d more %s, each fixed by %d merges or more in %d days", hot-areasShown, wording.Plural(hot-areasShown, "file", "files"), AreaFixes, int(Window.Hours()/24)))
 	}
-	for _, id := range sortedKeys(byIssue) {
+	for _, id := range slices.Sorted(maps.Keys(byIssue)) {
 		by := byIssue[id]
 		switch {
 		case open[id]:
@@ -330,7 +332,7 @@ func readForge(g git, o Options, r *Result, before, after string, at time.Time, 
 			case err != nil:
 				unread(fmt.Sprintf("%s's status on %s", forge.Accepted, ref(mr.ID)), err)
 			case !yes:
-				add(Bypass, fmt.Sprintf("unaccepted:%d", mr.ID), fmt.Sprintf("merged without the App's `%s`: %s, head `%s`", forge.Accepted, ref(mr.ID), short(mr.HeadSHA)))
+				add(Bypass, fmt.Sprintf("unaccepted:%d", mr.ID), fmt.Sprintf("merged without the App's `%s`: %s, head `%s`", forge.Accepted, ref(mr.ID), wording.Short(mr.HeadSHA)))
 			}
 		}
 	}
@@ -400,7 +402,7 @@ func readForge(g git, o Options, r *Result, before, after string, at time.Time, 
 func facts(g git, after string, at time.Time, merged []forge.MergeRequest, closes map[int][]forge.Issue) string {
 	n := len(g.firstParents(after, at.Add(-Window)))
 	days := int(Window.Hours() / 24)
-	s := fmt.Sprintf("**The %d days to %s**: %d %s on the default branch", days, at.UTC().Format(time.DateOnly), n, plural(n, "commit", "commits"))
+	s := fmt.Sprintf("**The %d days to %s**: %d %s on the default branch", days, at.UTC().Format(time.DateOnly), n, wording.Plural(n, "commit", "commits"))
 	if merged == nil {
 		return s + "."
 	}
@@ -415,7 +417,7 @@ func facts(g git, after string, at time.Time, merged []forge.MergeRequest, close
 			fixes++
 		}
 	}
-	s += fmt.Sprintf("; %d merge %s, %d by people's accounts, %d by apps", len(merged), plural(len(merged), "request", "requests"), people, apps)
+	s += fmt.Sprintf("; %d merge %s, %d by people's accounts, %d by apps", len(merged), wording.Plural(len(merged), "request", "requests"), people, apps)
 	if closes == nil {
 		return s + "."
 	}
@@ -528,29 +530,11 @@ func refs(ids []int, ref func(int) string) string {
 	return strings.Join(out, ", ")
 }
 
-func sortedKeys[V any, K string | int](m map[K]V) []K {
-	out := make([]K, 0, len(m))
-	for k := range m {
-		out = append(out, k)
-	}
-	slices.Sort(out)
-	return out
-}
-
 func orNone(s string) string {
 	if s == "" {
 		return "none"
 	}
 	return s
-}
-
-func short(c string) string { return c[:min(7, len(c))] }
-
-func plural(n int, one, many string) string {
-	if n == 1 {
-		return one
-	}
-	return many
 }
 
 // git reads one repository, never its working copy.

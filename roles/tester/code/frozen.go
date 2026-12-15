@@ -24,6 +24,7 @@ import (
 	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/testmark"
@@ -75,7 +76,7 @@ func (r draftRecord) body() string {
 		"Only the tester's own commit changes them: a test that does not fit, object on its line, the comment opened by `workline:objection` "+
 		"(the test, its scenario, the kind, why). Any other change to them blocks, `tester-test-changed`.\n\n| Test file | Blob |\n|---|---|\n", r.Issue)
 	for _, f := range r.files() {
-		fmt.Fprintf(&b, "| `%s` | `%s` |\n", f, short(r.Files[f]))
+		fmt.Fprintf(&b, "| `%s` | `%s` |\n", f, wording.Short(r.Files[f]))
 	}
 	if len(r.Tests) > 0 {
 		fmt.Fprintf(&b, "\nThe green proof requires each of these tests on the code, green on the head: `%s`.\n", strings.Join(r.Tests, "`, `"))
@@ -351,7 +352,7 @@ func guard(repo string, r draftRecord, draft int) verdict.Verdict {
 		return verdict.Verdict{Status: verdict.Block, Summary: fmt.Sprintf("%d of the tester's tests changed by another", len(findings)), Findings: findings}
 	}
 	n := len(r.Files)
-	return verdict.Verdict{Status: verdict.Pass, Summary: fmt.Sprintf("the tester's %d test file%s as it wrote %s", n, plural(n), map[bool]string{true: "it", false: "them"}[n == 1])}
+	return verdict.Verdict{Status: verdict.Pass, Summary: fmt.Sprintf("the tester's %d test file%s as it wrote %s", n, wording.Plural(n, "", "s"), map[bool]string{true: "it", false: "them"}[n == 1])}
 }
 
 // blobsOf names each file by its blob at rev.

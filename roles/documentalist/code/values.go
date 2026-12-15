@@ -2,7 +2,9 @@ package documentalist
 
 import (
 	"fmt"
+	"maps"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 
@@ -156,15 +158,6 @@ func replacedVersions(f fixedDoc) map[string]map[string]bool {
 			delete(out, v)
 		}
 	}
-	return out
-}
-
-func sortedSet(m map[string]bool) []string {
-	out := make([]string, 0, len(m))
-	for k := range m {
-		out = append(out, k)
-	}
-	sort.Strings(out)
 	return out
 }
 
@@ -413,7 +406,7 @@ func valuesLeft(fixes []fixedDoc, docs map[string]string, files map[string]bool,
 		sort.Strings(old)
 		for _, v := range old {
 			if at := linesSaying(docs[f.path], v); len(at) > 0 {
-				report(f.path, v, fmt.Sprintf("%s, which this fix replaces with %s, is still said on %s: change it there too, or say why it stays", v, strings.Join(sortedSet(replaced[v]), ", "), lineList(at)))
+				report(f.path, v, fmt.Sprintf("%s, which this fix replaces with %s, is still said on %s: change it there too, or say why it stays", v, strings.Join(slices.Sorted(maps.Keys(replaced[v])), ", "), lineList(at)))
 			}
 		}
 		d, _ := docmark.ParseDoc(f.path, []byte(docs[f.path]))
@@ -451,7 +444,7 @@ func valuesLeft(fixes []fixedDoc, docs map[string]string, files map[string]bool,
 				}
 				sort.Strings(shared)
 				if at := linesSaying(docs[p], v); len(at) > 0 {
-					report(p, v, fmt.Sprintf("%s, which the fix of %s replaces with %s, is still said on %s; both declare %s, which says the new one", v, f.path, strings.Join(sortedSet(replaced[v]), ", "), lineList(at), strings.Join(shared, ", ")))
+					report(p, v, fmt.Sprintf("%s, which the fix of %s replaces with %s, is still said on %s; both declare %s, which says the new one", v, f.path, strings.Join(slices.Sorted(maps.Keys(replaced[v])), ", "), lineList(at), strings.Join(shared, ", ")))
 				}
 			}
 		}

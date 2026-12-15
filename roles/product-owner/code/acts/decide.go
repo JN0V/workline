@@ -588,7 +588,7 @@ func (p *Plan) summary(role string) {
 			settled[d.Act.Issue] = true
 		}
 	}
-	for _, id := range sortedKeys(named) {
+	for _, id := range slices.Sorted(maps.Keys(named)) {
 		if !settled[id] && len(named[id]) > 0 && !noted(id, p.config.Notes, len(p.read)) {
 			p.Findings = append(p.Findings, verdict.Finding{Rule: verdict.NeedsCode, Level: "info", Where: fmt.Sprintf("#%d", id),
 				Message: strings.Join(named[id], ", ")})
@@ -673,7 +673,7 @@ func (p *Plan) summary(role string) {
 				Message: "read in full, and the agent gave it no kind: read for its kind alone, by its title and body, at a later scheduled run"})
 		}
 	}
-	for _, id := range sortedKeys(p.SetAside) {
+	for _, id := range slices.Sorted(maps.Keys(p.SetAside)) {
 		p.Findings = append(p.Findings, verdict.Finding{Rule: "set-aside", Level: "info", Where: fmt.Sprintf("#%d", id),
 			Message: p.ledger.States[id].LabelOr() + " taken off without a yes: nothing more is proposed until it changes or someone comments"})
 	}
@@ -852,7 +852,7 @@ func (p *Plan) readRecord(f forge.Backlog, role string) error {
 		}
 	}
 	p.Report = p.ledger.Report
-	p.Visit = sortedKeys(p.ledger.States)
+	p.Visit = slices.Sorted(maps.Keys(p.ledger.States))
 	p.SetAside = map[int]bool{}
 	for id := range p.ledger.Aside {
 		p.SetAside[id] = true

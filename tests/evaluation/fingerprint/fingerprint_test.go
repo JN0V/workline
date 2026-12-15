@@ -5,6 +5,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -349,7 +350,7 @@ func TestMeasuredRolesApart(t *testing.T) {
 				t.Fatal(err)
 			}
 			for _, x := range load.FindAllStringSubmatch(string(data), -1) {
-				if other := x[1]; other != m && contains(measured, other) && !allowed[m+"→"+other] {
+				if other := x[1]; other != m && slices.Contains(measured, other) && !allowed[m+"→"+other] {
 					t.Errorf("%s loads the %s role (%s): its fingerprint would miss that role's prompts", m, other, filepath.Base(f))
 				}
 			}
@@ -381,7 +382,7 @@ func TestTesterRunsTheActs(t *testing.T) {
 	for _, m := range s.measured {
 		own, engine := s.split(m)
 		for _, f := range acts {
-			in := contains(own, f) || contains(engine, f)
+			in := slices.Contains(own, f) || slices.Contains(engine, f)
 			if want := m == "tester" || m == "product-owner"; in != want {
 				t.Errorf("%s's fingerprint holds %s: %v, want %v", m, f, in, want)
 			}

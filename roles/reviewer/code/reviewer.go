@@ -20,11 +20,13 @@ import (
 	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/gitrange"
 	"github.com/JN0V/workline/internal/base/intent"
+	"github.com/JN0V/workline/internal/base/jsonfile"
 	"github.com/JN0V/workline/internal/base/judgepick"
 	"github.com/JN0V/workline/internal/base/pathglob"
 	"github.com/JN0V/workline/internal/base/release"
 	"github.com/JN0V/workline/internal/base/reviewmark"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/checks/commitmsg"
 	"github.com/JN0V/workline/internal/checks/testdef"
 	"github.com/JN0V/workline/internal/forge"
@@ -332,7 +334,7 @@ func prepare(runDir, repo string, s Settings) int {
 		}
 	}
 	if start == head {
-		said := fmt.Sprintf("the %d %s reviewed already: only the rules ran", len(sp.Commits), plural(len(sp.Commits), "commit was", "commits were"))
+		said := fmt.Sprintf("the %d %s reviewed already: only the rules ran", len(sp.Commits), wording.Plural(len(sp.Commits), "commit was", "commits were"))
 		return held(runDir, repo, s, st, review(st, nil, said))
 	}
 	// The rules first: what they block on is fixed before any agent is
@@ -639,7 +641,7 @@ func everyLens(st state, v *Review, answered bool) {
 	n := len(v.Record.Failed)
 	v.Findings = append(v.Findings, verdict.Finding{Rule: "every-lens-not-whole", Level: "warn",
 		Message: fmt.Sprintf("not every lens answered, the run on ready asked twice: the change was not reviewed whole by every lens; %s that did not answer, %s, %s again on the whole change at the next push, or when the run runs again",
-			plural(n, "the lens", "the lenses"), strings.Join(v.Record.Failed, ", "), plural(n, "is asked", "are asked"))})
+			wording.Plural(n, "the lens", "the lenses"), strings.Join(v.Record.Failed, ", "), wording.Plural(n, "is asked", "are asked"))})
 }
 
 // candidatesFor is the finder floor for what a lens reads, from its size in
@@ -729,7 +731,7 @@ func readLens(repo, name string) (Lens, error) {
 // spec's before (#433).
 func readLenses(runDir, repo string, s Settings) int {
 	var st state
-	if err := readJSON(filepath.Join(runDir, "in", "review-state.json"), &st); err != nil {
+	if err := jsonfile.Read(filepath.Join(runDir, "in", "review-state.json"), &st); err != nil {
 		return fail(err)
 	}
 	subs := []state{st}
@@ -1117,7 +1119,7 @@ func found(repo string, st state, lens string, cites bool, v any, on string) (Fi
 		f.Where = fmt.Sprintf("%s:%d", f.Cause.Path, places[0].From)
 	}
 	if f.Where == "" {
-		why := fmt.Sprintf("its cause is not found in %s, as it reads at %s nor among the lines the change removed", f.Cause.Path, short(st.Head))
+		why := fmt.Sprintf("its cause is not found in %s, as it reads at %s nor among the lines the change removed", f.Cause.Path, wording.Short(st.Head))
 		// An important one on a file the change touches goes to its judge,
 		// shown the file: a quote a lens got wrong is no proof the defect
 		// is not there.
@@ -1130,26 +1132,19 @@ func found(repo string, st state, lens string, cites bool, v any, on string) (Fi
 	return f, ""
 }
 
-func plural(n int, one, many string) string {
-	if n == 1 {
-		return one
-	}
-	return many
-}
-
 // settle reads the judge's answers and proposes what follows: the findings
 // in the verdict, and the summary on the merge request. Several specs:
 // each settled apart, the run's verdict holding them all (#433).
 func settle(runDir, repo string, s Settings) int {
 	var st state
 	var c candidates
-	if err := readJSON(filepath.Join(runDir, "in", "review-state.json"), &st); err != nil {
+	if err := jsonfile.Read(filepath.Join(runDir, "in", "review-state.json"), &st); err != nil {
 		return fail(err)
 	}
 	if len(st.Specs) > 0 {
 		return settleSpecs(runDir, repo, s, st)
 	}
-	if err := readJSON(filepath.Join(runDir, "in", "candidates.json"), &c); err != nil {
+	if err := jsonfile.Read(filepath.Join(runDir, "in", "candidates.json"), &c); err != nil {
 		return fail(err)
 	}
 	v, fallback, err := settled(runDir, repo, s, st, c)
@@ -1270,7 +1265,7 @@ func settled(runDir, repo string, s Settings, st state, c candidates) (Review, [
 	if unjudged > 0 {
 		v.Complete = false
 		c.Logged = append(c.Logged, verdict.Finding{Rule: "review-not-whole", Level: "warn",
-			Message: fmt.Sprintf("%d %s not judged, the run having spent its ai-max-tokens (%d): the commits are not recorded as reviewed; review again, with fewer commits or a larger ai-max-tokens", unjudged, plural(unjudged, "finding", "findings"), s.AIMaxTokens)})
+			Message: fmt.Sprintf("%d %s not judged, the run having spent its ai-max-tokens (%d): the commits are not recorded as reviewed; review again, with fewer commits or a larger ai-max-tokens", unjudged, wording.Plural(unjudged, "finding", "findings"), s.AIMaxTokens)})
 	}
 	v.Findings = append(v.Findings, c.Logged...)
 	if st.Spec == nil { // a spec is read whole each run: no commits to record, nothing carried
@@ -1316,7 +1311,7 @@ func Post(runDir, repo string) int {
 		return verifiedApplied(runDir, repo, why)
 	}
 	var v Review
-	if err := readJSON(filepath.Join(runDir, "in", "review.json"), &v); err != nil {
+	if err := jsonfile.Read(filepath.Join(runDir, "in", "review.json"), &v); err != nil {
 		return fail(err)
 	}
 	askVerifier(runDir, repo, &v)
@@ -1372,7 +1367,7 @@ func (st state) standingFindings() []verdict.Finding {
 	for _, b := range st.Standing {
 		at := "by a review before"
 		if b.At != "" {
-			at = "reviewing " + short(b.At)
+			at = "reviewing " + wording.Short(b.At)
 		}
 		m := fmt.Sprintf("%s (found %s; no commit since answers it", b.Title, at)
 		if b.Lens == verifierLens { // its cause is not looked for: a fact, not a judgement (#2736)
@@ -1389,7 +1384,7 @@ func still(n int) string {
 		return ""
 	}
 	return fmt.Sprintf("; %d %s of a review before still %s, until a commit answers %s", n,
-		plural(n, "finding", "findings"), plural(n, "blocks", "block"), plural(n, "it", "them"))
+		wording.Plural(n, "finding", "findings"), wording.Plural(n, "blocks", "block"), wording.Plural(n, "it", "them"))
 }
 
 // blocking tells whether a lens's finding blocks: important, verified, its
@@ -1500,15 +1495,6 @@ func questionAt(f Finding) string {
 	return f.Where
 }
 
-// oneLine is a text on one line, cut past max characters.
-func oneLine(t string, max int) string {
-	t = strings.Join(strings.Fields(t), " ")
-	if r := []rune(t); len(r) > max {
-		t = string(r[:max]) + "…"
-	}
-	return t
-}
-
 func fixLine(f Finding) string {
 	if f.Fix == "" {
 		return ""
@@ -1529,7 +1515,7 @@ func summary(v Review, failed, unjudged int) string {
 		parts = append(parts, fmt.Sprintf("%d findings on %s", len(v.Change), on))
 	}
 	if n := len(v.Questions); n > 0 {
-		parts = append(parts, fmt.Sprintf("%d %s for a person", n, plural(n, "question", "questions")))
+		parts = append(parts, fmt.Sprintf("%d %s for a person", n, wording.Plural(n, "question", "questions")))
 	}
 	s := strings.Join(parts, ", ")
 	if len(v.Lenses) > 0 {
@@ -1623,14 +1609,14 @@ func summaryComment(v Review, short map[string]string, lines []forge.LineComment
 	if len(v.Questions) > 0 {
 		b.WriteString("**Questions for a person**\n\nNot defects, not judged: choices the change leaves to a person; a reply here is enough, the reviewer does not wait for it.\n\n")
 		for _, q := range v.Questions {
-			fmt.Fprintf(&b, "- `%s` (%s): %s On: “%s”\n", q.Where, q.Lens, oneLine(q.Decision, 300), oneLine(q.Cause.Quote, 200))
+			fmt.Fprintf(&b, "- `%s` (%s): %s On: “%s”\n", q.Where, q.Lens, wording.OneLineCut(q.Decision, 300), wording.OneLineCut(q.Cause.Quote, 200))
 		}
 		b.WriteString("\n")
 	}
 	if len(nits) > 0 {
 		b.WriteString("**Nits**, for information: no reply, no fix asked.\n\n")
 		for _, f := range nits {
-			fmt.Fprintf(&b, "- `%s` (%s): %s\n", f.Where, f.Rule, oneLine(strings.TrimPrefix(f.Message, "Nit: "), 600))
+			fmt.Fprintf(&b, "- `%s` (%s): %s\n", f.Where, f.Rule, wording.OneLineCut(strings.TrimPrefix(f.Message, "Nit: "), 600))
 		}
 		b.WriteString("\n")
 	}
@@ -2041,13 +2027,6 @@ func clean(p string) string {
 	return filepath.ToSlash(filepath.Clean(p))
 }
 
-func short(sha string) string {
-	if len(sha) > 7 {
-		return sha[:7]
-	}
-	return sha
-}
-
 func exists(p string) bool { _, err := os.Stat(p); return err == nil }
 
 func writeJSON(path string, v any) error {
@@ -2056,14 +2035,6 @@ func writeJSON(path string, v any) error {
 		return err
 	}
 	return os.WriteFile(path, append(data, '\n'), 0o644)
-}
-
-func readJSON(path string, v any) error {
-	data, err := os.ReadFile(path)
-	if err != nil {
-		return err
-	}
-	return json.Unmarshal(data, v)
 }
 
 func fail(err error) int {

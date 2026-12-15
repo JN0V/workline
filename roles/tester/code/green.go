@@ -18,6 +18,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/wording"
 )
 
 // greenRuns is how many times the head runs at most: a second run only
@@ -69,9 +70,9 @@ func green(repo string, rec draftRecord, s Settings, onto string) (verdict.Verdi
 	baseSkips, at, kept := readSkips(repo, mb, s.keyed(onBase(repo, mb, s)), s.Report)
 	if kept {
 		fmt.Fprintf(os.Stderr, "workline: tester: the base %s's %d tests as a run of the same tree found them at %s UTC, not run again\n",
-			short(mb), len(baseSkips), at.Format("2006-01-02 15:04:05"))
+			wording.Short(mb), len(baseSkips), at.Format("2006-01-02 15:04:05"))
 	} else {
-		baseRun, f := run(repo, mb, nil, "", s, "on the base "+short(mb))
+		baseRun, f := run(repo, mb, nil, "", s, "on the base "+wording.Short(mb))
 		// No report and exit 0 on the base: a module with no test yet
 		// (Gradle's NO-SOURCE), an empty run, as the red proof reads it
 		// (#2091). The head's runs still need their report.
@@ -168,7 +169,7 @@ func green(repo string, rec draftRecord, s Settings, onto string) (verdict.Verdi
 	required = append(required, added...)
 	if len(rec.Tests) == 0 && len(added) == 0 {
 		return *refuse("the green proof found no new test", verdict.Finding{Rule: "no-new-test", Where: s.Report,
-			Message: fmt.Sprintf("the head's reports name no test the base's (%s) does not: the tester's tests did not run on the head", short(mb))}), nil
+			Message: fmt.Sprintf("the head's reports name no test the base's (%s) does not: the tester's tests did not run on the head", wording.Short(mb))}), nil
 	}
 	for _, id := range required {
 		if f := judge(id, runs, baseSkips[id]); f != nil {
@@ -184,12 +185,12 @@ func green(repo string, rec draftRecord, s Settings, onto string) (verdict.Verdi
 			v.Findings = append(v.Findings, *f)
 		}
 	}
-	what := fmt.Sprintf("the tester's %d test%s", len(rec.Tests), plural(len(rec.Tests)))
+	what := fmt.Sprintf("the tester's %d test%s", len(rec.Tests), wording.Plural(len(rec.Tests), "", "s"))
 	if len(added) > 0 {
-		what += fmt.Sprintf(" and %d more new test%s", len(added), plural(len(added)))
+		what += fmt.Sprintf(" and %d more new test%s", len(added), wording.Plural(len(added), "", "s"))
 	}
 	if len(rec.Tests) == 0 {
-		what = fmt.Sprintf("%d new test%s", len(added), plural(len(added)))
+		what = fmt.Sprintf("%d new test%s", len(added), wording.Plural(len(added), "", "s"))
 	}
 	v.Summary = what + greenSaid
 	if len(s.packages) > 0 {

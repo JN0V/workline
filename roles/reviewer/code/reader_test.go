@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/JN0V/workline/internal/base/jsonfile"
 	"github.com/JN0V/workline/internal/base/verdict"
 )
 
@@ -33,7 +34,7 @@ func readerAnswered(t *testing.T, note, why string) (Review, int) {
 	}
 	code := verifiedApplied(runDir, t.TempDir(), why)
 	var v Review
-	if err := readJSON(filepath.Join(runDir, "out", "review.json"), &v); err != nil {
+	if err := jsonfile.Read(filepath.Join(runDir, "out", "review.json"), &v); err != nil {
 		t.Fatal(err)
 	}
 	return v, code

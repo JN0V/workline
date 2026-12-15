@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/forge"
 )
 
@@ -82,19 +83,19 @@ func tokensScoped(r *Report, o Options, projectForge string) {
 	if len(open) > 0 {
 		r.add(Check{Area: "repository", Rule: "tokens-not-scoped", Where: strings.Join(open, ", "), Level: Warn,
 			Message: fmt.Sprintf("%s %s every job, workline:gates' and workline:main's tools included (environment scope *): scope %s to the environment %s",
-				strings.Join(open, ", "), plural(open, "reaches", "reach"), plural(open, "it", "each"), Environment),
+				strings.Join(open, ", "), wording.Plural(len(open), "reaches", "reach"), wording.Plural(len(open), "it", "each"), Environment),
 			Fix: fix})
 	}
 	if len(elsewhere) > 0 {
 		r.add(Check{Area: "repository", Rule: "tokens-scoped-elsewhere", Where: strings.Join(elsewhere, ", "), Level: Note,
 			Message: fmt.Sprintf("%s %s scoped to no environment named %s: the template's jobs receive %s only if your copy of it names that environment",
-				strings.Join(elsewhere, ", "), plural(elsewhere, "is", "are"), Environment, plural(elsewhere, "it", "them")),
+				strings.Join(elsewhere, ", "), wording.Plural(len(elsewhere), "is", "are"), Environment, wording.Plural(len(elsewhere), "it", "them")),
 			Fix: fix})
 	}
 	if len(scoped) > 0 {
 		r.add(Check{Area: "repository", Rule: "tokens-scoped", Where: strings.Join(scoped, ", "), Level: OK,
 			Message: fmt.Sprintf("%s %s scoped to the environment %s: workline:gates and workline:main never receive %s",
-				strings.Join(scoped, ", "), plural(scoped, "is", "are"), Environment, plural(scoped, "it", "them"))})
+				strings.Join(scoped, ", "), wording.Plural(len(scoped), "is", "are"), Environment, wording.Plural(len(scoped), "it", "them"))})
 	}
 	if len(found) == 0 {
 		r.add(Check{Area: "repository", Rule: "tokens-not-project-variables", Level: Note,
