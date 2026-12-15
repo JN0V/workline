@@ -252,6 +252,64 @@ func TestReplayKeepsTheProjectsConfig(t *testing.T) {
 	}
 }
 
+// TestRunChangeLeavesTheHarnesssConfig: the config the harness writes
+// for a replayed developer (its proof budget, comments dropped) is not the
+// role's change; a role's own edit of that file still is.
+func TestRunChangeLeavesTheHarnesssConfig(t *testing.T) {
+	cache := t.TempDir()
+	t.Setenv("XDG_CACHE_HOME", cache)
+	t.Setenv("TMPDIR", t.TempDir())
+	project := "# the project's own comment\nroles:\n  tester:\n    settings: {suite-max-seconds: 1500}\n"
+	src := filepath.Join(t.TempDir(), "src")
+	if err := os.MkdirAll(filepath.Join(src, ".workline"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(src, ".workline", "config.yaml"), []byte(project), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(src, "a.txt"), []byte("one\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	mirror := filepath.Join(cache, "workline", "eval-mirrors", "owner_project.git")
+	if err := sh(src, hermetic(), "git init -q -b main && git add . && git commit -qm start && git clone -q --mirror . '"+mirror+"'"); err != nil {
+		t.Fatal(err)
+	}
+	head, err := exec.Command("git", "-C", src, "rev-parse", "HEAD").Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, tc := range map[string]struct {
+		edit string // what the role does in its worktree
+		want bool   // the tree's diff holds the config
+	}{
+		"config left alone": {edit: "printf 'two\\n' >> a.txt", want: false},
+		"config edited":     {edit: "printf 'two\\n' >> a.txt && sed -i 's/proof-seconds: 3000/proof-seconds: 60/' .workline/config.yaml", want: true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			var c caseFile
+			c.Given.Clone.Repo, c.Given.Clone.Head = "owner/project", strings.TrimSpace(string(head))
+			c.Run.Role = "developer"
+			_, repo, env, err := build(t, &c)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if data, _ := os.ReadFile(filepath.Join(repo, ".workline", "config.yaml")); !strings.Contains(string(data), "proof-seconds: 3000") {
+				t.Fatalf("the harness wrote no proof budget, the case tests nothing:\n%s", data)
+			}
+			if err := sh(repo, env, tc.edit); err != nil {
+				t.Fatal(err)
+			}
+			_, diff := runChange(&run{repo: repo})
+			if !strings.Contains(string(diff), "+two") {
+				t.Errorf("the tree's diff lacks the role's change to a.txt:\n%s", diff)
+			}
+			if got := strings.Contains(string(diff), ".workline/config.yaml"); got != tc.want {
+				t.Errorf("the tree's diff holds .workline/config.yaml: %v, want %v:\n%s", got, tc.want, diff)
+			}
+		})
+	}
+}
+
 // TestJudgeMaterialHoldsTheRunsRecord: a tester's tests are red on the
 // base by the engine's run there, never by their diff; the judge reads
 // that record and the Draft the run opened, as a person does. A run that
