@@ -46,11 +46,51 @@ func Output(dir string, args ...string) (string, error) {
 	return Cmd{Dir: dir, Args: args}.Output()
 }
 
-// Trimmed is Output with the blank around it trimmed: a hash, a name,
-// a list whose first line does not start with a space.
+// Trimmed is Output with the blank around it trimmed: a hash, a ref, a
+// count; never a list of paths, whose first may start with a space
+// (Paths reads those).
 func Trimmed(dir string, args ...string) (string, error) {
 	out, err := Output(dir, args...)
 	return strings.TrimSpace(out), err
+}
+
+// Paths is git args in dir, -z added after the subcommand, split on NUL:
+// the paths of a list as `diff --name-only`, `ls-files` or `ls-tree
+// --name-only` print it, as git stores them. -z alone turns git's quoting
+// off for a name holding a quote, a backslash or a tab; nothing is
+// trimmed, so a name keeps its leading space. The empty fields are left
+// out; nil when there are none.
+func Paths(dir string, args ...string) ([]string, error) {
+	out, err := Output(dir, withZ(args)...)
+	if err != nil {
+		return nil, err
+	}
+	return Split(out), nil
+}
+
+// Split is git's -z output cut on NUL, the empty fields left out; nil
+// when there are none.
+func Split(out string) []string {
+	var paths []string
+	for _, p := range strings.Split(out, "\x00") {
+		if p != "" {
+			paths = append(paths, p)
+		}
+	}
+	return paths
+}
+
+// withZ is args with -z after the subcommand.
+func withZ(args []string) []string {
+	for i := 0; i < len(args); i++ {
+		switch a := args[i]; {
+		case a == "-c" || a == "-C":
+			i++
+		case !strings.HasPrefix(a, "-"):
+			return append(append(append([]string{}, args[:i+1]...), "-z"), args[i+1:]...)
+		}
+	}
+	return append(append([]string{}, args...), "-z")
 }
 
 // Error is a call of git that failed.

@@ -96,3 +96,32 @@ func TestErrorWhenGitDoesNotRun(t *testing.T) {
 		t.Errorf("%q, %d", e, e.ExitCode())
 	}
 }
+
+// A name git quotes on a line — a quote, a backslash, a tab — and a first
+// name starting with a space come out as they are stored.
+func TestPathsReadsNamesGitQuotes(t *testing.T) {
+	dir := repo(t)
+	names := []string{" lead.md", "a \"b\".md", "back\\slash.md", "tab\there.md", "été/x.md"}
+	for _, n := range names {
+		if err := os.MkdirAll(filepath.Dir(filepath.Join(dir, n)), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, n), []byte("x\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := Output(dir, "add", "."); err != nil {
+		t.Fatal(err)
+	}
+	got, err := Paths(dir, "ls-files")
+	want := []string{" lead.md", "a \"b\".md", "back\\slash.md", "tab\there.md", "été/x.md"}
+	if err != nil || strings.Join(got, "|") != strings.Join(want, "|") {
+		t.Errorf("Paths(ls-files) = %q, %v; want %q", got, err, want)
+	}
+	if got, err := Paths(dir, "-c", "x.y=z", "ls-files", "--", "a*"); err != nil || len(got) != 1 || got[0] != "a \"b\".md" {
+		t.Errorf("Paths with an option before the subcommand and a pathspec = %q, %v", got, err)
+	}
+	if got, err := Paths(dir, "ls-files", "--", "absent"); err != nil || got != nil {
+		t.Errorf("Paths of nothing = %q, %v; want nil", got, err)
+	}
+}
