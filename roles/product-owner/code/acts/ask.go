@@ -48,6 +48,10 @@ func Outsider(is forge.Issue) bool {
 	return is.Author == actionsBot && record.OpenedBy(is.Body) == ""
 }
 
+// AgreeWord is the reply that agrees to a text proposed to a reporter: its
+// first line, case, spaces and a final "." or "!" aside (ADR-0021).
+const AgreeWord = "agreed"
+
 // actionsBot is the bot a GitHub workflow's own token writes as.
 const actionsBot = "github-actions[bot]"
 

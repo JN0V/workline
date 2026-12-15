@@ -166,7 +166,7 @@ fact	roles/product-owner/code/acts/autonomy_acts.go	Say	"; write one all the sam
 fact	roles/product-owner/code/acts/ask.go	(package)	"<details><summary>As the engine reads it</summary>"
 fact	internal/line/issue/record/words.go	(package)	"A person's yes: to what the product owner proposes; on a pull request, to merge it"
 fact	internal/line/issue/record/backlog.go	(package)	"What workline knows of this issue, edited by the engine, not by hand."
-fact	roles/product-owner/code/acts/words_acts.go	(package)	"moving it to ready"
+fact	roles/product-owner/code/acts/backlog_acts.go	(package)	"moving it to ready"
 fact	roles/product-owner/code/acts/obsolete.go	(package)	"the same run refines it to what is left, so it is not done: a close beside it would contradict that refine"
 fact	roles/product-owner/code/acts/ask.go	Ask	"thank you; to refine this issue, still"
 fact	roles/product-owner/code/acts/ask.go	Ask	"to refine this issue"

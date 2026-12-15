@@ -89,3 +89,29 @@ func NextMilestone(repo string, open []forge.Milestone) string {
 	}
 	return left[0].Title
 }
+
+// HiddenLevel is the level an issue's state records for a value the role
+// set in a field visible to organization members only, on a public
+// repository: set, never shown (ADR-0040).
+const HiddenLevel = -1
+
+// axisOf is where the project keeps what an act sets: a priority (order)
+// or an effort; false for another act.
+func axisOf(c record.Proposal) (scale.Source, bool) {
+	switch c.Do {
+	case "order":
+		return scale.Used.Priority, true
+	case "effort":
+		return scale.Used.Effort, true
+	}
+	return scale.Source{}, false
+}
+
+// onceSaid says a level the role set, as say does; one recorded hidden,
+// never shown.
+func onceSaid(l int, say func(int) string) string {
+	if l == HiddenLevel {
+		return scale.HiddenSaid
+	}
+	return say(l)
+}

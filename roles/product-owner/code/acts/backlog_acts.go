@@ -146,6 +146,24 @@ type Plan struct {
 	closeDropped map[int]bool
 }
 
+// RecordMarker marks the report's comment holding what the role did.
+func RecordMarker(role string) string { return forge.Marker("sticky=" + role + "/acts") }
+
+// Kinds are the intentions that are acts on the backlog.
+var Kinds = []string{"open", "close", "keep", "sources", "milestone", "order", "effort", "kind", "size", "refine", "ready", "unready", "unblock", "blocked", "ask", "assume", "split", "rename", "depend", "undepend"}
+
+// theirs are the acts an outsider's issue is proposed for, not done: it is
+// theirs (ADR-0018).
+var theirs = map[string]string{"ready": "moving it to ready", "split": "splitting it", "rename": "renaming it"}
+
+// moves are the acts that move an issue in the backlog's order: capped
+// together, at a share of the open issues a run (ADR-0018).
+var moves = []string{"milestone", "order", "effort"}
+
+// bookkeeping are the acts that file an issue without refining it: one
+// left with these alone is said on it, as one left with nothing (#951).
+var bookkeeping = []string{"milestone", "order", "effort", "kind", "rename", "depend", "undepend"}
+
 // Settings reads the role's `acts` setting.
 func Settings(settings map[string]any) map[string]record.Setting {
 	out := map[string]record.Setting{}
