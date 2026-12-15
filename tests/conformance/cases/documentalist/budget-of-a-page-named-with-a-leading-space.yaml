@@ -1,0 +1,12 @@
+case: documentalist/budget-of-a-page-named-with-a-leading-space
+about: "A page whose name starts with a space, first of the files git tracks, is read as any: its name keeps its space, and its budget is checked."
+given:
+  repo: documented
+  config: {roles: {documentalist: {settings: {budgets: {doc-lines: 4}}}}}
+  setup:
+    - "printf '# Lead\\n\\nOne.\\n\\nTwo.\\n\\nThree.\\n' > ' lead.md' && git add ' lead.md' && git commit -qm 'docs: a lead page'"
+run: {role: documentalist, event: schedule, ai: none}
+expect:
+  status: pass
+  findings:
+    - {rule: doc-too-long, where: " lead.md"}
