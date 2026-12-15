@@ -1,0 +1,17 @@
+case: reviewer/internal-code-in-a-file-git-quotes
+about: >
+  A code internal to the project in a comment the change adds warns
+  whatever its file's name: one holding a space, after which git's diff
+  writes a tab, and one holding a quote, which git's diff quotes whole.
+  Each is said by the name of the file itself.
+red: "draft: reviewer-names-git-writes"
+given:
+  repo: reviewed
+  setup:
+    - "printf 'package calc\\n\\n// Triple returns thrice n (PROJ-12).\\nfunc Triple(n int) int { return 3 * n }\\n' > 'calc/more calc.go' && printf 'package calc\\n\\n// Half returns half n (PROJ-13).\\nfunc Half(n int) int { return n / 2 }\\n' > 'calc/say\"hi\".go' && git add calc && git commit -qm 'feat: triple and half a count'"
+run: {role: reviewer, event: review, input: {range: main..HEAD}, ai: none}
+expect:
+  status: pass
+  findings:
+    - {rule: internal-code, level: warn, where: "calc/more calc.go:3", message: "PROJ-12"}
+    - {rule: internal-code, level: warn, where: "calc/say\"hi\".go:3", message: "PROJ-13"}
