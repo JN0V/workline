@@ -3,7 +3,6 @@ about: >
   A code block opened by four backticks closes on four, as CommonMark
   and the forges read it: the block of three it quotes is its code, and
   so is the link in it, never checked as the doc's own.
-red: "draft: documentalist-fences-as-commonmark"
 given:
   repo: untidy
   env: {PATH: "/usr/bin:/bin"}

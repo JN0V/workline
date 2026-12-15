@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/line/issue/docmark"
 	"go.yaml.in/yaml/v3"
 )
@@ -99,6 +100,7 @@ type line struct {
 	text    string // as written
 	heading int    // 1-6 for a heading, else 0
 	code    bool   // inside a fenced code block, or a fence itself
+	fence   bool   // a fence: the line opening a block, or closing it
 	lang    string // the block's language, as its opening fence names it, lowercased
 }
 
@@ -107,18 +109,17 @@ func scan(content string) []line {
 	all := strings.Split(strings.TrimSuffix(content, "\n"), "\n")
 	_, start := docmark.Header(content)
 	var out []line
-	fence, lang := "", ""
+	open, lang := "", "" // the fence of the block the line is in, as worktext reads it
 	for i := start; i < len(all); i++ {
 		l := line{n: i + 1, text: all[i]}
 		t := strings.TrimSpace(all[i])
+		was := open
+		open = worktext.Fenced(all[i], open)
 		switch {
-		case fence != "":
-			l.code, l.lang = true, lang
-			if strings.HasPrefix(t, fence) {
-				fence = ""
-			}
-		case strings.HasPrefix(t, "```") || strings.HasPrefix(t, "~~~"):
-			l.code, fence = true, t[:3]
+		case was != "":
+			l.code, l.lang, l.fence = true, lang, open == ""
+		case open != "":
+			l.code, l.fence = true, true
 			// ```yaml, ``` yaml title="x", ```{.yaml}: the first word.
 			info := strings.Fields(strings.Trim(t, "`~ \t"))
 			lang = ""
