@@ -19,6 +19,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
@@ -57,7 +58,7 @@ func conflictDue(kept forge.Kept, a devmark.Act, repo, head string) (base string
 	case err != nil:
 		// A base not fetched here: the round fetches it. Any other
 		// failure would fail each round alike: not due.
-		if _, missing := gitOut(repo, "cat-file", "-e", b+"^{commit}"); missing == nil {
+		if _, missing := gitcmd.Trimmed(repo, "cat-file", "-e", b+"^{commit}"); missing == nil {
 			return "", false
 		}
 	}
@@ -79,7 +80,7 @@ func conflictNow(f forge.Forge, kept forge.Kept, a devmark.Act, repo string, mr 
 		refs = refs[1:]
 	}
 	for _, ref := range refs {
-		tip, err := gitOut(repo, "rev-parse", "-q", "--verify", ref+"^{commit}")
+		tip, err := gitcmd.Trimmed(repo, "rev-parse", "-q", "--verify", ref+"^{commit}")
 		if err != nil || tip == "" {
 			continue
 		}
@@ -100,7 +101,7 @@ func branchHead(f forge.Forge, repo, branch string) string {
 		refs = refs[1:]
 	}
 	for _, ref := range refs {
-		if h, err := gitOut(repo, "rev-parse", "-q", "--verify", ref+"^{commit}"); err == nil && h != "" {
+		if h, err := gitcmd.Trimmed(repo, "rev-parse", "-q", "--verify", ref+"^{commit}"); err == nil && h != "" {
 			return h
 		}
 	}
@@ -118,7 +119,7 @@ func markersLeft(repo, tree string, files []string) []string {
 	for _, f := range files {
 		data, err := exec.Command("git", "-C", repo, "show", tree+":"+f).Output()
 		if err != nil {
-			if _, gone := gitOut(repo, "rev-parse", "-q", "--verify", tree+":"+f); gone != nil {
+			if _, gone := gitcmd.Trimmed(repo, "rev-parse", "-q", "--verify", tree+":"+f); gone != nil {
 				continue // removed: settled as a deletion
 			}
 			out = append(out, f)
@@ -186,7 +187,7 @@ func bundleMerge(runDir, repo, tree, head, base string) error {
 		return fmt.Errorf("git update-ref: %v: %s", err, strings.TrimSpace(string(out)))
 	}
 	out, err := exec.Command("git", "-C", repo, "bundle", "create", "-q", filepath.Join(runDir, devmark.MergeBundle), ref, "^"+head, "^"+base).CombinedOutput()
-	if _, delErr := gitOut(repo, "update-ref", "-d", ref); err == nil && delErr != nil {
+	if _, delErr := gitcmd.Trimmed(repo, "update-ref", "-d", ref); err == nil && delErr != nil {
 		return fmt.Errorf("git update-ref -d %s: %w", ref, delErr)
 	}
 	if err != nil {
@@ -215,7 +216,7 @@ func draftOnBase(repo, head, base string) (from string, conflicts []string, err 
 	if len(files) > 0 {
 		return "", files, nil
 	}
-	date, err := gitOut(repo, "log", "-1", "--format=%cI", head)
+	date, err := gitcmd.Trimmed(repo, "log", "-1", "--format=%cI", head)
 	if err != nil {
 		return "", nil, fmt.Errorf("the tester's Draft's date: %w", err)
 	}
@@ -266,11 +267,11 @@ func mergeCommit(repo, tree, head, base, msg string, env ...string) (string, err
 // broughtBy are the files base changed since head forked from it, not
 // deleted there: what a merge round may fix beyond its conflicts.
 func broughtBy(repo, head, base string) ([]string, error) {
-	fork, err := gitOut(repo, "merge-base", head, base)
+	fork, err := gitcmd.Trimmed(repo, "merge-base", head, base)
 	if err != nil {
 		return nil, fmt.Errorf("where the branch forked from the base: %w", err)
 	}
-	out, err := gitOut(repo, "diff", "--name-only", "--no-renames", "--diff-filter=d", "-z", fork, base)
+	out, err := gitcmd.Trimmed(repo, "diff", "--name-only", "--no-renames", "--diff-filter=d", "-z", fork, base)
 	if err != nil {
 		return nil, fmt.Errorf("the files the base changed since the branch forked: %w", err)
 	}
@@ -284,7 +285,7 @@ const conflictHolds = "the base"
 // starts from the branch's head with base merged in, the markers in it.
 func conflictPre(runDir, repo string, s Settings, f forge.Forge, b forge.Backlog, mr forge.MergeRequest, a devmark.Act, head, base string) int {
 	where := fmt.Sprintf("merge request %d", mr.ID)
-	if _, err := gitOut(repo, "cat-file", "-e", base+"^{commit}"); err != nil {
+	if _, err := gitcmd.Trimmed(repo, "cat-file", "-e", base+"^{commit}"); err != nil {
 		_ = exec.Command("git", "-C", repo, "fetch", "-q", "origin", mr.Base).Run()
 	}
 	tree, files, err := worktree.MergeTree(repo, head, base)

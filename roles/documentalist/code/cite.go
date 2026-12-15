@@ -12,6 +12,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/line/issue/docmark"
@@ -434,7 +435,7 @@ func (cc *citeContext) source(d *docmark.Doc, p string) (string, bool) {
 		if err != nil {
 			return "", false
 		}
-		if content, err = git(where.dir, "show", where.rev+":"+file); err != nil {
+		if content, err = gitcmd.Trimmed(where.dir, "show", where.rev+":"+file); err != nil {
 			return "", false
 		}
 	}
@@ -678,7 +679,7 @@ func newCiteContext(repo string, files map[string]bool) (*citeContext, error) {
 			return nil, err
 		}
 	}
-	gitDir, err := git(repo, "rev-parse", "--absolute-git-dir")
+	gitDir, err := gitcmd.Trimmed(repo, "rev-parse", "--absolute-git-dir")
 	if err != nil {
 		return nil, err
 	}

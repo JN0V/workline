@@ -6,6 +6,7 @@ import (
 	"os/exec"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/gitrange"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/line/issue/docmark"
@@ -28,13 +29,13 @@ func (r *preRun) checkedNotAncestor() error {
 		if now == "" {
 			continue
 		}
-		if old, err := git(r.repo, "show", base+":"+d.Path); err == nil {
+		if old, err := gitcmd.Trimmed(r.repo, "show", base+":"+d.Path); err == nil {
 			if od, err := docmark.ParseDoc(d.Path, []byte(old)); err == nil && od != nil && od.Checked[""] == now {
 				continue
 			}
 		}
 		held := false
-		if _, err := git(r.repo, "rev-parse", "--verify", "--quiet", now+"^{commit}"); err == nil {
+		if _, err := gitcmd.Trimmed(r.repo, "rev-parse", "--verify", "--quiet", now+"^{commit}"); err == nil {
 			// The commit exists: only git's "no" (exit 1) refuses it; any
 			// other failure is an error, never a squash-dropped commit.
 			ok, aerr := isAncestor(r.repo, now+"^{commit}", base)

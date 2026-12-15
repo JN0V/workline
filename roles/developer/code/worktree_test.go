@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/JN0V/workline/internal/base/gitcmd"
 )
 
 // The worktree's diff: one patch a text file, untracked files in, a new
@@ -28,7 +30,7 @@ func TestWorktreeCode(t *testing.T) {
 			t.Fatalf("git %v: %v %s", args, err, out)
 		}
 	}
-	at, _ := gitOut(repo, "rev-parse", "HEAD")
+	at, _ := gitcmd.Trimmed(repo, "rev-parse", "HEAD")
 	run := t.TempDir()
 	if err := openWorktree(run, repo, at); err != nil {
 		t.Fatal(err)

@@ -12,6 +12,8 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+
+	"github.com/JN0V/workline/internal/base/gitcmd"
 )
 
 // agentNames are the files agents read before anything, by name, wherever
@@ -63,7 +65,7 @@ func Files(repo, tip string) (func(path string) string, error) {
 			}, nil
 		}
 	}
-	out, err := git(repo, "ls-tree", "-r", "--name-only", tip)
+	out, err := gitcmd.Output(repo, "ls-tree", "-r", "--name-only", tip)
 	if err != nil {
 		return nil, err
 	}
@@ -130,11 +132,6 @@ func Files(repo, tip string) (func(path string) string, error) {
 		}
 		return ""
 	}, nil
-}
-
-func git(repo string, args ...string) (string, error) {
-	out, err := exec.Command("git", append([]string{"-C", repo}, args...)...).Output()
-	return string(out), err
 }
 
 func blob(repo, commit, p string) (string, bool) {

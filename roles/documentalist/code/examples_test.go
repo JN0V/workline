@@ -7,6 +7,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/JN0V/workline/internal/base/gitcmd"
 )
 
 // A fenced block a fix adds or changes is an example it writes; one moved
@@ -113,7 +115,7 @@ func TestCheckExamples(t *testing.T) {
 	if r := checkExamples(repo, "echo checking; exec sleep 30", docs, nil); r.ok || r.out != "checking / did not end within 500ms" {
 		t.Errorf("a command that does not end: %+v", r)
 	}
-	if out, _ := git(repo, "worktree", "list"); strings.Count(out, "\n") > 0 {
+	if out, _ := gitcmd.Trimmed(repo, "worktree", "list"); strings.Count(out, "\n") > 0 {
 		t.Errorf("checkouts left behind: %s", out)
 	}
 }

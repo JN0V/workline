@@ -16,6 +16,7 @@ import (
 	"strings"
 	"unicode"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/verdict"
 )
 
@@ -46,7 +47,7 @@ func green(repo string, rec draftRecord, s Settings, onto string) (verdict.Verdi
 	// the runner's cache, not a new compile (Go: 1 s, not 4.5 s, on
 	// workline's tester package). A test that a run before it breaks is
 	// flaky too: it fails on a person's second run.
-	head, err := git(repo, "rev-parse", "--verify", "HEAD")
+	head, err := gitcmd.Output(repo, "rev-parse", "--verify", "HEAD")
 	if err != nil {
 		return *refuse("the green proof did not run", verdict.Finding{Rule: "check-error", Where: "test", Message: err.Error()}), nil
 	}
@@ -228,7 +229,7 @@ func onBase(repo, rev string, s Settings) string {
 	var here []string
 	for _, p := range s.packages {
 		dir := strings.TrimPrefix(strings.TrimPrefix(p, "."), "/") // "." is the root, rev's own tree
-		if out, err := git(repo, "cat-file", "-t", rev+":"+dir); err == nil && strings.TrimSpace(out) == "tree" {
+		if out, err := gitcmd.Output(repo, "cat-file", "-t", rev+":"+dir); err == nil && strings.TrimSpace(out) == "tree" {
 			here = append(here, p)
 		}
 	}
@@ -528,7 +529,7 @@ func greenBase(repo, onto, recBase string) (string, error) {
 func mergeBase(repo, base string) (string, error) {
 	var errs []string
 	for _, ref := range []string{base, "origin/" + base} {
-		out, err := git(repo, "merge-base", ref, "HEAD")
+		out, err := gitcmd.Output(repo, "merge-base", ref, "HEAD")
 		if err == nil {
 			return strings.TrimSpace(out), nil
 		}

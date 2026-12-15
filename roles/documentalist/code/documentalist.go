@@ -6,7 +6,6 @@
 package documentalist
 
 import (
-	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -22,6 +21,7 @@ import (
 	"time"
 	"unicode"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/gitrange"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/pathglob"
@@ -183,7 +183,7 @@ func changed(dir, checked, rev, path, anchor string, names map[string]bool) (str
 		return partChanged(dir, checked, rev, path, anchor, names)
 	}
 	if !strings.HasSuffix(path, ".md") {
-		out, err := git(dir, "log", "--format=%H %h %s", checked+".."+rev, "--", path)
+		out, err := gitcmd.Trimmed(dir, "log", "--format=%H %h %s", checked+".."+rev, "--", path)
 		if err != nil || out == "" {
 			return out, err
 		}
@@ -199,14 +199,14 @@ func changed(dir, checked, rev, path, anchor string, names map[string]bool) (str
 	// A doc renamed or written since `checked`, or its section added since:
 	// the doc is suspect, judged against it as it is now. Never an error,
 	// which would hold the whole run, every other doc with it.
-	before, err := git(dir, "show", checked+":"+path)
+	before, err := gitcmd.Trimmed(dir, "show", checked+":"+path)
 	if err != nil {
-		if _, e := git(dir, "rev-parse", "--verify", "-q", checked+"^{commit}"); e != nil {
+		if _, e := gitcmd.Trimmed(dir, "rev-parse", "--verify", "-q", checked+"^{commit}"); e != nil {
 			return "", err
 		}
 		before = ""
 	}
-	after, err := git(dir, "show", rev+":"+path)
+	after, err := gitcmd.Trimmed(dir, "show", rev+":"+path)
 	if err != nil {
 		return "", fmt.Errorf("%s no longer exists", path)
 	}
@@ -218,7 +218,7 @@ func changed(dir, checked, rev, path, anchor string, names map[string]bool) (str
 	if okOld && old == now {
 		return "", nil
 	}
-	out, err := git(dir, "log", "--format=%h %s", checked+".."+rev, "--", path)
+	out, err := gitcmd.Trimmed(dir, "log", "--format=%h %s", checked+".."+rev, "--", path)
 	if err == nil && out == "" {
 		out = fmt.Sprintf("(section #%s of %s was not there at %s)", anchor, path, checked)
 	}
@@ -243,8 +243,8 @@ func anchorFor(repo, rev, doc, checked string) anchored {
 		return a
 	}
 	a := anchored{commit: checked, ok: true}
-	if _, err := git(repo, "merge-base", "--is-ancestor", checked, rev); err != nil {
-		out, err := git(repo, "log", "--reverse", "--format=%H", "-S"+checked, rev, "--", doc)
+	if _, err := gitcmd.Trimmed(repo, "merge-base", "--is-ancestor", checked, rev); err != nil {
+		out, err := gitcmd.Trimmed(repo, "log", "--reverse", "--format=%H", "-S"+checked, rev, "--", doc)
 		first, _, _ := strings.Cut(out, "\n")
 		a = anchored{commit: first, ok: err == nil && first != ""}
 		if a.ok {
@@ -275,7 +275,7 @@ func shallowEdge(repo string) (map[string]bool, error) {
 	if e, ok := shallowSeen[repo]; ok {
 		return e, nil
 	}
-	p, err := git(repo, "rev-parse", "--git-path", "shallow")
+	p, err := gitcmd.Trimmed(repo, "rev-parse", "--git-path", "shallow")
 	if err != nil {
 		return nil, err
 	}
@@ -307,7 +307,7 @@ var semver = regexp.MustCompile(`v?\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?`)
 // bump (release-please's `x-release-please-version`, a manifest) — and
 // which versions it replaced.
 func versionsOnly(dir, commit, path string) (bool, []string) {
-	out, err := git(dir, "show", "--format=", "-U0", "--no-color", commit, "--", path)
+	out, err := gitcmd.Trimmed(dir, "show", "--format=", "-U0", "--no-color", commit, "--", path)
 	if err != nil || out == "" {
 		return false, nil
 	}
@@ -374,7 +374,7 @@ func touchesNames(dir, commit, path string, names map[string]bool) bool {
 	if names == nil {
 		return true
 	}
-	out, err := git(dir, "show", "--format=", "-U0", "--no-color", commit, "--", path)
+	out, err := gitcmd.Trimmed(dir, "show", "--format=", "-U0", "--no-color", commit, "--", path)
 	if err != nil {
 		return true // cannot tell: suspect, never a silent pass
 	}
@@ -446,11 +446,11 @@ func DropReleaseBumps(dir, commits, path, doc string) string {
 // toolBump says whether a commit bumped versions in path only as a release
 // tool does, by its own marks (release.OnlyBumps).
 func toolBump(dir, commit, path string) bool {
-	diff, err := git(dir, "diff", "-U0", "--no-color", "--no-ext-diff", commit+"^", commit, "--", path)
+	diff, err := gitcmd.Trimmed(dir, "diff", "-U0", "--no-color", "--no-ext-diff", commit+"^", commit, "--", path)
 	if err != nil {
 		return false
 	}
-	return release.OnlyBumps(path, diff, func() (string, error) { return git(dir, "show", commit+":"+path) })
+	return release.OnlyBumps(path, diff, func() (string, error) { return gitcmd.Trimmed(dir, "show", commit+":"+path) })
 }
 
 func headersOnly(dir, commit, path string) bool {
@@ -466,8 +466,8 @@ func headersOnly(dir, commit, path string) bool {
 			return false
 		}
 		if f.headerOnly == nil {
-			before, err1 := git(dir, "show", commit+"^:"+f.path)
-			after, err2 := git(dir, "show", commit+":"+f.path)
+			before, err1 := gitcmd.Trimmed(dir, "show", commit+"^:"+f.path)
+			after, err2 := gitcmd.Trimmed(dir, "show", commit+":"+f.path)
 			same := err1 == nil && err2 == nil && body(before) == body(after)
 			f.headerOnly = &same
 		}
@@ -496,7 +496,7 @@ func commitFiles(dir, commit string) []changedFile {
 		return files
 	}
 	var files []changedFile
-	if out, err := git(dir, "diff-tree", "-z", "--no-commit-id", "--name-only", "-r", commit); err == nil && out != "" {
+	if out, err := gitcmd.Trimmed(dir, "diff-tree", "-z", "--no-commit-id", "--name-only", "-r", commit); err == nil && out != "" {
 		for _, f := range pathList(out) {
 			files = append(files, changedFile{path: f})
 		}
@@ -518,14 +518,14 @@ func evidence(dir, checked, rev, path, anchor string, max int) string {
 		return "Before:\n\n```" + lang + "\n" + truncate(old, max) + "\n```\n\nNow:\n\n```" + lang + "\n" + truncate(now, max) + "\n```"
 	}
 	if !strings.HasSuffix(path, ".md") {
-		diff, err := git(dir, "diff", checked, rev, "--", path)
+		diff, err := gitcmd.Trimmed(dir, "diff", checked, rev, "--", path)
 		if err != nil {
 			return "(the diff could not be read: " + err.Error() + ")"
 		}
 		return "```diff\n" + truncate(diff, max) + "\n```"
 	}
-	before, _ := git(dir, "show", checked+":"+path)
-	after, _ := git(dir, "show", rev+":"+path)
+	before, _ := gitcmd.Trimmed(dir, "show", checked+":"+path)
+	after, _ := gitcmd.Trimmed(dir, "show", rev+":"+path)
 	old, _ := Section(before, anchor)
 	now, _ := Section(after, anchor)
 	return "Before:\n\n```markdown\n" + truncate(old, max) + "\n```\n\nNow:\n\n```markdown\n" + truncate(now, max) + "\n```"
@@ -576,7 +576,7 @@ func (p *places) get(name string) (place, error) {
 	}
 	cache := filepath.Join(p.gitDir, "workline", "repos", name)
 	if _, err := os.Stat(cache); err == nil {
-		if _, err := git(cache, "fetch", "-q", "origin", "+refs/heads/*:refs/heads/*"); err != nil {
+		if _, err := gitcmd.Trimmed(cache, "fetch", "-q", "origin", "+refs/heads/*:refs/heads/*"); err != nil {
 			return place{}, external{fmt.Errorf("cannot read repository %q (%s): %v", name, r.URL, err)}
 		}
 	} else if out, err := exec.Command("git", "clone", "-q", "--bare", r.URL, cache).CombinedOutput(); err != nil {
@@ -695,7 +695,7 @@ func (sd *suspectDoc) evidenceFor(dir, checked, rev, path, anchor string) string
 	left := min(evidenceLines, docEvidenceLines-sd.shown)
 	if left <= 0 {
 		sd.capped = true
-		stat, _ := git(dir, "diff", "--shortstat", checked, rev, "--", path)
+		stat, _ := gitcmd.Trimmed(dir, "diff", "--shortstat", checked, rev, "--", path)
 		return fmt.Sprintf("(not shown, past this doc's share of the task: %s; `git diff %s %s -- %s` shows it)", strings.TrimSpace(stat), checked, rev, path)
 	}
 	e := evidence(dir, checked, rev, path, anchor, left)
@@ -840,7 +840,7 @@ func newPreRun(runDir, repo string) (*preRun, error) {
 			return nil, err
 		}
 	}
-	gitDir, err := git(repo, "rev-parse", "--absolute-git-dir")
+	gitDir, err := gitcmd.Trimmed(repo, "rev-parse", "--absolute-git-dir")
 	if err != nil {
 		return nil, err
 	}
@@ -938,7 +938,7 @@ func (r *preRun) findSuspects() error {
 			if err == nil && gone {
 				r.findings = append(r.findings, verdict.Finding{Rule: "source-gone", Where: d.Path,
 					Message: fmt.Sprintf("names %s as a source, which no longer exists: name what replaced it, or drop it", src)})
-				commits, err = git(where.dir, "log", "--format=%h %s", checked+".."+where.rev, "--", path)
+				commits, err = gitcmd.Trimmed(where.dir, "log", "--format=%h %s", checked+".."+where.rev, "--", path)
 			} else if err == nil && unanchored {
 				commits = fmt.Sprintf("(`checked` names %s, which %s does not hold, and no commit brought it there)", checked, where.rev)
 			} else if err == nil {
@@ -1217,12 +1217,12 @@ func (r *preRun) checkHygiene() error {
 // under its name there (a page added is), both trimmed; a base unread is not.
 func takenOver(repo, rng, doc, now, key string, b Budgets) bool {
 	head, old := gitrange.Head(rng), doc
-	base, err := git(repo, "merge-base", gitrange.Base(rng), head)
-	moved, _ := git(repo, "diff", "-M", "--diff-filter=R", "--name-status", base, head)
+	base, err := gitcmd.Trimmed(repo, "merge-base", gitrange.Base(rng), head)
+	moved, _ := gitcmd.Trimmed(repo, "diff", "-M", "--diff-filter=R", "--name-status", base, head)
 	if before, _, ok := strings.Cut(moved+"\n", "\t"+doc+"\n"); ok { // R<score>, old, new
 		old = before[strings.LastIndex(before, "\t")+1:]
 	}
-	was, _ := git(repo, "show", base+":"+old)
+	was, _ := gitcmd.Trimmed(repo, "show", base+":"+old)
 	over := func(c string) bool {
 		return slices.ContainsFunc(budgets(Tree{Docs: map[string]string{doc: strings.TrimSpace(c)}}, b), func(q Problem) bool { return q.Key == key })
 	}
@@ -1830,7 +1830,7 @@ func docTask(header string, suspects map[string]*suspectDoc, s Settings, pl *pla
 			if err != nil {
 				return "", nil, err
 			}
-			full, err := git(where.dir, "rev-parse", where.rev)
+			full, err := gitcmd.Trimmed(where.dir, "rev-parse", where.rev)
 			if err != nil {
 				return "", nil, err
 			}
@@ -2317,7 +2317,7 @@ func hasPending(f []verdict.Finding, where string) bool {
 // tracked file.
 func loadTree(repo string, globs []string) (Tree, error) {
 	t := Tree{Docs: map[string]string{}, Files: map[string]bool{}}
-	files, err := git(repo, "ls-files", "-z")
+	files, err := gitcmd.Trimmed(repo, "ls-files", "-z")
 	if err != nil {
 		return t, err
 	}
@@ -2348,7 +2348,7 @@ func loadTree(repo string, globs []string) (Tree, error) {
 // trackedFiles lists the files the repository tracks.
 func trackedFiles(repo string) (map[string]bool, error) {
 	out := map[string]bool{}
-	files, err := git(repo, "ls-files", "-z")
+	files, err := gitcmd.Trimmed(repo, "ls-files", "-z")
 	if err != nil {
 		return nil, err
 	}
@@ -2394,7 +2394,7 @@ func rangeFiles(runDir, repo string) (touched map[string]bool, ranged bool, err 
 	}
 	// A merge's own changes too (--cc): what it holds that neither parent
 	// does, never what it brings from the other side.
-	out, err := git(repo, append([]string{"log", "--name-only", "--cc", "--format=commit %H"}, gitrange.Args(string(data))...)...)
+	out, err := gitcmd.Trimmed(repo, append([]string{"log", "--name-only", "--cc", "--format=commit %H"}, gitrange.Args(string(data))...)...)
 	if err != nil {
 		return nil, false, err
 	}
@@ -2411,8 +2411,8 @@ func rangeFiles(runDir, repo string) (touched map[string]bool, ranged bool, err 
 			commit = strings.TrimPrefix(f, "commit ")
 		case f == "" || touched[f]:
 		case strings.HasSuffix(f, ".md"):
-			before, err1 := git(repo, "show", commit+"^:"+f)
-			after, err2 := git(repo, "show", commit+":"+f)
+			before, err1 := gitcmd.Trimmed(repo, "show", commit+"^:"+f)
+			after, err2 := gitcmd.Trimmed(repo, "show", commit+":"+f)
 			touched[f] = err1 != nil || err2 != nil || body(before) != body(after)
 		default:
 			touched[f] = true
@@ -2429,7 +2429,7 @@ func rangeOf(runDir string) string {
 
 // addedFiles returns the files the commits of the range rng added.
 func addedFiles(rng, repo string) (map[string]bool, error) {
-	out, err := git(repo, append([]string{"log", "--diff-filter=A", "--name-only", "--format="}, gitrange.Args(rng)...)...)
+	out, err := gitcmd.Trimmed(repo, append([]string{"log", "--diff-filter=A", "--name-only", "--format="}, gitrange.Args(rng)...)...)
 	if err != nil {
 		return nil, err
 	}
@@ -2598,14 +2598,10 @@ func unquotePath(p string) string {
 	return p
 }
 
-func git(dir string, args ...string) (string, error) {
-	return gitIn(dir, "", args...)
-}
-
 // lastCommit is the last commit that changed path; empty when there is none,
 // as on a branch with no commit yet (an empty history, not an error).
 func lastCommit(dir, path string) (string, error) {
-	out, err := git(dir, "log", "-1", "--format=%H", "--", path)
+	out, err := gitcmd.Trimmed(dir, "log", "-1", "--format=%H", "--", path)
 	if err != nil && branchUnborn(dir) {
 		return "", nil
 	}
@@ -2615,26 +2611,21 @@ func lastCommit(dir, path string) (string, error) {
 // branchUnborn is true when HEAD names a branch that holds no commit yet. It
 // asks git's plumbing, never its message, which is translated by locale.
 func branchUnborn(dir string) bool {
-	ref, err := git(dir, "symbolic-ref", "-q", "HEAD")
+	ref, err := gitcmd.Trimmed(dir, "symbolic-ref", "-q", "HEAD")
 	if err != nil || ref == "" {
 		return false
 	}
 	// --quiet: a ref that is absent exits 1 with nothing said; one that
 	// exists but is broken says why.
-	_, err = git(dir, "show-ref", "--verify", "--quiet", ref)
-	return err != nil && err.Error() == ""
+	_, err = gitcmd.Trimmed(dir, "show-ref", "--verify", "--quiet", ref)
+	var e *gitcmd.Error
+	return errors.As(err, &e) && strings.TrimSpace(e.Stderr) == ""
 }
 
 // gitIn runs git with stdin.
 func gitIn(dir, stdin string, args ...string) (string, error) {
-	cmd := exec.Command("git", append([]string{"-C", dir, "-c", "core.quotePath=off"}, args...)...)
-	cmd.Stdin = strings.NewReader(stdin)
-	var out, errOut bytes.Buffer
-	cmd.Stdout, cmd.Stderr = &out, &errOut
-	if err := cmd.Run(); err != nil {
-		return "", fmt.Errorf("%s", strings.TrimSpace(errOut.String()))
-	}
-	return strings.TrimSpace(out.String()), nil
+	out, err := gitcmd.Cmd{Dir: dir, Args: args, Stdin: strings.NewReader(stdin)}.Output()
+	return strings.TrimSpace(out), err
 }
 
 // zeroContextDiff is the diff from old to now of the file at path, with no

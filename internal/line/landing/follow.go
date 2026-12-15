@@ -459,7 +459,7 @@ func redo(repo, baseTip, tip string) (tree string, clashes []string, err error) 
 			clashes = append(clashes, path)
 			continue
 		}
-		id, err := gitIn(repo, merged, "hash-object", "-w", "--stdin")
+		id, err := runner.Git(repo, strings.NewReader(merged), "hash-object", "-w", "--stdin")
 		if err != nil {
 			return "", nil, err
 		}
@@ -485,10 +485,6 @@ func blob(repo, commit, path string) (string, bool) {
 		return "", false
 	}
 	return string(out), true
-}
-
-func gitIn(repo, stdin string, args ...string) (string, error) {
-	return runner.Git(repo, strings.NewReader(stdin), args...)
 }
 
 // frontKey is a front matter line that sets a key on one line.

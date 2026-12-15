@@ -1917,10 +1917,12 @@ func sections(is forge.Issue, st *record.State) string {
 
 // trackedFiles lists the files of the commit the run is on.
 func trackedFiles(repo string) map[string]bool {
-	out, _ := exec.Command("git", "-C", repo, "ls-files").Output()
+	out, _ := exec.Command("git", "-C", repo, "ls-files", "-z").Output()
 	files := map[string]bool{}
-	for _, f := range strings.Split(strings.TrimSpace(string(out)), "\n") {
-		files[f] = true
+	for _, f := range strings.Split(string(out), "\x00") {
+		if f != "" {
+			files[f] = true
+		}
 	}
 	return files
 }

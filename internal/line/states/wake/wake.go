@@ -6,10 +6,7 @@
 package wake
 
 import (
-	"bytes"
-	"errors"
 	"fmt"
-	"os/exec"
 	"path"
 	"regexp"
 	"slices"
@@ -17,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/states/stall"
 	"go.yaml.in/yaml/v3"
@@ -560,15 +558,7 @@ type git struct{ repo string }
 
 func gitIn(repo string) git { return git{repo: repo} }
 
-func (g git) run(args ...string) (string, error) {
-	cmd := exec.Command("git", append([]string{"-C", g.repo}, args...)...)
-	var out, errb bytes.Buffer
-	cmd.Stdout, cmd.Stderr = &out, &errb
-	if err := cmd.Run(); err != nil {
-		return "", errors.New(strings.TrimSpace(errb.String()))
-	}
-	return out.String(), nil
-}
+func (g git) run(args ...string) (string, error) { return gitcmd.Output(g.repo, args...) }
 
 func (g git) commit(rev string) (string, error) {
 	out, err := g.run("rev-parse", "--verify", "-q", rev+"^{commit}")

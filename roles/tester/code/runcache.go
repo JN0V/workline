@@ -21,6 +21,8 @@ import (
 	"slices"
 	"strings"
 	"time"
+
+	"github.com/JN0V/workline/internal/base/gitcmd"
 )
 
 // keptIDsMax is how many trees' ids are kept: the oldest go past it.
@@ -52,7 +54,7 @@ func idsDir(repo string) string {
 // idsKey is rev's tree with the command and report that ran on it; ""
 // when rev names no tree.
 func idsKey(repo, rev, command, report string) (key, tree string) {
-	out, err := git(repo, "rev-parse", "--verify", "-q", rev+"^{tree}")
+	out, err := gitcmd.Output(repo, "rev-parse", "--verify", "-q", rev+"^{tree}")
 	if err != nil {
 		return "", ""
 	}

@@ -24,6 +24,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/base/whys"
@@ -223,7 +224,7 @@ func reviewPre(runDir, repo string, s Settings, id int) int {
 	}
 	// The gates read at its branch's head, checked out; a head git
 	// cannot read fails the round below.
-	head, _ := gitOut(repo, "rev-parse", "HEAD")
+	head, _ := gitcmd.Trimmed(repo, "rev-parse", "HEAD")
 	r, newReview, err := readAsked(f, kept, repo, a, mr, head)
 	if errors.Is(err, errOwnAccount) {
 		return fail(err)
@@ -348,7 +349,7 @@ func reviewPre(runDir, repo string, s Settings, id int) int {
 	}
 	// Its fix starts from its branch's head, checked out: a head git
 	// cannot read fails the round, never counted for nothing.
-	if r.At, err = gitOut(repo, "rev-parse", "HEAD"); err != nil {
+	if r.At, err = gitcmd.Trimmed(repo, "rev-parse", "HEAD"); err != nil {
 		return fail(fmt.Errorf("the round's code: git cannot read its branch's head in %s: %w", repo, err))
 	}
 	on := r.At
@@ -594,7 +595,7 @@ func RoundDue(f forge.Forge, repo string, mr forge.MergeRequest) (bool, error) {
 	if _, due := behindDue(kept, a, repo, branchHead(f, repo, mr.Branch)); due {
 		return true, nil // its merge held behind its base: the developer merges it in (decision 12)
 	}
-	head, _ := gitOut(repo, "rev-parse", "--verify", "-q", "refs/remotes/origin/"+mr.Branch)
+	head, _ := gitcmd.Trimmed(repo, "rev-parse", "--verify", "-q", "refs/remotes/origin/"+mr.Branch)
 	r, _, err := readAsked(f, kept, repo, a, mr, head)
 	if err == nil && len(r.Asked) == 0 && r.ChecksUnread != "" {
 		err = fmt.Errorf("its project's checks: %s", r.ChecksUnread)
@@ -1394,7 +1395,7 @@ func stalled(f forge.Forge, kept forge.Kept, repo string, mr forge.MergeRequest,
 		refs = refs[1:]
 	}
 	for _, ref := range refs {
-		if tip, err := gitOut(repo, "rev-parse", "-q", "--verify", ref+"^{commit}"); err == nil && tip != "" {
+		if tip, err := gitcmd.Trimmed(repo, "rev-parse", "-q", "--verify", ref+"^{commit}"); err == nil && tip != "" {
 			base = tip
 			break
 		}

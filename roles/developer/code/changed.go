@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/runner/contract"
 )
@@ -42,7 +43,7 @@ func changedFiles(repo string, keeps bool, m forge.MergeRequest) ([]string, bool
 	tip, base := "", ""
 	switch {
 	case keeps && m.Here && m.Branch != "":
-		t, err := gitOut(repo, "rev-parse", "-q", "--verify", "refs/heads/"+m.Branch+"^{commit}")
+		t, err := gitcmd.Trimmed(repo, "rev-parse", "-q", "--verify", "refs/heads/"+m.Branch+"^{commit}")
 		if err != nil {
 			return nil, false
 		}
@@ -83,7 +84,7 @@ func changedFiles(repo string, keeps bool, m forge.MergeRequest) ([]string, bool
 	if base == "" {
 		base = localBase(repo, m.Base)
 	}
-	out, err := gitOut(repo, "diff", "--name-only", "-z", "--no-renames", base+"..."+tip)
+	out, err := gitcmd.Trimmed(repo, "diff", "--name-only", "-z", "--no-renames", base+"..."+tip)
 	if err != nil {
 		return nil, false
 	}
@@ -99,10 +100,10 @@ func changedFiles(repo string, keeps bool, m forge.MergeRequest) ([]string, bool
 // fetched fetches refs from origin into FETCH_HEAD alone, and is the
 // commits they are at, in their order.
 func fetched(repo string, refs []string) ([]string, error) {
-	if _, err := gitOut(repo, append([]string{"fetch", "-q", "--no-tags", "origin"}, refs...)...); err != nil {
+	if _, err := gitcmd.Trimmed(repo, append([]string{"fetch", "-q", "--no-tags", "origin"}, refs...)...); err != nil {
 		return nil, err
 	}
-	p, err := gitOut(repo, "rev-parse", "--git-path", "FETCH_HEAD")
+	p, err := gitcmd.Trimmed(repo, "rev-parse", "--git-path", "FETCH_HEAD")
 	if err != nil {
 		return nil, err
 	}
@@ -127,17 +128,17 @@ func fetched(repo string, refs []string) ([]string, error) {
 // then whole. A full clone without one has none to find.
 func deepened(repo string, refs []string, base, tip string) bool {
 	for _, deepen := range []string{"--deepen=64", "--deepen=1024", "--unshallow"} {
-		if _, err := gitOut(repo, "merge-base", base, tip); err == nil {
+		if _, err := gitcmd.Trimmed(repo, "merge-base", base, tip); err == nil {
 			return true
 		}
-		if s, _ := gitOut(repo, "rev-parse", "--is-shallow-repository"); s != "true" {
+		if s, _ := gitcmd.Trimmed(repo, "rev-parse", "--is-shallow-repository"); s != "true" {
 			return false
 		}
-		if _, err := gitOut(repo, append([]string{"fetch", "-q", "--no-tags", deepen, "origin"}, refs...)...); err != nil {
+		if _, err := gitcmd.Trimmed(repo, append([]string{"fetch", "-q", "--no-tags", deepen, "origin"}, refs...)...); err != nil {
 			return false
 		}
 	}
-	_, err := gitOut(repo, "merge-base", base, tip)
+	_, err := gitcmd.Trimmed(repo, "merge-base", base, tip)
 	return err == nil
 }
 
@@ -146,7 +147,7 @@ func deepened(repo string, refs []string, base, tip string) bool {
 func localBase(repo, base string) string {
 	if base != "" {
 		for _, r := range []string{"refs/remotes/origin/" + base, "refs/heads/" + base} {
-			if _, err := gitOut(repo, "rev-parse", "-q", "--verify", r+"^{commit}"); err == nil {
+			if _, err := gitcmd.Trimmed(repo, "rev-parse", "-q", "--verify", r+"^{commit}"); err == nil {
 				return r
 			}
 		}

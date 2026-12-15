@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/line/issue/docmark"
 	"go.yaml.in/yaml/v3"
 )
@@ -310,7 +311,7 @@ func TestVouchFor(t *testing.T) {
 		}
 	}
 	for _, c := range [][]string{{"init", "-q"}, {"add", "."}, {"-c", "user.name=T", "-c", "user.email=t@example.invalid", "commit", "-qm", "docs: d"}} {
-		if _, err := git(repo, c...); err != nil {
+		if _, err := gitcmd.Trimmed(repo, c...); err != nil {
 			t.Fatal(err)
 		}
 	}

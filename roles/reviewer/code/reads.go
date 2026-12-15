@@ -18,6 +18,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/runner/agent"
 	"github.com/JN0V/workline/internal/runner/judgemark"
 	"go.yaml.in/yaml/v3"
@@ -217,7 +218,7 @@ func serve(repo, head, cause string, reads []judgemark.Read, left, linesMax int)
 				refuse(r.Path, why)
 				continue
 			}
-			if kind, err := git(repo, "cat-file", "-t", head+":"+p); err != nil || strings.TrimSpace(kind) != "blob" {
+			if kind, err := gitcmd.Output(repo, "cat-file", "-t", head+":"+p); err != nil || strings.TrimSpace(kind) != "blob" {
 				refuse(p, "not a file the repository tracks at "+short(head))
 				continue
 			}
@@ -315,7 +316,7 @@ func grepWord(repo, head, word string) ([]grepHit, string) {
 	if strings.ContainsAny(word, "\n\r") || strings.TrimSpace(word) == "" {
 		return nil, "a word to grep is one line"
 	}
-	out, err := git(repo, "grep", "-n", "-I", "-w", "-F", "-e", word, head, "--")
+	out, err := gitcmd.Output(repo, "grep", "-n", "-I", "-w", "-F", "-e", word, head, "--")
 	if err != nil {
 		return nil, "written nowhere at " + short(head) // git grep fails when it finds none
 	}

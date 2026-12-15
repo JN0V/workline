@@ -13,12 +13,12 @@ import (
 	"maps"
 	"math"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/line/issue/devmark"
 	"github.com/JN0V/workline/internal/line/issue/testmark"
 
@@ -156,7 +156,7 @@ func holds(files []string, p string) bool {
 // repoFiles are the files the repository's index holds, nil when they
 // cannot be read.
 func repoFiles(repo string) []string {
-	out, err := gitOut(repo, "ls-files", "-z")
+	out, err := gitcmd.Trimmed(repo, "ls-files", "-z")
 	if err != nil {
 		return nil
 	}
@@ -519,7 +519,7 @@ func Pre(runDir, repo string) int {
 			Message: "with no agent, the developer names the issue it would take, and claims and opens nothing (principle 5)"})
 		return say(runDir, verdict.Verdict{Status: verdict.Pass, Summary: fmt.Sprintf("would take #%d: no agent, nothing claimed", id), Findings: findings}, said)
 	}
-	at, _ := gitOut(repo, "rev-parse", "HEAD")
+	at, _ := gitcmd.Trimmed(repo, "rev-parse", "HEAD")
 	act := devmark.Act{Act: "pick", At: at, Issue: id, Passed: passed}
 	if i := slices.IndexFunc(issues, func(is forge.Issue) bool { return is.ID == id }); i >= 0 {
 		act.Body = devmark.BodyMark(issues[i].Body)
@@ -1218,11 +1218,6 @@ func external(err error) int {
 		return exitExternal
 	}
 	return fail(err)
-}
-
-func gitOut(dir string, args ...string) (string, error) {
-	out, err := exec.Command("git", append([]string{"-C", dir}, args...)...).Output()
-	return strings.TrimSpace(string(out)), err
 }
 
 func fail(err error) int {

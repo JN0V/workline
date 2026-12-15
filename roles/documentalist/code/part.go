@@ -10,6 +10,8 @@ import (
 	"strings"
 
 	"go.yaml.in/yaml/v3"
+
+	"github.com/JN0V/workline/internal/base/gitcmd"
 )
 
 // A source may name a part of a file after `#` (ADR-0053): a Markdown
@@ -188,7 +190,7 @@ func commentsAbove(lines []string, n int) int {
 // partAt is the part a source names at a revision; found is false when the
 // file or the part is not there.
 func partAt(dir, rev, file, anchor string) (string, bool, error) {
-	content, err := git(dir, "show", rev+":"+file)
+	content, err := gitcmd.Trimmed(dir, "show", rev+":"+file)
 	if err != nil {
 		return "", false, nil
 	}
@@ -206,7 +208,7 @@ func partChanged(dir, checked, rev, file, anchor string, names map[string]bool) 
 		return "", err
 	}
 	if !found {
-		if _, e := git(dir, "show", rev+":"+file); e != nil {
+		if _, e := gitcmd.Trimmed(dir, "show", rev+":"+file); e != nil {
 			return "", fmt.Errorf("%s no longer exists", file)
 		}
 		return "part #" + anchor + " of " + file + " is gone", nil
@@ -221,7 +223,7 @@ func partChanged(dir, checked, rev, file, anchor string, names map[string]bool) 
 	if was && !named {
 		return "", nil
 	}
-	out, err := git(dir, "log", "--format=%H %h %s", checked+".."+rev, "--", file)
+	out, err := gitcmd.Trimmed(dir, "log", "--format=%H %h %s", checked+".."+rev, "--", file)
 	if err != nil {
 		return "", err
 	}

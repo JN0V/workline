@@ -13,6 +13,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/checks/linters"
 )
 
@@ -192,7 +193,7 @@ func orNone(s string) string {
 // clean says whether the working tree is HEAD's, every tracked file as
 // committed: findings kept by HEAD's commit must be that commit's.
 func clean(repo string) error {
-	out, err := git(repo, "status", "--porcelain", "--untracked-files=no")
+	out, err := gitcmd.Output(repo, "status", "--porcelain", "--untracked-files=no")
 	if err != nil {
 		return err
 	}

@@ -17,6 +17,7 @@ import (
 	"os/exec"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
@@ -34,7 +35,7 @@ func behindDue(kept forge.Kept, a devmark.Act, repo, head string) (base string, 
 	if !ok || head == "" || h != head || a.Conflict == head {
 		return "", false
 	}
-	if _, err := gitOut(repo, "cat-file", "-e", b+"^{commit}"); err == nil {
+	if _, err := gitcmd.Trimmed(repo, "cat-file", "-e", b+"^{commit}"); err == nil {
 		if exec.Command("git", "-C", repo, "merge-base", "--is-ancestor", b, head).Run() == nil {
 			return "", false // merged in since
 		}
@@ -54,7 +55,7 @@ const behindHolds = "the base"
 // merge; not run whole, nothing pushed, tried again at the next round.
 func behindPre(runDir, repo string, s Settings, f forge.Forge, b forge.Backlog, mr forge.MergeRequest, a devmark.Act, head, base string) int {
 	where := fmt.Sprintf("merge request %d", mr.ID)
-	if _, err := gitOut(repo, "cat-file", "-e", base+"^{commit}"); err != nil {
+	if _, err := gitcmd.Trimmed(repo, "cat-file", "-e", base+"^{commit}"); err != nil {
 		_ = exec.Command("git", "-C", repo, "fetch", "-q", "origin", mr.Base).Run()
 	}
 	tree, files, err := worktree.MergeTree(repo, head, base)
@@ -172,7 +173,7 @@ func behindTask(r round, baseName string, p devmark.Proof, is forge.Issue, b Bou
 func cleanPost(runDir, repo string, r round) int {
 	where := fmt.Sprintf("merge request %d", r.MR)
 	base := r.Asked[0].Where
-	tree, err := gitOut(repo, "rev-parse", r.Base+"^{tree}")
+	tree, err := gitcmd.Trimmed(repo, "rev-parse", r.Base+"^{tree}")
 	if err != nil {
 		return fail(fmt.Errorf("the merge's tree: %w", err))
 	}

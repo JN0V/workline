@@ -4,14 +4,13 @@
 package worktree
 
 import (
-	"bytes"
 	"fmt"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"slices"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/runner/agent"
 )
 
@@ -19,7 +18,7 @@ import (
 // its hooks off: where a change is laid and tried, and where the
 // developer's agent edits (ADR-0056). Removed when it cannot be made.
 func Worktree(repo, rev, tree string) error {
-	if _, err := git(repo, "-c", "core.hooksPath=/dev/null", "worktree", "add", "--detach", "--quiet", tree, rev); err != nil {
+	if _, err := gitcmd.Output(repo, "-c", "core.hooksPath=/dev/null", "worktree", "add", "--detach", "--quiet", tree, rev); err != nil {
 		RemoveWorktree(repo, tree)
 		return fmt.Errorf("%s could not be checked out: %v", short(rev), err)
 	}
@@ -66,21 +65,10 @@ func underGitDir(dir string) bool {
 
 // RemoveWorktree removes a worktree Worktree made, whatever it holds.
 func RemoveWorktree(repo, tree string) {
-	if _, err := git(repo, "worktree", "remove", "--force", tree); err != nil {
+	if _, err := gitcmd.Output(repo, "worktree", "remove", "--force", tree); err != nil {
 		_ = os.RemoveAll(tree)
-		_, _ = git(repo, "worktree", "prune")
+		_, _ = gitcmd.Output(repo, "worktree", "prune")
 	}
-}
-
-func git(dir string, args ...string) (string, error) {
-	cmd := exec.Command("git", append([]string{"-C", dir}, args...)...)
-	var stderr bytes.Buffer
-	cmd.Stderr = &stderr
-	out, err := cmd.Output()
-	if err != nil {
-		return "", fmt.Errorf("git %s: %v: %s", strings.Join(args, " "), err, strings.TrimSpace(stderr.String()))
-	}
-	return string(out), nil
 }
 
 func short(sha string) string {

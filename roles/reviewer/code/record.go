@@ -12,6 +12,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/reviewmark"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/record"
@@ -330,7 +331,7 @@ type span struct {
 // altered is not, nor are those after it. A merge has no patch id: only
 // its id tells.
 func (r Record) since(repo, base, head string) (span, error) {
-	out, err := git(repo, "rev-list", "--topo-order", "--parents", base+".."+head)
+	out, err := gitcmd.Output(repo, "rev-list", "--topo-order", "--parents", base+".."+head)
 	if err != nil {
 		return span{}, err
 	}
@@ -405,7 +406,7 @@ func ReviewedAll(repo, base, head, summary string) (bool, error) {
 	if rec.Owed || len(rec.Failed) > 0 || len(rec.Reviewed)+len(rec.Patches) == 0 {
 		return false, nil
 	}
-	mb, err := git(repo, "merge-base", base, head)
+	mb, err := gitcmd.Output(repo, "merge-base", base, head)
 	if err != nil {
 		return false, err
 	}
@@ -435,7 +436,7 @@ func lineFiles(repo, base, head string, more []string) ([]string, error) {
 	var out []string
 	paths := append(slices.Clone(lineOwn), more...)
 	for _, args := range [][]string{{"log", "--no-merges", "--format=", "--name-only", base + ".." + head}, {"diff", "--name-only", base, head}} {
-		names, err := git(repo, append(append(args, "--"), paths...)...)
+		names, err := gitcmd.Output(repo, append(append(args, "--"), paths...)...)
 		if err != nil {
 			return nil, err
 		}
@@ -462,11 +463,11 @@ func patchIDs(repo string, commits []string) (map[string]string, error) {
 	if len(commits) == 0 {
 		return ids, nil
 	}
-	diff, err := gitIn(repo, strings.Join(commits, "\n")+"\n", "diff-tree", "--stdin", "-p", "--no-color", "--no-renames")
+	diff, err := gitcmd.Cmd{Dir: repo, Args: []string{"diff-tree", "--stdin", "-p", "--no-color", "--no-renames"}, Stdin: strings.NewReader(strings.Join(commits, "\n") + "\n")}.Output()
 	if err != nil {
 		return nil, err
 	}
-	out, err := gitIn(repo, diff, "patch-id", "--verbatim")
+	out, err := gitcmd.Cmd{Dir: repo, Args: []string{"patch-id", "--verbatim"}, Stdin: strings.NewReader(diff)}.Output()
 	if err != nil {
 		return nil, err
 	}
@@ -576,7 +577,7 @@ func localRecord(repo, side string) string {
 	if side == warnOnly {
 		name += "-" + reviewmark.WarnKey
 	}
-	dir, err := git(repo, "rev-parse", "--absolute-git-dir")
+	dir, err := gitcmd.Output(repo, "rev-parse", "--absolute-git-dir")
 	if err != nil {
 		return filepath.Join(repo, ".git", "workline", name)
 	}

@@ -18,6 +18,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/checks/codepick"
@@ -62,7 +63,7 @@ func (sp Spec) heading() string {
 // prepareSpec is a spec run's first pass: the spec read, the code it names
 // found, and the spec lenses asked. On the forge, the specs that wait.
 func prepareSpec(runDir, repo string, s Settings) int {
-	head, err := git(repo, "rev-parse", "--verify", "HEAD^{commit}")
+	head, err := gitcmd.Output(repo, "rev-parse", "--verify", "HEAD^{commit}")
 	if err != nil {
 		return fail(fmt.Errorf("the code a spec is read against: %v", err))
 	}

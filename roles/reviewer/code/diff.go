@@ -1,11 +1,11 @@
 package reviewer
 
 import (
-	"fmt"
-	"os/exec"
 	"regexp"
 	"strconv"
 	"strings"
+
+	"github.com/JN0V/workline/internal/base/gitcmd"
 )
 
 // Line is a line a change added, or removed, in a file.
@@ -42,7 +42,7 @@ type File struct {
 // content is one file, its kept lines context; past that, one file
 // removed and one added, every line of it new.
 func changedFiles(repo, from, to string) ([]File, error) {
-	out, err := git(repo, "diff", "--raw", "-z", "--no-abbrev", "--find-renames", from, to)
+	out, err := gitcmd.Output(repo, "diff", "--raw", "-z", "--no-abbrev", "--find-renames", from, to)
 	if err != nil {
 		return nil, err
 	}
@@ -92,7 +92,7 @@ func readChange(repo, from, to string, files []File) (Change, error) {
 	if len(files) == 0 {
 		return Change{Added: map[string][]Line{}, Removed: map[string][]Line{}}, nil
 	}
-	out, err := git(repo, append([]string{"diff", "-U0", "--no-color", "--no-ext-diff", "--find-renames", from, to, "--"}, pathspec(files)...)...)
+	out, err := gitcmd.Output(repo, append([]string{"diff", "-U0", "--no-color", "--no-ext-diff", "--find-renames", from, to, "--"}, pathspec(files)...)...)
 	if err != nil {
 		return Change{}, err
 	}
@@ -182,26 +182,9 @@ func (c Change) addedAt(path string, n int) bool {
 	return false
 }
 
-func git(repo string, args ...string) (string, error) { return gitIn(repo, "", args...) }
-
-// gitIn is git, given what it reads on its standard input.
-func gitIn(repo, stdin string, args ...string) (string, error) {
-	cmd := exec.Command("git", append([]string{"-C", repo, "-c", "core.quotePath=off"}, args...)...)
-	if stdin != "" {
-		cmd.Stdin = strings.NewReader(stdin)
-	}
-	var errOut strings.Builder
-	cmd.Stderr = &errOut
-	out, err := cmd.Output()
-	if err != nil {
-		return "", fmt.Errorf("git %s: %v: %s", args[0], err, strings.TrimSpace(errOut.String()))
-	}
-	return string(out), nil
-}
-
 // fileAt is a file as a commit holds it; "" and false when it holds none.
 func fileAt(repo, commit, path string) (string, bool) {
-	out, err := git(repo, "show", commit+":"+path)
+	out, err := gitcmd.Output(repo, "show", commit+":"+path)
 	return out, err == nil
 }
 

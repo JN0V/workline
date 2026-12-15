@@ -17,6 +17,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/gitrange"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/judgepick"
@@ -229,14 +230,14 @@ func prepare(runDir, repo string, s Settings) int {
 	if rng == "" {
 		rng = s.Base + "..HEAD"
 	}
-	head, err := git(repo, "rev-parse", "--verify", gitrange.Head(rng)+"^{commit}")
+	head, err := gitcmd.Output(repo, "rev-parse", "--verify", gitrange.Head(rng)+"^{commit}")
 	if err != nil {
 		return fail(fmt.Errorf("the range %s: %v", rng, err))
 	}
 	head = strings.TrimSpace(head)
 	base := head
 	if b := gitrange.Base(rng); b != "" {
-		mb, err := git(repo, "merge-base", b, head)
+		mb, err := gitcmd.Output(repo, "merge-base", b, head)
 		if err != nil {
 			return fail(fmt.Errorf("the range %s: no common commit with %s: %v", rng, b, err))
 		}
@@ -376,7 +377,7 @@ func prepare(runDir, repo string, s Settings) int {
 		st.Advisories = append(st.Advisories, verdict.Finding{Rule: "merge-request-unread", Level: "warn",
 			Message: "the merge request's title and body could not be read (" + err.Error() + "): the lenses are given the commit messages only"})
 	}
-	msgs, err := git(repo, "log", "--format=%B", base+".."+head)
+	msgs, err := gitcmd.Output(repo, "log", "--format=%B", base+".."+head)
 	if err != nil {
 		return fail(err)
 	}
@@ -445,7 +446,7 @@ func ownCommits(repo, own string) (tip string, files []string, err error) {
 	if own == "" {
 		return "", nil, nil
 	}
-	out, err := git(repo, append([]string{"log", "-z", "--first-parent", "--no-merges", "--name-only", "--format="}, gitrange.Args(own)...)...)
+	out, err := gitcmd.Output(repo, append([]string{"log", "-z", "--first-parent", "--no-merges", "--name-only", "--format="}, gitrange.Args(own)...)...)
 	if err != nil {
 		return "", nil, fmt.Errorf("the input own %s: %v", own, err)
 	}
@@ -468,11 +469,11 @@ func releaseBump(repo, from, head string, f File) (bool, error) {
 	if os.Getenv("WORKLINE_RELEASE_BRANCH") == "" || f.Was != "" {
 		return false, nil
 	}
-	diff, err := git(repo, "diff", "-U0", "--no-color", "--no-ext-diff", from, head, "--", f.Path)
+	diff, err := gitcmd.Output(repo, "diff", "-U0", "--no-color", "--no-ext-diff", from, head, "--", f.Path)
 	if err != nil {
 		return false, err
 	}
-	return release.OnlyBumps(f.Path, diff, func() (string, error) { return git(repo, "show", head+":"+f.Path) }), nil
+	return release.OnlyBumps(f.Path, diff, func() (string, error) { return gitcmd.Output(repo, "show", head+":"+f.Path) }), nil
 }
 
 // notCode is what a change that asks nobody holds.
@@ -491,7 +492,7 @@ func notCode() string {
 // read as a commit is, whatever commits came with the merge (ADR-0013).
 // "" when the base is in from already: from is where.
 func mergedIn(repo, base, from string) (string, error) {
-	if _, err := git(repo, "merge-base", "--is-ancestor", base, from); err == nil {
+	if _, err := gitcmd.Output(repo, "merge-base", "--is-ancestor", base, from); err == nil {
 		return "", nil
 	}
 	cmd := exec.Command("git", "-C", repo, "merge-tree", "--write-tree", "--no-messages", from, base)

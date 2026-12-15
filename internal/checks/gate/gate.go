@@ -9,6 +9,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/proc"
 	"os"
 	"os/exec"
@@ -195,7 +196,7 @@ func RunWith(repo, name string, o Options) (*verdict.Verdict, *Added) {
 	// HEAD's findings, kept by its commit: only when the tree is that
 	// commit's; else said, nothing kept.
 	if o.Keep && o.Kept != "" {
-		head, err := git(repo, "rev-parse", "HEAD")
+		head, err := gitcmd.Output(repo, "rev-parse", "HEAD")
 		if err == nil {
 			err = clean(repo)
 		}

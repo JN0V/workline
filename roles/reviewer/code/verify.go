@@ -12,6 +12,7 @@ import (
 	"strings"
 	"unicode"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/pathglob"
 	"github.com/JN0V/workline/internal/base/verdict"
@@ -54,7 +55,7 @@ func (st *state) verifierReads(runDir, repo string, s Settings) error {
 		return nil
 	}
 	mr, _ := mergeRequestText(repo) // unread: the commit messages alone
-	msgs, err := git(repo, "log", "--format=%B", st.Base+".."+st.Head)
+	msgs, err := gitcmd.Output(repo, "log", "--format=%B", st.Base+".."+st.Head)
 	if err != nil {
 		return err
 	}
@@ -557,7 +558,7 @@ func wholeChange(repo string, s Settings, base, head string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	return git(repo, append([]string{"diff", "--no-color", "--no-ext-diff", "--find-renames", base, head, "--"}, pathspec(files)...)...)
+	return gitcmd.Output(repo, append([]string{"diff", "--no-color", "--no-ext-diff", "--find-renames", base, head, "--"}, pathspec(files)...)...)
 }
 
 // ignoredNamesMax is the most files ignore keeps out of the diff that the

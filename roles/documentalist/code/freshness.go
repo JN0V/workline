@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/line/issue/docmark"
 )
@@ -39,7 +40,7 @@ func staleDocs(docs []*docmark.Doc, pl *places, f Freshness, now time.Time, skip
 			if err != nil || checked == "" || checked == "HEAD" {
 				continue
 			}
-			ct, err := git(where.dir, "log", "-1", "--format=%ct", checked+"^{commit}", "--")
+			ct, err := gitcmd.Trimmed(where.dir, "log", "-1", "--format=%ct", checked+"^{commit}", "--")
 			if err != nil {
 				continue
 			}
@@ -158,7 +159,7 @@ func sourcesAs(d *docmark.Doc, pl *places, limit int, as string) ([]string, erro
 			named = name + ":" + path
 		}
 		if strings.HasSuffix(path, ".md") {
-			content, err := git(where.dir, "show", where.rev+":"+path)
+			content, err := gitcmd.Trimmed(where.dir, "show", where.rev+":"+path)
 			if err != nil {
 				return nil, fmt.Errorf("%s cannot be read", named)
 			}
@@ -185,7 +186,7 @@ func sourcesAs(d *docmark.Doc, pl *places, limit int, as string) ([]string, erro
 			}
 			continue
 		}
-		files, err := git(where.dir, "ls-tree", "-z", "-r", "--name-only", where.rev, "--", path)
+		files, err := gitcmd.Trimmed(where.dir, "ls-tree", "-z", "-r", "--name-only", where.rev, "--", path)
 		if err != nil || files == "" {
 			return nil, fmt.Errorf("%s holds no file", named)
 		}
@@ -194,7 +195,7 @@ func sourcesAs(d *docmark.Doc, pl *places, limit int, as string) ([]string, erro
 			if name != "" {
 				title = name + ":" + f
 			}
-			content, err := git(where.dir, "show", where.rev+":"+f)
+			content, err := gitcmd.Trimmed(where.dir, "show", where.rev+":"+f)
 			if err != nil {
 				return nil, fmt.Errorf("%s cannot be read", title)
 			}

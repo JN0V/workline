@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/mask"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/line/issue/docmark"
@@ -241,10 +242,10 @@ func checkExamples(repo, command string, docs map[string]string, named []string)
 	}
 	defer os.RemoveAll(tmp)
 	dir := filepath.Join(tmp, "tree")
-	if _, err := git(repo, "worktree", "add", "-q", "--detach", dir, "HEAD"); err != nil {
+	if _, err := gitcmd.Trimmed(repo, "worktree", "add", "-q", "--detach", dir, "HEAD"); err != nil {
 		return exampleRun{out: "no checkout to run it in: " + err.Error()}
 	}
-	defer git(repo, "worktree", "remove", "--force", dir)
+	defer func() { _, _ = gitcmd.Trimmed(repo, "worktree", "remove", "--force", dir) }()
 	for p, content := range docs {
 		file := filepath.Join(dir, filepath.FromSlash(p))
 		if err := os.MkdirAll(filepath.Dir(file), 0o755); err != nil {

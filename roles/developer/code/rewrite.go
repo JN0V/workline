@@ -19,6 +19,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/line/issue/devmark"
 	"github.com/JN0V/workline/internal/line/issue/testmark"
 
@@ -54,11 +55,11 @@ func rewritesAsked(f forge.Forge, repo string, a devmark.Act, head string) ([]de
 	}
 	var out []devmark.Asked
 	for _, t := range slices.Sorted(maps.Keys(files)) {
-		blob, _ := gitOut(repo, "rev-parse", "-q", "--verify", tip+":"+t)
+		blob, _ := gitcmd.Trimmed(repo, "rev-parse", "-q", "--verify", tip+":"+t)
 		if blob == "" || blob != files[t] {
 			continue // the record's blob, on the tester's branch: none other
 		}
-		if have, _ := gitOut(repo, "rev-parse", "-q", "--verify", head+":"+t); have == blob {
+		if have, _ := gitcmd.Trimmed(repo, "rev-parse", "-q", "--verify", head+":"+t); have == blob {
 			continue
 		}
 		out = append(out, devmark.Asked{Key: "tester|" + t + "|" + blob, Where: t, Holds: testerHolds, Detail: blob,
@@ -68,10 +69,10 @@ func rewritesAsked(f forge.Forge, repo string, a devmark.Act, head string) ([]de
 		if _, named := files[t]; named {
 			continue
 		}
-		if blob, _ := gitOut(repo, "rev-parse", "-q", "--verify", tip+":"+t); blob != "" {
+		if blob, _ := gitcmd.Trimmed(repo, "rev-parse", "-q", "--verify", tip+":"+t); blob != "" {
 			continue // still on the tester's branch: never dropped on the record alone
 		}
-		if have, _ := gitOut(repo, "rev-parse", "-q", "--verify", head+":"+t); have == "" {
+		if have, _ := gitcmd.Trimmed(repo, "rev-parse", "-q", "--verify", head+":"+t); have == "" {
 			continue // out of the head already
 		}
 		out = append(out, devmark.Asked{Key: "tester|" + t + "|dropped", Where: t, Holds: testerHolds,
@@ -86,12 +87,12 @@ func rewritesAsked(f forge.Forge, repo string, a devmark.Act, head string) ([]de
 // base: the record tells them apart).
 func testerDiffers(repo string, acceptance []string, head, tip string) bool {
 	for _, t := range acceptance {
-		blob, _ := gitOut(repo, "rev-parse", "-q", "--verify", tip+":"+t)
-		if have, _ := gitOut(repo, "rev-parse", "-q", "--verify", head+":"+t); have != blob {
+		blob, _ := gitcmd.Trimmed(repo, "rev-parse", "-q", "--verify", tip+":"+t)
+		if have, _ := gitcmd.Trimmed(repo, "rev-parse", "-q", "--verify", head+":"+t); have != blob {
 			return true
 		}
 	}
-	added, _ := gitOut(repo, "diff", "--name-only", "--no-renames", "--diff-filter=A", head, tip)
+	added, _ := gitcmd.Trimmed(repo, "diff", "--name-only", "--no-renames", "--diff-filter=A", head, tip)
 	return added != ""
 }
 
@@ -236,7 +237,7 @@ func inFrozen(repo, at string, acceptance []string, name string) bool {
 func testerTip(repo string, issue int) string {
 	b := fmt.Sprintf("%s%d", testmark.TestsBranch, issue)
 	for _, ref := range []string{"refs/remotes/origin/" + b, "refs/heads/" + b} {
-		if h, err := gitOut(repo, "rev-parse", "-q", "--verify", ref+"^{commit}"); err == nil && h != "" {
+		if h, err := gitcmd.Trimmed(repo, "rev-parse", "-q", "--verify", ref+"^{commit}"); err == nil && h != "" {
 			return h
 		}
 	}
@@ -345,7 +346,7 @@ func rewritePatches(repo, at string, taken map[string]string) ([]intent.Intentio
 // dropPatch is the deletion of file from commit at, as a diff; "" when
 // at does not hold it.
 func dropPatch(repo, at, file string) (string, error) {
-	if blob, _ := gitOut(repo, "rev-parse", "-q", "--verify", at+":"+file); blob == "" {
+	if blob, _ := gitcmd.Trimmed(repo, "rev-parse", "-q", "--verify", at+":"+file); blob == "" {
 		return "", nil
 	}
 	empty, err := exec.Command("git", "-C", repo, "hash-object", "-t", "tree", "--stdin").Output()

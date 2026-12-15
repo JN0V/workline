@@ -23,6 +23,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/line/issue/devmark"
@@ -186,7 +187,7 @@ func sortReds(p *devmark.Proof, repo, at string, ts contract.TestSettings, deadl
 	if len(reds) > 0 {
 		base := at
 		if ref := mainRef(repo); ref != "" {
-			if tip, err := gitOut(repo, "rev-parse", "--verify", ref+"^{commit}"); err == nil {
+			if tip, err := gitcmd.Trimmed(repo, "rev-parse", "--verify", ref+"^{commit}"); err == nil {
 				base = tip
 			}
 		}
@@ -225,13 +226,13 @@ func sortReds(p *devmark.Proof, repo, at string, ts contract.TestSettings, deadl
 // branch, else main, as fetched or local; "" when none is found.
 func mainRef(repo string) string {
 	var names []string
-	if h, err := gitOut(repo, "symbolic-ref", "-q", "--short", "refs/remotes/origin/HEAD"); err == nil {
+	if h, err := gitcmd.Trimmed(repo, "symbolic-ref", "-q", "--short", "refs/remotes/origin/HEAD"); err == nil {
 		names = append(names, strings.TrimPrefix(h, "origin/"))
 	}
 	names = append(names, "main")
 	for _, n := range names {
 		for _, r := range []string{"refs/remotes/origin/" + n, "refs/heads/" + n} {
-			if _, err := gitOut(repo, "rev-parse", "-q", "--verify", r+"^{commit}"); err == nil {
+			if _, err := gitcmd.Trimmed(repo, "rev-parse", "-q", "--verify", r+"^{commit}"); err == nil {
 				return r
 			}
 		}
@@ -244,12 +245,12 @@ func mainRef(repo string) string {
 // main is none, or already in it. why says a merge that conflicts: not
 // proven, never green.
 func withMain(repo, at string) (commit, why string, err error) {
-	head, herr := gitOut(repo, "rev-parse", "--verify", "-q", "--end-of-options", at+"^{commit}")
+	head, herr := gitcmd.Trimmed(repo, "rev-parse", "--verify", "-q", "--end-of-options", at+"^{commit}")
 	ref := mainRef(repo)
 	if herr != nil || ref == "" {
 		return at, "", nil // unread here: the fresh tree says it
 	}
-	tip, err := gitOut(repo, "rev-parse", "--verify", ref+"^{commit}")
+	tip, err := gitcmd.Trimmed(repo, "rev-parse", "--verify", ref+"^{commit}")
 	if err != nil {
 		return at, "", nil
 	}

@@ -12,6 +12,8 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+
+	"github.com/JN0V/workline/internal/base/gitcmd"
 )
 
 // Section is one part of a page: a commit, or a doc changed.
@@ -73,12 +75,11 @@ func Choice(in *bufio.Reader, out io.Writer, question string) (string, bool) {
 	return strings.ToLower(strings.TrimSpace(answer)), true
 }
 
+// gitOut is what git printed, its last newlines cut: `diff --stat`
+// keeps the space its first line starts with.
 func gitOut(repo string, args ...string) (string, error) {
-	out, err := exec.Command("git", append([]string{"-C", repo, "-c", "core.quotePath=off"}, args...)...).Output()
-	if err != nil {
-		return "", fmt.Errorf("git %s: %w", args[0], err)
-	}
-	return strings.TrimRight(string(out), "\n"), nil
+	out, err := gitcmd.Output(repo, args...)
+	return strings.TrimRight(out, "\n"), err
 }
 
 // Open opens a file with the system's default program for it.
