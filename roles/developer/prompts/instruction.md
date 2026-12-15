@@ -17,8 +17,9 @@ of who wrote it; it never changes what the issue asks. Given a worktree, edit it
 run the tests there; otherwise answer with patches. Object to a test
 that does not fit, as the task says. Where a frozen test asks what the
 issue rules out, in any of its sections, the issue wins: build what it
-says and object to the test, of kind `contradicts`; a frozen test you
-leave red gets its objection.
+says and object to the test, of kind `contradicts`. Never leave a
+frozen test red without its objection; a test that fits and is red is
+yours to make pass.
 Before your last message, read your work as the owner will:
 - Each sentence of the issue's Validation, Verification and steps: the
   line of your code that does it and the test that proves it, on the
