@@ -383,6 +383,10 @@ whose result moves the issue to the next. The table is the routing's
   ([room in the next state](#room-in-the-next-state)). A project's
   table that leaves it out waits for no tests; one naming no other
   state is refused.
+  - **Since 0.109.0**: a project's own `routing.states` whose ready
+    state has no `needs: tests` no longer sends an untested ready issue
+    back to tests. Add `needs: tests` to keep that; the shipped states
+    say it already.
 
 - **Read by a pure function** of the issue's labels
   (`routing.Config.Wakes`); an issue bearing two takes the first row
