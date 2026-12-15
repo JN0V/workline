@@ -11,6 +11,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/judgepick"
 	"github.com/JN0V/workline/internal/base/verdict"
@@ -671,8 +672,7 @@ func codeAt(repo, commit string, paths []string, max int) []item {
 		}
 		files := []string{p}
 		if t, _ := git(repo, "cat-file", "-t", commit+":"+strings.TrimSuffix(p, "/")); t == "tree" {
-			list, _ := git(repo, "ls-tree", "-r", "--name-only", commit, "--", strings.TrimSuffix(p, "/"))
-			files = strings.Fields(list)
+			files, _ = gitcmd.Paths(repo, "ls-tree", "-r", "--name-only", commit, "--", strings.TrimSuffix(p, "/"))
 		}
 		for _, f := range files {
 			if left <= 0 {
