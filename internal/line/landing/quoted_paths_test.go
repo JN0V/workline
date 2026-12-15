@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/JN0V/workline/internal/runner"
 	"github.com/JN0V/workline/internal/runner/contract"
 )
 
@@ -60,5 +61,30 @@ func TestLandingReadsNamesGitQuotes(t *testing.T) {
 	}
 	if got, err := untried(repo, "side~1", "side"); err != nil || got != "`"+flow+"`, `"+code+"`" {
 		t.Errorf("untried = %q, %v; want %q", got, err, "`"+flow+"`, `"+code+"`")
+	}
+}
+
+// A record-only branch whose doc git quotes, the doc changed on main
+// since, is closed naming the doc as it is stored.
+func TestFollowNamesADocGitQuotes(t *testing.T) {
+	repo, run, write := gitRepo(t)
+	const doc = `docs/a "b".md`
+	if err := os.MkdirAll(filepath.Join(repo, "docs"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	body := "# A\n\nOne.\n\nTwo.\n\nThree.\n\nFour.\n"
+	write(doc, "---\nchecked: 111\n---\n"+body)
+	run("add", ".")
+	run("commit", "-qm", "docs: a")
+	const branch = "workline/documentalist/judged"
+	run("checkout", "-qb", branch)
+	write(doc, "---\nchecked: 111\njudged: 222\n---\n"+body)
+	run("commit", "-qam", "docs: judged", "-m", runner.OwnTrailer+": documentalist")
+	run("checkout", "-q", "main")
+	write(doc, "---\nchecked: 111\n---\n"+strings.Replace(body, "Four.", "Five.", 1))
+	run("commit", "-qam", "docs: five")
+	f, err := followMay(repo, "main", branch, "documentalist", true, true)
+	if want := "main changed " + doc + " since"; err != nil || f.Rule != "closed" || !strings.Contains(f.Message, want) {
+		t.Errorf("followMay = %+v, %v; want closed, saying %q", f, err, want)
 	}
 }
