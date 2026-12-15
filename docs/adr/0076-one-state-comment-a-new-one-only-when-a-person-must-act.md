@@ -154,10 +154,12 @@ markers below are the maintainer's yes.
   product owner, −45 (`Renew` goes, its deletion kept for folding);
   spec review +10; developer and tester +15.
 - **Two hidden markers more** (the comment's, the history's); no setting.
-- **Each slice counts its own**: void since
-  [ADR-0077](0077-each-decision-where-it-can-be-proven.md#3-no-line-count-goal),
-  an estimate, said, never a stop
-  ([#2944](https://github.com/JN0V/workline/issues/2944)).
+- **Each slice counts its own**; its stop at 20 % past its estimate is
+  void since
+  [ADR-0077 §3](0077-each-decision-where-it-can-be-proven.md#3-no-line-count-goal)
+  (2026-11-28), said on 2026-12-15
+  ([#2944](https://github.com/JN0V/workline/issues/2944)): an estimate,
+  said, never a stop.
 
 ## Traceability
 
