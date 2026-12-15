@@ -428,10 +428,8 @@ func applyAll(r *role.Role, settings map[string]any, st runState, runDir string,
 // openedRecord is the record a role keeps on the merge request it opens,
 // out/merge-request.yaml's `record: {sticky: key, body}`; "" for none.
 func openedRecord(runDir string) (key, body string) {
-	var mr struct {
-		Record struct{ Sticky, Body string }
-	}
-	if data, err := os.ReadFile(filepath.Join(runDir, "out", "merge-request.yaml")); err != nil || yaml.Unmarshal(data, &mr) != nil {
+	mr, found := readMergeRequest(runDir)
+	if !found || mr.unread("record") != nil {
 		return "", ""
 	}
 	return mr.Record.Sticky, mr.Record.Body
@@ -442,14 +440,11 @@ func openedRecord(runDir string) (key, body string) {
 // a branch left to a person: out/merge-request.yaml's `unopened:`, labels
 // and comments alone (the developer's claim given back, #856).
 func unopened(runDir string) ([]intent.Intention, error) {
-	var mr struct {
-		Unopened []map[string]any `yaml:"unopened"`
-	}
-	data, err := os.ReadFile(filepath.Join(runDir, "out", "merge-request.yaml"))
-	if err != nil {
+	mr, found := readMergeRequest(runDir)
+	if !found {
 		return nil, nil
 	}
-	if err := yaml.Unmarshal(data, &mr); err != nil {
+	if err := mr.unread("unopened"); err != nil {
 		return nil, fmt.Errorf("out/merge-request.yaml: %w", err)
 	}
 	var out []intent.Intention

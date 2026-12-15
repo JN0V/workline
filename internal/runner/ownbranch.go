@@ -10,15 +10,14 @@ import (
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/record"
-	"go.yaml.in/yaml/v3"
 )
 
 // ownPush is the commit message a role asks its patches pushed with, on
 // the merge request it targets, out/merge-request.yaml's `push:`; "" for
 // none: then they go in a comment.
 func ownPush(runDir string) string {
-	var mr struct{ Push string }
-	if data, err := os.ReadFile(filepath.Join(runDir, "out", "merge-request.yaml")); err != nil || yaml.Unmarshal(data, &mr) != nil {
+	mr, found := readMergeRequest(runDir)
+	if !found || mr.unread("push") != nil {
 		return ""
 	}
 	return strings.TrimSpace(mr.Push)
@@ -27,8 +26,8 @@ func ownPush(runDir string) string {
 // ownTitle is the title a role asks its pull request renamed to, out/
 // merge-request.yaml's `title:` beside a `push:` (#2208); "" for none.
 func ownTitle(runDir string) string {
-	var mr struct{ Title string }
-	if data, err := os.ReadFile(filepath.Join(runDir, "out", "merge-request.yaml")); err != nil || yaml.Unmarshal(data, &mr) != nil {
+	mr, found := readMergeRequest(runDir)
+	if !found || mr.unread("title") != nil {
 		return ""
 	}
 	return strings.TrimSpace(mr.Title)
@@ -39,11 +38,8 @@ func ownTitle(runDir string) string {
 // on a run that targets it (#2572); "" for none. A `body:` alone is a
 // merge request's to open, never the target's.
 func ownBody(runDir string) string {
-	var mr struct {
-		Body     string
-		Describe bool
-	}
-	if data, err := os.ReadFile(filepath.Join(runDir, "out", "merge-request.yaml")); err != nil || yaml.Unmarshal(data, &mr) != nil || !mr.Describe {
+	mr, found := readMergeRequest(runDir)
+	if !found || mr.unread("body", "describe") != nil || !mr.Describe {
 		return ""
 	}
 	return mr.Body
@@ -78,8 +74,8 @@ type baseMerge struct{ Base, Tree, Bundle string }
 
 // ownMerge is out/merge-request.yaml's `merge:` and `tree:`, nil none.
 func ownMerge(runDir string) *baseMerge {
-	var mr struct{ Merge, Tree string }
-	if data, err := os.ReadFile(filepath.Join(runDir, "out", "merge-request.yaml")); err != nil || yaml.Unmarshal(data, &mr) != nil || mr.Merge == "" || mr.Tree == "" {
+	mr, found := readMergeRequest(runDir)
+	if !found || mr.unread("merge", "tree") != nil || mr.Merge == "" || mr.Tree == "" {
 		return nil
 	}
 	m := &baseMerge{Base: mr.Merge, Tree: mr.Tree}
@@ -93,8 +89,8 @@ func ownMerge(runDir string) *baseMerge {
 // targets, marked ready for review: out/merge-request.yaml's `ready:
 // true` (the developer's, #969).
 func ownReady(runDir string) bool {
-	var mr struct{ Ready bool }
-	if data, err := os.ReadFile(filepath.Join(runDir, "out", "merge-request.yaml")); err != nil || yaml.Unmarshal(data, &mr) != nil {
+	mr, found := readMergeRequest(runDir)
+	if !found || mr.unread("ready") != nil {
 		return false
 	}
 	return mr.Ready
