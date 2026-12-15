@@ -436,12 +436,12 @@ func lineFiles(repo, base, head string, more []string) ([]string, error) {
 	var out []string
 	paths := append(slices.Clone(lineOwn), more...)
 	for _, args := range [][]string{{"log", "--no-merges", "--format=", "--name-only", base + ".." + head}, {"diff", "--name-only", base, head}} {
-		names, err := gitcmd.Output(repo, append(append(args, "--"), paths...)...)
+		names, err := gitcmd.Paths(repo, append(append(args, "--"), paths...)...)
 		if err != nil {
 			return nil, err
 		}
-		for _, n := range strings.Split(names, "\n") {
-			if n != "" && !slices.Contains(out, n) {
+		for _, n := range names {
+			if !slices.Contains(out, n) {
 				out = append(out, n)
 			}
 		}
