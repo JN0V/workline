@@ -153,3 +153,40 @@ func TestLocalAutoMergeBaseNotCheckedOut(t *testing.T) {
 		t.Fatalf("main is not a merge of %s: %s", head, parents)
 	}
 }
+
+// A conflict names its files as they are stored: one git quotes on a line,
+// for not being ASCII or for holding a quote, one with a leading space.
+func TestLocalAutoMergeNamesConflictsGitQuotes(t *testing.T) {
+	l, _ := localMergeRepo(t)
+	mr, _ := l.MergeRequest(1)
+	git := func(args ...string) string {
+		t.Helper()
+		out, err := exec.Command("git", append([]string{"-C", l.Repo}, args...)...).CombinedOutput()
+		if err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, out)
+		}
+		return strings.TrimSpace(string(out))
+	}
+	names := []string{" lead.txt", `é "b".txt`}
+	write := func(text string) {
+		t.Helper()
+		for _, n := range names {
+			if err := os.WriteFile(filepath.Join(l.Repo, n), []byte(text), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		git("add", ".")
+	}
+	write("main\n")
+	git("commit", "-qm", "on main")
+	git("checkout", "-q", "workline/developer/1")
+	write("branch\n")
+	git("commit", "-qm", "fix: names", "-m", "Workline-Role: developer")
+	head := git("rev-parse", "HEAD")
+	git("checkout", "-q", "main")
+	_, err := l.AutoMerge(mr, head, true)
+	c := Conflicting(err)
+	if c == nil || strings.Join(c.Files, "|") != strings.Join(names, "|") {
+		t.Fatalf("AutoMerge = %v; want a conflict in %q", err, names)
+	}
+}
