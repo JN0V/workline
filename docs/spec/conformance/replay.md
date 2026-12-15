@@ -1,5 +1,5 @@
 ---
-sources: [tests/evaluation/replay_test.go, tests/evaluation/free_reviewer_test.go, tests/evaluation/review_test.go#matchDefects, tests/evaluation/summary/main.go#printSets, tests/evaluation/eval_test.go#TestReplay, tests/evaluation/eval_test.go#onDemand, tests/evaluation/eval_test.go#cloneAt, tests/evaluation/eval_test.go#overlay, tests/evaluation/eval_test.go#withProofBudget, tests/evaluation/eval_test.go#issuesAfter, tests/evaluation/eval_test.go#judgeName, tests/evaluation/eval_test.go#keepJudged, tests/evaluation/eval_test.go#keepRun, tests/evaluation/meaning/main.go, tests/evaluation/findings_test.go, .github/workflows/eval-replay.yml]
+sources: [tests/evaluation/replay_test.go, tests/evaluation/free_reviewer_test.go, tests/evaluation/review_test.go#matchDefects, tests/evaluation/summary/main.go#printSets, tests/evaluation/eval_test.go#TestReplay, tests/evaluation/eval_test.go#onDemand, tests/evaluation/eval_test.go#cloneAt, tests/evaluation/eval_test.go#overlay, tests/evaluation/eval_test.go#withProofBudget, tests/evaluation/eval_test.go#issuesAfter, tests/evaluation/eval_test.go#judgeName, tests/evaluation/eval_test.go#keepJudged, tests/evaluation/eval_test.go#keepRun, tests/evaluation/eval_test.go#runChange, tests/evaluation/meaning/main.go, tests/evaluation/findings_test.go, .github/workflows/eval-replay.yml]
 checked: d8a9bc1c1
 ---
 # Replay set — real misses, played again
@@ -168,8 +168,9 @@ go run ./tests/evaluation/summary     # per case and per set, a workline commit 
 - `WORKLINE_EVAL_KEEP=<folder>` keeps what each run left, a folder a
   case and run: the run folders (tasks, answers, calls) and the change
   the role made (`change.diff`): the branches it pushed, then its working
-  tree. The repository goes with the test; why a point was lost is read
-  there.
+  tree, less `.workline/config.yaml` while it holds the config the
+  harness wrote (a role's own edit of it shows). The repository goes
+  with the test; why a point was lost is read there.
 - `given.needs` names what a case needs on the machine: PlatformIO
   (`pio`) for DomoticsCore's developer and tester cases, `$ANDROID_HOME`
   and `java` (a JDK 21) for TraceGlass's. Missing, the case is skipped

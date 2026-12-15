@@ -441,6 +441,8 @@ const keptTree = "# the working tree\n"
 
 // runChange is the change the role made: the branches it pushed, then
 // its working tree, new files in it; a kept run's, from its change.diff.
+// The config the harness wrote is left out while it holds what build
+// wrote: a role's own edit of it shows.
 func runChange(r *run) (pushed, diff []byte) {
 	if r.kept != "" {
 		data, _ := os.ReadFile(filepath.Join(r.kept, "change.diff"))
@@ -451,7 +453,12 @@ func runChange(r *run) (pushed, diff []byte) {
 		return pushed, diff
 	}
 	_ = exec.Command("git", "-C", r.repo, "add", "--intent-to-add", ".").Run() // new docs show in the diff
-	diff, _ = exec.Command("git", "-C", r.repo, "diff", "HEAD").Output()
+	args := []string{"-C", r.repo, "diff", "HEAD"}
+	wrote, err := os.ReadFile(harnessConfig(r.repo))
+	if now, _ := os.ReadFile(filepath.Join(r.repo, ".workline", "config.yaml")); err == nil && bytes.Equal(now, wrote) {
+		args = append(args, "--", ".", ":(exclude).workline/config.yaml")
+	}
+	diff, _ = exec.Command("git", args...).Output()
 	return pushedDiff(r), diff
 }
 
@@ -661,8 +668,17 @@ func build(t *testing.T, c *caseFile) (work, repo string, env []string, err erro
 		data, _ := yaml.Marshal(cfg)
 		os.MkdirAll(filepath.Join(repo, ".workline"), 0o755)
 		os.WriteFile(filepath.Join(repo, ".workline", "config.yaml"), data, 0o644)
+		if err := os.WriteFile(harnessConfig(repo), data, 0o644); err != nil { // not the role's change (runChange)
+			return "", "", nil, err
+		}
 	}
 	return work, repo, env, nil
+}
+
+// harnessConfig is where build keeps the config it wrote in the case's
+// repository, beside the clone as forge.json is.
+func harnessConfig(repo string) string {
+	return filepath.Join(repo, "..", "harness-config.yaml")
 }
 
 // projectConfig is the .workline/config.yaml the case's repository holds,
