@@ -13,6 +13,15 @@ From [workline on GitHub Actions](../ci-github.md). Each template's
 comments say what it does in a few lines; the reasons are here. The roles' and the schedule's templates:
 [their reasons](templates-roles.md).
 
+## Every template: the runner's `gh`
+
+- workline and the templates' steps reach GitHub through `gh`, 2.40.0 or
+  later ([install](../install-ci.md)).
+- They use the runner's own, not a pinned one: GitHub-hosted runners ship
+  `gh`, updated with each runner image, far past 2.40.0. A pin would
+  download about 15 MB in each job that calls it.
+- A self-hosted runner needs `gh` installed.
+
 ## workline.yml
 
 Two trust zones ([server-side](../research/server-side.md)), two
