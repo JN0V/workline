@@ -933,7 +933,6 @@ patch-unreadable	tester	roles/tester/code/objection.go
 rewrite-not-whole	tester	roles/tester/code/objection.go
 rewrite-other-file	tester	roles/tester/code/objection.go
 scenario-without-test	tester	roles/tester/code/objection.go
-scenario-without-test	tester	roles/tester/code/prose.go
 test-line-changed	tester	roles/tester/code/objection.go
 check-error	tester	roles/tester/code/onchange.go
 already-true-asked	tester	roles/tester/code/proof.go
