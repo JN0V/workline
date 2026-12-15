@@ -33,10 +33,11 @@ Part of [troubleshooting](troubleshooting.md).
   or split it, put `workline:size/x-large` on it (every size target ×4),
   or raise the setting the line names, then move it back by its label.
 - `backstop-crossed`: the issue's runs, all roles, spent 4× its normal
-  (1.6M fresh tokens at the seed); `large` never raises it. No role
+  (1.6M fresh tokens at the seed), 8× at `workline:size/large`. No role
   runs on it, no review round on its pull request: the product owner is
-  asked once to split it into new issues; if it cannot, or was asked
-  already, it waits for you (`backstop-waits` on news). Put
+  asked once to split it into new issues or, with no tier yet, grant it
+  `workline:size/large`; if it cannot, or was asked already, it waits
+  for you (`backstop-waits` on news). Put
   `workline:size/x-large` on it (16× its normal) and move it back by its
   label, or split it into new issues
   ([routing](spec/routing.md#the-line-of-states)).

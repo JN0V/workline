@@ -556,11 +556,13 @@ whose result moves the issue to the next. The table is the routing's
   ([ADR-0064, §5](../adr/0064-size-is-a-target-not-a-wall.md#5-the-hard-backstop);
   [#1174](https://github.com/JN0V/workline/issues/1174)): the fresh
   tokens of every run on the issue (`spent`), all roles, its merge
-  requests' runs included, against 4× its normal, the tier left out.
+  requests' runs included, against 4× its normal times its tier's
+  factor ([#2947](https://github.com/JN0V/workline/issues/2947)).
   - **Its normal**: its kind's, kept by `workline size`, else the seed
     (400k, 800k at effort High): a backstop of 1.6M, or 3.2M.
-  - **`large` never raises it**; a person's `workline:size/x-large`
-    lifts it to 16× the normal (6.4M at the seed). Nothing above it.
+  - **`large` doubles it**: 8× the normal (3.2M at the seed); a
+    person's `workline:size/x-large` lifts it to 16× the normal (6.4M
+    at the seed). Nothing above it.
   - **Before a step**: reached, the step is not run; the issue moves to
     `workline:blocked`, the total and the backstop said
     (`backstop-crossed`; `backstop` in the record).
@@ -568,16 +570,21 @@ whose result moves the issue to the next. The table is the routing's
     ([#2383](https://github.com/JN0V/workline/issues/2383)): blocked,
     the issue holds the size question a crossing asks (`size-of`), once
     an issue (`sized`): the product owner reads it at once and splits it
-    into new issues, each with its own backstop, or leaves it to a
-    person (`blocked`, `person: true`). Asked on its size already, at
-    `x-large`, a part of a split, or where no product owner
-    reads blocked issues (`routing.revisit` 0, or not routed on
-    `issue`), it is a person's at once.
+    into new issues, each with its own backstop, or, with no tier yet,
+    grants it `large` and sends it back (`size`, then `unblock`): its
+    runs go on up to 8× its normal. A part of a split may be granted,
+    never split again. Where neither fits, it leaves it to a person
+    (`blocked`, `person: true`). Asked on its size already, at
+    `x-large`, a part with a tier, or where no product owner reads
+    blocked issues (`routing.revisit` 0, or not routed on `issue`), it
+    is a person's at once.
   - **After a run**: one that takes it there blocks it in the same step,
     wherever its role moved it on the line, its size question the
     backstop's, over a crossing's; its work, a pull request, is kept.
   - **Then a person's, with no time-out**: once the product owner
-    answered, or was not asked, no product owner reads it again, news
+    answered with a split or a person's, or was not asked, or once a
+    granted issue passes its backstop again, no product owner reads it
+    again, news
     or a week (`backstop-waits`). A person puts `x-large` and moves it
     back by its label, or splits it: each new issue counts its own.
   - **A review round stops there too** (the panel of 2026-11-08): due

@@ -91,6 +91,9 @@ var refineRewritten = map[string]string{
 	"  recorded; otherwise its labels stay":                             "  tester's open nor a proof kind recorded; otherwise its labels stay,",
 	// Only a near copy is dropped.
 	"    design. Past `repeated-percent-max` (40 by default, 1 to 100), the": "    design. Past `repeated-percent-max` (90 by default, 1 to 100: a near copy), the",
+	// #2947: `large` doubles the backstop, the product owner asked first.
+	"- **Never the backstop**: the issue's runs in all still stop at 4× its": "- **`large` doubles the backstop too**: the issue's runs in all stop",
+	"  normal, for a person": "  at 8× its normal. At its backstop, the product owner is asked once to",
 }
 
 // refineSplitPages lists the refine-*.md pages, from the repository's root.

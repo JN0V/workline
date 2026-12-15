@@ -3,9 +3,10 @@ package developer
 // The per-issue backstop on a review round (ADR-0064, §5, the panel of
 // 2026-11-08): an issue whose runs reached its backstop gets no round
 // more. The round is not run, said on its pull request, kept open, and
-// its issue goes to the blocked state for a person, as past the last
-// round (handOff). The line asks the product owner on its size first, to
-// split it (#2383): its reason (contract.Backstop) says so.
+// its issue goes to the blocked state, as past the last round (handOff).
+// The line then asks the product owner on its size, once, to split it
+// or grant it a tier (#2383, #2947), else a person decides: its reason
+// (contract.Backstop) says so.
 
 import (
 	"fmt"
@@ -27,7 +28,7 @@ func stopped(r round, repo string, issue int) []intent.Intention {
 	return []intent.Intention{
 		{Kind: "label", Value: map[string]any{"issue": issue, "add": add, "remove": remove}},
 		sayOn(issue, record.Said(who, "blocks this issue", r.Backstop,
-			fmt.Sprintf("no review round runs on merge request %d, kept open; no delay answers for a person", r.MR))),
+			fmt.Sprintf("no review round runs on merge request %d, kept open; the line asks the product owner on its size, unless it was asked already, then a person decides; no delay answers for a person", r.MR))),
 		{Kind: "comment", Value: map[string]any{"sticky": "round", "body": fmt.Sprintf(
 			"**Blocked at its backstop**: no review round runs. #%d is blocked, its reason on it; this pull request stays open.\n\n%s.", issue, r.Backstop)}},
 	}

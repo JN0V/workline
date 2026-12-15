@@ -166,7 +166,7 @@ failed — is marked ready for review once its rounds make it green
     are numbered the same way, in their comments and the record; a
     clean merge of main is listed there unnumbered.
 - **At its issue's backstop**, no agent: the issue's runs, the rounds
-  counted, reached 4× its normal
+  counted, reached 4× its normal, 8× at `workline:size/large`
   ([routing](../../../docs/spec/routing.md#the-line-of-states)). No
   round runs (`backstop-crossed`); its issue goes `workline:blocked`,
   the reason on it and on the pull request, kept open.

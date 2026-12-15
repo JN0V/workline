@@ -22,7 +22,7 @@ func TestBackstopTrace(t *testing.T) {
 	if f != nil {
 		t.Fatalf("%s\n%s", f, log)
 	}
-	const backstop, maxHops = 1600000, 8 // the seed's, 4× 400k; the shipped max-hops
+	const backstop, maxHops = 3200000, 8 // the seed's at `large`, 4× 400k ×2; the shipped max-hops
 	for _, is := range m.end.Issues {
 		var r struct {
 			State    string           `json:"state"`

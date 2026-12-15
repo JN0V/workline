@@ -1,18 +1,19 @@
 package states
 
-// The per-issue backstop (ADR-0064, §5): the fresh tokens every run on an
-// issue spent, all roles, the runs on its pull request included
-// (Record.Spent), against backstopTimes its normal, its tier left out: a
-// `large` the product owner granted never raises it. A person's `x-large`
-// lifts it to backstopXLarge times. At it, no role runs on it: the
-// issue is blocked for the product owner, asked once on its size, the
-// size question a crossing asks (crossed.go), to split it into new
-// issues (#2383); one it cannot split, or one asked already, at the top
-// tier, a part, or where no product owner reads blocked issues, waits
-// for a person, and no delay takes an answer for the person. Checked
-// before a step runs, and after, so a run that takes the issue past it
-// blocks it at once. Each part of a split is an issue of its own, its
-// record its own: its own backstop.
+// The per-issue backstop (ADR-0064, §5, amended): the fresh tokens every
+// run on an issue spent, all roles, the runs on its pull request included
+// (Record.Spent), against backstopTimes its normal, times its tier's
+// factor: 4×, 8× at `large`, 16× at a person's `x-large`. At it, no role
+// runs on it: the issue is blocked for the product owner, asked once on
+// its size, the size question a crossing asks (crossed.go), to split it
+// into new issues, or, with no tier yet, to grant it `large`, which
+// doubles its backstop (#2947); a part is never split again, but may be
+// granted. One asked already, at the top tier, a part with a tier, or
+// where no product owner reads blocked issues, waits for a person, and no
+// delay takes an answer for the person. Checked before a step runs, and
+// after, so a run that takes the issue past it blocks it at once. Each
+// part of a split is an issue of its own, its record its own: its own
+// backstop.
 // The liveness caps stay as they are: max-hops, the turns, the seconds,
 // the machine-error budget.
 
@@ -31,32 +32,35 @@ import (
 )
 
 const (
-	// backstopTimes: an issue's backstop, in its normals; backstopXLarge,
-	// at a person's `x-large` (4× the x-large normal).
+	// backstopTimes: an issue's backstop, in its normals, at the normal
+	// size; backstopXLarge, at a person's `x-large` (4× the x-large
+	// normal), what a person's label lifts it to.
 	backstopTimes  = 4
-	backstopXLarge = 16
+	backstopXLarge = backstopTimes * 4
 )
 
 // backstop is an issue's: Tokens, its fresh tokens in all; Normal, the
-// normal it is counted from, Measured or the seed; Tier, the issue's.
+// base normal it is counted from, Measured or the seed; Tier, the
+// issue's; Part, whether it is a part of a split.
 type backstop struct {
 	Tokens, Normal int
-	Measured       bool
+	Measured, Part bool
 	Tier           string
 }
 
 // backstopOf is issue is's backstop: its normal (baseNormal), from the
-// normals kept on the forge among open, times backstopTimes, or
-// backstopXLarge at `x-large`.
+// normals kept on the forge among open, times backstopTimes, times its
+// tier's factor (record.TierFactor).
 func backstopOf(b forge.Backlog, open []forge.Issue, is forge.Issue) backstop {
 	n, measured := baseNormal(b, open, is)
-	bs := backstop{Normal: n, Measured: measured, Tier: record.SizeTier(is.Labels)}
-	bs.Tokens = n * backstopTimes
-	if bs.Tier == record.TierXLarge {
-		bs.Tokens = n * backstopXLarge
-	}
+	bs := backstop{Normal: n, Measured: measured, Part: record.PartOf(is.Body) > 0, Tier: record.SizeTier(is.Labels)}
+	bs.Tokens = n * backstopTimes * record.TierFactor(bs.Tier)
 	return bs
 }
+
+// largeTier is how reason names the `large` tier, which backstopNext
+// reads again from the block's reason.
+var largeTier = fmt.Sprintf("at the size tier `%s`", record.LabelSizeLarge)
 
 // reason is why an issue that spent spent waits at bs, as its block
 // keeps it; said, with what a person does about it.
@@ -69,34 +73,47 @@ func (bs backstop) reason(spent int) string {
 		return fmt.Sprintf("%s fresh tokens spent on it, all runs, reaching its backstop of %s, %d× its normal of %s at the top size tier (`%s`)",
 			tokens.Tokens(spent), tokens.Tokens(bs.Tokens), backstopXLarge, normal, record.LabelSizeXLarge)
 	}
-	large := ""
+	tier := ""
 	if bs.Tier == record.TierLarge {
-		large = fmt.Sprintf("; `%s` never raises it", record.LabelSizeLarge)
+		tier = " " + largeTier
 	}
 	return fmt.Sprintf("%s fresh tokens spent on it, all runs, reaching its backstop of %s, %d× its normal of %s%s",
-		tokens.Tokens(spent), tokens.Tokens(bs.Tokens), backstopTimes, normal, large)
+		tokens.Tokens(spent), tokens.Tokens(bs.Tokens), backstopTimes*record.TierFactor(bs.Tier), normal, tier)
 }
 
 func (bs backstop) said(spent int) string {
 	return bs.reason(spent) + ": " + personDoes(bs.Tier == record.TierXLarge, bs.Normal*backstopXLarge)
 }
 
-// asked is said, the product owner asked first to split it (keeperFirst).
+// asked is said, the product owner asked first on its size (keeperFirst).
 func (bs backstop) asked(spent int) string {
-	return bs.reason(spent) + ": " + keeperAsked + "; if it cannot, " + personDoes(bs.Tier == record.TierXLarge, bs.Normal*backstopXLarge)
+	return bs.reason(spent) + ": " + bs.keeperAsked() + "; if it cannot, " + personDoes(bs.Tier == record.TierXLarge, bs.Normal*backstopXLarge)
 }
 
 // keeperAsked is what the line says of an issue at its backstop the
-// product owner is asked on.
-var keeperAsked = "the " + roleSaid(record.Keeper) + " is asked at once to split it into new issues, each with its own backstop"
+// product owner is asked on: to split it, a part never split again, or,
+// with no tier yet, to grant it `large`, which doubles its backstop.
+func (bs backstop) keeperAsked() string {
+	who := "the " + roleSaid(record.Keeper) + " is asked at once to "
+	grant := fmt.Sprintf("grant it `%s`, which doubles its backstop to %s", record.LabelSizeLarge, tokens.Tokens(bs.Tokens*record.TierFactor(record.TierLarge)))
+	switch {
+	case bs.Tier != "":
+		return who + "split it into new issues, each with its own backstop"
+	case bs.Part:
+		return who + grant + " (a part of a split is never split again)"
+	}
+	return who + "split it or " + grant + "; each new issue has its own backstop"
+}
 
-// keeperFirst says whether the product owner is asked to split issue is
-// at its backstop, its record sized (the states it was asked on its size
-// from): never asked on its size, so once an issue (#2383), below the top
-// tier (a person's), not a part of a split (never split again), and
-// where the product owner reads blocked issues.
+// keeperFirst says whether the product owner is asked on the size of
+// issue is at its backstop, its record sized (the states it was asked on
+// its size from): never asked on its size, so once an issue (#2383),
+// below the top tier (a person's), something open to it — a split, or a
+// grant with no tier yet, so a part with a tier waits for a person —
+// and where the product owner reads blocked issues.
 func keeperFirst(cfg *routing.Config, is forge.Issue, sized []string) bool {
-	if cfg == nil || record.SizeTier(is.Labels) == record.TierXLarge || record.PartOf(is.Body) > 0 || len(sized) > 0 {
+	tier := record.SizeTier(is.Labels)
+	if cfg == nil || tier == record.TierXLarge || len(sized) > 0 || (tier != "" && record.PartOf(is.Body) > 0) {
 		return false
 	}
 	ok, _ := revisits(cfg)
@@ -303,9 +320,9 @@ func issueBackstop(f forge.Forge, b forge.Backlog, repo string, id int) (is *for
 }
 
 // BackstopSaid says why issue id's runs reached its backstop, and what
-// a person does about it if the product owner, asked first, cannot split
-// it; "" when they did not, or when f lists no comments. The developer's
-// review round reads it (contract.Backstop).
+// a person does about it if the product owner, asked first, can neither
+// split it nor grant it a tier; "" when they did not, or when f lists no
+// comments. The developer's review round reads it (contract.Backstop).
 func BackstopSaid(f forge.Forge, repo string, id int) (string, error) {
 	b, ok := f.(forge.Backlog)
 	if !ok {
@@ -315,7 +332,7 @@ func BackstopSaid(f forge.Forge, repo string, id int) (string, error) {
 	if err != nil || bs.Tokens == 0 || spent < bs.Tokens {
 		return "", err
 	}
-	return bs.reason(spent) + ": " + keeperAsked + " when it reads blocked issues; else, or if it cannot, " +
+	return bs.reason(spent) + ": " + bs.keeperAsked() + ", once, when it reads blocked issues; else, or if it cannot, " +
 		personDoes(bs.Tier == record.TierXLarge, bs.Normal*backstopXLarge), nil
 }
 
@@ -334,14 +351,15 @@ func SpentSaid(b forge.Backlog, open []forge.Issue, is forge.Issue, comments []s
 	if tier := record.SizeTier(is.Labels); tier != "" {
 		from += fmt.Sprintf(", ×%d its tier `%s`", record.TierFactor(tier), record.TierLabel(tier))
 	}
-	return fmt.Sprintf("%s fresh tokens, all runs, against its normal of %s an issue of its kind (%s), and its backstop of %s, where it waits for a person",
+	return fmt.Sprintf("%s fresh tokens, all runs, against its normal of %s an issue of its kind (%s), and its backstop of %s, where its runs stop: the product owner is asked on its size once, then a person",
 		tokens.Tokens(rec.Fresh()), tokens.Tokens(n), from, tokens.Tokens(backstopOf(b, open, is).Tokens))
 }
 
 // BackstopAsked says whether the line blocked the issue whose comments
 // are comments at its backstop: the product owner, asked on its size, is
-// asked to split it (#2383), never to narrow nor grant it, which lift
-// nothing. It reads it through contract.BackstopAsked.
+// asked to split it (#2383) or, with no tier yet, to grant it `large`
+// (#2947), never to narrow it, which lifts nothing. It reads it through
+// contract.BackstopAsked.
 func BackstopAsked(comments []string) bool {
 	rec, _ := recordIn(comments)
 	return rec.State == BlockedState && rec.Backstop > 0
@@ -393,15 +411,27 @@ func roundStopped(res *Result, f forge.Forge, cfg *routing.Config, repo string, 
 }
 
 // backstopNext is what comes next on an issue blocked at its backstop,
-// as the line's comment says it: the product owner asked to split it,
-// else what a person does — the product owner having found no split, or
-// never asked.
+// as the line's comment says it: the product owner asked to split it or,
+// with no tier yet, to grant it `large`, else what a person does — the
+// product owner having found neither, or never asked. The tier is read
+// from the block's reason, the `x-large` figure counted from the base
+// normal.
 func backstopNext(r Record) string {
-	top := strings.Contains(r.Why, "at the top size tier")
-	person := personDoes(top, r.Backstop/backstopTimes*backstopXLarge)
+	tier := ""
+	switch {
+	case strings.Contains(r.Why, "at the top size tier"):
+		tier = record.TierXLarge
+	case strings.Contains(r.Why, largeTier):
+		tier = record.TierLarge
+	}
+	person := personDoes(tier == record.TierXLarge, r.Backstop/(backstopTimes*record.TierFactor(tier))*backstopXLarge)
 	switch {
 	case r.SizeOf != "":
-		return "the line asks the " + roleSaid(record.Keeper) + " at once to split it into new issues, each with its own backstop, each part's runs counted on its own; if it cannot, it waits for a person: " + person + "; a person may move it back by its label at any time"
+		grant := ""
+		if tier == "" {
+			grant = fmt.Sprintf(", or, its need atomic, to grant it `%s`, which doubles its backstop", record.LabelSizeLarge)
+		}
+		return "the line asks the " + roleSaid(record.Keeper) + " at once to split it into new issues, each with its own backstop, each part's runs counted on its own" + grant + "; if it cannot, it waits for a person: " + person + "; a person may move it back by its label at any time"
 	case len(r.Sized) > 0:
 		return person + "; the " + roleSaid(record.Keeper) + " was asked on its size already, and no delay answers for a person"
 	}
