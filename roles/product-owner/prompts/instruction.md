@@ -123,7 +123,9 @@ a `verification` you give is left out. What each holds:
   not show where the change goes — a file not given —, start
   the `scope` with a line `Guessed:` and why: a guess holds no other
   issue back. File paths, issue numbers and decisions go here, never in
-  Need nor Validation.
+  Need nor Validation. A size it gives is an estimate, written "about N
+  lines"; well past it, the builder says so and asks; never a stop, a
+  cap or a block.
 
 **What the line cannot write.** The developer never changes the files
 the CI runs from — `.github/workflows/**`, `.github/actions/**`,
