@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.109.0](https://github.com/JN0V/workline/compare/v0.108.0...v0.109.0) (2026-12-15)
+
+
+### ⚠ BREAKING CHANGES
+
+* **merge:** remove task merges by the judge ([#2953](https://github.com/JN0V/workline/issues/2953))
+* a project's own `routing.states` whose developer's state has no `needs` waits for no tests: the developer builds an untested issue, it counts in that state's limit, and no person's put-back is checked; add `needs: <your tests state>` to keep the old behaviour. A project's own tester `role.yaml` now sets `asks: 3` and `second-reader: true` itself, or gets one ask and no second reader; the shipped one says both.
+
+### Bug Fixes
+
+* **steer:** a CODEOWNERS glob before ** is a glob ([#2956](https://github.com/JN0V/workline/issues/2956)) ([f474e6f](https://github.com/JN0V/workline/commit/f474e6f53eeef32a86e95bd3bb289794ec8d56f5))
+
+
+### Code Refactoring
+
+* **merge:** remove task merges by the judge ([#2953](https://github.com/JN0V/workline/issues/2953)) ([f13b083](https://github.com/JN0V/workline/commit/f13b083c2e7925bbfcbda7b860dba9f5782b2f89))
+* role names out of the engine, as role data ([4291cfa](https://github.com/JN0V/workline/commit/4291cfa7e5d68974f74439b8d55b4adcf2257b66))
+
 ## [0.108.0](https://github.com/JN0V/workline/compare/v0.107.1...v0.108.0) (2026-12-14)
 
 
