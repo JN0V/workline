@@ -17,6 +17,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/devmark"
 	"github.com/JN0V/workline/internal/runner"
@@ -208,8 +209,7 @@ func changedByBoth(repo, tip, baseTip string) ([]string, error) {
 		return nil, err
 	}
 	names := func(to string) ([]string, error) {
-		out, err := runner.Git(repo, nil, "diff", "--name-only", "--no-renames", from, to)
-		return strings.Fields(out), err
+		return gitcmd.Paths(repo, "diff", "--name-only", "--no-renames", from, to)
 	}
 	ours, err := names(tip)
 	if err != nil {
