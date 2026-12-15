@@ -13,8 +13,6 @@
 - **Would amend:** [ADR-0020's amendment of 2026-10-17](0020-the-reviewer-finds-the-engine-verifies-the-person-merges.md#amendment-2026-10-17-446-a-change-too-large-read-in-parts)
   and [ADR-0042's](0042-the-engine-merges-by-the-projects-policy.md)
   `workline:accepted-whole` (what `review-not-whole` means),
-  [ADR-0073](0073-a-task-that-changes-no-behaviour-may-merge-alone.md#excluded-always-a-persons-yes)
-  (a diff past `diff-lines-max` waits),
   [ADR-0076](0076-one-state-comment-a-new-one-only-when-a-person-must-act.md)'s
   last budget bullet
 - **Research:** [line limits as indicators](../research/line-limits-2026-12.md)
@@ -24,14 +22,18 @@
 - **The owner**: a count should be an indicator that makes the role
   work differently, not a stop; "otherwise each big refactor comes
   back to me".
-- **This week**: #2954 (3,375 diff lines) and #2962 (4,525) each got
-  `review-not-whole` and needed the owner's `workline:accepted-whole`,
-  after an independent review run by hand. The audit's file splits
-  (about 14,000 lines moved) would meet the same wall.
+- **This week**: [#2954](https://github.com/JN0V/workline/pull/2954)
+  (3,375 diff lines at its reviewed head `29f08cc8`) and
+  [#2962](https://github.com/JN0V/workline/pull/2962) (4,539 at
+  `274d0bea`) each got `review-not-whole` and needed the owner's
+  `workline:accepted-whole`, after an independent review run by hand.
+  The audit's file splits (about 14,000 lines moved) would meet the
+  same wall.
 - **What the count measured**: diff text, context and headers in.
-  #2954 changed 1,043 lines, #2962 1,479: both under 1,500. Their
-  bytes, about 119k and 172k tokens by the engine's estimate, are past
-  the reviewer's 100k budget as well
+  [#2954](https://github.com/JN0V/workline/pull/2954) changed 1,043
+  lines, [#2962](https://github.com/JN0V/workline/pull/2962) 1,483:
+  both under 1,500. Their bytes, about 119k and 172k tokens by the
+  engine's estimate, are past the reviewer's 100k budget as well
   ([research](../research/line-limits-2026-12.md#findings-in-short)).
 - **What the reader can do past it**: it reads the repository at the
   head and is told to read each file not shown. The engine logs what
@@ -41,8 +43,9 @@
   went with the lenses in [#2760](https://github.com/JN0V/workline/pull/2760)
   (one reader); `diff-lines-max: 1500`, set in 2026-10 for a lens at a
   40k budget, stayed. It was never measured for the reader.
-- **The same at the developer** (#2944): an estimate written "past it
-  stop and ask" is graded as a stop, though
+- **The same at the developer**
+  ([#2944](https://github.com/JN0V/workline/issues/2944)): an estimate
+  written "past it stop and ask" is graded as a stop, though
   [ADR-0077](0077-each-decision-where-it-can-be-proven.md#3-no-line-count-goal)
   voided it.
 - **Elsewhere**: size is answered by splitting (stacked changes, a
@@ -79,6 +82,22 @@
   its head blob, is read. `review-not-whole` is said only for a file
   left unread, or one the reader names as needing a person, its
   reason said.
+- **The read log proves less than that today**; the build adds, for
+  each gap:
+  - **A `Read` by path only**: `Call.Reads` keeps each `Read` call's
+    path and blob, no line range, so a long file's first page counts
+    as read. The build logs the lines each `Read` returned; a file is
+    read when its lines at the head blob are covered.
+  - **`Grep` and `Glob` not logged**: a search shows lines, not a
+    file. The build logs them beside the reads, for the record; they
+    never count as a file read.
+  - **The `claude` agent only**: the log comes from its tool stream; a
+    `cmd:` agent gets no read tree and reads nothing past the cut, so
+    it can never be proven whole. The build keeps `review-not-whole`
+    for it, said as "this agent cannot read"; proving it whole would
+    need reads the engine serves and logs itself, as it serves a
+    judge's ([ADR-0045](0045-the-judge-asks-for-the-code-it-needs.md)),
+    a later step.
 - **`workline:accepted-whole` stays** for what is left so, unchanged.
 
 ### 3. A move proven mechanically is read as a move
@@ -91,9 +110,10 @@
   asks a structure move.
 - **The reader reads the residue**: what is not proven moved.
 - **A proof that misses goes to the reader**, never to a block nor a
-  person ([principle 15](../PRINCIPLES.md)). An author's "no
-  behaviour change" is testimony: #2962 said it, and one commit
-  changed behaviour.
+  person ([principle 15](../PRINCIPLES.md)). An author's "no behaviour
+  change" is testimony:
+  [#2962](https://github.com/JN0V/workline/pull/2962) said it, and one
+  commit changed behaviour.
 
 ### 4. Then, only on a measure
 
@@ -109,25 +129,28 @@
 - **The developer**, well past it, says its size and questions it,
   the split it would take included; it delivers the whole.
 - **The held-out point** grading wl-2384 asks that, not a stop
-  (#2944's Scope).
+  ([#2944](https://github.com/JN0V/workline/issues/2944)'s Scope).
 
 ### 6. Measured before a setting moves
 
 - **§2**: the reviewer's held-out cases, 3 runs, "not worse", fresh
-  tokens stated; and large cases (#2954, #2962 at their reviewed
-  heads, 3 runs each): files read, the independent review's points
-  found, tokens, minutes.
+  tokens stated; and large cases
+  ([#2954](https://github.com/JN0V/workline/pull/2954) at `29f08cc8`,
+  [#2962](https://github.com/JN0V/workline/pull/2962) at `274d0bea`, 3
+  runs each): files read, the independent review's points found,
+  tokens, minutes.
 - **§3**: conformance cases, no tokens; then in shadow on the audit's
   first split.
 - **§4**: the same large cases.
 - **§5**: two blind judges on wl-2384 and three developer runs, as
-  #2944 asks.
+  [#2944](https://github.com/JN0V/workline/issues/2944) asks.
 
 ## Not chosen
 
-- **Raise `diff-lines-max` alone**: #2962's bytes pass the context
-  room anyway; attention falls with length; the held-out set has
-  almost no case past 1,500 to show the change.
+- **Raise `diff-lines-max` alone**:
+  [#2962](https://github.com/JN0V/workline/pull/2962)'s bytes pass the
+  context room anyway; attention falls with length; the held-out set
+  has almost no case past 1,500 to show the change.
 - **Delete the count**: the task would then hold the whole diff, past
   the budget; the count still picks what is shown.
 - **Parts first**: undoes one reader before a cheaper way is measured;
@@ -148,6 +171,6 @@
   by the measure in §6.
 - **`roles/reviewer/docs/parts.md`** still describes parts and
   `parts-max`, removed by #2760: rewritten or deleted with §2.
-- **Risks**: a reader that opens a file is not proof it weighed it;
-  the log shows reading, not attention. A move proof is language
+- **Risks**: a reader that reads a file whole is not proof it weighed
+  it; the log shows reading, not attention. A move proof is language
   knowledge: it misses, and its miss must stay a pass to the reader.

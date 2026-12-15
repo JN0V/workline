@@ -9,20 +9,22 @@ reviewer cuts a change at `diff-lines-max: 1500` and says
 `workline:accepted-whole`. The owner: a count should be an indicator
 that makes the role work differently, not a stop.
 
-Read at `origin/main` `9fabdef73`. The measures below are `git` only,
+Read at `origin/main` `f13b083c`. The measures below are `git` only,
 on the clones of [#2954](https://github.com/JN0V/workline/pull/2954)
 and [#2962](https://github.com/JN0V/workline/pull/2962) the
-independent reviews used. No agent call was made for them. The web
-sources were read on 2026-12-15.
+independent reviews used: #2954 at its reviewed head `29f08cc8` from
+`b0a65362`, #2962 at `274d0bea` from `4291cfa7`, `git diff
+--find-renames`. No agent call was made for them. The web sources
+were read on 2026-12-15.
 
 ## Findings in short
 
 - **The two "large" refactors were not large in changed lines.**
   #2954's 3,375 diff lines hold 1,043 changed lines. #2962's 4,539
-  hold 1,479. Both are under 1,500. The rest is 3 lines of context
+  hold 1,483. Both are under 1,500. The rest is 3 lines of context
   per hunk side and headers: 263 and 353 hunks in 75 and 98 files.
 - **`diff-lines-max` counts the diff's text**, not what changed
-  (`cutChange`, `roles/reviewer/code/verify.go:714`). A refactor that
+  (`cutChange`, `roles/reviewer/code/verify.go:712`). A refactor that
   touches many call sites pays three context lines per hunk side.
 - **The context budget cuts too, and would cut them anyway.** The
   engine estimates 711 + 0.82 tokens a character. #2954's diff is
@@ -30,18 +32,23 @@ sources were read on 2026-12-15.
   172k. Both are past the reviewer's `context.budget` of 100,000
   before the instruction. At `-U0` they are still about 80k and 113k.
   The diff gets three quarters of what the budget leaves
-  (`diffRoom`, `verify.go:674`). Counting changed lines alone would
+  (`diffRoom`, `verify.go:672`). Counting changed lines alone would
   not have made either whole.
 - **Past the cut, the reader is told to read the rest, and may.** It
   reads the repository at the head. Its task names each file not
   shown whole: "Read each in the repository at the head, against the
-  base" (`verify.go:104-107`). Yet `review-not-whole` is said on every
-  run of the head, whatever it read (`notWhole`, `verify.go:622`). The
+  base" (`verify.go:103`). Yet `review-not-whole` is said on every
+  run of the head, whatever it read (`notWhole`, `verify.go:620`). The
   merge policy then holds until `workline:accepted-whole`
   (`internal/line/landing/merge.go:141`, `:1353-1378`).
-- **The engine already logs what the reader read.** `Call.Reads`
-  lists each file it read, by blob (`internal/runner/agent/agent.go:112`,
-  ADR-0063 §3). Nothing checks it against the files not shown.
+- **The engine already logs what the reader read, in part.**
+  `Call.Reads` lists each file it read, by blob
+  (`internal/runner/agent/agent.go:112-115`, ADR-0063 §3). Nothing
+  checks it against the files not shown. It holds only `Read` calls,
+  by path, no line range: a long file's first page counts as read
+  (`claude.go:478`). `Grep` and `Glob` are not logged. Only the
+  `claude` agent fills it (`claude.go:165`); a `cmd:` agent gets no
+  read tree at all (`agent.go:130-135`).
 - **"Against the base" is not possible today.** The reader has
   `Read,Glob,Grep` only (`internal/runner/agent/claude.go:357`), in a
   worktree at the head. It has no shell and no base tree. Past the
@@ -94,11 +101,10 @@ reviewer; for the other roles by two search agents, spot-checked
 
 | Count | Where | Default | Past it | Protects | Basis |
 |---|---|---|---|---|---|
-| `diff-lines-max` | `roles/reviewer/role.yaml:89`; `verify.go:714`, `:622` | 1500 diff lines, context and headers counted | cut; the rest named, the reader told to read it; `review-not-whole` on every run → **person** (`workline:accepted-whole`) | tokens, attention | guessed: set for a lens at a 40k budget ([#124](https://github.com/JN0V/workline/pull/124)); kept through [#2760](https://github.com/JN0V/workline/pull/2760) |
-| `context.budget` (the reader's diff room) | `role.yaml:45`; `readerRoom` `verify.go:648`, `diffRoom` `:674` | 100,000 tokens; ¾ of what the prompt leaves goes to the diff | cut, as above → **person** | tokens | the estimate measured ([#235](https://github.com/JN0V/workline/issues/235)); 100k sized for the lenses (real calls up to 97k, [#147](https://github.com/JN0V/workline/issues/147)), not for the reader |
-| `ai-max-tokens` | `role.yaml:134`; `reviewer.go:1380` | 300,000 a run | stop; findings left unjudged → `review-not-whole` → **person** | tokens | sized for lenses and judges ([ADR-0045](../adr/0045-the-judge-asks-for-the-code-it-needs.md)); the reader spends about 24k fresh a case ([phase 2](phase2-measures-2026-12.md#the-arms)) |
+| `diff-lines-max` | `roles/reviewer/role.yaml:89`; `verify.go:712`, `:620` | 1500 diff lines, context and headers counted | cut; the rest named, the reader told to read it; `review-not-whole` on every run → **person** (`workline:accepted-whole`) | tokens, attention | guessed: set for a lens at a 40k budget ([#124](https://github.com/JN0V/workline/pull/124)); kept through [#2760](https://github.com/JN0V/workline/pull/2760) |
+| `context.budget` (the reader's diff room) | `role.yaml:45`; `readerRoom` `verify.go:646`, `diffRoom` `:672` | 100,000 tokens; ¾ of what the prompt leaves goes to the diff | cut, as above → **person** | tokens | the estimate measured ([#235](https://github.com/JN0V/workline/issues/235)); 100k sized for the lenses (real calls up to 97k, [#147](https://github.com/JN0V/workline/issues/147)), not for the reader |
+| `ai-max-tokens` | `role.yaml:134`; `reviewer.go:1272` | 300,000 a run | stop; findings left unjudged → `review-not-whole` → **person** | tokens | sized for lenses and judges ([ADR-0045](../adr/0045-the-judge-asks-for-the-code-it-needs.md)); the reader spends about 24k fresh a case ([phase 2](phase2-measures-2026-12.md#the-arms)) |
 | reader timeout | `role.yaml:39` | 20 min | stop: not read, commits not recorded | wall time | guessed |
-| a task kind's "no behaviour change" | [ADR-0073](../adr/0073-a-task-that-changes-no-behaviour-may-merge-alone.md#excluded-always-a-persons-yes) | a diff past `diff-lines-max` | **person** (never merges alone) | the judge's attention | guessed |
 | `findings-max` | `role.yaml:88` | 10 | the rest counted | attention | guessed |
 | `code-lines-max` | `role.yaml:90` | 600 (spec lenses, a judge) | cut, said | tokens | guessed; 8 of 10 reviews cut a workflow ([#2491](https://github.com/JN0V/workline/issues/2491)) |
 | `judge-lines-max` | `role.yaml:114` | 200 | cut, the rest named | tokens | guessed ([#127](https://github.com/JN0V/workline/issues/127)) |
@@ -108,22 +114,22 @@ reviewer; for the other roles by two search agents, spot-checked
 | `spec-lines-max` | `role.yaml:139` | 300 | cut, said | tokens | guessed |
 | `spec-rounds` | `role.yaml:143` | 5 | **person**: a question on the issue, the spec no longer read | loops | guessed |
 | `specs-per-run` | `role.yaml:149` | 5 | differently: the rest next run | tokens | measured: about 41k a spec (comment beside it) |
-| `ignoredNamesMax` | `verify.go:568` | 50 names | the rest counted | tokens | guessed |
-| `grepMax`, `readRoundsMax` | `roles/reviewer/code/reads.go:29`, `:75` | 50 places, 8 rounds (a judge's reads) | cut, stop | tokens | guessed |
+| `ignoredNamesMax` | `verify.go:566` | 50 names | the rest counted | tokens | guessed |
+| `grepMax`, `readRoundsMax` | `roles/reviewer/code/reads.go:29`, `:68` | 50 places a search, served to the tester's judge (`ServeReads`); 8 rounds, the evaluation's judge replay only (`JudgeReading`). No judge of the reviewer's own run reads since [#2952](https://github.com/JN0V/workline/pull/2952): `judge-read-rounds` is a gone setting (`reviewer.go:1933`) | cut, stop | tokens | guessed |
 
 ### Developer
 
 | Count | Where | Default | Past it | Protects | Basis |
 |---|---|---|---|---|---|
 | issue size estimate | the issue's Scope; graded by `tests/evaluation/heldout/reference.yaml:15-17` | "~200 lines … past it stop and ask" (wl-2384) | prompt has no size rule; the held-out point grades a **stop** | attention | guessed; the owner: "do not cut code to meet the issue's ~200" (`reference.yaml:26`) |
-| per-issue backstop | `internal/line/states/backstop.go:36-37`; `roles/developer/code/review.go:297-309` | 4 × normal tokens (16 × x-large); seed 400k | **person**: blocked, the product owner asked once | tokens | seed measured ([ADR-0064](../adr/0064-size-is-a-target-not-a-wall.md)); 4 × guessed |
-| `review-rounds` | `roles/developer/role.yaml:94`; `review.go:311` | 5 disputes, 10 rounds of any kind | **person**: blocked | loops | guessed |
+| per-issue backstop | `internal/line/states/backstop.go:36-37`; `roles/developer/code/review.go:298-310` | 4 × normal tokens (16 × x-large); seed 400k | **person**: blocked, the product owner asked once | tokens | seed measured ([ADR-0064](../adr/0064-size-is-a-target-not-a-wall.md)); 4 × guessed |
+| `review-rounds` | `roles/developer/role.yaml:94`; `review.go:312` | 5 disputes, 10 rounds of any kind | **person**: blocked | loops | guessed |
 | `ai-max-tokens` / `-turns` / `-seconds`, `proof-seconds` | `role.yaml:74-77` | 500k / 300 / 3600 s / 900 s | the pull request stays a Draft | tokens, time | measured ([ADR-0056](../adr/0056-the-developers-agent-works-in-a-sandbox-with-tools.md), step 7) |
 | `claim-hours` | `role.yaml:68` | 24 | claim let go; no code and body unchanged → **person** | others' picks | guessed |
 | thread caps `threadMax`, `personMax`, `saidMax`, `othersMax` | `roles/developer/code/thread.go:21-24` | 40,000 / 20,000 / 3,000 chars, 5 comments | cut, said | tokens | guessed |
 | red log `logLines` / `logBytes` | `roles/developer/code/checks.go:28-29` | 80 lines / 6,000 bytes | cut | tokens | guessed |
-| note and suggestion caps | `bounds.go:43`, `:900-901`, `words.go:58` | 4,000 / 3,000 bytes, 3 shown | cut | a person's attention | guessed |
-| five whys at round 3 | `review.go:325` | round 3 | differently: the skill loaded | quality | guessed |
+| note and suggestion caps | `bounds.go:44`, `:901-902`, `words.go:58` | 4,000 / 3,000 bytes, 3 shown | cut | a person's attention | guessed |
+| five whys at round 3 | `review.go:326` | round 3 | differently: the skill loaded | quality | guessed |
 
 ### Tester
 
@@ -134,9 +140,9 @@ reviewer; for the other roles by two search agents, spot-checked
 | `ai-max-tokens` / `-seconds` / `-turns` | `role.yaml:99-108` | 300k / 2400 s / 40 | stop | tokens, loops | partly measured ([#2326](https://github.com/JN0V/workline/issues/2326)) |
 | `objection-exchanges` | `role.yaml:217` | 3 | the product owner settles; again → **person** | loops | guessed |
 | objection silence | `internal/line/issue/testmark/testmark.go:128` | 24 h | **person** | time | guessed |
-| `suite-max-seconds`, Draft proof | `role.yaml:230`; `write.go:794` | 600 s; 3 × | stop, `proof-over-time` | time | measured corpus at 250 s |
+| `suite-max-seconds`, Draft proof | `role.yaml:230`; `write.go:795` | 600 s; 3 × | stop, `proof-over-time` | time | measured corpus at 250 s |
 | `curator-removals-max` | `role.yaml:246` | 5 | refused | a person's review | guessed |
-| red facts, rename judge, quotes | `redfirst.go:243-248`, `renamed.go:49-51`, `tester.go:1058-1059` | 12,000 runes, 30,000 chars, 40 lines; 200 / 6,000 / 12,000; 2,000 chars | cut | tokens | guessed |
+| red facts, rename judge, quotes | `redfirst.go:243-248`, `renamed.go:50-52`, `tester.go:1048-1049` | 12,000 runes, 30,000 chars, 40 lines; 200 / 6,000 / 12,000; 2,000 chars | cut | tokens | guessed |
 | `judge-read-rounds` / `-lines-max` | `role.yaml:208-209` | 2 / 400 | stop: red unproven | tokens | measured on the reviewer's judge ([judge-measured](judge-measured.md)) |
 | prompt "two helpers at most" | `roles/tester/prompts/policy.md:4-5` | 2 | prompt only | test size | guessed |
 
@@ -147,7 +153,7 @@ reviewer; for the other roles by two search agents, spot-checked
 | size in a Scope | `roles/product-owner/prompts/instruction.md:109-116`; [writing](../../roles/product-owner/docs/writing.md) | no wording rule: "~200 lines … past it stop and ask" was written ([#2372](https://github.com/JN0V/workline/issues/2372)) | read as a **stop** by the developer's grade | attention | guessed |
 | `context.budget` | `role.yaml:30` | 120,000 | differently: one issue fewer a call | tokens | measured ([token costs](token-costs-measured.md)) |
 | `issues-per-run`, `code-lines-max`, `code-bytes-max` | `role.yaml:51-53` | 8, 1500, 16,000 | cut, said | tokens | guessed |
-| `proposals-max`, `undone-max` | `role.yaml:63`, `:67` | 10, 3 | differently: proposes, labels no more | a person's attention | guessed ([ADR-0038](../adr/0038-the-product-owner-proposes-on-the-issue-a-person-answers-there.md)) |
+| `proposals-max`, `undone-max` | `role.yaml:67`, `:63` | 10, 3 | differently: proposes, labels no more | a person's attention | guessed ([ADR-0038](../adr/0038-the-product-owner-proposes-on-the-issue-a-person-answers-there.md)) |
 | `acts.*.max` | `role.yaml:116-130` | open 30 … split 2 | differently: proposed, not done | a person's attention | guessed |
 | `acts.ask.rounds` | `role.yaml:121` | 3 | **person** (`asks-spent`) | the reporter's time | guessed |
 | `moved-percent-max`, `repeated-percent-max` | `role.yaml:84`, `:88` | 20 %, 90 | proposed / not written | attention | guessed |
@@ -169,19 +175,19 @@ reviewer; for the other roles by two search agents, spot-checked
 | committer `maxDiff` | `roles/committer/code/committer.go:255` | 8,000 chars | cut, said | context | guessed |
 | auditor sample `ai-max-tokens` | `internal/line/issue/docmark/docmark.go:49` | 400k a week | **person**: "not read this week" | tokens | guessed |
 | auditor `diffChars`, `codeLines`, `defectsMax` | `internal/sample/verdict.go:497-500`, `count.go:401` | 8,000 chars, 300 lines, 3 issues a week | cut, not opened | tokens, a person's time | guessed |
-| judge `maxJudgeRounds` | `internal/runner/engine.go:4179` | 10 | stop | loops | guessed |
+| judge `maxJudgeRounds` | `internal/runner/engine.go:4164` | 10 | stop | loops | guessed |
 | inspector `findings-max`, `ai-max-tokens`, `context.budget` | `roles/inspector/role.yaml:30-60` | 20, 100k, 40k | differently / stop | tokens | borrowed / guessed |
 
 ### Engine
 
 | Count | Where | Default | Past it | Protects | Basis |
 |---|---|---|---|---|---|
-| prompt over `context.budget` | `internal/runner/agent/prompt.go:231-236`; `engine.go:2732-2737`, `:2891-2894` | per role | not asked: on a gate, **person** ("a person does"); on an issue, the product owner asked on size, then **person** | context | per role |
-| `ai-max-tokens`, `ai-max-seconds` | `engine.go:241-243`, `:327-342` | per role | stop: "what is left waits for a person or the next run" | tokens, time | per role |
+| prompt over `context.budget` | `internal/runner/agent/prompt.go:231-236`; `engine.go:2727-2732`, `:2886-2889` | per role | not asked: on a gate, **person** ("a person does"); on an issue, the product owner asked on size, then **person** | context | per role |
+| `ai-max-tokens`, `ai-max-seconds` | `engine.go:242-244`, `:328-343` | per role | stop: "what is left waits for a person or the next run" | tokens, time | per role |
 | size tiers | `internal/runner/role/tier.go:16`; `internal/line/issue/record/size.go:49-56` | large × 2, x-large × 4, on budget, tokens, `code-lines-max`, `diff-lines-max` | differently | — | [ADR-0064](../adr/0064-size-is-a-target-not-a-wall.md) |
 | input caps `textCap`, `diffCap`, `logCap`, `commentsCap`, `issuesCap` | `internal/runner/inputs.go:22-28` | 20,000 / 60,000 / 20,000 / 60,000 / 3,000 bytes | cut, said | context | guessed |
 | `max-hops` | `defaults/routing.yaml:38` | 8 | **person**: blocked | liveness | guessed |
-| `maxRounds`, `max-handoffs`, `reconcile-max` | `engine.go:261`; `routing.yaml:22`, `:42` | 5, 3, 3 | differently: next run | liveness | guessed |
+| `maxRounds`, `max-handoffs`, `reconcile-max` | `engine.go:262`; `routing.yaml:22`, `:42` | 5, 3, 3 | differently: next run | liveness | guessed |
 | wait budgets | `defaults/routing.yaml:76-83` | 1 s … 600 s | warn: "it never blocks" | time | measured ([moments](moments.md)) |
 
 ### The counts that stop and send to a person
@@ -189,8 +195,6 @@ reviewer; for the other roles by two search agents, spot-checked
 - **The reviewer's cut** (`diff-lines-max`, the context room, a run's
   tokens): `review-not-whole` holds the merge until a person's
   `workline:accepted-whole`. The one that brought #2963.
-- **A task "with no behaviour change" past `diff-lines-max`** never
-  merges alone ([ADR-0073](../adr/0073-a-task-that-changes-no-behaviour-may-merge-alone.md#excluded-always-a-persons-yes)).
 - **The developer's estimate read as "stop and ask"**: not in its
   prompt, but in an issue's Scope, [ADR-0076](../adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md)'s
   last bullet, and the held-out point that grades it
@@ -254,7 +258,7 @@ reviewer; for the other roles by two search agents, spot-checked
   `--find-copies-harder` "a very expensive operation for large
   projects" (same page). `git blame -M -C` follows lines across files
   ([git blame](https://git-scm.com/docs/git-blame)). The reviewer
-  diffs with `--find-renames` (`verify.go:563`): a whole file renamed
+  diffs with `--find-renames` (`verify.go:561`): a whole file renamed
   costs no line; a function moved to a new file costs all its lines,
   twice.
 - **AST diffs**: SemanticDiff shows "Moved without changes"
