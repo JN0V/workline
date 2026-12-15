@@ -186,11 +186,11 @@ func sourcesAs(d *docmark.Doc, pl *places, limit int, as string) ([]string, erro
 			}
 			continue
 		}
-		files, err := gitcmd.Trimmed(where.dir, "ls-tree", "-z", "-r", "--name-only", where.rev, "--", path)
-		if err != nil || files == "" {
+		files, err := gitcmd.Paths(where.dir, "ls-tree", "-r", "--name-only", where.rev, "--", path)
+		if err != nil || len(files) == 0 {
 			return nil, fmt.Errorf("%s holds no file", named)
 		}
-		for _, f := range pathList(files) {
+		for _, f := range files {
 			title := f
 			if name != "" {
 				title = name + ":" + f

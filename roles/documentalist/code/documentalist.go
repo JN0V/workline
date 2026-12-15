@@ -496,8 +496,8 @@ func commitFiles(dir, commit string) []changedFile {
 		return files
 	}
 	var files []changedFile
-	if out, err := gitcmd.Trimmed(dir, "diff-tree", "-z", "--no-commit-id", "--name-only", "-r", commit); err == nil && out != "" {
-		for _, f := range pathList(out) {
+	if out, err := gitcmd.Paths(dir, "diff-tree", "--no-commit-id", "--name-only", "-r", commit); err == nil {
+		for _, f := range out {
 			files = append(files, changedFile{path: f})
 		}
 	}
@@ -1218,9 +1218,11 @@ func (r *preRun) checkHygiene() error {
 func takenOver(repo, rng, doc, now, key string, b Budgets) bool {
 	head, old := gitrange.Head(rng), doc
 	base, err := gitcmd.Trimmed(repo, "merge-base", gitrange.Base(rng), head)
-	moved, _ := gitcmd.Trimmed(repo, "diff", "-M", "--diff-filter=R", "--name-status", base, head)
-	if before, _, ok := strings.Cut(moved+"\n", "\t"+doc+"\n"); ok { // R<score>, old, new
-		old = before[strings.LastIndex(before, "\t")+1:]
+	moved, _ := gitcmd.Paths(repo, "diff", "-M", "--diff-filter=R", "--name-status", base, head)
+	for i := 0; i+2 < len(moved); i += 3 { // R<score>, old, new
+		if moved[i+2] == doc {
+			old = moved[i+1]
+		}
 	}
 	was, _ := gitcmd.Trimmed(repo, "show", base+":"+old)
 	over := func(c string) bool {
@@ -2313,14 +2315,11 @@ func hasPending(f []verdict.Finding, where string) bool {
 // tracked file.
 func loadTree(repo string, globs []string) (Tree, error) {
 	t := Tree{Docs: map[string]string{}, Files: map[string]bool{}}
-	files, err := gitcmd.Trimmed(repo, "ls-files", "-z")
+	files, err := gitcmd.Paths(repo, "ls-files")
 	if err != nil {
 		return t, err
 	}
-	for _, f := range pathList(files) {
-		if f == "" {
-			continue
-		}
+	for _, f := range files {
 		t.Files[f] = true
 		isAgentFile := false
 		for _, a := range rootAgentFiles {
@@ -2344,14 +2343,12 @@ func loadTree(repo string, globs []string) (Tree, error) {
 // trackedFiles lists the files the repository tracks.
 func trackedFiles(repo string) (map[string]bool, error) {
 	out := map[string]bool{}
-	files, err := gitcmd.Trimmed(repo, "ls-files", "-z")
+	files, err := gitcmd.Paths(repo, "ls-files")
 	if err != nil {
 		return nil, err
 	}
-	for _, f := range pathList(files) {
-		if f != "" {
-			out[f] = true
-		}
+	for _, f := range files {
+		out[f] = true
 	}
 	return out, nil
 }
@@ -2425,15 +2422,13 @@ func rangeOf(runDir string) string {
 
 // addedFiles returns the files the commits of the range rng added.
 func addedFiles(rng, repo string) (map[string]bool, error) {
-	out, err := gitcmd.Trimmed(repo, append([]string{"log", "--diff-filter=A", "--name-only", "--format="}, gitrange.Args(rng)...)...)
+	files, err := gitcmd.Paths(repo, append([]string{"log", "--diff-filter=A", "--name-only", "--format="}, gitrange.Args(rng)...)...)
 	if err != nil {
 		return nil, err
 	}
 	added := map[string]bool{}
-	for _, f := range strings.Split(out, "\n") {
-		if f != "" {
-			added[unquotePath(f)] = true
-		}
+	for _, f := range files {
+		added[f] = true
 	}
 	return added, nil
 }
@@ -2568,19 +2563,6 @@ func matchAny(globs []string, path string) bool {
 }
 
 func match(glob, path string) bool { return pathglob.Match(glob, path) }
-
-// pathList splits the paths git lists with -z, which it never quotes: a
-// path that is not ASCII, quoted, was not found and its doc skipped in
-// silence (docs/research/documentalist-genericity.md).
-func pathList(out string) []string {
-	var paths []string
-	for _, p := range strings.Split(out, "\x00") {
-		if p != "" {
-			paths = append(paths, p)
-		}
-	}
-	return paths
-}
 
 // unquotePath reads a path git listed one a line: with core.quotePath off
 // (every git call here), only a path holding a quote, a backslash or a

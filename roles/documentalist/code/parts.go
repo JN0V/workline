@@ -458,11 +458,11 @@ func planParts(d *docmark.Doc, repo string, share int) (plans []partPlan, why st
 		if strings.HasSuffix(p, ".md") {
 			continue
 		}
-		out, err := gitcmd.Trimmed(repo, "ls-tree", "-z", "-r", "--name-only", "HEAD", "--", p)
+		out, err := gitcmd.Paths(repo, "ls-tree", "-r", "--name-only", "HEAD", "--", p)
 		if err != nil {
 			return nil, "", err
 		}
-		for _, f := range pathList(out) {
+		for _, f := range out {
 			// Two parts of one file name it twice: read once, whole.
 			if f != "" && !strings.HasSuffix(f, ".md") && !slices.Contains(files, f) {
 				files = append(files, f)
@@ -1022,11 +1022,11 @@ func sourceText(d *docmark.Doc, repo string) (string, error) {
 		if strings.HasSuffix(p, ".md") {
 			continue
 		}
-		out, err := gitcmd.Trimmed(repo, "ls-tree", "-z", "-r", "--name-only", "HEAD", "--", p)
+		out, err := gitcmd.Paths(repo, "ls-tree", "-r", "--name-only", "HEAD", "--", p)
 		if err != nil {
 			return "", err
 		}
-		for _, f := range pathList(out) {
+		for _, f := range out {
 			if f == "" || seen[f] || strings.HasSuffix(f, ".md") {
 				continue
 			}
@@ -1169,11 +1169,11 @@ func docSources(d *docmark.Doc, repo string) ([]string, error) {
 			out = append(out, p)
 			continue
 		}
-		files, err := gitcmd.Trimmed(repo, "ls-tree", "-z", "-r", "--name-only", "HEAD", "--", p)
+		files, err := gitcmd.Paths(repo, "ls-tree", "-r", "--name-only", "HEAD", "--", p)
 		if err != nil {
 			return nil, err
 		}
-		for _, f := range pathList(files) {
+		for _, f := range files {
 			if strings.HasSuffix(f, ".md") {
 				out = append(out, f)
 			}

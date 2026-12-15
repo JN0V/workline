@@ -294,12 +294,12 @@ func readerDeclined(repo string, w waiting, pages map[string]string) (map[string
 		if err != nil {
 			continue
 		}
-		files, err := gitcmd.Trimmed(repo, "diff", "--name-only", "--no-renames", base, tip)
+		files, err := gitcmd.Paths(repo, "diff", "--name-only", "--no-renames", base, tip)
 		if err != nil {
 			continue
 		}
 		var held []string
-		for _, p := range strings.Split(files, "\n") {
+		for _, p := range files {
 			now, ok := pages[p]
 			if !ok || out[p] != "" || slices.Contains(held, p) {
 				continue
