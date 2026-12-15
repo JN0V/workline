@@ -7,7 +7,6 @@ sources:
   - cmd/workline/main.go#docsCmd
   - cmd/workline/main.go#reviewCmd
   - cmd/workline/main.go#report
-  - roles/committer/role.yaml#without-ai
   - roles/committer/role.yaml#settings.internal-codes
   - roles/committer/role.yaml#settings.rewrite
   - roles/committer/role.yaml#settings.ai-max-seconds

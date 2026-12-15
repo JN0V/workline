@@ -145,3 +145,17 @@ func TestVerifierReadsTheRolesAnswers(t *testing.T) {
 		t.Errorf("the verifier's state lacks the tester's answer: %q", kept.Roles)
 	}
 }
+
+// judge-read-rounds and judge-read-lines-max, read by no judge since one
+// reader reads a change: a project still setting them is told.
+func TestJudgeReadSettingsSaidGone(t *testing.T) {
+	s, err := settingsFrom(t, `{"judge-read-rounds": 0, "judge-read-lines-max": 400}`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, k := range []string{"`judge-read-rounds`", "`judge-read-lines-max`"} {
+		if !slices.Contains(s.Gone, k) {
+			t.Errorf("gone %q: want %s among them", s.Gone, k)
+		}
+	}
+}

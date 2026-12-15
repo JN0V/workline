@@ -1,6 +1,8 @@
 package seams
 
 import (
+	"encoding/json"
+	"os"
 	"slices"
 	"strings"
 	"testing"
@@ -69,7 +71,7 @@ func roundAfterTheDocumentalist(t *testing.T, w *world, f *forge.Fake, spec, hea
 		func(read func(string) ([]byte, error)) ([]forge.Annotation, int) {
 			return report.Annotations(read, documentalist(report.FromLine(res)))
 		})
-	notes, err := f.Findings(head)
+	notes, err := findingsOn(f, head)
 	if err != nil || !strings.Contains(strings.Join(texts(notes), "\n"), said) {
 		t.Fatalf("the warning is not on the head's check `%s`: %v, %+v (%+v)", forge.FindingsCheck, err, notes, shown)
 	}
@@ -201,4 +203,23 @@ func TestSeam2_CheckNotRunIsARedVerdictKept(t *testing.T) {
 	if said := strings.Join(comments, "\n"); !strings.Contains(said, "derive-unknown") {
 		t.Errorf("the pull request is not told which docs check did not run:\n%s", said)
 	}
+}
+
+// findingsOn are the annotations of the last check `workline findings`
+// the fake forge keeps on head, none when it keeps none.
+func findingsOn(f *forge.Fake, head string) ([]forge.Annotation, error) {
+	data, err := os.ReadFile(f.Path)
+	if err != nil {
+		return nil, err
+	}
+	var s forge.FakeState
+	if err := json.Unmarshal(data, &s); err != nil {
+		return nil, err
+	}
+	for _, c := range slices.Backward(s.Checks) {
+		if c.Name == forge.FindingsCheck && c.Commit == head {
+			return c.Annotations, nil
+		}
+	}
+	return nil, nil
 }

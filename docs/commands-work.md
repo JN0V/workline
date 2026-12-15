@@ -115,7 +115,8 @@ The reviewer reviews this branch before it is pushed
 [ADR-0020](adr/0020-the-reviewer-finds-the-engine-verifies-the-person-merges.md)).
 
 - **The range**: `<base>..HEAD` (`--base`, default the role's `base`
-  setting, `main`), every lens (`--lenses` names some).
+  setting, `main`), read whole by one reader; `--lenses` names spec
+  lenses, for `--spec` or `--issue` only.
 - **What it does**: the rules on the comments the change adds, then each
   lens, each finding's quote found again, each important one judged.
 - **What it prints**: the findings, the tokens each call used against the

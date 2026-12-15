@@ -119,7 +119,8 @@ uses: []                        # optional binaries: used when present; when
                                 # (not read yet)
 
 model:                          # what kind of thinking, never a model name
-  capability: writing           # see model-grid.md
+  capability: writing           # see model-grid.md (not built: no role sets it,
+                                # the engine reads none)
   tier: light
   effort: low
   timeout: 3m                   # how long one answer may take; 3m by default
@@ -147,7 +148,8 @@ context:
                                 # schedule, reported only (ADR-0037)
 
 duties:
-  reads: ["**"]                 # paths the role may read
+  reads: ["**"]                 # paths the role may read (not built: no role
+                                # sets it, the engine reads none)
   writes: []                    # paths a patch may touch; empty = none;
                                 # `$settings.<name>` uses a project setting;
                                 # `test-paths` unset: the generic test files
@@ -195,7 +197,8 @@ apart: []                       # events, of its own, where what the role finds 
 personal: []                    # settings a person may set for themselves, in their
                                 # own config (role-adapting.md, "A person's own")
 
-without-ai: block               # block | report | pass — see "No AI" (not read yet)
+without-ai: block               # block | report | pass — see "No AI" (not built:
+                                # no role sets it, the engine reads none)
 merge-request-ai: ready         # on a merge request, the agent judges once, on the
                                 # run at ready (routing.md, "Once, at ready"); unset:
                                 # on every push but a draft's
@@ -681,6 +684,7 @@ in [role-adapting.md](role-adapting.md).
 
 What this contract describes and the engine does not do yet, each marked where
 it is described: roles taken from elsewhere (`from`, `roles.lock`), `uses`,
-`without-ai`, baselines, the defect ledger. The rest is built and
+`without-ai`, `duties.reads`, `model.capability`, baselines, the defect
+ledger. The rest is built and
 covered by the conformance cases (conformance.md); routing and gates are in
 routing.md and gates.md.

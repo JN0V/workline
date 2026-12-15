@@ -29,7 +29,6 @@ requires: [git]
 # Finding what a change breaks, and telling a defect from a guess, is
 # judgement on code.
 model:
-  capability: reasoning
   tier: standard
   effort: medium
   promote-after: 1   # a spec lens's answer that does not read is asked for again once; the reader of a change is asked once a run
@@ -46,7 +45,6 @@ context:
   budget: 100000
 
 duties:
-  reads: ["**"]
   writes: []         # never the code: the author fixes, a person merges
 
 # A lens answers findings, each its cause quoted; the engine finds the quote
@@ -68,7 +66,6 @@ on-moved-on: [comment]
 
 # Without AI, the rule that needs no judgement still runs, at its level;
 # the change waits for a person's review, said.
-without-ai: block
 
 settings:
   base: main            # `workline review` starts from here when no --base is given
@@ -115,18 +112,6 @@ settings:
   # calls and those calling it, each whole while they fit; the rest named
   # (#127). 0: the 31 lines around the cause only.
   judge-lines-max: 200
-  # The judge of the code reads what it needs (ADR-0045): instead of a
-  # verdict, it may ask a file's lines, a definition by its name, or the
-  # places a word is written, read from git at the commit reviewed, and is
-  # asked again; a no quotes the lines that refute the finding, found
-  # again, else the finding is shown not verified; unsure too. Rounds of
-  # reads a judge may ask, on since the replay of 2026-10-14 (ADR-0045,
-  # amended); 0: the judge reads nothing, a no drops the finding; at most
-  # 8, the engine asking a judge ten times a run at most.
-  judge-read-rounds: 2
-  # Lines read for one judge, all its rounds together; past them, cut, the
-  # rest named; 0: no read. A search past 50 places is not read: narrow it.
-  judge-read-lines-max: 400
   # Every lens a run asks, in one call: the change and its files given
   # once, each finding naming its lens (#147). false: a call each, apart.
   lenses-together: true

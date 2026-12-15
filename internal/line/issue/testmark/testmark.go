@@ -267,7 +267,7 @@ func ReadProof(comments []string) (record.Proof, bool) {
 // owner's ready, keeping it, sends it to its tests.
 func Untested(is forge.Issue, comments, drafts []string) bool {
 	if !slices.Contains(is.Labels, record.LabelReady) || slices.Contains(is.Labels, record.LabelNeedsTests) ||
-		slices.Contains(is.Labels, record.LabelBlocked) || record.Parked(is) || slices.Contains(is.Labels, "workline:developing") ||
+		slices.Contains(is.Labels, record.LabelBlocked) || record.Parked(is) || slices.Contains(is.Labels, record.LabelDoing) ||
 		slices.Contains(drafts, TestsBranch+fmt.Sprint(is.ID)) {
 		return false
 	}

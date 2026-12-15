@@ -14,7 +14,6 @@ uses: [gitleaks]
 
 # A commit message is short writing; a cheap, fast model is enough.
 model:
-  capability: writing
   tier: light
   effort: low
   promote-after: 1   # a refused rewrite is asked again once, of a stronger model
@@ -26,13 +25,11 @@ context:
   budget: 16000
 
 duties:
-  reads: ["**"]
   writes: []
 
 intentions: [commit-message, note]
 
 # Without AI, a bad message still fails; the human rewrites it with the verdict in hand.
-without-ai: block
 
 settings:
   subject-max: 72

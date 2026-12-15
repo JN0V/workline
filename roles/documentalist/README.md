@@ -3,7 +3,6 @@ sources:
   - roles/documentalist/role.yaml#events
   - roles/documentalist/role.yaml#model
   - roles/documentalist/role.yaml#duties
-  - roles/documentalist/role.yaml#without-ai
   - roles/documentalist/role.yaml#merge-request-ai
   - roles/documentalist/role.yaml#settings
   - roles/documentalist/code/freshness.go#wholeCharsMax

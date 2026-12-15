@@ -59,12 +59,12 @@ func TestAgentWordsRemoveAFolder(t *testing.T) {
 // request: the words that did not read go in the claim on the issue.
 func TestClaimHoldsUnreadWordsWithNoPullRequest(t *testing.T) {
 	a := devmark.Act{Act: "claim", Issue: 3, Unread: []string{"Its objections file could not be read. As it came:\n\n~~~\n- test: [x\n~~~\n"}}
-	body := claimBody(a, Settings{ClaimLabel: "workline:doing"})
+	body := claimBody(a, Settings{})
 	if !strings.Contains(body, "Its agent's words, unread") || !strings.Contains(body, "- test: [x") {
 		t.Errorf("unread words not in the claim:\n%s", body)
 	}
 	a.Proof = &devmark.Proof{Result: devmark.Green}
-	if strings.Contains(claimBody(a, Settings{ClaimLabel: "workline:doing"}), "- test: [x") {
+	if strings.Contains(claimBody(a, Settings{}), "- test: [x") {
 		t.Errorf("unread words in the claim beside a pull request")
 	}
 }

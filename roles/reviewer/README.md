@@ -1,5 +1,5 @@
 ---
-sources: [roles/reviewer/role.yaml#events, roles/reviewer/role.yaml#apart, roles/reviewer/role.yaml#duties, roles/reviewer/role.yaml#part-intentions, roles/reviewer/role.yaml#without-ai, roles/reviewer/role.yaml#settings, cmd/workline/main.go#reviewCmd, internal/machine/adopt/adopt.go#AddReviewer, roles/reviewer/code/reviewer.go#settings, roles/reviewer/code/reviewer.go#ahead, defaults/ci/gitlab/workline.gitlab-ci.yml#workline:propose.script]
+sources: [roles/reviewer/role.yaml#events, roles/reviewer/role.yaml#apart, roles/reviewer/role.yaml#duties, roles/reviewer/role.yaml#part-intentions, roles/reviewer/role.yaml#settings, cmd/workline/main.go#reviewCmd, internal/machine/adopt/adopt.go#AddReviewer, roles/reviewer/code/reviewer.go#settings, roles/reviewer/code/reviewer.go#ahead, defaults/ci/gitlab/workline.gitlab-ci.yml#workline:propose.script]
 checked: e81df7b34
 verified: agent:claude-code
 ---
@@ -101,9 +101,9 @@ The run's tokens are capped and said ([the budget](docs/verdict.md#the-budget)).
 ## On a machine
 
 ```sh
-workline review                 # main..HEAD, every lens
-workline review --base develop --lenses correctness --json
-workline review --spec docs/x.md    # a spec before it is built
+workline review                 # main..HEAD, read whole by one reader
+workline review --base develop --json
+workline review --spec docs/x.md --lenses ambiguous   # a spec before it is built, one spec lens
 ```
 
 The findings are printed with the tokens each call used; `out/review.json`

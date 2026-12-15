@@ -4,9 +4,7 @@ mission: A role of the tests only — it writes the changelog and may hand over 
 
 events: [merge]
 requires: [git]
-model: {capability: writing, tier: standard, effort: medium}
+model: {tier: standard, effort: medium}
 duties:
-  reads: ["**"]
   writes: [CHANGELOG.md]
 intentions: [patch, handoff, note]
-without-ai: pass

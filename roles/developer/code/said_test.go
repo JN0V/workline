@@ -65,7 +65,7 @@ func TestStaleAtClaimHours(t *testing.T) {
 // A claim let go in a run is passed over as let go, not as taken.
 func TestPickPassesALetGoClaim(t *testing.T) {
 	s := SettingsFrom(nil)
-	issues := []forge.Issue{{ID: 1, Labels: []string{"workline:ready", s.ClaimLabel}}}
+	issues := []forge.Issue{{ID: 1, Labels: []string{"workline:ready", record.LabelDoing}}}
 	id, passed := pick(issues, nil, s, 0, false, map[int]bool{1: true}, nil, nil, nil, nil)
 	if id != 0 || len(passed) != 1 || passed[0].Why != "its claim was let go in this run: taken again at a next one" {
 		t.Errorf("pick: %d, %v", id, passed)

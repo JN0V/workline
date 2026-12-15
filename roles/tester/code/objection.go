@@ -1305,7 +1305,7 @@ func (a answer) refineState() string {
 func (a answer) move(to string) []intent.Intention {
 	add, remove := []string{record.LabelToRefine}, []string{record.LabelReady, record.LabelNeedsTests, record.LabelBlocked}
 	if to == BlockedState {
-		add, remove = []string{record.LabelBlocked}, []string{record.LabelReady, record.LabelNeedsTests, record.LabelToRefine, "workline:developing"}
+		add, remove = []string{record.LabelBlocked}, []string{record.LabelReady, record.LabelNeedsTests, record.LabelToRefine, record.LabelDoing}
 	}
 	if ad, rm, err := (&routing.Config{States: a.Line}).Move(to); err == nil {
 		add, remove = ad, rm

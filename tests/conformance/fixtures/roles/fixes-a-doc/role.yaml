@@ -4,9 +4,7 @@ mission: A role of the tests only — it fixes a doc on a merge request — so a
 
 events: [merge-request]
 requires: [git]
-model: {capability: writing, tier: standard, effort: medium}
+model: {tier: standard, effort: medium}
 duties:
-  reads: ["**"]
   writes: ["docs/**"]
 intentions: [patch, note]
-without-ai: pass

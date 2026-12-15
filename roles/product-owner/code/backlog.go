@@ -634,7 +634,7 @@ func (a *acting) refining(c record.Proposal) error {
 	}
 	labels := []string{record.LabelToRefine}
 	if slices.ContainsFunc(is.Labels, func(l string) bool {
-		return l == record.LabelBlocked || l == record.LabelReady || l == record.LabelNeedsTests || l == "workline:developing"
+		return l == record.LabelBlocked || l == record.LabelReady || l == record.LabelNeedsTests || l == record.LabelDoing
 	}) {
 		// Blocked, read again (revisit.go), or already past refine (ready,
 		// needs-tests, developing): a refine writes its body and moves
@@ -1175,7 +1175,7 @@ func (a *acting) act(kind string, d *acts.Decision) error {
 			return nil
 		}
 		t := forge.Target{Kind: "issue", ID: d.Act.Issue}
-		return a.forge.Label(t, []string{record.LabelToRefine}, []string{record.LabelReady, record.LabelNeedsTests, "workline:developing"})
+		return a.forge.Label(t, []string{record.LabelToRefine}, []string{record.LabelReady, record.LabelNeedsTests, record.LabelDoing})
 	case "unblock":
 		// Out of Blocked, alone (docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md, amended): to the state it came
 		// from or to refine, every other state's label off; why, and how

@@ -14,7 +14,6 @@ requires: [git]
 # Telling a duplicate from a look-alike, and code that solved an issue from
 # code that only moved, is judgement on evidence.
 model:
-  capability: reasoning
   tier: standard
   effort: medium
   promote-after: 1   # an answer that does not read is asked for again once
@@ -31,7 +30,6 @@ context:
   budget: 120000
 
 duties:
-  reads: ["**"]
   writes: []        # never the code nor the docs: the forge's issues only
 
 # comment: the engine's state comment on each issue it takes (pre).
@@ -45,7 +43,6 @@ duties:
 intentions: [open, skip, close, keep, sources, milestone, order, effort, kind, size, refine, ready, unready, unblock, blocked, ask, assume, split, rename, depend, undepend, comment, note]
 
 # Without AI, nothing is judged: the issues taken get their state comment.
-without-ai: pass
 
 settings:
   # A run reads the issues a person answered on first, then a person's new

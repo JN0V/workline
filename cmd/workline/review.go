@@ -20,7 +20,7 @@ func reviewCmd(args []string) int {
 	fs := newFlags("review")
 	repo := fs.String("repo", ".", "repository to review")
 	base := fs.String("base", "", "where the change starts: the branch it goes into (default: the reviewer's `base` setting, main)")
-	lenses := fs.String("lenses", "", "all (the default on a machine), or the lenses to ask, separated by commas")
+	lenses := fs.String("lenses", "", "with --spec or --issue: the spec lenses to ask, separated by commas (default: all); a change is read whole by one reader, no lens")
 	spec := fs.String("spec", "", "review this spec file before it is built, through the spec lenses, not the code (#128)")
 	issue := fs.String("issue", "", "review this issue, by its number, as a spec before it is built (#128)")
 	ai := fs.String("ai", "", "agent: none, claude, claude:<model>@<effort>, cmd:<command>, fake:<file> (default: the project's `ai` setting, else yours)")

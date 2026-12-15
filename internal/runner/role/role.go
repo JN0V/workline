@@ -84,7 +84,6 @@ type Role struct {
 	Personal []string `yaml:"personal"`
 	Model    Model    `yaml:"model"`
 	Duties   struct {
-		Reads  []string `yaml:"reads"`
 		Writes []string `yaml:"writes"`
 	} `yaml:"duties"`
 	Context struct {
@@ -94,7 +93,6 @@ type Role struct {
 		Skills []string `yaml:"skills"`
 		Budget int      `yaml:"budget"`
 	} `yaml:"context"`
-	WithoutAI string `yaml:"without-ai"`
 	// Inputs are what the shared pre reads for the role's agent, from
 	// AllowedInputs (ADR-0070, §2).
 	Inputs []string `yaml:"inputs"`
@@ -121,7 +119,6 @@ type Role struct {
 
 // Model is what kind of thinking a role needs (docs/spec/model-grid.md).
 type Model struct {
-	Capability   string `yaml:"capability"`
 	Tier         string `yaml:"tier"`
 	Effort       string `yaml:"effort"`
 	PromoteAfter int    `yaml:"promote-after"`
@@ -146,9 +143,6 @@ func (m Model) For(kind string) Model {
 	}
 	out := m
 	out.Tasks = nil
-	if t.Capability != "" {
-		out.Capability = t.Capability
-	}
 	if t.Tier != "" {
 		out.Tier = t.Tier
 	}

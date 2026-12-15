@@ -20,7 +20,7 @@ func TestUnopenedGivesBackThenBlocks(t *testing.T) {
 	label, _ := first[0]["label"].(map[string]any)
 	comment, _ := first[1]["comment"].(map[string]any)
 	body, _ := comment["body"].(string)
-	if !slices.Equal(label["remove"].([]string), []string{s.ClaimLabel}) || !slices.Equal(label["add"].([]string), []string{record.LabelReady}) {
+	if !slices.Equal(label["remove"].([]string), []string{record.LabelDoing}) || !slices.Equal(label["add"].([]string), []string{record.LabelReady}) {
 		t.Errorf("first: label %v", label)
 	}
 	if comment["sticky"] != "claim" || !strings.Contains(body, "gives this issue back") || !strings.Contains(body, intent.WhyMark) {
@@ -33,7 +33,7 @@ func TestUnopenedGivesBackThenBlocks(t *testing.T) {
 	label, _ = second[0]["label"].(map[string]any)
 	comment, _ = second[1]["comment"].(map[string]any)
 	body, _ = comment["body"].(string)
-	if !slices.Contains(label["add"].([]string), record.LabelBlocked) || !slices.Contains(label["remove"].([]string), s.ClaimLabel) || !slices.Contains(label["remove"].([]string), record.LabelReady) {
+	if !slices.Contains(label["add"].([]string), record.LabelBlocked) || !slices.Contains(label["remove"].([]string), record.LabelDoing) || !slices.Contains(label["remove"].([]string), record.LabelReady) {
 		t.Errorf("second: label %v", label)
 	}
 	if a, ok := devmark.ReadAct(body); !ok || a.Unopened != 2 || !strings.Contains(body, "blocks this issue") {

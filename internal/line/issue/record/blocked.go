@@ -14,7 +14,7 @@ const BlockedElsewhere = "a role or a person blocked it"
 
 // stateLabels are the labels of the line's states as shipped
 // (defaults/routing.yaml), by the state's name.
-var stateLabels = map[string]string{"refine": LabelToRefine, "tests": LabelNeedsTests, "ready": LabelReady, "doing": "workline:developing", "blocked": LabelBlocked}
+var stateLabels = map[string]string{"refine": LabelToRefine, "tests": LabelNeedsTests, "ready": LabelReady, "doing": LabelDoing, "blocked": LabelBlocked}
 
 // StateLabel is the label of the line's state name, as shipped; the name
 // itself for a state it does not know.
