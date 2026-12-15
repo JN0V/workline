@@ -8,7 +8,7 @@ sources:
   - internal/runner/propose.go#proposeBranch
   - cmd/workline/route.go#localRange
   - roles/developer/code/worktree.go#RoundTree
-  - internal/runner/engine.go#applier.patch
+  - internal/runner/applier.go#applier.patch
 checked: 624716770
 verified: agent:documentalist
 ---
