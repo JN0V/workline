@@ -93,7 +93,7 @@ already-asked	product-owner	roles/product-owner/code/acts/ask.go
 already-open	product-owner	roles/product-owner/code/acts/decide.go
 already-proposed	product-owner	roles/product-owner/code/acts/ask.go
 already-split	product-owner	roles/product-owner/code/acts/decide.go
-announced	product-owner	roles/product-owner/code/acts/close.go
+announced	product-owner	roles/product-owner/code/acts/obsolete.go
 ask-empty	product-owner	roles/product-owner/code/acts/refine.go
 asked-before	product-owner	roles/product-owner/code/acts/ask.go
 asks-spent	product-owner	roles/product-owner/code/acts/decide.go
@@ -112,7 +112,7 @@ effort-level	product-owner	roles/product-owner/code/acts/decide.go
 effort-nowhere	product-owner	roles/product-owner/code/acts/decide.go
 effort-once	product-owner	roles/product-owner/code/acts/decide.go
 effort-unread	product-owner	roles/product-owner/code/acts/decide.go
-exempt	product-owner	roles/product-owner/code/acts/close.go
+exempt	product-owner	roles/product-owner/code/acts/obsolete.go
 kind-missing	product-owner	roles/product-owner/code/acts/decide.go
 milestone-title	product-owner	roles/product-owner/code/acts/decide.go
 moved-cap	product-owner	roles/product-owner/code/acts/decide.go
@@ -121,7 +121,7 @@ needs-code	product-owner	roles/product-owner/code/acts/decide.go
 no-issue	product-owner	roles/product-owner/code/acts/decide.go
 no-notes	product-owner	roles/product-owner/code/acts/decide.go
 no-quote	product-owner	roles/product-owner/code/acts/decide.go
-no-state	product-owner	roles/product-owner/code/acts/close.go
+no-state	product-owner	roles/product-owner/code/acts/obsolete.go
 no-state	product-owner	roles/product-owner/code/acts/decide.go
 no-state	product-owner	roles/product-owner/code/acts/ready.go
 no-state	product-owner	roles/product-owner/code/acts/refine.go
@@ -130,13 +130,13 @@ no-test-waits	product-owner	roles/product-owner/code/acts/decide.go
 not-accepted	product-owner	roles/product-owner/code/acts/decide.go
 not-agreed	product-owner	roles/product-owner/code/acts/ready.go
 not-announced	product-owner	roles/product-owner/code/acts/decide.go
-not-due	product-owner	roles/product-owner/code/acts/close.go
-not-judged	product-owner	roles/product-owner/code/acts/close.go
+not-due	product-owner	roles/product-owner/code/acts/obsolete.go
+not-judged	product-owner	roles/product-owner/code/acts/obsolete.go
 not-ready	product-owner	roles/product-owner/code/acts/refine.go
 not-slipped	product-owner	roles/product-owner/code/acts/decide.go
 nothing-proposed	product-owner	roles/product-owner/code/acts/decide.go
 nothing-to-refine	product-owner	roles/product-owner/code/acts/refine.go
-obsolete-kept	product-owner	roles/product-owner/code/acts/close.go
+obsolete-kept	product-owner	roles/product-owner/code/acts/obsolete.go
 once-a-run	product-owner	roles/product-owner/code/acts/decide.go
 open-title	product-owner	roles/product-owner/code/acts/decide.go
 outsider-evidence	product-owner	roles/product-owner/code/acts/decide.go
