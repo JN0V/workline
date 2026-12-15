@@ -126,9 +126,10 @@ Checked against Claude Code 2.1.314; each flag in its `--help`:
   16, 16, 15 of 19; Sonnet with it 7, 12, 7
   ([the bench](../../../docs/research/diagnosing-a-role-findings.md#developer)).
 - **Its instruction opens with a checklist**: each sentence of the
-  issue done and tested, a new test red without the change, callers
-  and callees opened, uses elsewhere brought in line, the whole suite
-  run last, what worked before kept, what is left listed in
+  issue done and tested, a frozen test that proves only part of its
+  scenario completed by a test of its own, a new test red without the
+  change, callers and callees opened, uses elsewhere brought in line,
+  the whole suite run last, what worked before kept, what is left listed in
   `.workline/left.yaml`
   ([the instruction](../prompts/instruction.md)).
 - **Another model, for the developer alone**: `--ai

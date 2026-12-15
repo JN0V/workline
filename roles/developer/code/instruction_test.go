@@ -29,3 +29,27 @@ func TestInstructionIssueWinsOverAFrozenTest(t *testing.T) {
 		}
 	}
 }
+
+// A frozen test that checks half of its scenario, or runs on a fake
+// alone, went green on a change that broke the other half: the
+// developer added no test of its own (#2941). Its instruction tells it
+// the frozen test is a floor, and to test the rest where it would
+// still pass with the scenario broken; whether it does is the held-out
+// measure's.
+func TestInstructionFrozenTestIsAFloor(t *testing.T) {
+	data, err := os.ReadFile("../prompts/instruction.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := strings.Join(strings.Fields(string(data)), " ")
+	for _, want := range []string{
+		"A frozen test is a floor",
+		"would still pass with its scenario broken",
+		"a half unchecked, a fake in place of the real code",
+		"add your own test for the rest",
+	} {
+		if !strings.Contains(text, want) {
+			t.Errorf("the developer's instruction does not say %q", want)
+		}
+	}
+}
