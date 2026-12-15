@@ -15,7 +15,7 @@ import (
 	"github.com/JN0V/workline/internal/line/states"
 	"github.com/JN0V/workline/internal/runner"
 	"github.com/JN0V/workline/internal/runner/agent"
-	"github.com/JN0V/workline/internal/sample"
+	auditor "github.com/JN0V/workline/roles/auditor/code"
 )
 
 // Summary is what a CI job's page shows a person, in Markdown: what ran,
@@ -108,7 +108,7 @@ func RoleSummary(title, role string, r *runner.Result) Summary {
 }
 
 // SampleSummary is the summary of the weekly sample's read or write.
-func SampleSummary(title string, r *sample.Result) Summary {
+func SampleSummary(title string, r *auditor.Result) Summary {
 	s := Summary{Title: title, Status: r.Status, Text: r.Summary, Findings: r.Findings, Applied: r.Applied, Refused: r.Refused}
 	for _, c := range r.Calls {
 		s.Calls = append(s.Calls, stepCall{"judge", c})

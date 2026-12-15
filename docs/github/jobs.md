@@ -6,7 +6,7 @@ sources:
   - defaults/ci/github/workline-gardening.yml#jobs.apply.permissions
   - defaults/ci/github/workline-sample.yml#on
   - defaults/ci/github/workline-sample.yml#jobs.read.permissions
-  - internal/sample/verdict.go#noJudge
+  - roles/auditor/code/verdict.go#noJudge
   - defaults/ci/github/workline-fork.yml#jobs.comment
 checked: e81df7b34
 verified: agent:claude-code

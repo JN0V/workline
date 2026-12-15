@@ -32,7 +32,7 @@ const (
 )
 
 // sampleTitle is the weekly sample's issue, where each week's results are
-// a comment carrying its marker (internal/sample, IssueTitle: that
+// a comment carrying its marker (roles/auditor/code, IssueTitle: that
 // package imports this one, so its name is said again here).
 const sampleTitle = "workline: the weekly sample of every role's acts"
 

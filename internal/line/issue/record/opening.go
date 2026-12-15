@@ -197,7 +197,7 @@ func (o *Openings) finish(t forge.Target, op Opening, body string) error {
 func Bot(author string) bool { return forge.Bot(author) }
 
 // trackingTitles are the issues workline's weekly sample keeps, now and
-// before (internal/sample): every role's acts, the docs' sample it was,
+// before (roles/auditor/code): every role's acts, the docs' sample it was,
 // the product owner's own acts.
 var trackingTitles = []string{
 	"workline: the weekly sample of every role's acts",

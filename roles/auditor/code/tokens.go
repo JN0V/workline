@@ -1,4 +1,4 @@
-package sample
+package auditor
 
 // The week's tokens, by kind of work: what the line's own runs spent on
 // product work and on upkeep, ADR-0052's third criterion to 1.0 (upkeep

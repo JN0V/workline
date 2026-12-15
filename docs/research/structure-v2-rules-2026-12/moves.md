@@ -180,6 +180,15 @@ One commit a move, each move-only: the same declarations, only package clauses, 
   - `states/hold.go` and `dryrun.go`: `line.go` calls their unexported functions, and `dryrun.go`'s `short` serves 11 files of `states`. They import `runner` and `forge`, so `base/release` cannot take them.
   - `sample`'s other edges: `landing.ClosedIssues` reads the forge's and the marks' words; `RemoveWorktree`, `RunsDir` and `Tallies` run git or read files.
 
+## The auditor's code into its role, 2026-12-15
+
+The maintainer decided: the auditor stays a role, its code moves into `roles/auditor/code`. One commit a step, move-only:
+
+- `report`'s `SampleSummary`: nothing left to do, `report` is in `cmd` since the layer moves above.
+- One hook in the contract, `contract.AskJudge`, set by `cmd` to the engine's judge: the panel asked `judge.Ask` directly. 1 line out of `layersPending`.
+- `git mv internal/sample roles/auditor/code`, package `auditor`. Its 4 other edges stay pending, renamed: `agent`, `runner`, `worktree`, `landing`. Its `code/` joins no registry: no event runs the auditor.
+- **`layersPending`: 29 lines before, 28 after.**
+
 ## What can start today, side by side
 
 M1, M2 and M3. None touches `productowner.go` or `backlog.go`, none changes behaviour, each is one pull request.
@@ -196,7 +205,7 @@ The maintainer decided on 2026-12-10 ([#2838](https://github.com/JN0V/workline/p
 4. **Checks import the runner; `forge` imports checks** (4 edges). `gate` uses `agent.InGroup` and `KillGroup` (fixed by M5, `base/proc`) and `role.CheckConfig`; `kit/commitmsg` imports `role` too. `forge` imports `steer` (`PlacesOf`, `ParseCodeowners`): move the two parsers to `forge` or to `base`.
 5. **The line's states import its landing** (2 edges since M6b: `line` → `line/landing`, the calls to the landing files that went to `engine` before, and `line` → `line/landing/release`, the former `line` → `release`). M6b moved the code and did not settle them: no step of this plan settles them yet.
 
-`sample`'s fate stays a V1 decision; until then its edges stay pending.
+`sample` stays a role, the auditor ([below](#the-auditors-code-into-its-role-2026-12-15)); its four other edges stay pending.
 
 ## Deletions (M9)
 
@@ -209,7 +218,8 @@ No line target ([the maintainer's decision of 2026-12-12](../../adr/0078-the-cou
 | The reviewer's lens residue (draft [#2795](https://github.com/JN0V/workline/pull/2795)) | 628 in `reviewer.go`; 8,250 with tests | On §5's measure: if `free2` is level ([ADR-0078 §5](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#5-no-dead-code-delete-on-measurement)) |
 | `kit/codepick` | 2,367 | On §5's measure: once every role reads the repository |
 | The rules marked delete in [the inventory](inventory.md) | Not summed | Each deleted when its role's rework finds it unused |
-| `sample`, `inspector`, `wake` | 4,271, 895, 1,196 | V1 decisions |
+| `sample` | 4,271 | Kept: the auditor stays a role, its code moved |
+| `inspector`, `wake` | 895, 1,196 | V1 decisions |
 
 **Kept: the tester's curator.** It is meant to clean the tests; the maintainer kept it on 2026-12-12, and [#2883](https://github.com/JN0V/workline/issues/2883) turns it back on. The branch `origin/chore/remove-curator` is not merged.
 

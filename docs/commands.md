@@ -29,9 +29,9 @@ sources:
   - internal/base/release/release.go#Last
   - cmd/workline/main.go#sampleCmd
   - cmd/workline/main.go#exitFor
-  - internal/sample/sample.go#OneIn
-  - internal/sample/apply.go#StepZeroLabel
-  - internal/sample/apply.go#issueIntro
+  - roles/auditor/code/sample.go#OneIn
+  - roles/auditor/code/apply.go#StepZeroLabel
+  - roles/auditor/code/apply.go#issueIntro
   - cmd/workline/main.go#sizeCmd
   - internal/line/states/size.go#SizeTitle
   - internal/line/states/size.go#issueSeed

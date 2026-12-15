@@ -1,5 +1,5 @@
 ---
-sources: [roles/product-owner/role.yaml, roles/product-owner/code, roles/product-owner/code/acts, internal/sample/acts.go]
+sources: [roles/product-owner/role.yaml, roles/product-owner/code, roles/product-owner/code/acts, roles/auditor/code/acts.go]
 checked: e81df7b34
 verified: agent:claude-code
 ---

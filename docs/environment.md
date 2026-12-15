@@ -2,7 +2,7 @@
 sources:
   - cmd/workline/main.go#hookCmd
   - internal/runner/agent/seen.go#Seen
-  - internal/sample/sample.go#Options
+  - roles/auditor/code/sample.go#Options
   - internal/runner/engine.go#askJudge
   - roles/reviewer/code/reviewer.go#askJudges
   - tests/evaluation/eval_test.go#judge

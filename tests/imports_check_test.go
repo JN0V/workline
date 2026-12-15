@@ -145,8 +145,6 @@ var layerUnit = map[string]string{
 	"internal/machine/hooks":  "machine",
 	"internal/machine/review": "machine",
 	"internal/machine/setup":  "machine",
-
-	"internal/sample": "roles/auditor",
 }
 
 // layerRank orders the core's units: a unit imports only units of a
@@ -298,10 +296,9 @@ var layersPending = []string{
 
 	// Roles import the runner beyond its contract: its agent, engine,
 	// judge and kits.
-	"internal/sample (roles/auditor) -> internal/runner/agent (runner)",
-	"internal/sample (roles/auditor) -> internal/runner (runner)",
-	"internal/sample (roles/auditor) -> internal/runner/judge (runner)",
-	"internal/sample (roles/auditor) -> internal/runner/worktree (runner)",
+	"roles/auditor/code (roles/auditor) -> internal/runner/agent (runner)",
+	"roles/auditor/code (roles/auditor) -> internal/runner (runner)",
+	"roles/auditor/code (roles/auditor) -> internal/runner/worktree (runner)",
 	"roles/developer/code (roles/developer) -> internal/runner/agent (runner)",
 	"roles/developer/code (roles/developer) -> internal/runner/worktree (runner)",
 	"roles/documentalist/code (roles/documentalist) -> internal/runner/agent (runner)",
@@ -315,7 +312,7 @@ var layersPending = []string{
 	"roles/tester/code (roles/tester) -> internal/runner/worktree (runner)",
 
 	// Roles read the line's states or its landing.
-	"internal/sample (roles/auditor) -> internal/line/landing (line/landing)",
+	"roles/auditor/code (roles/auditor) -> internal/line/landing (line/landing)",
 	"roles/developer/code (roles/developer) -> internal/line/states (line/states)",
 	"roles/developer/code (roles/developer) -> internal/line/states/routing (line/states)",
 	"roles/product-owner/code (roles/product-owner) -> internal/line/states (line/states)",

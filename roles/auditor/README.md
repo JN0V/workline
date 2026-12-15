@@ -1,5 +1,5 @@
 ---
-sources: [roles/auditor/role.yaml, roles/auditor/prompts, internal/sample/sample.go, internal/sample/count.go, internal/line/issue/docmark/docmark.go]
+sources: [roles/auditor/role.yaml, roles/auditor/prompts, roles/auditor/code/sample.go, roles/auditor/code/count.go, internal/line/issue/docmark/docmark.go]
 checked: 90c564b2f
 verified: agent:documentalist
 ---

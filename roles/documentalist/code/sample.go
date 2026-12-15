@@ -15,7 +15,7 @@ import (
 )
 
 // What the weekly sample of the docs vouched for (ADR-0014, step 4;
-// internal/sample) reads with the role's own rules: which files are docs,
+// roles/auditor/code) reads with the role's own rules: which files are docs,
 // how much of their sources may be read whole, and a quote found outside a
 // comment of a source, at the commit a doc's `checked` names.
 

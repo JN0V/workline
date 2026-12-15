@@ -1,4 +1,4 @@
-package sample
+package auditor
 
 import (
 	"encoding/json"
@@ -14,7 +14,7 @@ import (
 // sample's and each role's default, pass the committer's rules once a
 // squash adds " (#N)" (ADR-0051). The documentalist's: its own test.
 func TestEngineTitlesPassTheSquashRule(t *testing.T) {
-	r, err := role.Load("../../roles", "committer")
+	r, err := role.Load("../../../roles", "committer")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -27,7 +27,7 @@ func TestEngineTitlesPassTheSquashRule(t *testing.T) {
 		t.Fatal(err)
 	}
 	titles := []string{ResetTitle}
-	roles, err := os.ReadDir("../../roles")
+	roles, err := os.ReadDir("../../../roles")
 	if err != nil {
 		t.Fatal(err)
 	}

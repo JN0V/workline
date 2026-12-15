@@ -10,7 +10,7 @@ import (
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/runner"
 	"github.com/JN0V/workline/internal/runner/role"
-	"github.com/JN0V/workline/internal/sample"
+	auditor "github.com/JN0V/workline/roles/auditor/code"
 )
 
 // sampleCmd draws the week's sample of every role's acts (docs/adr/0046-the-auditor-re-checks-every-roles-acts.md) and
@@ -54,7 +54,7 @@ func sampleCmd(args []string) int {
 		fmt.Printf("%d %s that called an agent, tallied\n", n, runs)
 		return 0
 	}
-	var res *sample.Result
+	var res *auditor.Result
 	spec := *forgeSpec
 	if spec == "" {
 		if cfg, err := role.LoadProjectConfig(root); err == nil {
@@ -67,14 +67,14 @@ func sampleCmd(args []string) int {
 		return 64
 	}
 	if *apply != "" {
-		res = sample.Apply(*apply, root, f)
+		res = auditor.Apply(*apply, root, f)
 	} else {
 		rolesDir, err := resolveRoles(*roles)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "workline:", err)
 			return 1
 		}
-		res = sample.Draw(sample.Options{Repo: root, RolesDir: rolesDir, Week: *week, Since: *since, Judge: *judgeSpec, Now: time.Now(), Forge: f})
+		res = auditor.Draw(auditor.Options{Repo: root, RolesDir: rolesDir, Week: *week, Since: *since, Judge: *judgeSpec, Now: time.Now(), Forge: f})
 		if *out != "" {
 			data, _ := json.MarshalIndent(res, "", "  ")
 			if err := os.WriteFile(*out, append(data, '\n'), 0o644); err != nil {

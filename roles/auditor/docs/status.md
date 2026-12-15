@@ -131,6 +131,9 @@ hold:
   `criteria/developer/code.md`
   ([ADR-0046](../../../docs/adr/0046-the-auditor-re-checks-every-roles-acts.md#amendment-2026-10-29-the-developers-row)):
   auditor's `sample-draws-the-developers-code`. No real judge yet.
+- **Its code in its folder** (2026-12-15): `roles/auditor/code`, once
+  `internal/sample`; its panel asks the judge through the contract;
+  move-only, the same cases pass ([pull request](https://github.com/JN0V/workline/pull/2970)).
 
 ## Missing
 
