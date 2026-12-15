@@ -577,16 +577,13 @@ func (c change) verb() string {
 }
 
 func (g git) changed(from, to string) ([]change, error) {
-	out, err := g.run("diff", "--no-renames", "--name-status", from, to)
+	fields, err := gitcmd.Paths(g.repo, "diff", "--no-renames", "--name-status", from, to)
 	if err != nil {
 		return nil, err
 	}
 	var all []change
-	for _, l := range strings.Split(strings.TrimSpace(out), "\n") {
-		status, p, ok := strings.Cut(l, "\t")
-		if ok {
-			all = append(all, change{status: status[:1], path: p})
-		}
+	for i := 0; i+1 < len(fields); i += 2 { // the status, then the path
+		all = append(all, change{status: fields[i][:1], path: fields[i+1]})
 	}
 	return all, nil
 }
@@ -643,18 +640,25 @@ func (g git) literals(rev string, re *regexp.Regexp, glob string) []string {
 
 // firstParents maps each commit of the default branch's first parents
 // from since to after to the files it changed against its first parent.
+// Read with -z, git's quoting off: `@@<hash>`, then its files, the first
+// after a newline, each ended by NUL.
 func (g git) firstParents(after string, since time.Time) map[string][]string {
-	out, _ := g.run("log", "--first-parent", "--diff-merges=first-parent", "--name-only", "--format=@@%H",
+	out, _ := g.run("log", "-z", "--first-parent", "--diff-merges=first-parent", "--name-only", "--format=@@%H",
 		"--since="+since.UTC().Format(time.RFC3339), after)
 	all := map[string][]string{}
-	cur := ""
-	for _, l := range strings.Split(out, "\n") {
+	cur, first := "", false
+	for _, f := range strings.Split(out, "\x00") {
 		switch {
-		case strings.HasPrefix(l, "@@"):
-			cur = l[2:]
+		case strings.HasPrefix(f, "@@"):
+			cur, first = f[2:], true
 			all[cur] = nil
-		case strings.TrimSpace(l) != "" && cur != "":
-			all[cur] = append(all[cur], l)
+		case cur != "":
+			if first {
+				f, first = strings.TrimPrefix(f, "\n"), false
+			}
+			if f != "" {
+				all[cur] = append(all[cur], f)
+			}
 		}
 	}
 	return all
