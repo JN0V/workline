@@ -24,9 +24,19 @@ workline runs in two places, each on its own or both:
 - **CI**: every merge request judged, gardening and the weekly sample on a
   schedule.
 
-You need git. The agent is a choice: without one, every check on facts
-still runs, and each role says what it skipped
-([principle 5](PRINCIPLES.md)).
+You need:
+
+- **git**;
+- **on GitHub, [`gh`](https://cli.github.com) 2.21.0 or later**, logged
+  in (`gh auth login`, or `GH_TOKEN`): workline reaches GitHub through
+  it. Without it, the hooks still check each commit, but nothing reads
+  or writes on GitHub; `workline doctor` says it is missing. The
+  GitHub-hosted runners have it ([in CI](install-ci.md));
+- **on GitLab, nothing more**: workline calls GitLab's API itself, with
+  a token.
+
+The agent is a choice: without one, every check on facts still runs,
+and each role says what it skipped ([principle 5](PRINCIPLES.md)).
 
 ## On your machine
 
