@@ -13,4 +13,10 @@ internal/runner/contract.UseForTest	the engine's, the line's and the roles' test
 internal/runner/judge.AskVerdict	the evaluation asks its judge as a run does
 roles/documentalist/code.DropReleaseBumps	cmd/workline's docs tests apply the documentalist's suspect rule
 roles/reviewer/code.JudgeReading	the evaluation's judge replay asks as the reviewer does
+roles/reviewer/code.covered	JudgeReading reaches it, the evaluation's judge replay its only caller
+roles/reviewer/code.reading.asked	JudgeReading reaches it, the evaluation's judge replay its only caller
+roles/reviewer/code.reading.left	JudgeReading reaches it, the evaluation's judge replay its only caller
+roles/reviewer/code.reading.quoted	JudgeReading reaches it, the evaluation's judge replay its only caller
+roles/reviewer/code.readsSaid	JudgeReading reaches it, the evaluation's judge replay its only caller
+roles/reviewer/code.shownIn	JudgeReading reaches it, the evaluation's judge replay its only caller
 tests/evaluation/fingerprint.CLIVersion	the evaluation reads the agent's version for its fingerprint

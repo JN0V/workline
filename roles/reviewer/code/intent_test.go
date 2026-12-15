@@ -63,16 +63,3 @@ func TestBeyondListed(t *testing.T) {
 		t.Errorf("whatFor does not give the intent lens the list:\n%s", s)
 	}
 }
-
-// Names compare without their marks, colons, full stops or Gherkin's
-// keyword.
-func TestSameName(t *testing.T) {
-	for _, n := range []string{"Empty list", "**Empty list:**", "Scenario: Empty list", "empty list.", "_Empty list_"} {
-		if !sameName(n, "Empty list") {
-			t.Errorf("%q is not Empty list", n)
-		}
-	}
-	if sameName("Empty lists", "Empty list") {
-		t.Error("another name matched")
-	}
-}

@@ -58,7 +58,7 @@ func TestSpecOverBudgetOnlyWhenEveryUnansweredIs(t *testing.T) {
 			runDir := t.TempDir()
 			st := state{Lenses: []string{"edge-cases", "intent"}, Spec: &Spec{Path: "#4", Digest: "bbbbbbbbbbbb"}}
 			for _, lens := range st.Lenses {
-				dir := filepath.Join(runDir, "in", "parts", sharePart(st, lens, 1))
+				dir := lensDir(runDir, st, lens)
 				if err := os.MkdirAll(dir, 0o755); err != nil {
 					t.Fatal(err)
 				}

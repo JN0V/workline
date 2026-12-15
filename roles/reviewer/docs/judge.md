@@ -55,39 +55,16 @@ dropped alone, the rest still shown.
 ## When the judge reads
 
 [ADR-0045](../../../docs/adr/0045-the-judge-asks-for-the-code-it-needs.md),
-[#362](https://github.com/JN0V/workline/issues/362), after
-[its replay](../../../docs/research/judge-measured.md#replayed-2026-10-14).
-*Not on the line now*: one reader reads a change
-([ADR-0078 §2](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only)),
-so no judge of the code is asked, and its settings `judge-read-rounds`
-and `judge-read-lines-max` are gone; the evaluation's replay still asks
-so.
+[#362](https://github.com/JN0V/workline/issues/362): a judge of the code
+may ask to read before it answers: a file's lines, a definition by its
+name, or the lines naming a word (`grep`), served from git, within
+rounds and lines.
 
-- **It may ask, instead of a verdict**: a file's lines, a definition by
-  its name (found as its material's functions are), or the lines naming
-  a word (`grep`).
-- **The engine reads them** from git at the head reviewed: files the
-  repository tracks, never the working tree nor a path outside. A read
-  refused is said to the judge.
-- **Caps**: the rounds and lines a judge may read, all rounds
-  together; past them, cut, the rest named. A search past 50 places is
-  not read. Then the judge is asked again; with no read
-  left, it must answer.
-- **A no quotes** the lines that refute the finding. Found again at the
-  head, in what the judge was shown or read, the finding is dropped, the
-  place said. Otherwise it is shown not verified (`judge-no-unquoted`).
-  A finding that something lacks (a check, a test, an explanation of
-  why) is refuted by lines that do it, or show it is not needed or not
-  asked; the line it names refutes it only if that line does it or
-  shows it is not needed. A guess is refuted by what the judge read
-  showing it wrong. With no such lines, the judge answers yes only when
-  what it was shown or read covers where it would be, else unsure,
-  never no.
-- **Unsure**: shown not verified, never dropped, never blocking
-  (`judge-unsure`). So is a judge still asking to read past its caps, or
-  one whose reads `ai-max-tokens` stopped.
-- **First rounds first**: every judge answers once before any read is
-  served.
-- **Said**: what it read, beside its answer; each round in
-  `out/review.json` (`reads`), its calls in `calls`.
-- **The code's judges only**: a spec's judge reads nothing more.
+- **No judge of a review reads now**: a change has one reader, which no
+  judge checks, and a spec's judge reads nothing more.
+  The reviewer's `judge-read-rounds` and `judge-read-lines-max` are
+  gone; the tester keeps its own.
+- **The reads are still served** to the tester's judge
+  ([its build judge](../../tester/docs/build-judge.md)), and in the
+  evaluation's replay of measured judges
+  ([research](../../../docs/research/judge-measured.md#replayed-2026-10-14)).
