@@ -2386,22 +2386,26 @@ func rangeFiles(runDir, repo string) (touched map[string]bool, ranged bool, err 
 		return nil, false, err
 	}
 	// A merge's own changes too (--cc): what it holds that neither parent
-	// does, never what it brings from the other side.
-	out, err := gitcmd.Trimmed(repo, append([]string{"log", "--name-only", "--cc", "--format=commit %H"}, gitrange.Args(string(data))...)...)
+	// does, never what it brings from the other side. Read with -z:
+	// `/<hash>`, then its files, the first after a newline. No path git
+	// stores starts with `/`, so no file reads as a commit.
+	fields, err := gitcmd.Paths(repo, append([]string{"log", "--name-only", "--cc", "--format=/%H"}, gitrange.Args(string(data))...)...)
 	if err != nil {
 		return nil, false, err
 	}
 	// A doc whose commits changed only its header, who checked it, is not
 	// touched: what the docs following it say did not change.
 	touched = map[string]bool{}
-	commit := ""
-	for _, f := range strings.Split(out, "\n") {
-		if !strings.HasPrefix(f, "commit ") {
-			f = unquotePath(f)
+	commit, first := "", false
+	for _, f := range fields {
+		if strings.HasPrefix(f, "/") {
+			commit, first = f[1:], true
+			continue
+		}
+		if first {
+			f, first = strings.TrimPrefix(f, "\n"), false
 		}
 		switch {
-		case strings.HasPrefix(f, "commit "):
-			commit = strings.TrimPrefix(f, "commit ")
 		case f == "" || touched[f]:
 		case strings.HasSuffix(f, ".md"):
 			before, err1 := gitcmd.Trimmed(repo, "show", commit+"^:"+f)
@@ -2563,18 +2567,6 @@ func matchAny(globs []string, path string) bool {
 }
 
 func match(glob, path string) bool { return pathglob.Match(glob, path) }
-
-// unquotePath reads a path git listed one a line: with core.quotePath off
-// (every git call here), only a path holding a quote, a backslash or a
-// control character is still quoted, in C's way.
-func unquotePath(p string) string {
-	if len(p) > 1 && p[0] == '"' && p[len(p)-1] == '"' {
-		if u, err := strconv.Unquote(p); err == nil {
-			return u
-		}
-	}
-	return p
-}
 
 // lastCommit is the last commit that changed path; empty when there is none,
 // as on a branch with no commit yet (an empty history, not an error).

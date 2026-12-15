@@ -108,3 +108,35 @@ func TestAddedAndTrackedKeepALeadingSpace(t *testing.T) {
 		t.Errorf("loadTree's files = %v, %v; want \" lead.md\"", tree.Files, err)
 	}
 }
+
+// The files a range touched are named as git stores them: a quote, a
+// leading or a trailing space kept, a file whose name reads as a commit
+// header taken as a file.
+func TestRangeFilesReadsNamesAsStored(t *testing.T) {
+	repo, run, write := quotedRepo(t)
+	names := []string{" lead.md", `docs/a "b".md`, "commit abc", "z.md "}
+	for _, n := range names {
+		write(n, "x\n")
+	}
+	run("add", ".")
+	run("commit", "-qm", "add")
+	runDir := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(runDir, "in", "input"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(runDir, "in", "input", "range"), []byte("HEAD~1..HEAD\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	touched, ranged, err := rangeFiles(runDir, repo)
+	if err != nil || !ranged {
+		t.Fatalf("rangeFiles = %v, %v, %v", touched, ranged, err)
+	}
+	for _, n := range names {
+		if !touched[n] {
+			t.Errorf("rangeFiles = %#v; want %q touched", touched, n)
+		}
+	}
+	if len(touched) != len(names) {
+		t.Errorf("rangeFiles = %#v; want only %q", touched, names)
+	}
+}
