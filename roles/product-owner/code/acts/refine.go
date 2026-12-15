@@ -430,6 +430,10 @@ func WithVerification(body, text string, po *record.State) (out string, changed 
 	return out, len(added) > 0
 }
 
+// TesterRole is the role that writes an issue's Verification, from its
+// acceptance tests, as a human tester writes the test plan (ADR-0066).
+const TesterRole = "tester"
+
 // keepsLines says whether text holds each line of old that is not blank,
 // as a line of its own, word for word: what it changes is only added.
 func keepsLines(old, text string) bool {
