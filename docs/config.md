@@ -10,9 +10,9 @@ sources:
   - internal/runner/role/role.go#Role.Enforcement
   - internal/base/verdict/verdict.go#Levels
   - internal/runner/role/personal.go#Role.WithPersonal
-  - internal/runner/engine.go#run
+  - internal/runner/run.go#run
   - internal/runner/engine.go#callAgent
-  - internal/runner/engine.go#personalSettings
+  - internal/runner/run.go#personalSettings
   - internal/runner/engine.go#keepRuns
   - internal/runner/engine.go#newRunDir
   - internal/runner/tally.go#TallyFile

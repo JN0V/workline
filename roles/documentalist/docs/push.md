@@ -15,7 +15,7 @@ sources:
   - internal/runner/result.go#AIWaitsReady
   - internal/base/inputname/inputname.go#ReadyInput
   - internal/runner/result.go#AIJudgedAtReady
-  - internal/runner/engine.go#warnsOnMergeRequest
+  - internal/runner/run.go#warnsOnMergeRequest
   - internal/base/verdict/verdict.go#WaitsForReady
   - roles/documentalist/role.yaml#events
   - roles/documentalist/role.yaml#merge-request-ai
