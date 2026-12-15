@@ -166,11 +166,6 @@ type candidates struct {
 	Failed     []string          // lenses with no answer that reads
 	OverBudget bool              `json:"over-budget,omitempty"` // every lens without an answer not asked for its prompt over the role's context budget (#2296)
 	Asked      []string          // the questions put to the judge, by finding
-	// By JudgeKey: what each important finding is judged on, its patch and
-	// its key (Answered); and, judged before on the same, the verdict kept,
-	// its judge not asked again (ADR-0050, step 6).
-	Same   map[string]reviewmark.Answered `json:"same,omitempty"`
-	Reused map[string]reviewmark.Answered `json:"reused,omitempty"`
 }
 
 // Review is what the run found, as post reads it and out/review.json gives
@@ -192,7 +187,6 @@ type Review struct {
 	Calls     []Spent           `json:"calls,omitempty"`    // what each call to an agent used
 	Reads     []JudgeRead       `json:"reads,omitempty"`    // what each judge read, a round each (ADR-0045)
 	Warn      string            `json:"warn,omitempty"`     // apart: the verdict's run; only: the run apart, the lenses that warn (ADR-0050)
-	Reused    int               `json:"reused,omitempty"`   // findings judged before on the same patch, their verdicts kept (ADR-0050, step 6)
 	Resolved  []string          `json:"resolved,omitempty"` // the conversations on lines of a review before the code answers now, by thread id (#1039)
 	Stood     int               `json:"stood,omitempty"`    // the findings of a review before that still block, as the summary counts them (still)
 	Kept      string            `json:"kept,omitempty"`     // what the judge said of a task's behaviour (kept.go)
@@ -729,9 +723,6 @@ func lensText(repo, lens string) (string, error) {
 	return "", fmt.Errorf("lens %q: no lenses/%s.md in the role", lens, lens)
 }
 
-// commentNotSpec tells the code's judge what outranks a code comment (#1357).
-const commentNotSpec = "## A code comment is not the spec\n\nThe issue's text and the person's answer in it outrank a comment in the code. A comment calling a behaviour intended is the code's words, not the spec: it does not make a finding against the issue's spec go away. Drop a finding for a comment only when no spec contradicts it, for instance when the issue is silent on the behaviour.\n"
-
 // judgeQuestion is what the judge of an important finding is asked when its
 // lens names no question of its own: whether the code fails.
 const judgeQuestion = "Is this finding about the code true: does the code quoted, as it reads, fail the way the finding says? Answer no if it is not a defect, if the code shown handles it, or if the finding only guesses."
@@ -746,7 +737,7 @@ type Lens struct {
 	Cites   string `yaml:"cites"`   // claim: each finding quotes a claim of the author, found again in what they said, or is dropped
 	Judge   struct {
 		Question string `yaml:"question"` // empty: judgeQuestion
-		Reads    string `yaml:"reads"`    // issue: the issues the change closes; code: the code a spec's finding stands on
+		Reads    string `yaml:"reads"`    // code: the code a spec's finding stands on
 	} `yaml:"judge"`
 	// nit: its findings are nits but those its judge keeps, which warn,
 	// asked of the developer; one the judge cannot tell stays a nit.
@@ -1041,10 +1032,9 @@ func capped(s Settings, c candidates) candidates {
 	return c
 }
 
-// askJudges puts each important finding of a review to the judge, a
-// question each, numbered from n on; one judged before, the same finding
-// on the same patch, keeps its verdict, its judge not asked again
-// (ADR-0050, step 6).
+// askJudges puts each important finding of a spec's review to the judge,
+// a question each, numbered from n on. Only a spec's lenses are asked as
+// parts: a change has one reader, which no judge checks (docs/adr/0078 §2).
 func askJudges(runDir, repo string, s Settings, st state, c *candidates, n *int) error {
 	lensOf := lensReader(repo)
 	var judged []Finding
@@ -1059,39 +1049,11 @@ func askJudges(runDir, repo string, s Settings, st state, c *candidates, n *int)
 		if err != nil {
 			return err
 		}
-		if st.Spec == nil {
-			same := sameAs(repo, st, s, f, l)
-			if c.Same == nil {
-				c.Same = map[string]reviewmark.Answered{}
-			}
-			c.Same[JudgeKey(f)] = same
-			if before, ok := judgedBefore(st.Record, f.Lens, same, judgeFloor(s)); ok {
-				if c.Reused == nil {
-					c.Reused = map[string]reviewmark.Answered{}
-				}
-				c.Reused[JudgeKey(f)] = before
-				continue
-			}
-		}
 		question := l.Judge.Question
 		if question == "" {
 			question = judgeQuestion
 		}
-		var m string
-		switch {
-		case st.Spec != nil:
-			m = specMaterial(repo, st, s, f, l.Judge.Reads == "code")
-		case l.Judge.Reads == "issue" && issueOf(st, f.Cause.Path) == nil: // one quoting an issue is shown it already
-			m = material(repo, st, s, f) + "\n" + whatFor(st.Issues, st.Beyond)
-		default:
-			m = material(repo, st, s, f)
-			if st.Spec == nil && l.Judge.Reads != "issue" && issueOf(st, f.Cause.Path) == nil && len(st.Issues) > 0 {
-				m += "\n" + whatFor(st.Issues, st.Beyond) // the spec, to weigh a comment against
-			}
-		}
-		if st.Spec == nil && len(st.Issues) > 0 { // only where the material holds the spec
-			m += "\n" + commentNotSpec
-		}
+		m := specMaterial(repo, st, s, f, l.Judge.Reads == "code")
 		*n++
 		key := fmt.Sprintf("%02d", *n)
 		dir := filepath.Join(runDir, "in", "judge", key)
@@ -1099,15 +1061,9 @@ func askJudges(runDir, repo string, s Settings, st state, c *candidates, n *int)
 			return err
 		}
 		question = strings.Join(strings.Fields(question), " ")
-		if s.JudgeReadRounds > 0 && st.Spec == nil { // the code's judge may read first (ADR-0045)
-			if err := (reading{Question: question, Material: m, Cause: f.Cause.Path}).write(dir, s, st.Head); err != nil {
-				return err
-			}
-		} else {
-			data, _ := json.Marshal(map[string]string{"question": question, "material": m}) // JSON, which YAML reads: code quoted may start a line with a tab
-			if err := os.WriteFile(filepath.Join(dir, "question.yaml"), data, 0o644); err != nil {
-				return err
-			}
+		data, _ := json.Marshal(map[string]string{"question": question, "material": m}) // JSON, which YAML reads: code quoted may start a line with a tab
+		if err := os.WriteFile(filepath.Join(dir, "question.yaml"), data, 0o644); err != nil {
+			return err
 		}
 		c.Asked = append(c.Asked, JudgeKey(f)+"\x00"+key)
 	}
@@ -1129,15 +1085,16 @@ const (
 	onUnfound = "unfound"
 )
 
-// found reads one finding a lens answered, and finds its quotes again: its
-// cause in the file at the head of the range, or among the lines the change
-// removed; its symptom, when it gives one, in its file. Related: its cause
-// lies on a line the change added or removed, on a kept line beside a
-// removal, or on one using what a removed line of its function tested or
-// assigned, or one a claim of the author's the change does not hold
-// quotes, the side it lies on said. on, when set, looks on that side
-// alone: a block found before is the change's only where it was found
-// (#570). why says why it is dropped.
+// found reads one finding and finds its quote again. A spec lens's
+// answer is found in the spec (inSpec). A block a review of the change
+// recorded is found again by standing (#326): its cause in the file at the
+// head of the range, or among the lines the change removed. Related: its
+// cause lies on a line the change added or removed, on a kept line beside
+// a removal, on one using what a removed line of its function tested or
+// assigned, or, found on a claim before, anywhere in the file, the side it
+// lies on said. on, when set, looks on that side alone: a block found
+// before is the change's only where it was found (#570). why says why it
+// is dropped.
 func found(repo string, st state, lens string, cites bool, v any, on string) (Finding, string) {
 	var raw struct {
 		Severity string `json:"severity"`
@@ -1180,19 +1137,6 @@ func found(repo string, st state, lens string, cites bool, v any, on string) (Fi
 	f.Cause = Quote{Path: clean(raw.Cause.Path), Quote: raw.Cause.Quote}
 	if st.Spec != nil {
 		return inSpec(repo, st, f)
-	}
-	// A cause quoted from the issue the change closes: what it asks and the
-	// change does not do, the author's to do (#126).
-	if strings.HasPrefix(f.Cause.Path, "#") {
-		is := issueOf(st, f.Cause.Path)
-		if is == nil {
-			return f, fmt.Sprintf("its cause names %s, not an issue the change closes", f.Cause.Path)
-		}
-		if len(locate(strings.Split(is.Text, "\n"), f.Cause.Quote)) == 0 {
-			return f, fmt.Sprintf("its cause is not found in %s, as the lenses were given it", f.Cause.Path)
-		}
-		f.Where, f.Related, f.Symptom = f.Cause.Path, true, nil
-		return f, ""
 	}
 	// A file the change moved is found on its new path, quoted on its old
 	// one (#358): its lines, kept or removed, are there.
@@ -1246,7 +1190,7 @@ func found(repo string, st state, lens string, cites bool, v any, on string) (Fi
 	// lines it added, a grid drawn above an `.alpha(…)` it did not touch —,
 	// never outside it, on code the default branch lacks. On a line the
 	// diff does not show, it stays in the summary.
-	if f.Where == "" && head && (f.Claim != "" || on == onClaim) && len(places) > 0 {
+	if f.Where == "" && on == onClaim && len(places) > 0 {
 		f.Where, f.Related, f.Side = fmt.Sprintf("%s:%d", f.Cause.Path, places[0].From), true, onClaim
 	}
 	if f.Where == "" && len(places) > 0 {
@@ -1263,128 +1207,7 @@ func found(repo string, st state, lens string, cites bool, v any, on string) (Fi
 		f.Where, f.Related, f.Side, f.Unfound, f.Symptom = f.Cause.Path, true, onUnfound, why, nil
 		return f, ""
 	}
-	// A question is the change's to raise, or nobody's: dropped, said.
-	if f.Decision != "" && !f.Related {
-		return f, "a question on what the change does not touch: the change's to raise, or nobody's"
-	}
-	if f.Symptom != nil {
-		f.Symptom.Path = clean(f.Symptom.Path)
-		if to, ok := st.Change.Moved[f.Symptom.Path]; ok {
-			f.Symptom.Path = to
-		}
-		text, ok := fileAt(repo, st.Head, f.Symptom.Path)
-		if !ok || len(locate(strings.Split(text, "\n"), f.Symptom.Quote)) == 0 {
-			why := fmt.Sprintf("its symptom is not found in %s as it reads", f.Symptom.Path)
-			if f.Severity != "important" {
-				return f, why
-			}
-			f.Symptom, f.Unfound = nil, why+": left out, the finding judged on its cause" // its cause stands
-		}
-	}
 	return f, ""
-}
-
-// material is what the judge reads of a finding: the finding, the code it
-// stands on (reach), and what the change did near its cause.
-func material(repo string, st state, s Settings, f Finding) string {
-	var b strings.Builder
-	fmt.Fprintf(&b, "## The finding\n\n%s: %s\n\nWhy: %s\n", f.Severity, f.Title, f.Why)
-	claim := func() {
-		if f.Claim != "" {
-			fmt.Fprintf(&b, "\nThe author's claim it contradicts, quoted from what they said:\n\n> %s\n", strings.ReplaceAll(f.Claim, "\n", "\n> "))
-		}
-	}
-	if f.Side == onUnfound {
-		claim()
-		return misquoted(repo, st, s, f, &b)
-	}
-	_, line, _ := strings.Cut(f.Where, ":")
-	at := 1
-	fmt.Sscan(line, &at)
-	fmt.Fprintf(&b, "\nIts cause, quoted:\n\n```\n%s\n```\n", strings.TrimSpace(f.Cause.Quote))
-	claim()
-	// A cause quoted from an issue: the issue, and the change it is
-	// compared with: the whole range, base..head, commits reviewed before
-	// included, so a part one of them did is not missing; up to code-lines-max.
-	if is := issueOf(st, f.Cause.Path); is != nil {
-		b.WriteString("\n" + whatFor([]ClosedIssue{*is}, st.Beyond))
-		if diff, err := git(repo, "diff", "-U1", "--no-color", "--no-ext-diff", "--find-renames", st.Base, st.Head, "--"); err == nil {
-			fmt.Fprintf(&b, "\n## The whole change: every commit of the merge request, those reviewed before too\n\n```diff\n%s```\n", capLines(diff, s.CodeLinesMax, "the change is cut here, past code-lines-max"))
-		}
-		// workline's own last commits, past the head: the lenses never see
-		// them, yet they may do what the issue asks (a CHANGELOG fixed).
-		if st.OwnTip != "" && len(st.OwnFiles) > 0 {
-			// Their own patches, oldest first: never what a merge of the base brought.
-			if diff, err := git(repo, append([]string{"log", "-p", "-U1", "--reverse", "--first-parent", "--no-merges", "--format=", "--no-color", "--no-ext-diff", "--find-renames", st.Head + ".." + st.OwnTip, "--"}, st.OwnFiles...)...); err == nil && diff != "" {
-				fmt.Fprintf(&b, "\n## The merge request's last commits, workline's own, after the head: part of the change too\n\n```diff\n%s```\n", capLines(diff, s.CodeLinesMax, "the change is cut here, past code-lines-max"))
-			}
-		}
-		return b.String()
-	}
-	symptomAt := 0
-	if f.Symptom != nil {
-		text, _ := fileAt(repo, st.Head, f.Symptom.Path)
-		if p := locate(strings.Split(text, "\n"), f.Symptom.Quote); len(p) > 0 {
-			symptomAt = p[0].From
-		}
-	}
-	b.WriteString(reach(repo, st.Head, s.Tests, f, at, symptomAt, s.JudgeLinesMax))
-	if diff, err := git(repo, append([]string{"diff", "-U3", "--no-color", "--no-ext-diff", "--find-renames", st.Base, st.Head, "--"}, pathspec([]File{st.Change.file(f.Cause.Path)})...)...); err == nil && diff != "" {
-		near, far := hunksNear(diff, at, nearCause)
-		fmt.Fprintf(&b, "\n## What the change did to %s, near the cause\n\n", f.Cause.Path)
-		if near != "" {
-			fmt.Fprintf(&b, "```diff\n%s```\n", capLines(near, 200, "cut"))
-		} else {
-			fmt.Fprintf(&b, "Nothing within %d lines of it.\n", nearCause)
-		}
-		if far > 0 {
-			fmt.Fprintf(&b, "\n(%d %s further from the cause not shown.)\n", far, plural(far, "hunk", "hunks"))
-		}
-	}
-	return b.String()
-}
-
-// nearCause is how far from a finding's cause, in lines, a hunk of the
-// change is shown to its judge: what the change did there, not the whole
-// file's diff at every call (#147).
-const nearCause = 40
-
-// hunksNear keeps of one file's diff its header and the hunks whose lines,
-// at the head, come within `within` lines of line at; far counts the others.
-func hunksNear(diff string, at, within int) (near string, far int) {
-	var head strings.Builder
-	var hunks []string
-	for _, l := range strings.SplitAfter(diff, "\n") {
-		switch {
-		case strings.HasPrefix(l, "@@"):
-			hunks = append(hunks, l)
-		case len(hunks) == 0:
-			head.WriteString(l)
-		default:
-			hunks[len(hunks)-1] += l
-		}
-	}
-	var kept strings.Builder
-	for _, h := range hunks {
-		from, n := 0, 1 // "@@ -a,b +from,n @@"
-		if _, plus, ok := strings.Cut(h, " +"); ok {
-			r, _, _ := strings.Cut(plus, " ")
-			first, count, has := strings.Cut(r, ",")
-			fmt.Sscan(first, &from)
-			if has {
-				fmt.Sscan(count, &n)
-			}
-		}
-		if at+within < from || at-within > from+max(n, 1)-1 {
-			far++
-			continue
-		}
-		kept.WriteString(h)
-	}
-	if kept.Len() == 0 {
-		return "", far
-	}
-	return head.String() + kept.String(), far
 }
 
 func plural(n int, one, many string) string {
@@ -1422,6 +1245,15 @@ func settle(runDir, repo string, s Settings) int {
 	return 0
 }
 
+// judgeFloor is the independence a verification needs: judge-at-least.
+func judgeFloor(s Settings) string {
+	floor := s.JudgeAtLeast
+	if floor == "" {
+		floor = "context"
+	}
+	return floor
+}
+
 // settled is one review settled from the judge's answers: its verdict, and
 // what it proposes.
 func settled(runDir, repo string, s Settings, st state, c candidates) (Review, []intent.Intention, error) {
@@ -1432,38 +1264,10 @@ func settled(runDir, repo string, s Settings, st state, c candidates) (Review, [
 	}
 	floor := judgeFloor(s)
 	unjudged := 0 // findings the judge was not asked of, the run's tokens spent
-	reused := 0   // findings judged before on the same patch, their verdicts kept (ADR-0050, step 6)
 	var readsDone []JudgeRead
-	var judged []reviewmark. // the findings the judge kept or dropped (ADR-0046)
-					Answered
-	// Each keyed by what it was judged on, so the same finding on the same
-	// patch is not judged again; a yes keeps its independence, a no its
-	// reason (ADR-0050, step 6).
-	answered := func(f Finding, a readAnswer, yes bool, why string) {
-		same := c.Same[JudgeKey(f)]
-		j := reviewmark.Answered{Lens: f.Lens, Where: f.Where, At: st.Head, Patch: same.Patch, Finding: same.Finding, Yes: yes, Finder: a.Author, Judge: a.Model, Title: f.Title}
-		if yes {
-			j.Level = a.Level
-		} else {
-			j.Why = oneLine(why, 200)
-		}
-		judged = append(judged, j)
-	}
 	verify := func(l []Finding) []Finding {
 		var kept []Finding
 		for _, f := range l {
-			if before, ok := c.Reused[JudgeKey(f)]; ok {
-				reused++
-				again := fmt.Sprintf("judged reviewing %s: the same finding on the same patch, not judged again", short(before.At))
-				if before.Yes {
-					f.Verified, f.Level = fmt.Sprintf("verified, independence: %s (%s → %s), %s", before.Level, before.Finder, before.Judge, again), before.Level
-					kept = append(kept, f)
-					continue
-				}
-				c.Logged = append(c.Logged, verdict.Finding{Rule: "finding-judged-no", Level: "warn",
-					Message: fmt.Sprintf("dropped, from the %s lens: %q at %s — the judge said no, %s: %s", f.Lens, f.Title, f.Where, again, before.Why)})
-				continue
-			}
 			key, ok := keys[JudgeKey(f)]
 			if !ok {
 				kept = append(kept, f) // a nit: reported as found
@@ -1511,13 +1315,11 @@ func settled(runDir, repo string, s Settings, st state, c candidates) (Review, [
 				}
 				c.Logged = append(c.Logged, verdict.Finding{Rule: "finding-judged-no", Level: "warn",
 					Message: fmt.Sprintf("dropped, from the %s lens: %q at %s — the judge: %s (%s)", f.Lens, f.Title, f.Where, reason, who)})
-				answered(f, a, false, a.Why)
 				continue
 			case judgepick.Levels[a.Level] < judgepick.Levels[floor] && (f.Related || judgepick.Levels[a.Level] < judgepick.Levels[s.JudgeAtLeast]):
 				f.Verified, f.Level = fmt.Sprintf("not verified: the judge stood at %s, below %s (%s)", a.Level, floor, a.Why), a.Level
 			default:
 				f.Verified, f.Level = "verified, "+who+read, a.Level
-				answered(f, a, true, "")
 			}
 			kept = append(kept, f)
 		}
@@ -1589,17 +1391,11 @@ func settled(runDir, repo string, s Settings, st state, c candidates) (Review, [
 		}
 		v.Record.Blocks = blocks
 		v.Record.Judged = slices.Clone(v.Record.Judged)
-		for _, j := range judged { // one answer a finding at a head: the same asked again is not a second act
-			if !slices.Contains(v.Record.Judged, j) {
-				v.Record.Judged = append(v.Record.Judged, j)
-			}
-		}
 	}
 	v.Record.Owed = false // the lenses were asked: a rule holds them no more
 	everyLens(st, &v, len(c.Failed) == 0)
 	v.Calls = spent(runDir, st, c)
 	v.Reads = readsDone
-	v.Reused = reused
 	v.Status = status(v.Findings)
 	var kept *reviewmark.Answered
 	v.Kept, v.KeptAt, kept = st.keptAnswer(runDir)
@@ -1855,9 +1651,6 @@ func summary(v Review, failed, unjudged int) string {
 	}
 	if v.Parts > 1 {
 		s += fmt.Sprintf("; read in %d parts, the change too large for one call", v.Parts)
-	}
-	if n := v.Reused; n > 0 {
-		s += fmt.Sprintf("; %d %s judged before on the same patch: %s kept, not judged again", n, plural(n, "finding", "findings"), plural(n, "its verdict", "their verdicts"))
 	}
 	switch {
 	case v.Complete:
@@ -2425,30 +2218,4 @@ func readJSON(path string, v any) error {
 func fail(err error) int {
 	fmt.Fprintln(os.Stderr, "reviewer:", err)
 	return 99
-}
-
-// misquoted is what the judge reads of an important finding whose cause
-// is not found again: its quote, said not found, the file at the head,
-// and what the change did to it. A no quotes the lines that refute it.
-func misquoted(repo string, st state, s Settings, f Finding, b *strings.Builder) string {
-	fmt.Fprintf(b, "\nIts cause, as the lens quoted it, is not found again in %s at the head: the quote may be wrong, the defect still there. Judge the finding on the file and the change below, not on the quote:\n\n```\n%s\n```\n", f.Cause.Path, strings.TrimSpace(f.Cause.Quote))
-	if text, ok := fileAt(repo, st.Head, f.Cause.Path); ok {
-		lines := strings.Split(strings.TrimSuffix(text, "\n"), "\n")
-		to := len(lines)
-		if s.JudgeLinesMax > 0 {
-			to = min(to, s.JudgeLinesMax)
-		}
-		fmt.Fprintf(b, "\n### %s, lines %d to %d: the file at the head\n\n```\n", f.Cause.Path, 1, to)
-		for n := 1; n <= to; n++ {
-			fmt.Fprintf(b, "%d  %s\n", n, lines[n-1])
-		}
-		b.WriteString("```\n")
-		if to < len(lines) {
-			fmt.Fprintf(b, "\n(%d lines more, past judge-lines-max, not shown.)\n", len(lines)-to)
-		}
-	}
-	if diff, err := git(repo, append([]string{"diff", "-U3", "--no-color", "--no-ext-diff", "--find-renames", st.Base, st.Head, "--"}, pathspec([]File{st.Change.file(f.Cause.Path)})...)...); err == nil && diff != "" {
-		fmt.Fprintf(b, "\n## What the change did to %s\n\n```diff\n%s```\n", f.Cause.Path, capLines(diff, 200, "the change is cut here, past 200 lines"))
-	}
-	return b.String()
 }

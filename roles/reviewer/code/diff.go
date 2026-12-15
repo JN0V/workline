@@ -77,17 +77,6 @@ func pathspec(files []File) []string {
 	return out
 }
 
-// file is a file at its path now, with where it was when the change
-// moved it.
-func (c Change) file(path string) File {
-	for from, to := range c.Moved {
-		if to == path {
-			return File{Path: path, Was: from}
-		}
-	}
-	return File{Path: path}
-}
-
 // exposed is how many kept lines either side of a removal count as the
 // change, a unified diff's default context: a guard removed leaves the
 // lines it guarded exposed, and a finding quotes those (#224). A hunk
