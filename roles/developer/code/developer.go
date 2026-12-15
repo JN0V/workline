@@ -156,17 +156,11 @@ func holds(files []string, p string) bool {
 // repoFiles are the files the repository's index holds, nil when they
 // cannot be read.
 func repoFiles(repo string) []string {
-	out, err := gitcmd.Trimmed(repo, "ls-files", "-z")
+	files, err := gitcmd.Paths(repo, "ls-files")
 	if err != nil {
 		return nil
 	}
-	files := []string{}
-	for _, f := range strings.Split(out, "\x00") {
-		if f != "" {
-			files = append(files, f)
-		}
-	}
-	return files
+	return append([]string{}, files...)
 }
 
 // overlap is the first path of a under or over one of b's, "" when none.

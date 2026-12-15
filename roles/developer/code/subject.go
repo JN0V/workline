@@ -202,13 +202,13 @@ func draftCode(repo, at, on string, b Bounds) []string {
 	if at == "" || on == "" || at == on {
 		return nil
 	}
-	out, err := gitcmd.Trimmed(repo, "diff", "--name-only", at+"..."+on)
+	files, err := gitcmd.Paths(repo, "diff", "--name-only", at+"..."+on)
 	if err != nil {
 		return nil
 	}
 	var code []string
-	for _, f := range strings.Split(out, "\n") {
-		if f != "" && !b.tests().Test(f) {
+	for _, f := range files {
+		if !b.tests().Test(f) {
 			code = append(code, f)
 		}
 	}

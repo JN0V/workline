@@ -271,11 +271,11 @@ func broughtBy(repo, head, base string) ([]string, error) {
 	if err != nil {
 		return nil, fmt.Errorf("where the branch forked from the base: %w", err)
 	}
-	out, err := gitcmd.Trimmed(repo, "diff", "--name-only", "--no-renames", "--diff-filter=d", "-z", fork, base)
+	files, err := gitcmd.Paths(repo, "diff", "--name-only", "--no-renames", "--diff-filter=d", fork, base)
 	if err != nil {
 		return nil, fmt.Errorf("the files the base changed since the branch forked: %w", err)
 	}
-	return strings.FieldsFunc(out, func(r rune) bool { return r == 0 }), nil
+	return files, nil
 }
 
 // conflictHolds is who asks a merge round: the base, by its conflict.

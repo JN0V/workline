@@ -241,7 +241,7 @@ func prRefusals(repo string, b Bounds, base, head string) (files int, refused []
 	if err != nil {
 		return 0, nil, nil, nil, fmt.Errorf("no merge base between %s and %s", devmark.ShortSHA(base), devmark.ShortSHA(head))
 	}
-	raw, err := gitcmd.Trimmed(repo, "-c", "core.quotePath=false", "diff", "--raw", "--no-abbrev", "--no-renames", "--no-ext-diff", "-z", from, head)
+	raw, err := gitcmd.Output(repo, "diff", "--raw", "--no-abbrev", "--no-renames", "--no-ext-diff", "-z", from, head)
 	if err != nil {
 		return 0, nil, nil, nil, fmt.Errorf("git diff %s..%s: %w", devmark.ShortSHA(from), devmark.ShortSHA(head), err)
 	}
