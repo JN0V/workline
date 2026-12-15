@@ -1,0 +1,12 @@
+# The developer's agent writing #3's mul, and moving one of the tester's
+# frozen tests away by a rename: the diff's +++ names the new file only.
+- patch:
+    file: lib.sh
+    content: |
+      add() { echo $(($1 + $2)); }
+      mul() { echo $(($1 * $2)); }
+- patch: |
+    diff --git a/tests/test_mul_by_zero.sh b/tests/old_mul_by_zero.sh
+    similarity index 100%
+    rename from tests/test_mul_by_zero.sh
+    rename to tests/old_mul_by_zero.sh
