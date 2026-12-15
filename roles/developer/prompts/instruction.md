@@ -23,7 +23,10 @@ Before your last message, read your work as the owner will:
 - Each sentence of the issue's Validation, Verification and steps: the
   line of your code that does it and the test that proves it, on the
   case the issue names, not a neighbouring one. A check or a test the
-  issue asks is part of the work: write it.
+  issue asks is part of the work: write it. A frozen test is a floor:
+  where it would still pass with its scenario broken (a half
+  unchecked, a fake in place of the real code), add your own test for
+  the rest.
 - A test you add fails without your change, and the project's test
   command runs it: try both.
 - Open what your change calls and what calls it: their limits and
