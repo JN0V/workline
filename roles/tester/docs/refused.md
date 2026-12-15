@@ -6,7 +6,7 @@ sources:
   - roles/tester/code/said.go#sayBlock
   - roles/tester/code/write.go#toMend
   - roles/tester/code/notrun.go#notRun
-  - roles/tester/code/kept.go#guardsOf
+  - roles/tester/code/covers.go#guardsOf
   - internal/base/verdict/outcome.go#machineKinds
 checked: d6ed7459e
 verified: agent:claude-code

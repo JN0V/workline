@@ -71,7 +71,6 @@ sources:
   - roles/tester/code/frozen.go
   - roles/tester/code/green.go
   - roles/tester/code/judged.go
-  - roles/tester/code/kept.go
   - roles/tester/code/needs.go
   - roles/tester/code/objection.go
   - roles/tester/code/proof.go

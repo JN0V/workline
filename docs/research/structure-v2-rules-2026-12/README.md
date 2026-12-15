@@ -10,7 +10,7 @@ sources:
   - roles/product-owner/code/productowner.go
   - roles/reviewer/code/verify.go
   - roles/reviewer/code/weigh.go
-  - roles/tester/code/kept.go
+  - roles/tester/code/covers.go
   - roles/tester/code/objection.go
   - tests/imports_check_test.go
 checked: 624716770
