@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/runner/worktree"
@@ -279,20 +280,21 @@ func mergeOnto(repo string, home, start []string, saved, from string) error {
 	if _, err := Git(repo, nil, start...); err != nil {
 		return err // refused: nothing moved
 	}
-	unmerged, err := Git(repo, nil, "diff", "--name-only", "--diff-filter=U")
-	if err != nil || unmerged == "" {
+	files, err := gitcmd.Paths(repo, "diff", "--name-only", "--diff-filter=U")
+	if err != nil || len(files) == 0 {
 		return err
 	}
+	unmerged := strings.Join(files, ", ")
 	back := [][]string{{"reset", "-q"}, append([]string{"checkout", "-q", "-f"}, home...)}
 	for _, s := range back {
 		if _, err := Git(repo, nil, s...); err != nil {
-			return fmt.Errorf("the code conflicts with %s on %s, and the working tree is not put back: %w", Short(from), strings.ReplaceAll(unmerged, "\n", ", "), err)
+			return fmt.Errorf("the code conflicts with %s on %s, and the working tree is not put back: %w", Short(from), unmerged, err)
 		}
 	}
 	if _, err := Git(repo, strings.NewReader(saved), "apply", "--binary", "-"); err != nil {
-		return fmt.Errorf("the code conflicts with %s on %s, and its change is not put back in the working tree: %w", Short(from), strings.ReplaceAll(unmerged, "\n", ", "), err)
+		return fmt.Errorf("the code conflicts with %s on %s, and its change is not put back in the working tree: %w", Short(from), unmerged, err)
 	}
-	return fmt.Errorf("the code, written on %s, conflicts with what the base changed since in %s: nothing committed, the working tree as it was", Short(from), strings.ReplaceAll(unmerged, "\n", ", "))
+	return fmt.Errorf("the code, written on %s, conflicts with what the base changed since in %s: nothing committed, the working tree as it was", Short(from), unmerged)
 }
 
 // slugify keeps a branch name to lowercase letters, digits and dashes.
