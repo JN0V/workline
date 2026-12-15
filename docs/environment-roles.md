@@ -1,6 +1,6 @@
 ---
 sources:
-  - internal/runner/engine.go#scriptEnv
+  - internal/runner/steps.go#scriptEnv
   - internal/runner/result.go#AIWaitsReady
   - internal/base/inputname/inputname.go#DraftInput
   - internal/forge/retry.go#LineEnv
