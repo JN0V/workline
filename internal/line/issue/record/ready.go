@@ -35,6 +35,13 @@ func Readied(is forge.Issue) bool {
 	return slices.Contains(is.Labels, LabelReady) || slices.Contains(is.Labels, LabelNeedsTests)
 }
 
+// Offered says whether an issue may be offered to whoever builds next:
+// ready, not blocked (ADR-0059), waiting on no open issue, no parent
+// (ADR-0028, ADR-0029).
+func Offered(is forge.Issue, open map[int]bool) bool {
+	return slices.Contains(is.Labels, LabelReady) && !slices.Contains(is.Labels, LabelBlocked) && !Parked(is) && len(Waiting(is, open)) == 0 && len(Parts(is)) == 0
+}
+
 // Accepted says whether a person accepted an issue's drafts, by its label
 // — read on the issue, never taken from a proposal.
 func Accepted(is forge.Issue) bool {

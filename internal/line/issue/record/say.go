@@ -157,6 +157,14 @@ func IssueList(ids []int) string {
 	return strings.Join(out, ", ")
 }
 
+// Plural says a count of a thing: "1 day", "14 days".
+func Plural(n int, thing string) string {
+	if n == 1 {
+		return "1 " + thing
+	}
+	return fmt.Sprintf("%d %ss", n, thing)
+}
+
 // fold is a long part folded: its summary in one line, its body shown on
 // a click.
 func fold(summary, body string) string {
