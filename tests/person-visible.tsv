@@ -489,7 +489,7 @@ fact	internal/line/issue/record/say.go	Offer	"Split it into %d issues, each link
 fact	internal/line/issue/record/say.go	Offer	"Take off the link the role set to %s."
 judgement	internal/line/issue/record/say.go	Offer	"it looks like a duplicate of #%d"
 fact	internal/line/issue/record/say.go	Offer	"what it asks looks done already"
-fact	internal/line/issue/record/scenarios.go	(package)	" names no scenario the tester reads"
+fact	internal/line/issue/record/refine.go	(package)	" names no scenario the tester reads"
 fact	roles/product-owner/code/acts/scenarios_acts.go	ScenariosUnreadTask	" in that form, from their words, with `correct: [validation]`. It is proposed for their yes, theirs kept until then.\n"
 fact	roles/product-owner/code/acts/scenarios_acts.go	ScenariosUnreadTask	" in that form, its meaning unchanged.\n"
 fact	roles/product-owner/code/acts/scenarios_acts.go	ScenariosUnreadTask	": rewrite it so a test names each. The form: each scenario a bullet "

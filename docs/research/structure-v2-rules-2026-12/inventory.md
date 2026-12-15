@@ -11,7 +11,7 @@ sources:
   - roles/product-owner/code/acts/ledger.go
   - internal/line/issue/record/proof.go
   - roles/product-owner/code/acts/repeat.go
-  - internal/line/issue/record/scenarios.go
+  - internal/line/issue/record/refine.go
   - internal/line/issue/record/size.go
   - internal/line/issue/record/spec.go
   - roles/product-owner/code/acts/write.go
