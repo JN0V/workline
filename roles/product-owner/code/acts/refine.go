@@ -413,6 +413,27 @@ func Refine(body string, c record.Proposal, role string) (string, []string, []st
 	return worktext.WithFooter(withBreak(body), footer), added, kept
 }
 
+// WithVerification is a body with text as its Verification, the tester's:
+// added where it is missing or empty, its own or the product owner's
+// (TestersToWrite) rewritten; a person's is kept word for word, and
+// changed is false.
+func WithVerification(body, text string, po *record.State) (out string, changed bool) {
+	if !record.TestersToWrite(body, po) {
+		return body, false
+	}
+	old := worktext.ByMeaning(body)[worktext.Verification]
+	c := record.Proposal{Verification: record.TesterMarker + "\n\n" + strings.TrimSpace(text)}
+	if strings.TrimSpace(old.Text) != "" {
+		c.Revise = []string{old.Heading}
+	}
+	out, added, _ := Refine(body, c, TesterRole)
+	return out, len(added) > 0
+}
+
+// TesterRole is the role that writes an issue's Verification, from its
+// acceptance tests, as a human tester writes the test plan (ADR-0066).
+const TesterRole = "tester"
+
 // keepsLines says whether text holds each line of old that is not blank,
 // as a line of its own, word for word: what it changes is only added.
 func keepsLines(old, text string) bool {
@@ -616,4 +637,84 @@ func refined(c record.Proposal) string {
 		said = append(said, "Not proposed: a close of it as done, "+closeBesideRefine+".")
 	}
 	return strings.Join(said, " ") + " See the issue's edit history."
+}
+
+// ScenariosUnreadTask tells the agent, on an issue whose Validation no
+// test can name, how it answers: a `refine` rewriting the Validation
+// when it is its own, which the spec reviewer reads; a proposal of its
+// scenarios otherwise, left for the person's yes. Nothing holds a ready
+// on it: a person's prose goes to its tests as written, the tester
+// naming its scenarios.
+func ScenariosUnreadTask(own bool) string {
+	s := "I" + record.ScenariosNoneSilent[1:] + ": rewrite it so a test names each. The form: each scenario a bullet " + worktext.ScenarioForm + ". "
+	if own {
+		return s + "It is yours to rewrite: answer with a `refine` giving its whole new " + worktext.Name(worktext.Validation) + " in that form, its meaning unchanged.\n"
+	}
+	return s + "It is a person's, never written over: propose its scenarios — a `refine` giving its whole " + worktext.Name(worktext.Validation) +
+		" in that form, from their words, with `correct: [validation]`. It is proposed for their yes, theirs kept until then.\n"
+}
+
+// A correction the role proposes on a section of the person's part:
+// where the repository settles what a person wrote wrong, or a
+// person's Validation names no scenario the tester reads, the role gives
+// the corrected text in a `refine`, naming it in `correct`. It is never
+// written over theirs (section-kept): it is proposed on the issue, and a
+// person's yes (workline:accepted) writes it.
+
+// correctable are the meanings of the person's part a correction may be
+// proposed on: the Scope is the role's own to rewrite, the Verification
+// the tester's.
+var correctable = []worktext.Meaning{worktext.Need, worktext.Example, worktext.Steps, worktext.Validation}
+
+// corrections are the sections c names in Correct, by meaning or heading,
+// that body holds with text and c gives another text for: what it
+// proposes to correct, by heading.
+func corrections(body string, c record.Proposal) []string {
+	have := worktext.ByMeaning(body)
+	var out []string
+	for _, m := range correctable {
+		if !slices.ContainsFunc(c.Correct, func(n string) bool {
+			n = strings.TrimSpace(n)
+			return worktext.Meaning(strings.ToLower(n)) == m || worktext.MeaningOf(n) == m
+		}) {
+			continue
+		}
+		old, ok := have[m]
+		text := strings.TrimSpace(c.Text(m))
+		if !ok || strings.TrimSpace(old.Text) == "" || text == "" || record.Squeeze(StripDrafts(old.Text)) == record.Squeeze(text) {
+			continue
+		}
+		out = append(out, old.Heading)
+	}
+	return out
+}
+
+// splitCorrection splits a refine into what it writes now, facts, and the
+// correction it proposes, corr: the sections c.Correct names, their text
+// alone.
+func splitCorrection(body string, c record.Proposal, role string) (facts, corr record.Proposal) {
+	facts = c
+	corr = record.Proposal{Do: "refine", Issue: c.Issue, Why: c.Why, Correct: slices.Clone(c.Correct), Added: slices.Clone(c.Correct)}
+	for _, h := range c.Correct {
+		m := worktext.MeaningOf(h)
+		corr.SetText(m, c.Text(m))
+		facts.SetText(m, "")
+	}
+	facts.Correct = nil
+	_, facts.Added, _ = Refine(body, facts, role)
+	return facts, corr
+}
+
+// Own are the sections of a body the role rewrites to answer a person's
+// comment on its proposal (ADR-0038): those with text it may rewrite
+// (Rewritable).
+func Own(is forge.Issue, st *record.State) []string {
+	have := worktext.ByMeaning(is.Body)
+	var out []string
+	for _, m := range record.Layout() {
+		if s, ok := have[m]; ok && strings.TrimSpace(s.Text) != "" && record.Rewritable(is, st, m) {
+			out = append(out, s.Heading)
+		}
+	}
+	return out
 }

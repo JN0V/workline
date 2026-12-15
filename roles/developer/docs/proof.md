@@ -3,7 +3,6 @@ sources:
   - roles/developer/code/proof.go
   - roles/developer/code/developer.go
   - roles/tester/code/onchange.go
-  - roles/tester/code/missing.go
   - roles/tester/code/fresh.go
   - roles/developer/role.yaml
   - internal/line/issue/devmark

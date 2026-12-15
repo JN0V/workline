@@ -7,12 +7,14 @@ package contract
 import (
 	"fmt"
 	"slices"
+	"strings"
 	"sync"
 	"time"
 
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/docmark"
 	"github.com/JN0V/workline/internal/runner/judgemark"
 	"github.com/JN0V/workline/internal/runner/role"
 )
@@ -85,6 +87,21 @@ type Code struct {
 	// ClaimHours: the hours a claim with no pull request is kept, read
 	// from the role's settings.
 	ClaimHours func(settings map[string]any) int
+}
+
+// Review is what the engine and other roles ask of the role that reviews
+// a change: the reviewer's.
+type Review struct {
+	// ReviewedAll says whether the record a summary comment holds covers
+	// every commit base..head, by its id or its change's patch id (#1254).
+	ReviewedAll func(repo, base, head, summary string) (bool, error)
+	// RulesOn runs the reviewer's rules, no agent, on what head adds to
+	// base in repo, as the project sets them: the findings that block.
+	// Another role runs them on what it writes before the review (#1040).
+	RulesOn func(repo, base, head string) ([]verdict.Finding, error)
+	// ServeReads serves reads a judge asked, as a judge of the code's are:
+	// the text served, the lines it holds, each read refused with why.
+	ServeReads func(repo, rev, cause string, reads []judgemark.Read, left, linesMax int) (served string, lines int, refused []string)
 }
 
 // Registry holds roles by name.
@@ -315,6 +332,61 @@ type TestSettings struct {
 	Merged          map[string]any
 }
 
+// TestScope narrows a run to the folders a change touches (#703): Command,
+// holding `{packages}`, runs on the folders of Files that hold tests,
+// as the curator's proof command does. No Command naming `{packages}`,
+// or no such folder: the test command runs whole.
+//
+// Test and Runs: a flaky-n-of-n proof (ADR-0059, decision 4), the
+// command run Runs times on the one tree, `{test}` in it the test's name;
+// it stops at the first run not green or not passing Test.
+type TestScope struct {
+	Command string
+	Files   []string
+	Test    string
+	Runs    int
+}
+
+// TestOutcome is one run of the project's test command: the tests it reported
+// passed and red (failed, an error, or skipped), and why the command
+// exited non-zero, "" when it exited 0; At, the commit its fresh tree
+// checked out.
+type TestOutcome struct {
+	Passed []string
+	Red    []string
+	Exit   string
+	At     string
+	// Packages: the folders the scoped command ran on, `./`-prefixed;
+	// none when the test command ran whole.
+	Packages []string
+	// Runs: the runs made, the last one's tests above; 1 but for a
+	// Scope's Runs.
+	Runs int
+	// Missing: the tools its output says were missing, when not green
+	// (#760).
+	Missing []string
+}
+
+// Green says the run proves the change: tests reported, none red, the
+// command exited 0.
+func (o TestOutcome) Green() bool {
+	return len(o.Passed) > 0 && len(o.Red) == 0 && o.Exit == ""
+}
+
+// Passes says whether the run's report holds test, and passed: its id
+// whole, or its last part after a `.` or a `/` (`TestX` for
+// `pkg/x.TestX`).
+func (o TestOutcome) Passes(test string) (reported, passed bool) {
+	is := func(id string) bool {
+		return id == test || strings.HasSuffix(id, "."+test) || strings.HasSuffix(id, "/"+test)
+	}
+	if slices.ContainsFunc(o.Red, is) {
+		return true, false
+	}
+	ok := slices.ContainsFunc(o.Passed, is)
+	return ok, ok
+}
+
 // Tests is what the role that runs the project's tests offers, and that
 // role's name, one at most (Join); nil when none joined offers it.
 func (r *Registry) Tests() (*Tests, string) {
@@ -381,6 +453,47 @@ func BuiltinDocs() *Docs {
 	d, _ := builtins.Docs()
 	if d == nil {
 		panic("contract: no compiled-in role offers the docs")
+	}
+	return d
+}
+
+// DocsSample is what the weekly sample of the docs vouched for asks of the
+// role that keeps the docs (ADR-0014, step 4): a doc's sources at the commit it was checked at, a quote looked for in them,
+// a name looked for in the code, and its settings, as the role reads them.
+type DocsSample struct {
+	// Settings reads the role's settings, merged, as the sample reads them.
+	Settings func(merged map[string]any) (docmark.SampleView, error)
+	// SourcesAt reads a doc's sources at the commit each repository's
+	// `checked` names, at most limit characters; SourceFileAt one of them.
+	SourcesAt    func(repo string, d *docmark.Doc, limit int) (evidence []string, fits bool, err error)
+	SourceFileAt func(repo string, d *docmark.Doc, p string) (content, commit string, ok bool)
+	// QuoteIn says whether quote is in content, the file p, and in its code
+	// rather than a comment, and at which line; InCodeAt whether name is
+	// written in the code at rev.
+	QuoteIn  func(p, content, quote string) (found, code bool, line int)
+	InCodeAt func(repo, rev, name string) (bool, error)
+}
+
+// whole refuses a DocsSample missing a function.
+func (d *DocsSample) whole(name string) {
+	if d.Settings == nil || d.SourcesAt == nil ||
+		d.SourceFileAt == nil || d.QuoteIn == nil || d.InCodeAt == nil {
+		panic(fmt.Sprintf("contract: the role %q offers the docs' sample missing a function", name))
+	}
+}
+
+// DocsSample is what the role keeping the docs offers the sample, and its
+// name; nil when none joined offers it.
+func (r *Registry) DocsSample() (*DocsSample, string) {
+	return offered(r, func(role Role) *DocsSample { return role.DocsSample })
+}
+
+// BuiltinDocsSample is what the compiled-in role keeping the docs offers
+// the sample; none joined is a programming error.
+func BuiltinDocsSample() *DocsSample {
+	d, _ := builtins.DocsSample()
+	if d == nil {
+		panic("contract: no compiled-in role offers the docs' sample")
 	}
 	return d
 }

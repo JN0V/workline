@@ -11,12 +11,12 @@ sources:
   - roles/product-owner/code/acts/ask.go#RoundsMax
   - roles/product-owner/code/acts/board.go#NextMaxLimit
   - roles/product-owner/code/acts/board.go#StuckDaysLimit
-  - roles/product-owner/code/acts/repeat.go#RepeatedPercentMax
+  - roles/product-owner/code/acts/write.go#RepeatedPercentMax
   - internal/line/issue/record/assume.go#ReadWait
   - internal/line/issue/record/assume.go#Unanswered
   - internal/line/issue/record/assume.go#DraftsSince
   - internal/line/issue/record/assume.go#firstRead
-  - roles/product-owner/code/acts/size_acts.go#SplitOff
+  - roles/product-owner/code/acts/split.go#SplitOff
   - roles/product-owner/code/productowner.go#Settings
   - internal/base/verdict/cut.go#CutRule
 checked: cf8d4d9f

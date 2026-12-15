@@ -1,5 +1,5 @@
 ---
-sources: [roles/tester/code/write.go, roles/product-owner/code/acts/verification.go, internal/line/issue/record/spec.go, internal/runner/applier.go]
+sources: [roles/tester/code/write.go, roles/product-owner/code/acts/refine.go, internal/line/issue/record/spec.go, internal/runner/applier.go]
 checked: b85f39148
 verified: agent:claude-code
 ---

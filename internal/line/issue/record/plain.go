@@ -33,6 +33,10 @@ var opener = regexp.MustCompile(`(?m)^<!-- workline:(import|opened-by)=[^\n]*-->
 // importDigest is the digest an import's key holds of the text imported.
 var importDigest = regexp.MustCompile(`(?m)^<!-- workline:import=[^\n]*:([0-9a-f]{12}) -->[ \t\r]*$`)
 
+// Markup is what a reader does not read as words: a hidden comment, an
+// HTML tag around a fold.
+var Markup = regexp.MustCompile(`(?s)<!--.*?-->|</?(?:details|summary)[^>]*>`)
+
 // SplitTop splits a body at its first section heading, outside fenced
 // code: the text above, the rest from the heading.
 func SplitTop(body string) (top, rest string) {

@@ -21,6 +21,29 @@ func Parts(is forge.Issue) []int {
 	return SplitInto(is, nil)
 }
 
+// PartOf is the parent a split's part names, 0 for none (ParentOfPart).
+func PartOf(body string) int { return ParentOfPart(body) }
+
+// ParentOfPart is the parent a split's part names: the marker it was opened
+// with (SplitKey), else the line the engine writes first (ChildBody); 0
+// for none.
+func ParentOfPart(body string) int {
+	m := splitMarker.FindStringSubmatch(body)
+	if m == nil {
+		m = partOfLine.FindStringSubmatch(body)
+	}
+	if m == nil {
+		return 0
+	}
+	id, _ := strconv.Atoi(m[1])
+	return id
+}
+
+var (
+	splitMarker = regexp.MustCompile(`<!-- workline:split=(\d+)/`)
+	partOfLine  = regexp.MustCompile(`^\s*Part of #(\d+)\.`)
+)
+
 // SplitInto are its parts and the children the role's split recorded in
 // its state (st may be nil): never closed by the role, nor split again.
 func SplitInto(is forge.Issue, st *State) []int {

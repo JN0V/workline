@@ -157,6 +157,31 @@ func ReadTime(s string) (time.Time, bool) {
 	return time.Time{}, false
 }
 
+// Day reads a forge's time — RFC 3339 or YYYY-MM-DD — as its day in UTC;
+// "" when it does not read.
+func Day(s string) string {
+	if t, ok := ReadMoment(s); ok {
+		return t.UTC().Format(DateLayout)
+	}
+	return ""
+}
+
+// Moment reads a forge's time, RFC 3339 or YYYY-MM-DD; false when it is
+// neither.
+func Moment(s string) (time.Time, bool) { return ReadMoment(s) }
+
+// ReadMoment reads a forge's time, RFC 3339 or YYYY-MM-DD.
+func ReadMoment(s string) (time.Time, bool) {
+	s = strings.TrimSpace(s)
+	if t, err := time.Parse(time.RFC3339, s); err == nil {
+		return t, true
+	}
+	if t, err := time.Parse(DateLayout, s); err == nil {
+		return t, true
+	}
+	return time.Time{}, false
+}
+
 // ID is a pending proposal's key: its issue and kind, or the text an
 // issue to open would be opened from.
 func (q Pending) ID() string {

@@ -358,3 +358,66 @@ func reasons(intents []intent.Intention) []string {
 	}
 	return out
 }
+
+// keptPrefix opens the reason of a scenario kept as it is today. Beside
+// its tests, it makes them guards: green on the base, as they must be.
+const keptPrefix = "kept as today"
+
+// guardsOf are the tests the covers entries declare as guards, those of
+// a scenario kept as today, its reason saying so, and those scenarios.
+// A test another scenario's entry declares too is no guard: it must be
+// red for that one.
+func guardsOf(covers []declared) (ids, scenarios []string) {
+	kept := func(c declared) bool { return strings.HasPrefix(strings.ToLower(c.Reason), keptPrefix) }
+	for _, c := range covers {
+		if kept(c) && len(c.Tests) > 0 {
+			scenarios = append(scenarios, c.Scenario)
+			ids = append(ids, slices.DeleteFunc(slices.Clone(c.Tests), func(id string) bool {
+				return slices.ContainsFunc(covers, func(o declared) bool { return !kept(o) && slices.Contains(o.Tests, id) })
+			})...)
+		}
+	}
+	return ids, scenarios
+}
+
+// unprovenScenarios are the issue's scenarios, in its order, that no test
+// proves, each with its reason: said rather than tested, or not proven
+// (not declared, its tests green on the base), the fact said.
+func unprovenScenarios(t task, said, undeclared map[string]string) []testmark.Unproven {
+	var out []testmark.Unproven
+	for _, sc := range t.Scenarios {
+		if n, ok := said[sc.Name]; ok {
+			out = append(out, testmark.Unproven{Scenario: sc.Name, Why: strings.Join(strings.Fields(n), " ")})
+		} else if n, ok := undeclared[sc.Name]; ok {
+			out = append(out, testmark.Unproven{Scenario: sc.Name, Why: strings.Join(strings.Fields(n), " ")})
+		}
+	}
+	return out
+}
+
+// A Validation in prose (ADR-0078, decision 14): the issue names no
+// scenario, the agent reads it whole and names those it tests, each by
+// its covers entry. Those names are the scenarios the Draft, its record
+// and the Verification hold, as a person's named ones would be.
+
+// namedScenarios are the scenarios the covers entries name, in their
+// order, each once, its case aside.
+func namedScenarios(covers []declared) []worktext.Scenario {
+	var out []worktext.Scenario
+	for _, c := range covers {
+		name := scenarioName(c.Scenario)
+		if name == "" || slices.ContainsFunc(out, func(sc worktext.Scenario) bool { return sameScenario(sc.Name, name) }) {
+			continue
+		}
+		out = append(out, worktext.Scenario{Name: name})
+	}
+	return out
+}
+
+// unnamed is the finding of tests written for a Validation in prose with
+// no covers entry naming a scenario: the answer's to mend, asked again.
+func unnamed(issue int) verdict.Finding {
+	return verdict.Finding{Rule: "scenario-without-test", Where: fmt.Sprintf("#%d", issue),
+		Message: "the issue's " + worktext.Name(worktext.Validation) + " is prose and names no scenario: name each scenario your tests check, " +
+			"a covers entry each, `- covers: {scenario: <its name, yours>, tests: [<test id>]}`, or why one needs no new test, `reason:` in place of `tests:`"}
+}
