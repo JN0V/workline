@@ -65,6 +65,9 @@ record-forged	engine	internal/runner/attempt.go
 agent-asked-again	engine	internal/runner/call.go
 answer-mended	engine	internal/runner/call.go
 model-changed	engine	internal/runner/call.go
+judge-unavailable	engine	internal/runner/judge.go
+judged	engine	internal/runner/judge.go
+judged-no	engine	internal/runner/judge.go
 patch-as-comment	engine	internal/runner/ownbranch.go
 answer-mended	engine	internal/runner/parts.go
 intention-refused	engine	internal/runner/parts.go
@@ -359,9 +362,6 @@ ai-max-seconds	engine	internal/runner/engine.go
 ai-max-tokens	engine	internal/runner/engine.go
 config-invalid	engine	internal/runner/engine.go
 engine-error	engine	internal/runner/engine.go
-judge-unavailable	engine	internal/runner/engine.go
-judged	engine	internal/runner/engine.go
-judged-no	engine	internal/runner/engine.go
 candidate-unsupported	engine	internal/line/landing/follow.go
 closed	engine	internal/line/landing/follow.go
 conflict-unread	engine	internal/line/landing/follow.go

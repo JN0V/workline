@@ -3,7 +3,7 @@ sources:
   - cmd/workline/main.go#hookCmd
   - internal/runner/agent/seen.go#Seen
   - roles/auditor/code/sample.go#Options
-  - internal/runner/engine.go#askJudge
+  - internal/runner/judge.go#askJudge
   - roles/reviewer/code/reviewer.go#askJudges
   - tests/evaluation/eval_test.go#judge
   - internal/forge/retry.go#RunsDirEnv

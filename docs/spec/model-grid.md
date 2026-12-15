@@ -1,5 +1,5 @@
 ---
-sources: [internal/runner/role/role.go#Model, internal/runner/role/role.go#ProjectConfig, roles/documentalist/role.yaml#model, internal/runner/attempt.go#taskKind, internal/runner/agent/claude.go#claudeTier, internal/runner/agent/claude.go#claudeEffort, internal/runner/agent/agent.go#Parse, internal/runner/agent/agent.go#Call, internal/runner/agent/claude.go#claudeAnswer, internal/runner/agent/seen.go#Notice, internal/runner/engine.go#askJudge, internal/base/judgepick/judgepick.go#Pick, internal/base/judgepick/judgepick.go#Independence, tests/evaluation/eval_test.go#judge, roles/reviewer/role.yaml#settings.judge-at-least]
+sources: [internal/runner/role/role.go#Model, internal/runner/role/role.go#ProjectConfig, roles/documentalist/role.yaml#model, internal/runner/attempt.go#taskKind, internal/runner/agent/claude.go#claudeTier, internal/runner/agent/claude.go#claudeEffort, internal/runner/agent/agent.go#Parse, internal/runner/agent/agent.go#Call, internal/runner/agent/claude.go#claudeAnswer, internal/runner/agent/seen.go#Notice, internal/runner/judge.go#askJudge, internal/base/judgepick/judgepick.go#Pick, internal/base/judgepick/judgepick.go#Independence, tests/evaluation/eval_test.go#judge, roles/reviewer/role.yaml#settings.judge-at-least]
 checked: e2e165c2d
 verified: agent:claude-code
 ---
