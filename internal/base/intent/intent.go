@@ -12,6 +12,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/udiff"
 	"go.yaml.in/yaml/v3"
 )
 
@@ -153,14 +154,13 @@ func PatchFiles(v any) []string {
 	old := ""
 	for _, l := range strings.Split(diff, "\n") {
 		if p, ok := strings.CutPrefix(l, "--- "); ok {
-			old, _, _ = strings.Cut(strings.TrimSpace(p), "\t")
+			old = udiff.Name(p, "a/")
 		}
 		if p, ok := strings.CutPrefix(l, "+++ "); ok {
-			p, _, _ = strings.Cut(strings.TrimSpace(p), "\t")
-			if p == "/dev/null" { // a deletion: the file is the one it deletes
-				p = strings.TrimPrefix(old, "a/")
+			if p = udiff.Name(p, "b/"); p == "/dev/null" { // a deletion: the file is the one it deletes
+				p = old
 			}
-			files = append(files, path.Clean(strings.TrimPrefix(p, "b/")))
+			files = append(files, path.Clean(p))
 		}
 	}
 	return files

@@ -4,7 +4,6 @@ about: >
   whatever its file's name: one holding a space, after which git's diff
   writes a tab, and one holding a quote, which git's diff quotes whole.
   Each is said by the name of the file itself.
-red: "draft: reviewer-names-git-writes"
 given:
   repo: reviewed
   setup:

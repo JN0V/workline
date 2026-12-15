@@ -34,6 +34,15 @@ func TestShown(t *testing.T) {
 	if _, ok := g.lines["/dev/null"]; ok {
 		t.Errorf("a deleted file shows no new line: %v", g.lines)
 	}
+	// A name holding a space, after which git writes a tab, or a quote,
+	// which git quotes whole: each read back as the file's own.
+	g.addGit("diff --git a/my file.sh b/my file.sh\n--- a/my file.sh\t\n+++ b/my file.sh\t\n@@ -1 +1,2 @@\n a\n+b\n" +
+		"diff --git \"a/say\\\"hi\\\".go\" \"b/say\\\"hi\\\".go\"\n--- \"a/say\\\"hi\\\".go\"\n+++ \"b/say\\\"hi\\\".go\"\n@@ -1 +1,2 @@\n a\n+b\n")
+	for _, p := range []string{"my file.sh", `say"hi".go`} {
+		if _, ok := g.at(p, 2); !ok {
+			t.Errorf("%s: its added line not shown: %v", p, g.lines)
+		}
+	}
 }
 
 // A review region replaced whole, what it held for an engine posting no

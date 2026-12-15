@@ -89,6 +89,15 @@ func TestPatchFilesNamesADeletedFile(t *testing.T) {
 	}
 }
 
+// A name git quotes is read back; a deleted file under a folder b/ keeps
+// its folder.
+func TestPatchFilesReadsNamesAsGitWritesThem(t *testing.T) {
+	diff := "--- \"a/say\\\"hi\\\".go\"\n+++ \"b/say\\\"hi\\\".go\"\n@@ -1 +1 @@\n-a\n+b\n--- a/b/x.go\n+++ /dev/null\n@@ -1 +0,0 @@\n-x\n"
+	if got := strings.Join(PatchFiles(diff), ","); got != `say"hi".go,b/x.go` {
+		t.Fatalf("PatchFiles = %s, want say\"hi\".go,b/x.go", got)
+	}
+}
+
 func TestMergeKeepsStickyProposalsBesideTheAgents(t *testing.T) {
 	tracking := Intention{Kind: "issue", Value: map[string]any{"title": "Docs due", "body": "- a.md", "sticky": true}}
 	plain := Intention{Kind: "issue", Value: map[string]any{"title": "Something else", "body": "x"}}

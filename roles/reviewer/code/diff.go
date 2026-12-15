@@ -1,11 +1,10 @@
 package reviewer
 
 import (
-	"regexp"
-	"strconv"
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/gitcmd"
+	"github.com/JN0V/workline/internal/base/udiff"
 )
 
 // Line is a line a change added, or removed, in a file.
@@ -84,8 +83,6 @@ func pathspec(files []File) []string {
 // change.
 const exposed = 3
 
-var hunk = regexp.MustCompile(`^@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@`)
-
 // readChange reads `git diff -U0 from to -- files`, renames found, every
 // line it adds and removes placed in the new file.
 func readChange(repo, from, to string, files []File) (Change, error) {
@@ -108,52 +105,37 @@ func readChange(repo, from, to string, files []File) (Change, error) {
 	return c, nil
 }
 
-// parseDiff reads a unified diff without context. A file's `---` and `+++`
-// lines are read only in its header, before its first hunk: inside one, a
-// line removed that read `-- x` is `--- x`, and is a line, not a file.
+// parseDiff reads a unified diff without context, its files' headers as
+// udiff.Files reads them.
 func parseDiff(out string) Change {
 	c := Change{Added: map[string][]Line{}, Removed: map[string][]Line{}, Removals: map[string][]Place{}}
-	path, old, at, header := "", "", 0, false
-	for _, l := range strings.Split(out, "\n") {
-		switch {
-		case strings.HasPrefix(l, "diff --git "):
-			header = true
-		case header && strings.HasPrefix(l, "--- "):
-			old = strings.TrimPrefix(strings.TrimPrefix(l, "--- "), "a/")
-		case header && strings.HasPrefix(l, "+++ "):
-			path = strings.TrimPrefix(strings.TrimPrefix(l, "+++ "), "b/")
-			if path == "/dev/null" {
-				path = old // deleted: its removed lines are the file's
-			}
-		case hunk.MatchString(l):
-			header = false
-			m := hunk.FindStringSubmatch(l)
-			at, _ = strconv.Atoi(m[2])
-			if count(m[1]) > count(m[3]) { // lines taken away, nothing in their place
-				p := Place{at, at + count(m[3]) - 1}
-				if count(m[3]) == 0 {
-					p = Place{at + 1, at} // a hunk adding nothing: git names the line before it
+	for _, f := range udiff.Files(out) {
+		path, at := f.New, 0
+		if path == "/dev/null" {
+			path = f.Old // deleted: its removed lines are the file's
+		}
+		for _, l := range f.Lines {
+			if h, ok := udiff.ReadHunk(l); ok {
+				at = h.New
+				if h.OldLines > h.NewLines { // lines taken away, nothing in their place
+					p := Place{at, at + h.NewLines - 1}
+					if h.NewLines == 0 {
+						p = Place{at + 1, at} // a hunk adding nothing: git names the line before it
+					}
+					c.Removals[path] = append(c.Removals[path], p)
 				}
-				c.Removals[path] = append(c.Removals[path], p)
+				continue
 			}
-		case header:
-		case strings.HasPrefix(l, "+"):
-			c.Added[path] = append(c.Added[path], Line{path, at, l[1:]})
-			at++
-		case strings.HasPrefix(l, "-"):
-			c.Removed[path] = append(c.Removed[path], Line{path, at, l[1:]})
+			switch {
+			case strings.HasPrefix(l, "+"):
+				c.Added[path] = append(c.Added[path], Line{path, at, l[1:]})
+				at++
+			case strings.HasPrefix(l, "-"):
+				c.Removed[path] = append(c.Removed[path], Line{path, at, l[1:]})
+			}
 		}
 	}
 	return c
-}
-
-// count is a hunk's line count as its header gives it: one when left out.
-func count(s string) int {
-	if s == "" {
-		return 1
-	}
-	n, _ := strconv.Atoi(s)
-	return n
 }
 
 // touches says whether the change added or removed a line of a file.
