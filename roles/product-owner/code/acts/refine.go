@@ -700,3 +700,17 @@ func splitCorrection(body string, c record.Proposal, role string) (facts, corr r
 	_, facts.Added, _ = Refine(body, facts, role)
 	return facts, corr
 }
+
+// Own are the sections of a body the role rewrites to answer a person's
+// comment on its proposal (ADR-0038): those with text it may rewrite
+// (Rewritable).
+func Own(is forge.Issue, st *record.State) []string {
+	have := worktext.ByMeaning(is.Body)
+	var out []string
+	for _, m := range record.Layout() {
+		if s, ok := have[m]; ok && strings.TrimSpace(s.Text) != "" && record.Rewritable(is, st, m) {
+			out = append(out, s.Heading)
+		}
+	}
+	return out
+}
