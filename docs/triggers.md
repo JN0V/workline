@@ -19,7 +19,7 @@ sources:
   - cmd/workline/tick.go#tickCmd
   - internal/line/states/tick/tick.go#Due
   - internal/forge/gitlab.go#gitlab.connect
-  - internal/runner/engine.go#Result
+  - internal/runner/result.go#Result
   - internal/line/states/line.go#Result
   - cmd/workline/report/report.go#FromLine
   - defaults/ci/gitlab/workline.gitlab-ci.yml#.workline:ready

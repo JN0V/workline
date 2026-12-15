@@ -1,7 +1,7 @@
 ---
 sources:
   - internal/line/states/line.go#Result
-  - internal/runner/engine.go#Result
+  - internal/runner/result.go#Result
   - internal/runner/agent/agent.go#Call
   - internal/runner/engine.go#callAgent
   - cmd/workline/report/report.go#Write

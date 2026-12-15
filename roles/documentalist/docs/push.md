@@ -12,9 +12,9 @@ sources:
   - roles/documentalist/code/personsaid.go#personSaidBody
   - roles/documentalist/code/documentalist.go#checklist
   - roles/documentalist/code/documentalist.go#preRun.leaveForNextRound
-  - internal/runner/engine.go#AIWaitsReady
+  - internal/runner/result.go#AIWaitsReady
   - internal/base/inputname/inputname.go#ReadyInput
-  - internal/runner/engine.go#AIJudgedAtReady
+  - internal/runner/result.go#AIJudgedAtReady
   - internal/runner/engine.go#warnsOnMergeRequest
   - internal/base/verdict/verdict.go#WaitsForReady
   - roles/documentalist/role.yaml#events
