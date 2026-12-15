@@ -72,6 +72,10 @@ var visibleSeeds = []visibleSeed{
 	// The why of an older proof, kept in record.Symptom: the product
 	// owner sets it through cfg.Symptom, a function in a field.
 	{"roles/product-owner/code/acts/symptom.go", "SymptomSince"},
+	// What an issue spent against its normal, in the product owner's
+	// size question: it reads it through contract.SpentSaid, a function
+	// in a variable the engine's command sets.
+	{"internal/line/states/backstop.go", "SpentSaid"},
 }
 
 var visibleWord = regexp.MustCompile(`[A-Za-z][a-z']+`)

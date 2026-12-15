@@ -16,7 +16,7 @@ import (
 	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/record"
-	"github.com/JN0V/workline/internal/line/states"
+	"github.com/JN0V/workline/internal/runner/contract"
 )
 
 // noSplit says why is is offered no split for its size, "" when it is:
@@ -64,12 +64,12 @@ func splitSaid(is forge.Issue, off bool) string {
 }
 
 // backstopSaid is the size question on is when the line blocked it at
-// its backstop (line.BackstopAsked, #2383): its runs in all reached it,
+// its backstop (contract.BackstopAsked, #2383): its runs in all reached it,
 // so neither a narrower Scope nor a tier lifts it; split it into new
 // issues, each with its own backstop, or leave it to a person. "" for
 // any other size question.
 func backstopSaid(is forge.Issue, comments []string, off bool, why, news string, spent func() string) string {
-	if !states.BackstopAsked(comments) {
+	if contract.BackstopAsked == nil || !contract.BackstopAsked(comments) {
 		return ""
 	}
 	person := fmt.Sprintf("`blocked`, `person: true`, why no part of it passes its own scenarios apart: a person gives it `%s` or splits it by hand", record.LabelSizeXLarge)
@@ -83,12 +83,13 @@ func backstopSaid(is forge.Issue, comments []string, off bool, why, news string,
 
 // predictSaid asks for is's size at ready, against its normal (§2): split
 // or granted before any token is spent on it. None for a parent split
-// already: its parts carry its size.
+// already: its parts carry its size. None when the line's normals are
+// not linked (contract.IssueNormal nil).
 func predictSaid(b forge.Backlog, open []forge.Issue, is forge.Issue, st *record.State, off bool, first string) string {
-	if len(record.SplitInto(is, st)) > 0 {
+	if len(record.SplitInto(is, st)) > 0 || contract.IssueNormal == nil {
 		return ""
 	}
-	n, measured := states.IssueNormal(b, open, is)
+	n, measured := contract.IssueNormal(b, open, is)
 	from := "the seed, until about 10 issues of its kind are done here"
 	if measured {
 		from = "this project's own, its 85th percentile"
@@ -120,7 +121,11 @@ func predictSaid(b forge.Backlog, open []forge.Issue, is forge.Issue, st *record
 }
 
 // spentSaid is what is spent so far against its normal and its backstop,
-// told the product owner asked on its size (line.SpentSaid).
+// told the product owner asked on its size (contract.SpentSaid); "not
+// read" when the line's reading is not linked.
 func spentSaid(b forge.Backlog, open []forge.Issue, is forge.Issue, comments []string) string {
-	return states.SpentSaid(b, open, is, comments)
+	if contract.SpentSaid == nil {
+		return "not read"
+	}
+	return contract.SpentSaid(b, open, is, comments)
 }

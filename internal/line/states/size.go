@@ -512,7 +512,8 @@ func sizeComment(s *Sizes, roles []string) string {
 // §1), for the product owner's prediction at ready (§2): its kind's
 // measured normal, kept on the open issue SizeTitle (open lists them),
 // else the seed, doubled at the highest effort; times its size tier.
-// measured says which.
+// measured says which. The product owner reads it through
+// contract.IssueNormal.
 func IssueNormal(b forge.Backlog, open []forge.Issue, is forge.Issue) (tokens int, measured bool) {
 	t, measured := baseNormal(b, open, is)
 	return t * record.TierFactor(record.SizeTier(is.Labels)), measured

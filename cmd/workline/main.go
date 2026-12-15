@@ -47,6 +47,11 @@ func main() {
 	// A review round reads its issue's backstop as the line keeps it
 	// (docs/adr/0064-size-is-a-target-not-a-wall.md, §5).
 	contract.Backstop = states.BackstopSaid
+	// The product owner asked on an issue's size reads its normal, its
+	// spend and its backstop as the line keeps them (the same ADR, §2-§5).
+	contract.BackstopAsked = states.BackstopAsked
+	contract.IssueNormal = states.IssueNormal
+	contract.SpentSaid = states.SpentSaid
 	// The auditor's panel asks the engine's judge.
 	contract.AskJudge = judge.Ask
 	os.Exit(dispatch(os.Args[1:]))

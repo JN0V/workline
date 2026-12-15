@@ -270,6 +270,25 @@ var Backstop func(f forge.Forge, repo string, issue int) (string, error)
 // must be set before the panel runs: nil panics.
 var AskJudge func(spec string, judgeRole *role.Role, question, material string) (judgemark.Answer, error)
 
+// The product owner asked on an issue's size reads the line's sizes
+// through these three (ADR-0064): set by the engine's command to the
+// line's readings, which keep the record and the normals. nil, the
+// product owner reads none: its caller checks.
+
+// BackstopAsked says whether the line blocked the issue whose comments
+// are comments at its backstop (line.BackstopAsked). nil reads as not.
+var BackstopAsked func(comments []string) bool
+
+// IssueNormal is the normal of an issue like is, in fresh tokens, and
+// whether it is the project's measure rather than the seed
+// (line.IssueNormal). nil, no size is predicted at ready.
+var IssueNormal func(b forge.Backlog, open []forge.Issue, is forge.Issue) (tokens int, measured bool)
+
+// SpentSaid says what is is spent so far, its record read from
+// comments, against its normal and its backstop (line.SpentSaid). nil,
+// the spend is said not read.
+var SpentSaid func(b forge.Backlog, open []forge.Issue, is forge.Issue, comments []string) string
+
 // Tests is what the doctor asks of the role that runs the project's
 // tests: the tester's.
 type Tests struct {
