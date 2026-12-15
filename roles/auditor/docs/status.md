@@ -133,7 +133,7 @@ hold:
   auditor's `sample-draws-the-developers-code`. No real judge yet.
 - **Its code in its folder** (2026-12-15): `roles/auditor/code`, once
   `internal/sample`; its panel asks the judge through the contract;
-  move-only, the same cases pass ([pull request](TODO-pr-link)).
+  move-only, the same cases pass ([pull request](https://github.com/JN0V/workline/pull/2970)).
 
 ## Missing
 
