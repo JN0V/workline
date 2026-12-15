@@ -12,7 +12,7 @@ sources:
   - internal/forge/forge.go#Forge
   - internal/forge/review.go#LineReviewer
   - internal/runner/ownbranch.go#pushToMergeRequest
-  - internal/runner/engine.go#branchPrefix
+  - internal/runner/propose.go#branchPrefix
   - internal/line/issue/record/ledger.go#LabelProposed
   - roles/auditor/code/apply.go#IssueTitle
   - internal/line/issue/record/opening.go#LabelTriage
