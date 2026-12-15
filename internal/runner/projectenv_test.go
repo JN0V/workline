@@ -2,6 +2,7 @@ package runner
 
 import (
 	"os"
+	"path/filepath"
 	"regexp"
 	"slices"
 	"strings"
@@ -14,15 +15,26 @@ import (
 // own: a project's command run from post, its proof, never gets one
 // (#953). Read from the engine's source, each "WORKLINE_X=" it sets, so
 // one added there and not to forge.LineEnv fails here, whatever option
-// sets it.
+// sets it. The source is every file of the package but its tests.
 func TestScriptEnvIsTheLinesOwn(t *testing.T) {
-	src, err := os.ReadFile("engine.go")
+	files, err := filepath.Glob("*.go")
 	if err != nil {
 		t.Fatal(err)
 	}
+	var src []byte
+	for _, f := range files {
+		if strings.HasSuffix(f, "_test.go") {
+			continue
+		}
+		data, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		src = append(src, data...)
+	}
 	set := regexp.MustCompile(`"(WORKLINE_[A-Z_]+)=`).FindAllStringSubmatch(string(src), -1)
 	if len(set) < 15 {
-		t.Fatalf("engine.go sets %d WORKLINE_ variables, want 15 at least: the pattern no longer reads it", len(set))
+		t.Fatalf("the engine sets %d WORKLINE_ variables, want 15 at least: the pattern no longer reads it", len(set))
 	}
 	for _, m := range set {
 		if !slices.Contains(forge.LineEnv, m[1]) {

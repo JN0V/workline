@@ -1,6 +1,6 @@
 ---
 sources:
-  - internal/runner/engine.go#pushToMergeRequest
+  - internal/runner/ownbranch.go#pushToMergeRequest
   - roles/documentalist/code/freshness.go#wholeCharsDefault
   - roles/documentalist/code/documentalist.go#docNames
   - roles/documentalist/code/documentalist.go#touchesNames
@@ -12,10 +12,10 @@ sources:
   - roles/documentalist/code/personsaid.go#personSaidBody
   - roles/documentalist/code/documentalist.go#checklist
   - roles/documentalist/code/documentalist.go#preRun.leaveForNextRound
-  - internal/runner/engine.go#AIWaitsReady
+  - internal/runner/result.go#AIWaitsReady
   - internal/base/inputname/inputname.go#ReadyInput
-  - internal/runner/engine.go#AIJudgedAtReady
-  - internal/runner/engine.go#warnsOnMergeRequest
+  - internal/runner/result.go#AIJudgedAtReady
+  - internal/runner/run.go#warnsOnMergeRequest
   - internal/base/verdict/verdict.go#WaitsForReady
   - roles/documentalist/role.yaml#events
   - roles/documentalist/role.yaml#merge-request-ai

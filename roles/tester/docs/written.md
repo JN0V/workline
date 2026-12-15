@@ -6,9 +6,9 @@ sources:
   - roles/tester/code/write.go#lintFound
   - roles/tester/code/said.go#refuseIssue
   - roles/tester/code/said.go#refusePost
-  - internal/runner/engine.go#unmoved
-  - internal/runner/engine.go#secondRead
-  - internal/runner/engine.go#readerAnswer
+  - internal/runner/apply.go#unmoved
+  - internal/runner/secondreader.go#secondRead
+  - internal/runner/secondreader.go#readerAnswer
   - roles/tester/prompts/second-reader.md
   - internal/line/issue/record/ready.go#Readied
   - internal/base/verdict/outcome.go#machineKinds

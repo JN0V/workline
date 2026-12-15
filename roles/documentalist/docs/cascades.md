@@ -9,7 +9,7 @@ sources:
   - roles/documentalist/code/documentalist.go#docTask
   - roles/documentalist/code/documentalist.go#isAuthority
   - roles/documentalist/code/judge.go#truthChanged
-  - internal/runner/engine.go#renamedIssues
+  - internal/runner/applier.go#renamedIssues
   - roles/documentalist/role.yaml#settings.truth
   - roles/documentalist/role.yaml#settings.propagation
 checked: 90c564b2f

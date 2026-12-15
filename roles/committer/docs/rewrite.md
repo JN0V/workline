@@ -8,10 +8,10 @@ sources:
   - roles/committer/code/committer.go#ownLines
   - internal/checks/commitmsg/commitmsg.go#KeepsHeader
   - cmd/workline/main.go#hookCmd
-  - internal/runner/engine.go#withTrailers
-  - internal/runner/engine.go#runState.trailers
-  - internal/runner/engine.go#Rewriter
-  - internal/runner/engine.go#MadeBy
+  - internal/runner/apply.go#withTrailers
+  - internal/runner/apply.go#runState.trailers
+  - internal/runner/apply.go#Rewriter
+  - internal/runner/apply.go#MadeBy
   - roles/committer/role.yaml
 checked: dd77bf922
 verified: agent:claude-code
