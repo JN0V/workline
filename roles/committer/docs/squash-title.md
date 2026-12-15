@@ -11,7 +11,7 @@ sources:
   - roles/documentalist/code/documentalist.go#mergeRequest
   - internal/runner/engine.go#openMergeRequest
   - roles/documentalist/code/title_test.go#TestMergeRequestTitlesPassTheSquashRule
-  - internal/sample/title_test.go#TestEngineTitlesPassTheSquashRule
+  - roles/auditor/code/title_test.go#TestEngineTitlesPassTheSquashRule
 checked: 90c564b2f
 verified: agent:documentalist
 judged-in-parts: eb16524

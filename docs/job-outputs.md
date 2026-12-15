@@ -14,7 +14,7 @@ sources:
   - internal/runner/engine.go#pushToMergeRequest
   - internal/runner/engine.go#branchPrefix
   - internal/line/issue/record/ledger.go#LabelProposed
-  - internal/sample/apply.go#IssueTitle
+  - roles/auditor/code/apply.go#IssueTitle
   - internal/line/issue/record/opening.go#LabelTriage
 checked: 624716770
 verified: agent:documentalist

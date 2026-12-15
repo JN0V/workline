@@ -5,7 +5,7 @@ sources:
   - cmd/workline/cli.go#misuse
   - cmd/workline/main.go#gateCmd
   - cmd/workline/main.go#sampleCmd
-  - internal/sample/sample.go#draw
+  - roles/auditor/code/sample.go#draw
   - cmd/workline/main.go#doctorPrint
   - internal/machine/doctor/doctor.go#Run
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:propose

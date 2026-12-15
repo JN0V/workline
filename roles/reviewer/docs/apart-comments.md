@@ -4,7 +4,7 @@ sources:
   - roles/reviewer/code/lines.go#reviewOf
   - roles/reviewer/code/record.go#keyOf
   - roles/reviewer/code/record.go#loadRecord
-  - internal/sample/draw.go#reviewerActs
+  - roles/auditor/code/draw.go#reviewerActs
   - defaults/ci/github/workline-warn.yml#concurrency
   - defaults/ci/github/workline-apply.yml#jobs.apply.concurrency
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:warn:apply

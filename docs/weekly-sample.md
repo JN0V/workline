@@ -1,7 +1,7 @@
 ---
 sources:
-  - internal/sample/sample.go#OneIn
-  - internal/sample/count.go#defectsMax
+  - roles/auditor/code/sample.go#OneIn
+  - roles/auditor/code/count.go#defectsMax
   - internal/line/issue/docmark/docmark.go#SampleTokens
   - defaults/ci/github/workline-sample.yml
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:sample:read

@@ -1,14 +1,15 @@
-// Package sample is the weekly sample of every role's acts (ADR-0046): one
-// in ten of a week's acts per role and kind. The docs the documentalist
-// vouched for (ADR-0014, step 4) are read whole against their sources at
-// the commit `checked` names, by a judge standing apart from the model that
-// vouched (ADR-0005); the other roles' acts are drawn and listed for a
-// person. Drawing the sample takes no AI, and reads the forge without
-// writing to it; the read is the only call, and the engine checks every
-// quote the judge gives. What it found goes to the forge, in a job holding
-// the forge's token and no AI key (Apply): one tracking issue, a comment per
-// week, and a merge request putting back a `checked` found false.
-package sample
+// Package auditor is the auditor's code, the weekly sample of every
+// role's acts (ADR-0046): one in ten of a week's acts per role and kind.
+// The docs the documentalist vouched for (ADR-0014, step 4) are read
+// whole against their sources at the commit `checked` names, by a judge
+// standing apart from the model that vouched (ADR-0005); the other
+// roles' acts are drawn and listed for a person. Drawing the sample
+// takes no AI, and reads the forge without writing to it; the read is
+// the only call, and the engine checks every quote the judge gives. What
+// it found goes to the forge, in a job holding the forge's token and no
+// AI key (Apply): one tracking issue, a comment per week, and a merge
+// request putting back a `checked` found false.
+package auditor
 
 import (
 	"crypto/sha256"

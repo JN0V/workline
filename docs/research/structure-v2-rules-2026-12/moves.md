@@ -180,6 +180,15 @@ One commit a move, each move-only: the same declarations, only package clauses, 
   - `states/hold.go` and `dryrun.go`: `line.go` calls their unexported functions, and `dryrun.go`'s `short` serves 11 files of `states`. They import `runner` and `forge`, so `base/release` cannot take them.
   - `sample`'s other edges: `landing.ClosedIssues` reads the forge's and the marks' words; `RemoveWorktree`, `RunsDir` and `Tallies` run git or read files.
 
+## The auditor's code into its role, 2026-12-15
+
+The maintainer decided: the auditor stays a role, its code moves into `roles/auditor/code`. One commit a step, move-only:
+
+- `report`'s `SampleSummary`: nothing left to do, `report` is in `cmd` since the layer moves above.
+- One hook in the contract, `contract.AskJudge`, set by `cmd` to the engine's judge: the panel asked `judge.Ask` directly. 1 line out of `layersPending`.
+- `git mv internal/sample roles/auditor/code`, package `auditor`. Its 4 other edges stay pending, renamed: `agent`, `runner`, `worktree`, `landing`. Its `code/` joins no registry: no event runs the auditor.
+- **`layersPending`: 29 lines before, 28 after.**
+
 ## What can start today, side by side
 
 M1, M2 and M3. None touches `productowner.go` or `backlog.go`, none changes behaviour, each is one pull request.

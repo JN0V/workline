@@ -17,7 +17,7 @@ sources:
   - internal/base/mask/mask.go#Tokens
   - internal/runner/agent/command.go#command.Propose
   - internal/forge/forge.go#Open
-  - internal/sample/sample.go#Options
+  - roles/auditor/code/sample.go#Options
 checked: e81df7b34
 verified: agent:claude-code
 ---

@@ -1,7 +1,7 @@
 // Package contract is how a role's built-in code joins the engine: the
 // role registers its steps by name, and the engine calls them through the
 // registry, never by importing the role (ADR-0070 §6 e). It imports no
-// engine, line nor sample package.
+// engine, line nor role package.
 package contract
 
 import (

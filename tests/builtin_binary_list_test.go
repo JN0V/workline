@@ -11,8 +11,13 @@ import (
 	"testing"
 )
 
+// notOnTheLine are the roles whose code/ no event runs, so it joins no
+// registry: the auditor's is `workline sample`'s (roles/auditor/role.yaml).
+var notOnTheLine = []string{"auditor"}
+
 // shippedRoles lists the roles whose folder holds code/, the built-in
-// code the engine runs for their pre and post, sorted.
+// code the engine runs for their pre and post, sorted; notOnTheLine
+// left out.
 func shippedRoles(t *testing.T) []string {
 	t.Helper()
 	dirs, err := filepath.Glob(filepath.Join("..", "roles", "*", "code"))
@@ -21,7 +26,9 @@ func shippedRoles(t *testing.T) []string {
 	}
 	var coded []string
 	for _, d := range dirs {
-		coded = append(coded, filepath.Base(filepath.Dir(d)))
+		if name := filepath.Base(filepath.Dir(d)); !slices.Contains(notOnTheLine, name) {
+			coded = append(coded, name)
+		}
 	}
 	slices.Sort(coded)
 	return coded

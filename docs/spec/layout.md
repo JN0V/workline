@@ -23,7 +23,7 @@ workline/
 │  ├─ kit/                  helpers role code may use: test definitions,
 │  │                        code picking, commit-message checks, verdicts
 │  ├─ role/  routing/       role.yaml loader, routing
-│  ├─ line/  sample/        the line, wake, act record, the generic draw
+│  ├─ line/                 the line, wake, act record
 │  ├─ forge/  agent/        GitHub, GitLab, local; none, claude, cmd:
 │  └─ …                     the other shared packages, as today
 ├─ roles/                   THE ROLES: one folder each, same skeleton
@@ -69,6 +69,8 @@ roles/<name>/
 
 - **What runs**: the role's `code/` hook, else its `pre` or `post`
   file, else the shared one; each of `pre` and `post` on its own.
+- **The auditor's `code/`** is `workline sample`'s, the weekly draw:
+  no event runs the auditor, so it joins no registry.
 - **`criteria/`**: per kind of act, the fixed, versioned question saying
   what a well-done act is; the auditor draws acts at random and judges
   them against it, and its verdicts live on the forge, never here.
