@@ -11,7 +11,7 @@ sources:
   - roles/product-owner/code/acts/ask.go#RoundsMax
   - roles/product-owner/code/acts/board.go#NextMaxLimit
   - roles/product-owner/code/acts/board.go#StuckDaysLimit
-  - roles/product-owner/code/acts/repeat.go#RepeatedPercentMax
+  - roles/product-owner/code/acts/write.go#RepeatedPercentMax
   - internal/line/issue/record/assume.go#ReadWait
   - internal/line/issue/record/assume.go#Unanswered
   - internal/line/issue/record/assume.go#DraftsSince

@@ -10,11 +10,10 @@ sources:
   - roles/product-owner/code/acts/kind.go
   - roles/product-owner/code/acts/ledger.go
   - internal/line/issue/record/proof.go
-  - roles/product-owner/code/acts/repeat.go
+  - roles/product-owner/code/acts/write.go
   - internal/line/issue/record/refine.go
   - internal/line/issue/record/size.go
   - internal/line/issue/record/spec.go
-  - roles/product-owner/code/acts/write.go
   - roles/product-owner/code/backlog.go
   - internal/line/landing/code.go
   - internal/runner/engine.go
