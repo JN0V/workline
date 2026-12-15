@@ -28,9 +28,9 @@ func TestTouchedHoldsBothSidesOfARename(t *testing.T) {
 	}
 }
 
-// A name holding a space, " b/", or one git quotes is read whole from
-// its diff's header; a header whose two names cannot be told apart, and
-// no other line naming them, leaves the patch unread.
+// A name holding a space, " b/", or one git quotes is read whole, as git
+// apply reads it; a header whose two names cannot be told apart, and no
+// other line naming them, leaves the patch unread.
 func TestTouchedReadsNamesWithSpaces(t *testing.T) {
 	for _, tc := range []struct {
 		name, diff string
@@ -43,7 +43,9 @@ func TestTouchedReadsNamesWithSpaces(t *testing.T) {
 		{"a rename with spaces", "diff --git a/tests/frozen test.sh b/src/x b/y.sh\nsimilarity index 100%\nrename from tests/frozen test.sh\nrename to src/x b/y.sh\n",
 			[]string{"src/x b/y.sh", "tests/frozen test.sh"}, true},
 		{"edited, with spaces", "diff --git a/a b/c b/d b/e\n--- a/a b/c\n+++ b/d b/e\n@@ -1 +1 @@\n-x\n+y\n", []string{"a b/c", "d b/e"}, true},
-		{"content lines like headers", "diff --git a/src/a.sh b/src/a.sh\n--- a/src/a.sh\n+++ b/src/a.sh\n@@ -1,2 +1,2 @@\n--- a/AGENTS.md\n+++ b/AGENTS.md\n", []string{"src/a.sh"}, true},
+		// The applier reads a `---` and `+++` pair inside a hunk as a file
+		// of its own (intent.NormalizeDiff splits there): so do the bounds.
+		{"content lines like headers", "diff --git a/src/a.sh b/src/a.sh\n--- a/src/a.sh\n+++ b/src/a.sh\n@@ -1,2 +1,2 @@\n--- a/AGENTS.md\n+++ b/AGENTS.md\n", []string{"AGENTS.md", "src/a.sh"}, true},
 		{"cannot be told apart", "diff --git a/a b/c b/d b/e\nold mode 100644\nnew mode 100755\n", nil, false},
 	} {
 		got, read := touched(tc.diff)

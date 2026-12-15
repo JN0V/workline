@@ -63,10 +63,10 @@ is beyond it: listed, never refused.
 or the files that steer agents (`bounds-unread`), the error said,
 rather than one let past.
 
-A patch naming no file, or a diff header whose two names cannot be told
-apart with no other line naming them, is refused (`patch-unread`).
-A rename or a deletion is checked on both sides, a name git quotes read
-back. A gate's `config`
+A diff's files are those `git apply --numstat` names, as the engine
+applies it: a patch git reads no file in is refused (`patch-unread`).
+The diff is read both ways, so a rename or a copy is checked on both
+sides; a name git quotes is read back. A gate's `config`
 path is compared cleaned (`./x`, `x/`); a folder covers its files.
 
 ## A worktree: its diff is the code
