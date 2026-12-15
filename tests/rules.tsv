@@ -222,11 +222,10 @@ proof-test-missing	product-owner	roles/product-owner/code/acts/proof_acts.go
 retest-not-asked	product-owner	roles/product-owner/code/acts/proof_acts.go
 retest-spent	product-owner	roles/product-owner/code/acts/proof_acts.go
 retest-with-proof	product-owner	roles/product-owner/code/acts/proof_acts.go
-no-state	product-owner	roles/product-owner/code/acts/size_acts.go
-size-kept	product-owner	roles/product-owner/code/acts/size_acts.go
-size-once	product-owner	roles/product-owner/code/acts/size_acts.go
-size-person	product-owner	roles/product-owner/code/acts/size_acts.go
-size-unknown	product-owner	roles/product-owner/code/acts/size_acts.go
+size-kept	product-owner	roles/product-owner/code/acts/split.go
+size-once	product-owner	roles/product-owner/code/acts/split.go
+size-person	product-owner	roles/product-owner/code/acts/split.go
+size-unknown	product-owner	roles/product-owner/code/acts/split.go
 spec-findings-open	product-owner	internal/line/issue/record/spec.go
 spec-not-reviewed	product-owner	internal/line/issue/record/spec.go
 spec-over-budget	product-owner	internal/line/issue/record/spec.go
