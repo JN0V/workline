@@ -3,24 +3,20 @@ package runner
 import (
 	"errors"
 	"fmt"
-	"os"
-	"path/filepath"
 	"slices"
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/runner/worktree"
-	"go.yaml.in/yaml/v3"
 )
 
 // proposedTask is the task a run judged with NoApply proposes a merge
 // request for — the key the role named in out/merge-request.yaml, as its
 // branch says it — or "" when it names none.
 func proposedTask(runDir string) string {
-	var mr struct{ Key string }
-	data, err := os.ReadFile(filepath.Join(runDir, "out", "merge-request.yaml"))
-	if err != nil || yaml.Unmarshal(data, &mr) != nil {
+	mr, found := readMergeRequest(runDir)
+	if !found || mr.unread("key") != nil {
 		return ""
 	}
 	return slugify(mr.Key)
@@ -30,9 +26,8 @@ func proposedTask(runDir string) string {
 // it in out/merge-request.yaml: a branch opened from it as it is, with
 // nothing written on it (#1434). "" when it names none.
 func proposedFrom(runDir string) string {
-	var mr Proposal
-	data, err := os.ReadFile(filepath.Join(runDir, "out", "merge-request.yaml"))
-	if err != nil || yaml.Unmarshal(data, &mr) != nil {
+	mr, found := readMergeRequest(runDir)
+	if !found || mr.unread(proposalKeys...) != nil {
 		return ""
 	}
 	return mr.From
@@ -57,15 +52,9 @@ func DefaultTitle(roleName string) string {
 // is returned, kept (runState.Committed), and its resume pushes them as
 // they are, nothing committed again (#739).
 func openMergeRequest(f forge.Forge, st runState, runDir, tree string) (int, string, error) {
-	var mr struct {
-		Key, Title, Body string
-		Draft            bool
-		Proposal         `yaml:",inline"`
-	}
-	if data, err := os.ReadFile(filepath.Join(runDir, "out", "merge-request.yaml")); err == nil {
-		if err := yaml.Unmarshal(data, &mr); err != nil {
-			return 0, "", fmt.Errorf("out/merge-request.yaml: %w", err)
-		}
+	mr, found := readMergeRequest(runDir)
+	if err := mr.unread(append([]string{"key", "title", "body", "draft"}, proposalKeys...)...); found && err != nil {
+		return 0, "", fmt.Errorf("out/merge-request.yaml: %w", err)
 	}
 	mr.Key = mergeRequestKey(st, runDir)
 	limit := forge.TitleMax // a squash adds " (#N)" (docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md)
@@ -135,10 +124,7 @@ func (p Proposal) commits(title string, written []string) []Commit {
 // mergeRequestKey is the task's key the role named in
 // out/merge-request.yaml, its branch's name; the role's name without one.
 func mergeRequestKey(st runState, runDir string) string {
-	var mr struct{ Key string }
-	if data, err := os.ReadFile(filepath.Join(runDir, "out", "merge-request.yaml")); err == nil {
-		_ = yaml.Unmarshal(data, &mr)
-	}
+	mr, _ := readMergeRequest(runDir) // a key unread is none
 	if mr.Key == "" {
 		return st.Role
 	}

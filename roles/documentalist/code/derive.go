@@ -11,6 +11,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/mask"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/worktext"
 )
 
 // A block of facts regenerated from the code opens with deriveOpening and
@@ -149,17 +150,11 @@ func (d *deriver) block(doc, name, inner string) string {
 // and code spans on the other lines.
 func codeRanges(content string) [][2]int {
 	var out [][2]int
-	fence, offset := "", 0
+	open, offset := "", 0
 	for _, l := range strings.SplitAfter(content, "\n") {
-		t := strings.TrimSpace(l)
-		switch {
-		case fence != "":
-			out = append(out, [2]int{offset, offset + len(l)})
-			if strings.HasPrefix(t, fence) {
-				fence = ""
-			}
-		case strings.HasPrefix(t, "```") || strings.HasPrefix(t, "~~~"):
-			fence = t[:3]
+		was := open
+		switch open = worktext.Fenced(l, open); {
+		case was != "" || open != "": // a block's line, or its fence
 			out = append(out, [2]int{offset, offset + len(l)})
 		default:
 			for _, m := range codeSpan.FindAllStringIndex(l, -1) {

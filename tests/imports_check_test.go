@@ -103,6 +103,7 @@ var layerUnit = map[string]string{
 	"internal/base/judgepick":  "base",
 	"internal/base/wording":    "base",
 	"internal/base/jsonfile":   "base",
+	"internal/base/udiff":      "base",
 
 	"internal/forge": "forge",
 

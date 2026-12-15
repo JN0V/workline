@@ -4,8 +4,9 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
-	"strconv"
 	"strings"
+
+	"github.com/JN0V/workline/internal/base/udiff"
 )
 
 // LineComment is a comment on a line of a merge request's change: a
@@ -177,8 +178,6 @@ type shown struct {
 
 func newShown() shown { return shown{lines: map[string]map[int]int{}, old: map[string]string{}} }
 
-var hunkAt = regexp.MustCompile(`^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@`)
-
 // add reads a file's hunks, as a forge gives its patch: GitHub's `patch`,
 // GitLab's `diff`.
 func (s shown) add(path, old, patch string) {
@@ -190,10 +189,8 @@ func (s shown) add(path, old, patch string) {
 	}
 	o, n, in := 0, 0, false
 	for _, l := range strings.Split(patch, "\n") {
-		if m := hunkAt.FindStringSubmatch(l); m != nil {
-			o, _ = strconv.Atoi(m[1])
-			n, _ = strconv.Atoi(m[2])
-			in = true
+		if h, ok := udiff.ReadHunk(l); ok {
+			o, n, in = h.Old, h.New, true
 			continue
 		}
 		if !in {
@@ -216,31 +213,11 @@ func (s shown) add(path, old, patch string) {
 // addGit reads `git diff` output, its files' headers included: what the
 // simulated forges compute from the repository.
 func (s shown) addGit(out string) {
-	path, old, header := "", "", false
-	var patch []string
-	flush := func() {
-		if path != "" && path != "/dev/null" {
-			s.add(path, old, strings.Join(patch, "\n"))
-		}
-		path, old, patch = "", "", nil
-	}
-	for _, l := range strings.Split(out, "\n") {
-		switch {
-		case strings.HasPrefix(l, "diff --git "):
-			flush()
-			header = true
-		case header && strings.HasPrefix(l, "--- "):
-			old = strings.TrimPrefix(strings.TrimPrefix(l, "--- "), "a/")
-		case header && strings.HasPrefix(l, "+++ "):
-			path = strings.TrimPrefix(strings.TrimPrefix(l, "+++ "), "b/")
-		case hunkAt.MatchString(l):
-			header = false
-			patch = append(patch, l)
-		case !header:
-			patch = append(patch, l)
+	for _, f := range udiff.Files(out) {
+		if f.New != "" && f.New != "/dev/null" {
+			s.add(f.New, f.Old, strings.Join(f.Lines, "\n"))
 		}
 	}
-	flush()
 }
 
 // at says whether the diff shows line n of path, and its old line when

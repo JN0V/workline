@@ -1208,7 +1208,7 @@ func unsupported(content string, kept []claim) (lines []int, stating int) {
 	for _, l := range scan(content) {
 		t := strings.TrimSpace(l.text)
 		switch {
-		case l.heading > 0, derived[l.n], strings.HasPrefix(t, "```"), strings.HasPrefix(t, "~~~"),
+		case l.heading > 0, derived[l.n], l.fence,
 			strings.HasPrefix(t, "<!--") && strings.HasSuffix(t, "-->"), linkDefinition.MatchString(t), !hasWord(t):
 		default:
 			says[l.n] = true

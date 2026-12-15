@@ -231,7 +231,7 @@ func saidAsNowAt(lines []line, i int, at []int) bool {
 // first line, so a comment opened on a line before is one too.
 func inBlockComment(lines []line, i, col int) bool {
 	from := i
-	for from > 0 && lines[from-1].code && !isFence(lines[from-1].text) {
+	for from > 0 && lines[from-1].code && !lines[from-1].fence {
 		from--
 	}
 	var b strings.Builder
@@ -241,12 +241,6 @@ func inBlockComment(lines []line, i, col int) bool {
 	offset := b.Len()
 	b.WriteString(lines[i].text)
 	return maskWith(fenceStyle(lines[i].lang), b.String())[offset+col]
-}
-
-// isFence says whether a line opens or closes a fenced code block.
-func isFence(text string) bool {
-	t := strings.TrimSpace(text)
-	return strings.HasPrefix(t, "```") || strings.HasPrefix(t, "~~~")
 }
 
 // around is the text before and after a version found at at in lines[i],

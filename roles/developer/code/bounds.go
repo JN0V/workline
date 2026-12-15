@@ -21,7 +21,6 @@ import (
 	"unicode/utf8"
 
 	"github.com/JN0V/workline/internal/base/gitcmd"
-	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/line/issue/devmark"
 	"github.com/JN0V/workline/internal/line/issue/testmark"
 
@@ -750,103 +749,58 @@ func proposedNote(v any, own int) (issue, body string) {
 	return strconv.Itoa(own), body
 }
 
-// touched lists the files a patch touches: its `file`, the `---` and
-// `+++` lines of its diff, both sides of each `diff --git` header and of
-// each `rename` or `copy` line, so that a rename or a deletion is held to
-// the bounds too. A path git quotes is unquoted. read is false when a
-// header names files it cannot tell apart (a name holding " b/") and no
-// other line of its section names them: the patch is refused then.
+// touched lists the files a patch touches, as git apply reads it: its
+// `file`, or each file git's own count names, the diff read both ways so
+// that the file a rename or a copy starts from is named too: git names
+// only where it goes, and a frozen test must not leave by a rename. read
+// is false when git reads no file in it: the patch is refused then.
 func touched(v any) (files []string, read bool) {
 	diff, isDiff := v.(string)
 	if !isDiff {
 		return intent.PatchFiles(v), true
 	}
-	read = true
-	named := true // the current section's files are known
-	lines := strings.Split(diff, "\n")
-	for i, l := range lines {
-		if rest, ok := strings.CutPrefix(l, "diff --git "); ok {
-			read = read && named
-			a, b, ok := gitHeader(rest)
-			named = ok
-			if ok {
-				files = append(files, a, b)
-			}
-			continue
+	diff = intent.NormalizeDiff(diff) // read as the applier applies it
+	for _, way := range [][]string{nil, {"-R"}} {
+		named, err := numstat(diff, way...)
+		if err != nil {
+			return nil, false
 		}
-		// A `---` line is a file's only before its `+++` and a hunk: a
-		// removed line "-- x" or an added "++ y" names no file.
-		if strings.HasPrefix(l, "--- ") && i+1 < len(lines) && strings.HasPrefix(lines[i+1], "+++ ") &&
-			(i+2 == len(lines) || strings.HasPrefix(lines[i+2], "@@")) {
-			for _, h := range []string{l, lines[i+1]} {
-				p, _, _ := strings.Cut(h[4:], "\t")
-				if p = wording.Unquote(strings.TrimSpace(p)); p != "/dev/null" {
-					files = append(files, stripSide(p))
-					named = true
-				}
-			}
-		}
-		for _, w := range []string{"rename from ", "rename to ", "copy from ", "copy to "} {
-			if p, ok := strings.CutPrefix(l, w); ok {
-				files = append(files, wording.Unquote(strings.TrimSpace(p)))
-				named = true
-			}
-		}
+		files = append(files, named...)
 	}
-	read = read && named
 	for i, f := range files {
 		files[i] = path.Clean(f)
 	}
 	slices.Sort(files)
-	return slices.Compact(files), read
+	files = slices.Compact(files)
+	return files, len(files) > 0
 }
 
-// gitHeader reads the two paths of a `diff --git` header, quoted or not;
-// ok is false when they cannot be told apart.
-func gitHeader(rest string) (a, b string, ok bool) {
-	if strings.HasPrefix(rest, `"`) {
-		q, err := strconv.QuotedPrefix(rest)
-		if err != nil {
-			return "", "", false
-		}
-		a, _ = strconv.Unquote(q)
-		b = wording.Unquote(strings.TrimPrefix(rest[len(q):], " "))
-		return stripSide(a), stripSide(b), strings.HasPrefix(b, "b/")
+// numstat is the files git apply's count names in diff, each whole (-z),
+// as the applier reads them (--recount --unidiff-zero). It runs outside
+// any repository: in one's folder, git puts the folder before each path.
+func numstat(diff string, args ...string) ([]string, error) {
+	out, err := gitcmd.Cmd{
+		Args:  append(append([]string{"apply"}, args...), "--recount", "--unidiff-zero", "--numstat", "-z", "-"),
+		Env:   []string{"GIT_DIR=" + os.DevNull},
+		Stdin: strings.NewReader(diff),
+	}.Output()
+	if err != nil {
+		return nil, err
 	}
-	if i := strings.LastIndex(rest, ` "b/`); i > 0 && strings.HasSuffix(rest, `"`) {
-		return stripSide(rest[:i]), stripSide(wording.Unquote(rest[i+1:])), true
-	}
-	// Unquoted: split at the " b/" that leaves the same name on both
-	// sides; a rename's names differ, its rename lines name them.
-	var cuts []int
-	for i := 0; ; {
-		j := strings.Index(rest[i:], " b/")
-		if j < 0 {
-			break
-		}
-		cuts = append(cuts, i+j)
-		i += j + 1
-	}
-	for _, c := range cuts {
-		if x, y := stripSide(rest[:c]), stripSide(rest[c+1:]); x == y {
-			return x, y, true
+	var files []string
+	recs := strings.Split(out, "\x00")
+	for i := 0; i < len(recs); i++ {
+		f := strings.SplitN(recs[i], "\t", 3)
+		switch {
+		case len(f) != 3:
+		case f[2] != "":
+			files = append(files, f[2])
+		case i+2 < len(recs): // a rename as git diff writes it: both names after
+			files = append(files, recs[i+1], recs[i+2])
+			i += 2
 		}
 	}
-	if len(cuts) == 1 {
-		return stripSide(rest[:cuts[0]]), stripSide(rest[cuts[0]+1:]), true
-	}
-	return "", "", false
-}
-
-// stripSide drops the a/ or b/ git puts before a path.
-func stripSide(p string) string {
-	if s, ok := strings.CutPrefix(p, "a/"); ok {
-		return s
-	}
-	if s, ok := strings.CutPrefix(p, "b/"); ok {
-		return s
-	}
-	return p
+	return files, nil
 }
 
 // same says whether two proposals' values are the same, as YAML reads them.

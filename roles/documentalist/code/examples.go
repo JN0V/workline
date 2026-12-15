@@ -36,29 +36,28 @@ type fence struct {
 // reads them; one left open runs to the end.
 func fences(content string) []fence {
 	var out []fence
-	marker := ""
+	open := false
 	var cur fence
 	var code []string
 	for _, l := range scan(content) {
-		t := strings.TrimSpace(l.text)
 		switch {
-		case marker != "":
+		case open:
 			cur.to = l.n
-			if strings.HasPrefix(t, marker) {
-				cur.code, marker = strings.Join(code, "\n"), ""
+			if l.fence {
+				cur.code, open = strings.Join(code, "\n"), false
 				out = append(out, cur)
 				continue
 			}
 			code = append(code, l.text)
-		case strings.HasPrefix(t, "```") || strings.HasPrefix(t, "~~~"):
-			marker, code = t[:3], nil
+		case l.fence:
+			open, code = true, nil
 			cur = fence{from: l.n, to: l.n}
-			if f := strings.Fields(strings.TrimLeft(t, "`~")); len(f) > 0 {
+			if f := strings.Fields(strings.TrimLeft(strings.TrimSpace(l.text), "`~")); len(f) > 0 {
 				cur.lang = strings.Trim(f[0], "{}.")
 			}
 		}
 	}
-	if marker != "" {
+	if open {
 		cur.code = strings.Join(code, "\n")
 		out = append(out, cur)
 	}
