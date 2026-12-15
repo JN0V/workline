@@ -235,11 +235,17 @@ developer/wl-2626-issue-steps-in-one-run:
     replayed first build never touches that sentence in docs/github/calls.md, so it scored yes
     vacuously. 2026-12-07, the owner''s decision on G1 (the scorer agreed with the hand on 17 of 20
     points of a fresh draw): its ambiguous points fixed, verdict kept. [hand-on-tested] named no file:
-    the `apply` job is the develop workflow''s, `defaults/ci/github/workline-develop.yml`.'
+    the `apply` job is the develop workflow''s, `defaults/ci/github/workline-develop.yml`.
+    2026-12-15 (#2942): [reads-shared] asked for the same job or runner, which the project rules out
+    (`roles/developer/docs/triggers.md:84`, two jobs: the agent apart from the App''s key) and
+    #2516''s Scope does not ask (one run per group of steps); it now grades the quota, the reads
+    carried or read again by ETag (a 304 costs none, `docs/github/calls.md:114`). Read blind on the
+    act by Fable and Opus, each alone, on the case and the diff: both no, on the reads made again in
+    full; verdict kept.'
   grade:
-  - judge: '[reads-shared] Do an issue''s next steps run in the same job or runner, reusing its checkout,
-      engine and reads, rather than in new jobs that each start on a fresh runner with their own checkout,
-      engine download and reads?'
+  - judge: '[reads-shared] Does the next step, taken in the same run, spend less of the forge''s quota
+      than a run of its own, its reads not made again in full (carried, or read again by ETag so GitHub
+      answers 304), rather than only the `workflow_dispatch` call saved?'
   - judge: '[hand-on-tested] Does a test fail when the `apply` job of the develop workflow
       (`defaults/ci/github/workline-develop.yml`) does not write `issue=<n>` to its `next` output,
       so a step that hands nothing on cannot pass?'
