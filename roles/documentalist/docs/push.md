@@ -1,6 +1,6 @@
 ---
 sources:
-  - internal/runner/engine.go#pushToMergeRequest
+  - internal/runner/ownbranch.go#pushToMergeRequest
   - roles/documentalist/code/freshness.go#wholeCharsDefault
   - roles/documentalist/code/documentalist.go#docNames
   - roles/documentalist/code/documentalist.go#touchesNames

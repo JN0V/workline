@@ -13,7 +13,7 @@ sources:
   - internal/line/landing/follow.go#recommit
   - internal/line/landing/follow.go#signing
   - internal/runner/landingfacts.go#OwnMergeCommit
-  - internal/runner/engine.go#commitWritten
+  - internal/runner/ownbranch.go#commitWritten
   - internal/line/landing/candidate.go#releaseAs
   - internal/line/landing/candidate.go#cherryPick
   - Dockerfile

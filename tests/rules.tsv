@@ -58,6 +58,7 @@ patch-not-applied	engine	internal/runner/apply.go
 agent-asked-again	engine	internal/runner/call.go
 answer-mended	engine	internal/runner/call.go
 model-changed	engine	internal/runner/call.go
+patch-as-comment	engine	internal/runner/ownbranch.go
 answer-mended	engine	internal/runner/parts.go
 intention-refused	engine	internal/runner/parts.go
 part-asked-again	engine	internal/runner/parts.go
@@ -358,7 +359,6 @@ judge-unavailable	engine	internal/runner/engine.go
 judged	engine	internal/runner/engine.go
 judged-no	engine	internal/runner/engine.go
 left-out	engine	internal/runner/engine.go
-patch-as-comment	engine	internal/runner/engine.go
 prompt-over-budget	engine	internal/runner/engine.go
 prompt-over-budget-asked-again	engine	internal/runner/engine.go
 record-forged	engine	internal/runner/engine.go
