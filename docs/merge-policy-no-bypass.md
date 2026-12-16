@@ -13,7 +13,7 @@ past the line
 ([ADR-0068 §6](adr/0068-the-line-steps-back-on-its-own-drift.md#6-nobody-bypasses-on-main)).
 Nothing legitimate needs a bypass: workline's App, releases, gardening
 and a labelled pull request all merge with none
-([the forge read](research/nobody-bypasses.md)).
+([the forge read](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/nobody-bypasses.md)).
 
 ## On GitHub
 

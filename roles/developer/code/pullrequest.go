@@ -52,7 +52,7 @@ const shippedTaskNote = "- Typed `fix`: a task that changes shipped code, so tha
 
 // squashRoom is what a squash adds to the title it lands, GitHub's
 // " (#N)" for a number of five digits (ADR-0051), as forge.TitleMax.
-var squashRoom = len(" (#12345)")
+var squashRoom = len(" (#NNNNN)")
 
 // subjects are its commits' subjects for the issue, as the project's
 // committer checks them: `test` and the issue's kind, the folder its
@@ -147,6 +147,9 @@ type atHead struct {
 func describe(a devmark.Act, ready bool, sub Subjects, h atHead, left []string, said ...string) string {
 	var b strings.Builder
 	persons, others := refusals(a.Refused)
+	if all := catchAll(a.Refused); all != "" { // said once, above the files it refused
+		persons = slices.Insert(persons, 0, strings.ToUpper(all[:1])+all[1:]+".")
+	}
 	left = slices.Concat(persons, left)
 	kept, unread := said, a.Unread
 	if len(left) == 0 {

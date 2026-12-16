@@ -1,5 +1,5 @@
 case: documentalist/path-not-ascii-judged
-about: "A doc and a source whose paths are not ASCII are read as any other: git quotes such a path in its lists, unless told not to, and the doc was skipped in silence (docs/research/documentalist-genericity.md)."
+about: "A doc and a source whose paths are not ASCII are read as any other: git quotes such a path in its lists, unless told not to, and the doc was skipped in silence (https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/documentalist-genericity.md)."
 given:
   repo: documented
   setup:

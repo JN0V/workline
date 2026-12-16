@@ -15,7 +15,7 @@
   `workline:accepted-whole` (what `review-not-whole` means),
   [ADR-0076](0076-one-state-comment-a-new-one-only-when-a-person-must-act.md)'s
   last budget bullet
-- **Research:** [line limits as indicators](../research/line-limits-2026-12.md)
+- **Research:** [line limits as indicators](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/line-limits-2026-12.md)
 
 ## Context
 
@@ -37,7 +37,7 @@
   lines, [#2962](https://github.com/JN0V/workline/pull/2962) 1,483:
   both under 1,500. Their bytes, about 119k and 172k tokens by the
   engine's estimate, are past the reviewer's 100k budget as well
-  ([research](../research/line-limits-2026-12.md#findings-in-short)).
+  ([research](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/line-limits-2026-12.md#findings-in-short)).
 - **What the reader can do past it**: it reads the repository at the
   head and is told to read each file not shown. The engine logs what
   it read (`Call.Reads`). Nothing checks one against the other, and it
@@ -118,7 +118,8 @@
   stop, a cap or a block.
 - **The developer**, well past it, says its size and questions it,
   the split it would take included; it delivers the whole.
-- **The held-out point** grading wl-2384 asks that, not a stop
+- **The point grading wl-2384**, moved to the tune set 2026-12-16,
+  asks that, not a stop
   ([#2944](https://github.com/JN0V/workline/issues/2944)'s Scope).
 
 ### 6. Measured before a setting moves
@@ -134,6 +135,11 @@
 - **§4**: the same large cases.
 - **§5**: two blind judges on wl-2384 and three developer runs, as
   [#2944](https://github.com/JN0V/workline/issues/2944) asks.
+- **2026-12-16**: wl-2384 moved to the tune set on the owner's ruling
+  of that day
+  ([heldout.md](../spec/conformance/heldout.md#moved-to-the-tune-set));
+  a held-out measure for §5 is to be named
+  ([#3006](https://github.com/JN0V/workline/issues/3006)).
 
 ## Not chosen
 

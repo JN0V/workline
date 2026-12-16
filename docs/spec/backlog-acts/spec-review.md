@@ -1,8 +1,8 @@
 ---
 type: reference
-sources: [internal/line/states/routing/routing.go#Config.Follows, internal/line/issue/record/spec.go#SpecReviewer, internal/line/issue/record/spec.go#SpecKey, internal/line/issue/record/spec.go#SpecMarker, internal/line/issue/record/spec.go#SpecReview, internal/line/issue/record/spec.go#specRecord, internal/line/issue/record/spec.go#SpecReview.String, internal/line/issue/record/spec.go#SpecRecordUnread, internal/line/issue/record/spec.go#SpecUnread, internal/line/issue/record/spec.go#SpecHold, internal/line/issue/record/spec.go#SpecCleared, roles/product-owner/code/acts/ready.go#LeftOpen, internal/line/issue/record/spec.go#SpecOpen, internal/line/issue/record/spec.go#SpecForTester, internal/line/issue/record/spec.go#Rewritable, internal/line/issue/record/spec.go#Revisable, internal/line/issue/record/spec.go#Unrevised, roles/product-owner/code/acts/undo.go#DidDays, roles/product-owner/code/productowner.go#bodyMax, roles/product-owner/code/productowner.go#specFindings, roles/product-owner/code/acts/refine.go#refined, internal/line/states/states.go#cleanReview, internal/line/issue/record/ready.go#BodyDigest, roles/product-owner/code/acts/decide.go#Plan.recordDrafted, roles/product-owner/code/backlog.go#keepBody, internal/line/issue/record/opening.go#Openings.finish, roles/product-owner/code/acts/split.go#ChildBody]
+sources: [internal/line/states/routing/routing.go#Config.Follows, internal/line/issue/record/spec.go#SpecReviewer, internal/line/issue/record/spec.go#SpecKey, internal/line/issue/record/spec.go#SpecMarker, internal/line/issue/record/spec.go#SpecReview, internal/line/issue/record/spec.go#SpecTop, internal/line/issue/record/spec.go#specRecord, internal/line/issue/record/spec.go#SpecReview.String, internal/line/issue/record/spec.go#SpecRecordUnread, internal/line/issue/record/spec.go#SpecUnread, internal/line/issue/record/spec.go#SpecHold, internal/line/issue/record/spec.go#SpecCleared, roles/product-owner/code/acts/ready.go#LeftOpen, internal/line/issue/record/spec.go#SpecOpen, internal/line/issue/record/spec.go#SpecForTester, internal/line/issue/record/spec.go#Rewritable, internal/line/issue/record/spec.go#Revisable, internal/line/issue/record/spec.go#TopRevisable, internal/line/issue/record/spec.go#Unrevised, roles/product-owner/code/acts/undo.go#DidDays, roles/product-owner/code/productowner.go#bodyMax, roles/product-owner/code/productowner.go#specFindings, roles/product-owner/code/acts/refine.go#refined, internal/line/states/states.go#cleanReview, internal/line/issue/record/ready.go#BodyDigest, roles/product-owner/code/acts/decide.go#Plan.recordDrafted, roles/product-owner/code/backlog.go#keepBody, internal/line/issue/record/opening.go#Openings.finish, roles/product-owner/code/acts/split.go#ChildBody]
 status: draft
-checked: 624716770
+checked: cd2e26ebb
 verified: agent:documentalist
 ---
 # A spec read before ready
@@ -21,7 +21,10 @@ reads refined issues and keeps what it found in one comment on each, `<!-- workl
 
 - the body's digest it read (`BodyDigest`; empty when the review was not
   whole), the round, the important findings open, the sections they lie
-  in, `over=` and the body's digest when the review could not be asked on
+  in — `+top` for the text above them (`record.SpecTop`, a name no
+  heading holds, so a section headed `## Description` stays that
+  section; #3031) —,
+  `over=` and the body's digest when the review could not be asked on
   it, the reviewer's prompt over its context budget (#2296), and `stopped`
   once the rounds are spent.
 - **A section is named by its heading** in the body, as the state's
@@ -73,6 +76,12 @@ reads refined issues and keeps what it found in one comment on each, `<!-- workl
     ([#1356](https://github.com/JN0V/workline/issues/1356)). Issues refined before #128 have no `wrote`: their sections
     read as a person's, but a Need or Validation still marked a draft,
     the role's.
+  - the text on top, a role's no person edited (`record.RolesTop`), with
+    a Need missing or the role's own (`record.TopRevisable`): answered
+    through the Need, the task asking for the `need` draft, which takes
+    that text from the top
+    ([ADR-0039, amended](../../adr/0039-issue-sections-are-read-by-meaning-the-kind-is-the-forges.md));
+    a person's text there is theirs, asked (#3031).
 - **Answered under the rule before**: the state's `revised` keeps the
   sections the role was given with a review (`answered`). A review it
   answered by asking a person for a section it may rewrite now

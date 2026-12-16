@@ -1,0 +1,19 @@
+case: setup/doctor-guarded-list-catch-all
+about: >
+  A CODEOWNERS whose catch-all rule (`*`) gives every file an owner
+  leaves the developer no file to change: every patch is refused. The
+  doctor says so before the first run, and names the line to narrow.
+given:
+  repo: documented
+  config:
+    routing: {events: {issue: [developer]}}
+  setup:
+    - "printf '# owners\\n* @team\\n' > CODEOWNERS"
+  forge:
+    merge-requests: []
+run: {doctor: true}
+expect:
+  status: pass
+  checks:
+    - {rule: guarded-list, where: CODEOWNERS, level: ok}
+    - {rule: guarded-list-catch-all, where: CODEOWNERS, level: warn, message: "line 2 of CODEOWNERS, `* @team`", fix: "narrow"}

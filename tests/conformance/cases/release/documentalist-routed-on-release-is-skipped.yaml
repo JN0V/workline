@@ -13,6 +13,6 @@ expect:
   agent-calls: 0
   steps: []
   findings:
-    - {rule: step-skipped, where: documentalist, level: warn, message: "remove it from routing.events.release (ADR-0051)"}
+    - {rule: step-skipped, where: documentalist, level: warn, message: "remove it from routing.events.release"}
   no-findings:
     - {rule: suspect, where: docs/tech/auth.md}

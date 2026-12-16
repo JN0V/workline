@@ -6,6 +6,10 @@ about: >
   it, and the engine finds them on a line absent from the body it asked
   on (`asked-lines`). Taken: the feature goes on.
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

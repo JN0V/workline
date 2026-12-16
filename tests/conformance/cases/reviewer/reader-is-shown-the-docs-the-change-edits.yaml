@@ -1,5 +1,5 @@
 case: reviewer/reader-is-shown-the-docs-the-change-edits
-about: "A change edits code and a page of prose the reviewer's ignore leaves out of the diff: the reader's task names the page, so the half a person would read is not hidden, and leaves its diff out, so it never pushes the code past the cut (the hard-rules audit: docs/research/hard-rules-audit-2026-12/reviewer.md)."
+about: "A change edits code and a page of prose the reviewer's ignore leaves out of the diff: the reader's task names the page, so the half a person would read is not hidden, and leaves its diff out, so it never pushes the code past the cut (the hard-rules audit: https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/hard-rules-audit-2026-12/reviewer.md)."
 given:
   repo: reviewed
   setup:

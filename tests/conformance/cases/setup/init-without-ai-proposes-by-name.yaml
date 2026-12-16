@@ -1,5 +1,5 @@
 case: setup/init-without-ai-proposes-by-name
-about: "Without an agent, adopting a repository proposes the sources of a doc whose name, or a folder's up to `docs/`, is a code folder's or file's — the shallowest — for a person to review, never written; it says how many docs matched (docs/research/documentalist-genericity.md: 335 of 524 docs on backstage, 0 to 6 elsewhere)."
+about: "Without an agent, adopting a repository proposes the sources of a doc whose name, or a folder's up to `docs/`, is a code folder's or file's — the shallowest — for a person to review, never written; it says how many docs matched (https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/documentalist-genericity.md: 335 of 524 docs on backstage, 0 to 6 elsewhere)."
 given:
   repo: basic
   setup:

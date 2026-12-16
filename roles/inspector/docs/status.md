@@ -1,11 +1,24 @@
-# Inspector — where it stands (2026-10-21)
+# Inspector — where it stands (2026-12-16)
+
+**For rc.1:**
+
+- **Status**: beta ([below](#to-leave-beta)).
+- **Held-out score**: no held-out score; the held-out set holds no
+  inspector case
+  ([the set](../../../docs/spec/conformance/heldout.md#sealed)), and no
+  evaluation case measures its triage yet.
+- **Opt-in**: the whole role: `inspector` after the gates in the
+  project's `merge-request` routing; without it, nothing runs.
+- **A run**: no call when the gates find nothing new; else one call a
+  push, 20 findings and 100000 tokens at most (`findings-max`,
+  `ai-max-tokens`). Its tokens and time are not measured.
 
 **In one line:** on a merge request, triages the findings the project's
 gates report the change adds: why each matters, a likely false positive
 said with why, the order to fix them, in one comment, never the gates'
 verdict. Off the verdict's path, in the run apart. Built as step 4 of
 [ADR-0049's plan](../../../docs/adr/0049-the-inspector-judges-the-new-findings-of-the-projects-tools.md#build-plan);
-beta, not released yet.
+beta, in workline's releases, opt-in.
 
 A try is told in its pull request's `## Tried`
 ([ADR-0043](../../../docs/adr/0043-a-try-is-told-in-its-pull-request.md)):

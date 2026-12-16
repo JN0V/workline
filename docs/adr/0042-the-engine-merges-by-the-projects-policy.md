@@ -59,7 +59,7 @@
   and up to date, squash only; auto-merge is allowed. A user's repository
   has no merge queue: a pull request behind `main` waits for a click.
 - **workline's texts say it never merges**: principle 1,
-  [concepts.md](../concepts.md#people), [ADR-0011], [ADR-0020].
+  [concepts.md, now overview.md](../overview.md#people), [ADR-0011], [ADR-0020].
 
 ## Decision
 
@@ -195,7 +195,7 @@ Built for workline's own routine pull requests: the
   - principle 1 holds at `cautious`, the label being the acceptance; from
     `normal`: people accept the result, or write in advance the narrow
     class the line accepts for them;
-  - [concepts.md](../concepts.md#people): "workline never merges, never
+  - [concepts.md, now overview.md](../overview.md#people): "workline never merges, never
     approves" becomes "never approves; turns the forge's auto-merge on
     by the project's `merge:` policy";
   - [ADR-0011]: an agent never merges, never turns auto-merge on — kept;
@@ -269,7 +269,7 @@ Built for workline's own routine pull requests: the
 - **Tried live** on both forges, real auto-merges and merges, no agent;
   on GitHub, a head pushed after the yes, its other checks green, held
   five minutes by the required status until `follow` took the yes back:
-  [tried.md](../../roles/documentalist/docs/tried.md#2026-10-12--the-merge-policy-cautious-live).
+  [tried.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/documentalist/docs/tried.md#2026-10-12--the-merge-policy-cautious-live).
 - Conformance: merge/* (41 cases), the simulated forge, GitLab's mock, a
   `cmd:` forge; routing/forged-merge-is-judged, merge-of-another-branch-is-judged,
   committer-checks-workline-s-own-commits;
@@ -412,7 +412,7 @@ build settled ([page](../merge-policy.md#normal-routine-work-with-no-yes)):
   demotion is lifted.
 - **Texts changed**: principle 1 — people accept the result, or write in
   advance the narrow class the line accepts for them;
-  [concepts.md](../concepts.md#people); [config.md](../config.md), the
+  [concepts.md, now overview.md](../overview.md#people); [config.md](../config.md), the
   governance line beside the key.
 
 Conformance: merge/normal-* (14), gitlab-normal-routine-merges-alone,

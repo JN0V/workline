@@ -6,7 +6,7 @@ expect:
   status: pass
   agent-calls: 0
   findings:
-    - {rule: doc-too-long, where: docs/sessions.md}
-    - {rule: section-too-long, where: "docs/history.md#the-first-year"}
-    - {rule: folder-too-long, where: docs}
-    - {rule: agent-file-too-long, where: AGENTS.md}
+    - {rule: doc-too-long, where: docs/sessions.md, message: "does its reader need all of it at one time?"}
+    - {rule: section-too-long, where: "docs/history.md#the-first-year", message: "does its reader need the whole section here?"}
+    - {rule: folder-too-long, where: docs, message: "which of them does one reader need together?"}
+    - {rule: agent-file-too-long, where: AGENTS.md, message: "does an agent's entry point hold what it could route to?"}

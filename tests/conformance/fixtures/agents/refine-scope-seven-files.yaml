@@ -1,0 +1,7 @@
+# The product owner writes #9's Scope naming seven files of the
+# repository, no sources of its own: the engine keeps the first five as
+# the code its runs read, and says the two it leaves.
+- refine:
+    issue: 9
+    scope: "- src/export/a.go\n- src/export/b.go\n- src/export/c.go\n- src/export/d.go\n- src/export/e.go\n- src/export/f.go\n- src/export/g.go"
+    why: "Each file writes one column of the report."

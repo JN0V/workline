@@ -150,10 +150,10 @@ other agent (docs/usage.md).*
 - Arena rankings measure preference in conversation, not work in a repository.
 - A lower tier is not fewer tokens: on 2026-11-14 Sonnet read as much as
   Opus or more, and failed more; per success it cost more tokens on the
-  developer's cases ([models, measured](../research/models-measured.md)).
+  developer's cases ([models, measured](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/models-measured.md)).
   With the checklist of 2026-11-27, the developer on Opus scores more
   and costs 2.5 times production's fresh tokens a case: its role asks
   `frontier` since
-  ([the bench](../research/diagnosing-a-role-findings.md#developer)).
+  ([the bench](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/diagnosing-a-role-findings.md#developer)).
 - Subscriptions and API keys do not offer the same models. An agent declares
   which one it uses, and the grid only offers what that billing can reach.

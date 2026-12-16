@@ -1,4 +1,27 @@
-# Documentalist — where it stands (2026-11-12)
+# Documentalist — where it stands (2026-12-16)
+
+**For rc.1:**
+
+- **Status**: beta ([below](#to-leave-beta)).
+- **Held-out score**: no held-out score; the held-out set holds no
+  documentalist case
+  ([the set](../../../docs/spec/conformance/heldout.md#sealed)). Its
+  evaluation, on 2026-11-08: 11 of 14 cases earned every point;
+  on 2026-11-26, a real page with seven wrong claims scored 1 to 3 of
+  12 in three runs
+  ([results.tsv](../../../tests/evaluation/results.tsv), rows
+  `6549cdd9` and `2d69e7231`).
+- **Opt-in**: the `pre-push` count (`workline init` routes it);
+  gardening, which needs a scheduled CI job; the weekly sample
+  (`sample`, unset); a command checking code examples
+  (`examples: {check}`); the code every file of which a doc must
+  describe (`documented`). On by default: the merge request's check
+  and judging a doc too large in parts.
+- **A run**: a push counts with no agent. A doc judged, Sonnet: 4k to
+  22k tokens in, 0.02 to 0.13 USD at API prices, 3 to 31 s; in parts,
+  25k tokens, 0.16 USD, 42 s (rows of 2026-11-08). The real page
+  above: 155k to 234k tokens, 0.36 to 0.75 USD, 2 to 3 minutes. A run
+  is capped at 400000 tokens (`ai-max-tokens`).
 
 **In one line:** usable every day on a GitHub or GitLab repository that
 takes merge requests: docs judged on each one and gardened at night, by
@@ -8,7 +31,7 @@ docs too large in parts, on by default, ran six nights on DomoticsCore
 and workline; a fix in parts once followed a stale code comment, and
 once made a true line false, each now refused.
 
-Each try: up to 2026-10-13 in [tried.md](tried.md), an archive; since, in
+Each try: up to 2026-10-13 in [tried.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/documentalist/docs/tried.md), an archive; since, in
 its pull request's `## Tried`
 ([ADR-0043](../../../docs/adr/0043-a-try-is-told-in-its-pull-request.md)).
 Sandboxes for trying CI: github.com/JN0V/workline-sandbox, its fork
@@ -58,17 +81,17 @@ hold:
 3. **AI verdicts measured**: **met** (2026-10-17). Step 4 of
    [ADR-0014](../../../docs/adr/0014-checked-is-earned-by-what-was-read.md#4-acceptance-written-before-it-is-measured)
    holds, at the third run, on the held-out set: the bars and runs in
-   [research](../../../docs/research/documentalist-fixes-reviewed.md#the-held-out-set-adr-0014-step-4)
-   and [tried.md](tried.md) (2026-10-01 to 10-02). The `drifted` cases,
+   [research](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/documentalist-fixes-reviewed.md#the-held-out-set-adr-0014-step-4)
+   and [tried.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/documentalist/docs/tried.md) (2026-10-01 to 10-02). The `drifted` cases,
    five runs each, and how to run them again: [the
    evaluation](../../../docs/spec/conformance/evaluation.md#real-shapes).
    Every evaluation case, five concordant full runs on one engine: 12 of
    14 at be99f444, after the guard of
    [#451](https://github.com/JN0V/workline/pull/451)
-   ([the documentalist, measured](../../../docs/research/documentalist-measured.md#after-the-guard-2026-10-17-afternoon));
+   ([the documentalist, measured](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/documentalist-measured.md#after-the-guard-2026-10-17-afternoon));
    the last two that evening at 2c532600, after
    [#460](https://github.com/JN0V/workline/pull/460)
-   ([measured](../../../docs/research/documentalist-measured.md#the-last-two-cases-met-2026-10-17-evening)).
+   ([measured](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/documentalist-measured.md#the-last-two-cases-met-2026-10-17-evening)).
 
 ## Built
 
@@ -259,11 +282,15 @@ its evaluation in
 1. **A large doc's "a person judges it"**, said again at every head of
    a merge request with nothing to do, seen in V1 round 3 (kept for
    1.0, [#1361](https://github.com/JN0V/workline/issues/1361)).
-2. **The weekly sample's first weeks**, watched: the sample ran W42 to
+2. **A size task with five answers** (leave it, cut, delete, regroup,
+   split for a reader's reason) replaces the split and its refusals,
+   planned before 1.0
+   ([#3007](https://github.com/JN0V/workline/issues/3007)).
+3. **The weekly sample's first weeks**, watched: the sample ran W42 to
    W45, no row answered yet
    ([the count](https://github.com/JN0V/workline/issues/155#issuecomment-6265992275))
    (parked, [#155](https://github.com/JN0V/workline/issues/155)).
-3. **To watch over two weeks of real use**, nothing to build:
+4. **To watch over two weeks of real use**, nothing to build:
    - commits to people's pull requests changing only record lines, 0
      ([#463](https://github.com/JN0V/workline/issues/463)'s
      Verification);
@@ -277,7 +304,7 @@ its evaluation in
    - Opus's notes that see more than the task asks (unused); Copilot
      CLI on a free plan, unmeasured
    (parked, [#1378](https://github.com/JN0V/workline/issues/1378)).
-4. **Tries on real use**, nothing to build (parked,
+5. **Tries on real use**, nothing to build (parked,
    [#1378](https://github.com/JN0V/workline/issues/1378)):
     - an auto-merge the forge left, merged by the next `follow`
       ([#993](https://github.com/JN0V/workline/issues/993)): seen on

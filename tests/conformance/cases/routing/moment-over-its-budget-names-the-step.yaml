@@ -19,6 +19,6 @@ expect:
     - " s in all — committer "
     - " s (rewrite "
     - "- **over its budget**: the commit, with the agent's rewrite, took "
-    - ", over its budget of 1 s ([ADR-0050]("
+    - ", over its budget of 1 s ([routing.budgets]("
     - "; the step that took the most: committer, "
     - " s (rewrite "

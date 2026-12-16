@@ -1,5 +1,5 @@
 case: documentalist/comment-style-unknown-reported
-about: "A quote from a file whose type the comment test does not know is taken as code, and said: once per type, in the findings, so a comment there passing as evidence is not silent (docs/research/documentalist-genericity.md)."
+about: "A quote from a file whose type the comment test does not know is taken as code, and said: once per type, in the findings, so a comment there passing as evidence is not silent (https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/documentalist-genericity.md)."
 given:
   repo: documented
   setup:

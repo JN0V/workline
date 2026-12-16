@@ -26,9 +26,9 @@ func initCmd(args []string) int {
 	ai := fs.String("ai", "", "agent proposing each doc's sources (default: the project's, else yours, else none)")
 	roles := fs.String("roles", os.Getenv("WORKLINE_ROLES"), "folder holding the roles")
 	asJSON := fs.Bool("json", false, "print the result as JSON")
-	review := fs.Bool("review", false, "also have the reviewer review each merge request (ADR-0020): added to the project's merge-request line")
-	humanPO := fs.String("human-po", "", "yes when a person is the project's Product Owner: the product owner role proposes what sets direction (autonomy: cautious, ADR-0026); asked on a terminal")
-	autonomy := fs.String("autonomy", "", "the project's default autonomy level, each role's unless it sets its own (ADR-0060): cautious, normal or enterprising; the merge keeps merge: {autonomy: …}")
+	review := fs.Bool("review", false, "also have the reviewer review each merge request: added to the project's merge-request line")
+	humanPO := fs.String("human-po", "", "yes when a person is the project's Product Owner: the product owner proposes what sets direction (autonomy: cautious); no: it acts alone (autonomy: normal, unless the project sets a default); unset, it proposes; asked on a terminal")
+	autonomy := fs.String("autonomy", "", "the project's default autonomy level, each role's unless it sets its own: cautious, normal or enterprising; the merge keeps merge: {autonomy: …}")
 	if code, done := parseOnly(fs, args); done {
 		return code
 	}
@@ -62,29 +62,6 @@ func initCmd(args []string) int {
 			config += "; merge requests run " + strings.Join(steps, ", ") + ", the reviewer among them already"
 		}
 	}
-	if *humanPO == "" && !*asJSON && terminal(os.Stdin) {
-		fmt.Fprint(os.Stderr, "Is there a human Product Owner on this project? [no] ")
-		line, _ := bufio.NewReader(os.Stdin).ReadString('\n')
-		*humanPO = strings.TrimSpace(line)
-	}
-	switch strings.ToLower(*humanPO) {
-	case "", "no", "n", "false":
-	case "yes", "y", "true":
-		// A person sets the direction: the role proposes it (docs/adr/0026-the-product-owners-autonomy-is-a-level.md).
-		level, changed, err := adopt.SetAutonomy(root, "cautious")
-		if err != nil {
-			fmt.Fprintln(os.Stderr, "workline:", err)
-			return 1
-		}
-		if changed {
-			config += "; the product owner proposes what sets direction, a person being the Product Owner (autonomy: cautious)"
-		} else {
-			config += "; the product owner's autonomy is " + level + ", as the project set it"
-		}
-	default:
-		fmt.Fprintf(os.Stderr, "workline: --human-po %q: yes or no\n", *humanPO)
-		return 64
-	}
 	if *autonomy != "" {
 		if !slices.Contains(role.AutonomyLevels, *autonomy) {
 			fmt.Fprintf(os.Stderr, "workline: --autonomy %q: %s\n", *autonomy, strings.Join(role.AutonomyLevels, ", "))
@@ -99,6 +76,56 @@ func initCmd(args []string) int {
 			config += "; each role's autonomy is " + level + " unless it sets its own (autonomy: " + level + ")"
 		} else {
 			config += "; the project's default autonomy is " + level + ", as the project set it"
+		}
+	}
+	if *humanPO == "" && !*asJSON && terminal(os.Stdin) {
+		fmt.Fprint(os.Stderr, "Is there a human Product Owner on this project? yes: the product owner proposes; no: it acts alone (Enter: it proposes) ")
+		line, _ := bufio.NewReader(os.Stdin).ReadString('\n')
+		*humanPO = strings.TrimSpace(line)
+	}
+	// With no answer, nothing is written: the role's default, cautious.
+	poLevel := ""
+	switch strings.ToLower(*humanPO) {
+	case "":
+	case "yes", "y", "true":
+		// A person sets the direction: the role proposes it (docs/adr/0026-the-product-owners-autonomy-is-a-level.md).
+		poLevel = "cautious"
+	case "no", "n", "false":
+		// Nobody sets it: the role acts alone, unless the project's
+		// default says how far (#3024). A level of the role's own wins
+		// over that default: SetAutonomy keeps it and says so.
+		project, err := adopt.ProjectAutonomy(root)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "workline:", err)
+			return 1
+		}
+		own, err := adopt.Autonomy(root)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "workline:", err)
+			return 1
+		}
+		if project != "" && own == "" {
+			config += "; the product owner runs at the project's autonomy, " + project
+		} else {
+			poLevel = "normal"
+		}
+	default:
+		fmt.Fprintf(os.Stderr, "workline: --human-po %q: yes or no\n", *humanPO)
+		return 64
+	}
+	if poLevel != "" {
+		level, changed, err := adopt.SetAutonomy(root, poLevel)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "workline:", err)
+			return 1
+		}
+		switch {
+		case !changed:
+			config += "; the product owner's autonomy is " + level + ", as the project set it"
+		case level == "cautious":
+			config += "; the product owner proposes what sets direction, a person being the Product Owner (autonomy: cautious)"
+		default:
+			config += "; the product owner acts alone, no person being the Product Owner (autonomy: normal)"
 		}
 	}
 	listed, err := initPacks(root, rolesDir)

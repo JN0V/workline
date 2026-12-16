@@ -30,6 +30,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/JN0V/workline/internal/base/doclink"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/states"
@@ -54,6 +55,8 @@ func main() {
 	contract.SpentSaid = states.SpentSaid
 	// The auditor's panel asks the engine's judge.
 	contract.AskJudge = judge.Ask
+	// Every link printed reads the docs of this release.
+	doclink.Version = engineVersion()
 	os.Exit(dispatch(os.Args[1:]))
 }
 

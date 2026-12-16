@@ -22,6 +22,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/doclink"
 	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
@@ -64,7 +65,7 @@ func (r prBounds) body() string {
 			fmt.Fprintf(&b, "\n%d beyond its %s, a hint, judged by the reviewer's intent lens: `%s`.\n", len(r.Beyond), worktext.Name(worktext.Scope), strings.Join(r.Beyond, "`, `"))
 		}
 	} else {
-		fmt.Fprintf(&b, "%d refused: its next round or a person reverts them ([the bounds](https://github.com/JN0V/workline/blob/main/roles/developer/docs/bounds.md)).\n\n| File | Rule |\n|---|---|\n", len(r.Refused))
+		fmt.Fprintf(&b, "%d refused: its next round or a person reverts them ([the bounds](%s)).\n\n| File | Rule |\n|---|---|\n", len(r.Refused), doclink.URL(doclink.Bounds))
 		for _, x := range r.Refused {
 			fmt.Fprintf(&b, "| `%s` | %s |\n", x.File, x.Rule)
 		}
@@ -159,17 +160,17 @@ func boundsPre(runDir, repo string, id int) int {
 		v.Status = verdict.Block
 		v.Summary = fmt.Sprintf("the bounds of #%d refuse %d of %d file%s changed", n, len(refused), files, devmark.Plural(files))
 	}
-	for _, r := range refused {
-		v.Findings = append(v.Findings, verdict.Finding{Rule: r.Rule, Where: r.File,
-			Message: "changed on the developer's branch, which its bounds refuse, the agent's commit: " + why(r)})
+	for i, w := range reasons(refused) {
+		v.Findings = append(v.Findings, verdict.Finding{Rule: refused[i].Rule, Where: refused[i].File,
+			Message: "changed on the developer's branch, which its bounds refuse, the agent's commit: " + w})
 	}
 	for _, f := range person {
 		v.Findings = append(v.Findings, verdict.Finding{Rule: "person-guarded-file", Level: "info", Where: f,
-			Message: "a guarded file a person wrote: the bounds do not refuse it, it merges on the person's label (ADR-0068 §4)"})
+			Message: "a guarded file a person wrote: the bounds do not refuse it, it merges on the person's label"})
 	}
 	for _, f := range beyond {
 		v.Findings = append(v.Findings, verdict.Finding{Rule: "beyond-scope", Level: "info", Where: f,
-			Message: "changed beyond the issue's " + worktext.Name(worktext.Scope) + ", a hint: never refused, the reviewer's intent lens judges it (ADR-0065, change 2)"})
+			Message: "changed beyond the issue's " + worktext.Name(worktext.Scope) + ", a hint: never refused, the reviewer's intent lens judges it"})
 	}
 	if b.HomesIgnored != "" { // never silent (principle 12): every role ignores them alike
 		v.Findings = append(v.Findings, verdict.Finding{Rule: "test-homes-ignored", Level: "warn", Where: ".workline/config.yaml",
@@ -266,11 +267,7 @@ func prRefusals(repo string, b Bounds, base, head string) (files int, refused []
 		if (rule == "steering-file" || rule == "gate-file") && byPerson(repo, from, head, name) {
 			person = append(person, name) // a guarded file a person wrote waits on their label
 		} else if rule != "" {
-			r := devmark.Refusal{File: name, Rule: rule}
-			if rule == "bounds-unread" {
-				r.Detail = c.unread.Error()
-			}
-			refused = append(refused, r)
+			refused = append(refused, c.refusal(name, rule))
 		} else if c.beyond(name) {
 			beyond = append(beyond, name)
 		}

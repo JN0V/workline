@@ -11,6 +11,7 @@ package report
 import (
 	"bufio"
 	"bytes"
+	"cmp"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -21,6 +22,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/doclink"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/checks/gate"
 	"github.com/JN0V/workline/internal/forge"
@@ -218,9 +220,9 @@ func SARIF(repo string, items []Item) ([]byte, error) {
 	results := []result{}
 	for _, p := range place(repo, items) {
 		id := p.rule()
-		help := "https://github.com/JN0V/workline/blob/main/roles/" + p.Role + "/README.md"
+		help := cmp.Or(doclink.Role(p.Role), doclink.URL(doclink.Help))
 		if strings.HasPrefix(p.Role, "gate:") {
-			help = "https://github.com/JN0V/workline/blob/main/docs/spec/gates.md"
+			help = doclink.URL(doclink.Gates)
 		}
 		rules[id] = rule{ID: id, ShortDescription: text{p.Rule + ", from " + p.Role}, HelpURI: help}
 		var l location

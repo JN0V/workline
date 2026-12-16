@@ -4,6 +4,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"unicode/utf8"
 
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/record"
@@ -62,5 +63,29 @@ func TestSpecCommentOwnersSectionIsRewritten(t *testing.T) {
 	}
 	if strings.Contains(c, "a person's") || strings.Contains(c, "Holds it from ready") {
 		t.Errorf("comment holds it, or says a person answers the tester's section:\n%s", c)
+	}
+}
+
+// A section the table gives no meaning, its text on top the product
+// owner's: the section is a person's, never matched to the text on top
+// by their both having no meaning (#3031).
+func TestWhoAnswersAnUnknownSectionIsTheirs(t *testing.T) {
+	got := whoAnswers([]string{"Context"}, []string{record.SpecTop})
+	if !strings.HasPrefix(got, "Context, a person's:") {
+		t.Errorf("an unknown section: %q, want a person's", got)
+	}
+}
+
+// A heading opening on a letter of more than one byte is said whole, as
+// the person wrote it: only the engine's words open on a capital.
+func TestWhoAnswersKeepsAHeadingAsWritten(t *testing.T) {
+	for _, h := range []string{"🎯 Goal", "Étapes", "étapes"} {
+		got := whoAnswers([]string{h}, nil)
+		if !utf8.ValidString(got) || !strings.HasPrefix(got, h+", a person's:") {
+			t.Errorf("%q: %q, want it said as written", h, got)
+		}
+	}
+	if got := whoAnswers([]string{record.SpecTop}, []string{record.SpecTop}); !strings.HasPrefix(got, "Its text on top, the product owner's:") {
+		t.Errorf("the text on top: %q", got)
 	}
 }

@@ -551,7 +551,7 @@ func exitedItself(err error) bool {
 
 // claudeSession are the variables a Claude Code session exports to every
 // process it starts. Passed on, they made a role's call that session's
-// child, at twice the tokens in (docs/research/claude-session-env.md).
+// child, at twice the tokens in (https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/claude-session-env.md).
 // They are dropped, even one a person set: a call with no tools needs
 // none, and its effort is the role's. The login (CLAUDE_CODE_OAUTH_TOKEN,
 // ANTHROPIC_API_KEY, ANTHROPIC_BASE_URL…) and other settings pass.
@@ -612,7 +612,8 @@ func claudeAnswer(stdout []byte, call *Call) (claudeResult, bool) {
 	}
 	// The model asked answers, when one of those used is it: a short answer
 	// ("[]") can be outwritten by the small model on the side, which then
-	// passed for the one answering (#126, tried.md).
+	// passed for the one answering (#126,
+	// https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/reviewer/docs/tried.md#2026-10-06--intent-and-claims-126).
 	asked := func(m string) bool { return call.Asked != "" && strings.Contains(m, call.Asked) }
 	most, mostAsked := -1, false
 	for m, u := range r.ModelUsage {

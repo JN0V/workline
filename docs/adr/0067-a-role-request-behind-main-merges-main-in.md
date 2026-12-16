@@ -165,14 +165,14 @@ Conformance: merge/local-conflict-no-agent-then-agent.
 ## Amendment (2026-12-10): the round fixes what main made wrong
 
 Proposed on [the course re-read, path
-4](../research/course-to-v1-2026-12/11-re-read-2026-12-09.md#3-paths-to-g2-by-expected-gain-per-effort);
+4](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/course-to-v1-2026-12/11-re-read-2026-12-09.md#3-paths-to-g2-by-expected-gain-per-effort);
 the maintainer decides by merging it.
 
 - **Why**: main may bring a file the branch's change makes wrong, with
   no conflict: a doc added on main that still states what the change
   removes. "An edit to another file is refused" left the round unable
   to fix it, and the pull request merged with the doc wrong
-  ([developer act, not fault](../research/developer-act-not-fault-2026-12.md#per-case)).
+  ([developer act, not fault](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/developer-act-not-fault-2026-12.md#per-case)).
 - **The fence, in code**: the files in conflict, and the files the base
   changed since the branch forked from it (`git diff` from their merge
   base, deletions left out). Any other file is still refused,

@@ -28,9 +28,9 @@ A source in another repository is prefixed with that repository's name, as
 declared in the project's config (`api:src/auth/token.go`), and `checked` then
 holds one commit per repository (`checked: {api: 3f2a91c}`).
 
-A doc describing no code — a decision record, a backlog, a changelog — says
-so with `sources: []`, and has no `checked`. An `archived: <date>` doc is
-left as is: not split, over budget or duplicate; its links are checked.
+Only a decision record or a generated doc has `sources: []`, no `checked`;
+the others name a few, as the **sources** task says. An `archived: <date>`
+doc is left as is: not split, over budget or duplicate; its links are checked.
 
 **A doc is suspect** when a commit after `checked` touched one of its `sources`.
 Suspicion follows the chain: code → technical doc → product doc.

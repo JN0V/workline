@@ -1,5 +1,5 @@
 case: documentalist/budget-a-merge-request-adds-warns
-about: "A merge request that pushes a user page over its budget, within it on the base, is warned with no agent, its author told to condense or split the page; it never blocks: on a pull request the documentalist informs (ADR-0078, decision 13)."
+about: "A merge request that pushes a user page over its budget, within it on the base, is warned with no agent, its author asked what the addition replaces; it never blocks: on a pull request the documentalist informs (ADR-0078, decision 13)."
 given:
   repo: documented
   config: {roles: {documentalist: {settings: {budgets: {doc-lines: 6, section-words: 12}}}}}
@@ -9,5 +9,5 @@ run: {role: documentalist, event: merge-request, input: {range: "HEAD~1..HEAD"},
 expect:
   status: pass
   findings:
-    - {rule: doc-too-long, where: docs/tech/auth.md, level: warn, message: "within it on the base"}
-    - {rule: section-too-long, where: "docs/tech/auth.md#token-refresh", level: warn, message: "within it on the base"}
+    - {rule: doc-too-long, where: docs/tech/auth.md, level: warn, message: "does its reader need all of it at one time? This merge request takes it past (it was within on its base): what does the addition replace?"}
+    - {rule: section-too-long, where: "docs/tech/auth.md#token-refresh", level: warn, message: "does its reader need the whole section here? This merge request takes it past (it was within on its base): what does the addition replace?"}

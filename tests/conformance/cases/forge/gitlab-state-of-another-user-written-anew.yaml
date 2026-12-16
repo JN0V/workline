@@ -1,6 +1,10 @@
 case: forge/gitlab-state-of-another-user-written-anew
 about: On GitLab, a note only its author edits — a state comment a person's token wrote, before the project's bot took over, is left, and the state is written anew after it, read from there; the run is not blocked.
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     members:

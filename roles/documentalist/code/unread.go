@@ -11,7 +11,7 @@ import (
 // read, so that none of them is ever found suspect. The role reads Markdown
 // under the docs globs; pip's 68 `.rst` docs, backstage's 113 `.mdx` and its
 // 241 package READMEs went unseen, unsaid
-// (docs/research/documentalist-genericity.md). They are said, once a run,
+// (https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/documentalist-genericity.md). They are said, once a run,
 // with how to include those the role can read.
 
 // unreadKinds are the formats the role does not read, by extension: no

@@ -219,7 +219,7 @@ func TestPushSaysItsSeconds(t *testing.T) {
 			said: []string{"workline: ", " s in all — committer ", " s, documentalist "}, unsaid: []string{"over its budget"}},
 		{name: "over its budget", routing: "{events: {pre-push: [\"gate:slow\"]}, budgets: {push: 1}}",
 			gates: "gates: {slow: {checks: [{id: wait, run: \"sleep 1.5\", output: exit}]}}",
-			said:  []string{" s in all — gate:slow ", "workline: over its budget: the push took ", ", over its budget of 1 s (ADR-0050); the step that took the most: gate:slow, "}},
+			said:  []string{" s in all — gate:slow ", "workline: over its budget: the push took ", ", over its budget of 1 s (routing.budgets); the step that took the most: gate:slow, "}},
 		{name: "stopped by a step", routing: "{events: {pre-push: [committer]}, budgets: {push: 600}}", message: "AC-3 fix the thing", stopped: true,
 			said: []string{" s in all — committer ", "s\nworkline: stopped at committer (block)\npush stopped"}},
 		{name: "two branches at once", routing: "{events: {pre-push: [committer]}, budgets: {push: 600}}", branch: true,

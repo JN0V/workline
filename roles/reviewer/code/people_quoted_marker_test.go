@@ -19,7 +19,8 @@ func quotedMarkerSaid(t *testing.T, comment string) string {
 	t.Setenv("WORKLINE_APP_ID", "")
 	t.Setenv("WORKLINE_FORGE", "fake:"+path)
 	t.Setenv("WORKLINE_TARGET", "merge-request:7")
-	return peopleSaid(t.TempDir(), nil, 160)
+	got, _ := peopleSaid(t.TempDir(), nil, 160)
+	return got
 }
 
 // Quoted marker heard: Given a person of the project who comments on

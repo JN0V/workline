@@ -172,6 +172,37 @@ func idleWaits(is forge.Issue) string {
 	return "waits on " + waitsWho(is) + ": the product owner read it as it is, complete, and its run neither readied it nor asked anything"
 }
 
+// findingWaits is why an issue in refine waits for a person when the
+// product owner's last read, on this very body (rec), left it as it was
+// with the reviewer's important finding open on it (record.SpecOpen):
+// no rewrite answered it — one on a person's text, or in no section the
+// review names — and read again on the same text it would get the same.
+// Said, never parked with no status. "" otherwise, a person's yes taken,
+// or while the product owner is woken once more for its dropped rewrite
+// (decide.go).
+func findingWaits(is forge.Issue, comments []string, rec Record) string {
+	last, ok := rec.Last[record.Keeper]
+	if !ok || !last.Idle || last.Body != bodyHash(is.Body) || record.Accepted(is) {
+		return ""
+	}
+	r := record.SpecOpen(is, comments)
+	if r == nil {
+		return ""
+	}
+	if st, _, _ := record.ReadState(comments, record.Keeper); st != nil && st.Dropped == rec.Body && rec.Dropped != rec.Body {
+		return ""
+	}
+	return fmt.Sprintf("%s of the reviewer open on its spec, in %s, and the product owner's read of this text answered none by a rewrite: read again on the same text, it would get the same",
+		record.Plural(r.Open, "important finding"), r.Where())
+}
+
+// findingNext is what of a person ends an issue's wait on the reviewer's
+// finding (findingWaits): accepted is the label of their yes, in the
+// forge's spelling.
+func findingNext(accepted string) string {
+	return fmt.Sprintf("a person answers the finding by editing the issue, which the reviewer reads again, or labels it `%s` to take it as it reads", accepted)
+}
+
 // unrefinedSaid is the line's word on the issue, after the product
 // owner's run left it waiting on its reporter: "" when it does not, or
 // the line wakes it again for code it named.

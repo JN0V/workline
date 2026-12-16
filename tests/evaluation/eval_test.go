@@ -146,6 +146,28 @@ func answeredBy(calls []call) (models, efforts, tokensIn, tokensOut, cost string
 	return strings.Join(m, ">"), strings.Join(e, ">"), fmt.Sprint(in), fmt.Sprint(out), fmt.Sprintf("%.4f", total)
 }
 
+// meaningOnly: a case whose every check is a judge question, no plant
+// scored by place: with no judge, its run would score nothing.
+func meaningOnly(c *caseFile) bool {
+	if c.Review != nil || len(c.Grade) == 0 {
+		return false
+	}
+	for _, g := range c.Grade {
+		for kind := range g {
+			if kind != "judge" {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+// noJudge: WORKLINE_JUDGE names no judge, so judge checks are skipped.
+func noJudge() bool {
+	spec := os.Getenv("WORKLINE_JUDGE")
+	return spec == "" || spec == "none"
+}
+
 // split says what an agent that loops used (ADR-0056, step 7): its fresh
 // tokens, what ai-max-tokens holds (input not read from cache, cache
 // writes, output), its cache reads apart, its turns; "" when no call
@@ -236,7 +258,12 @@ func evaluate(t *testing.T, pattern string) {
 	read := readCase
 	out := func(*caseFile) string { return "" }
 	var prints *fingerprint.Set
-	if strings.HasPrefix(pattern, "heldout/") { // its grades are in its reference
+	held := strings.HasPrefix(pattern, "heldout/")
+	if held { // its grades are in its reference
+		if err := heldOutClean("../.."); err != nil { // before any case plays: no token spent
+			t.Fatal(err)
+		}
+		version = heldOutVersion("../..")
 		refs, err := readReferences()
 		if err != nil {
 			t.Fatal(err)
@@ -271,6 +298,9 @@ func evaluate(t *testing.T, pattern string) {
 			if n := missing(&c); n != "" {
 				t.Skip("skipped: no toolchain: " + n)
 			}
+			if meaningOnly(&c) && noJudge() { // before it plays: no token spent for 0/0
+				t.Skip("graded by meaning alone, and no WORKLINE_JUDGE: nothing would be scored")
+			}
 			printed := "" // before the case plays: an error spends no token
 			if prints != nil {
 				p, err := prints.Case(c.Case)
@@ -303,7 +333,8 @@ func evaluate(t *testing.T, pattern string) {
 					t.Logf("  note: %.600s", n)
 				}
 				// A part whose answer did not read: the answers as they came,
-				// since the run folder goes with the test (#126, tried.md).
+				// since the run folder goes with the test (#126,
+				// https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/reviewer/docs/tried.md#2026-10-06--intent-and-claims-126).
 				unread, _ := filepath.Glob(filepath.Join(r.res.RunDir, "in", "parts", "*", "unanswered"))
 				for _, u := range unread {
 					name := filepath.Base(filepath.Dir(u))
@@ -327,8 +358,11 @@ func evaluate(t *testing.T, pattern string) {
 			if r.measure == "" {
 				r.measure = split(r.res.Calls)
 			}
-			if c.Output != nil { // a held-out row, told apart from the tuning set's
+			switch {
+			case held: // a held-out row, told apart from the tuning set's
 				r.measure = strings.TrimSuffix("heldout; "+r.measure, "; ")
+			case strings.HasPrefix(pattern, "replay/") && c.Run.Role == "reviewer" && c.Review == nil: // a set of its own, not recall; not TestEvaluation's verifier cases
+				r.measure = strings.TrimSuffix("graded; "+r.measure, "; ")
 			}
 			r.runID, r.fingerprint = id, printed
 			if err := appendResult(resultRow(version, os.Getenv("WORKLINE_EVAL"), c.Case, score, r, append(failed, skipped...), start)); err != nil {
@@ -842,7 +876,7 @@ func withMeasured(cfg map[string]any, c *caseFile) map[string]any {
 // developer's proof-seconds (roles/developer/code/proof.go, sortReds).
 // The role's 900 s held the change's run of workline's suite alone, so
 // the base did not run in 16 of 27 runs of 2026-12-08 and their reds were
-// unsorted (docs/research/developer-act-not-fault-2026-12.md). Two of
+// unsorted (https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/developer-act-not-fault-2026-12.md). Two of
 // the tester's runs, each up to its suite-max-seconds (the project's,
 // else the role's), unless the project sets proof-seconds itself:
 // workline's own config sets 3000 since 2026-12-09, but a case replays
@@ -1233,14 +1267,59 @@ func measureSetting(name string) bool {
 var evaluated = []string{"cmd", "internal", "roles", ":(exclude)roles/*/README.md", "go.mod", "tests/evaluation/cases", "tests/evaluation/replay", "tests/evaluation/*.go", "tests/conformance/fixtures/repos"}
 
 // worklineVersion is the last commit changing what is evaluated, marked when
-// the tree has changes there. tests/evaluation/schedule/run.sh counts runs by it.
+// the tree has changes in what plays or scores a case (heldOutInputs: a
+// skill or the held-out set too). tests/evaluation/schedule/run.sh counts
+// runs by it.
 func worklineVersion() string {
 	last, _ := exec.Command("git", append([]string{"-C", "../..", "log", "-1", "--format=%h", "--"}, evaluated...)...).Output()
-	v := strings.TrimSpace(string(last))
-	if dirty, _ := exec.Command("git", append([]string{"-C", "../..", "status", "--porcelain", "--"}, evaluated...)...).Output(); len(dirty) > 0 {
-		v += "+changes"
+	return strings.TrimSpace(string(last)) + changed("../..")
+}
+
+// heldOutVersion is the commit a held-out row names: the last one
+// changing what plays or scores a case (heldOutInputs), whose tree holds
+// what played, as HEAD's does, which heldOutClean proves; marked
+// "+changes" for a local try with changes in heldOutInputs. Not HEAD: a
+// commit of docs or rows alone, landing on a branch during a dispatch,
+// would split its run in two. Not worklineVersion: after a commit
+// changing a skill or a grade alone, which evaluated leaves out, it
+// names an older commit.
+func heldOutVersion(root string) string {
+	last, _ := exec.Command("git", append([]string{"-C", root, "log", "-1", "--format=%h", "--"}, heldOutInputs...)...).Output()
+	return strings.TrimSpace(string(last)) + changed(root)
+}
+
+// changed is "+changes" when the checkout at root has changes in what
+// plays or scores a case (heldOutInputs), "" otherwise.
+func changed(root string) string {
+	if dirty, _ := exec.Command("git", append([]string{"-C", root, "status", "--porcelain", "--"}, heldOutInputs...)...).Output(); len(dirty) > 0 {
+		return "+changes"
 	}
-	return v
+	return ""
+}
+
+// heldOutInputs are what a held-out row depends on, all of it: what is
+// evaluated but a role's pages (roles/<role>/docs, which no agent reads),
+// what else the engine embeds or is built from at the root (skills,
+// defaults, workline.go, go.sum), and the set itself, its grades in its
+// reference. The version's own list, evaluated, stays as it is.
+var heldOutInputs = append(slices.Clone(evaluated), ":(exclude,glob)roles/*/docs/**", "skills", "defaults", "workline.go", "go.sum", "tests/evaluation/heldout")
+
+// heldOutClean refuses held-out rows from the checkout at root when it has
+// changes in heldOutInputs: their commit would not hold what played or
+// what scored it (heldOutVersion). WORKLINE_HELDOUT_LOCAL=1 says the run
+// is a local try, its rows kept with a commit marked "+changes".
+func heldOutClean(root string) error {
+	if os.Getenv("WORKLINE_HELDOUT_LOCAL") == "1" {
+		return nil
+	}
+	dirty, err := exec.Command("git", append([]string{"-C", root, "status", "--porcelain", "--"}, heldOutInputs...)...).Output()
+	if err != nil {
+		return fmt.Errorf("held-out rows need the tree's status, which git did not give: %v", err)
+	}
+	if len(dirty) > 0 {
+		return fmt.Errorf("held-out rows from a tree with changes in what plays or scores them: their commit does not hold it; commit first, or set WORKLINE_HELDOUT_LOCAL=1 for a local try:\n%s", dirty)
+	}
+	return nil
 }
 
 // keepJudged keeps what a judge was asked and what it said, a file a

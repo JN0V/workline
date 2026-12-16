@@ -9,7 +9,7 @@ import (
 // glue and fact words were English, and its words split on typography: on
 // les-emplois' French templates, 26 one-line rewordings were refused for an
 // apostrophe made typographic alone, 14 for an article mended
-// (docs/research/documentalist-genericity.md).
+// (https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/documentalist-genericity.md).
 
 // language is the project's `language` setting: "" reads each doc's own.
 // Set once a run, from the settings (useLanguage).

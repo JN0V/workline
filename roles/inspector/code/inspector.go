@@ -12,6 +12,7 @@ import (
 	"bufio"
 	"encoding/json"
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 	"slices"
@@ -91,7 +92,7 @@ func prepare(runDir, repo string, s Settings) int {
 	switch side := input(runDir, "warn"); side {
 	case "", warnOnly:
 	case warnApart:
-		return final(runDir, verdict.Pass, "the triage reads apart from the verdict, which never waits for it (ADR-0050): nothing asked in this run", nil)
+		return final(runDir, verdict.Pass, "the triage reads apart from the verdict, which never waits for it: nothing asked in this run", nil)
 	default:
 		return fail(fmt.Errorf("input warn %q: %s, the verdict's run, or %s, the run apart", side, warnApart, warnOnly))
 	}
@@ -462,7 +463,7 @@ func triageModel(runDir string) string {
 	defer f.Close()
 	model := ""
 	sc := bufio.NewScanner(f)
-	sc.Buffer(make([]byte, 0, 64*1024), 1<<20)
+	sc.Buffer(nil, math.MaxInt) // a call's line of any length: memory its only bound
 	for sc.Scan() {
 		var c struct {
 			For   string `json:"for"`

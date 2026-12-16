@@ -12,16 +12,17 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
+	"github.com/JN0V/workline/internal/base/doclink"
 	"github.com/JN0V/workline/internal/base/pathglob"
 	"github.com/JN0V/workline/internal/checks/steer"
 )
 
 // eventPolicyDoc is where a person reads how to allow pull_request_target.
-const eventPolicyDoc = "docs/github/pull-request-target.md"
+func eventPolicyDoc() string { return doclink.URL(doclink.PullRequestTarget) }
 
 // eventPolicyCIDoc is the GitHub setup page's section on it: which
 // repositories it concerns, for one whose visibility is unknown.
-const eventPolicyCIDoc = "docs/ci-github.md#public-repositories-and-pull_request_target"
+func eventPolicyCIDoc() string { return doclink.URL(doclink.PublicRepos) }
 
 // prTarget is the event GitHub blocks by default in public repositories.
 const prTarget = "pull_request_target"
@@ -67,7 +68,7 @@ func blockedEvent(r *Report, o Options) {
 	if err != nil || json.Unmarshal(out, &repo) != nil {
 		r.add(Check{Area: "repository", Rule: "event-policy-unread", Where: where, Level: Note,
 			Message: where + " runs on pull_request_target, which GitHub blocks by default in public repositories from December 2, 2026; whether this repository is public could not be read",
-			Fix:     "if it is public, allow it in an Actions event policy (" + eventPolicyCIDoc + ")"})
+			Fix:     "if it is public, allow it in an Actions event policy (" + eventPolicyCIDoc() + ")"})
 		return
 	}
 	if repo.Visibility == "private" || repo.Visibility == "internal" || (repo.Visibility == "" && repo.Private != nil && *repo.Private) {
@@ -87,7 +88,7 @@ func blockedEvent(r *Report, o Options) {
 	if err != nil {
 		r.add(Check{Area: "repository", Rule: "event-policy-unread", Where: where, Level: Note,
 			Message: where + " runs on pull_request_target, which GitHub blocks by default in public repositories from December 2, 2026; the Actions policies could not be read",
-			Fix:     "allow pull_request_target for these workflow files in Settings → Actions → Policies (" + eventPolicyDoc + ")"})
+			Fix:     "allow pull_request_target for these workflow files in Settings → Actions → Policies (" + eventPolicyDoc() + ")"})
 		return
 	}
 	policies := make([]actionsPolicy, len(doc.Policies))
@@ -109,7 +110,7 @@ func blockedEvent(r *Report, o Options) {
 			// listing would raise a false warning.
 			r.add(Check{Area: "repository", Rule: "event-policy-unread", Where: where, Level: Note,
 				Message: where + " runs on pull_request_target, which GitHub blocks by default in public repositories from December 2, 2026; the Actions policy " + fmt.Sprintf("%q", p.Name) + " could not be read",
-				Fix:     "allow pull_request_target for these workflow files in Settings → Actions → Policies (" + eventPolicyDoc + ")"})
+				Fix:     "allow pull_request_target for these workflow files in Settings → Actions → Policies (" + eventPolicyDoc() + ")"})
 			return
 		}
 		if full.ID == 0 {
@@ -168,7 +169,7 @@ func judgeEventPolicies(r *Report, policies []actionsPolicy, files map[string][]
 	if len(blocks) > 0 {
 		r.add(Check{Area: "repository", Rule: "event-policy-blocks", Where: strings.Join(slices.Sorted(maps.Keys(blocked)), ", "), Level: Warn,
 			Message: "an Actions event policy is an allow list: an active one covering a workflow file blocks every event it does not list — " + strings.Join(blocks, "; "),
-			Fix:     "add these events to the policy's allowed events, or narrow its workflow file targeting, in Settings → Actions → Policies (" + eventPolicyDoc + ")"})
+			Fix:     "add these events to the policy's allowed events, or narrow its workflow file targeting, in Settings → Actions → Policies (" + eventPolicyDoc() + ")"})
 	}
 	if len(unallowed) > 0 {
 		where := strings.Join(unallowed, ", ")
@@ -177,7 +178,7 @@ func judgeEventPolicies(r *Report, policies []actionsPolicy, files map[string][]
 			msg += "; the policy allowing it for " + strings.Join(evaluateOnly, ", ") + " is in Evaluate mode, which allows nothing: set it Active"
 		}
 		r.add(Check{Area: "repository", Rule: "event-blocked", Where: where, Level: Warn, Message: msg,
-			Fix: "Settings → Actions → Policies: an Active policy with a rule \"Restrict events\" allowing pull_request_target and every other event of these files, targeted at " + where + " (" + eventPolicyDoc + ")"})
+			Fix: "Settings → Actions → Policies: an Active policy with a rule \"Restrict events\" allowing pull_request_target and every other event of these files, targeted at " + where + " (" + eventPolicyDoc() + ")"})
 	}
 	var fine []string
 	for _, f := range users {

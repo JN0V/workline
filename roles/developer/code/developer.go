@@ -771,6 +771,9 @@ func claimBody(a devmark.Act, s Settings) string {
 	}
 	if len(a.Refused) > 0 {
 		b.WriteString("\nRefused at apply, left out of its code:\n\n")
+		if all := catchAll(a.Refused); all != "" {
+			b.WriteString(strings.ToUpper(all[:1]) + all[1:] + ".\n\n")
+		}
 		for _, r := range a.Refused {
 			fmt.Fprintf(&b, "- `%s`: %s\n", r.File, why(r))
 		}
@@ -901,7 +904,7 @@ func Post(runDir, repo string) int {
 		// No code, and its agent says why in its list of what is left,
 		// each item to who its `to` names: the reason stated, nothing to
 		// wait claim-hours for; a silent no-code keeps the wait (#1084,
-		// D5 in docs/research/hard-rules-audit-2026-12/developer-rules.md).
+		// D5 in https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/hard-rules-audit-2026-12/developer-rules.md).
 		// A list that did not read sends nothing: said so, its text shown
 		// as it came in the claim on the issue.
 		sent := leftSent(a.Issue, nil, left)
@@ -1082,8 +1085,8 @@ func rightsFinding(where string) verdict.Finding {
 // refusalFindings say in the verdict what the bounds refused.
 func refusalFindings(where string, refused []devmark.Refusal, said []string) []verdict.Finding {
 	var out []verdict.Finding
-	for _, r := range refused {
-		out = append(out, verdict.Finding{Rule: r.Rule, Level: "warn", Where: r.File, Message: "refused at apply, its patch left out: " + why(r)})
+	for i, w := range reasons(refused) {
+		out = append(out, verdict.Finding{Rule: refused[i].Rule, Level: "warn", Where: refused[i].File, Message: "refused at apply, its patch left out: " + w})
 	}
 	for _, w := range said {
 		out = append(out, verdict.Finding{Rule: "not-the-developers", Level: "warn", Where: where, Message: "refused at apply: " + w})
@@ -1184,8 +1187,8 @@ func final(runDir string, v verdict.Verdict) int {
 // goneSettings are the settings the role no longer reads, each with why:
 // a project still setting one is told so (principle 12).
 var goneSettings = map[string]string{
-	"claim-label":  "the claim is the line's doing label, workline:developing, which every role reads (https://github.com/JN0V/workline/blob/main/roles/developer/docs/pick.md)",
-	"pending-file": "a red is sorted against the base alone (its status: https://github.com/JN0V/workline/blob/main/roles/developer/docs/status.md)",
+	"claim-label":  "the claim is the line's doing label, workline:developing, which every role reads",
+	"pending-file": "a red is sorted against the base alone",
 }
 
 // goneSaid says each setting of the run the role no longer reads.
@@ -1292,8 +1295,8 @@ func onlyProtected(refused []devmark.Refusal) bool {
 // refusedWhy says the refused files and why, on one line.
 func refusedWhy(refused []devmark.Refusal) string {
 	var b strings.Builder
-	for _, r := range refused {
-		fmt.Fprintf(&b, "`%s`: %s; ", r.File, why(r))
+	for i, w := range reasons(refused) {
+		fmt.Fprintf(&b, "`%s`: %s; ", refused[i].File, w)
 	}
 	return "its agent's only changes were refused at apply: " + strings.TrimSuffix(b.String(), "; ")
 }

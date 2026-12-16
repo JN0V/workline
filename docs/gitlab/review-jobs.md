@@ -45,3 +45,5 @@ Part of [what the GitLab template does](template.md).
   default branch's `workline:develop:propose` and of the merge request's
   own `workline:propose`, never from GitLab's cache, which every branch
   shares ([the green proof](../../roles/tester/docs/green-proof-runs.md#the-base-once)).
+  It reads a bounded number of them, against a flood; past it, the
+  job's log says how many there were, and the base may run again.

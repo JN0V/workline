@@ -624,7 +624,7 @@ func (rd *reader) readOne(c candidate) Read {
 		return r
 	case !fits:
 		r.Verdict = "unearned"
-		r.Why = fmt.Sprintf("its sources at the commit `checked` names take more than the %d characters a doc's sources may take to be read whole (whole-chars): that `checked` could not have been earned (ADR-0014, step 0)", s.WholeCap)
+		r.Why = fmt.Sprintf("its sources at the commit `checked` names take more than the %d characters a doc's sources may take to be read whole (whole-chars): that `checked` could not have been earned", s.WholeCap)
 		return r
 	}
 	if spec == "" || spec == "none" {

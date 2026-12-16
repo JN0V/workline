@@ -113,7 +113,7 @@ Part of [a run on code](run.md): step 4, what each lens reads and answers.
   - Its findings are quoted, judged and routed as a lens's.
   - `--lenses diff-alone` asks it alone, whatever the setting.
   - Off by measure: it found what the lenses found, nothing more
-    ([tried](tried.md)).
+    ([tried](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/reviewer/docs/tried.md)).
 - **The floor** (`finder-floor`): each lens is asked to look for a number
   of candidates first, from the change's size. A floor on candidates,
   never on what is judged or shown: a lens answering nothing leaves the

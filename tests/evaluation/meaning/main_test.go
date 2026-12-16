@@ -14,7 +14,9 @@ import (
 
 // TestPointsCoverTheReplaySet: points.yaml states every defect the
 // reviewer's replay cases plant, and nothing else, so a case added or a
-// point renamed is never scored on a missing question.
+// point renamed is never scored on a missing question. A case with no
+// `review`, moved from the held-out set, is judged by its grade: no run of
+// it is kept for this scorer (keepFindings), and points.yaml names none.
 func TestPointsCoverTheReplaySet(t *testing.T) {
 	defs, err := loadPoints()
 	if err != nil {
@@ -27,7 +29,7 @@ func TestPointsCoverTheReplaySet(t *testing.T) {
 	seen := map[string]bool{}
 	for _, f := range files {
 		var c struct {
-			Review struct {
+			Review *struct {
 				Defects []struct{ Kind string }
 			}
 		}
@@ -39,6 +41,9 @@ func TestPointsCoverTheReplaySet(t *testing.T) {
 			t.Fatal(err)
 		}
 		name := strings.TrimSuffix(filepath.Base(f), ".yaml")
+		if c.Review == nil {
+			continue
+		}
 		seen[name] = true
 		def, ok := defs[name]
 		if !ok || def.Change == "" {
@@ -296,8 +301,13 @@ func TestReadFindings(t *testing.T) {
 	if judgeDir.ReplaceAllString("claude:opus@medium", "-") != "claude-opus-medium" {
 		t.Error("the judgements kept are filed under their judge")
 	}
-	if _, err := askerOf("opus"); err == nil {
-		t.Error("a judge that is neither claude:<model>@<effort> nor cmd: is refused")
+	for _, spec := range []string{"opus", "claude:opus", "claude:@high", "cmd:"} {
+		if _, err := askerOf(spec); err == nil || !strings.Contains(err.Error(), "claude:<model>@<effort> or cmd:<command>") {
+			t.Errorf("%q: a judge that is neither claude:<model>@<effort> nor cmd:<command> is refused, naming the form: %v", spec, err)
+		}
+	}
+	if err := run(filepath.Join(t.TempDir(), "no-findings.jsonl"), t.TempDir(), "claude:opus", "", 1); err == nil || !strings.HasPrefix(err.Error(), `judge "claude:opus"`) {
+		t.Errorf("a wrong judge is refused before the findings are read: %v", err)
 	}
 	ask, err := askerOf("cmd:cat")
 	if err != nil {

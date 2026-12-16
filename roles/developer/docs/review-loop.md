@@ -40,9 +40,9 @@ step 6).
   `workline develop --merge-request <n>`.
   - **A yes's trace asks nothing**: a comment by the account that put
     `workline:accepted` (or `-whole`), within two minutes of the label,
-    is its record, not a request
-    ([#2206](https://github.com/JN0V/workline/issues/2206)). Any other
-    comment of a person still asks, the pull request accepted or not. With no forge
+    is its record, not a request: said in the run, by who and when;
+    one meant as a request is written again. Any other comment of a
+    person still asks, the pull request accepted or not. With no forge
   ([`forge: local`](../../../docs/local-line-review.md)),
   the reconciler runs it, in a worktree of the head.
 - **No memory**: it reads its record on the pull request (the rounds
@@ -127,7 +127,9 @@ failed — is marked ready for review once its rounds make it green
 - **When**: nothing new is asked, and every project check at its head
   is done and green. With no project check, its last proof green.
 - **What**: no agent; the engine marks it ready, a comment says so.
-  The reviewer and the merge policy take it from there.
+  Its description is rewritten to say ready; one over 20,000
+  bytes is not, and the comment says that too. The reviewer and
+  the merge policy take it from there.
 - **A Draft kept**: a cap reached in its record, or its agent failed
   with no round since, said in the verdict: a person marks it ready.
 
@@ -148,7 +150,7 @@ failed — is marked ready for review once its rounds make it green
   goes in the round's comment, the fix aims at its root cause. Missing,
   or off the skill's form, it is warned and posted as it came: the fix
   is never dropped for it
-  ([the audit](../../../docs/research/hard-rules-audit-2026-12/developer-rules.md)).
+  ([the audit](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/hard-rules-audit-2026-12/developer-rules.md)).
 - **Past the last round**, no agent: the reviewer and the developer do
   not agree on the findings left. Its issue goes `workline:blocked`, the reason on it and on
   the pull request

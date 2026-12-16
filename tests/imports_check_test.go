@@ -78,13 +78,14 @@ func checkImports(root string) ([]string, error) {
 }
 
 // layerUnit places each package under internal/ in its unit of structure
-// v2 (docs/research/course-to-v1-2026-12/08-structure-v2-and-tests.md, §4).
+// v2 (https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/course-to-v1-2026-12/08-structure-v2-and-tests.md, §4).
 // The module's root package, the embedded roles and skills, is base.
 // A package missing from the table fails the check: a new package is
 // placed when it is written.
 var layerUnit = map[string]string{
 	"":                         "base",
 	"internal/base/clock":      "base",
+	"internal/base/doclink":    "base",
 	"internal/base/gitcmd":     "base",
 	"internal/base/gitrange":   "base",
 	"internal/base/inputname":  "base",

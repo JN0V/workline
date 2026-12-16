@@ -12,7 +12,7 @@ import (
 // named after it: the keyword, an optional colon or `issue`, then a
 // reference (a number, another project's, a link, a tracker's key). With
 // none after it, it closes nothing and is left as written
-// (docs/research/hard-rules-audit-2026-12/developer-rules.md, B3).
+// (https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/hard-rules-audit-2026-12/developer-rules.md, B3).
 var closingRef = regexp.MustCompile(`(?i)\b(close[sd]?|closing|fix(?:e[sd]|ing)?|resolve[sd]?|resolving|implement(?:s|ed|ing)?)(?:\s*:\s*|\s+)(?:issues?\s+)?(?:#\d|gh-\d|https?://|[\w.-]+(?:/[\w.-]+)+[#!]\d|[a-z][a-z0-9_]+-\d)`)
 
 // InertText is the agent's text made safe in a forge's comment or body:

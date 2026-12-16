@@ -10,7 +10,7 @@ import (
 // Comments, by a file's type (ADR-0014, step 2: a comment is not evidence).
 // Fitted at first to C-like code, the test read as code Python docstrings,
 // extensionless scripts, SQL, Handlebars and Django templates
-// (docs/research/documentalist-genericity.md); a type it does not know is
+// (https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/documentalist-genericity.md); a type it does not know is
 // now said, not silently taken as code.
 
 // commentStyle is how a file writes its comments.

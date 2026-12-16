@@ -20,7 +20,17 @@ import (
 
 // TriggerDescription names the trigger token workline creates, as the
 // project's Settings → CI/CD → Pipeline trigger tokens show it.
-const TriggerDescription = "workline: the issue webhook (ADR-0059)"
+const TriggerDescription = "workline: the issue webhook"
+
+// oldTriggerDescription is the name an older engine gave its trigger
+// token, still read so that setup makes no second one. Never printed.
+const oldTriggerDescription = "workline: the issue webhook (ADR-0059)"
+
+// isTrigger says whether a trigger token is workline's: one of the two
+// names it ever gave one, exactly; a person's token named alike is theirs.
+func isTrigger(description string) bool {
+	return description == TriggerDescription || description == oldTriggerDescription
+}
 
 // IssueHook is a forge whose issue events can start the project's own
 // pipeline through a webhook: GitLab's.
@@ -176,7 +186,7 @@ func (g *gitlab) IssueHook() (HookState, error) {
 		return s, err
 	}
 	for _, t := range triggers {
-		s.Trigger = s.Trigger || t.Description == TriggerDescription
+		s.Trigger = s.Trigger || isTrigger(t.Description)
 	}
 	return s, nil
 }
@@ -232,7 +242,7 @@ func (g *gitlab) SetIssueHook(notes bool) ([]string, error) {
 	for _, t := range triggers {
 		// GitLab shows a token in full to its owner only, its first
 		// characters to others.
-		if t.Description == TriggerDescription && len(t.Token) >= 20 {
+		if isTrigger(t.Description) && len(t.Token) >= 20 {
 			token = t.Token
 			break
 		}
