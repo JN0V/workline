@@ -21,8 +21,9 @@ import (
 )
 
 // Tokens are the fresh tokens (agent.Call.Fresh) of the runs started in
-// the window, by the work each was on, as catch-and-cost.md splits merge
-// requests: product (a feature, a bug, or a feat, fix, refactor, perf or
+// the window, by the work each was on, as catch-and-cost.md
+// (https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/catch-and-cost.md#method-and-its-limits)
+// splits merge requests: product (a feature, a bug, or a feat, fix, refactor, perf or
 // test merge request), upkeep (a task, or a docs, chore, style,
 // ci or build one, the sample's own calls), a release apart; a run whose work is not recorded is unknown,
 // and said, never guessed.

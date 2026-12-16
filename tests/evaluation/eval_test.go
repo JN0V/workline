@@ -333,7 +333,8 @@ func evaluate(t *testing.T, pattern string) {
 					t.Logf("  note: %.600s", n)
 				}
 				// A part whose answer did not read: the answers as they came,
-				// since the run folder goes with the test (#126, tried.md).
+				// since the run folder goes with the test (#126,
+				// https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/reviewer/docs/tried.md#2026-10-06--intent-and-claims-126).
 				unread, _ := filepath.Glob(filepath.Join(r.res.RunDir, "in", "parts", "*", "unanswered"))
 				for _, u := range unread {
 					name := filepath.Base(filepath.Dir(u))

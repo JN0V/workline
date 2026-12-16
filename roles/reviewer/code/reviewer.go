@@ -881,8 +881,9 @@ func lensFindings(repo string, s Settings, st state, ls []string, answers []inte
 		if len(ls) > 1 {
 			// Asked together, a finding names its lens. One naming none
 			// is read as the first lens's, said: dropping it lost a whole
-			// call's findings (tried.md, #147). One naming a lens not
-			// asked is dropped, said.
+			// call's findings (#147,
+			// https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/reviewer/docs/tried.md#2026-10-06--a-full-reviews-cost-measured-offline-then-cut-147).
+			// One naming a lens not asked is dropped, said.
 			named, title := lensNamed(a.Value)
 			switch {
 			case named == "":

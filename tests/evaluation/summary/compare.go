@@ -15,8 +15,8 @@ import (
 // Compare reads an arm's rows and a baseline's, both results.tsv lines,
 // and tells them apart case by case: two arms drawn on different cases
 // or with a few runs each differ by chance more than their means say,
-// and a case is the unit a change moves (docs/research/
-// phase2-measures-2026-12.md, "Arms read case by case").
+// and a case is the unit a change moves
+// (https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/phase2-measures-2026-12.md#arms-read-case-by-case).
 //
 //	go run ./tests/evaluation/summary compare arm.tsv baseline.tsv
 //
