@@ -69,9 +69,8 @@ Whatever the agent, a person's assistant works the way the line does
   record holds](docs/adr/README.md)); work to do or parked as a GitHub
   issue ([ADR-0018](docs/adr/0018-the-product-owner.md)). A finding, a
   measure, a plan or a try stays in the issue or pull request that used it,
-  which the record links. No working paper in the tree (those still under
-  docs/research/ leave in a later pull request); nothing in chat, memory or
-  a local file.
+  which the record links. No working paper in the tree; nothing in chat,
+  memory or a local file.
 - **Docs follow the code, in a chain**: each hand-kept page names a short
   `sources`, with the commit it was `checked` against: a few code files or
   folders for a page that describes code; for one that sums up others (an
@@ -83,9 +82,9 @@ Whatever the agent, a person's assistant works the way the line does
   Where the documentalist says `suspect`, fix the prose your change made
   wrong and move `checked` of the pages you read; 0 suspect is not required
   ([ADR-0051](docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md#cut-3-no-docs-obligation-per-pr)).
-  The tests that read the docs skip on a pull request, their weekly run off
-  until V1: a change to a page they read runs them (`WORKLINE_DOCS_TESTS=1`)
-  and says so under `## Tried`.
+  The tests that read the docs as they stand skip on a pull request
+  (`WORKLINE_DOCS_TESTS=1` runs them); the weekly docs run reports them
+  ([ADR-0051 amendment](docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md#amendment-2026-11-23-the-tests-that-read-the-docs-run-weekly)).
 - **Each decision where it can be proven**
   ([ADR-0077](docs/adr/0077-each-decision-where-it-can-be-proven.md)):
   mechanics in tested code, judgement in the prompt; no line count.
@@ -121,10 +120,9 @@ For README.md, docs/ outside spec/, adr/ and research/, and each role's
 README and docs/ pages other than status.md and the archived tried.md:
 
 - **Three kinds, for a human**: how the whole works (one page), the engine
-  (one page), each role (its README); a page below either for a part a
-  person reads alone. Install, troubleshooting and writing a role hang
-  under them. A new page's pull request says which page it replaces, or
-  who looks for it alone.
+  (one page, with its parts below: install and CI per forge,
+  troubleshooting, the role contract, a generated reference), each role
+  (its README); a page below one of them for a part a person reads alone.
 - **A size is a question, never an order**: a page that seems too big or
   too small, a set that seems too big, asks what its reader needs. The
   answer is a judgement: leave it and say why, cut, delete, regroup, or
@@ -142,8 +140,8 @@ README and docs/ pages other than status.md and the archived tried.md:
   link what they cite.
 - **Diagrams readable at a glance**: macro blocks first, a few words each;
   detail goes in the text below. Each role's README opens with one.
-- **Install covers a person's machine and CI**; the README links to the docs
-  early.
+- **Install covers a person's machine and CI per forge**; the README
+  links to the docs early.
 - **The agent is a choice, never imposed**: none, `claude`, `cmd:<any
   command>`. An example naming one agent says the others exist.
 - **No unexplained internals**: no sandbox issue numbers, token histories
