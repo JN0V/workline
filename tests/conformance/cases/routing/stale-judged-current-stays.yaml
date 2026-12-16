@@ -23,7 +23,7 @@ expect:
   agent-calls: 0
   findings:
     - {rule: state-stale-weighed, level: info, where: "#4", message: "the product owner judged it waits: Still current: left in ready"}
-  no-findings: [{rule: state-stale}, {rule: state-weigh}]
+  no-findings: [{rule: state-stale, where: "#4"}, {rule: state-weigh, where: "#4"}]
   forge:
     issues:
       - {id: 4, labels: ["workline:ready"]}

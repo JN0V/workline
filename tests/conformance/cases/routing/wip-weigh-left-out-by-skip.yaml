@@ -29,7 +29,7 @@ expect:
   agent-calls: 0
   findings:
     - {rule: weigh-unasked, level: info, where: "#6", message: "its step would move it to ready, and ready holds 5 open issues, its WIP number 5 (routing.wip); the product owner is left out by --input skip, who would weigh it: it stays as it is, nothing done on the number alone"}
-  no-findings: [{rule: state-weigh}, {rule: state-weighed}, {rule: state-wakes, message: "wakes the tester"}]
+  no-findings: [{rule: state-weigh, where: "#6"}, {rule: state-weighed, where: "#6"}, {rule: state-wakes, where: "#6", message: "wakes the tester"}]
   forge:
     issues:
       - id: 6

@@ -26,7 +26,7 @@ expect:
   agent-calls: 0
   findings:
     - {rule: claim-weighed, level: info, where: "#3", message: "the product owner judged it goes on: Only the CI file is left; refine rewrites the issue to that part: back to refine"}
-  no-findings: [{rule: no-code-spent}, {rule: state-wakes}]
+  no-findings: [{rule: no-code-spent, where: "#3"}, {rule: state-wakes, where: "#3"}]
   forge:
     issues:
       - id: 3

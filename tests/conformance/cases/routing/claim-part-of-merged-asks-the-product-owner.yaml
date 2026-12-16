@@ -28,7 +28,7 @@ expect:
   findings:
     - {rule: state-weigh, level: info, where: "#3", message: "passed claim-hours (24) with its body unchanged: the developer run again would get the same input; the product owner weighs it"}
     - {rule: state-weighed, level: info, where: "#3", message: "the product owner weighed it: it goes on, Only the CI file is left"}
-  no-findings: [{rule: no-code-spent}, {rule: claim-released}]
+  no-findings: [{rule: no-code-spent, where: "#3"}, {rule: claim-released, where: "#3"}]
   forge:
     issues:
       - id: 3

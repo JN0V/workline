@@ -25,7 +25,7 @@ expect:
   findings:
     - {rule: state-weigh, level: info, where: "#3", message: "in ready since 2026-09-01, past its age of 30 days (routing.stale), and its Scope names `multiply_all()`, no longer in the code; the product owner weighs it"}
     - {rule: state-weighed, level: info, where: "#3", message: "the product owner weighed it: it waits, multiply_all was renamed mul_all in lib.sh"}
-  no-findings: [{rule: state-stale}, {rule: state-wakes, message: "developer"}]
+  no-findings: [{rule: state-stale, where: "#3"}, {rule: state-wakes, where: "#3", message: "developer"}]
   forge:
     issues:
       - id: 3

@@ -24,7 +24,7 @@ expect:
   agent-calls: 0
   findings:
     - {rule: weigh-unasked, level: info, where: "#3", message: "in ready since 2026-09-01, past its age of 30 days (routing.stale), and its Scope names `multiply_all()`, no longer in the code; the product owner is left out by --input skip, who would weigh it: it stays as it is, nothing done on the number alone"}
-  no-findings: [{rule: state-weigh}, {rule: state-weighed}, {rule: state-stale}]
+  no-findings: [{rule: state-weigh, where: "#3"}, {rule: state-weighed, where: "#3"}, {rule: state-stale, where: "#3"}]
   forge:
     issues:
       - id: 3

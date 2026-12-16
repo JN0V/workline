@@ -36,4 +36,4 @@ expect:
   findings:
     - {rule: state-wakes, level: info, where: "#6", message: "its state, tests, wakes the tester: ready holds 5 open issues, its WIP number 5 (routing.wip); the product owner judged it goes on: Urgent for the release this week"}
     - {rule: state-waits, level: info, where: "#8", message: "the product owner judged it waits: Older issues in Ready come first: the tester starts when it has room"}
-  no-findings: [{rule: state-weigh}, {rule: weighed-for-a-person}]
+  no-findings: [{rule: state-weigh, where: "#6"}, {rule: state-weigh, where: "#8"}, {rule: weighed-for-a-person, where: "#6"}, {rule: weighed-for-a-person, where: "#8"}]

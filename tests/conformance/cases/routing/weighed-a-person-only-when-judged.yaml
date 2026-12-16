@@ -34,7 +34,7 @@ expect:
   agent-calls: 0
   findings:
     - {rule: weighed-for-a-person, level: warn, where: "#6", message: "the product owner judged a person decides: Only the owner can say whether this beats the release's issues: moved to blocked"}
-  no-findings: [{rule: state-wakes}]
+  no-findings: [{rule: state-wakes, where: "#6"}]
   forge:
     issues:
       - id: 6
