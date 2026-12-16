@@ -153,7 +153,9 @@ release judging.
 - A `handoff` intention is applied only if its edge is declared here. Anything
   else is refused, like any invalid intention.
 - A chain of handoffs is capped (`max-handoffs`, default 3). A loop stops with a
-  verdict, not with a timeout.
+  verdict, not with a timeout. A project's `max-handoffs`, `max-hops` or
+  `reconcile-max` written 0 or less is refused, the shipped number said:
+  each guards against a loop.
 - Events caused by the engine's own writes (its comments, labels, commits) do
   not trigger routing, so two roles cannot wake each other forever. Its
   commits carry a `Workline-Role: <role>` trailer, and a `Workline-Model:
