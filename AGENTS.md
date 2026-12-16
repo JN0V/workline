@@ -83,8 +83,8 @@ Whatever the agent, a person's assistant works the way the line does
   wrong and move `checked` of the pages you read; 0 suspect is not required
   ([ADR-0051](docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md#cut-3-no-docs-obligation-per-pr)).
   The tests that read the docs as they stand skip on a pull request
-  (`WORKLINE_DOCS_TESTS=1` runs them); the weekly docs run reports them
-  ([ADR-0051 amendment](docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md#amendment-2026-11-23-the-tests-that-read-the-docs-run-weekly)).
+  (`WORKLINE_DOCS_TESTS=1` runs them); their weekly run is off until V1
+  ([ADR-0078 §6](docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#6-the-line-stops-working-on-workline-until-v1)).
 - **Each decision where it can be proven**
   ([ADR-0077](docs/adr/0077-each-decision-where-it-can-be-proven.md)):
   mechanics in tested code, judgement in the prompt; no line count.
