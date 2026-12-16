@@ -716,6 +716,7 @@ gardening-paused	documentalist	roles/documentalist/code/documentalist.go
 judged-at-ready	documentalist	roles/documentalist/code/documentalist.go
 nothing-tracked	documentalist	roles/documentalist/code/documentalist.go
 pending	documentalist	roles/documentalist/code/documentalist.go
+setting-gone	documentalist	roles/documentalist/code/documentalist.go
 shallow-clone	documentalist	roles/documentalist/code/documentalist.go
 source-gone	documentalist	roles/documentalist/code/documentalist.go
 suspect	documentalist	roles/documentalist/code/documentalist.go
