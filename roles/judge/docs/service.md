@@ -1,12 +1,24 @@
+---
+sources: [roles/judge/role.yaml, internal/runner/judge.go#askJudge, roles/reviewer/code/reviewer.go#askJudges]
+checked: 10dd995f0
+verified: agent:claude-code
+---
 # The judge — a service of the engine
 
 **In one line:** not a role but a service the engine consults
 ([ADR-0070, amended](../../../docs/adr/0070-a-new-role-runs-from-its-files-on-a-shared-pre-and-post.md#amendment-2026-11-20-the-judge-is-an-engine-service)):
 it answers one yes-or-no question a role's check cannot. Its prompts can
-be overridden in `roles/judge/prompts/`. Asked on real use by the documentalist (a fix it
-vouches for), the reviewer (each important finding) and the product owner
-(a closing as obsolete), at the best independence available from the
-agent judged ([ADR-0005](../../../docs/adr/0005-independence-takes-the-best-level-available.md)). Built on 2026-10-15.
+be overridden in `roles/judge/prompts/`. Built on 2026-10-15.
+
+- **Asked on real use by**:
+  - the documentalist: a fix it vouches for;
+  - the reviewer: each important finding on a spec, never on a change,
+    which [one reader](../../reviewer/docs/verifier.md) reviews alone;
+  - the tester: [a broken build](../../tester/docs/build-judge.md);
+  - the product owner: a closing as obsolete.
+- **At the best independence** available from the agent judged: the
+  judge set apart (`WORKLINE_JUDGE`), else another model, else the same
+  agent in a context of its own.
 
 A try since 2026-10-13 is told in its pull request's `## Tried`
 ([ADR-0043](../../../docs/adr/0043-a-try-is-told-in-its-pull-request.md)).
@@ -55,13 +67,13 @@ When it was counted a role, built on 2026-10-15, by the maintainer, against the 
 
 No cases folder of its own: it is asked inside the other roles' cases.
 
-- **A finding judged, the level said**: reviewer's
-  `judged-no-not-reported`, `independence-level-in-verdict`.
-- **A judge of the code asks for what it needs**, its no quoting the code,
-  or unsure, on by default
-  ([ADR-0045](../../../docs/adr/0045-the-judge-asks-for-the-code-it-needs.md)):
-  reviewer's `judge-reads-*`, `judge-no-*`,
-  `judge-unsure-shown-not-verified`; its 40 measured questions kept to
+- **A spec's finding judged**, asked its lens's question and shown the
+  code its symptom lies in: reviewer's
+  `spec-contradicted-judge-reads-the-code`.
+- **A judge of the code asks for what it needs**, or is unsure, said:
+  tester's `write-kotlin-overrides-nothing-judge-reads`,
+  `write-kotlin-judge-unsure-red-unproven`,
+  `green-frozen-renamed-judge-unsure-said`; its 40 measured questions kept to
   replay ([the judge's replay](../../../docs/spec/conformance/evaluation.md#the-judges-replay)).
 - **A doc read against its sources, never by the voucher**:
   documentalist's `sample-never-the-voucher`,
