@@ -246,11 +246,12 @@ const answerFile = "answer.json"
 // foundCode is the file a test missing's finding is on, as the pull
 // request whose review found it has it (#1416): the builder's branch,
 // fetched with the checkout, holds it when the tester's Draft does not.
-// Cut past code-lines-max, said; why when it cannot be read.
-func foundCode(f forge.Forge, repo string, mr int, file string, s Settings) (code, unread string) {
+// Cut past code-lines-max, said to the agent in it and to the person in
+// cut; why when it cannot be read.
+func foundCode(f forge.Forge, repo string, mr int, file string, s Settings) (code, unread, cut string) {
 	m, err := f.MergeRequest(mr)
 	if err != nil {
-		return "", fmt.Sprintf("pull request %d could not be read: %v", mr, err)
+		return "", fmt.Sprintf("pull request %d could not be read: %v", mr, err), ""
 	}
 	var refs []string
 	if m.Branch != "" {
@@ -270,10 +271,12 @@ func foundCode(f forge.Forge, repo string, mr int, file string, s Settings) (cod
 		}
 		if lines := strings.Split(strings.TrimRight(text, "\n"), "\n"); len(lines) > limit {
 			text = strings.Join(lines[:limit], "\n") + fmt.Sprintf("\n… cut: %d lines past code-lines-max (%d)", len(lines)-limit, limit)
+			cut = fmt.Sprintf("the code the finding is on, `%s`, given to the tester's agent is cut from %d to %d lines, past code-lines-max: the whole is on pull request %d's branch; raise %s",
+				file, len(lines), limit, mr, verdict.Setting("tester", "code-lines-max"))
 		}
-		return strings.TrimRight(text, "\n"), ""
+		return strings.TrimRight(text, "\n"), "", cut
 	}
-	return "", fmt.Sprintf("`%s` is not on pull request %d's branch, %s, as this checkout has it", file, mr, m.Branch)
+	return "", fmt.Sprintf("`%s` is not on pull request %d's branch, %s, as this checkout has it", file, mr, m.Branch), ""
 }
 
 // answerPre finds the first objection waiting for the tester's answer and
@@ -456,7 +459,14 @@ func answerPre(runDir, repo string, s Settings) int {
 	if a.Kind == "missing" {
 		a.From, a.Found, a.Title = reviewedOn(o.Why)
 		if a.From > 0 && a.Found != "" {
-			a.Code, a.CodeUnread = foundCode(f, repo, a.From, worktext.LineOff(a.Found), s)
+			var cut string
+			a.Code, a.CodeUnread, cut = foundCode(f, repo, a.From, worktext.LineOff(a.Found), s)
+			if a.Mode != modeAgent {
+				cut = "" // no agent is given it
+			}
+			if err := verdict.SayCut(runDir, cut); err != nil {
+				return fail(err)
+			}
 		}
 	}
 	if line, err := routing.Load(repo); err == nil {
@@ -837,6 +847,11 @@ func judgeAnswer(runDir, repo string, a answer, s Settings) int {
 	}
 	if reason == "" {
 		return block("no-reason", "the answer gives no reason, a `note`: kept or rewritten, the builder is told why")
+	}
+	// What its agent was given cut is said where the answer is read,
+	// never in the run alone.
+	for _, c := range verdict.Cuts(runDir) {
+		reason += "\n\nNot given whole: " + c + "."
 	}
 	// The five whys are offered, never required: given in the skill's
 	// form, posted as it lays them out; else in the tester's words.

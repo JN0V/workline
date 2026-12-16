@@ -874,6 +874,7 @@ coverage-lost	tester	roles/tester/code/curate.go
 coverage-missing	tester	roles/tester/code/curate.go
 curator-path	tester	roles/tester/code/curate.go
 history-unreadable	tester	roles/tester/code/curate.go
+input-cut	tester	roles/tester/code/curate.go
 mutant-lost	tester	roles/tester/code/curate.go
 mutation-report-missing	tester	roles/tester/code/curate.go
 mutation-report-unread	tester	roles/tester/code/curate.go

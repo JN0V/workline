@@ -1,0 +1,22 @@
+case: tester/measure-coverage-long-line-read
+about: >
+  A coverage report holding a line of over two megabytes (an LCOV test
+  name a tool wrote whole) is read to its end: its total is said, never
+  that the report is in neither known format, which would send the
+  person looking for a wrong cause. A line has no length the reader
+  stops at.
+given:
+  repo: tested
+  env: {PATH: "/usr/bin:/bin"}
+  setup:
+    - |
+      { printf 'TN:'; head -c 2200000 /dev/zero | tr '\0' x; printf '\nSF:a/a.go\nDA:1,1\nDA:2,0\nend_of_record\n'; } > cover.txt && git add . && git commit -qm "chore: a long coverage line"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report} && cp cover.txt cover.out", coverage-report: cover.out}}}
+run: {test: [measure], summary: true}
+expect:
+  status: pass
+  summary-file:
+    - "50.0% of 2 lines"
+  summary-lacks:
+    - "neither Go's profile nor LCOV"
