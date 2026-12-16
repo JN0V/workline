@@ -66,6 +66,7 @@ type Result struct {
 	capped      bool     // a call was refused, the run having spent maxTokens
 	askedAgain  bool     // the attempt asks again, with what the first answer needs mended
 	readSecond  bool     // the tester's second reader was asked of an answer this run: never twice
+	inParts     int      // the parts its task was read in, past the role's context budget; 0 when read whole
 	partRefused []string // what the parts answered and may not: refused with them
 }
 

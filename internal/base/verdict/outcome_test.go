@@ -19,9 +19,11 @@ func TestOutcomeOf(t *testing.T) {
 		{"a refusal on the issue", Block, []Finding{{Rule: "test-green-on-base", Message: "passes on the base"}}, "needs-input(person)"},
 		{"a warning of a machine code", Block, []Finding{{Rule: "build-broken", Level: "warn"}, {Rule: "test-green-on-base"}}, "needs-input(person)"},
 		{"progress", Pass, []Finding{{Rule: "state-moved", Level: "info"}}, "progress"},
-		// A run too big for its role asks the product owner (docs/adr/0064-size-is-a-target-not-a-wall.md, §2).
-		{"a prompt over the budget", Block, []Finding{{Rule: "prompt-over-budget", Level: "warn", Message: "prompt too large"}, {Rule: "no-test-written"}}, "needs-input(product-owner: size)"},
-		{"a prompt over the budget, passed", Pass, []Finding{{Rule: "prompt-over-budget", Level: "warn"}}, "needs-input(product-owner: size)"},
+		// A task read in parts is the role's verdict, never a size; a
+		// run blocked at its token cap asks the product owner
+		// (docs/adr/0064-size-is-a-target-not-a-wall.md, §2).
+		{"read in parts, blocked", Block, []Finding{{Rule: "read-in-parts", Level: "info"}, {Rule: "test-green-on-base"}}, "needs-input(person)"},
+		{"read in parts, passed", Pass, []Finding{{Rule: "read-in-parts", Level: "info"}}, "progress"},
 		{"blocked at its token cap", Block, []Finding{{Rule: "ai-max-tokens", Level: "warn"}, {Rule: "build-broken"}}, "needs-input(product-owner: size)"},
 		{"passed at its token cap", Pass, []Finding{{Rule: "ai-max-tokens", Level: "warn"}}, "progress"},
 		// A cut is said, never a size (docs/adr/0064-size-is-a-target-not-a-wall.md, §2, amended 2026-11-08).
@@ -41,7 +43,7 @@ func TestOutcomeOf(t *testing.T) {
 // A size is never a machine error, so never retried: the same input, the
 // same prompt (#1160); said by the role's own finding before the engine's.
 func TestSizeAsksTheProductOwner(t *testing.T) {
-	size := OutcomeOf(Block, []Finding{{Rule: "prompt-over-budget", Level: "warn", Message: "the engine's"}, {Rule: "prompt-over-budget", Message: "the role's"}})
+	size := OutcomeOf(Block, []Finding{{Rule: "ai-max-tokens", Level: "warn", Message: "the engine's"}, {Rule: "ai-max-tokens", Message: "the role's"}})
 	if size.Machine() || !size.Crossed() || size.Said != "the role's" {
 		t.Errorf("a size: %+v; want the product owner asked, said by the role", size)
 	}

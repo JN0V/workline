@@ -2,7 +2,7 @@ case: routing/size-split-on-a-crossing
 about: >
   The product owner splits an issue too big for the line (ADR-0064, step
   4; #1172): `split` is off, as by default. On #3, waiting for its tests,
-  the tester's prompt is over its context budget; asked on its size, the
+  the tester's run blocks at its token cap; asked on its size, the
   product owner, told it may split it, answers a split `too-big: true`
   into two parts that pass apart, and keeps #3 blocked for a person. Past
   its size, split turns on: #4 and #5 are opened, to refine, and #3
@@ -10,10 +10,10 @@ about: >
 given:
   repo: tested
   setup:
-    - "mkdir -p src && awk 'BEGIN { printf \"# \"; for (i = 1; i <= 2000; i++) printf \"%050d\", i; printf \"\\n\" }' > src/wide.sh && git add src && git commit -qm 'src' && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+    - "mkdir -p src && echo '# a wide file' > src/wide.sh && git add src && git commit -qm 'src' && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
   env: {WORKLINE_CLOCK: "2026-11-05T08:00:00Z"}
   config:
-    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}", ai-max-tokens: 1000}}}
     routing: {events: {issue: [product-owner, tester]}}
   forge:
     issues:
@@ -23,9 +23,9 @@ given:
         author: ann
         insider: true
         body: "## Need\n\nI want to multiply and divide.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n- **Six by three:** Given the library, When I divide 6 by 3, Then I get 2.\n\n---\n\n## Scope\n\n- `src/wide.sh`\n"
-run: {route: reconcile, open-merge-request: true, ai: "cmd:sh $FIXTURES/agents/size-split.sh 3 big blocked", then: again}
+run: {route: reconcile, open-merge-request: true, ai: "cmd:sh $FIXTURES/agents/past-its-cap.sh tester size-split.sh 3 big blocked", then: again}
 expect:
-  agent-calls: 1
+  agent-calls: 2
   findings:
     - {rule: state-revisit, level: info, where: "#3", message: "the tester's run on it crossed its size"}
   no-findings: [{rule: split-depth}]

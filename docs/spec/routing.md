@@ -508,10 +508,11 @@ whose result moves the issue to the next. The table is the routing's
   `needs-input(product-owner: size)`, never a machine error, never run
   again on the same input, which crosses the same
   ([#1160](https://github.com/JN0V/workline/issues/1160)).
-  - **When**: its agent not asked for its prompt's size
-    (`prompt-over-budget`, passed or not); blocked at its token cap
-    (`ai-max-tokens`). A cut of what it read (`input-cut`) is said, never
-    a crossing
+  - **When**: blocked at its token cap (`ai-max-tokens`), a guard of
+    spend. A task past the role's context budget is read in parts, its
+    verdict the role's (`read-in-parts`), never a crossing
+    ([role contract](role-contract.md#past-the-context-budget)). A cut
+    of what it read (`input-cut`) is said, never a crossing
     ([amended](../adr/0064-size-is-a-target-not-a-wall.md#2-two-checkpoints)).
   - **Then**: the step moves the issue to `workline:blocked`, the size
     said, and that the product owner reads it at once (`size-crossed`).
