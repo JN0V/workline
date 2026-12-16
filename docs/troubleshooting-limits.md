@@ -22,7 +22,9 @@ Part of [troubleshooting](troubleshooting.md).
 - "Its task read in N parts" in the summary: the task passed the
   role's context budget, so the agent read it in parts and answered
   once on the whole. Nothing is refused for it; a smaller task costs
-  fewer calls.
+  fewer calls. Each part spends about one context budget of tokens: a
+  task in more parts than the role's `ai-max-tokens` holds stops at that
+  cap, as `size-crossed` below says.
 - `part-past-window` (a warning): a part of the task is past the
   model's context window, so it was not read. The agent's answer says
   what it chose: read it in pieces, answer without it, naming it, or ask
