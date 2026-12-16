@@ -12,7 +12,7 @@ sources:
   - tests/simulator/check_test.go#seeds
   - tests/evaluation/fingerprint/fingerprint.go#New
   - tests/evaluation/fingerprint/apart_test.go#roundApart
-checked: b0a653626
+checked: cd2e26ebb
 verified: agent:claude-code
 ---
 # The tooling of the V1 rounds: seeds, Round L, the chain scorer (2026-12-14)
@@ -95,6 +95,16 @@ scripts/round-l.sh score ~/round-l --judge claude:opus
   ([#1266](https://github.com/JN0V/workline/issues/1266)). Each run's
   result is kept in `<copy>/log/`. The person answers on the copies,
   as on any local line: `workline issues label`, `comment`.
+  - **A person's yes**: a task's or an enhancement's proposal waits
+    on it (`workline:proposed`), and each pass says which issue waits.
+    The person gives it by hand at any pass, on that copy:
+    `workline issues label <n> --add workline:accepted --repo <dir>/<copy>/repo`.
+  - **Or the drive gives it**, when the person starts it with
+    `--accept` for a round left to run alone: at the pass it sees
+    `workline:proposed` on an issue not a bug, the same command; the
+    pass says so, and `<copy>/log/accepted.tsv` keeps it (when, the
+    issue, the pass). Never a bug's: the bar counts bugs merged with
+    no person's yes.
   - The engine drops a repository's run folders past its last 50:
     each pass copies them into `<copy>/runs/`, and the scorer reads
     both. A run the engine's tally names and neither folder holds fails
@@ -129,7 +139,7 @@ scripts/round-l.sh score ~/round-l --judge claude:opus
   count for the bars, not against judgements. The Python copy of
   2026-11-11 was another project; its issues are not kept.
 - **Bugs**: 10 of 12. A task and an enhancement wait for a person's
-  yes, as they would anywhere.
+  yes, as they would anywhere: by hand, or the drive's `--accept`.
 
 ## 3. The chain scorer: `round-l.sh score`
 
@@ -167,6 +177,9 @@ round's folder, then the meaning scorer on the reviewer's findings.
   - reviewed and green: the developer's merge request, the line's
     verdict `pass` on its last head (the bar: 11 of 12);
   - bugs merged with no person's yes (the bar: every bug);
+  - the drive's yes: the issues it accepted (`accepted.tsv`), shown
+    apart (`drive's yes` in `chains.tsv`), never counted as a person's
+    yes: that one is read on a merge request alone;
   - silent stalls and blocks after a person's answer (the bars: 0 and
     0) are **not counted**: each chain not merged is listed with its
     state and the line's last words on its issue, for the person to
@@ -179,8 +192,8 @@ round's folder, then the meaning scorer on the reviewer's findings.
   variable nor method on a harness type in it, none of its names used
   by another harness file.
 - **Files**: `score/chains.tsv` (a row a chain: state, merge request,
-  verdict, merged, a person's yes, fresh tokens), `score/cases.tsv`,
-  `score/meaning/` with a judge.
+  verdict, merged, a person's yes, the drive's yes, fresh tokens),
+  `score/cases.tsv`, `score/meaning/` with a judge.
 
 ## What none of this does
 
