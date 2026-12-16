@@ -165,8 +165,8 @@ scored against, so no judge reading a case sees it:
   from a case's point cites its item so, never its id. Not read so: the
   engine's files and another role's, nor DomoticsCore's numbers. The
   citations read and ruled harmless are listed in the test
-  (`sealAllowed`), each with its reason; one that names nothing held out
-  any more fails. `TestSealItemsPlanted` proves it on a planted tree;
+  (`sealAllowed`, empty today), each with its reason; one that names
+  nothing held out any more fails. `TestSealItemsPlanted` proves it on a planted tree;
 - a tuning case of a role (`replay/<role>/`, `cases/<role>/`) comes
   from the same item as a held-out case of that role;
 - the judge's material for a case holds its provenance's comment or its
@@ -254,6 +254,11 @@ A case a fix was written from leaves the held-out set
   - reviewer wl-2726: the verifier's read of each new head
     ([#2752](https://github.com/JN0V/workline/pull/2752)) was written
     from its try ([#2736](https://github.com/JN0V/workline/issues/2736)).
+- 2026-12-16, the same re-seal, on the owner's ruling: tester wl-1875,
+  the case the fix of its item
+  ([#2134](https://github.com/JN0V/workline/pull/2134)) was written from;
+  that fix cites the item in the tester's code, and the replay case
+  wl-2126 holds an issue's body telling how the item ended.
 
 ## The scorer, checked
 

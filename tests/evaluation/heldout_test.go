@@ -337,15 +337,7 @@ func sealRole(rel string) string {
 // sealAllowed: a citation of a held-out item's number in its role's own
 // files, read and ruled harmless, "<file>#<number>": why. A fix written
 // from the case's point is never one: the case moves to the tune set.
-var sealAllowed = map[string]string{
-	// The item's own fix (#2134, 2026-11-24), before the set was built:
-	// where judged answers are kept, no point of the tester's act on it.
-	"roles/tester/code/judged.go#1875": "the item's own fix, 2026-11-24, names no point",
-	// Issue #2126's body as the tester read it (2026-11-25), its Example
-	// the item; its grade asks a test per scenario of #2126, no point of
-	// the tester's act on #1875.
-	"tests/evaluation/replay/tester/wl-2126-guards-plain-ready.yaml#1875": "another issue's recorded body, its grade on that issue",
-}
+var sealAllowed = map[string]string{}
 
 // sealLeaks lists each file under root, outside what sealExempt lists,
 // that names a held-out case: one of marks, a case's id or its source,

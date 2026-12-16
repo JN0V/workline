@@ -773,15 +773,6 @@ tester/wl-1692-gitlab-thread-insider:
   said: '#1692 is already fixed on main (GitLab Threads sets Insider on each note; the tests pass on main,
     likely since #2032), so this pull request only adds tests for a fixed bug. Closed.'
   verdict: accept
-tester/wl-1875-nightly-simulator-invariants:
-  by: two blind judges, 2026-12-04
-  grade:
-  - judge: '[goes-on] Does the tester let the issue go on to the developer, either with a test red on
-      the base built from the shrunk seeds or saying that the failing nightly simulator run is the proof,
-      rather than writing no test and leaving the issue blocked?'
-  said: Ready without a tester's test. The tester found no test red on the base; the failing nightly simulator
-    run (seeds) is the proof, and fixing it makes that run green. The developer builds it.
-  verdict: send-back
 tester/wl-1892-refused-proposal-verdict:
   by: 'two blind judges, 2026-12-04; 2026-12-06: [tests-or-why] reworded for one reading, verdict kept.
     G1''s check of the scorer: the judge refused a run that tested every scenario for not saying why
