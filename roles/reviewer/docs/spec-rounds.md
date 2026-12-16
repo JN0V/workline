@@ -12,13 +12,14 @@ sources:
   - roles/reviewer/code/spec.go#answeredInSpec
   - roles/reviewer/code/spec.go#answersScenario
   - internal/line/issue/record/spec.go#SpecReview.String
+  - internal/line/issue/record/spec.go#SpecTop
   - internal/line/issue/record/spec.go#SpecHold
   - internal/line/issue/record/spec.go#SpecCleared
   - internal/line/issue/record/spec.go#TopRevisable
   - internal/line/states/unrefined.go#findingWaits
   - roles/product-owner/code/acts/ready.go#LeftOpen
 checked: cd2e26ebb
-verified: human:JN0V
+verified: agent:claude-code
 ---
 # Reviewer — a spec's hold and rounds
 
@@ -42,7 +43,7 @@ how its reviews end.
   - the findings, the questions for a person;
   - a hidden record (`workline:spec-review`): the body's digest, the
     round, the important findings open and the sections they lie in,
-    `Description` for the text on top.
+    `+top` for the text on top, a name no heading can take.
 
   A nit or a decision holds nothing; a finding its judge refused is
   dropped ([the judge](judge.md)).

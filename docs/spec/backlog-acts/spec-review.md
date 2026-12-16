@@ -1,8 +1,8 @@
 ---
 type: reference
-sources: [internal/line/states/routing/routing.go#Config.Follows, internal/line/issue/record/spec.go#SpecReviewer, internal/line/issue/record/spec.go#SpecKey, internal/line/issue/record/spec.go#SpecMarker, internal/line/issue/record/spec.go#SpecReview, internal/line/issue/record/spec.go#specRecord, internal/line/issue/record/spec.go#SpecReview.String, internal/line/issue/record/spec.go#SpecRecordUnread, internal/line/issue/record/spec.go#SpecUnread, internal/line/issue/record/spec.go#SpecHold, internal/line/issue/record/spec.go#SpecCleared, roles/product-owner/code/acts/ready.go#LeftOpen, internal/line/issue/record/spec.go#SpecOpen, internal/line/issue/record/spec.go#SpecForTester, internal/line/issue/record/spec.go#Rewritable, internal/line/issue/record/spec.go#Revisable, internal/line/issue/record/spec.go#TopRevisable, internal/line/issue/record/spec.go#Unrevised, roles/product-owner/code/acts/undo.go#DidDays, roles/product-owner/code/productowner.go#bodyMax, roles/product-owner/code/productowner.go#specFindings, roles/product-owner/code/acts/refine.go#refined, internal/line/states/states.go#cleanReview, internal/line/issue/record/ready.go#BodyDigest, roles/product-owner/code/acts/decide.go#Plan.recordDrafted, roles/product-owner/code/backlog.go#keepBody, internal/line/issue/record/opening.go#Openings.finish, roles/product-owner/code/acts/split.go#ChildBody]
+sources: [internal/line/states/routing/routing.go#Config.Follows, internal/line/issue/record/spec.go#SpecReviewer, internal/line/issue/record/spec.go#SpecKey, internal/line/issue/record/spec.go#SpecMarker, internal/line/issue/record/spec.go#SpecReview, internal/line/issue/record/spec.go#SpecTop, internal/line/issue/record/spec.go#specRecord, internal/line/issue/record/spec.go#SpecReview.String, internal/line/issue/record/spec.go#SpecRecordUnread, internal/line/issue/record/spec.go#SpecUnread, internal/line/issue/record/spec.go#SpecHold, internal/line/issue/record/spec.go#SpecCleared, roles/product-owner/code/acts/ready.go#LeftOpen, internal/line/issue/record/spec.go#SpecOpen, internal/line/issue/record/spec.go#SpecForTester, internal/line/issue/record/spec.go#Rewritable, internal/line/issue/record/spec.go#Revisable, internal/line/issue/record/spec.go#TopRevisable, internal/line/issue/record/spec.go#Unrevised, roles/product-owner/code/acts/undo.go#DidDays, roles/product-owner/code/productowner.go#bodyMax, roles/product-owner/code/productowner.go#specFindings, roles/product-owner/code/acts/refine.go#refined, internal/line/states/states.go#cleanReview, internal/line/issue/record/ready.go#BodyDigest, roles/product-owner/code/acts/decide.go#Plan.recordDrafted, roles/product-owner/code/backlog.go#keepBody, internal/line/issue/record/opening.go#Openings.finish, roles/product-owner/code/acts/split.go#ChildBody]
 status: draft
-checked: 624716770
+checked: cd2e26ebb
 verified: agent:documentalist
 ---
 # A spec read before ready
@@ -21,7 +21,9 @@ reads refined issues and keeps what it found in one comment on each, `<!-- workl
 
 - the body's digest it read (`BodyDigest`; empty when the review was not
   whole), the round, the important findings open, the sections they lie
-  in — `Description` for the text above them (`record.SectionAt`, #3031) —,
+  in — `+top` for the text above them (`record.SpecTop`, a name no
+  heading holds, so a section headed `## Description` stays that
+  section; #3031) —,
   `over=` and the body's digest when the review could not be asked on
   it, the reviewer's prompt over its context budget (#2296), and `stopped`
   once the rounds are spent.
