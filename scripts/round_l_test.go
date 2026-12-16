@@ -160,21 +160,28 @@ func TestRoundDriveCountsAnActAfterNothingDueAsAMove(t *testing.T) {
 	}
 }
 
-func TestRoundDriveCountsAFailedReconcileAsNoIdlePass(t *testing.T) {
-	dir := round(t, map[string]string{"cpp": ""}, item("#", 1, "open", "t", "bug", ""))
-	engine := filepath.Join(dir, "bin", "workline")
-	b, err := os.ReadFile(engine)
-	if err != nil {
-		t.Fatal(err)
-	}
-	// Its reconcile fails, each pass: nothing said of it is read as idle.
-	write(t, engine, strings.Replace(string(b), `"route reconcile")`, `"route reconcile") exit 1 ;; "never")`, 1))
-	out, code := drive(t, dir, "--passes", "4", "--idle", "1", "--stop-idle")
-	if code != 1 {
-		t.Fatalf("exit %d, want 1 (its steps failed):\n%s", code, out)
-	}
-	if strings.Contains(out, "nothing due") || !strings.Contains(out, "4 steps failed") {
-		t.Errorf("a reconcile that failed is read as an idle pass:\n%s", out)
+// Given a step that fails each pass, its reconcile or its follow, When
+// the drive counts its idle passes, Then none is: what it did is not
+// known, so nothing is read as idle that was not said to be.
+func TestRoundDriveCountsAFailedStepAsNoIdlePass(t *testing.T) {
+	for _, tc := range []struct{ step, was, failing string }{
+		{"reconcile", `"route reconcile")`, `"route reconcile") exit 1 ;; "never")`},
+		{"follow", `"follow --repo") echo '{}' ;;`, `"follow --repo") exit 1 ;;`},
+	} {
+		dir := round(t, map[string]string{"cpp": ""}, item("#", 1, "open", "t", "bug", ""))
+		engine := filepath.Join(dir, "bin", "workline")
+		b, err := os.ReadFile(engine)
+		if err != nil {
+			t.Fatal(err)
+		}
+		write(t, engine, strings.Replace(string(b), tc.was, tc.failing, 1))
+		out, code := drive(t, dir, "--passes", "4", "--idle", "1", "--stop-idle")
+		if code != 1 {
+			t.Fatalf("%s fails: exit %d, want 1 (its steps failed):\n%s", tc.step, code, out)
+		}
+		if strings.Contains(out, "nothing due") || !strings.Contains(out, "4 steps failed") || !strings.Contains(out, "pass 4, cpp: ") {
+			t.Errorf("a %s that failed is read as an idle pass:\n%s", tc.step, out)
+		}
 	}
 }
 

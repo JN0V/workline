@@ -134,7 +134,7 @@ drive)
   # stale issue back to refine nor brought a head up to date, the two acts
   # it adds with no step (its notices, late or stalled, move nothing).
   # After --idle of them in a row, said once until one moves; --stop-idle
-  # ends there.
+  # ends there. A step that fails is never idle: what it did is not known.
   failed=0 idles=0
   for ((p = 1; p <= passes; p++)); do
     moved=0
@@ -157,7 +157,7 @@ drive)
         echo "$c: reconcile exited $? (read $log/$at-reconcile.err)"; failed=$((failed + 1)) moved=1
       fi
       step "$wl" follow --repo "$repo" --json >"$log/$at-follow.json" 2>"$log/$at-follow.err" ||
-        { echo "$c: follow exited $? (read $log/$at-follow.err)"; failed=$((failed + 1)); }
+        { echo "$c: follow exited $? (read $log/$at-follow.err)"; failed=$((failed + 1)) moved=1; }
       # The engine drops a repository's run folders past its last 50: each
       # kept in <copy>/runs, where the scorer reads them too.
       runs=$(git -C "$repo" rev-parse --path-format=absolute --git-common-dir)/workline/runs
