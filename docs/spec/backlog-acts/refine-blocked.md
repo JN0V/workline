@@ -60,3 +60,11 @@ from.
   `too-big: true` ([split on size](split.md#split-on-size)), then
   `blocked`, `person: true`: a person accepts it from its parts. Else
   `blocked`, `person: true`, why it cannot be narrowed.
+- **An issue at its backstop**
+  ([routing](../routing.md#the-line-of-states);
+  [#2947](https://github.com/JN0V/workline/issues/2947)): its runs in
+  all reached 4× its normal times its tier, so a narrower Scope lifts
+  nothing. Parts that pass apart: a `split`, as above. Its need atomic,
+  with no tier yet: `size` with `tier: large`, which doubles the
+  backstop too, then `unblock`. A part is never split again; with a
+  tier, nothing but a split is open. Else `blocked`, `person: true`.

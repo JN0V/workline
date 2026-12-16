@@ -122,8 +122,9 @@ flowchart LR
 ### 5. The hard backstop
 
 - **Fresh tokens per issue, cumulative**, all roles and runs: at about
-  4× normal per issue (1.6M at the seed), Waiting(person). A granted
-  `large` never raises it: a `large` issue whose every run hits its ×2
+  4× normal per issue (1.6M at the seed), Waiting(person) (amended
+  2026-12-14: [the product owner first](#amendment-2026-12-14-the-backstop-goes-back-to-the-product-owner),
+  and `large` doubles it). A granted `large` never raises it: a `large` issue whose every run hits its ×2
   cap reaches a person, by design. A person's `x-large` lifts it to 4×
   the x-large normal, 16× normal (6.4M at the seed).
 - **No lazy-consensus time-out**, like a feature's yes
@@ -169,7 +170,8 @@ One pull request a step, each shippable alone; conformance cases first.
 - **The product owner grants ×2 alone; ×4 is a person's**, as the
   product owner's and prior-art reviewers held, against the engine
   reviewer's ×4 by the product owner: the backstop never follows a tier
-  the line granted itself.
+  the line granted itself (amended 2026-12-14: `large` doubles it,
+  [once an issue](#amendment-2026-12-14-the-backstop-goes-back-to-the-product-owner)).
 - **Split depth 1, not 2**: one level is simple to check, cannot loop.
 - **A second repository, not the C++ copy**: the limits were sized on
   the copy; only a project they were not sized on shows them agnostic.
@@ -219,6 +221,28 @@ independent reviewers, unanimous, on round 6's root causes. Changes
 - **Kept**: every cut is said, with the setting that raises it (step 1).
 - **Postponed**: a code map in place of cut files, until a measure
   exists ([ADR-0063 §8](0063-every-open-issue-is-due-waiting-or-done.md#8-one-code-picker-and-tools-where-the-agent-has-them)).
+
+## Amendment (2026-12-14): the backstop goes back to the product owner
+
+Amends §5 ("Waiting(person)", "a granted `large` never raises it") and
+the Settled line "the backstop never follows a tier the line granted
+itself" ([#2947](https://github.com/JN0V/workline/issues/2947)).
+
+- **Why**: at 4× its normal, an atomic issue waited for a person, though
+  the product owner grants its tier at any crossing. A `large` issue
+  whose runs each hit their ×2 cap was stopped at 4× all the same.
+- **Now**: the backstop is 4× the normal times the tier's factor: 4×,
+  8× at `large`, 16× at a person's `x-large`, as before.
+- **At it**: the issue is blocked for the product owner, asked once on
+  its size: split it, each part with its own backstop, or, with no tier
+  yet, grant it `large` and send it back. A part of a split is asked
+  too: it may be granted, never split again.
+- **Passed again**: a person, who gives it `x-large` or splits it. An
+  issue granted `large` at refine, never asked on its size, is asked
+  once at 8×, a split alone open.
+- **Kept**: §4 (the tier only goes up, `x-large` is a person's, one
+  size question an issue), the one-run caps, `max-hops`, the
+  machine-error budget.
 
 [ADR-0022]: 0022-a-split-keeps-the-need-a-rename-keeps-a-persons-title.md
 [ADR-0026]: 0026-the-product-owners-autonomy-is-a-level.md

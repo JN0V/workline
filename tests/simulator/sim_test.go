@@ -149,12 +149,13 @@ var traces = func() []trace {
 		trace{name: "trial-35-test-beside", file: "trial-35", fresh: true, end: "done", by: one("developer", testBeside)},
 		// ADR-0064, step 5: every run crosses its target. The tester's
 		// first, 350k past its cap of 300k, its answer unread, crosses its
-		// size: the product owner, asked, grants `large`; then each run
-		// 350k, the developer's 600k, past its cap of 500k: the issue
-		// reaches its backstop, 1.6M, and waits for a person, within the
-		// hard caps.
+		// size: the product owner, asked, grants `large`, which doubles
+		// the backstop too (#2947); then each run 350k, the developer's
+		// 1.9M, past its doubled cap of 1M: the issue reaches its
+		// backstop, 3.2M, and waits for a person, asked on its size
+		// already, within the hard caps.
 		trace{name: "trial-35-every-run-crosses", file: "trial-35", fresh: true, end: "waiting:", by: one("tester", malformed),
-			tokens: map[string]int{"product-owner": 350000, "tester": 350000, "developer": 600000}},
+			tokens: map[string]int{"product-owner": 350000, "tester": 350000, "developer": 1900000}},
 		// #1262, seed 36: the tester's test that does not build, judged
 		// its own mistake; an answer not read; then a new file's hunk
 		// miscounted, its retry at the next tick.

@@ -63,22 +63,49 @@ func splitSaid(is forge.Issue, off bool) string {
 	return "; or split it, when its parts each pass their own scenarios apart: `split` with `too-big: true`, 2 to 6 parts, then `blocked`, `person: true`: a person accepts it from what its parts deliver"
 }
 
+// grantSaid is the grant a size question offers an issue with no tier
+// yet, its need atomic: `size` with `tier: large`, then `unblock` it
+// where.
+func grantSaid(where string) string {
+	return fmt.Sprintf("its need atomic — no smaller %s nor part of it passes its own scenarios apart — `size` with `tier: %s` — every size target of its runs ×%d — then `unblock` it %s (where the modes below say `size: propose`, it is only proposed: then `blocked`, `person: true`)",
+		worktext.Name(worktext.Scope), record.TierLarge, record.TierFactor(record.TierLarge), where)
+}
+
 // backstopSaid is the size question on is when the line blocked it at
-// its backstop (contract.BackstopAsked, #2383): its runs in all reached it,
-// so neither a narrower Scope nor a tier lifts it; split it into new
-// issues, each with its own backstop, or leave it to a person. "" for
-// any other size question.
-func backstopSaid(is forge.Issue, comments []string, off bool, why, news string, spent func() string) string {
+// its backstop (contract.BackstopAsked, #2383): its runs in all reached
+// it, so a narrower Scope lifts nothing; split it into new issues, each
+// with its own backstop, or, with no tier yet (tier), grant it `large`,
+// which doubles its backstop, and unblock it where (#2947). A person's
+// when neither is open, or the one open does not fit. "" for any other
+// size question.
+func backstopSaid(is forge.Issue, comments []string, off bool, tier, why, news, where string, spent func() string) string {
 	if contract.BackstopAsked == nil || !contract.BackstopAsked(comments) {
 		return ""
 	}
-	person := fmt.Sprintf("`blocked`, `person: true`, why no part of it passes its own scenarios apart: a person gives it `%s` or splits it by hand", record.LabelSizeXLarge)
-	decide := "split it into new issues, when its parts each pass their own scenarios apart: `split` with `too-big: true`, 2 to 6 parts, each counted on its own backstop, then `blocked`, `person: true`: a person accepts it from what its parts deliver; or " + person
-	if no := noSplit(is, off, ""); no != "" {
-		decide = person + " (no `split`: " + no + ")"
+	person := func(why string) string {
+		return fmt.Sprintf("`blocked`, `person: true`, why %s: a person gives it `%s` or splits it by hand", why, record.LabelSizeXLarge)
 	}
-	return fmt.Sprintf("Blocked (%s), at its backstop: %s. Read again because %s. Spent on it so far: %s. Its runs in all reached its backstop: no role runs on it again as it is, and neither a narrower %s nor a size tier you grant lifts it. Decide one, its `why` one plain line: %s. Never `ready`, `unblock`, `refine` nor `size` on it.\n",
-		record.LabelBlocked, why, news, spent(), worktext.Name(worktext.Scope), decide)
+	split := "split it into new issues, when its parts each pass their own scenarios apart: `split` with `too-big: true`, 2 to 6 parts, each counted on its own backstop, then `blocked`, `person: true`: a person accepts it from what its parts deliver"
+	no := noSplit(is, off, "")
+	lifts := fmt.Sprintf("and a narrower %s lifts nothing; `%s` doubles it", worktext.Name(worktext.Scope), record.LabelSizeLarge)
+	never := "Never `ready` nor `refine` on it, nor `unblock` but after that `size`"
+	var decide string
+	switch {
+	case tier != "":
+		lifts = fmt.Sprintf("and a narrower %s lifts nothing; its size tier is `%s` already, and past %s a tier is a person's", worktext.Name(worktext.Scope), record.TierLabel(tier), record.TierLarge)
+		never = "Never `ready`, `unblock`, `refine` nor `size` on it"
+		decide = split + "; or " + person("no part of it passes its own scenarios apart")
+		if no != "" {
+			decide = person("it is not split") + " (no `split`: " + no + ")"
+		}
+	case no != "":
+		decide = grantSaid(where) + "; or " + person("its need is not atomic") + " (no `split`: " + no + ")"
+	default:
+		// Both open, which one said once (ADR-0064, §3): no person's.
+		decide = split + "; or, " + grantSaid(where) + ". Split or grant: split when its parts each pass their own scenarios apart; when none can — one cause, a change no half of proves — grant it, never split it"
+	}
+	return fmt.Sprintf("Blocked (%s), at its backstop: %s. Read again because %s. Spent on it so far: %s. Its runs in all reached its backstop: no role runs on it again as it is, %s. Decide one, its `why` one plain line: %s. %s.\n",
+		record.LabelBlocked, why, news, spent(), lifts, decide, never)
 }
 
 // predictSaid asks for is's size at ready, against its normal (§2): split

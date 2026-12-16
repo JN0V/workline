@@ -28,23 +28,42 @@ func lineSizes(t *testing.T) {
 }
 
 // The size question on an issue the line blocked at its backstop asks a
-// split or a person, never a narrowing nor a grant (#2383).
+// split or, with no tier yet, a grant of `large` then `unblock`; with a
+// tier, a split or a person, never a narrowing nor a grant (#2383,
+// #2947).
 func TestBackstopSaidAsksASplit(t *testing.T) {
 	lineSizes(t)
 	at := []string{"**workline's line** blocks this issue.\n\n<!-- workline:line-record {\"state\":\"blocked\",\"from\":\"ready\",\"sized\":[\"ready\"],\"size-of\":\"developer\",\"backstop\":1600000} -->\n<!-- workline:sticky=line/state -->"}
 	spent := func() string { return "2M fresh tokens" }
 	is := forge.Issue{ID: 3, Body: "## Need\n\nI want to multiply and divide.\n"}
-	got := backstopSaid(is, at, false, "2M fresh tokens spent on it, all runs, reaching its backstop of 1.6M", "the line woke you on it", spent)
-	for _, want := range []string{"at its backstop", "`split` with `too-big: true`", "`blocked`, `person: true`", "Never `ready`, `unblock`, `refine` nor `size`"} {
+	why, where := "2M fresh tokens spent on it, all runs, reaching its backstop of 1.6M", "`to: ready`, the state it was blocked from"
+	got := backstopSaid(is, at, false, "", why, "the line woke you on it", where, spent)
+	for _, want := range []string{"at its backstop", "`split` with `too-big: true`", "`size` with `tier: large`", "then `unblock` it `to: ready`", "Split or grant", "nor `unblock` but after that `size`"} {
 		if !strings.Contains(got, want) {
-			t.Errorf("backstopSaid lacks %q:\n%q", want, got)
+			t.Errorf("backstopSaid with no tier lacks %q:\n%q", want, got)
 		}
 	}
-	if part := backstopSaid(forge.Issue{ID: 4, Body: "Part of #3.\n\n## Need\n\nI want to divide.\n"}, at, false, "w", "n", spent); strings.Contains(part, "`split` with") || !strings.Contains(part, "no `split`") {
-		t.Errorf("a part is offered a split:\n%s", part)
+	if strings.Contains(got, "`blocked`, `person: true`, why") {
+		t.Errorf("backstopSaid offers a person's beside a split and a grant:\n%q", got)
+	}
+	large := backstopSaid(is, at, false, record.TierLarge, why, "n", where, spent)
+	for _, want := range []string{"`split` with `too-big: true`", "`blocked`, `person: true`, why no part", "Never `ready`, `unblock`, `refine` nor `size`"} {
+		if !strings.Contains(large, want) {
+			t.Errorf("backstopSaid at `large` lacks %q:\n%q", want, large)
+		}
+	}
+	if strings.Contains(large, "`size` with") {
+		t.Errorf("backstopSaid at `large` offers a grant:\n%q", large)
+	}
+	part := forge.Issue{ID: 4, Body: "Part of #3.\n\n## Need\n\nI want to divide.\n"}
+	if got := backstopSaid(part, at, false, "", "w", "n", where, spent); strings.Contains(got, "`split` with") || !strings.Contains(got, "no `split`") || !strings.Contains(got, "`size` with `tier: large`") {
+		t.Errorf("a part is offered a split, or no grant:\n%s", got)
+	}
+	if got := backstopSaid(part, at, false, record.TierLarge, "w", "n", where, spent); strings.Contains(got, "`split` with") || strings.Contains(got, "`size` with") || !strings.Contains(got, "`blocked`, `person: true`") {
+		t.Errorf("a part at `large` is offered more than a person's:\n%s", got)
 	}
 	crossed := []string{"<!-- workline:line-record {\"state\":\"blocked\",\"from\":\"ready\",\"sized\":[\"ready\"],\"size-of\":\"developer\"} -->\n<!-- workline:sticky=line/state -->"}
-	if got := backstopSaid(is, crossed, false, "w", "n", spent); got != "" {
+	if got := backstopSaid(is, crossed, false, "", "w", "n", where, spent); got != "" {
 		t.Errorf("a crossing's size question read as the backstop's: %s", got)
 	}
 }
@@ -57,7 +76,7 @@ func TestSizesUnlinkedReadNone(t *testing.T) {
 	contract.BackstopAsked, contract.IssueNormal, contract.SpentSaid = nil, nil, nil
 	at := []string{"<!-- workline:line-record {\"state\":\"blocked\",\"backstop\":1600000} -->"}
 	is := forge.Issue{ID: 3, Body: "## Need\n\nI want to multiply and divide.\n"}
-	if got := backstopSaid(is, at, false, "w", "n", func() string { return "s" }); got != "" {
+	if got := backstopSaid(is, at, false, "", "w", "n", "`to: refine`", func() string { return "s" }); got != "" {
 		t.Errorf("backstopSaid with no line linked: %q", got)
 	}
 	if got := predictSaid(nil, nil, is, &record.State{}, false, ""); got != "" {

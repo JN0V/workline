@@ -2183,8 +2183,9 @@ func blockedSaid(runDir string, is forge.Issue, comments []string, splitOff bool
 		where = fmt.Sprintf("`to: %s`, the state it was blocked from, or `to: refine` when its need must be read again", to[1])
 	}
 	if role := input(inputname.SizeInput); role != "" {
-		if asked := backstopSaid(is, comments, splitOff, why, news, spent); asked != "" {
-			return asked // at its backstop: split, or a person's (#2383)
+		tier := input(inputname.SizeTierInput)
+		if asked := backstopSaid(is, comments, splitOff, tier, why, news, where, spent); asked != "" {
+			return asked // at its backstop: split, grant, or a person's (#2383, #2947)
 		}
 		// A run too big for its role (ADR-0064, step 3): the same input
 		// crosses the same, so the Scope is the product owner's to narrow,
@@ -2192,9 +2193,7 @@ func blockedSaid(runDir string, is forge.Issue, comments []string, splitOff bool
 		// its need is atomic (step 4). Told the facts it judges on: what
 		// crossed, with the run's numbers, and what the issue spent so far
 		// against its normal (#1193, round 6's RC3).
-		grant := fmt.Sprintf("; or, its need atomic — no smaller %s nor part of it passes its own scenarios apart — `size` with `tier: %s` — every size target of its runs ×%d — then `unblock` it the same way (where the modes below say `size: propose`, it is only proposed: then `blocked`, `person: true`)",
-			worktext.Name(worktext.Scope), record.TierLarge, record.TierFactor(record.TierLarge))
-		tier := input(inputname.SizeTierInput)
+		grant := "; or, " + grantSaid("the same way")
 		if tier != "" {
 			grant = fmt.Sprintf(" (its size tier is %s already, `%s`: a tier only goes up, and past %s it is a person's, so no `size`)", tier, record.TierLabel(tier), record.TierLarge)
 		}
