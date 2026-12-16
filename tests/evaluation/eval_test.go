@@ -1274,14 +1274,17 @@ func worklineVersion() string {
 	return strings.TrimSpace(string(last)) + changed("../..")
 }
 
-// heldOutVersion is the commit a held-out row names, the one that played:
-// HEAD of the checkout at root, which heldOutClean proves holds what
-// plays and scores it; marked "+changes" for a local try with changes in
-// heldOutInputs. Not worklineVersion: after a commit changing a skill or
-// a grade alone, which evaluated leaves out, it names an older commit.
+// heldOutVersion is the commit a held-out row names: the last one
+// changing what plays or scores a case (heldOutInputs), whose tree holds
+// what played, as HEAD's does, which heldOutClean proves; marked
+// "+changes" for a local try with changes in heldOutInputs. Not HEAD: a
+// commit of docs or rows alone, landing on a branch during a dispatch,
+// would split its run in two. Not worklineVersion: after a commit
+// changing a skill or a grade alone, which evaluated leaves out, it
+// names an older commit.
 func heldOutVersion(root string) string {
-	head, _ := exec.Command("git", "-C", root, "rev-parse", "--short", "HEAD").Output()
-	return strings.TrimSpace(string(head)) + changed(root)
+	last, _ := exec.Command("git", append([]string{"-C", root, "log", "-1", "--format=%h", "--"}, heldOutInputs...)...).Output()
+	return strings.TrimSpace(string(last)) + changed(root)
 }
 
 // changed is "+changes" when the checkout at root has changes in what

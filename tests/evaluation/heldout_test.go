@@ -592,7 +592,8 @@ func TestVerdictWords(t *testing.T) {
 // reference or a role's prompt refuses them, unless
 // WORKLINE_HELDOUT_LOCAL=1 says it is a local try; a clean tree, or a
 // change to a doc alone, a role's page (roles/x/docs/) too, takes them; a
-// row names HEAD, after a commit changing a skill alone too.
+// row names the commit after one changing a skill alone, and still that
+// one after a commit of docs alone: one dispatch across it is one arm.
 func TestHeldOutClean(t *testing.T) {
 	repo := t.TempDir()
 	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
@@ -630,6 +631,12 @@ func TestHeldOutClean(t *testing.T) {
 	head, _ := exec.Command("git", "-C", repo, "rev-parse", "--short", "HEAD").Output()
 	if got, want := heldOutVersion(repo), strings.TrimSpace(string(head)); got != want {
 		t.Errorf("a held-out row names %q, want HEAD, %q", got, want)
+	}
+	write("docs/notes.md", "a page, committed alone\n")
+	write("roles/x/docs/p.md", "a role's page, committed alone\n")
+	gitIn("commit", "-q", "-am", "docs alone")
+	if got, want := heldOutVersion(repo), strings.TrimSpace(string(head)); got != want {
+		t.Errorf("after a commit of docs alone, a held-out row names %q, want the skill's commit, %q", got, want)
 	}
 	write("docs/notes.md", "a page, edited\n")
 	write("roles/x/docs/p.md", "a role's page, edited\n")
