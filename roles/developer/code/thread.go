@@ -103,7 +103,7 @@ func thread(notes []forge.Note, is forge.Issue, unknown bool, own *forge.Own) st
 	}
 	t.WriteString("\n\n")
 	if cutOthers > 0 {
-		fmt.Fprintf(&t, "(%d earlier comments left out, none a person's of the project)\n\n", cutOthers)
+		fmt.Fprintf(&t, "(%d earlier comments left out, none a person's of the project; %s)\n\n", cutOthers, onForge(is))
 	}
 	out, outPersons := 0, 0
 	for i := range parts {
@@ -115,7 +115,7 @@ func thread(notes []forge.Note, is forge.Issue, unknown bool, own *forge.Own) st
 		}
 	}
 	if out > 0 {
-		fmt.Fprintf(&t, "(%d earlier comments left out past %d characters for all the comments, %d of them a person's of the project)\n\n", out, threadMax, outPersons)
+		fmt.Fprintf(&t, "(%d earlier comments left out past %d characters for all the comments, %d of them a person's of the project; %s)\n\n", out, threadMax, outPersons, onForge(is))
 	}
 	for i, p := range parts {
 		if in[i] {
@@ -165,9 +165,15 @@ func said(c aComment, is forge.Issue) string {
 		return fmt.Sprintf("Comment%s%s:\n> %s\n\n", writer(c.n, is), when(c.n), strings.ReplaceAll(text, "\n", "\n> "))
 	}
 	if r := []rune(text); len(r) > saidMax {
-		text = string(r[:saidMax]) + fmt.Sprintf("… (cut at %d characters)", saidMax)
+		text = string(r[:saidMax]) + fmt.Sprintf("… (cut at %d characters; the rest of it is on #%d's page on the forge, which you cannot read here)", saidMax, is.ID)
 	}
 	return fmt.Sprintf("Comment%s%s, its text in a fence:\n%s\n", writer(c.n, is), when(c.n), fence(text))
+}
+
+// onForge says where the comments a cut left out are, for an agent that
+// cannot read the forge from its sandbox.
+func onForge(is forge.Issue) string {
+	return fmt.Sprintf("they are on #%d's page on the forge, which you cannot read here: if your judgement needs them, say so in your answer", is.ID)
 }
 
 // fence is text in a code fence longer than any run of backticks in it,
