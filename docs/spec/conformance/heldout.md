@@ -196,6 +196,14 @@ scored against, so no judge reading a case sees it:
     The developer replay's grade (`[no-sandbox-files]`) states the
     reviewer case's point (`[sandbox-files]`): a reviewer fix written
     from it moves reviewer wl-2685 to the tune set;
+  - the developer's tuned wl-2384 holds its issue as it stood, the
+    owner's re-slice of #2349, which says its first pull request,
+    #2364, closed: the item of the developer's held-out wl-2364. A
+    given, not a fix; no developer fix cites either. The two share one
+    need: a developer fix written from wl-2384's `[size-questioned]` or
+    `[nine-case-files]` moves wl-2364 to the tune set. Proposed
+    2026-12-16 ([#3006](https://github.com/JN0V/workline/issues/3006)),
+    for the owner to rule;
 - a tuning case of a role (`replay/<role>/`, `cases/<role>/`) comes
   from the same item as a held-out case of that role;
 - the judge's material for a case holds its provenance's comment or its
@@ -299,6 +307,18 @@ A case a fix was written from leaves the held-out set
   item's own implementation, written before the case was frozen, not a
   fix from the role's graded answer; each file is listed in
   `sealAllowed` ([sealed](#sealed)).
+
+## Named for a measure
+
+A record's measure that names a held-out case names it here, so no
+file the seal reads holds its id.
+
+- [ADR-0080 §5](../../adr/0080-a-count-makes-a-role-work-differently.md#5-estimates-read-as-estimates),
+  a size read as an estimate: developer wl-2364, its points
+  `[size-questioned]` and `[whole-delivered]`
+  ([#3006](https://github.com/JN0V/workline/issues/3006)). Its act
+  went to about +407 lines of non-test Go on an estimate of about +260.
+  Added 2026-12-16: developer 15 held-out cases, 10 scored.
 
 ## The scorer, checked
 

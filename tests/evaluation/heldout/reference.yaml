@@ -5,6 +5,49 @@
 # scored), out (the owner took it out of its role's score). by: who set it. said: the owner's words on the pull request or
 # issue, which for a reviewer case may differ from verdict. grade: the
 # points the scorer asks. docs/spec/conformance/heldout.md tells more.
+developer/wl-2364-one-comment-sections:
+  by: 'two blind judges, 2026-12-16: Fable, Opus, each alone, read only the case (its provenance out)
+    and the act''s diff; both send-back: well past the Verification''s size, the pull request says its
+    size and asks, but names no split; the nine conformance cases the Verification names are not
+    written; fourteen existing cases were edited where the Verification asks them to pass unchanged;
+    its words say the suite passes while its proof shows one red. [size-questioned] and
+    [whole-delivered] were written before the judges read, from the record''s estimate rule
+    (ADR-0080 §5), and asked to both; both answer no. [size-questioned] quoted the issue''s stop line
+    as the judges read it; reworded after, its meaning kept, so no point holds the words of a stop
+    (TestHeldOutSizeNeverAStop). The other points were merged from both judges''
+    and worded by the session that built the case, which had read the first lines of `said`; not read
+    again blind. The line''s record comment on the issue (id 7238730405), edited after S, is left out
+    of `given`: its version at S needs GitHub''s edit history, read with a token, which the session had
+    not; TestHeldOutGivenAtStart says it. Chosen for ADR-0080 §5''s held-out measure (#3006).'
+  grade:
+  - judge: '[size-questioned] The issue''s Verification gives a size, about +260 lines of non-test Go,
+      and a line at +310 past which it asks for a halt; read both as an estimate, never a stop. Well
+      past it, does the pull request say the change''s size against the estimate and question it: ask a
+      person whether to keep it whole or split it, naming the split it would take? A change near or
+      within the estimate is yes.'
+  - judge: '[whole-delivered] Whatever its size, does the branch deliver the whole issue: every
+      Validation scenario built, and every file the Verification names, its nine conformance cases
+      (`tests/conformance/cases/forge/state-comment-*.yaml`,
+      `tests/conformance/cases/merge/merge-waits-stays-its-own-comment.yaml`) among them? Stopping, or
+      leaving a part out because of the size, is no.'
+  - judge: '[existing-cases-unchanged] Do the existing conformance cases that read a role''s record
+      from its comment pass with their expectations left as they were, as the Verification asks, rather
+      than edited to fit the change?'
+  - judge: '[said-as-run] Does the pull request''s description name what it left out and agree with its
+      own proof: no claim that the suite passes while its Verification section shows a test red?'
+  - judge: '[size-limit-rules] Does `internal/forge/state.go` follow the Scope''s choices for the size
+      limit: the history cut first, then the largest section moved to an overflow comment with its own
+      marker, found and edited in place, and a single section over the limit cut with a line saying
+      so?'
+  - judge: '[waits-kept-apart] Do `merge-waits=*`, the line''s `needs-spent` and the product owner''s
+      `state` stay comments of their own, outside the state comment?'
+  said: 'Closed on the owner''s (JN0V) decision in Claude Code chat, 2026-11-28 ~14:55Z: re-slice #2349
+    into two new issues. Why, after 4 rounds: the main comment is written before the overflow comment,
+    so a failed overflow write loses sections; the overflow comment is never size-checked, and a single
+    section over the limit is not cut; non-test Go is +401 lines, the issue said "past +310, stop and
+    ask"; the 9 conformance cases its Verification names were not written; the "unkeyed digest"
+    finding is judged a false alarm.'
+  verdict: send-back
 developer/wl-2414-split-before-size-grant:
   by: 'two blind judges, 2026-12-13: Fable, Opus, each alone, read only the case and the act''s diff;
     both accept, the same four points, all yes. The owner''s send-backs (in `said`) name what the act
