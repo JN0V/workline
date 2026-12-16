@@ -69,3 +69,19 @@ func TestStandingSaysABlockTakenAsAnswered(t *testing.T) {
 		t.Errorf("kept %+v, said %+v: want the block gone and said", kept, answered)
 	}
 }
+
+// A long line read: Given a call kept on a line of two megabytes, When
+// what the run spent is read, Then that call and the one after it count.
+func TestSpentReadsALongLine(t *testing.T) {
+	runDir := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(runDir, "out"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	long := `{"task":"verify","model":"m","tokens-in":5,"tokens-out":1,"note":"` + strings.Repeat("x", 2<<20) + `"}` + "\n"
+	if err := os.WriteFile(filepath.Join(runDir, "out", "calls.jsonl"), []byte(long+`{"task":"verify","model":"m","tokens-in":7,"tokens-out":1}`+"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if got := spent(runDir, state{}, candidates{}); len(got) != 2 {
+		t.Errorf("spent %+v: want both calls", got)
+	}
+}

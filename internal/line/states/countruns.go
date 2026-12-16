@@ -12,6 +12,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"maps"
+	"math"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -149,7 +150,7 @@ func runFresh(dir string) int {
 	defer func() { _ = file.Close() }()
 	n := 0
 	sc := bufio.NewScanner(file)
-	sc.Buffer(make([]byte, 1<<20), 1<<24)
+	sc.Buffer(nil, math.MaxInt) // a call's line of any length: memory its only bound
 	for sc.Scan() {
 		var c agent.Call
 		if json.Unmarshal(sc.Bytes(), &c) == nil {
