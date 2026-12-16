@@ -85,4 +85,4 @@ real cases, and costs tokens, so it runs only when asked:
 - **The line takes a release once tried** on a copy, then pinned in its
   own pull request
   ([ADR-0071](docs/adr/0071-the-line-runs-a-pinned-release-tried-on-a-copy.md)).
-- **1.0, step by step**: [releasing workline 1.0](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/release-1-0.md).
+- **1.0, step by step**: [releasing workline 1.0](https://github.com/JN0V/workline/issues/3010).
