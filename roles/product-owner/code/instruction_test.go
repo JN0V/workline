@@ -16,6 +16,28 @@ func instruction(t *testing.T) string {
 	return strings.Join(strings.Fields(string(data)), " ")
 }
 
+// The product owner's prompt said the tester and the developer build
+// from the body, never from the comments; the developer's, that a
+// person's comment wins over the body (#3028). One rule now, in both:
+// the product owner writes what the comment settles into the body, and
+// until it is there the developer takes the comment over it. The
+// developer's side is its own test. Whether the agent follows it is for
+// the held-out measure.
+func TestInstructionCommentWinsUntilInTheBody(t *testing.T) {
+	text := instruction(t)
+	for _, want := range []string{
+		"you write into the Scope with a `refine`, its whole new text",
+		"The tester reads the body alone; until it is there, the developer takes the comment over the body, and between two such comments the newer one",
+	} {
+		if !strings.Contains(text, want) {
+			t.Errorf("the product owner's instruction does not say %q", want)
+		}
+	}
+	if strings.Contains(text, "never from the comments") {
+		t.Error("the product owner's instruction still says the developer builds never from the comments")
+	}
+}
+
 // A person's prose Validation goes to its tests, the tester naming its
 // scenarios; the prompt still told the agent to correct a Validation
 // "with no scenario a test can name" (#3028). It says the tester names

@@ -1333,7 +1333,7 @@ func commented(n forge.Note, is forge.Issue, st *record.State, notes []forge.Not
 		}
 		var b strings.Builder
 		fmt.Fprintf(&b, "A person commented since you last read it%s: read their word first — what it says decides. "+
-			"What it settles that the body leaves open — a value, a bound, a choice, an answer to the reviewer's question — goes into the %s with a `refine`, its whole new text: the tester and the developer build from the body, never from its comments. Not read before:\n",
+			"What it settles that the body leaves open — a value, a bound, a choice, an answer to the reviewer's question — goes into the %s with a `refine`, its whole new text. The tester reads the body alone; until it is there, the developer takes the comment over the body. Not read before:\n",
 			by, worktext.Name(worktext.Scope))
 		for i, f := range fresh {
 			if len(fresh) > 1 && i == len(fresh)-1 {

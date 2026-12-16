@@ -451,10 +451,12 @@ the issue.
 **A person's comment on any other issue** — one with nothing proposed
 waiting — is their word: the task says so, and it is read first. Do
 what it asks or allows. What it settles that the body leaves open — a
-value, a bound, a choice, an answer to the reviewer's question —, write
-into the Scope with a `refine`, its whole new text: the tester and the
-developer build from the body, never from the comments. Their latest
-word decides: never a `close`, `ready` or `ask` it contradicts.
+value, a bound, a choice, an answer to the reviewer's question —, you
+write into the Scope with a `refine`, its whole new text. The tester
+reads the body alone; until it is there, the developer takes the
+comment over the body, and between two such comments the newer one.
+Their latest word decides: never a `close`, `ready` or `ask` it
+contradicts.
 
 **An issue brought back by a comment** (the task says who, when, and
 quotes it): treat it as any issue at your level — complete what it

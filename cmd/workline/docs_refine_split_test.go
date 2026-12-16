@@ -71,6 +71,11 @@ var refineRewritten = map[string]string{
 	"  project routes the tester, an issue whose Validation names scenarios": "  project routes the tester, the issue gets `workline:needs-tests`",
 	"  gets `workline:needs-tests` instead: the tester's result makes it":    "  instead, its Validation in prose too: the tester's result makes it",
 	"  did not write since it last read it) answers it; on any":              "  did not write since it last read it) answers it. The role reads an",
+	// #3028: what a person's comment settles, the product owner writes
+	// into the body; until then the developer takes the comment.
+	"  into the Scope, the tester and the developer building from the body,": "  into the Scope: the tester reads the body alone, and until it is",
+	"  never from its comments. The task quotes those comments":              "  there the developer takes the comment over the body. The task quotes",
+	"  ([#1331]()). It gives": "  [#3028]()). It gives",
 	// `Draft:` sections, all an issue lacks, wait on a person's yes.
 	"  accepts it ([#1019]()). Done, the issue gets": "  accepts it ([#1019]()).",
 	// A rewrite lifts no block: the engine's own unblock went with the

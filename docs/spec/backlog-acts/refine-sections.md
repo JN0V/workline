@@ -2,7 +2,7 @@
 type: reference
 sources: [internal/line/issue/record/backlog.go, internal/base/worktext/headings.go, internal/base/worktext/scope.go, roles/product-owner/code/acts/ledger.go, roles/product-owner/code/productowner.go#commented]
 status: draft
-checked: 2264e21a
+checked: a17368768
 verified: agent:claude-code
 ---
 # Writing the sections
@@ -104,9 +104,11 @@ Part of [Refining to ready](refine.md): the sections a `refine` adds, the Scope 
   ([#1126](https://github.com/JN0V/workline/issues/1126)). So is a
   Scope on an issue holding a person's comment the role has not read —
   an answer to the reviewer's question among them: what it settles goes
-  into the Scope, the tester and the developer building from the body,
-  never from its comments. The task quotes those comments
-  ([#1331](https://github.com/JN0V/workline/issues/1331)). It gives
+  into the Scope: the tester reads the body alone, and until it is
+  there the developer takes the comment over the body. The task quotes
+  those comments
+  ([#1331](https://github.com/JN0V/workline/issues/1331),
+  [#3028](https://github.com/JN0V/workline/issues/3028)). It gives
   the issue's body whole (cut past 20,000 characters only, for pasted
   logs) and every comment of a person who counts:
   only the role's and others' beyond the last five are left out, as a
