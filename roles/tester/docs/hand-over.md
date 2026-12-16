@@ -15,7 +15,7 @@ sources:
   - roles/tester/code/green.go#judge
   - roles/tester/code/flaky.go
   - internal/line/landing/done.go
-checked: 624716770
+checked: 10dd995f0
 verified: agent:documentalist
 ---
 # The hand-over: what whoever builds finds

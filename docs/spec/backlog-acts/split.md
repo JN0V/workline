@@ -2,7 +2,7 @@
 type: reference
 sources: [internal/line/issue/record/backlog.go, internal/line/issue/record/opening.go, internal/forge/forge.go, roles/product-owner/code/backlog.go]
 status: draft
-checked: 624716770
+checked: 10dd995f0
 verified: agent:documentalist
 ---
 # Splitting and renaming
