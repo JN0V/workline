@@ -13,7 +13,7 @@ sources:
   - tests/simulator/check_test.go#seeds
   - tests/evaluation/fingerprint/fingerprint.go#New
   - tests/evaluation/fingerprint/apart_test.go#roundApart
-checked: cd2e26ebb
+checked: 10dd995f0
 verified: agent:claude-code
 ---
 # The tooling of the V1 rounds: seeds, Round L, the chain scorer (2026-12-14)
@@ -105,11 +105,14 @@ scripts/round-l.sh score ~/round-l --judge claude:opus@medium
     for that pass.
   - Each pass prints a line a copy: each issue and merge request with
     its number, state and labels, a merge request's branch; no title,
-    so a long one hides no other.
+    so a long one hides no other. A copy with none says so; one whose
+    list could not be read says so, its error kept in `<copy>/log/`.
   - **Idle passes**: a pass where every copy's reconcile said `nothing
-    due`. After `--idle` of them in a row (6, half an hour at 300 s),
-    the drive says so once, until a pass moves again; with
-    `--stop-idle` it ends there. `--idle 0` says nothing.
+    due` and neither sent a stale issue back to refine nor brought a
+    merge request's head up to date. A step that fails, or a copy
+    skipped, is never idle. After `--idle` of them in a row (6, 25 min
+    apart at 300 s), the drive says so once, until a pass moves again;
+    with `--stop-idle` it ends there. `--idle 0` says nothing.
 - **round.yaml** records the engine, its commit, and each copy: its
   commit, the `main` the chains start from, each issue with the replay
   cases that hold it.
