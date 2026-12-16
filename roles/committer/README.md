@@ -11,14 +11,19 @@ checked: 6deb4bbe5
 
 ```mermaid
 flowchart LR
-  when["<b>When</b><br/>git commit, git push<br/>a merge request in CI"]
-  role(["Committer"])
-  checks["<b>Checks, no agent</b><br/>message, secrets, author"]
-  rewrite["<b>With an agent</b><br/>rewrites a refused message<br/>30 s at most"]
-  you["<b>Left to you</b><br/>a refused message, no agent<br/>a commit to split<br/>commits already pushed"]
-  when --> role --> checks
-  checks -- message refused --> rewrite
-  checks -- anything else refused --> you
+  change["your change"]
+  msg["a message"]
+  commit["a commit"]
+  branch["a pushed branch"]
+  pr["a pull request"]
+  refused["a refused message"]
+  change -- "1. you:<br/>git commit" --> msg
+  msg -- "2. committer:<br/>passes it" --> commit
+  commit -- "4. you: git push;<br/>committer: passes it again" --> branch
+  branch -- "5. you: open<br/>a pull request" --> pr
+  pr -- "6. committer, in CI:<br/>checks each commit<br/>and the squash title" --> pr
+  msg -- "or 2. committer:<br/>refuses it" --> refused
+  refused -- "3. agent or you:<br/>rewrites it;<br/>committer: passes it" --> commit
 ```
 
 - **Does**: checks each commit's message, the secrets and forbidden terms
