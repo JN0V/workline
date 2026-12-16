@@ -171,7 +171,12 @@ the team's own pipeline scans. No tokens.
   past 30 s it refuses with the reasons, the message kept for the
   person (principle 5). `rewrite: false`, a project's or a person's,
   turns it off: the hook then refuses in about 1 s with the reasons.
-  `ai: none` means no agent at all.
+  `ai: none` means no agent at all. A length past its indicator
+  (`subject-chars`, `body-lines`) is never one of those reasons: the
+  agent weighs it, shortened or kept with its reason; with no agent, it
+  is said and the commit goes on.
+  - **Amended 2026-12-16**: the owner's decision that a count is an
+    indicator a judgement answers, never a refusal on its own.
   - **First decided: opt-in** (2026-10-19, morning), off unless a
     setting turned it on, since the one real hook measured took 78.5 s.
   - **Changed** (2026-10-19, afternoon), on the measure of a firmware
