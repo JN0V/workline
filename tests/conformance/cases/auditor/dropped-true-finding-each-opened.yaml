@@ -1,5 +1,5 @@
-case: auditor/dropped-true-finding-opened-capped
-about: "A finding the reviewer's judge dropped that the auditor finds true, its cause still in the code, is opened as an issue, `needs-triage`, through the one way every role opens one, at most three a week (ADR-0046); the rest are said, not opened."
+case: auditor/dropped-true-finding-each-opened
+about: "A finding the reviewer's judge dropped that the auditor finds true, its cause still in the code, is opened as an issue, `needs-triage`, through the one way every role opens one (ADR-0046): each one, the fourth too, no count of a week holding a true defect back; the sample bounds them."
 given:
   repo: vouched
   env: {AUDIT: defects}
@@ -66,12 +66,14 @@ expect:
     - {rule: defect-opened, where: "#1"}
     - {rule: defect-opened, where: "#2"}
     - {rule: defect-opened, where: "#3"}
-  no-findings:
     - {rule: defect-opened, where: "#4"}
+  no-findings:
+    - {rule: defect-opened, where: "#5"}
   forge:
     issues:
       - {id: 1, labels: [needs-triage], body-contains: ["its judge dropped it", "Found by the auditor role"]}
       - {id: 2, labels: [needs-triage]}
       - {id: 3, labels: [needs-triage]}
-      - {id: 4, title: "workline: the weekly sample of every role's acts", comment-contains: "not opened: at most 3 a week"}
-      - {id: 5, absent: true}
+      - {id: 4, labels: [needs-triage]}
+      - {id: 5, title: "workline: the weekly sample of every role's acts", comment-lacks: "not opened"}
+      - {id: 6, absent: true}

@@ -339,8 +339,9 @@ func openedCount(all []forge.Issue) string {
 
 // openDefects opens an issue for each true finding the reviewer's judge
 // dropped whose cause is still on the branch, through the one way every
-// role opens one (ADR-0018): `needs-triage`, at most three a week, the rest
-// said; one an issue holds already is never opened again.
+// role opens one (ADR-0018): `needs-triage`, each one; one an issue holds
+// already is never opened again. No count holds a true defect back: the
+// sample, one act in ten, bounds them.
 func openDefects(res *Result, repo string, f forge.Forge) error {
 	var open []*Defect
 	for i := range res.Drawn {
@@ -351,7 +352,7 @@ func openDefects(res *Result, repo string, f forge.Forge) error {
 	if len(open) == 0 {
 		return nil
 	}
-	o, err := record.NewOpenings(f, defectsMax)
+	o, err := record.NewOpenings(f, len(open))
 	if err != nil {
 		return err
 	}
@@ -388,14 +389,9 @@ func openDefects(res *Result, repo string, f forge.Forge) error {
 			d.Said = fmt.Sprintf("opened as #%d", id)
 		case record.StillOpen:
 			d.Said = fmt.Sprintf("held by #%d, open", id)
-		case record.Capped:
-			d.Said = fmt.Sprintf("not opened: at most %d a week", defectsMax)
 		default:
 			d.Said = fmt.Sprintf("held by #%d, closed", id)
 		}
 	}
 	return nil
 }
-
-// defectsMax is the most issues a week opens for true findings dropped.
-const defectsMax = 3

@@ -93,8 +93,8 @@ hold:
   settled by three judges, `panel-settles-a-dispute`; the week's rows
   hidden, the maintainer's 👍 or 👎 and named rows read, the count
   rewritten from every week, `count-*`; a true finding the judge
-  dropped opened as an issue, three a week at most,
-  `dropped-true-finding-opened-capped`. The count:
+  dropped opened as an issue, each one,
+  `dropped-true-finding-each-opened`. The count:
   [a comment kept on #155](https://github.com/JN0V/workline/issues/155).
 - **The reviewer's findings judged, every run's**, from the line its
   summary comment hides for each, read at the head that run read, on

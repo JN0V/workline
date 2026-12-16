@@ -48,7 +48,7 @@ kept or dropped, the commits the committer rewrote. The auditor re-checks
 each against what it was done on, on another model than those that
 acted; one said wrong is false only with the material's words, found
 again, and three judges settle the dispute. A true finding the judge
-dropped, still in the code, is opened as an issue (three a week at most).
+dropped, still in the code, is opened as an issue, each one.
 A product owner's act you find wrong: undo it on its issue, and the role
 proposes that kind there from its next run; the level its acts
 done alone suggest is said, never set.
