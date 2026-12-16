@@ -10,6 +10,7 @@ package tester
 import (
 	"bufio"
 	"fmt"
+	"math"
 	"os"
 	"os/exec"
 	"path"
@@ -39,7 +40,10 @@ func coverageLines(tree, report string) []string {
 	}
 	defer func() { _ = f.Close() }()
 	pkgs, unit, err := readCoverage(bufio.NewScanner(f))
-	if err != nil || len(pkgs) == 0 {
+	if err != nil {
+		return []string{fmt.Sprintf("- **coverage**: %s could not be read: %v", report, err)}
+	}
+	if len(pkgs) == 0 {
 		return []string{fmt.Sprintf("- **coverage**: %s is neither Go's profile nor LCOV", report)}
 	}
 	var total cover
@@ -90,11 +94,11 @@ type block struct {
 	hit   bool
 }
 
-// coveredBlocks reads Go's profile or LCOV, block by block. A Go block
-// counted in more than one package's run is covered when one of them
-// covers it.
+// coveredBlocks reads Go's profile or LCOV, block by block, a line of
+// any length: memory is its only bound. A Go block counted in more than
+// one package's run is covered when one of them covers it.
 func coveredBlocks(sc *bufio.Scanner) (map[string]block, string, error) {
-	sc.Buffer(make([]byte, 1<<20), 1<<20)
+	sc.Buffer(nil, math.MaxInt)
 	blocks := map[string]block{}
 	if !sc.Scan() {
 		return nil, "", sc.Err()

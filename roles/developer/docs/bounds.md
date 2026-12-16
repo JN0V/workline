@@ -8,15 +8,15 @@ sources:
   - roles/developer/code/prbounds.go
   - defaults/ci/github/workline-bounds.yml
   - defaults/ci/gitlab/workline-bounds.gitlab-ci.yml
-  - internal/checks/steer/steer.go
+  - internal/checks/steer
   - internal/line/issue/devmark
-checked: 7c650fc50
+checked: cd2e26ebb
 verified: agent:claude-code
 ---
 # The bounds: what its code may never touch
 
-Part of [the developer](../README.md). Step 2 of
-[ADR-0054's plan](../../../docs/adr/0054-the-developer-takes-a-ready-issue-to-a-pull-request.md#what-bounds-it).
+Part of [the developer](../README.md): the files its agent's code is
+held off, by the engine, with no agent.
 
 ```mermaid
 flowchart LR
@@ -29,9 +29,7 @@ flowchart LR
   post --> refused
 ```
 
-The issue's Scope is a hint, not a fence
-([ADR-0065, change 2](../../../docs/adr/0065-code-only-what-converges-language-knowledge-in-packs.md#2-scope-as-paths-a-hint-not-a-fence)):
-a file beyond it is applied and listed on the pull request
+The issue's Scope is a hint, not a fence: a file beyond it is applied and listed on the pull request
 ([below](#beyond-the-scope)). Only guarded files are refused.
 
 ## What it checks
@@ -45,12 +43,11 @@ first rule that matches refuses the whole patch, whatever the Scope:
 |---|---|
 | `outside-repo` | a path out of the repository (`../x`, `/etc/x`) |
 | `gate-file` | under `.workline/`, `.github/workflows/`, `.github/actions/`, `.gitlab/ci/`, or `.gitlab-ci.yml`; a script a gate's check runs; a check's `config` |
-| `steering-file` | a path the project's `CODEOWNERS` lists, the files that define oversight ([what never merges alone](../../../docs/merge-policy-normal.md#what-never-merges-alone)); an agent file (AGENTS.md, CLAUDE.md…); with no `CODEOWNERS`, a page an agent file links to or imports |
+| `steering-file` | a path the project's `CODEOWNERS` lists, the files that define oversight ([what never merges alone](../../../docs/merge-policy-normal.md#what-never-merges-alone)); an agent file (AGENTS.md, CLAUDE.md…); with no `CODEOWNERS`, a page an agent file links to or imports. A catch-all rule, one that lists every file (`* @team`, say): the developer changes none, the refusal names that line, and `workline doctor` warns of it |
 | `acceptance-test-edit` | a test the tester froze on its open Draft ([the hand-over](../../tester/docs/hand-over.md)) |
 
 Another role's prompt, a role's folder, a file named a prompt are
-applied: the reviewer reads them
-([ADR-0068 §4](../../../docs/adr/0068-the-line-steps-back-on-its-own-drift.md#4-the-guard-is-guarded)).
+applied: the reviewer reads them.
 
 Any other file is applied. One the Scope does not hold, as read next,
 is beyond it: listed, never refused.
@@ -71,9 +68,8 @@ path is compared cleaned (`./x`, `x/`); a folder covers its files.
 
 ## A worktree: its diff is the code
 
-Its agent works in a worktree
-([ADR-0056](../../../docs/adr/0056-the-developers-agent-works-in-a-sandbox-with-tools.md);
-what each agent gets: [the agent](agent.md)).
+Its agent works in a worktree, a checkout of its own (what each agent
+gets: [the agent](agent.md)).
 
 - **Where**: the commit its code starts from (the tester's Draft, or
   the commit read), checked out in the run's folder. The agent runs
@@ -81,13 +77,12 @@ what each agent gets: [the agent](agent.md)).
 - **Never under `.git/`**: a run's folder there (the default, no
   `WORKLINE_RUNS_DIR`) has its worktree in a temporary folder of its
   own, its path in the run's `worktree.at`: Claude Code edits no file
-  under `.git/` ([#1304](https://github.com/JN0V/workline/issues/1304)).
+  under `.git/`.
   An interrupted run's tree is removed with its run, 50 runs later.
 - **What is taken**: the diff against that commit, new files in,
   whatever the agent committed, a deleted file a deletion; one patch a
   file, held to the rules above. An executable script edited keeps
-  its mode ([#1330](https://github.com/JN0V/workline/issues/1330)); a
-  new one lands executable.
+  its mode; a new one lands executable.
 - **Not its code**: the empty files `claude` creates for its sandbox
   (`.env*`, `package.json` and 15 more), removed once it ran
   ([the agent](agent.md#claude)). An empty file the agent writes, such
@@ -112,24 +107,22 @@ commits; a guarded file only a person's commits changed does not block:
 - **Steering files**: they steer every agent, the developer's too.
   Whatever the Scope says, a person changes them.
 - **Frozen tests**: the tester wrote them from the issue's scenarios,
-  before the code ([ADR-0055](https://github.com/JN0V/workline/pull/648)).
+  before the code ([the hand-over](../../tester/docs/hand-over.md)).
   The developer objects; it never edits them.
 - **No fence on the Scope**: the Scope is written before the code; the
   files a change needs are the developer's to find, as a human
   developer's are. An edit off the task is judged by the reviewer, and
   belongs in another issue
-  ([principle 8](../../../docs/PRINCIPLES.md)); why, in
-  [ADR-0065](../../../docs/adr/0065-code-only-what-converges-language-knowledge-in-packs.md#why-the-fence-goes).
+  ([principle 8](../../../docs/PRINCIPLES.md)).
 
 ## Beyond the Scope
 
 The developer owns the files: a change may need one the product owner
-did not foresee, a build file, a test fake, a helper
-([ADR-0065, change 2](../../../docs/adr/0065-code-only-what-converges-language-knowledge-in-packs.md#2-scope-as-paths-a-hint-not-a-fence)).
+did not foresee, a build file, a test fake, a helper.
 
 - **Applied**: never refused, never asked of the product owner; no
-  `workline:scope-ask`. A change bigger than its issue is a size
-  question ([ADR-0064](../../../docs/adr/0064-size-is-a-target-not-a-wall.md)).
+  `workline:scope-ask`. A change bigger than its issue raises a
+  question of its size, never a refusal.
 - **Its reason**: the agent writes one line for each such file in its
   worktree's `.workline/beyond.yaml`, `path: why`, as
   [its question](agent.md) says; the file never reaches the branch.
@@ -139,8 +132,8 @@ did not foresee, a build file, a test fake, a helper
   verdict says them (`beyond-scope`, info); the record keeps them.
 - **Judged**: the reviewer's
   [reader](../../reviewer/prompts/tasks/verify.md) reads the list and
-  flags a file off the task; the auditor samples the lists
-  ([ADR-0046](../../../docs/adr/0046-the-auditor-re-checks-every-roles-acts.md)).
+  flags a file off the task; [the auditor](../../auditor/README.md)
+  samples the lists.
 - **Before**: a file outside the Scope was refused, and the step asked
   the product owner to widen it. An issue still blocked by such an ask
   is read as before.
@@ -150,7 +143,7 @@ did not foresee, a build file, a test fake, a helper
 - **Left out**: the refused patch is not applied; the others are.
 - **Said**: a `warn` finding for each file, named by its rule.
 - **Recorded**: the claim's comment lists each file and why; its record
-  keeps `refused: [{file, rule}]`, for the [auditor](../../../docs/adr/0046-the-auditor-re-checks-every-roles-acts.md).
+  keeps `refused: [{file, rule}]`, for the [auditor](../../auditor/README.md).
 - **A person's file**, a gate's, one that steers agents, not text:
   named on top of its pull request, under
   [Left for a person](pull-request.md#its-body).
@@ -167,16 +160,13 @@ did not foresee, a build file, a test fake, a helper
   posts it on that line of the tester's Draft, opened by
   `workline:objection`, in [the tester's form](../../tester/docs/objections.md).
   The tester keeps or rewrites the test.
-- **The scenario as the issue spells it**
-  ([#913](https://github.com/JN0V/workline/issues/913)): the question
+- **The scenario as the issue spells it**: the question
   lists the Validation's scenario names in the file's form, and which
   test covers which, as the tester declared them. A test's id the
   tester declared (`CartTest.addsItem`) is posted on the scenario it
-  covers, whatever its name
-  ([ADR-0065](../../../docs/adr/0065-code-only-what-converges-language-knowledge-in-packs.md#4-the-agent-says-which-test-covers-which-scenario)).
+  covers, whatever its name.
 - **Free-form, never held for its form**: the tester reads an
-  objection as it comes
-  ([#2758](https://github.com/JN0V/workline/issues/2758)). One naming
+  objection as it comes. One naming
   none of the issue's scenarios, or no line, kind or why, is posted as
   its agent wrote it, on the test's first line when it names none.
 - **One comment per test and line**: an objection still open on its

@@ -13,6 +13,9 @@ about: >
 given:
   repo: tested
   config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
     routing: {events: {issue: [tester, developer]}}
   forge:
     issues:

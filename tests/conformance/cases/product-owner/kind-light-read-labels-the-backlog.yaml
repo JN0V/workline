@@ -7,6 +7,10 @@ about: >
   (`kind`) read with its short instruction. Each gets its label, said
   done, recorded once in its state.
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

@@ -74,7 +74,8 @@ changes. A light read gives it a kind
   (`workline:needs-tests`); then the backlog's order.
   Gardening runs only, never a run woken for one issue.
 - **How many**: the act's cap, less the issues read in full this run
-  with no kind. None while the act is `off`; none at `cautious` once
+  with no kind; those past it are named in the summary, for a later
+  run. None while the act is `off`; none at `cautious` once
   `proposals-max` issues wait on a person.
 - **One call**: beside the full read when there is one; else a task of
   its own, `kind`, with a short instruction

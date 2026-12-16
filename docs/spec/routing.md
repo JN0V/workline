@@ -153,7 +153,9 @@ release judging.
 - A `handoff` intention is applied only if its edge is declared here. Anything
   else is refused, like any invalid intention.
 - A chain of handoffs is capped (`max-handoffs`, default 3). A loop stops with a
-  verdict, not with a timeout.
+  verdict, not with a timeout. A project's `max-handoffs`, `max-hops` or
+  `reconcile-max` written 0 or less is refused, the shipped number said:
+  each guards against a loop.
 - Events caused by the engine's own writes (its comments, labels, commits) do
   not trigger routing, so two roles cannot wake each other forever. Its
   commits carry a `Workline-Role: <role>` trailer, and a `Workline-Model:
@@ -485,7 +487,9 @@ whose result moves the issue to the next. The table is the routing's
   `engine-error` (run: the run failed, any shape, a new one too),
   `agent-invalid-output` and `no-test-written` (answer),
   `patch-unreadable` (patch), `build-broken` (build: the tester's test
-  or the developer's code), `no-new-test` and `report-missing` (report), `proof-over-time`
+  or the developer's code), `no-new-test` and `report-missing` (report),
+  `test-command-fails` (setup: the tester's test command cannot run on
+  the base, before its agent, [#3030](https://github.com/JN0V/workline/issues/3030)), `proof-over-time`
   (time: a test command stopped at its deadline, [#1197](https://github.com/JN0V/workline/issues/1197)). No label, no state, no hop: the record
   keeps the count by kind (`errors`), and its comment says the error and
   when the role runs again. The step is due again on the same input
@@ -731,6 +735,16 @@ whose result moves the issue to the next. The table is the routing's
   person of the project —, the product owner's note the reason
   (`state-waits`), said on the issue. A body changed or a comment wakes
   it as for any issue.
+- **A spec finding no read answers**
+  ([#3031](https://github.com/JN0V/workline/issues/3031)): in refine,
+  the product owner's read of this very body left it as it was (`idle`
+  in the record's `last-run`), an important finding of the reviewer
+  open on it (`record.SpecOpen`) — on a person's text, or in no section
+  its record names. Read again it would get the same: it waits for a
+  person, said on the issue (`state-waits`), who edits the issue to
+  answer it or accepts it; never `state-acted` with no word. Not while
+  the product owner is woken once more for a dropped rewrite
+  (`state-dropped`).
 - **Never read, due again**
   ([#1041](https://github.com/JN0V/workline/issues/1041)): in refine,
   woken on this body, the product owner's state shows it never read the

@@ -1,4 +1,27 @@
-# Documentalist — where it stands (2026-11-12)
+# Documentalist — where it stands (2026-12-16)
+
+**For rc.1:**
+
+- **Status**: beta ([below](#to-leave-beta)).
+- **Held-out score**: no held-out score; the held-out set holds no
+  documentalist case
+  ([the set](../../../docs/spec/conformance/heldout.md#sealed)). Its
+  evaluation, on 2026-11-08: 11 of 14 cases earned every point;
+  on 2026-11-26, a real page with seven wrong claims scored 1 to 3 of
+  12 in three runs
+  ([results.tsv](../../../tests/evaluation/results.tsv), rows
+  `6549cdd9` and `2d69e7231`).
+- **Opt-in**: the `pre-push` count (`workline init` routes it);
+  gardening, which needs a scheduled CI job; the weekly sample
+  (`sample`, unset); a command checking code examples
+  (`examples: {check}`); the code every file of which a doc must
+  describe (`documented`). On by default: the merge request's check
+  and judging a doc too large in parts.
+- **A run**: a push counts with no agent. A doc judged, Sonnet: 4k to
+  22k tokens in, 0.02 to 0.13 USD at API prices, 3 to 31 s; in parts,
+  25k tokens, 0.16 USD, 42 s (rows of 2026-11-08). The real page
+  above: 155k to 234k tokens, 0.36 to 0.75 USD, 2 to 3 minutes. A run
+  is capped at 400000 tokens (`ai-max-tokens`).
 
 **In one line:** usable every day on a GitHub or GitLab repository that
 takes merge requests: docs judged on each one and gardened at night, by

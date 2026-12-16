@@ -14,7 +14,7 @@ given:
   config:
     roles:
       tester: {settings: {test-command: "sh run-tests.sh {report}"}}
-      product-owner: {settings: {acts: {split: {max: 3}}}}
+      product-owner: {settings: {autonomy: normal, acts: {split: {max: 3}}}}
     routing: {events: {issue: [product-owner, tester]}}
   forge:
     issues:

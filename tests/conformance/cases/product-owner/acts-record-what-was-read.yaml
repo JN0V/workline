@@ -1,6 +1,10 @@
 case: product-owner/acts-record-what-was-read
 about: "An act the role did alone is kept in its issue's state with what it read (ADR-0046): `at`, the commit the run read the code at; `model`, the agent and model that proposed it; `body`, a digest of the issue's text as the run was given it — so the weekly sample re-checks the act on that text and that code, apart from that model."
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

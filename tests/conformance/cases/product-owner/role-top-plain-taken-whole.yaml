@@ -1,6 +1,10 @@
 case: product-owner/role-top-plain-taken-whole
 about: "A role's text on top that folds nothing — one short paragraph — is taken whole into the Need draft, as before #841: no block is moved below the line, the engine's lines on top stay."
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

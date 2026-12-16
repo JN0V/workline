@@ -122,7 +122,7 @@ func TestVerifierAddedPointKeptInRecord(t *testing.T) {
 	}
 	// The next run, on new commits alone: it still blocks, and the verifier is asked again.
 	st := state{Base: "nope", From: "nope2", Head: "nope3"}
-	st.Standing = standing(t.TempDir(), Settings{}, st, rec.Blocks)
+	st.Standing, _ = standing(t.TempDir(), Settings{}, st, rec.Blocks)
 	later := review(st, nil, "only the rules ran")
 	if later.Status != "block" || len(later.Record.Blocks) != 1 || len(later.Findings) != 1 || !strings.HasPrefix(later.Findings[0].Message, "Important: b breaks (found reviewing abc1234") {
 		t.Errorf("later review %+v: want it to block on the added point", later)

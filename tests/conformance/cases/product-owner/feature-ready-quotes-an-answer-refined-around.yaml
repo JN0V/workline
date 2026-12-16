@@ -6,6 +6,10 @@ about: >
   the role's write made only the lines it added the line's, so the
   person's line stays theirs (#2790). Taken: the feature goes on.
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

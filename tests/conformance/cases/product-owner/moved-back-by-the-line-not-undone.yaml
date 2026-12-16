@@ -8,6 +8,10 @@ about: >
   in the issue's state, is taken off it; so three of them demote
   nothing. A person taking the label off is still an undo.
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

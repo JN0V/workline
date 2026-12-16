@@ -10,6 +10,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/clock"
 	"github.com/JN0V/workline/internal/base/scale"
+	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/record"
 )
@@ -59,6 +60,10 @@ func (p *Plan) recordDone(c record.Proposal) {
 	p.Record.Done = slices.DeleteFunc(p.Record.Done, func(o record.Done) bool { return o.Issue == d.Issue && o.Act == d.Act })
 	p.Record.Done = append(p.Record.Done, d)
 	if n := len(p.Record.Done); n > doneMax {
+		for _, o := range p.Record.Done[:n-doneMax] {
+			p.Findings = append(p.Findings, verdict.Finding{Rule: "act-unwatched", Level: "info", Where: fmt.Sprintf("#%d", o.Issue),
+				Message: fmt.Sprintf("its %s is no longer watched for a person undoing it: the record keeps the newest %d acts", o.Act, doneMax)})
+		}
 		p.Record.Done = p.Record.Done[n-doneMax:]
 	}
 }
@@ -108,6 +113,8 @@ func (p *Plan) recordDid(c record.Proposal) {
 	}
 	p.Record.Did = append(p.Record.Did, d)
 	if n := len(p.Record.Did); n > didMax {
+		p.Findings = append(p.Findings, verdict.Finding{Rule: "acts-unkept", Level: "info",
+			Message: fmt.Sprintf("%d older acts of the last %d days no longer kept in the role's record, which keeps the newest %d: the forge's history of each issue still holds them", n-didMax, DidDays, didMax)})
 		p.Record.Did = p.Record.Did[n-didMax:]
 	}
 }

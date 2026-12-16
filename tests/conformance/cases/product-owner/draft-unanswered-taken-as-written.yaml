@@ -6,6 +6,10 @@ about: >
   out, an assumption line said, the issue to ready. One drafted inside
   the delay waits.
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

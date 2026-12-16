@@ -42,10 +42,16 @@ func fitTask(runDir, repo string, s Settings, build func(Settings) string) (task
 }
 
 // sayCuts says, for the person, what the task built with lines of code
-// cut of the code the issue names (#1159): cuts, as writeCode gave them;
+// cut of the code the issue names (#1159): cuts, as writeCode gave them,
+// and left, what the picker's own bounds left out;
 // code-lines-max lowered to fit the context budget said too, the setting
 // to change then the role's budget, not code-lines-max.
-func sayCuts(runDir string, s Settings, lines int, cuts []string) error {
+func sayCuts(runDir string, s Settings, lines int, cuts []string, left string) error {
+	if left != "" { // the picker's fixed bounds: no setting to raise
+		if err := verdict.SayCut(runDir, "the code given to the tester's agent leaves out "+left); err != nil {
+			return err
+		}
+	}
 	if len(cuts) == 0 {
 		return nil
 	}
