@@ -1,9 +1,11 @@
-case: inspector/findings-past-the-cap-asked-at-the-next-push
+case: inspector/findings-past-weigh-at-agent-leaves-some
 about: >
-  Past `findings-max`, the new findings left are not put to the agent: the
-  comment and the run say how many, asked at the next push. The next run
-  asks only those, the one triaged before named for its place only; the
-  comment then holds both.
+  Past `findings-weigh-at`, every new finding is still put to the agent,
+  told the number: it weighs, triages first what matters most, and says
+  in a note which it left and why, never cut by the code. The run says
+  the count and what the agent left; the next push asks the one left,
+  the one triaged before named for its place only; the comment then
+  holds both.
 given:
   repo: linted
   setup:
@@ -17,7 +19,7 @@ given:
   config:
     routing: {events: {merge-request: [committer, "gate:merge", inspector]}}
     gates: {merge: {checks: [{id: lint, run: "golangci-lint run --output.sarif.path={out}/lint.sarif", output: sarif, max: {error: 0}}]}}
-    roles: {inspector: {settings: {findings-max: 1}}}
+    roles: {inspector: {settings: {findings-weigh-at: 1}}}
 run:
   route: merge-request
   warn-only: true
@@ -30,13 +32,14 @@ expect:
   status: pass
   agent-calls: 2
   findings:
-    - {rule: findings-max, level: warn, message: "1 more new finding of the gates not triaged this run (findings-max 1): asked at the next push"}
+    - {rule: findings-past-weigh-at, level: info, message: "2 new findings of the gates, past findings-weigh-at (1): each put to the agent, which triages first those that matter most"}
   run-files:
     in/parts/triage/task.md:
       contains:
         - "## t1 — `errcheck (golangci-lint)`, clean.go:10 (error)"
         - "## t1 — `errcheck (golangci-lint)`, cleanup.go:8 (error)"
         - "- r1 — `errcheck (golangci-lint)`, clean.go:10: an unchecked os.Remove"
+        - "A triage usually holds no more than 1 new findings (findings-weigh-at); here are 2."
   forge:
     merge-requests:
       - id: 1

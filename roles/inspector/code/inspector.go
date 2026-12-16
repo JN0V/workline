@@ -53,9 +53,10 @@ const (
 
 // Settings are the role's, as role.yaml and the project set them.
 type Settings struct {
-	FindingsMax int  `json:"findings-max"` // new findings asked a run; the rest counted, asked at the next
-	LinesAround int  `json:"lines-around"` // lines of the head's code shown above and below each finding
-	ForgeWrites bool `json:"forge-writes"` // on a merge request: the comment, the record in it
+	FindingsWeighAt int    `json:"findings-weigh-at"` // new findings a triage usually holds: past it, the agent triages first those that matter most, says what it left; the left asked at the next push
+	Renamed         string `json:"-"`                 // the old name of a setting the project still sets: read no more, said
+	LinesAround     int    `json:"lines-around"`      // lines of the head's code shown above and below each finding
+	ForgeWrites     bool   `json:"forge-writes"`      // on a merge request: the comment, the record in it
 }
 
 // Run is what the inspector settles, kept between pre's passes and read
@@ -116,6 +117,10 @@ func prepare(runDir, repo string, s Settings) int {
 		return fail(err)
 	}
 	run := Run{Head: head, Found: found, Said: said, Status: verdict.Pass}
+	if s.Renamed != "" {
+		run.Findings = append(run.Findings, verdict.Finding{Rule: "setting-gone", Level: "warn",
+			Message: s.Renamed + "; past the number the agent weighs what to triage first, nothing is cut; set the new name in the project's settings"})
+	}
 	rec, where, local, err := loadRecord(repo, s)
 	run.Local = local
 	if err != nil {
@@ -155,13 +160,13 @@ func prepare(runDir, repo string, s Settings) int {
 		run.Summary = fmt.Sprintf("%d new %s of the gates, %d not triaged: %s", len(run.Found), wording.Plural(len(run.Found), "finding", "findings"), len(fresh), why)
 		return settled(runDir, s, run)
 	}
+	// Every new finding is put to the agent: past findings-weigh-at, it
+	// triages first those that matter most and says in a note what it
+	// left; the left are asked again at the next push.
 	asked := fresh
-	if s.FindingsMax > 0 && len(asked) > s.FindingsMax {
-		left := len(asked) - s.FindingsMax
-		asked = asked[:s.FindingsMax]
-		run.Findings = append(run.Findings, verdict.Finding{Rule: "findings-max", Level: "warn",
-			Message: fmt.Sprintf("%d more new %s of the gates not triaged this run (findings-max %d): asked at the next push", left, wording.Plural(left, "finding", "findings"), s.FindingsMax)})
-		run.Said = append(run.Said, fmt.Sprintf("Not triaged yet: %d, past `findings-max` (%d), asked at the next push.", left, s.FindingsMax))
+	if s.FindingsWeighAt > 0 && len(asked) > s.FindingsWeighAt {
+		run.Findings = append(run.Findings, verdict.Finding{Rule: "findings-past-weigh-at", Level: "info",
+			Message: fmt.Sprintf("%d new findings of the gates, past findings-weigh-at (%d): each put to the agent, which triages first those that matter most", len(asked), s.FindingsWeighAt)})
 	}
 	for _, f := range asked {
 		run.Asked = append(run.Asked, f.Fingerprint)
@@ -227,6 +232,12 @@ func answered(runDir, repo string, s Settings) int {
 		run.Findings = append(run.Findings, verdict.Finding{Rule: "triage-refused", Level: "warn", Where: id, Message: why})
 	}
 	for _, a := range answers {
+		if a.Kind == "note" { // what it left past findings-weigh-at, and why
+			if said := strings.TrimSpace(fmt.Sprint(a.Value)); said != "" {
+				run.Said = append(run.Said, "The agent left: "+wording.OneLineCut(said, 400))
+			}
+			continue
+		}
 		m, ok := a.Value.(map[string]any)
 		if a.Kind != "triage" || !ok {
 			refuse("", fmt.Sprintf("a %s, not a triage: not read", a.Kind))
@@ -489,7 +500,7 @@ func final(runDir, status, summary string, findings []verdict.Finding) int {
 }
 
 func settings(runDir string) (Settings, error) {
-	s := Settings{FindingsMax: 20, LinesAround: 8, ForgeWrites: true}
+	s := Settings{FindingsWeighAt: 20, LinesAround: 8, ForgeWrites: true}
 	data, err := os.ReadFile(filepath.Join(runDir, "in", "settings.json"))
 	if err != nil {
 		return s, err
@@ -497,9 +508,13 @@ func settings(runDir string) (Settings, error) {
 	if err := json.Unmarshal(data, &s); err != nil {
 		return s, fmt.Errorf("settings: %w", err)
 	}
+	var set map[string]json.RawMessage
+	if json.Unmarshal(data, &set) == nil && set["findings-max"] != nil {
+		s.Renamed = "renamed, the old name read no more: `findings-max` is now `findings-weigh-at`"
+	}
 	switch {
-	case s.FindingsMax < 0:
-		return s, fmt.Errorf("settings: findings-max: %d is below 0 (0: every new finding)", s.FindingsMax)
+	case s.FindingsWeighAt < 0:
+		return s, fmt.Errorf("settings: findings-weigh-at: %d is below 0 (0: no number told)", s.FindingsWeighAt)
 	case s.LinesAround < 0 || s.LinesAround > 50:
 		return s, fmt.Errorf("settings: lines-around: %d is not a number from 0 to 50", s.LinesAround)
 	}

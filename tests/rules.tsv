@@ -800,7 +800,8 @@ sources-not-carried	documentalist	roles/documentalist/code/split.go
 still-over-budget	documentalist	roles/documentalist/code/split.go
 written-anew	documentalist	roles/documentalist/code/split.go
 value-left	documentalist	roles/documentalist/code/values.go
-findings-max	inspector	roles/inspector/code/inspector.go
+findings-past-weigh-at	inspector	roles/inspector/code/inspector.go
+setting-gone	inspector	roles/inspector/code/inspector.go
 gates-not-given	inspector	roles/inspector/code/inspector.go
 gates-unread	inspector	roles/inspector/code/inspector.go
 not-triaged	inspector	roles/inspector/code/inspector.go
