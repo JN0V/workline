@@ -4,7 +4,7 @@ sources:
   - roles/tester/code/proof.go
   - internal/line/issue/testmark
   - internal/line/issue/devmark
-checked: 2c8b787ef
+checked: cd2e26ebb
 verified: agent:claude-code
 ---
 # The pick

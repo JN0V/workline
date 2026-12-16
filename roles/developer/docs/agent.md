@@ -8,7 +8,7 @@ sources:
   - roles/developer/code/words.go
   - internal/line/issue/devmark
   - roles/developer/code/thread.go
-checked: 2c8b787ef
+checked: cd2e26ebb
 verified: agent:claude-code
 ---
 # The agent: where it works, what it gets
