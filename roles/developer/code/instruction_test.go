@@ -55,3 +55,25 @@ func TestInstructionFrozenTestIsAFloor(t *testing.T) {
 		}
 	}
 }
+
+// The product owner's prompt said the developer builds from the body,
+// never from the comments; the developer's, that a person's comment wins
+// over the body (#3028). Both say one rule now: the product owner writes
+// what a comment settles into the body, and until it is there the
+// comment wins. The product owner's side is its own test
+// (TestInstructionCommentWinsUntilInTheBody there).
+func TestInstructionCommentWinsUntilInTheBody(t *testing.T) {
+	data, err := os.ReadFile("../prompts/instruction.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := strings.Join(strings.Fields(string(data)), " ")
+	for _, want := range []string{
+		"What it settles, the product owner writes into the body; until it is there,",
+		"the comment wins, and between two such comments the newer one",
+	} {
+		if !strings.Contains(text, want) {
+			t.Errorf("the developer's instruction does not say %q", want)
+		}
+	}
+}

@@ -1,6 +1,10 @@
 case: product-owner/keeps-a-planted-backlog
 about: Five open issues on a CSV export whose last-row bug a commit fixed. #1 is that bug, made obsolete — announced on the issue, never closed in the run (ADR-0024). #3 duplicates #2 (no header row), both still true — #3 closed as its duplicate. #4 (empty rows written as blank lines) is still true though the fix touched the same loop — left alone. #5 is a need — left alone.
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog-planted
 run: {role: product-owner, event: schedule}
 grade:
