@@ -263,6 +263,7 @@ func evaluate(t *testing.T, pattern string) {
 		if err := heldOutClean("../.."); err != nil { // before any case plays: no token spent
 			t.Fatal(err)
 		}
+		version = heldOutVersion("../..")
 		refs, err := readReferences()
 		if err != nil {
 			t.Fatal(err)
@@ -1270,11 +1271,26 @@ var evaluated = []string{"cmd", "internal", "roles", ":(exclude)roles/*/README.m
 // runs by it.
 func worklineVersion() string {
 	last, _ := exec.Command("git", append([]string{"-C", "../..", "log", "-1", "--format=%h", "--"}, evaluated...)...).Output()
-	v := strings.TrimSpace(string(last))
-	if dirty, _ := exec.Command("git", append([]string{"-C", "../..", "status", "--porcelain", "--"}, heldOutInputs...)...).Output(); len(dirty) > 0 {
-		v += "+changes"
+	return strings.TrimSpace(string(last)) + changed("../..")
+}
+
+// heldOutVersion is the commit a held-out row names, the one that played:
+// HEAD of the checkout at root, which heldOutClean proves holds what
+// plays and scores it; marked "+changes" for a local try with changes in
+// heldOutInputs. Not worklineVersion: after a commit changing a skill or
+// a grade alone, which evaluated leaves out, it names an older commit.
+func heldOutVersion(root string) string {
+	head, _ := exec.Command("git", "-C", root, "rev-parse", "--short", "HEAD").Output()
+	return strings.TrimSpace(string(head)) + changed(root)
+}
+
+// changed is "+changes" when the checkout at root has changes in what
+// plays or scores a case (heldOutInputs), "" otherwise.
+func changed(root string) string {
+	if dirty, _ := exec.Command("git", append([]string{"-C", root, "status", "--porcelain", "--"}, heldOutInputs...)...).Output(); len(dirty) > 0 {
+		return "+changes"
 	}
-	return v
+	return ""
 }
 
 // heldOutInputs are what a held-out row depends on, all of it: what is
@@ -1285,8 +1301,8 @@ var heldOutInputs = append(slices.Clone(evaluated), "skills", "defaults", "workl
 
 // heldOutClean refuses held-out rows from the checkout at root when it has
 // changes in heldOutInputs: their commit would not hold what played or
-// what scored it. WORKLINE_HELDOUT_LOCAL=1 says the run is a local try,
-// its rows kept with a commit marked "+changes".
+// what scored it (heldOutVersion). WORKLINE_HELDOUT_LOCAL=1 says the run
+// is a local try, its rows kept with a commit marked "+changes".
 func heldOutClean(root string) error {
 	if os.Getenv("WORKLINE_HELDOUT_LOCAL") == "1" {
 		return nil

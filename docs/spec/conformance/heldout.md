@@ -325,8 +325,10 @@ WORKLINE_EVAL=claude WORKLINE_JUDGE=claude:opus go test -count=3 -timeout 240m \
   the dispatch's run id and run number; a rerun of one case sets
   `WORKLINE_EVAL_RUN` to the run it completes, with `runs` 1 (the
   workflow refuses more: its jobs would share one id).
-- A row names the commit that played, `+changes` when the tree had
-  changes in what plays or scores it (`heldOutInputs`, below). `TestHeldOut` and `TestHeldOutScorer`
+- A row names the commit that played, `HEAD` (`heldOutVersion`), not
+  the last commit changing what is evaluated, which a replay row names;
+  `+changes` when the tree had changes in what plays or scores it
+  (`heldOutInputs`, below). `TestHeldOut` and `TestHeldOutScorer`
   refuse a tree with changes before any case plays, unless
   `WORKLINE_HELDOUT_LOCAL=1` says it is a local try: a setting, so its
   rows' fingerprint is never a measure's.
@@ -384,7 +386,8 @@ A role's held-out score, out of 10 (the owner, 2026-12-07;
   case's last row counts, scored or not: a rerun naming its run
   replaces that case's row there and makes no run of its own; an
   unscored rerun leaves the case unscored in that run. A rerun
-  completes its run only on the same workline commit and agent:
+  completes its run only on the same workline commit (the one that
+  played, even a commit of docs alone telling it apart) and agent:
   another lands on another line.
 - **A run with no case scored** counts as no run, never as 0: the
   summary names it apart, and gives no score when no run is left.

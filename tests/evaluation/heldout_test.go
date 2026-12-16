@@ -590,7 +590,8 @@ func TestVerdictWords(t *testing.T) {
 // TestHeldOutClean: given a checkout, when held-out rows would be
 // written, then a change to a skill the engine embeds, or to the held-out
 // reference, refuses them, unless WORKLINE_HELDOUT_LOCAL=1 says it is a
-// local try; a clean tree, or a change to a doc alone, takes them.
+// local try; a clean tree, or a change to a doc alone, takes them; a
+// row names HEAD, after a commit changing a skill alone too.
 func TestHeldOutClean(t *testing.T) {
 	repo := t.TempDir()
 	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
@@ -620,6 +621,12 @@ func TestHeldOutClean(t *testing.T) {
 	gitIn("commit", "-q", "-m", "base")
 	if err := heldOutClean(repo); err != nil {
 		t.Errorf("a clean tree refused: %v", err)
+	}
+	write("skills/x/SKILL.md", "a skill, committed alone\n")
+	gitIn("commit", "-q", "-am", "a skill alone")
+	head, _ := exec.Command("git", "-C", repo, "rev-parse", "--short", "HEAD").Output()
+	if got, want := heldOutVersion(repo), strings.TrimSpace(string(head)); got != want {
+		t.Errorf("a held-out row names %q, want HEAD, %q", got, want)
 	}
 	write("docs/notes.md", "a page, edited\n")
 	if err := heldOutClean(repo); err != nil {
@@ -944,10 +951,10 @@ func TestHeldOutScorer(t *testing.T) {
 	var rows []string
 	cases := loadHeldOut(t)
 	refs := loadReferences(t)
-	version := worklineVersion()
 	if err := heldOutClean("../.."); err != nil {
 		t.Fatal(err)
 	}
+	version := heldOutVersion("../..")
 	files := make([]string, 0, len(cases))
 	for f := range cases {
 		files = append(files, f)
