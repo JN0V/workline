@@ -22,6 +22,9 @@
 - **The owner**: a count should be an indicator that makes the role
   work differently, not a stop; "otherwise each big refactor comes
   back to me".
+- **The owner, 2026-12-16**: no fixed limit anywhere; a size opens a
+  question answered by a judgement, never a cut, a refusal nor a block:
+  §2 amended in place, the cut no longer a choice.
 - **This week**: [#2954](https://github.com/JN0V/workline/pull/2954)
   (3,375 diff lines at its reviewed head `29f08cc8`) and
   [#2962](https://github.com/JN0V/workline/pull/2962) (4,539 at
@@ -71,33 +74,29 @@
 - **A cut stays said** ([principle 12](../PRINCIPLES.md)): what was not
   read is named, never passed in silence.
 
-### 2. The reviewer: past what the task shows, it reads the rest
+### 2. The reviewer reads the whole change, in parts past one call
 
-- **The task shows what fits**, counting changed lines, not the diff's
-  text. The rest is named, as today.
-- **The reader is given the base side** of each file not shown (its
-  patch, or the base tree, in its read tree), so "against the base"
-  is possible.
-- **Whole is proven by the read log**: each file not shown, read at
-  its head blob, is read. `review-not-whole` is said only for a file
-  left unread, or one the reader names as needing a person, its
-  reason said.
-- **The read log proves less than that today**; the build adds, for
-  each gap:
-  - **A `Read` by path only**: `Call.Reads` keeps each `Read` call's
-    path and blob, no line range, so a long file's first page counts
-    as read. The build logs the lines each `Read` returned; a file is
-    read when its lines at the head blob are covered.
-  - **`Grep` and `Glob` not logged**: a search shows lines, not a
-    file. The build logs them beside the reads, for the record; they
-    never count as a file read.
-  - **The `claude` agent only**: the log comes from its tool stream; a
-    `cmd:` agent gets no read tree and reads nothing past the cut, so
-    it can never be proven whole. The build keeps `review-not-whole`
-    for it, said as "this agent cannot read"; proving it whole would
-    need reads the engine serves and logs itself, as it serves a
-    judge's ([ADR-0045](0045-the-judge-asks-for-the-code-it-needs.md)),
-    a later step.
+- **No cut**: the reader is given the whole change; no count of lines
+  cuts what it reads. `diff-lines-max` goes, said to a project still
+  setting it.
+- **Past one call** (the context budget), it reads in parts, by the
+  engine's parts (`in/parts`, each asked as the reader's own task): its
+  diff packed in order, a file past a part cut between its hunks, a
+  hunk between its lines; every changed line in one part. Each part
+  holds what the author says, the issues, what people and roles said,
+  and every file named; with `claude`, the repository at the head. Its
+  answers together are the reader's answer. This replaces "Parts
+  first" under Not chosen.
+- **The size is a question**: past `size-indicator-lines` (1,500 lines
+  added and removed, context aside), the review asks the author whether
+  the change could be split (`change-size`); it holds nothing, asks no
+  label, and the change is read whole all the same.
+- **`review-not-whole` only for what no agent read**: a part whose call
+  failed, or whose answer did not read, its files and why named; its
+  commits are read again on the next run. A size alone never says it.
+- **A spend cap never leaves a change half read**: once its first part
+  is asked, every other is, whatever `ai-max-tokens` has left; each
+  part's tokens are said.
 - **`workline:accepted-whole` stays** for what is left so, unchanged.
 
 ### 3. A move proven mechanically is read as a move
@@ -119,8 +118,8 @@
 
 - **Read by commit**, when every commit fits and §2 costs too
   much.
-- **Read in parts again**, or **a larger cut**: each against
-  §2's tokens and findings, on large cases.
+- **Larger parts**, or a move read as a move (§3) to spare a part:
+  each against §2's tokens and findings, on large cases.
 
 ### 5. Estimates read as estimates
 
@@ -137,7 +136,7 @@
   tokens stated; and large cases
   ([#2954](https://github.com/JN0V/workline/pull/2954) at `29f08cc8`,
   [#2962](https://github.com/JN0V/workline/pull/2962) at `274d0bea`, 3
-  runs each): files read, the independent review's points found,
+  runs each): parts read, the independent review's points found,
   tokens, minutes.
 - **§3**: conformance cases, no tokens; then in shadow on the audit's
   first split.
