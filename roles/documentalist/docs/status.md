@@ -186,7 +186,10 @@ its evaluation in
 - **Never at the release**: the release does not wait for the docs; the
   release docs, their fix and its record removed
   ([ADR-0051](../../../docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md#cut-1-the-release-weekly)).
-- **Split a doc into linked pages, merge a repeated passage**:
+- **Weigh a doc that seems too big, merge a repeated passage**: left
+  whole with its reason, cut, deleted from with a claim, regrouped, or
+  split for a reader's reason, no size refusing an answer
+  ([#3007](https://github.com/JN0V/workline/issues/3007)): `size-*`,
   `condense-*`, `split-*`, `dedupe-*`.
 - **Judging in parts**, a partial claim settled by another part:
   `judged-in-parts-*`, `parts-*`, `judge-in-parts-off`. On by default
@@ -282,15 +285,11 @@ its evaluation in
 1. **A large doc's "a person judges it"**, said again at every head of
    a merge request with nothing to do, seen in V1 round 3 (kept for
    1.0, [#1361](https://github.com/JN0V/workline/issues/1361)).
-2. **A size task with five answers** (leave it, cut, delete, regroup,
-   split for a reader's reason) replaces the split and its refusals,
-   planned before 1.0
-   ([#3007](https://github.com/JN0V/workline/issues/3007)).
-3. **The weekly sample's first weeks**, watched: the sample ran W42 to
+2. **The weekly sample's first weeks**, watched: the sample ran W42 to
    W45, no row answered yet
    ([the count](https://github.com/JN0V/workline/issues/155#issuecomment-6265992275))
    (parked, [#155](https://github.com/JN0V/workline/issues/155)).
-4. **To watch over two weeks of real use**, nothing to build:
+3. **To watch over two weeks of real use**, nothing to build:
    - commits to people's pull requests changing only record lines, 0
      ([#463](https://github.com/JN0V/workline/issues/463)'s
      Verification);
@@ -304,7 +303,7 @@ its evaluation in
    - Opus's notes that see more than the task asks (unused); Copilot
      CLI on a free plan, unmeasured
    (parked, [#1378](https://github.com/JN0V/workline/issues/1378)).
-5. **Tries on real use**, nothing to build (parked,
+4. **Tries on real use**, nothing to build (parked,
    [#1378](https://github.com/JN0V/workline/issues/1378)):
     - an auto-merge the forge left, merged by the next `follow`
       ([#993](https://github.com/JN0V/workline/issues/993)): seen on
