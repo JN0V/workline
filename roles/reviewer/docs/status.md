@@ -220,8 +220,22 @@ its measure in
   `lenses-asked-together-in-one-call`, `lens-given-each-file-once`,
   `judge-shown-the-change-near-the-cause`,
   `review-says-the-tokens-of-each-call`, `budget-spent-*`.
-- **A change too large for one call, in parts**, past `parts-max` no
-  lens asked ([#446](https://github.com/JN0V/workline/issues/446)): `change-*`.
+- **A change of any size read whole, in parts past one call**, never
+  cut for its size
+  ([#2963](https://github.com/JN0V/workline/issues/2963),
+  [#2966](https://github.com/JN0V/workline/issues/2966),
+  [#2967](https://github.com/JN0V/workline/issues/2967); [in
+  parts](parts.md)): a line longer than a part in marked pieces;
+  `review-not-whole` only for a part no agent read, a hold standing in
+  it kept; no spend nor wait cap leaves it half read; one part out of
+  reach leaves the next asked; its size a question, `change-size`
+  ([tried](https://github.com/JN0V/workline/pull/3029)):
+  `reader-*-in-parts`, `reader-behaviour-change-past-one-call-says-how-read`,
+  `reader-line-longer-than-a-part-read-in-pieces`, `reader-part-*`,
+  `reader-parts-*`, `reader-hold-stands-in-a-part-unread`,
+  `reader-change-past-the-size-indicator-*`,
+  `reader-many-small-hunks-counted-in-changed-lines`,
+  `diff-lines-max-said-gone`.
 - **A spec, on a machine and on the forge**: `spec-*`.
 - **The code a spec names, read as Markdown**: the functions it writes
   as code, a fenced block's too, never a plain word; a function in a
