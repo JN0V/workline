@@ -1,6 +1,6 @@
 contract: 1
 name: committer
-mission: Every commit is atomic, and its message tells a newcomer what changed and why.
+mission: Each commit message keeps the project's form and no code a newcomer cannot read; no commit adds a secret or an author not allowed.
 
 # commit-msg: the local git hook, on the message being written.
 # merge-request: CI, on every commit of the MR — the net for hooks that were skipped.
