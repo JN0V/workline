@@ -1,6 +1,5 @@
 case: documentalist/size-delete-uncited-refused
 about: "A line that leaves a page past its size, joining no page, said on no page it links to and cited by no claim, is refused (`rewritten`): a delete says why the words go, and the page stays as it was."
-red: "#3007"
 given:
   repo: untidy
   setup:

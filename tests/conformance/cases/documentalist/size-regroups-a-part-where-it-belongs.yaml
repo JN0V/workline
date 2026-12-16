@@ -1,6 +1,5 @@
 case: documentalist/size-regroups-a-part-where-it-belongs
 about: "When gardening, a part of a page past its size that belongs on another page of the docs moves there as written, the page it joins keeping every line it had, and a link left in its place: the regroup is applied."
-red: "#3007"
 given:
   repo: untidy
   setup:

@@ -1,6 +1,5 @@
 case: documentalist/size-left-whole-says-why
 about: "When gardening, a page past its size that reads best whole is left as it is: the agent patches nothing and says why in one sentence, which the size's finding carries for a person."
-red: "#3007"
 given:
   repo: untidy
   setup:

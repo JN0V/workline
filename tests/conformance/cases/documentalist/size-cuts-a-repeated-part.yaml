@@ -1,6 +1,5 @@
 case: documentalist/size-cuts-a-repeated-part
 about: "When gardening, a page past its size holding a part another page says already has that part cut: a sentence and a link to the page saying it are left in its place, and the cut is applied, what left being found on the page linked."
-red: "#3007"
 given:
   repo: untidy
   setup:

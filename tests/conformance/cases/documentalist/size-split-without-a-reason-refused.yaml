@@ -1,6 +1,5 @@
 case: documentalist/size-split-without-a-reason-refused
 about: "A split names its reader's reason: one with no note saying it is refused (`reason-unsaid`), and the page stays as it was."
-red: "#3007"
 given:
   repo: untidy
   setup:

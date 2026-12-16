@@ -1567,9 +1567,9 @@ func (r *preRun) rewriteWaits(key string, resolves func(verdict.Finding) bool) b
 }
 
 // askRewrite asks, when gardening with nothing else asked, one rewrite:
-// merge a repeated passage (two copies drift apart), else split the doc
-// most over its budget into linked pages (in a round of its own if another
-// task comes first). Never on a merge request or a push.
+// merge a repeated passage (two copies drift apart), else weigh the doc
+// most past its size for its reader (in a round of its own if another task
+// comes first). Never on a merge request or a push.
 func (r *preRun) askRewrite() error {
 	problems, tree, s, runDir := r.problems, r.tree, r.s, r.runDir
 	if r.asksNothing() && r.gardening {
@@ -2044,6 +2044,8 @@ func Post(runDir, repo string) int {
 	}
 	patched, partly := map[string]bool{}, map[string]bool{}
 	resolved := map[string]bool{} // "rule where" of budget problems a split patch resolves
+	var sizeDoc splitTask         // the doc that seems too big, when it is the task
+	var sizeSaid string           // why the agent left it whole, or changed it, in its notes
 	var mergedPair []string       // the two docs a duplicates patch merged
 	// A task moving text between docs judges the agent's patches as git
 	// applies them, their hunks placed by the engine (placedPatches), and
@@ -2071,6 +2073,7 @@ func Post(runDir, repo string) int {
 		for _, k := range c.Keys {
 			resolved[k] = len(refused) == 0 && proposedPatch(intents, fallback)
 		}
+		sizeDoc, sizeSaid = c, notesSaid(intents, fallback)
 	} else if data, err := os.ReadFile(filepath.Join(runDir, "in", "reader.yaml")); err == nil {
 		// The pages read for their reader: what the agent answers never
 		// blocks; what cannot be checked is withheld, said (#256).
@@ -2233,6 +2236,9 @@ func Post(runDir, repo string) int {
 		if judgedFix.countFixed(f) {
 			f.Message += " (fixed in this run)"
 		}
+		if sizeSaid != "" && !proposedPatch(intents, fallback) && slices.Contains(sizeDoc.Keys, f.Rule+" "+f.Where) {
+			f.Message += "\nLeft as it is, the agent's judgement: " + sizeSaid
+		}
 		switch {
 		case f.Level == "block" && informs() && notRun[f.Rule]:
 			if !slices.Contains(unrun, f.Rule) {
@@ -2265,6 +2271,9 @@ func Post(runDir, repo string) int {
 		}
 		if readerOutcome != nil {
 			outcome = readerOutcome
+		}
+		if sizeSaid != "" {
+			outcome[sizeDoc.Doc] = sizeSaid
 		}
 		mr := mergeRequest(runDir, judged, inParts, proposedPatch(intents, fallback), withheld, outcome)
 		if list := readerList(readerClaims); list != "" {
@@ -2938,7 +2947,7 @@ func mergeRequest(runDir string, judged map[string]map[string]string, inParts ma
 	case "split":
 		var c splitTask
 		if data, err := os.ReadFile(filepath.Join(runDir, "in", "split.yaml")); err == nil && yaml.Unmarshal(data, &c) == nil {
-			docs, key, title = []string{c.Doc}, c.key(), "docs: split "+c.Doc+" into linked pages"
+			docs, key, title = []string{c.Doc}, c.key(), "docs: weigh "+c.Doc+" for its reader"
 		}
 	case "duplicates":
 		var d dedupeTask

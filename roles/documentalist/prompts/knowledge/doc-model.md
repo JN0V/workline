@@ -30,7 +30,7 @@ holds one commit per repository (`checked: {api: 3f2a91c}`).
 
 Only a decision record or a generated doc has `sources: []`, no `checked`;
 the others name a few, as the **sources** task says. An `archived: <date>`
-doc is left as is: not split, over budget or duplicate; its links are checked.
+doc is left as is: not weighed for its size, nor duplicate; its links are checked.
 
 **A doc is suspect** when a commit after `checked` touched one of its `sources`.
 Suspicion follows the chain: code → technical doc → product doc.

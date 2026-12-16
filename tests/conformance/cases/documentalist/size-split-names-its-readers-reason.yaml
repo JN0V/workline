@@ -1,6 +1,5 @@
 case: documentalist/size-split-names-its-readers-reason
 about: "When gardening, a page holding parts a person reads apart is split, and the agent's note naming the reader's reason is said in the merge request, beside the page, for the person merging it."
-red: "#3007"
 given:
   repo: untidy
   setup:

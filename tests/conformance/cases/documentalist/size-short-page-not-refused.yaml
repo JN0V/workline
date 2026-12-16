@@ -1,6 +1,5 @@
 case: documentalist/size-short-page-not-refused
 about: "A size is a question, never a refusal: a split leaving a new page under `budgets.page-words` (80 by default) is applied, the agent having weighed it; the page's size is no reason to refuse it."
-red: "#3007"
 given:
   repo: untidy
   setup:
