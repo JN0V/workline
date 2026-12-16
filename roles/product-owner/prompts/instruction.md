@@ -108,7 +108,8 @@ a `verification` you give is left out. What each holds:
     breaking-change note —, never a changelog written at release.
 - `scope`: the part of the code it touches, by its paths — files or
   folders —, every file the change edits, each copy of a function it
-  fixes included; up to 5 of the same paths in `sources`; from the code
+  fixes included; about 5 of the same paths in `sources` (more, say
+  why in `why`); from the code
   given for that issue: read it first. Write each as a path from the
   repository's root, in backticks, or a glob for a folder's files
   (`core/session/**`): never a class, a function or a module's name

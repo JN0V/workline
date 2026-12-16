@@ -130,7 +130,9 @@ func (p *Plan) checkRefining(f forge.Backlog, repo, role string, c *record.Propo
 			} else {
 				delete(p.widenDropped, c.Issue) // a later widening kept: the unblock stands
 			}
-			c.Sources = c.Sources[:min(len(c.Sources), maxSources)]
+			if len(c.Sources) > maxSources {
+				p.past(c, "sources-unknown", fmt.Sprintf("%d files named, past about %d", len(c.Sources), maxSources))
+			}
 		}
 		unread := p.scopeUnread(repo, *c)
 		if unread != "" {
