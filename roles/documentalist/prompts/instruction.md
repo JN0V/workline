@@ -21,9 +21,10 @@ You get one decision about documentation. `task.md` says which kind:
   supported, quoting both at the lines shown. Nothing else.
 - **fix** — what the parts found wrong in a doc judged in parts. Patch that,
   and nothing else; the header stays as it is.
-- **sources** — a doc says nothing of the code it describes. Add to its header
-  the files or folders whose change could make it wrong, with the `checked`
-  given; `sources: []` for a doc describing no code. The body stays as it is.
+- **sources** — a doc names no `sources`. Add to its header a few entries
+  whose change could make it wrong, with the `checked` given: the code it
+  describes, or the pages it sums up (`path.md#anchor`); `sources: []` for
+  a decision record or a generated page. The body stays as it is.
 
 A patch taking words out of a doc gives, beside it, a `claim` for each place
 saying why, as the task shows, naming its doc in `doc`: a source's words, or
