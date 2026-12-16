@@ -12,7 +12,7 @@ sources:
   - tests/simulator/check_test.go#seeds
   - tests/evaluation/fingerprint/fingerprint.go#New
   - tests/evaluation/fingerprint/apart_test.go#roundApart
-checked: d5099438
+checked: cd2e26ebb
 verified: agent:claude-code
 ---
 # The tooling of the V1 rounds: seeds, Round L, the chain scorer (2026-12-14)
