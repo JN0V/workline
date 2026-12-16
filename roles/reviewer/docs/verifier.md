@@ -38,6 +38,11 @@ flowchart LR
   out), and the other roles' answers, each a role's word, never a
   person's. The files `ignore` keeps out of the diff are named, not
   shown.
+- **What is cut is said to you too**: past `issue-lines-max` or
+  `testimony-lines-max`, the review says what was cut, from how many
+  lines to how many, and the setting that raises it; the whole is on
+  the issue and the merge request. Said on each run the reader reads,
+  a read again for a point it added included.
 - **Reads**: with `claude`, the repository at the change's head, through
   read and search tools only (a read tree). Another agent, a `cmd:`
   command, is given the task alone.

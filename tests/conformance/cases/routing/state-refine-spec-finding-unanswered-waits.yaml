@@ -1,0 +1,34 @@
+case: routing/state-refine-spec-finding-unanswered-waits
+about: >
+  An imported issue in refine, the reviewer's important finding open in
+  no section its record names, as an older reviewer recorded a finding
+  on the text on top. The product owner's answer, a description and the
+  Scope already there, writes nothing. Read again on the same text it
+  would get the same: the issue waits on a person, said on the issue
+  with what they do, never parked with no status.
+given:
+  repo: backlog
+  config:
+    routing: {events: {issue: [product-owner, reviewer]}}
+  forge:
+    issues:
+      - id: 9
+        title: "LO-34: three costs on the export path"
+        labels: [workline:to-refine]
+        labeled: {"workline:to-refine": "2026-11-01T19:59:38Z"}
+        author: ann
+        insider: true
+        body: "- LO-34: **Three costs on the export path.** WriteRows reopens the file for each row, flushes each row, and formats each value twice: costs left by MEM-2.\n\nOpened from `ROADMAP.md`, lines 5 to 5 by the product-owner role.\n\n<!-- workline:import=ROADMAP.md:bf02fae449b2 -->\n\n## Need\n\nThe export is slow on a big day.\n\n## Validation\n\n- **A big day:** Given a day of 10000 sales, When Ann exports it, Then the file is written within a second.\n\n---\n\n## Scope\n\n- `src/export/csv.go`: `WriteRows`."
+        comments:
+          - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nbody: 7ebf1f85d540\n```\n\n<!-- workline:sticky=product-owner/state -->"
+          - "**workline reviewer**, its spec.\n\n<!-- workline:spec-review body=7ebf1f85d540 round=1 open=1 in= -->\n\n<!-- workline:sticky=reviewer/spec -->"
+run: {route: issue, target: {issue: 9}, ai: fake:refine-top-as-description, then: again}
+expect:
+  findings: [{rule: state-waits, where: "#9", message: "waits for a person: 1 important finding of the reviewer open on its spec, in no section its record names"}]
+  no-findings: [{rule: state-acted}]
+  forge:
+    issues:
+      - id: 9
+        labels: [workline:to-refine]
+        body-contains: "- LO-34: **Three costs on the export path.**"
+        comment-contains: ["waits for a person on this issue", "1 important finding of the reviewer open on its spec", "a person answers the finding by editing the issue"]

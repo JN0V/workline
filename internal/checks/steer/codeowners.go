@@ -1,6 +1,7 @@
 package steer
 
 import (
+	"fmt"
 	"os"
 	"os/exec"
 	"path"
@@ -74,7 +75,20 @@ type coRule struct {
 	section int
 	owned   bool
 	owners  []string // the owners it names, its section's defaults when it names none
+	line    int      // its line in the file, from 1
+	text    string   // the line as written, its comment cut
 }
+
+// everyFile are the shortest patterns that take every file wherever it
+// is, as GitHub and GitLab read them: codeownersMatch's fast path.
+var everyFile = []string{"*", "**", "/**"}
+
+// probes are paths nobody writes, at the root and below it, a dot file
+// among them: a pattern that holds them all holds every file
+// (CatchAll), `/*` and `**/*` as well as `*`. Two names share no
+// character, so a pattern on a part of one name (`*-*`, `*e`) misses
+// the other.
+var probes = []string{"zz-probe", ".zz-probe", "zz-probe/zz-probe.x", "zz-probe/.zz-probe/zz-probe", "0", ".0", "0/0"}
 
 var sectionHeader = regexp.MustCompile(`^\^?\[[^\]]*\](\[\d+\])?\s*(.*)$`)
 
@@ -86,8 +100,9 @@ func ParseCodeowners(p string, data []byte) *Codeowners {
 			c.Unread = why
 		}
 	}
-	section, defaults := 0, []string(nil)
+	section, defaults, n := 0, []string(nil), 0
 	for l := range strings.Lines(string(data)) {
+		n++
 		l = strings.TrimSpace(l)
 		switch {
 		case l == "" || strings.HasPrefix(l, "#"):
@@ -112,7 +127,8 @@ func ParseCodeowners(p string, data []byte) *Codeowners {
 		if len(owners) == 0 {
 			owners = defaults
 		}
-		c.rules = append(c.rules, coRule{pattern: f[0], section: section, owned: len(owners) > 0, owners: owners})
+		c.rules = append(c.rules, coRule{pattern: f[0], section: section, owned: len(owners) > 0, owners: owners,
+			line: n, text: strings.Join(f, " ")})
 	}
 	return c
 }
@@ -140,15 +156,19 @@ func (c *Codeowners) Owns(file string) (owned, required bool) {
 // (gitignore's rules): the engine's guard reads a pattern the widest
 // way a forge does, holding more, never less.
 func (c *Codeowners) Holds(file string) bool {
-	owned, _ := c.owns(file, func(pattern, f string) bool {
-		for p := path.Clean(f); p != "." && p != "/"; p = path.Dir(p) {
-			if codeownersMatch(pattern, p) {
-				return true
-			}
-		}
-		return false
-	})
+	owned, _ := c.owns(file, widestMatch)
 	return owned
+}
+
+// widestMatch says whether a pattern takes the file or one of its
+// folders, the widest way a forge reads it (Holds).
+func widestMatch(pattern, file string) bool {
+	for p := path.Clean(file); p != "." && p != "/"; p = path.Dir(p) {
+		if codeownersMatch(pattern, p) {
+			return true
+		}
+	}
+	return false
 }
 
 // OwnersOf are the owners the file has, read the widest way as Holds
@@ -159,11 +179,8 @@ func (c *Codeowners) Holds(file string) bool {
 func (c *Codeowners) OwnersOf(file string) []string {
 	last := map[int][]string{}
 	for _, r := range c.rules {
-		for p := path.Clean(file); p != "." && p != "/"; p = path.Dir(p) {
-			if codeownersMatch(r.pattern, p) {
-				last[r.section] = r.owners
-				break
-			}
+		if widestMatch(r.pattern, file) {
+			last[r.section] = r.owners
 		}
 	}
 	var out []string
@@ -178,6 +195,23 @@ func (c *Codeowners) OwnersOf(file string) []string {
 		}
 	}
 	return out
+}
+
+// CatchAll names the rule that gives every file an owner, "" when none
+// does: a pattern that holds every file as Holds reads it (`*` or `/*`,
+// say) and names an owner, no later rule of its section naming none.
+// Every path is then held: nothing merges by the policy alone, nor is
+// the developer's.
+func (c *Codeowners) CatchAll() string {
+	for i, r := range c.rules {
+		if !r.owned || slices.ContainsFunc(probes, func(p string) bool { return !widestMatch(r.pattern, p) }) {
+			continue
+		}
+		if !slices.ContainsFunc(c.rules[i+1:], func(l coRule) bool { return l.section == r.section && !l.owned }) {
+			return fmt.Sprintf("line %d of %s, `%s`", r.line, c.Path, r.text)
+		}
+	}
+	return ""
 }
 
 func (c *Codeowners) owns(file string, match func(pattern, file string) bool) (owned, required bool) {
@@ -199,7 +233,7 @@ func (c *Codeowners) owns(file string, match func(pattern, file string) bool) (o
 // files, a name without `/` matches at any depth, `*` and `**` glob as
 // pathglob reads them.
 func codeownersMatch(pattern, file string) bool {
-	if pattern == "*" || pattern == "/**" || pattern == "**" {
+	if slices.Contains(everyFile, pattern) {
 		return true
 	}
 	anchored := strings.HasPrefix(pattern, "/")

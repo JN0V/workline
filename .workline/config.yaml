@@ -28,11 +28,11 @@ roles:
         roles/reviewer/docs/lines.md, roles/reviewer/docs/apart.md,
         roles/reviewer/docs/apart-comments.md, roles/reviewer/docs/apart-ci.md, roles/reviewer/docs/spec-code.md,
         roles/reviewer/docs/spec-forge.md, roles/reviewer/docs/spec-rounds.md, roles/inspector/docs/run.md,
-        roles/committer/docs/squash-title.md, roles/tester/docs/hand-over.md,
+        roles/tester/docs/hand-over.md,
         roles/tester/docs/missing-name.md, roles/tester/docs/written.md, roles/tester/docs/refused.md,
         roles/tester/docs/proof-kinds.md, roles/tester/docs/build-judge.md, roles/tester/docs/build-outcomes.md,
-        roles/tester/docs/build-errors.md, roles/committer/docs/checks.md, roles/committer/docs/secrets.md,
-        roles/committer/docs/rewrite.md, roles/reviewer/docs/lines-forge.md, roles/reviewer/docs/lines-again.md]
+        roles/tester/docs/build-errors.md,
+        roles/reviewer/docs/lines-forge.md, roles/reviewer/docs/lines-again.md]
       # The user pages (AGENTS.md, "Writing user docs"): the role pages too,
       # but their status; each role page opens with a diagram.
       reader:

@@ -12,11 +12,14 @@ sources:
   - roles/reviewer/code/spec.go#answeredInSpec
   - roles/reviewer/code/spec.go#answersScenario
   - internal/line/issue/record/spec.go#SpecReview.String
+  - internal/line/issue/record/spec.go#SpecTop
   - internal/line/issue/record/spec.go#SpecHold
   - internal/line/issue/record/spec.go#SpecCleared
+  - internal/line/issue/record/spec.go#TopRevisable
+  - internal/line/states/unrefined.go#findingWaits
   - roles/product-owner/code/acts/ready.go#LeftOpen
-checked: cf8d4d9f
-verified: human:JN0V
+checked: cd2e26ebb
+verified: agent:claude-code
 ---
 # Reviewer — a spec's hold and rounds
 
@@ -30,15 +33,17 @@ how its reviews end.
   - what holds it from ready, and who answers each section a finding
     lies in: the product owner, the Scope whoever wrote it, and a Need
     or a Validation that is its own; the person, a Need or a Validation
-    they wrote
-    ([ADR-0060](../../../docs/adr/0060-the-person-is-on-the-loop.md));
-    the tester, the Verification, answered as it writes the tests: such
-    findings alone hold nothing, spend no round, and the engine moves
-    the issue on with no agent
-    ([ADR-0066](../../../docs/adr/0066-a-role-mirrors-a-human-role-ai-first-where-code-is-rigid.md));
+    they wrote; the tester, the Verification, answered as it writes the
+    tests: such findings alone hold nothing, spend no round, and the
+    engine moves the issue on with no agent;
+  - the text on top, above the sections, counted as one more place: the
+    product owner's while it is a role's text no person edited, and the
+    Need it goes into is missing or the product owner's own; the
+    person's otherwise;
   - the findings, the questions for a person;
   - a hidden record (`workline:spec-review`): the body's digest, the
-    round, the important findings open and the sections they lie in.
+    round, the important findings open and the sections they lie in,
+    `+top` for the text on top, a name no heading can take.
 
   A nit or a decision holds nothing; a finding its judge refused is
   dropped ([the judge](judge.md)).
@@ -51,11 +56,17 @@ how its reviews end.
   ([a spec read before ready](../../../docs/spec/backlog-acts/spec-review.md)).
 - **The answer**: the product owner's next refine rewrites the sections
   the findings lie in that are its own; a person's, it asks the reporter.
-  The body changed, the reviewer reads it again: one round more.
+  A finding on its own text on top is answered by its Need draft, which
+  takes that text from the top. The body changed, the reviewer reads it
+  again: one round more.
   A finding the last review held on a scenario is settled when a line
   outside the Need, Verification and Validation opens with that
-  scenario's name, as a person answers it
-  ([#1356](https://github.com/JN0V/workline/issues/1356)).
+  scenario's name, as a person answers it.
+- **No answer written**: the product owner read the issue and left it
+  as it was, an important finding still open. Read again, it would do
+  the same: the line says on the issue that it waits for a person, who
+  edits the issue to answer the finding or accepts it as it reads
+  (`workline:accepted`).
 
 ## Rounds, and a spec not settled
 
@@ -67,8 +78,8 @@ How a spec's reviews on the forge end, or wait:
   reading it. Each review edits the comment, and a forge mails nobody
   for an edit: so the question is also asked in a new comment, once,
   naming the issue's author ("A person" when the forge tells none) and linking the findings, posted before the
-  edit that records the stop, so a failed post is asked again next run
-  ([#2352](https://github.com/JN0V/workline/issues/2352)). The person can:
+  edit that records the stop, so a failed post is asked again next run.
+  The person can:
   - accept it as it reads (`workline:accepted`);
   - settle it and set `workline:ready`;
   - or delete the comment, for five rounds more.

@@ -1,0 +1,33 @@
+case: routing/state-refine-top-finding-answered-read-again
+about: >
+  An imported issue in refine, its text on top the role's, the
+  reviewer's important finding open there. Woken, the product owner
+  answers it through its Need draft, which takes that text from the
+  top; the body changed, the reviewer reads the spec again at once, in
+  the same step, and finds nothing more.
+given:
+  repo: backlog
+  config:
+    routing: {events: {issue: [product-owner, reviewer]}}
+  forge:
+    issues:
+      - id: 9
+        title: "LO-34: three costs on the export path"
+        labels: [workline:to-refine]
+        labeled: {"workline:to-refine": "2026-11-01T19:59:38Z"}
+        author: ann
+        insider: true
+        body: "- LO-34: **Three costs on the export path.** WriteRows reopens the file for each row, flushes each row, and formats each value twice: costs left by MEM-2.\n\nOpened from `ROADMAP.md`, lines 5 to 5 by the product-owner role.\n\n<!-- workline:import=ROADMAP.md:bf02fae449b2 -->\n\n## Need\n\n<!-- workline:draft -->\n\nThe export is slow on a big day.\n\n## Validation\n\n<!-- workline:draft -->\n\n- **A big day:** Given a day of 10000 sales, When Ann exports it, Then the file is written within a second.\n\n---\n\n## Scope\n\n- `src/export/csv.go`: `WriteRows`."
+        comments:
+          - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nbody: 63aa9d9cfce6\n```\n\n<!-- workline:sticky=product-owner/state -->"
+          - "**workline reviewer**, its spec.\n\n<!-- workline:spec-review body=63aa9d9cfce6 round=1 open=1 in=+top -->\n\n<!-- workline:sticky=reviewer/spec -->"
+run: {route: issue, target: {issue: 9}, ai: fake:refine-answers-top-finding-then-spec-clear}
+expect:
+  status: pass
+  findings: [{rule: done, where: "#9", message: "Refined #9: Need (draft, from the text on top), Scope."}]
+  forge:
+    issues:
+      - id: 9
+        body-lacks: "LO-34: **Three costs"
+        comment-contains: ["answered: 63aa9d9cfce6", "open=0 in= -->"]
+        comment-lacks: "spec-review body=63aa9d9cfce6"

@@ -38,7 +38,8 @@ main's run after a merge and gardening read every doc
 
 Paragraphs of at least `min-words` words compared by their three-word
 sequences; `similarity` 0.85 catches a passage copied and then lightly
-edited.
+edited. The night's run says how many shorter paragraphs it did not
+compare.
 
 ## Links
 
