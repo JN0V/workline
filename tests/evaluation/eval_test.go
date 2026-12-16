@@ -1265,11 +1265,13 @@ func measureSetting(name string) bool {
 var evaluated = []string{"cmd", "internal", "roles", ":(exclude)roles/*/README.md", "go.mod", "tests/evaluation/cases", "tests/evaluation/replay", "tests/evaluation/*.go", "tests/conformance/fixtures/repos"}
 
 // worklineVersion is the last commit changing what is evaluated, marked when
-// the tree has changes there. tests/evaluation/schedule/run.sh counts runs by it.
+// the tree has changes in what plays or scores a case (heldOutInputs: a
+// skill or the held-out set too). tests/evaluation/schedule/run.sh counts
+// runs by it.
 func worklineVersion() string {
 	last, _ := exec.Command("git", append([]string{"-C", "../..", "log", "-1", "--format=%h", "--"}, evaluated...)...).Output()
 	v := strings.TrimSpace(string(last))
-	if dirty, _ := exec.Command("git", append([]string{"-C", "../..", "status", "--porcelain", "--"}, evaluated...)...).Output(); len(dirty) > 0 {
+	if dirty, _ := exec.Command("git", append([]string{"-C", "../..", "status", "--porcelain", "--"}, heldOutInputs...)...).Output(); len(dirty) > 0 {
 		v += "+changes"
 	}
 	return v
@@ -1284,8 +1286,7 @@ var heldOutInputs = append(slices.Clone(evaluated), "skills", "defaults", "workl
 // heldOutClean refuses held-out rows from the checkout at root when it has
 // changes in heldOutInputs: their commit would not hold what played or
 // what scored it. WORKLINE_HELDOUT_LOCAL=1 says the run is a local try,
-// its rows kept with a commit marked "+changes" when the change is in
-// what is evaluated.
+// its rows kept with a commit marked "+changes".
 func heldOutClean(root string) error {
 	if os.Getenv("WORKLINE_HELDOUT_LOCAL") == "1" {
 		return nil

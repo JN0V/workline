@@ -319,7 +319,7 @@ WORKLINE_EVAL=claude WORKLINE_JUDGE=claude:opus go test -count=3 -timeout 240m \
   `WORKLINE_EVAL_RUN` to the run it completes, with `runs` 1 (the
   workflow refuses more: its jobs would share one id).
 - A row names the commit that played, `+changes` when the tree had
-  changes in what is evaluated. `TestHeldOut` and `TestHeldOutScorer`
+  changes in what plays or scores it (`heldOutInputs`, below). `TestHeldOut` and `TestHeldOutScorer`
   refuse a tree with changes before any case plays, unless
   `WORKLINE_HELDOUT_LOCAL=1` says it is a local try: a setting, so its
   rows' fingerprint is never a measure's.
