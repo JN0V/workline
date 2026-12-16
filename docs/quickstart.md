@@ -11,7 +11,7 @@ sources:
   - roles/committer/role.yaml#settings.rewrite
   - roles/committer/role.yaml#settings.ai-max-seconds
   - roles/committer/role.yaml#personal
-checked: c86531454
+checked: cd2e26ebb
 verified: agent:claude-code
 ---
 # Quickstart

@@ -50,7 +50,7 @@ sources:
   - internal/line/states/seconds.go#Result.Times
   - internal/line/states/seconds.go#Result.OverBudget
   - defaults/routing.yaml#budgets
-checked: c86531454
+checked: cd2e26ebb
 verified: agent:documentalist
 ---
 # The commands that set up

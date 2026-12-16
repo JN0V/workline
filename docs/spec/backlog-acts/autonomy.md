@@ -2,7 +2,7 @@
 type: reference
 sources: [internal/line/issue/record/autonomy.go, roles/product-owner/role.yaml, internal/line/issue/record/backlog.go, roles/product-owner/code/productowner.go]
 status: draft
-checked: c86531454
+checked: cd2e26ebb
 verified: agent:claude-code
 ---
 # Autonomy and caps

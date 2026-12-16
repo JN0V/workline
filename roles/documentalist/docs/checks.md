@@ -1,6 +1,6 @@
 ---
 sources: [roles/documentalist/code/documentalist.go, roles/documentalist/code/ancestor.go, roles/documentalist/code/identifiers.go, roles/documentalist/code/derive.go, roles/documentalist/code/freshness.go, roles/documentalist/code/counts.go, roles/documentalist/role.yaml]
-checked: c86531454
+checked: cd2e26ebb
 verified: agent:claude-code
 judged-in-parts: ca63666
 ---
