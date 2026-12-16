@@ -1,6 +1,5 @@
 case: engine/inputs-issues-past-a-page-read
 about: "A role declaring `inputs: [issues]`, with more open issues than a page of the forge's list holds, and all within the input's cap: the task holds every one, the oldest too, and nothing is said cut."
-red: "#3013"
 given:
   repo: basic
   forge:

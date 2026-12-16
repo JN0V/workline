@@ -163,8 +163,8 @@ func readRuns(f forge.Forge) (string, error) {
 	return b.String(), nil
 }
 
-// readIssues is the open issues, of any label or none, the newest page at
-// most, newest first, a line each: number, title, labels. Newest first so
+// readIssues is the open issues, of any label or none, every page read,
+// newest first, a line each: number, title, labels. Newest first so
 // the input's cap, which cuts from the end, leaves out the oldest, never the
 // newest a role most needs before it opens another. Of any kind, not only
 // bugs, so a role about to open an issue sees one on the same subject
