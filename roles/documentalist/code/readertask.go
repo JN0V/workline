@@ -68,30 +68,41 @@ func readerHash(content string) string {
 var readerLine = regexp.MustCompile(`^reader:\s*(\S+)\s*$`)
 
 // readerRecord is the hash a page's header records it was read as, or "".
-func readerRecord(content string) string {
+func readerRecord(content string) string { return headerRecord(content, "reader") }
+
+// withRecord writes in a page's header the hash of the body it was read
+// as; a page with no header gets one, in a comment no rendering shows.
+func withRecord(content, hash string) string { return withHeaderRecord(content, "reader", hash) }
+
+// headerRecord is the hash a doc's header records under key (`reader`,
+// `weighed`), or "".
+func headerRecord(content, key string) string {
 	meta, n := docmark.Header(content)
 	if n == 0 {
 		return ""
 	}
+	line := regexp.MustCompile(`^` + regexp.QuoteMeta(key) + `:\s*(\S+)\s*$`)
 	for _, l := range strings.Split(meta, "\n") {
-		if m := readerLine.FindStringSubmatch(strings.TrimSpace(l)); m != nil {
+		if m := line.FindStringSubmatch(strings.TrimSpace(l)); m != nil {
 			return strings.Trim(m[1], `"'`)
 		}
 	}
 	return ""
 }
 
-// withRecord writes in a page's header the hash of the body it was read
-// as; a page with no header gets one, in a comment no rendering shows.
-func withRecord(content, hash string) string {
-	line := "reader: " + hash
+// withHeaderRecord writes in a doc's header the hash under key, in place
+// of the one it holds; a doc with no header gets one, in a comment no
+// rendering shows.
+func withHeaderRecord(content, key, hash string) string {
+	line := key + ": " + hash
 	_, n := docmark.Header(content)
 	if n == 0 {
 		return "<!-- workline\n" + line + "\n-->\n" + content
 	}
+	was := regexp.MustCompile(`^` + regexp.QuoteMeta(key) + `:\s*(\S+)\s*$`)
 	lines := strings.Split(content, "\n")
 	for i := 1; i < n-1; i++ {
-		if readerLine.MatchString(strings.TrimSpace(lines[i])) {
+		if was.MatchString(strings.TrimSpace(lines[i])) {
 			lines[i] = line
 			return strings.Join(lines, "\n")
 		}
