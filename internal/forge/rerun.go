@@ -160,7 +160,7 @@ func (f *Fake) QuotaKilled(r Run) (bool, error) {
 func (g *github) FailedRuns(since time.Time) ([]Run, error) {
 	var all []Run
 	for _, wf := range LineWorkflows {
-		runs, err := g.runs(fmt.Sprintf("repos/{owner}/{repo}/actions/workflows/%s/runs?status=failure", url.PathEscape(wf)), since, "")
+		runs, err := g.runs(fmt.Sprintf("repos/{owner}/{repo}/actions/workflows/%s/runs?status=failure", url.PathEscape(wf)), since)
 		if err != nil {
 			return nil, err
 		}
@@ -201,7 +201,7 @@ func (g *github) triggers(runs []Run) error {
 	if first.IsZero() {
 		return nil
 	}
-	ended, err := g.runs("repos/{owner}/{repo}/actions/runs?event=pull_request&status=completed", first.Add(-triggerLookBack), "")
+	ended, err := g.runs("repos/{owner}/{repo}/actions/runs?event=pull_request&status=completed", first.Add(-triggerLookBack))
 	if err != nil {
 		return fmt.Errorf("the pull requests' runs an apply followed unread: %w", err)
 	}
