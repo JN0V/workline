@@ -188,16 +188,14 @@ turns one off with `enforce`.
   doc judged in parts, `sources-too-wide`, `uncovered`, `claims-dropped`;
   on a draft, `ai-waits-for-ready`.
 - **Reported, and the block regenerated**: `derived-stale` (gardening, `init`).
-- **Reported, left as it is**: `derive-unclosed`, a derive marker with no end before the next block's ([#302](https://github.com/JN0V/workline/issues/302)).
+- **Reported, left as it is**: `derive-unclosed`, a derive marker with no end before the next block's.
 - **Reported; the block left for gardening**: `derived-behind` (push,
   merge request).
 - **Warned on a pull request**: `doc-too-long`, `section-too-long` of a
   user page it takes over its budget, within it on the base, its author
   asked what the addition replaces; `checked-not-ancestor`.
 - **Blocks**, a check that could not run, named in the summary on a
-  pull request, where all else is only said
-  ([decision 13](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation)):
-  what did not run is no information
+  pull request, where all else is only said: what did not run is no information
   ([principle 12](../../../docs/PRINCIPLES.md#failing-borrowing-guessing)):
   - `unknown`: a source that could not be read;
   - `setting-missing`: a budget or threshold not set, a check not run;

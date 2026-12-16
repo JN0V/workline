@@ -62,8 +62,7 @@ point, a section): split it into linked pages, as a person would.
 - Only when gardening: a merge request or a push never turns into a
   rewrite of the docs.
 - A patch still refused once asked again is said as warnings; at night
-  the job stays green, and the next run asks again
-  ([ADR-0037, amended](../../../docs/adr/0037-the-schedule-runs-every-step.md#amendment-2026-10-09-a-refused-proposal-is-said-not-failed)).
+  the job stays green, and the next run asks again.
 
 ### What the judge refuses
 

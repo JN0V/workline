@@ -88,11 +88,10 @@ that read as docs and that the role does not read, a few of each kind.
 
 ## Docs for their reader
 
-On `schedule` only
-([#193](https://github.com/JN0V/workline/issues/193)), whether user pages
-serve their reader. User pages: the docs matching `reader.pages`, but
-`reader.skip` (specs) and the records (decisions, research, history). One
-finding a page, with its lines:
+On `schedule` only, whether user pages serve their reader. User pages:
+the docs matching `reader.pages`, but `reader.skip` (specs) and the
+records (decisions, research, history). One finding a page, with its
+lines:
 
 - `reference-unlinked`: a decision (`ADR-12`), a doc of the repository or
   an issue (`#128`) named as plain text: a page named is a link; on a
@@ -117,8 +116,7 @@ finding a page, with its lines:
 ### References in the project's naming
 
 `reader.references`: what counts as a decision or issue named in prose,
-as regular expressions
-([#261](https://github.com/JN0V/workline/issues/261)).
+as regular expressions.
 
 - **Empty** (the default): `ADR-<n>` and `#<n>`.
 - **Set**: the patterns replace both; a doc of the repository is still
