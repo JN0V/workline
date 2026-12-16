@@ -2559,7 +2559,6 @@ fact	roles/product-owner/code/productowner.go	Pre	" — a closed issue is done o
 fact	roles/product-owner/code/productowner.go	Pre	"# Other open issues on the same code\n\nNot to judge in this run: given whole, as the original a duplicate would be closed against.\n\n%s"
 fact	roles/product-owner/code/productowner.go	Pre	"# The other open issues, titles only\n\nNot read in this run; a duplicate may be one of them.\n\n%s\n\n"
 fact	roles/product-owner/code/productowner.go	Pre	"%d issues wait on your answer, the most allowed (proposals-max: %d): the role reads only those you answered until fewer wait"
-fact	roles/product-owner/code/productowner.go	Pre	"%d of the issues to read left for the next run, read first then (%s): with them, the task would be over the role's context budget"
 fact	roles/product-owner/code/productowner.go	Pre	"%s (its share: %d of %d lines)"
 fact	roles/product-owner/code/productowner.go	Pre	") when it is still current and one run's work; `unready` with its reason when not.\n"
 fact	roles/product-owner/code/productowner.go	Pre	"): an agreement to it writes nothing in the body, which waits on a person to copy the sections in"

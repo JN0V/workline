@@ -304,7 +304,6 @@ var layersPending = []string{
 	"roles/developer/code (roles/developer) -> internal/runner/worktree (runner)",
 	"roles/documentalist/code (roles/documentalist) -> internal/runner/agent (runner)",
 	"roles/documentalist/code (roles/documentalist) -> internal/runner/worktree (runner)",
-	"roles/product-owner/code (roles/product-owner) -> internal/runner/agent (runner)",
 	"roles/reviewer/code (roles/reviewer) -> internal/runner/agent (runner)",
 	"roles/reviewer/code (roles/reviewer) -> internal/runner/judgemark (runner)",
 	"roles/reviewer/code (roles/reviewer) -> internal/runner/worktree (runner)",

@@ -27,6 +27,7 @@ context:
   # Estimated tokens, 711 + 0.82 a character (#235): eight issues, their
   # code (code-lines-max) and refining's instruction; real calls up to 97.6k
   # tokens in (DomoticsCore, a task of 126k characters).
+  # Past it, the task is read in parts, one answer on the whole: never refused.
   budget: 120000
 
 duties:

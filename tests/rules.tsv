@@ -807,7 +807,6 @@ closers-unread	product-owner	roles/product-owner/code/productowner.go
 dependency-cycle	product-owner	roles/product-owner/code/productowner.go
 estimates-stuck	product-owner	roles/product-owner/code/productowner.go
 input-cut	product-owner	roles/product-owner/code/productowner.go
-issues-cut	product-owner	roles/product-owner/code/productowner.go
 judge-unavailable	product-owner	roles/product-owner/code/productowner.go
 left-to-a-person	product-owner	roles/product-owner/code/productowner.go
 need-changed	product-owner	roles/product-owner/code/productowner.go

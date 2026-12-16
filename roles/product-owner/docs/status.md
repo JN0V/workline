@@ -93,8 +93,9 @@ in [tests/evaluation/cases/product-owner](../../../tests/evaluation/cases/produc
   `summary-in-plain-words`.
 - **What the trial's first week showed**: a proposal mails once,
   `proposal-on-a-*-posted-*`, `proposal-update-posts-nothing`; a run
-  reads what fits its budget, `reads-what-fits-the-budget`,
-  `over-budget-*`; no more labelled than `proposals-max`,
+  past its budget reads all its issues in parts,
+  `reads-all-its-issues-in-parts`, `over-budget-read-in-parts-not-applied`,
+  `over-budget-applied-records-the-issue-read`; no more labelled than `proposals-max`,
   `proposals-labelled-within-the-cap`, `proposals-held-labelled-later`;
   a question past the night's limit asked the night after,
   `capped-ask-*`; workline's own issues and bots left unasked,

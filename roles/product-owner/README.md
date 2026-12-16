@@ -163,9 +163,9 @@ roles:
 - **One call a run** (standard tier, context budget 120k tokens,
   estimated; [what it cost](../../docs/research/token-costs-measured.md#product-owner)):
   `issues-per-run`, `code-lines-max` and
-  `code-bytes-max` size it,
-  and a run reads only the issues that fit the budget, the rest first at
-  the next run.
+  `code-bytes-max` size it.
+  A task past the budget is read in parts, one answer on the whole:
+  no issue is left for the next run for its size.
 - A person's answer, an accepted proposal, an undo: read with no agent.
 
 ## Without AI
