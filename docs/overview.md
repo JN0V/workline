@@ -17,7 +17,7 @@ sources:
   - roles/auditor/README.md#when-what-it-costs
   - cmd/workline/init.go#initCmd
   - cmd/workline/cli.go#dispatch
-checked: 6deb4bbe5
+checked: c86531454
 -->
 # How workline works
 

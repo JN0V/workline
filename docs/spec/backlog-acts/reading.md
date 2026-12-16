@@ -2,7 +2,7 @@
 type: reference
 sources: [roles/product-owner/code/productowner.go, roles/product-owner/code/acts/ledger.go, internal/line/issue/record/opening.go]
 status: draft
-checked: 624716770
+checked: c86531454
 verified: agent:documentalist
 judged-in-parts: 87b34bc
 ---

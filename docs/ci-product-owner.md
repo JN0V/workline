@@ -6,7 +6,7 @@ sources:
   - roles/product-owner/role.yaml#levels
   - defaults/ci/github/issue-form-need.yml#name
   - defaults/routing.yaml#fail-fast
-checked: 10dd995f0
+checked: c86531454
 verified: agent:claude-code
 ---
 # The product owner in CI
