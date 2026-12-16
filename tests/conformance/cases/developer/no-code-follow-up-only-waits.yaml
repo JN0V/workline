@@ -1,5 +1,4 @@
 case: developer/no-code-follow-up-only-waits
-red: "#3026"
 about: >
   Its agent writes no code and lists only a follow-up for the product
   owner in .workline/left.yaml: a follow-up keeps nothing open, so it

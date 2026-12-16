@@ -897,11 +897,14 @@ func Post(runDir, repo string) int {
 		sugg, a.Suggested = suggested(a.Issue, refused, a.Suggested)
 		return writeBlockedAtOnce(runDir, repo, a, s, told, refusedWhy(refused), slices.Concat(sugg, leftSent(a.Issue, nil, left)), v)
 	}
-	if len(patches) == 0 && draft == nil && len(left) > 0 {
+	if open, _ := followUps(left); len(patches) == 0 && draft == nil && len(open) > 0 {
 		// No code, and its agent says why in its list of what is left,
 		// each item to who its `to` names: the reason stated, nothing to
 		// wait claim-hours for; a silent no-code keeps the wait (#1084,
 		// D5 in https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/hard-rules-audit-2026-12/developer-rules.md).
+		// A follow-up for the product owner alone keeps nothing open, so
+		// it states no reason: the silent no-code's wait, the follow-up
+		// still sent below (#3026).
 		// A list that did not read sends nothing: said so, its text shown
 		// as it came in the claim on the issue.
 		sent := leftSent(a.Issue, nil, left)
