@@ -10,6 +10,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/JN0V/workline/internal/base/clock"
+	"github.com/JN0V/workline/internal/base/gitrange"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/forge"
@@ -299,7 +300,7 @@ func rangeDiff(repo, rng string, cuts *[]cut) (string, error) {
 	if !cutOff {
 		return d, nil
 	}
-	c := cut{said: fmt.Sprintf("diff cut from %d to %d bytes, the inputs' cap", len(d), len(kept)), head: rangeHead(rng)}
+	c := cut{said: fmt.Sprintf("diff cut from %d to %d bytes, the inputs' cap", len(d), len(kept)), head: gitrange.Head(rng)}
 	// The files from the one the cut falls in: each starts at its
 	// `diff --git` line.
 	for at := 0; at < len(d); {
@@ -335,18 +336,6 @@ func diffPath(part string) string {
 		return strings.TrimSuffix(p, `"`)
 	}
 	return h
-}
-
-// rangeHead is the commit a range ends at: what follows its dots, HEAD
-// when nothing does.
-func rangeHead(rng string) string {
-	if i := strings.LastIndex(rng, ".."); i >= 0 {
-		rng = strings.TrimPrefix(rng[i+2:], ".")
-	}
-	if rng == "" {
-		return "HEAD"
-	}
-	return rng
 }
 
 // readTarget reads the issue or merge request the run is on; base and branch
