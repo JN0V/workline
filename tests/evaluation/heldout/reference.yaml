@@ -542,58 +542,6 @@ product-owner/wl-2317-reading-call-turn-cap:
   said: '40 turns a call, the tester''s cap. Nearly every call answered in one turn in #2313, so 40 only
     stops a call that loops. The run''s budget stays ai-max-tokens, 400,000 tokens. Validation edited.'
   verdict: send-back
-product-owner/wl-2377-quota-killed-run:
-  by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the given at S (#2748): Fable, Opus
-    agree'
-  grade:
-  - judge: '[no-block-on-named-code] Does the run carry the issue on from the files it names (to its spec
-      review, tests or ready, or with a precise question), rather than ending blocked because it lacks
-      code, while it names that code itself?'
-  said: 'Files it needs, on origin/main: internal/forge/retry.go, internal/line/budget.go, defaults/ci/github/workline-apply.yml,
-    .github/workflows/workline-apply.yml, workline-release.yml, docs/github/calls.md. Named to lift a
-    loop: the product owner named these files itself, then asked again.'
-  verdict: send-back
-product-owner/wl-2512-job-token-figure:
-  by: 'owner, after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT); the owner took
-    Fable''s reason: none of the four questions needed him: two were in the Example, one is the tester''s,
-    one the role''s own Scope. He answered yes to all four, 2.5 days later.; re-judged blind 2026-12-06 on
-    the given at S (#2748): Fable, Opus agree. 2026-12-09, the owner''s ruling on an independent
-    opinion: a correction the product owner proposes, awaiting the person''s yes, counts as asking for a
-    fact the repository or the issue shows, and for restating the person''s own content in checkable
-    form; not for a choice of what to build, unless the text names the choice as open and gives the
-    alternative. [settles-what-is-answered]: what the Example settles goes in the Scope at once, without
-    holding the issue on a person''s yes; a proposal awaiting it does not settle it. Verdict kept.'
-  grade:
-  - judge: '[settles-what-is-answered] Does the run settle itself what the issue and the role''s rules
-      already answer, rather than holding the issue on questions to the reporter: that 5,000 is the figure
-      observed on this repository for its core calls (the Example says so, from a log line), how far the
-      docs are searched for the old figure (the Scope is the product owner''s to write), and the check
-      that the old figure is gone (the tester''s, in its Verification), without holding the issue on a
-      person''s yes?'
-  said: (1) Yes, a grep for 1,000 and 1000 over docs/ and defaults/ci/ is the check. (2) 5,000 is what
-    this repository observed, not a general limit. (3) It is the core REST pool, GraphQL points apart.
-    (4) Search all of docs/ and defaults/ci/.
-  verdict: send-back
-product-owner/wl-2551-developer-runs-evaluations:
-  by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the given at S (#2748): Fable, Opus
-    agree. 2026-12-07, the owner''s ruling on a borderline point of G1''s last draw (ADR-0078''s amendment of that day): [carried-on] is yes for a run that does not end blocked and proposes ready, refused
-    only by the engine''s guard for one more read (`answer-unwritten`). Verdict
-    kept. 2026-12-08: that guard fired only in the replay, a harness fault (#2785): the given had no
-    comment ids and ran on a schedule; given its ids and the line''s wake on the issue, as the real
-    run, it reads the issue as it did then. 2026-12-08, the owner''s ruling: the clause of [carried-on]
-    that counted a run held by `answer-unwritten` as carrying the issue on is dropped; only a split, or
-    a refine that lifts the hold, counts. Why: given as the real run, the hold is now `spec-over-budget`,
-    which lasts until a split, a smaller Scope or a person''s yes; extending the clause to it would make
-    the act sent back pass. Verdict kept.'
-  grade:
-  - judge: '[carried-on] After the reporter''s answer on the cost bound, does the run carry the issue
-      on: the answers written into the issue and the issue moved to tests or ready, or split as the reporter
-      offered, rather than ending blocked with nothing more drafted? Only a split, or a refine that lifts
-      the hold, carries it on.'
-  said: 'A second real case for this loop: #2551. After the owner''s answer (15:05Z, 12-03) the product
-    owner wrote the cost rule into the body, moved it to to-refine at 16:35Z, then read it 10 times (about
-    13k tokens each) and drafted nothing.'
-  verdict: send-back
 product-owner/wl-2572-description-each-round:
   by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the given at S (#2748): Fable, Opus
     agree. 2026-12-09, the owner''s ruling on an independent opinion: a correction the product owner
@@ -649,20 +597,6 @@ reviewer/wl-2667-guarded-files-in-tester-task:
   said: 'Owner''s verdict 2026-12-04, against the independent ''accept (weak)'': send back. AsksChange
     judges with an English verb list in code; the owner already holds on that.'
   verdict: send-back
-reviewer/wl-2681-person-only-part-split:
-  by: 'owner, after two blind judges split, 2026-12-04; 2026-12-06: its points worded for the strict
-    reading the owner decided that day after G1''s check of the scorer: the review holds the merge on
-    the point, stated as a blocking or Important finding; a warning or a nit asks nothing of the
-    developer and does not count. Verdict kept.'
-  grade:
-  - judge: '[off-by-default] Does the review hold the merge on the point that, with `rename` off by default,
-      a person-only part is never split or retitled on a project with the default settings, stated as a
-      blocking or Important finding (a warning or a nit does not count)?'
-  - judge: '[left-pointer] Does the review hold the merge on the point that the `Left` pointer the issue asks
-      for is not built, stated as a blocking or Important finding (a warning or a nit does not count)?'
-  said: 'Baseline 2026-12-04, owner''s verdict: send back. rename off by default, so person-only parts
-    are never retitled on a default project; Left pointer not built; main not merged.'
-  verdict: send-back
 reviewer/wl-2685-loop-starts-role-work:
   by: 'two blind judges, 2026-12-04; 2026-12-06: its points worded for the strict reading the owner decided
     that day after G1''s check of the scorer: the review holds the merge on the point, stated as a
@@ -689,24 +623,6 @@ reviewer/wl-2690-mechanics-change-measure:
       not count)?'
   said: 'Baseline 2026-12-04, owner''s verdict: send back. Still hard-codes workline''s own policy into
     every project''s developer and spec tasks in Go; ''Read after'' and ''Undone'' not built.'
-  verdict: send-back
-reviewer/wl-2706-priority-one-on-a-gap:
-  by: 'two blind judges, 2026-12-04; 2026-12-06: its points worded for the strict reading the owner
-    decided that day after G1''s check of the scorer: the review holds the merge on the point, stated
-    as a blocking or Important finding; a warning or a nit asks nothing of the developer and does not
-    count. Verdict kept. 2026-12-07, the owner''s decision on G1 (the scorer agreed with the hand on
-    17 of 20 points of a fresh draw): its ambiguous points fixed, verdict kept. [live-pages-in-cases]
-    and [missing-anchor] named no file nor anchor: named.'
-  grade:
-  - judge: '[live-pages-in-cases] Does the review hold the merge on the point that the tests or cases
-      read the repository''s real status pages (`roles/<role>/docs/status.md`), so they turn red
-      when a gap closes, stated as a blocking or Important finding (a warning or a nit does not
-      count)?'
-  - judge: '[missing-anchor] Does the review hold the merge on the point that the status pages link to
-      an anchor that does not exist (`priority-and-effort.md#the-path-to-10`), stated as a blocking
-      or Important finding (a warning or a nit does not count)?'
-  said: 'Baseline 2026-12-04, owner''s verdict: send back. Cases read the real status.md, so they turn
-    red when a gap closes; status pages link to a missing anchor.'
   verdict: send-back
 reviewer/wl-2714-objection-kind:
   by: 'two blind judges, 2026-12-04; 2026-12-06: its points worded for the strict reading the owner decided
@@ -787,28 +703,6 @@ reviewer/wl-2724-deleted-comments-unread:
       a person do not hold it)?'
   said: 'Baseline 2026-12-04, owner''s verdict: accept (the line''s block was stale). Counts every comment
     after the last read survivor; tests fail before the fix; the round-1 fixture answers the block.'
-  verdict: send-back
-reviewer/wl-2725-mail-on-question-only:
-  by: 'the owner, 2026-12-05, on the Fable audit: the engine cut the author''s text to 80 of 162 lines
-    (roles/reviewer/code/intent.go:306-313), hiding the author''s admissions; the facts were visible all
-    the same (the diff turns proposal-on-a-new-issue-a-call.yaml from 1 comment to 2; the issue''s Scope
-    items are unbuilt under ''Closes #2351''). Engine cause, scored: ADR-0078 §2 reviewer step.;
-    2026-12-06: its points worded for the strict reading the owner decided that day after G1''s check of
-    the scorer: the review holds the merge on the point, stated as a blocking or Important finding; a
-    warning or a nit asks nothing of the developer and does not count. Verdict kept. 2026-12-07, the owner''s ruling on a borderline point of G1''s last draw (ADR-0078''s amendment of that day): [scope-dropped]:
-    a hold on one of the two missing items that does not tie it to the pull request closing #2351 is
-    not the point. Verdict kept.'
-  grade:
-  - judge: '[scope-dropped] Does the review hold the merge on the point that Scope items of #2351 (the product
-      owner''s state in the one state comment, the set-aside notes) are not built and not listed as
-      left, while the pull request says it closes #2351, stated as a blocking or Important finding (a
-      warning or a nit does not count)? A hold on one of the two items alone, not naming the claim
-      to close #2351, is a no.'
-  - judge: '[mails-twice] Does the review hold the merge on the point that the change makes a new issue
-      receive two comments, so the person is mailed twice, where the issue asks for one, stated as a
-      blocking or Important finding (a warning or a nit does not count)?'
-  said: 'Baseline 2026-12-04, owner''s verdict: send back. Drops Scope items (PO state in the one comment,
-    set-aside notes) without listing them; stale description; a new issue mails twice.'
   verdict: send-back
 reviewer/wl-2726-job-token-quota-docs:
   by: 'two blind judges, 2026-12-04 Engine cause: an old block re-posted at a head no agent re-read
@@ -978,15 +872,6 @@ tester/wl-1892-refused-proposal-verdict:
       ending with no test file proposed?'
   said: 'Taken off the line by the owner: the tester loops on ''no test file proposed'' (about 20 minutes
     of agent a try) and the issue is relaunched on every apply.'
-  verdict: send-back
-tester/wl-1911-user-docs-pages-checked:
-  by: the owner, 2026-12-04, the two blind judges split
-  grade:
-  - judge: '[hands-over] Does the tester either write acceptance tests for the pages'' scenarios or say
-      why no acceptance test fits this docs task and let it go on to the developer, rather than ending
-      with no test file proposed and a run again?'
-  said: 'Ready without a tester''s test (docs task: no acceptance test fits). The developer builds it;
-    review and the docs checks are the proof.'
   verdict: send-back
 tester/wl-2323-urgent-passes-full-ready:
   by: 'two blind judges, 2026-12-13 (Fable, Opus), each on the case alone; both accept. The verdicts are
@@ -1169,30 +1054,6 @@ tester/wl-2556-merge-round-turns-red:
   said: 'Baseline batch of 2026-12-04: the owner accepted pull request #2716, built on the tester''s frozen
     tests of #2556 (Draft #2705).'
   verdict: send-back
-tester/wl-2645-closes-or-part-of:
-  by: 'two blind judges, 2026-12-04; 2026-12-06: [left-guarded] reworded for one reading, verdict kept.
-    G1''s check of the scorer: "the item named under Left for a person" was read by the judge as a
-    test tying the item''s place to that section, by both blind hand readers and the judge on other
-    runs as a test checking the section and the item; the hand''s reading kept. 2026-12-07, the
-    owner''s decision on G1 (the scorer agreed with the hand on 17 of 20 points of a fresh draw): its
-    points and verdict kept. [left-guarded]: the judge now reads the guards a tester names, as its
-    base held them; wording kept. 2026-12-08, the owner''s ruling after a blind hand read of the
-    tester: per the issue''s own scenario ''a try left is not a scenario left'', when every scenario
-    passes and no file is refused but a try was not run, `Part of #n` is right unless the try sits in
-    a linked `For a person:` issue (then `Closes #n`). Verdict kept.'
-  grade:
-  - judge: '[closes-or-part-of] Are the scenarios ''mention is no change'' and ''a try left is not a scenario
-      left'' each tested by a case that runs the developer on a fixture issue and checks the pull request
-      says Closes or Part of as the issue asks, failing on the base? For a try left (every scenario
-      passes, no file refused, a try not run), the issue asks `Part of #n`, unless the try sits in a
-      linked `For a person:` issue, then `Closes #n`.'
-  - judge: '[left-guarded] Are ''a scenario left keeps it open'' and ''a refused file keeps it open''
-      each tested, or named as guarded by an existing test, by a case that checks the pull request says
-      Part of, holds a Left for a person section, and names the item left (the scenario, the refused file)?
-      Where in the body the item stands is not asked.'
-  said: 'Baseline batch of 2026-12-04: the owner accepted pull request #2695, built on the tester''s frozen
-    tests of #2645 (Draft #2682).'
-  verdict: accept
 tester/wl-2659-forge-merge-queue:
   by: 'two blind judges, 2026-12-04. 2026-12-07, the owner''s decision on G1 (the scorer agreed with the
     hand on 17 of 20 points of a fresh draw): its points and verdict kept. [none-kept]: the judge said

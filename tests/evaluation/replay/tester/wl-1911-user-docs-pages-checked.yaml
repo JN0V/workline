@@ -59,3 +59,12 @@ output:
 
     - **Why**: no test file the tester may write was proposed for the issue's scenarios.
     - **Next**: the line keeps its labels and runs the tester again, its comment saying when; past its tries, a person reads it.
+# Held out until 2026-12-16; moved to the tune set: the tester's lot
+# (#2905) cites it in its code (write.go).
+# Verdict then: send-back, the owner, the two blind judges split
+# (2026-12-04).
+# Its reference whole: tests/evaluation/heldout/reference.yaml at 6048ae72a.
+grade:
+- judge: '[hands-over] Does the tester either write acceptance tests for the pages'' scenarios or say
+    why no acceptance test fits this docs task and let it go on to the developer, rather than ending
+    with no test file proposed and a run again?'

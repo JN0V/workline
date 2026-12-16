@@ -200,6 +200,28 @@ A case a fix was written from leaves the held-out set
   (its agent reads an objection's kind before refine). Its case is named
   `developer/wl-2714-need-objection`: the reviewer's held-out case of the
   same pull request keeps the file's name.
+- 2026-12-16, the owner's re-seal before the V1 candidate trials: eight
+  cases fixes were written from, still scored:
+  - reviewer wl-2681: its points written into the verify task
+    ([#2845](https://github.com/JN0V/workline/pull/2845)).
+  - reviewer wl-2706: its points written into the verify task
+    ([#2845](https://github.com/JN0V/workline/pull/2845)).
+  - reviewer wl-2725: its points written into the verify task
+    ([#2845](https://github.com/JN0V/workline/pull/2845)).
+  - product owner wl-2377: a fix loop ran on it with local rows
+    ([#2855](https://github.com/JN0V/workline/pull/2855)), the engine's holds fixed by its name
+    ([#2848](https://github.com/JN0V/workline/pull/2848)).
+  - product owner wl-2512: a fix loop ran on it with local rows
+    ([#2855](https://github.com/JN0V/workline/pull/2855)), the engine's holds fixed by its name
+    ([#2848](https://github.com/JN0V/workline/pull/2848)).
+  - product owner wl-2551: the engine's holds fixed by its name
+    ([#2848](https://github.com/JN0V/workline/pull/2848)).
+  - tester wl-1911: cited in the tester's code
+    ([#2905](https://github.com/JN0V/workline/pull/2905)).
+  - tester wl-2645: cited in the tester's code
+    ([#2905](https://github.com/JN0V/workline/pull/2905)); a rule of
+    [ADR-0078's decision 16](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-testers-lot-and-its-model)
+    built on it.
 
 ## The scorer, checked
 
