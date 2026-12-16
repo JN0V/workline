@@ -44,9 +44,11 @@ they would set the documentalist back for what step 0 fixed.
 ### Read whole, by a judge that is not the voucher
 
 The doc as it was vouched for, and every source whole as it was at the
-commit `checked` names. Sources past the project's `whole-chars` could not
-have been read whole: that `checked` is reported unearned, with no call —
-the same as a false one.
+commit `checked` names, however large: sources past the project's
+`whole-chars` are read all the same, a size alone never a verdict. Sources
+past the judge's context window are not read, for a person, saying why.
+*Amended 2026-12-16: the owner's decision that a size never refuses nor
+blocks on its own; the `unearned` verdict is gone.*
 
 The judge is `--judge`, else `WORKLINE_JUDGE`, else the documentalist's
 `sample.judge`. Engine commits now name the agents and models whose answers
@@ -69,7 +71,7 @@ The job that holds the forge's token and no AI key (`workline sample
 vouched for", with one comment a week, edited in place on a rerun: the docs
 read, each verdict, the judge and the independence, and each proof.
 
-A `checked` found false (or unearned) labels the issue
+A `checked` found false labels the issue
 `documentalist-step-0`, which a person takes off once step 0 is passed
 again, and a merge request on `workline/documentalist/sample-<week>` puts
 that doc's `checked` back to what it was, `judged` at the commit vouched

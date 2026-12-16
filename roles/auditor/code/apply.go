@@ -82,7 +82,7 @@ func Apply(file, repo string, f forge.Forge) *Result {
 	}
 	falseOnes, standing, moved := []Read{}, []Read{}, []Read{}
 	for _, r := range res.Reads {
-		if r.Verdict != "false" && r.Verdict != "unearned" {
+		if r.Verdict != "false" {
 			continue
 		}
 		falseOnes = append(falseOnes, r)
@@ -519,8 +519,6 @@ func docLines(r Read) string {
 		for _, p := range r.Unproven {
 			fmt.Fprintf(&b, "  - %q — %s\n", p.Passage, p.Why)
 		}
-	case "unearned":
-		fmt.Fprintf(&b, "- **%s**, unearned: %s\n", r.Doc, r.Why)
 	case "not-read":
 		fmt.Fprintf(&b, "- **%s**, not read: %s\n", r.Doc, r.Why)
 	}

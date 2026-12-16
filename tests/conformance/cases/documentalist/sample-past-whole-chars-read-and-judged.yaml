@@ -1,0 +1,14 @@
+case: documentalist/sample-past-whole-chars-read-and-judged
+about: "A sampled doc whose sources at the commit `checked` names take more than `whole-chars` is read against them all the same, and judged: a size alone never says its `checked` was not earned."
+given:
+  repo: vouched
+  config: {roles: {documentalist: {settings: {whole-chars: 10}}}}
+run: {sample: [--week, 2026-W01, --judge, "fake:sample-nothing-false"]}
+expect:
+  status: pass
+  agent-calls: 1
+  findings:
+    - {rule: vouched-true, where: docs/tech/auth.md}
+  no-findings:
+    - {rule: vouched-unearned}
+    - {rule: sample-not-read}

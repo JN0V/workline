@@ -16,8 +16,8 @@ import (
 
 // What the weekly sample of the docs vouched for (ADR-0014, step 4;
 // roles/auditor/code) reads with the role's own rules: which files are docs,
-// how much of their sources may be read whole, and a quote found outside a
-// comment of a source, at the commit a doc's `checked` names.
+// a doc's sources, and a quote found outside a comment of a source, at the
+// commit a doc's `checked` names.
 
 // SettingsFrom reads the role's settings as the engine merged them.
 func SettingsFrom(merged map[string]any) (Settings, error) {
@@ -34,15 +34,11 @@ func SettingsFrom(merged map[string]any) (Settings, error) {
 // (contract.DocsSample).
 func sampleView(merged map[string]any) (docmark.SampleView, error) {
 	s, err := SettingsFrom(merged)
-	return docmark.SampleView{Sample: s.Sample, Docs: s.Docs, WholeCap: s.WholeCap()}, err
+	return docmark.SampleView{Sample: s.Sample, Docs: s.Docs}, err
 }
 
 // IsDoc says whether a path is one of the docs the settings name.
 func (s Settings) IsDoc(p string) bool { return matchAny(s.Docs, p) }
-
-// WholeCap is the cap on the characters a doc's sources may take to be
-// judged whole.
-func (s Settings) WholeCap() int { return wholeChars(s) }
 
 // at reads each repository a doc's sources are in at the commit its
 // `checked` names there.
@@ -72,9 +68,9 @@ func at(repo string, d *docmark.Doc) (*places, error) {
 }
 
 // SourcesAt is each source of a doc, whole, at the commit its `checked`
-// names, as a task shows it. fits is false past limit characters: then the
-// doc's `checked` could not have been earned by reading them (ADR-0014). An
-// error is a source that cannot be read at all.
+// names, as a task shows it. fits is false past limit characters, nothing
+// given: the sample asks with no limit, a size alone never saying a
+// `checked` was not earned. An error is a source that cannot be read at all.
 func SourcesAt(repo string, d *docmark.Doc, limit int) (evidence []string, fits bool, err error) {
 	pl, err := at(repo, d)
 	if err != nil {

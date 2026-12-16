@@ -16,6 +16,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 	"sort"
@@ -97,8 +98,7 @@ type Read struct {
 	Previous map[string]string `json:"previous,omitempty"` // what it was before
 	By       []string          `json:"vouched-by,omitempty"`
 	// Verdict: true, false (a passage proven false), unproven (passages
-	// said false, none proven), unearned (its sources do not fit whole), or
-	// not-read.
+	// said false, none proven), or not-read.
 	Verdict      string  `json:"verdict"`
 	Why          string  `json:"why,omitempty"`
 	Judge        string  `json:"judge,omitempty"`
@@ -314,7 +314,7 @@ func draw(o Options, res *Result) error {
 	res.Summary = fmt.Sprintf("%s: no doc vouched for", week)
 	if len(cands) > 0 {
 		var parts []string
-		for _, v := range []string{"true", "false", "unearned", "unproven", "not-read"} {
+		for _, v := range []string{"true", "false", "unproven", "not-read"} {
 			if tally[v] > 0 {
 				parts = append(parts, fmt.Sprintf("%d %s", tally[v], v))
 			}
@@ -545,14 +545,6 @@ func movedOnHead(repo string, heads []string, f string, checked map[string]strin
 	return false, nil, nil
 }
 
-// earnedInParts: the doc, as vouched for, records it was judged in parts at
-// the commit its `checked` names, as the documentalist writes it when its
-// parts supported every line stating something (#482).
-func earnedInParts(d *docmark.Doc) bool {
-	at, checked := d.JudgedInParts, d.Checked[""]
-	return len(d.Checked) == 1 && len(at) >= 7 && len(checked) >= 7 && (strings.HasPrefix(at, checked) || strings.HasPrefix(checked, at))
-}
-
 // verifiedByAgent: the doc's header says the documentalist vouched for it.
 func verifiedByAgent(content string) bool {
 	meta, _ := docmark.Header(content)
@@ -611,20 +603,12 @@ func (rd *reader) readOne(c candidate) Read {
 		r.Verdict, r.Why = "not-read", "the doc cannot be read as it was vouched for, for a person"
 		return r
 	}
-	evidence, fits, err := contract.BuiltinDocsSample().SourcesAt(repo, d, s.WholeCap)
-	switch {
-	case err != nil:
+	// Its sources whole, however large: a size alone never says a
+	// `checked` was not earned, judged in parts or whole. Sources the
+	// judge's model cannot hold leave the doc not read, for a person.
+	evidence, _, err := contract.BuiltinDocsSample().SourcesAt(repo, d, math.MaxInt)
+	if err != nil {
 		r.Verdict, r.Why = "not-read", err.Error()+missingWords(rd.o.Forge, err)+"; for a person"
-		return r
-	case !fits && earnedInParts(d):
-		// Its parts supported every line stating something (#482): earned,
-		// though no task could read its sources whole, nor can this one.
-		r.Verdict = "not-read"
-		r.Why = fmt.Sprintf("its `checked` was earned once judged in parts (`judged-in-parts` at the same commit): its sources take more than the %d characters the sample reads whole (whole-chars), so it is not read here; for a person to read against them", s.WholeCap)
-		return r
-	case !fits:
-		r.Verdict = "unearned"
-		r.Why = fmt.Sprintf("its sources at the commit `checked` names take more than the %d characters a doc's sources may take to be read whole (whole-chars): that `checked` could not have been earned (ADR-0014, step 0)", s.WholeCap)
 		return r
 	}
 	if spec == "" || spec == "none" {
@@ -670,6 +654,10 @@ func (rd *reader) readOne(c candidate) Read {
 		r.Independence = fmt.Sprintf("%s (%s → %s)", level, strings.Join(c.by, ", "), orUnknown(call.Agent, call.Model))
 	}
 	switch {
+	case agent.PastWindow(err):
+		// The one physical limit: not an outside service failing.
+		r.Verdict, r.Why = "not-read", "its sources with the doc are past the judge's context window ("+err.Error()+"): not read; for a person to read against them"
+		return r
 	case errors.Is(err, agent.ErrUnavailable):
 		r.Verdict, r.Why = "not-read", "the judge could not answer: "+err.Error()+"; for a person"
 		return r
@@ -866,8 +854,6 @@ func findings(r Read) []verdict.Finding {
 				Message: fmt.Sprintf("said false, not proven: %q — %s; for a person (%s%s)", p.Passage, p.Why, at, who)})
 		}
 		return out
-	case "unearned":
-		return []verdict.Finding{{Rule: "vouched-unearned", Where: r.Doc, Message: r.Why + "; " + at}}
 	}
 	return []verdict.Finding{{Rule: "sample-not-read", Where: r.Doc, Message: r.Why + "; " + at}}
 }

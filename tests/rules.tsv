@@ -583,7 +583,6 @@ sample-tokens	sample	roles/auditor/code/sample.go
 sample-window	sample	roles/auditor/code/sample.go
 vouched-false	sample	roles/auditor/code/sample.go
 vouched-true	sample	roles/auditor/code/sample.go
-vouched-unearned	sample	roles/auditor/code/sample.go
 vouched-unproven	sample	roles/auditor/code/sample.go
 act-false	sample	roles/auditor/code/verdict.go
 act-stands	sample	roles/auditor/code/verdict.go
