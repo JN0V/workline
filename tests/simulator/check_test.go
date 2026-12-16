@@ -39,12 +39,16 @@ func (f *failure) String() string {
 // an open issue of the line, "acted, nothing to run" first, is no status.
 // An issue the line blocks for a person, its reason written on it — a
 // claim that wrote no code, code said lacking twice, no test possible
-// left unsettled, machine errors past the budget — waits on them.
+// left unsettled, machine errors past the budget — waits on them. One
+// whose count or clock the product owner was asked to weigh, and gave
+// no answer on, or no product owner reads, stays as it is: it waits on
+// that judgement.
 // TestOracleRulesExist fails when the engine no longer has one of them.
 var (
 	dueRules     = []string{"state-wakes", "reconcile-left"}
 	waitingRules = []string{"state-blocked-quiet", "state-blocked-seen", "state-waits", "state-room", "repro-waits", "state-review-missing",
-		"no-code-spent", "needs-spent", "no-test-unsettled", "machine-error-spent", "backstop-crossed", "backstop-waits"}
+		"no-code-spent", "needs-spent", "no-test-unsettled", "machine-error-spent", "backstop-crossed", "backstop-waits",
+		"weigh-unanswered", "weigh-unasked"}
 	notStatus = []string{"state-acted"}
 )
 
