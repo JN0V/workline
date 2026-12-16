@@ -76,7 +76,10 @@ func fitTitle(title, body, role string, draft bool) (string, string) {
 		return title, body
 	}
 	if title != "" {
-		body = strings.TrimRight(body, "\n") + fmt.Sprintf("\n\nThe title proposed, %q, runs %d characters, past the %d a squash leaves within the committer's subject: replaced by the role's own; retitle it as you merge.\n",
+		if body = strings.TrimRight(body, "\n"); body != "" {
+			body += "\n\n"
+		}
+		body += fmt.Sprintf("The title proposed, %q, runs %d characters, past the %d a squash leaves within the committer's subject: replaced by the role's own; retitle it as you merge.\n",
 			title, len([]rune(title)), limit)
 	}
 	return DefaultTitle(role), body

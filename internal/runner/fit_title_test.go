@@ -17,6 +17,9 @@ func TestFitTitleSaysTheTitleReplaced(t *testing.T) {
 	if title, body := fitTitle("fix: short", "b", "tester", true); title != "fix: short" || body != "b" {
 		t.Errorf("a title that fits: %q, %q", title, body)
 	}
+	if _, body := fitTitle(long, "", "tester", false); !strings.HasPrefix(body, "The title proposed, ") {
+		t.Errorf("an empty body: %q", body)
+	}
 	if _, body := fitTitle("", "b", "tester", false); body != "b" {
 		t.Errorf("no title: body %q", body)
 	}
