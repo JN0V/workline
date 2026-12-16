@@ -996,9 +996,10 @@ readies, blocks nothing on the number.
 - **Answered**: its `weigh` act, `go` true or false, `person` true only
   when a person must decide, its `why` one line; kept in the record
   (`state-weighed`), acted on at the issue's next step.
-- **No product owner routed on `issue`**, or no answer: it stays as it
-  is, said (`weigh-unasked`, `weigh-unanswered`); nothing is done on
-  the number alone.
+- **No product owner routed on `issue`**, left out of the run by
+  `--input skip`, or no answer: it stays as it is, said
+  (`weigh-unasked`, `weigh-unanswered`); nothing is done on the number
+  alone.
 - **Its run failed** (its agent unavailable, its answer unread): that
   answered nothing, and the question is not spent. The error is counted
   in the record's `weigh.errors`, said on the issue (`weigh-failed`);

@@ -414,6 +414,9 @@ func byState(res *Result, cfg *routing.Config, o runner.Options, event string, s
 	case step == nil:
 		res.Summary = fmt.Sprintf("%s: %s wakes no role: %s", event, where, res.Findings[len(res.Findings)-1].Message)
 	case !slices.Contains(steps, step.role):
+		if step.weigh {
+			weighSkipped(res, o.Target.ID)
+		}
 		res.Summary = fmt.Sprintf("%s: %s's step, the %s, left out by --input %s", event, where, step.role, SkipInput)
 	case o.Inputs[ReconcileInput] == "list":
 		// Asked only whether its step is due: the job that moved its state
@@ -773,6 +776,12 @@ func reconcile(res *Result, cfg *routing.Config, o runner.Options) *Result {
 			res.Status = worst(res.Status, verdict.Block)
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "state-unread", Where: where, Message: err.Error()})
 			continue
+		}
+		if step != nil && step.weigh && leftOut(o, step.role) {
+			// Its question is the product owner's, left out of this run:
+			// not asked, as the event path refuses it.
+			weighSkipped(res, is.ID)
+			step = nil
 		}
 		if step == nil && block == nil {
 			if !left {

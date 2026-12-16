@@ -23,6 +23,7 @@ import (
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/states/routing"
+	"github.com/JN0V/workline/internal/runner"
 )
 
 // Weigh is the product owner's judgement the line asked on an issue: Key
@@ -113,6 +114,27 @@ func weighOn(res *Result, cfg *routing.Config, rec Record, had bool, s routing.S
 	}
 	return nil, &stateStep{role: record.Keeper, write: StateWrite{Issue: id, Record: next}, rec: rec, from: s,
 		inputs: inputs, weigh: true}
+}
+
+// leftOut says whether role is among the steps --input skip leaves out
+// of the run of o.
+func leftOut(o runner.Options, role string) bool {
+	return o.Inputs[SkipInput] != "" && slices.Contains(strings.Split(o.Inputs[SkipInput], ","), role)
+}
+
+// weighSkipped says on issue id that the product owner, left out of this
+// run by --input skip, is not asked: its question unsaid, the issue
+// stays as it is, as with no product owner routed.
+func weighSkipped(res *Result, id int) {
+	where := fmt.Sprintf("#%d", id)
+	for i, f := range slices.Backward(res.Findings) {
+		if f.Rule == "state-weigh" && f.Where == where {
+			crossed := strings.TrimSuffix(f.Message, "; the "+roleSaid(record.Keeper)+" weighs it")
+			res.Findings[i] = verdict.Finding{Rule: "weigh-unasked", Level: "info", Where: where,
+				Message: fmt.Sprintf("%s; the %s is left out by --input %s, who would weigh it: it stays as it is, nothing done on the number alone", crossed, roleSaid(record.Keeper), SkipInput)}
+			return
+		}
+	}
 }
 
 // weighAnswer reads the product owner's answer on issue id in its run's

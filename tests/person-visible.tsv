@@ -3462,3 +3462,4 @@ fact	internal/line/states/weigh.go	weighOn	"the %s's last run on it failed (%s):
 fact	internal/line/states/weigh.go	weighed	"asked again after the back-off"
 fact	internal/line/states/weigh.go	weighed	"its tries are spent: a person decides at the next run"
 fact	internal/line/states/weigh.go	weighed	"the %s's run on it failed (%s), which answered nothing: %s"
+fact	internal/line/states/weigh.go	weighSkipped	"%s; the %s is left out by --input %s, who would weigh it: it stays as it is, nothing done on the number alone"

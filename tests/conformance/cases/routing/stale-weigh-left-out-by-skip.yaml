@@ -1,0 +1,31 @@
+case: routing/stale-weigh-left-out-by-skip
+about: >
+  A run told to leave the product owner out runs no product owner. Given
+  #3 in Ready past its age (30 days, shipped), its Scope naming a
+  function no longer in the code, and the product owner routed on
+  issue, When the reconcile runs with the product owner and the
+  developer left out (--input skip), Then it does not wake the product
+  owner on #3 to weigh it: no agent is called, it says the product owner
+  is left out of this run, and #3 stays in Ready as it is.
+given:
+  repo: tested
+  config:
+    routing: {events: {issue: [product-owner, developer]}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply a list"
+        labels: ["workline:ready"]
+        labeled: {"workline:ready": "2026-09-01T09:00:00Z"}
+        body: "## Need\n\nI want to multiply a list.\n\n## Scope\n\n- `lib.sh`: `multiply_all()` beside `add()`.\n"
+run: {route: reconcile, open-merge-request: true, ai: "fake:weigh-stale-holds", input: {skip: "product-owner,developer"}}
+expect:
+  status: pass
+  agent-calls: 0
+  findings:
+    - {rule: weigh-unasked, level: info, where: "#3", message: "in ready since 2026-09-01, past its age of 30 days (routing.stale), and its Scope names `multiply_all()`, no longer in the code; the product owner is left out by --input skip, who would weigh it: it stays as it is, nothing done on the number alone"}
+  no-findings: [{rule: state-weigh}, {rule: state-weighed}, {rule: state-stale}]
+  forge:
+    issues:
+      - id: 3
+        labels: ["workline:ready"]
