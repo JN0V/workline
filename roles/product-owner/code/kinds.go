@@ -33,7 +33,8 @@ func unkinded(is forge.Issue, st *record.State) bool {
 }
 
 // kindMode is the kind act's mode in this run, and its weigh-at: how
-// many issues a run reads for their kind alone.
+// many issues a run reads for their kind alone, a pace on reading, never
+// a cut on the kinds it sets.
 func kindMode(cfg record.Config) (mode string, max int) {
 	for _, m := range acts.Modes(cfg, nil) {
 		if m.Kind == kindTask {

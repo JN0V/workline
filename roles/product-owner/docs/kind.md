@@ -73,9 +73,10 @@ changes. A light read gives it a kind
   (`workline:developing`), then ready or at its tests
   (`workline:needs-tests`); then the backlog's order.
   Gardening runs only, never a run woken for one issue.
-- **How many**: the act's `weigh-at`, less the issues read in full this
-  run with no kind; the others are read at the next runs. None while the
-  act is `off`.
+- **How many**: a pace on reading, never a cut on the kinds it sets:
+  the act's `weigh-at`, less the issues read in full this run with no
+  kind, is what one run's task holds; the others are read at the next
+  runs, first those a merge waits on. None while the act is `off`.
 - **One call**: beside the full read when there is one; else a task of
   its own, `kind`, with a short instruction
   ([prompts/tasks/kind.md](../prompts/tasks/kind.md)). It answers `kind` or

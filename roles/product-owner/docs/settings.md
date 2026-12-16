@@ -95,6 +95,9 @@ of acts a run, never a wall:
 
 An empty cell is the `normal` value. `ask.rounds` also bounds the
 revisions a person's comments get: the first draft and two more.
+`kind.weigh-at` is also a pace on reading, never a cut on acts: that
+many issues read for their kind alone a run, the others at the next
+runs ([its light read](kind.md#issues-it-read-before)).
 
 ## How long a question waits
 

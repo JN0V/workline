@@ -129,7 +129,7 @@ settings:
     milestone: {mode: off, weigh-at: 10}  # an issue put in a release's milestone; one that slipped moved by the engine
     order: {mode: off, weigh-at: 10}  # an issue's priority, workline:priority/1 to /4; a person's kept
     effort: {mode: off, weigh-at: 10}  # an issue's effort, once, on code the run read; where `effort` says it is kept (ADR-0040)
-    kind: {mode: act, weigh-at: 10}   # bug, feature or task, on an issue no kind label tells, or the role's own guess; a person's change kept
+    kind: {mode: act, weigh-at: 10}   # bug, feature or task, on an issue no kind label tells, or the role's own guess; a person's change kept; weigh-at also paces its light read: that many issues a run, the rest read at the next runs
     size: {mode: act, weigh-at: 3}    # the tier large, ×2 every size target of an issue's runs, when its need is one no part proves apart; x-large a person's (ADR-0064)
     close-obsolete: {mode: off, weigh-at: 3, days: 7, exempt: [pinned, security]}  # announcements and closings together
     split: {mode: off, weigh-at: 2}   # a need too big for one issue split into 2 to 6, linked to it (ADR-0022)
