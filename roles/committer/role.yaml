@@ -35,8 +35,11 @@ settings:
   subject-max: 72
   body-max-lines: 12
   types: [feat, fix, docs, test, refactor, perf, build, ci, chore, revert]
-  # Internal references that mean nothing outside the project (AC-3, F-NEW-1, L-019...).
-  # Forbidden in the subject; allowed in a trailer at the end (`Refs: AC-3`).
+  # Internal references that mean nothing outside the project: a ticket key
+  # (PROJ-123), a criterion (AC-3), a finding (F-NEW-1, L-019...).
+  # Forbidden in the subject; allowed in a trailer at the end (`Refs: PROJ-123`).
+  # A project that wants its keys in subjects adds their pattern to
+  # internal-codes-allow-patterns ('PROJ-[0-9]+'), with the role's own.
   internal-codes: ['\b[A-Z]{1,4}(-NEW)?-[0-9]+\b']
   # Codes with no dash (F207, a function) are as often public names (nRF52):
   # without AI they block, for a person; with AI, the agent judges, and keeps

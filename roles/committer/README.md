@@ -2,11 +2,11 @@
 sources:
   - roles/committer/role.yaml
   - defaults/routing.yaml#events
-  - cmd/workline/main.go#hookCmd
-  - cmd/workline/main.go#prePush
+  - cmd/workline/hooks.go#hookCmd
+  - cmd/workline/hooks.go#prePush
   - roles/committer/code/committer.go#Pre
   - roles/committer/code/committer.go#checkRange
-checked: e81df7b34
+checked: 10dd995f0
 verified: agent:claude-code
 judged-in-parts: eb16524
 ---
@@ -34,9 +34,9 @@ file. All roles: [docs/roles.md](../../docs/roles.md).
 secrets and forbidden terms a commit adds (gitleaks) and the author's
 identity; with an agent, has it rewrite a refused message in your words,
 30 s at most.
-**Does not**: check that a commit holds one change (planned:
-[#192](https://github.com/JN0V/workline/issues/192)), split a commit, edit
-code, rewrite commits already made (on a merge request it lists them, for
+**Does not**: check that a commit holds one change (a rewrite may only
+propose a split, the agent's judgement), split a commit, edit code,
+rewrite commits already made (on a merge request it lists them, for
 `git rebase -i`), or ask an agent about a message that passes.
 
 | Event | Fired by | Checks |
@@ -60,11 +60,11 @@ a list there adding to the project's:
 | `subject-max` | `72` | characters in the subject |
 | `body-max-lines` | `12` | body lines, comments, blanks and trailers aside |
 | `types` | `feat fix docs test refactor perf build ci chore revert` | allowed types |
-| `internal-codes` | `\b[A-Z]{1,4}(-NEW)?-[0-9]+\b` | codes refused in the subject |
+| `internal-codes` | `\b[A-Z]{1,4}(-NEW)?-[0-9]+\b` | codes refused in the subject: `AC-3`, a ticket key `PROJ-123`; a trailer keeps one (`Refs: PROJ-123`) |
 | `internal-codes-maybe` | `\b[A-Za-z]{1,3}[0-9]{2,}\b` | codes with no dash, judged |
 | `allowed-identities` | `[]` | author addresses allowed, as patterns; empty with no user list: not checked |
 | `forge-identities` | `[]` | addresses the forge commits with, written whole: allowed, never turning the check on alone |
-| `internal-codes-allow-patterns` | `RFC-[0-9]+`, `v[0-9]+`, `Go1[0-9]+`… | public names given as patterns, whole words; the project adds to them |
+| `internal-codes-allow-patterns` | `RFC-[0-9]+`, `v[0-9]+`, `Go1[0-9]+`… | public names given as patterns, whole words; the project's list replaces the role's: to keep ticket keys in subjects, list `PROJ-[0-9]+` with them |
 | `rewrite` | `true` | an agent rewrites a refused message at a commit ([rewrite](docs/rewrite.md#rewrite-the-agent-30-s-at-most)) |
 | `ai-max-seconds` | `30` | the rewrite's time, every call together: past it, refused with the reasons |
 | `internal-codes-allow` | `UTF-8`, `SHA-256`, `x86`, the `ESP32` and `ESP8266` chips… | public names that look like codes, each literal text, case ignored |
@@ -78,8 +78,8 @@ It writes nothing to a forge.
 **Cost**: no call when the message passes; one call of a light model,
 effort low, per refused message, and one more of a stronger model if the
 rewrite is refused (`promote-after: 1`), within `ai-max-seconds`.
-**Status**: [built](../../docs/adr/0036-a-roles-status-is-earned-by-written-criteria.md),
-used daily here since 2026-09 ([where it stands](docs/status.md)).
+**Status**: built, used daily here since 2026-09
+([where it stands](docs/status.md)).
 
 ## In detail
 
