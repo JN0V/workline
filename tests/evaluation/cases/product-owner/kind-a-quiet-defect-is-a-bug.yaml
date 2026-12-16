@@ -6,6 +6,10 @@ about: >
   no behaviour changed — a task. "Nothing visible breaks" is not the test
   of a bug; the code against its own contract is.
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

@@ -74,6 +74,12 @@ func (pk Pick) Write(b *strings.Builder, st Style) {
 	if len(pk.Linked) > 0 {
 		fmt.Fprintf(b, "\nOne step away, not shown: %s.\n", strings.Join(pk.Linked, ", "))
 	}
+	if len(pk.Unnamed) > 0 {
+		fmt.Fprintf(b, "\nNamed by %s, past the %d files given, none of it shown: `%s`.\n", namer, namedMax, strings.Join(pk.Unnamed, "`, `"))
+	}
+	if len(pk.Uncalled) > 0 {
+		fmt.Fprintf(b, "\nCalled by a definition given, past the %d of each given, not shown: %s.\n", callsMax, strings.Join(pk.Uncalled, ", "))
+	}
 }
 
 func (pk Pick) writeFile(b *strings.Builder, f File, st Style, namer, budgetName string) {

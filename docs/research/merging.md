@@ -132,7 +132,7 @@ Where in workline would a written merge policy live?
 ## Inside workline
 
 - **Its texts say it never merges**: [principle 1](../PRINCIPLES.md),
-  [concepts.md](../concepts.md#people), [ADR-0011], [ADR-0020].
+  [concepts.md, now overview.md](../overview.md#people), [ADR-0011], [ADR-0020].
 - **A green check is not a pass**: with no agent, the documentalist only
   lists docs; a run may end `human` or `blocked-external`; the reviewer's
   AI findings only warn here. A policy reads the verdicts.

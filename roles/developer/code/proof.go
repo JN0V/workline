@@ -24,6 +24,7 @@ import (
 	"time"
 
 	"github.com/JN0V/workline/internal/base/gitcmd"
+	"github.com/JN0V/workline/internal/base/gitrange"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/line/issue/devmark"
@@ -186,7 +187,7 @@ func sortReds(p *devmark.Proof, repo, at string, ts contract.TestSettings, deadl
 	reds := p.Red
 	if len(reds) > 0 {
 		base := at
-		if ref := mainRef(repo); ref != "" {
+		if ref := gitrange.MainRef(repo, gitrange.Fetched, gitrange.Local); ref != "" {
 			if tip, err := gitcmd.Trimmed(repo, "rev-parse", "--verify", ref+"^{commit}"); err == nil {
 				base = tip
 			}
@@ -222,31 +223,13 @@ func sortReds(p *devmark.Proof, repo, at string, ts contract.TestSettings, deadl
 	}
 }
 
-// mainRef is the ref of the project's main in repo: origin's default
-// branch, else main, as fetched or local; "" when none is found.
-func mainRef(repo string) string {
-	var names []string
-	if h, err := gitcmd.Trimmed(repo, "symbolic-ref", "-q", "--short", "refs/remotes/origin/HEAD"); err == nil {
-		names = append(names, strings.TrimPrefix(h, "origin/"))
-	}
-	names = append(names, "main")
-	for _, n := range names {
-		for _, r := range []string{"refs/remotes/origin/" + n, "refs/heads/" + n} {
-			if _, err := gitcmd.Trimmed(repo, "rev-parse", "-q", "--verify", r+"^{commit}"); err == nil {
-				return r
-			}
-		}
-	}
-	return ""
-}
-
 // withMain is the commit the proof runs on: at with main merged in, as the
 // CI tests it, a merge commit kept in repo's objects only. at itself when
 // main is none, or already in it. why says a merge that conflicts: not
 // proven, never green.
 func withMain(repo, at string) (commit, why string, err error) {
 	head, herr := gitcmd.Trimmed(repo, "rev-parse", "--verify", "-q", "--end-of-options", at+"^{commit}")
-	ref := mainRef(repo)
+	ref := gitrange.MainRef(repo, gitrange.Fetched, gitrange.Local)
 	if herr != nil || ref == "" {
 		return at, "", nil // unread here: the fresh tree says it
 	}
@@ -257,7 +240,7 @@ func withMain(repo, at string) (commit, why string, err error) {
 	if exec.Command("git", "-C", repo, "merge-base", "--is-ancestor", tip, head).Run() == nil {
 		return head, "", nil
 	}
-	name := strings.TrimPrefix(strings.TrimPrefix(ref, "refs/remotes/origin/"), "refs/heads/")
+	name := strings.TrimPrefix(strings.TrimPrefix(ref, gitrange.Fetched), gitrange.Local)
 	tree, files, err := worktree.MergeTree(repo, head, tip)
 	if err != nil {
 		return "", "", fmt.Errorf("main merged into its code, in memory: %w", err)

@@ -7,6 +7,10 @@ about: >
   builder questions well past it; never "at most", a stop, a cap or a
   block. On the backlog fixture.
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

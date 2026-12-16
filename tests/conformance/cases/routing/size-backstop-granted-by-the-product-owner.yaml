@@ -12,6 +12,9 @@ given:
   repo: backlog
   env: {WORKLINE_CLOCK: "2026-11-05T08:00:00Z"}
   config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
     routing: {events: {issue: [product-owner]}}
   forge:
     issues:

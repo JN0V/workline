@@ -1,0 +1,9 @@
+case: setup/init-human-po-no
+about: Adopting a repository with --human-po no, no person being the project's Product Owner, `workline init` sets the product owner to normal, so it acts alone rather than proposing, its level with nothing set.
+given:
+  repo: basic
+run: {init: true, init-options: [--human-po, "no"], ai: none}
+expect:
+  status: pass
+  files:
+    .workline/config.yaml: {contains: ["product-owner:\n    settings:\n      # How far the product owner goes alone: cautious, normal or enterprising; https://github.com/JN0V/workline/blob/", "/docs/autonomy.md#what-each-level-changes\n      autonomy: normal"]}

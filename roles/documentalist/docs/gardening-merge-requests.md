@@ -58,7 +58,7 @@ Run with `--open-merge-request` (the CI templates' scheduled jobs):
 - a gardening task's patch goes on a branch of its own,
   `workline/documentalist/<task>`, with a merge request titled after the
   task, short enough for a squash's ` (#N)`
-  ([the squash title](../../committer/docs/squash-title.md)); running the
+  ([the squash title](../../committer/README.md#the-squash-title)); running the
   task again updates it
   ([ADR-0006](../../../docs/adr/0006-gardening-opens-one-merge-request-per-task.md));
 - while `max-open-merge-requests` of them wait for review, gardening

@@ -1,6 +1,10 @@
 case: forge/gitlab-member-is-insider
 about: On GitLab, an issue opened by a member of the project with the Planner role or above is a person of the project's — refined in its body, not proposed to its reporter; who is of the project is read from the project's members and their access level.
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     members:

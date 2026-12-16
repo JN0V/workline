@@ -8,7 +8,11 @@ about: >
   v2.3, left open, is out already (`v2.3.0`); so v2.5.
 given:
   repo: backlog
-  config: {merge: {autonomy: enterprising}}
+  config:
+    merge: {autonomy: enterprising}
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git tag v2.3.0 && git branch release/v2.4 && git push -q origin main release/v2.4 --tags"
   forge:

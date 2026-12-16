@@ -1,6 +1,10 @@
 case: product-owner/description-revised-for-a-comment
 about: "A text on top the role rewrote in plain words, under an earlier engine, is its own until a person edits it (ADR-0039, amended): when a person of the project comments on what it proposed, the agent is told its Need draft and that text are among what it may rewrite, and the new Need is written, the text taken from the top; with no comment, the Need it drafted is kept and nothing is written."
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

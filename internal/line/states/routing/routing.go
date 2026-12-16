@@ -69,6 +69,32 @@ func (c *Config) Stalled() int {
 	return *c.StalledHours
 }
 
+// guardsKept refuses a project's guard against a loop written 0 or less:
+// never read as none, nor passed over in silence for the shipped number.
+func guardsKept(data []byte, shipped Config) error {
+	var written struct {
+		Routing struct {
+			MaxHops      *int `yaml:"max-hops"`
+			MaxHandoffs  *int `yaml:"max-handoffs"`
+			ReconcileMax *int `yaml:"reconcile-max"`
+		} `yaml:"routing"`
+	}
+	if err := yaml.Unmarshal(data, &written); err != nil {
+		return fmt.Errorf(".workline/config.yaml: %w", err)
+	}
+	r := written.Routing
+	for _, g := range []struct {
+		key     string
+		n       *int
+		shipped int
+	}{{"max-hops", r.MaxHops, shipped.MaxHops}, {"max-handoffs", r.MaxHandoffs, shipped.MaxHandoffs}, {"reconcile-max", r.ReconcileMax, shipped.ReconcileMax}} {
+		if g.n != nil && *g.n <= 0 {
+			return role.ConfigErrorf("routing.%s: %d is not taken: it guards against a loop and keeps a number above 0 (%d shipped); write one, or leave it out for the shipped one", g.key, *g.n, g.shipped)
+		}
+	}
+	return nil
+}
+
 // Load returns the shipped routing with the project's changes applied.
 func Load(repo string) (*Config, error) {
 	var c Config
@@ -87,6 +113,9 @@ func Load(repo string) (*Config, error) {
 	}
 	if err := yaml.Unmarshal(data, &project); err != nil {
 		return nil, fmt.Errorf(".workline/config.yaml: %w", err)
+	}
+	if err := guardsKept(data, c); err != nil {
+		return nil, err
 	}
 	if p := project.Routing; p != nil {
 		for event, steps := range p.Events {

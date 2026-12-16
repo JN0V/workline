@@ -1,6 +1,10 @@
 case: product-owner/ready-reads-a-persons-text-on-top
 about: "A person's text on top, with no Need section, is the Need, a person's (ADR-0039, amended): the engine reads it so, with no agent and nothing recorded — the task says it, and an issue whose other sections are there and a person's moves to ready. A role's text on top, an import no person edited, is no Need: ready is refused, the Need named missing."
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

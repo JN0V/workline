@@ -1,0 +1,14 @@
+case: documentalist/checked-of-main-merged-in-passes-a-push
+about: "A branch already pushed merges main in, and main holds a doc whose `checked` names a commit of main: the push passes. `checked` is judged against the default branch as fetched, origin's main, never against the tip the push replaces, which lacks main's commits."
+given:
+  repo: documented
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+    - "git checkout -qb notes && echo notes > NOTES.md && git add NOTES.md && git commit -qm 'docs: notes' && git push -q origin notes"
+    - "git checkout -q main && sed -i 's/3600/7200/' src/auth/token.go && git commit -qam 'feat(auth): keep users signed in for two hours'"
+    - "sed -i \"s/one hour/two hours/; s/^checked: .*/checked: $(git rev-parse --short HEAD)/\" docs/tech/auth.md && git commit -qam 'docs: follow tokens lasting two hours' && git push -q origin main"
+    - "git checkout -q notes && git merge -q --no-edit origin/main"
+run: {role: documentalist, event: pre-push, input: {range: "HEAD ^HEAD^1 ^HEAD^2"}, ai: none}
+expect:
+  status: pass
+  no-findings: [{rule: checked-not-ancestor}]

@@ -32,7 +32,7 @@ func TestPickFolderReadsAPathGitQuotes(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	dir, files, err := pickFolder(repo, Settings{Paths: []string{"tests/**"}}, History{}, nil)
+	dir, files, _, err := pickFolder(repo, Settings{Paths: []string{"tests/**"}}, History{}, nil)
 	if err != nil || dir != filepath.ToSlash(filepath.Dir(odd)) || !slices.Equal(files, []string{odd}) {
 		t.Errorf("pickFolder = %q, %q, %v; want the folder of %q", dir, files, err, odd)
 	}

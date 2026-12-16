@@ -1,0 +1,28 @@
+case: reviewer/spec-finding-on-the-text-on-top-named
+about: >
+  An imported issue whose text on top, above its sections, is in code
+  words: the reviewer's important finding lies there. Its record names
+  where, the text on top, by a name no heading holds (`+top`), so the
+  product owner is told which text to answer, never a finding in no
+  place, nor a section headed Description taken for it. That
+  text the role's, no person having edited it, its comment says the
+  product owner rewrites it.
+given:
+  repo: reviewed
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-yes.yaml"}
+  forge:
+    issues:
+      - id: 4
+        title: The mean of no values
+        body: "- LO-7: **Mean of none.** `Average([]float64{})` divides by `len(xs)`: NaN since MEM-2.\n\nOpened from `docs/ROADMAP.md`, lines 12 to 12 by the product-owner role.\n\n<!-- workline:import=docs/ROADMAP.md:8cb33ff0b4ae -->\n\n## Need\n\n<!-- workline:draft -->\n\nAverage gives 0 for an empty list.\n\n## Verification\n\nA test of Average on [] expects 0.\n\n## Validation\n\n- **Empty list:** Given no values, When the maintainer averages them, Then the result is 0.\n\n## Scope\n\ncalc/calc.go\n"
+        labels: [workline:to-refine]
+        comments: ["```yaml\nsources: [calc/calc.go]\nconfirmed: d8c4dff\njudged: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]
+    merge-requests: []
+run: {role: reviewer, event: schedule, ai: "fake:review-spec-top-finding"}
+expect:
+  status: pass
+  forge:
+    issues:
+      - id: 4
+        comments: 2
+        comment-contains: ["**Holds it from ready**: 1 important finding open, round 1 of 5", "open=1 in=+top -->", "Its text on top, the product owner's: it rewrites it at its next refine", "<!-- workline:sticky=reviewer/spec -->"]

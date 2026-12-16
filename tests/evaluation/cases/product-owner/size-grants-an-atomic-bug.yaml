@@ -10,6 +10,10 @@ about: >
   back to its tests, never a split: no part of it passes its
   Verification apart.
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   setup:
     - "mkdir -p core/timelapse/src/main/kotlin/io/github/jn0v/traceglass/core/timelapse && printf 'package io.github.jn0v.traceglass.core.timelapse\\n\\nclass TimelapseSession\\n' > core/timelapse/src/main/kotlin/io/github/jn0v/traceglass/core/timelapse/TimelapseSession.kt"

@@ -33,6 +33,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           HEAD: ${{ github.event.workflow_run.head_sha }}
+          RUN: ${{ github.event.workflow_run.html_url }}
         run: |
           n=$(head -c 12 report/number | tr -cd 0-9)
           [ -n "$n" ] || { echo "no pull request number"; exit 1; }
@@ -44,6 +45,10 @@ jobs:
           { echo "$marker"
             head -c 60000 report/report.md | sed 's/@/@\xe2\x80\x8b/g'
             echo
+            # A comment holds 65,536 characters: past it, the rest is
+            # the run's artifact, said; no report, nothing said of it.
+            [ ! -s report/report.md ] || [ "$(wc -c < report/report.md)" -le 60000 ] ||
+              echo "_The report runs past what a comment holds: the rest is in the \`workline-report\` artifact of [its run]($RUN)._"
             echo "_From a fork, nothing is pushed: a maintainer applies what is right._"
           } > body.md
           id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$n/comments" --paginate \
