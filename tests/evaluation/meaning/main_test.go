@@ -301,8 +301,13 @@ func TestReadFindings(t *testing.T) {
 	if judgeDir.ReplaceAllString("claude:opus@medium", "-") != "claude-opus-medium" {
 		t.Error("the judgements kept are filed under their judge")
 	}
-	if _, err := askerOf("opus"); err == nil {
-		t.Error("a judge that is neither claude:<model>@<effort> nor cmd: is refused")
+	for _, spec := range []string{"opus", "claude:opus", "claude:@high", "cmd:"} {
+		if _, err := askerOf(spec); err == nil || !strings.Contains(err.Error(), "claude:<model>@<effort> or cmd:<command>") {
+			t.Errorf("%q: a judge that is neither claude:<model>@<effort> nor cmd:<command> is refused, naming the form: %v", spec, err)
+		}
+	}
+	if err := run(filepath.Join(t.TempDir(), "no-findings.jsonl"), t.TempDir(), "claude:opus", "", 1); err == nil || !strings.HasPrefix(err.Error(), `judge "claude:opus"`) {
+		t.Errorf("a wrong judge is refused before the findings are read: %v", err)
 	}
 	ask, err := askerOf("cmd:cat")
 	if err != nil {
