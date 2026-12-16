@@ -64,11 +64,11 @@ pull requests and nightly gardening of workline and of another project;
 
 | Start here | Use it | Go further |
 |---|---|---|
-| [Install](docs/install.md) — your machine, then CI | [Roles](docs/roles.md) — what each does and not, its settings | [Principles](docs/PRINCIPLES.md) |
+| [Install](docs/install.md) — your machine, then CI | [Roles](docs/overview.md#the-roles) — what each does, and when | [Principles](docs/PRINCIPLES.md) |
 | [Quickstart](docs/quickstart.md) — ten minutes, on your machine | [Usage](docs/usage.md) — commands, options, exit codes | [Role contract](docs/spec/role-contract.md) — what a role is |
-| [Concepts](docs/concepts.md) — the words used everywhere | [Configuration](docs/config.md) — settings, files, variables | [Decisions](docs/adr/) |
+| [How it works](docs/overview.md) — roles, events, states, verdicts | [Configuration](docs/config.md) — settings, files, variables | [Decisions](docs/adr/) |
 | [Troubleshooting](docs/troubleshooting.md) | [CI](docs/ci.md) — [GitHub](docs/ci-github.md), [GitLab](docs/ci-gitlab.md), [other forges, none](docs/ci-other-forges.md) | [Research](docs/research/) |
-| [Contributing](CONTRIBUTING.md) — build, test, commits | [Any trigger](docs/triggers.md) · [GitLab, started by a tool](docs/gitlab-trigger.md) · [Only a part](docs/parts.md) | [Backlog](https://github.com/JN0V/workline/issues) |
+| [Contributing](CONTRIBUTING.md) — build, test, commits | [Any trigger](docs/triggers.md) · [GitLab, started by a tool](docs/gitlab-trigger.md) · [Only a part](docs/overview.md#take-only-a-part) | [Backlog](https://github.com/JN0V/workline/issues) |
 
 ## The roles
 
@@ -89,7 +89,7 @@ pull requests and nightly gardening of workline and of another project;
 | [PM](https://github.com/JN0V/workline/issues/209) | will map the product and suggest functions | planned |
 
 - What each role does and does not, its settings and costs: its page, or
-  [all the roles](docs/roles.md).
+  [all the roles](docs/overview.md#the-roles).
 - The judge is not a role: a service the roles' checks consult for a
   yes-or-no question ([the judge](roles/judge/docs/service.md)).
 - A planned role links to its issue, which holds its design.
@@ -126,7 +126,7 @@ flowchart LR
 Each role, from a hook, a script or a CI job: [triggers](docs/triggers.md).
 
 Each role, on your machine, on the merge request, on main and on the
-issues, and what it writes: [where each role runs](docs/where-it-runs.md).
+issues, and what it writes: [where each role runs](docs/overview.md#where-each-role-runs).
 
 ## Gates
 
