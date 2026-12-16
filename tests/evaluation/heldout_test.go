@@ -410,8 +410,8 @@ const itemOwn = "the item's own implementation, written before the case was froz
 
 // sealAllowed: a citation of a held-out item's number in its role's own
 // files or the engine's, read and ruled harmless, "<file>#<number>": why.
-// A fix written from the case's point is never one: the case moves to the
-// tune set.
+// A fix written from the case's point is never one, the case moves to the
+// tune set, but where the owner rules otherwise, as for #2685 below.
 var sealAllowed = map[string]string{
 	// the product owner's case of #1549 (the owner, 2026-12-16: kept held out)
 	"internal/line/states/backlog_due.go#1549":      itemOwn,
@@ -432,8 +432,8 @@ var sealAllowed = map[string]string{
 	"internal/forge/github_merge_test.go#2659": itemOwn,
 	"internal/forge/merge.go#2659":             itemOwn,
 	"internal/line/landing/merge.go#2659":      itemOwn,
-	// the reviewer's case of #2685: found 2026-12-16, for the owner to rule on.
-	"internal/runner/agent/claude.go#2685": "the developer's fix of sandbox files at the root (#2769), written from the developer's case of this item, since moved to the tune set; it changes no input the reviewer's case replays. Kept held out on the owner's ruling, 2026-12-16",
+	// the reviewer's case of #2685: the owner's exception, ruled 2026-12-16.
+	"internal/runner/agent/claude.go#2685": "the developer's fix of sandbox files at the root (#2769), written from the developer's case of this item, since moved to the tune set; it changes no input the reviewer's case replays. Kept held out on the owner's ruling, 2026-12-16. The developer replay's grade ([no-sandbox-files]) states the reviewer case's point ([sandbox-files]): a reviewer fix written from it moves the reviewer's case of this item to the tune set",
 }
 
 // sealLeaks lists each file of the repository at root (tracked, or
