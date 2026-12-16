@@ -63,54 +63,124 @@ func projectOnly(all []HeadCheck) []HeadCheck {
 }
 
 // headChecksQuery asks a commit's check suites, each with the workflow
-// that ran it, their latest runs, and its commit statuses.
-const headChecksQuery = `query($owner: String!, $name: String!, $oid: GitObjectID!) { repository(owner: $owner, name: $name) { object(oid: $oid) { ... on Commit { checkSuites(first: 100) { nodes { workflowRun { workflow { name } } checkRuns(first: 100, filterBy: {checkType: LATEST}) { nodes { __typename name status conclusion databaseId } } } } status { contexts { __typename context state } } } } } }`
+// that ran it, their latest runs, and its commit statuses: a hundred
+// suites a page after $endCursor, gh following the pages.
+const headChecksQuery = `query($owner: String!, $name: String!, $oid: GitObjectID!, $endCursor: String) { repository(owner: $owner, name: $name) { object(oid: $oid) { ... on Commit { checkSuites(first: 100, after: $endCursor) { ` + suiteFields + ` } status { contexts { __typename context state } } } } } }`
+
+// suiteFields asks a page of a commit's check suites, each with what
+// started it and a page of its latest check runs.
+const suiteFields = `pageInfo { hasNextPage endCursor } nodes { id status conclusion app { slug } workflowRun { event workflow { name } } checkRuns(first: 100, filterBy: {checkType: LATEST}) { pageInfo { hasNextPage endCursor } nodes { __typename name status conclusion databaseId } } }`
+
+// suiteRunsQuery asks a check suite's latest runs, a hundred a page
+// after $endCursor, gh following the pages.
+const suiteRunsQuery = `query($id: ID!, $endCursor: String) { node(id: $id) { ... on CheckSuite { checkRuns(first: 100, after: $endCursor, filterBy: {checkType: LATEST}) { pageInfo { hasNextPage endCursor } nodes { __typename name status conclusion databaseId } } } } }`
+
+// checkSuite is a commit's check suite, as suiteFields asks it.
+type checkSuite struct {
+	ID         string `json:"id"`
+	Status     string `json:"status"`
+	Conclusion string `json:"conclusion"`
+	App        *struct {
+		Slug string `json:"slug"`
+	} `json:"app"`
+	Run *struct {
+		Event    string `json:"event"`
+		Workflow struct {
+			Name string `json:"name"`
+		} `json:"workflow"`
+	} `json:"workflowRun"`
+	Runs struct {
+		Page  pageInfo       `json:"pageInfo"`
+		Nodes []checkContext `json:"nodes"`
+	} `json:"checkRuns"`
+}
+
+// checkSuites is a page of a commit's check suites.
+type checkSuites struct {
+	Page  pageInfo     `json:"pageInfo"`
+	Nodes []checkSuite `json:"nodes"`
+}
+
+// commitStatus is a commit's statuses, as the checks' queries ask them.
+type commitStatus struct {
+	Contexts []checkContext `json:"contexts"`
+}
+
+// allSuites joins the pages of a commit's check suites, each suite with
+// every one of its check runs: those past its first page read on their
+// own, every page.
+func (g *github) allSuites(pages []checkSuites) ([]checkSuite, error) {
+	var all []checkSuite
+	for _, p := range pages {
+		for _, s := range p.Nodes {
+			if s.Runs.Page.HasNextPage {
+				out, err := g.api("graphql", "--paginate", "-f", "query="+suiteRunsQuery, "-f", "id="+s.ID, "-f", "endCursor="+s.Runs.Page.EndCursor)
+				if err != nil {
+					return nil, err
+				}
+				more, err := lines[struct {
+					Data struct {
+						Node struct {
+							Runs struct {
+								Nodes []checkContext `json:"nodes"`
+							} `json:"checkRuns"`
+						} `json:"node"`
+					} `json:"data"`
+				}](out)
+				if err != nil {
+					return nil, err
+				}
+				for _, m := range more {
+					s.Runs.Nodes = append(s.Runs.Nodes, m.Data.Node.Runs.Nodes...)
+				}
+			}
+			all = append(all, s)
+		}
+	}
+	return all, nil
+}
 
 func (g *github) ProjectChecks(head string) ([]HeadCheck, error) {
-	out, err := g.api("graphql", "-f", "query="+headChecksQuery, "-F", "owner={owner}", "-F", "name={repo}", "-f", "oid="+head)
+	out, err := g.api("graphql", "--paginate", "-f", "query="+headChecksQuery, "-F", "owner={owner}", "-F", "name={repo}", "-f", "oid="+head)
 	if err != nil {
 		return nil, err
 	}
-	type run struct{ checkContext }
-	var v struct {
+	answers, err := lines[struct {
 		Data struct {
 			Repository struct {
 				Object *struct {
-					Suites struct {
-						Nodes []struct {
-							Run *struct {
-								Workflow struct {
-									Name string `json:"name"`
-								} `json:"workflow"`
-							} `json:"workflowRun"`
-							Runs struct {
-								Nodes []run `json:"nodes"`
-							} `json:"checkRuns"`
-						} `json:"nodes"`
-					} `json:"checkSuites"`
-					Status *struct {
-						Contexts []checkContext `json:"contexts"`
-					} `json:"status"`
+					Suites checkSuites   `json:"checkSuites"`
+					Status *commitStatus `json:"status"`
 				} `json:"object"`
 			} `json:"repository"`
 		} `json:"data"`
-	}
-	if err := decode(out, &v); err != nil {
+	}](out)
+	if err != nil {
 		return nil, err
 	}
-	o := v.Data.Repository.Object
-	if o == nil {
+	if len(answers) == 0 || answers[0].Data.Repository.Object == nil {
 		return nil, fmt.Errorf("%w: no commit %s on GitHub", errNotFound, head)
 	}
+	o := answers[0].Data.Repository.Object
+	var pages []checkSuites
+	for _, a := range answers {
+		if a.Data.Repository.Object != nil {
+			pages = append(pages, a.Data.Repository.Object.Suites)
+		}
+	}
+	suites, err := g.allSuites(pages)
+	if err != nil {
+		return nil, err
+	}
 	var all []HeadCheck
-	for _, s := range o.Suites.Nodes {
+	for _, s := range suites {
 		wf := ""
 		if s.Run != nil {
 			wf = s.Run.Workflow.Name
 		}
 		for _, r := range s.Runs.Nodes {
 			c := HeadCheck{Name: r.Name, Workflow: wf, Job: r.ID}
-			if rs := runsOf([]checkContext{r.checkContext}); len(rs) == 1 {
+			if rs := runsOf([]checkContext{r}); len(rs) == 1 {
 				c.State = rs[0].State
 			}
 			if wf == "" {
