@@ -182,3 +182,20 @@ func TestDescriptionListItemFenceShowsNoPersonsHeading(t *testing.T) {
 		t.Errorf("a person's heading shows over the agent's text:\n%s", desc)
 	}
 }
+
+// A description past what the record keeps whole is not rewritten at
+// ready: the ready comment says so, never silent.
+func TestReadySaysADescriptionNotRewritten(t *testing.T) {
+	a := devmark.Act{Act: "code", Issue: 3}.Written(strings.Repeat("x", devmark.WroteMax+1))
+	rewrite, said := readySaid(a, "anything", "abcdef1234")
+	if rewrite != "" || len(said) != 1 {
+		t.Fatalf("a description the record does not keep is rewritten: %q, %v", rewrite, said)
+	}
+	body, _ := said[0].Value.(map[string]any)["body"].(string)
+	if !strings.Contains(body, "is not rewritten") || !strings.Contains(body, "20000") {
+		t.Errorf("the ready comment does not say its description is not rewritten:\n%s", body)
+	}
+	if _, said = readySaid(devmark.Act{Act: "code", Issue: 3}, "anything", "abcdef1234"); len(said) != 1 || strings.Contains(said[0].Value.(map[string]any)["body"].(string), "not rewritten") {
+		t.Errorf("a record from before descriptions were kept says one not rewritten: %v", said)
+	}
+}

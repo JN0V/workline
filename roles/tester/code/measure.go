@@ -178,16 +178,20 @@ func Measure(repo, history string, s Settings) Measured {
 			times = append(times, slow{id, k.Seconds})
 		}
 	}
-	// A test gone longer than the window is forgotten.
+	// A test gone longer than the window is forgotten, said.
 	window := max(s.CuratorWindow, 1)
+	var forgotten []string
 	for id, k := range h.Tests {
 		if k.Last <= n-window {
 			delete(h.Tests, id)
+			forgotten = append(forgotten, id)
 		}
 	}
 	h.Measures = append(h.Measures, MeasureTotal{N: n, Date: time.Now().UTC().Format("2006-01-02"), Commit: wording.Short(head), Tests: len(all), Seconds: round(suiteSeconds)})
+	dropped := 0
 	if len(h.Measures) > trendKept {
-		h.Measures = h.Measures[len(h.Measures)-trendKept:]
+		dropped = len(h.Measures) - trendKept
+		h.Measures = h.Measures[dropped:]
 	}
 
 	var lines []string
@@ -208,6 +212,14 @@ func Measure(repo, history string, s Settings) Measured {
 			}
 			say("- **trend**: %+d test%s, %+.1f s since measure %s", len(all)-p.Tests, wording.Plural(abs(len(all)-p.Tests), "", "s"), suiteSeconds-p.Seconds, since)
 		}
+	}
+	if len(forgotten) > 0 {
+		sort.Strings(forgotten)
+		say("- **forgotten**: %d test%s not seen in the last %d measures (curator-window), their runs and reds no longer kept: `%s`",
+			len(forgotten), wording.Plural(len(forgotten), "", "s"), window, strings.Join(forgotten, "`, `"))
+	}
+	if dropped > 0 {
+		say("- **trend kept**: the last %d measures' totals; %d older dropped from the history", trendKept, dropped)
 	}
 	if s.SuiteMaxSeconds > 0 && suiteSeconds > float64(s.SuiteMaxSeconds) {
 		v.Findings = append(v.Findings, verdict.Finding{Rule: "corpus-slow", Level: "warn", Where: "suite-max-seconds",

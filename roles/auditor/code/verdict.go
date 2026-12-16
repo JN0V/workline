@@ -461,12 +461,17 @@ func (rd *reader) rewrite(a *Act, m *material) string {
 	if err != nil {
 		return fmt.Sprintf("the diff of %s cannot be read", a.Ref)
 	}
-	diff = cutDiff(diff)
 	text := strings.TrimSpace(strings.Join(keep, "\n"))
-	m.items = append(m.items, item{name: "message", text: text, full: text}, item{name: "diff", text: diff, full: diff})
+	m.items = append(m.items, item{name: "message", text: text, full: text}, diffItem(diff))
 	m.act = fmt.Sprintf("The message of commit %s, which the committer rewrote.", a.Ref)
 	m.author, m.acted = actedBy(a.By)
 	return ""
+}
+
+// diffItem is an act's diff: cut as its judge reads it, a quote looked
+// for in it whole.
+func diffItem(diff string) item {
+	return item{name: "diff", text: cutDiff(diff), full: diff}
 }
 
 // cutDiff is a diff as its judge reads it: at most diffChars characters.
@@ -662,30 +667,31 @@ func dayCommit(repo, day string) (string, error) {
 }
 
 // codeAt is the files the paths name at a commit — a folder's, each —
-// at most max lines together; a quote is looked for in each file whole.
+// at most max lines shown together; a file past them is named, none of
+// its lines shown; a quote is looked for in each file whole.
 func codeAt(repo, commit string, paths []string, max int) []item {
 	var out []item
 	left := max
 	for _, p := range paths {
-		if strings.Contains(p, ":") || left <= 0 {
-			continue // another repository's, or the lines spent
+		if strings.Contains(p, ":") {
+			continue // another repository's
 		}
 		files := []string{p}
 		if t, _ := git(repo, "cat-file", "-t", commit+":"+strings.TrimSuffix(p, "/")); t == "tree" {
 			files, _ = gitcmd.Paths(repo, "ls-tree", "-r", "--name-only", commit, "--", strings.TrimSuffix(p, "/"))
 		}
 		for _, f := range files {
-			if left <= 0 {
-				break
-			}
 			content, err := git(repo, "show", commit+":"+f)
 			if err != nil {
 				continue
 			}
 			lines := strings.Split(content, "\n")
 			shown := content
-			if len(lines) > left {
-				shown = strings.Join(lines[:left], "\n") + "\n… (cut)"
+			switch {
+			case left <= 0:
+				shown = fmt.Sprintf("… (not shown: %d lines, past the %d lines this read shows; a quote from it is still found)", len(lines), max)
+			case len(lines) > left:
+				shown = strings.Join(lines[:left], "\n") + fmt.Sprintf("\n… (cut: %d more lines, past the %d lines this read shows)", len(lines)-left, max)
 			}
 			left -= min(len(lines), left)
 			out = append(out, item{name: f, text: shown, full: content, code: true})

@@ -1,7 +1,6 @@
 package gate
 
 import (
-	"bufio"
 	"fmt"
 	"os"
 	"path"
@@ -77,10 +76,7 @@ func changeSince(repo, since string) (*change, error) {
 func (c *change) readPatch(patch string) {
 	file := ""
 	old, now, n := 0, 0, 0
-	s := bufio.NewScanner(strings.NewReader(patch))
-	s.Buffer(make([]byte, 1<<20), 1<<26)
-	for s.Scan() {
-		t := s.Text()
+	for _, t := range strings.Split(strings.TrimSuffix(patch, "\n"), "\n") { // a line of any length
 		if old > 0 || now > 0 { // in a hunk
 			switch {
 			case strings.HasPrefix(t, "+"):
