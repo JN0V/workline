@@ -29,9 +29,6 @@ flowchart LR
   lines to how many, and the setting that raises it; the whole is on
   the issue and the merge request. Said on each run the verifier reads,
   a read again for a point it added included.
-- **A block taken for answered is said**: a block of an earlier review
-  whose quoted line the change no longer holds goes, and the review
-  says which, and why; say so on the merge request if it still holds.
 - **Reads**: with `claude`, the repository at the change's head, through
   read and search tools only (a read tree).
 - **Answers**: one note, `BLOCK <path>:<line> — why` (or `BLOCK #<n>`
