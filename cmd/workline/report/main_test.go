@@ -72,7 +72,7 @@ func TestMainIssueCountsByKindAndCaps(t *testing.T) {
 	r := &states.Result{Event: states.MainEvent, Main: &states.MainRun{Head: "h"}, Steps: []states.Step{{Name: "documentalist", Status: verdict.Pass,
 		Result: &runner.Result{Findings: findings}}}}
 	body, _, _ := MainIssue(r, "")
-	if n := strings.Count(body, "\n- `docs/d"); n != mainShown || !strings.Contains(body, "- and 5 more, not listed here") ||
+	if n := strings.Count(body, "\n- `docs/d"); n != mainShown || !strings.Contains(body, "- and 5 more, not listed here: the default branch's run lists every finding, in its job's summary") ||
 		!strings.HasPrefix(body, fmt.Sprintf("**%d findings on the default branch**: %d `doc-too-long`.", mainShown+5, mainShown+5)) {
 		t.Errorf("listed %d of %d, the rest not counted:\n%s", n, mainShown+5, body[:min(len(body), 300)])
 	}

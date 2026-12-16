@@ -28,10 +28,12 @@ found the change adds:
 
 - **Beside each line**: the annotations of the check `workline gates`,
   on the head judged. None is a conversation to resolve. Its title gives
-  the count; past 500, the rest are counted, not written.
+  the count; past 500, the rest are counted, not written: the gates
+  job's summary lists them all.
 - **One summary comment**, edited on each push: a row per check, its new
   findings and those there before; a line per rule, its first places. It
-  lists as many rules as the reviewer's `findings-max` (10).
+  lists as many rules as the reviewer's `findings-max` (10); the rest
+  are counted, with where they all are.
 - **Nothing new, nothing posted**: no check, no comment. A comment an
   earlier push left says "no new finding".
 - **A formatter's check** (`fix:` set): its command is said once, rather

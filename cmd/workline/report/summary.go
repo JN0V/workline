@@ -232,8 +232,13 @@ var heldBack = []string{"no-quote", "nothing-to-refine", "section-kept", "not-re
 	"undepend-gone", "unready-not-ready", "milestone-title", "not-slipped", "exempt", "announced", "obsolete-kept",
 	"not-due", "not-judged", "not-announced"}
 
-// groupMax is how many issues a group lists; "and N more" after.
+// groupMax is how many issues a group lists; "and N more" after, and
+// where they are.
 const groupMax = 10
+
+// inResult is where every finding of a run lies, when its summary shows
+// part of them.
+const inResult = "the run's JSON result (`--json`) lists them all"
 
 // findings writes a list of findings: a backlog's grouped first, one line
 // an issue, linked, the rest a bullet each, in their order.
@@ -270,9 +275,9 @@ func (s Summary) findings(b *strings.Builder, indent string, fs []verdict.Findin
 		b.WriteString("\n")
 		for i, where := range order {
 			if i == groupMax {
-				more := fmt.Sprintf("and %d more", len(order)-groupMax)
+				more := fmt.Sprintf("and %d more: %s", len(order)-groupMax, inResult)
 				if filter != "" {
-					more += ": " + filter
+					more = fmt.Sprintf("and %d more: %s", len(order)-groupMax, filter)
 				}
 				fmt.Fprintf(b, "%s  - %s\n", indent, more)
 				break
@@ -318,7 +323,7 @@ func oneLineEach(said []string) string {
 	budget := lineMax - 2*(len(shown)-1) // "; " between
 	more := ""
 	if n := len(said) - len(shown); n > 0 {
-		more = fmt.Sprintf("and %d more", n)
+		more = fmt.Sprintf("and %d more in the JSON result", n)
 		budget -= len(more) + 2
 	}
 	var out []string

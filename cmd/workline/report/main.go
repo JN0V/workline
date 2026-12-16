@@ -26,7 +26,8 @@ const MainTitle = "workline: findings on the default branch"
 // by key: what the next run reads back. record.Tracking reads it too.
 const mainMarker = "<!-- workline:main-findings "
 
-// mainShown caps the entries each section lists; the rest are counted.
+// mainShown caps the entries each section lists; the rest are counted,
+// and where they are said.
 const mainShown = 100
 
 // redWeek is how far back red mains are counted (ADR-0051, cut 2): above
@@ -235,7 +236,7 @@ func MainIssue(r *states.Result, now string) (body string, changed, any bool) {
 func list(b *strings.Builder, es []mainEntry, say func(mainEntry) string) {
 	for i, e := range es {
 		if i == mainShown {
-			fmt.Fprintf(b, "- and %d more, not listed here\n", len(es)-mainShown)
+			fmt.Fprintf(b, "- and %d more, not listed here: the default branch's run lists every finding, in its job's summary\n", len(es)-mainShown)
 			break
 		}
 		b.WriteString("- " + say(e) + "\n")

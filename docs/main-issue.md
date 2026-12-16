@@ -23,9 +23,9 @@ Part of [main after a merge](main-after-merge.md).
 - its first line counts the findings by kind; then main red, if so,
   with what main gained since; then, folded, each finding the gates
   found main gained, kept while main holds it, and the whole
-  repository's findings. On day one, the old debt is shown once
-  ([ADR-0049](adr/0049-the-inspector-judges-the-new-findings-of-the-projects-tools.md#6-guards)),
-  then only what changes;
+  repository's findings. A list past 100 shows the first 100 and says
+  how many more, all of them in the summary of the default branch's
+  job. On day one, the old debt is shown once, then only what changes;
 - red mains counted a week, each once, on the run it turned red at:
   above one a week, the forge's queue is worth turning on
   ([a merge queue or train](merge-queue.md),

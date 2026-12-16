@@ -64,7 +64,7 @@ func TestGatesShown(t *testing.T) {
 		"- **`vet`** did not pass",
 		"- **`errcheck`**, 4 new: `a.go:1`, `a.go:2`, `a.go:3`, …. Error return value of `os.Remove` is not checked @\u200bsomeone &lt;b&gt;",
 		"- **`rule09`**, 1 new: `b.go:9`",
-		"- 4 more rules, 4 findings, not listed here: the reviewer's `findings-max` (10)",
+		"- 4 more rules, 4 findings, not listed here: the reviewer's `findings-max` (10); the gates job's summary lists them all",
 		"the check [workline gates](https://github.com/o/r/runs/7)",
 	} {
 		if !strings.Contains(c, want) {
@@ -104,7 +104,7 @@ func TestGatesShownCapped(t *testing.T) {
 		found = append(found, gate.Finding{Check: "lint", Rule: "errcheck", Level: "error", Path: "a.go", Line: i + 1})
 	}
 	g := Gates(gatesRun([]gate.CheckCount{{ID: "lint", Output: "sarif", New: len(found)}}, found), "abc1234")
-	if len(g.Notes) != maxAnnotations || g.Left != 7 || !strings.Contains(g.Summary(), "7 more are not written here") {
+	if len(g.Notes) != maxAnnotations || g.Left != 7 || !strings.Contains(g.Summary(), "7 more are not written here: "+gatesListAll) {
 		t.Errorf("%d notes, %d left; summary %q", len(g.Notes), g.Left, g.Summary())
 	}
 }
