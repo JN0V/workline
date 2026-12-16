@@ -55,7 +55,9 @@ real cases, and costs tokens, so it runs only when asked:
   docs your commits made suspect: fix the prose your change made wrong. A
   pull request need not reach 0 suspect
   ([ADR-0051](docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md#cut-3-no-docs-obligation-per-pr)).
-- **Decisions** go in [docs/adr/](docs/adr/), findings in docs/research/.
+- **Decisions** go in [docs/adr/](docs/adr/) ([what a record
+  holds](docs/adr/README.md)); a finding, a measure or a try stays in its
+  issue or pull request.
 - **Pull requests** only reach `main`, the checks green; a person accepts
   yours with a label, and the forge merges it
   ([the merge policy](docs/merge-policy.md)). The CI runs the committer, the documentalist, golangci-lint

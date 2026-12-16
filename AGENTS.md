@@ -63,19 +63,21 @@ Whatever the agent, a person's assistant works the way the line does
 
 - **Borrow before building**: research what exists, in the ecosystem's words
   (docs/research/README.md), before designing anything new.
-- **Write it down in the repository**: decisions in docs/adr/, findings in
-  docs/research/, work to do or parked as a GitHub issue (ADR-0018: the
-  product owner keeps them). Not in chat, not in memory, not in a file.
-- **Docs follow the code**: a doc that describes code names it in `sources`,
-  with the commit it was `checked` against. When the documentalist reports it
-  `suspect`, fix the prose your change made wrong, and move `checked` of the
-  docs you read against it. A pull request need not reach 0 suspect, but the
-  night moves `checked` only for docs whose sources fit a task whole: few of
-  workline's do
+- **Write down what decides, once**: a decision in docs/adr/ ([what a
+  record holds](docs/adr/README.md)); work to do or parked as a GitHub
+  issue ([ADR-0018](docs/adr/0018-the-product-owner.md)). A finding, a
+  measure, a plan or a try stays in the issue or pull request that used it,
+  which the record links. No working paper in the tree, nothing in chat or memory.
+- **Docs follow the code, where it pays**: a page a person follows step by
+  step names in `sources` the contract it describes (a shipped template, a
+  `role.yaml`, the routing), a few entries, with the commit it was
+  `checked` against; an overview, a generated page or a record names none.
+  Where the documentalist says `suspect`, fix the prose your change made
+  wrong and move `checked` of the pages you read; 0 suspect is not required
   ([ADR-0051](docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md#cut-3-no-docs-obligation-per-pr)).
-  The tests that read the docs as they stand skip on a pull request
-  (`WORKLINE_DOCS_TESTS=1` runs them); the weekly docs run reports them
-  ([ADR-0051 amendment](docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md#amendment-2026-11-23-the-tests-that-read-the-docs-run-weekly)).
+  The tests that read the docs skip on a pull request, their weekly run off
+  until V1: a change to a page they read runs them (`WORKLINE_DOCS_TESTS=1`)
+  and says so under `## Tried`.
 - **Each decision where it can be proven**
   ([ADR-0077](docs/adr/0077-each-decision-where-it-can-be-proven.md)):
   mechanics in tested code, judgement in the prompt; no line count.
@@ -110,15 +112,23 @@ Whatever the agent, a person's assistant works the way the line does
 For README.md, docs/ outside spec/, adr/ and research/, and each role's
 README and docs/ pages other than status.md and the archived tried.md:
 
-- **Bullets over paragraphs**: short prose is fine, not a novel. A paragraph
-  over ~80 words is a defect; a section over 400 words is too long; a doc
-  over 200 lines is split into pages linked from it (the documentalist's
-  budgets check the last two).
+- **Three kinds, for a human**: how the whole works (one page), the engine
+  (one page, a page below it for a function a person reads alone), each
+  role (its README); install, troubleshooting and writing a role hang
+  under them. A new page says which it replaces, or who looks for it alone.
+- **A size is a question, never an order**: a page that seems too big or
+  too small, a set that seems too big, asks what its reader needs. The
+  answer is a judgement: leave it and say why, cut, delete, regroup, or
+  split for a reader's reason; never split nor squeeze to pass a count.
+- **Less, not denser**: bullets, short prose. Before adding, find what the
+  addition replaces; what repeats another page is a link; what tells the
+  code file by file, or how it got there, is not a user doc.
 - **An overview stays an overview**: the README, docs/roles.md and other
   front tables hold one short sentence and a link per row; no ADR lists,
   settings or edge cases. Detail goes on the role's page or a page below it.
-- **Every ADR, doc or issue cited is a link**: never a bare `ADR-0026`,
-  `docs/x.md` or `#128`.
+- **A user page says what and how, in its own words**, linking the page
+  read next; it cites no ADR nor issue: the why is the record's, the history
+  the issue's. Contributor pages (this one, CONTRIBUTING.md, docs/spec/, docs/adr/) link what they cite.
 - **Diagrams readable at a glance**: macro blocks first, a few words each;
   detail goes in the text below. Each role's README opens with one.
 - **Install covers a person's machine and CI**; the README links to the docs
@@ -127,9 +137,8 @@ README and docs/ pages other than status.md and the archived tried.md:
   command>`. An example naming one agent says the others exist.
 - **No unexplained internals**: no sandbox issue numbers, token histories
   ("430k before #147"), other projects by name, internal words ("vouched",
-  verdict codes) left unexplained to a newcomer. A measure that decides
-  something goes in an ADR or docs/research/, a try's numbers in its pull
-  request; a user doc links to them.
+  verdict codes) left unexplained to a newcomer. A measure or a try's
+  numbers stay in its issue or pull request; a user doc carries neither.
 
 ## Writing issues
 
