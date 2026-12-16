@@ -163,6 +163,16 @@ func TestRoundDriveSaysTheIdlePassesSpan(t *testing.T) {
 	}
 }
 
+// Given counts written with a leading 0, When the drive reads them, Then
+// it takes them in base 10, as a person means them, never as octal.
+func TestRoundDriveReadsALeadingZeroInBaseTen(t *testing.T) {
+	dir := round(t, map[string]string{"cpp": ""}, item("#", 1, "open", "t", "bug", ""))
+	out, code := drive(t, dir, "--passes", "09", "--idle", "08")
+	if code != 0 || !strings.Contains(out, "pass 8: 8 passes in a row") || !strings.Contains(out, "pass 9, cpp: ") {
+		t.Errorf("--passes 09 --idle 08: exit %d, want 0, said at pass 8, 9 passes run:\n%s", code, out)
+	}
+}
+
 // Given a reconcile that says nothing due and, after it, moved a stale
 // issue back to refine or brought a head up to date, When the drive
 // counts its idle passes, Then that pass moved; a late notice alone, which

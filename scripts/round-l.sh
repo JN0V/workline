@@ -62,6 +62,8 @@ esac
 for n in "$passes" "$every" "$idle"; do
   case $n in ''|*[!0-9]*) echo "refused: $n is not a whole number" >&2; exit 3 ;; esac
 done
+# Read in base 10: a leading 0 would make bash read 08 as octal, and fail.
+passes=$((10#$passes)) every=$((10#$every)) idle=$((10#$idle))
 root=$(git rev-parse --show-toplevel)
 mkdir -p "$dir"
 dir=$(cd "$dir" && pwd)
