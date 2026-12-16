@@ -7,7 +7,7 @@ about: >
 given:
   repo: backlog
   config:
-    roles: {product-owner: {settings: {acts: {ask: {wait: 30m}}}}}
+    roles: {product-owner: {settings: {autonomy: normal, acts: {ask: {wait: 30m}}}}}
   forge:
     issues:
       - id: 9
