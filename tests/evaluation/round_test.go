@@ -8,6 +8,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -49,6 +50,7 @@ type chain struct {
 	requestState     string // the developer's merge request: open, merged, closed; "" none
 	head, verdict    string // its branch's tip, and the line's verdict class on it
 	personYes        bool   // a person's workline:accepted on it
+	driveYes         bool   // the issue's workline:accepted given by the drive (--accept), never a person's
 	fresh            int    // the fresh tokens of every run on the issue or its merge requests
 	lastWords        string // the line's last comment on the issue, its first line
 	runs             []chainRun
@@ -117,14 +119,14 @@ func TestRoundChains(t *testing.T) {
 		t.Fatal(err)
 	}
 	var tsv strings.Builder
-	tsv.WriteString("copy\tissue\tkind\tissue state\trequest\tverdict\tmerged\tperson's yes\tfresh tokens\tlast words\n")
+	tsv.WriteString("copy\tissue\tkind\tissue state\trequest\tverdict\tmerged\tperson's yes\tdrive's yes\tfresh tokens\tlast words\n")
 	for _, ch := range chains {
 		mr := "none"
 		if ch.request != nil {
 			mr = fmt.Sprintf("!%d %s", ch.request.ID, ch.requestState)
 		}
-		fmt.Fprintf(&tsv, "%s\t%d\t%s\t%s %v\t%s\t%s\t%v\t%v\t%d\t%s\n", ch.copy, ch.issue, ch.kind, ch.state, ch.labels, mr,
-			ch.verdict, ch.requestState == "merged", ch.personYes, ch.fresh, ch.lastWords)
+		fmt.Fprintf(&tsv, "%s\t%d\t%s\t%s %v\t%s\t%s\t%v\t%v\t%v\t%d\t%s\n", ch.copy, ch.issue, ch.kind, ch.state, ch.labels, mr,
+			ch.verdict, ch.requestState == "merged", ch.personYes, ch.driveYes, ch.fresh, ch.lastWords)
 	}
 	write := func(name, s string) {
 		if err := os.WriteFile(filepath.Join(out, name), []byte(s), 0o644); err != nil {
@@ -147,6 +149,16 @@ func readChain(repo, name, main string, id int, kind string) (*chain, error) {
 		return nil, err
 	}
 	ch.state, ch.labels = is.State, is.Labels
+	// The drive's yes (round-l.sh drive --accept) is kept beside the copy,
+	// a line "<when>\t<issue>\t<pass>" each: the local forge keeps no
+	// history of an issue's labels, nor who set them.
+	if data, err := os.ReadFile(filepath.Join(filepath.Dir(repo), "log", "accepted.tsv")); err == nil {
+		for _, l := range strings.Split(string(data), "\n") {
+			if f := strings.Split(l, "\t"); len(f) > 1 && f[1] == strconv.Itoa(id) {
+				ch.driveYes = true
+			}
+		}
+	}
 	for i := len(is.Comments) - 1; i >= 0 && ch.lastWords == ""; i-- {
 		if line := firstLine(strings.TrimSpace(is.Comments[i])); line != "" {
 			ch.lastWords = fmt.Sprintf("%.200s", line)
@@ -390,7 +402,7 @@ func writeForge(repo, file string) error {
 // and set"), then lists each case's score.
 func roundSummary(round roundFile, chains []*chain, caseRows []string) string {
 	var b strings.Builder
-	green, bugs, bugsAlone, merged := 0, 0, 0, 0
+	green, bugs, bugsAlone, merged, driven := 0, 0, 0, 0, 0
 	var open []*chain
 	for _, ch := range chains {
 		if ch.verdict == "pass" {
@@ -400,6 +412,9 @@ func roundSummary(round roundFile, chains []*chain, caseRows []string) string {
 			merged++
 		} else {
 			open = append(open, ch)
+		}
+		if ch.driveYes {
+			driven++
 		}
 		if ch.kind == "bug" {
 			bugs++
@@ -411,6 +426,7 @@ func roundSummary(round roundFile, chains []*chain, caseRows []string) string {
 	fmt.Fprintf(&b, "# Round L, scored\n\n- Candidate: %s (`%.9s`); %d chains on %d copies.\n", round.Workline, round.Candidate, len(chains), len(round.Copies))
 	fmt.Fprintf(&b, "- **Reviewed and green**: %d of %d (the bar: 11 of 12): the developer's merge request, the line's verdict `pass` on its last head.\n", green, len(chains))
 	fmt.Fprintf(&b, "- **Bugs merged with no person's yes**: %d of %d bugs (the bar: every bug); %d chains merged in all.\n", bugsAlone, bugs, merged)
+	fmt.Fprintf(&b, "- **The drive's yes** (`--accept`), a task's or an enhancement's proposal accepted: %d of %d chains; never counted as a person's yes, nor a merge's.\n", driven, len(chains))
 	fmt.Fprintf(&b, "- **Silent stalls, blocks after a person's answer** (the bars: 0 and 0): not counted here; each chain not merged, with the line's last words on its issue, for the person to read:\n\n")
 	if len(open) == 0 {
 		b.WriteString("  None.\n")
@@ -497,6 +513,52 @@ func TestReadChainMerged(t *testing.T) {
 		if !strings.Contains(sum, want) {
 			t.Errorf("the summary lacks %q:\n%s", want, sum)
 		}
+	}
+}
+
+// TestReadChainDriveYes: Given a copy whose task the drive accepted
+// (round-l.sh drive --accept), When its chain is read, Then the drive's
+// yes is said, never a person's, and the summary counts it; another
+// issue of the copy has none.
+func TestReadChainDriveYes(t *testing.T) {
+	roundOutsideCI(t)
+	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
+	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
+	cp := t.TempDir()
+	repo := filepath.Join(cp, "repo")
+	if out, err := exec.Command("git", "init", "-q", "-b", "main", repo).CombinedOutput(); err != nil {
+		t.Fatalf("git init: %v\n%s", err, out)
+	}
+	local := &forge.Local{Repo: repo}
+	task, err := local.Open("A task", "Do it.", []string{"task", "workline:proposed"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	other, err := local.Open("Another task", "Do it too.", []string{"task", "workline:proposed"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := local.Label(forge.Target{Kind: "issue", ID: task}, []string{"workline:accepted"}, nil); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(cp, "log"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(cp, "log", "accepted.tsv"), fmt.Appendf(nil, "20261216T000000Z\t%d\t1\n", task), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	ch, err := readChain(repo, "cpp", "", task, "task")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !ch.driveYes || ch.personYes {
+		t.Fatalf("the drive's yes %v, a person's %v: want true, false", ch.driveYes, ch.personYes)
+	}
+	if o, err := readChain(repo, "cpp", "", other, "task"); err != nil || o.driveYes {
+		t.Fatalf("the other issue: the drive's yes %v, %v: want none", o != nil && o.driveYes, err)
+	}
+	if sum := roundSummary(roundFile{}, []*chain{ch}, nil); !strings.Contains(sum, "**The drive's yes** (`--accept`), a task's or an enhancement's proposal accepted: 1 of 1 chains") {
+		t.Errorf("the summary does not count the drive's yes:\n%s", sum)
 	}
 }
 
