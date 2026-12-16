@@ -85,6 +85,11 @@ func weighOn(res *Result, cfg *routing.Config, rec Record, had bool, s routing.S
 		errs = was.Errors
 		again, until, spent := errs.retry(clock().UTC())
 		switch {
+		case spent != "" && errs.Kind == "answer":
+			// The general text asks a person to rewrite the issue's body:
+			// a weighing's is its own, said by personWhy.
+			return &Weigh{Key: was.Key, Asked: was.Asked, Answer: WeighPerson, Errors: errs,
+				Why: fmt.Sprintf("%d tries (%s): %s", errs.By[errs.Kind], errs.Kind, errs.Said)}, nil
 		case spent != "":
 			return &Weigh{Key: was.Key, Asked: was.Asked, Answer: WeighPerson, Why: spent, Errors: errs}, nil
 		case !again:
@@ -221,7 +226,11 @@ func answerSaid(answer string) string {
 func personWhy(crossed string, w *Weigh) string {
 	if w.Errors != nil {
 		// No word of it: its runs failed past the budget.
-		return fmt.Sprintf("%s; the %s's runs on it failed, so a person decides: %s", crossed, roleSaid(record.Keeper), w.Why)
+		did := "failed"
+		if w.Errors.Kind == "answer" {
+			did = "gave no answer the line could read"
+		}
+		return fmt.Sprintf("%s; the %s's runs on it %s, so a person decides: %s", crossed, roleSaid(record.Keeper), did, w.Why)
 	}
 	return fmt.Sprintf("%s; the %s judged a person decides: %s", crossed, roleSaid(record.Keeper), strings.TrimSuffix(strings.TrimSpace(w.Why), "."))
 }
