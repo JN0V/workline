@@ -228,7 +228,9 @@ func printSets(groups map[key]*group) {
 
 // poolCases is each replay case's runs at one workline commit and agent,
 // whatever models and judge a run named: a reviewer run whose findings
-// needed no judge names neither, and is the same case, counted once.
+// needed no judge names neither, and is the same case, counted once. A
+// case with no scored run (0/0: judged by its grade, played with no
+// judge) is left out.
 func poolCases(groups map[key]*group) map[key]*group {
 	cases := map[key]*group{}
 	for k, g := range groups {

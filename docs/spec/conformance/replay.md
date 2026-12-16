@@ -33,6 +33,7 @@ so a change to a role is measured on it before and after.
 | Set | Files | Score |
 |---|---|---|
 | Reviewer misses | `reviewer/<repo>-<n>-*` | recall: points found; unplanted Importants as `extra`, not failed |
+| Reviewer, moved from the held-out set | `reviewer/wl-<n>-*` with a `grade` and no `review` ([moved](heldout.md#moved-to-the-tune-set)) | by meaning, its grade's questions: needs `WORKLINE_JUDGE`; with none, each is skipped, the run reads 0/0 and the summary leaves the case out |
 | Reviewer kept catches | `reviewer/kept-*` | a true finding caught then, then fixed: lost cases |
 | Reviewer clean | `reviewer/clean-*` | merged, nobody sent it back: false Importants fail |
 | Documentalist | `documentalist/*` | wrong claims fixed, a true page vouched for; one judge check on false edits |
