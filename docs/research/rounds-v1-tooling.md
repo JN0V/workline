@@ -3,16 +3,17 @@ sources:
   - scripts/seeds.sh
   - scripts/round-l.sh
   - tests/evaluation/round/main.go#prepareCopy
+  - tests/evaluation/round/main.go#lineConfig
   - tests/evaluation/round/copies.yaml
   - tests/evaluation/round_test.go#TestRoundChains
   - tests/evaluation/round_test.go#scoreCase
-  - tests/evaluation/round_test.go#runFor
+  - tests/evaluation/round_test.go#chain.runFor
   - tests/evaluation/round_test.go#readChain
   - tests/evaluation/round_test.go#roundSummary
   - tests/simulator/check_test.go#seeds
   - tests/evaluation/fingerprint/fingerprint.go#New
   - tests/evaluation/fingerprint/apart_test.go#roundApart
-checked: b0a653626
+checked: f30dc40e
 verified: agent:claude-code
 ---
 # The tooling of the V1 rounds: seeds, Round L, the chain scorer (2026-12-14)
@@ -79,8 +80,14 @@ scripts/round-l.sh score ~/round-l --judge claude:opus
   - its `origin` a bare repository beside it, `origin.git`: nothing is
     pushed to a real forge;
   - the project's own `.workline/config.yaml` at that commit, with
-    `forge: local` and `merge: {autonomy: normal}` set over it, so a
-    bug merges by policy ([the line with no forge](../local-line.md));
+    set over it:
+    - `forge: local` and `merge: {autonomy: normal}`, so a bug merges
+      by policy ([the line with no forge](../local-line.md));
+    - the product owner's `acts.ask.wait: 30m`, so a bug's question
+      with no answer gets the role's assumption, and its drafts are
+      taken as written, within a drive of 60 passes 5 minutes apart;
+      the default 24 h outlasts it
+      ([how long a question waits](../../roles/product-owner/docs/settings.md#how-long-a-question-waits));
   - its own git hooks, handing over to the candidate, never to the
     person's installed engine;
   - its three issues opened at `workline:to-refine`, under their real
@@ -129,7 +136,7 @@ scripts/round-l.sh score ~/round-l --judge claude:opus
   count for the bars, not against judgements. The Python copy of
   2026-11-11 was another project; its issues are not kept.
 - **Bugs**: 10 of 12. A task and an enhancement wait for a person's
-  yes, as they would anywhere.
+  yes, as they would anywhere, whatever the wait.
 
 ## 3. The chain scorer: `round-l.sh score`
 
