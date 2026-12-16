@@ -1037,7 +1037,6 @@ const (
 	quoteMax  = 2000
 )
 
-// clipRunes is s cut at max runes, an ellipsis saying so.
 // clipRest is clipRunes for a judge's material, an indicator: a cut
 // says read, the command that gives the text whole, and that the judge
 // cannot run it.
@@ -1048,6 +1047,7 @@ func clipRest(s string, max int, read string) string {
 	return clipRunes(s, max) + fmt.Sprintf("\n(cut: `%s` reads it whole; you cannot read it here: if your judgement needs the rest, say so in your answer)", read)
 }
 
+// clipRunes is s cut at max runes, an ellipsis saying so.
 func clipRunes(s string, max int) string {
 	if utf8.RuneCountInString(s) <= max {
 		return s

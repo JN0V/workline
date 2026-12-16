@@ -38,11 +38,11 @@ type entry struct {
 	message           string
 }
 
-// placesShown are the places an entry names; the rest are beside their lines.
-
 // gatesListAll is where every finding of the gates lies, when a check or
 // a comment shows part of them.
 const gatesListAll = "the gates job's summary lists them all"
+
+// placesShown are the places an entry names; the rest are beside their lines.
 const placesShown = 3
 
 // Gates reads what the gates of a line found the change adds: the result
