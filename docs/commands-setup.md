@@ -109,8 +109,8 @@ Adopts this repository; run it again to do what is left.
 - `--review` also adds the reviewer to the project's merge-request line
   ([the reviewer](../roles/reviewer/README.md)).
 - Asks whether a person is the project's Product Owner (`--human-po
-  yes|no` answers with no terminal), unless the project set the role's
-  level ([autonomy](autonomy.md)):
+  yes|no` answers with no terminal); a level the project set for the
+  role is kept, whatever the answer ([autonomy](autonomy.md)):
   - yes writes `autonomy: cautious`: it proposes what sets direction;
   - no writes `autonomy: normal`: it acts alone, unless the project
     sets a default level, which it then runs at;

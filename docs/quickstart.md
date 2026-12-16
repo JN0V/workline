@@ -74,8 +74,9 @@ workline review          # the reviewer reads this branch before you push
 
 `workline init --review` also puts the reviewer on each merge request;
 `--human-po yes` says a person is the Product Owner, `no` that nobody is,
-so the product owner acts alone; `--autonomy` sets how far the roles go
-alone ([autonomy](autonomy.md)).
+so the product owner acts alone unless the project sets a default level;
+`--autonomy` sets that default, how far the roles go alone
+([autonomy](autonomy.md)).
 
 ### Try each role once, on a real repository
 
