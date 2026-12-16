@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/jsonfile"
@@ -42,9 +43,9 @@ type readerPart struct {
 // under out/, each as post read it.
 const readerPartsFile = "reader-parts.json"
 
-// partRoomMin is the least room a part leaves for its share of the diff;
-// less, and what every part holds fills the window already: the part is
-// asked all the same, and the engine says its prompt over the budget.
+// partRoomMin is the least room a part leaves for its share of the diff,
+// what every part holds shrunk already (shared): reached only on a
+// context budget that barely holds the reader's instruction.
 const partRoomMin = 4000
 
 // askedAgainChars is the room kept in a part for an answer asked again
@@ -77,7 +78,7 @@ func fileDiffs(diff string) []unit {
 // pack shares the units into parts, in order, each within chars
 // characters (0: one part). A unit that fits a part of its own is never
 // cut to fill one; a larger one is cut to fill what is left, between its
-// hunks, else within one; a line longer than a part is read alone.
+// hunks, else within one; a line longer than a part, in marked pieces.
 func pack(units []unit, chars int) [][]unit {
 	if chars <= 0 {
 		return [][]unit{units}
@@ -177,30 +178,121 @@ func (u unit) cut(chars int, force bool) (head, rest unit, ok bool) {
 	hunk := body[1:j]
 	oldFrom, _ := strconv.Atoi(m[1])
 	newFrom, _ := strconv.Atoi(m[3])
-	k := 0
-	for k < len(hunk) && len(header)+len(hunkPiece(hunk[:k+1], oldFrom, newFrom, m[5])) <= chars {
-		k++
+	k := 0 // lines while they fit, a `\` line never apart from the line before it
+	for k < len(hunk) {
+		next := k + 1
+		for next < len(hunk) && strings.HasPrefix(hunk[next], `\`) {
+			next++
+		}
+		if len(header)+len(hunkPiece(hunk[:next], oldFrom, newFrom, m[5])) > chars {
+			break
+		}
+		k = next
 	}
+	var pieces []string
 	if k == 0 {
 		if !force {
 			return u, u, false
 		}
-		k = 1
+		// One line longer than a part: cut in pieces, each a hunk of its
+		// own, marked, so every character of it is read.
+		if pieces, k = linePieces(u.path, header, hunk, oldFrom, newFrom, m[5], chars); pieces == nil {
+			k = 1 // not even a mark fits: the line whole, alone
+		}
+	}
+	after := strings.Join(body[j:], "") // the hunks after this one
+	if pieces != nil {
+		if k < len(hunk) {
+			o, n := hunkSpan(hunk[:k])
+			after = hunkPiece(hunk[k:], restAt(oldFrom, o), restAt(newFrom, n), m[5]) + after
+		}
+		return unit{u.path, header + pieces[0]}, unit{u.path, header + strings.Join(pieces[1:], "") + after}, true
 	}
 	if k == len(hunk) {
 		return unit{u.path, header + hunkPiece(hunk, oldFrom, newFrom, m[5])}, unit{u.path, header + strings.Join(body[j:], "")}, true
 	}
 	o, n := hunkSpan(hunk[:k])
-	restOld, restNew := oldFrom+o, newFrom+n
-	if oldFrom == 0 { // a new file: no old line to start from
-		restOld = 0
-	}
-	if newFrom == 0 { // a file removed
-		restNew = 0
-	}
 	return unit{u.path, header + hunkPiece(hunk[:k], oldFrom, newFrom, m[5])},
-		unit{u.path, header + hunkPiece(hunk[k:], restOld, restNew, m[5]) + strings.Join(body[j:], "")}, true
+		unit{u.path, header + hunkPiece(hunk[k:], restAt(oldFrom, o), restAt(newFrom, n), m[5]) + after}, true
 }
+
+// restAt is the line the rest of a hunk starts at, from its first and
+// the lines taken before it: 0 for a side with no line, a new file's old
+// side, a removed file's new one.
+func restAt(from, taken int) int {
+	if from == 0 {
+		return 0
+	}
+	return from + taken
+}
+
+// linePieces cuts the first line of a hunk, longer than a part, into
+// pieces within chars characters each, its file's header in: each a hunk
+// of that one line, a piece of it, and a mark after it saying which line
+// of which file, its length, and which piece of how many. A `\` line
+// after it (no newline at end of file) goes with the last piece. It
+// returns the pieces and the lines of the hunk they hold; none when not
+// even a mark and a few characters fit.
+func linePieces(path, header string, hunk []string, oldAt, newAt int, section string, chars int) ([]string, int) {
+	line := strings.TrimSuffix(hunk[0], "\n")
+	if line == "" {
+		return nil, 0
+	}
+	sign, text := line[:1], line[1:]
+	taken := 1
+	for taken < len(hunk) && strings.HasPrefix(hunk[taken], `\`) {
+		taken++
+	}
+	tail := strings.Join(hunk[1:taken], "")
+	what, at := "line", newAt
+	switch sign {
+	case "+":
+		what = "added line"
+	case "-":
+		what, at = "removed line", oldAt
+	}
+	head := hunkPiece([]string{sign + "\n"}, oldAt, newAt, section)
+	head = head[:len(head)-2] // the hunk's header alone
+	const goesOn = "; it goes on in the next piece"
+	mark := func(k, n int) string {
+		said := fmt.Sprintf("\\ %s %d of %s, %d characters, cut for its length: piece %d of %d", what, at, path, utf8.RuneCountInString(text), k, n)
+		if k < n {
+			said += goesOn
+		}
+		return said + "\n"
+	}
+	// Each piece within chars: its mark at its longest, as many pieces as
+	// characters.
+	size := chars - len(header) - len(head) - len(sign) - 1 - len(tail) - len(mark(len(text), len(text))) - len(goesOn)
+	if size < pieceMin {
+		return nil, 0
+	}
+	var chunks []string
+	for rest := text; rest != ""; {
+		end := min(size, len(rest))
+		for end < len(rest) && end > 0 && !utf8.RuneStart(rest[end]) {
+			end-- // never within a character
+		}
+		if end == 0 {
+			end = min(size, len(rest))
+		}
+		chunks = append(chunks, rest[:end])
+		rest = rest[end:]
+	}
+	pieces := make([]string, len(chunks))
+	for k, c := range chunks {
+		pieces[k] = head + sign + c + "\n"
+		if k == len(chunks)-1 {
+			pieces[k] += tail
+		}
+		pieces[k] += mark(k+1, len(chunks))
+	}
+	return pieces, taken
+}
+
+// pieceMin is the least a piece of a line cut for its length holds: less,
+// and the line goes whole, alone.
+const pieceMin = 64
 
 // hunkPiece is lines of a hunk under a header of their own, from the old
 // and new lines given.
@@ -256,8 +348,9 @@ func sizeSaid(diff string, s Settings) []verdict.Finding {
 }
 
 // partNote tells a part that it holds a share of the change, which, and
-// where the rest is.
-func partNote(k, n int, mine, others []string, canRead bool) string {
+// where the rest is: its files and the other parts' by name, or, listed
+// false, counted, each named in the diff that holds it.
+func partNote(k, n int, mine, others []string, canRead, listed bool) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "## This part\n\nThe change does not fit one call: it is read in %d parts, each asked apart, each holding a share of its diff; every changed line is in one of them. This is part %d of %d. Review its diff below as the change's reviewer, and answer for it.", n, k, n)
 	if canRead {
@@ -265,11 +358,103 @@ func partNote(k, n int, mine, others []string, canRead bool) string {
 	} else {
 		b.WriteString(" What the change owes may be done in another part, which you cannot read: never say missing what the other parts' files may hold.")
 	}
-	b.WriteString("\n\nThis part's files:\n\n- " + strings.Join(mine, "\n- ") + "\n")
-	if len(others) > 0 {
-		b.WriteString("\nThe other parts' files:\n\n- " + strings.Join(others, "\n- ") + "\n")
+	switch {
+	case !listed:
+		fmt.Fprintf(&b, "\n\nThis part holds %d of the change's %d files, each named in its diff below; the other parts hold the other %d.\n", len(mine), len(mine)+len(others), len(others))
+	default:
+		b.WriteString("\n\nThis part's files:\n\n- " + strings.Join(mine, "\n- ") + "\n")
+		if len(others) > 0 {
+			b.WriteString("\nThe other parts' files:\n\n- " + strings.Join(others, "\n- ") + "\n")
+		}
 	}
 	return b.String() + "\n"
+}
+
+// piecesSaid tells a part whose diff holds a line cut for its length how
+// to read it; "" when it holds none.
+func piecesSaid(diff string) string {
+	if !strings.Contains(diff, cutForItsLength) {
+		return ""
+	}
+	return "A line too long for one part is cut in pieces, each under a hunk header of that line and marked after it (`\\ ... " + cutForItsLength + " piece 2 of 3`): read them as one line, the pieces another part holds included.\n\n"
+}
+
+// cutForItsLength marks each piece of a line cut for its length.
+const cutForItsLength = "cut for its length:"
+
+// shared is what every part of the reader holds but its share of the
+// diff, shrunk until that share has half the room at least: past it,
+// the names of the files ignore keeps out go first, counted; then the
+// change's files, counted, each named in the diff that holds it; then
+// what the author says, what people and the other roles said, and the
+// issues, each cut by its last lines, said (cut). names and listed are
+// what the note keeps; files, the change's; common, the characters it
+// holds, its note at its longest.
+func (in *readerInput) shared(room int, files []string, cut func(what string, from, to int)) (names int, listed bool, common int) {
+	names, listed = min(len(in.ignored), ignoredNamesMax), true
+	measure := func() int { // its own note at its longest: every file named
+		mine, others := files, []string(nil)
+		if len(files) > 1 {
+			mine, others = files[:1], files[1:]
+		}
+		return len(in.task("", names, partNote(99999, 99999, mine, others, in.canRead, listed)+piecesSaid(cutForItsLength)))
+	}
+	if common = measure(); common <= room/2 {
+		return names, listed, common
+	}
+	if names = 0; measure() <= room/2 {
+		return names, listed, measure()
+	}
+	if listed = false; measure() <= room/2 {
+		return names, listed, measure()
+	}
+	texts := []struct {
+		what string
+		text *string
+	}{
+		{"what the author says (the commit messages, the merge request)", &in.st.Testimony},
+		{"what people said on the issues and the merge request", &in.st.People},
+		{"what the other roles said on the merge request", &in.st.Roles},
+	}
+	for i := len(in.st.Issues) - 1; i >= 0; i-- {
+		texts = append(texts, struct {
+			what string
+			text *string
+		}{"the issue " + in.st.Issues[i].Ref() + " the change closes", &in.st.Issues[i].Text})
+	}
+	for _, t := range texts {
+		over := measure() - room/2
+		if over <= 0 {
+			break
+		}
+		if kept, from, to := cutChars(*t.text, len(*t.text)-over); to < from {
+			*t.text = kept
+			cut(t.what, from, to)
+		}
+	}
+	return names, listed, measure()
+}
+
+// cutChars keeps the first whole lines of text within chars characters,
+// a line saying the cut last; from and to are its lines before and
+// after, the same when it fits.
+func cutChars(text string, chars int) (kept string, from, to int) {
+	lines := strings.SplitAfter(text, "\n")
+	if lines[len(lines)-1] == "" {
+		lines = lines[:len(lines)-1]
+	}
+	if len(text) <= chars {
+		return text, len(lines), len(lines)
+	}
+	said := func(n int) string {
+		return fmt.Sprintf("\n(cut here: %d more lines, so that each part of the change has room for its share of the diff)\n", n)
+	}
+	room, size := chars-len(said(len(lines))), 0
+	for to < len(lines) && size+len(lines[to]) <= room {
+		size += len(lines[to])
+		to++
+	}
+	return strings.Join(lines[:to], "") + said(len(lines)-to), len(lines), to
 }
 
 // readInParts writes the reader's task in parts when the whole change's
@@ -304,14 +489,11 @@ func readInParts(runDir, repo string) int {
 	for _, u := range units {
 		all = append(all, u.path)
 	}
-	// What every part holds, its own note at its longest: past half the
-	// room, the names of the files ignore keeps out go first, counted.
-	names := min(len(ignored), ignoredNamesMax)
-	common := len(in.task("", names, partNote(99, 99, all, nil, in.canRead)))
-	if names > 0 && common > room/2 {
-		names = 0
-		common = len(in.task("", names, partNote(99, 99, all, nil, in.canRead)))
-	}
+	// What every part holds, shrunk until a part's share of the diff has
+	// half the room at least: never a part refused for its size.
+	names, listed, common := in.shared(room, all, func(what string, from, to int) {
+		_ = verdict.SayCut(runDir, fmt.Sprintf("%s, given to each part of the reviewer's agent, is cut from %d to %d lines, so that each part has room for its share of the change", what, from, to))
+	})
 	shares := pack(units, max(room-common-askedAgainChars, partRoomMin))
 	width := len(strconv.Itoa(len(shares)))
 	var parts []readerPart
@@ -326,7 +508,7 @@ func readInParts(runDir, repo string) int {
 		}
 		p.Changed = changedLines(text.String())
 		others := slices.DeleteFunc(slices.Clone(all), func(f string) bool { return slices.Contains(p.Files, f) })
-		task := in.task(text.String(), names, partNote(k+1, len(shares), p.Files, others, in.canRead))
+		task := in.task(text.String(), names, partNote(k+1, len(shares), p.Files, others, in.canRead, listed)+piecesSaid(text.String()))
 		dir := filepath.Join(runDir, "in", "parts", p.Name)
 		if err := os.MkdirAll(dir, 0o755); err != nil {
 			return fail(err)

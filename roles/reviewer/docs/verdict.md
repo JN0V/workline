@@ -123,8 +123,8 @@ comment hides a line for each.
 - **A call**: `context.budget`, 100000 tokens, estimated 711 + 0.82 a
   character before the call
   ([#235](https://github.com/JN0V/workline/issues/235)). A change past it
-  is read in parts, each within it ([in parts](parts.md)); a part still
-  larger is not sent, said, and that part is not read
-  (`review-not-whole`).
+  is read in parts, each within it ([in parts](parts.md)): a line
+  longer than a part goes in marked pieces, and what every part holds
+  shrinks first, said (`input-cut`). A size never leaves a part unread.
 
 What a run cost when measured: [research](../../../docs/research/code-review.md#the-reviewers-cost-measured).

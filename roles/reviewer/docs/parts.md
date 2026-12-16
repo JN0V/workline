@@ -25,12 +25,19 @@ agent is read in one call; a larger one is read in parts.
 
 - **What every part holds**: all one call holds but the diff, and the
   files `ignore` keeps out, by name.
+- **Shrunk first, never refused**: past half a part, the ignored files
+  and the change's files are counted, not named; then what the author
+  says, what people and roles said, and the issues lose their last
+  lines, each cut said (`input-cut`).
 - **Then its share of the diff**, in git's order:
   - whole files, while they fit;
   - a file larger than what is left: cut between its hunks;
   - a hunk larger than a part: cut between its lines, each piece under
-    its file's header and a hunk header of its own.
-  - Every changed line, added or removed, is in one part.
+    its file's header and a hunk header of its own;
+  - a line longer than a part (a minified script, an embedded blob):
+    cut in pieces, each marked with its line, its file and "piece 2 of
+    3".
+  - Every changed line, added or removed, is in one part, or in pieces.
 - **Told it is a part**: "part 2 of 3", its files and the other parts'
   named, and to look in the repository before it calls missing what
   another part may hold.

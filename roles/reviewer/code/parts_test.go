@@ -320,3 +320,99 @@ func TestHoldStandsInAPartUnread(t *testing.T) {
 		t.Errorf("f2.go read again: status %s, stood %d, record %+v, findings %+v: want the hold gone", v.Status, v.Stood, v.Record.Blocks, v.Findings)
 	}
 }
+
+// A line longer than a part
+// Given a file whose one added line, minified, holds 10,000 characters,
+// a line of context and an added line around it, in parts of 4,000,
+// When the change is packed into parts,
+// Then each part stays within its room, the long line in marked pieces,
+// each under its file's header and a hunk header of that line: together
+// they are the line, every character once, in order; the lines around it
+// are read too.
+func TestPackCutsALineLongerThanAPart(t *testing.T) {
+	long := "+var blob = \"" + strings.Repeat("0123456789", 1000) + "é\""
+	diff := "diff --git a/web/app.min.js b/web/app.min.js\nindex 1..2 100644\n--- a/web/app.min.js\n+++ b/web/app.min.js\n" +
+		"@@ -4,2 +4,4 @@ x\n ctx\n+before\n" + long + "\n+after\n\\ No newline at end of file\n"
+	const room = 4000
+	parts := pack(fileDiffs(diff), room)
+	var pieces []string
+	var read strings.Builder
+	for i, p := range parts {
+		size := 0
+		for _, u := range p {
+			size += len(u.text)
+			read.WriteString(u.text)
+			if !strings.HasPrefix(u.text, "diff --git a/web/app.min.js ") {
+				t.Errorf("part %d: a piece without its file's header: %.60q", i+1, u.text)
+			}
+			lines := strings.Split(u.text, "\n")
+			for j, l := range lines {
+				if strings.HasPrefix(l, `\ added line 6 of web/app.min.js, 10014 characters, cut for its length: piece `) {
+					if !strings.HasPrefix(lines[j-1], "+") || !strings.HasPrefix(lines[j-2], "@@ -5,0 +6,1 @@ x") && !strings.HasPrefix(lines[j-3], "@@ -5,0 +6,1 @@ x") {
+						t.Errorf("part %d: the piece before %q is not under its own hunk header: %q", i+1, l, lines[max(j-3, 0):j])
+					}
+					piece := lines[j-1]
+					pieces = append(pieces, piece[1:])
+				}
+			}
+		}
+		if size > room {
+			t.Errorf("part %d holds %d characters, past %d", i+1, size, room)
+		}
+	}
+	if len(pieces) < 3 || strings.Join(pieces, "") != long[1:] {
+		t.Errorf("%d pieces, together %d characters: want the line whole, %d", len(pieces), len(strings.Join(pieces, "")), len(long)-1)
+	}
+	for _, want := range []string{"+before\n", "+after\n", "piece 1 of ", "; it goes on in the next piece", " ctx\n", "\\ No newline at end of file\n"} {
+		if !strings.Contains(read.String(), want) {
+			t.Errorf("the parts lack %q", want)
+		}
+	}
+}
+
+// What every part holds, shrunk before a part is refused
+// Given a change of 400 files, 60 files ignore keeps out, the author's
+// 2,000 lines of commit messages, and what people said, in a room where
+// all of it would leave a part no share of the diff,
+// When the reader's parts are written,
+// Then what every part holds is shrunk to half the room at most: the
+// ignored files counted, the change's files counted, what the author says
+// cut by its last lines, said, the people's words kept while they fit;
+// with room enough, nothing is shrunk nor said.
+func TestSharedShrinksBeforeAPartIsRefused(t *testing.T) {
+	var files []string
+	for i := range 400 {
+		files = append(files, fmt.Sprintf("internal/pkg%03d/file_with_a_long_name.go", i))
+	}
+	var ignored []File
+	for i := range 60 {
+		ignored = append(ignored, File{Path: fmt.Sprintf("docs/page%02d.md", i)})
+	}
+	var said strings.Builder
+	for i := range 2000 {
+		fmt.Fprintf(&said, "- %07x a commit message line, long enough to weigh in the task\n", i)
+	}
+	in := readerInput{st: state{Base: "aaaaaaa", Head: "bbbbbbb", Testimony: said.String(), People: "## What people said\n\nship it\n"}, ignored: ignored}
+	const room = 40000
+	var cuts []string
+	names, listed, common := in.shared(room, files, func(what string, from, to int) { cuts = append(cuts, fmt.Sprintf("%s %d %d", what, from, to)) })
+	if names != 0 || listed || common > room/2 {
+		t.Errorf("names %d, listed %v, common %d: want 0, false, at most %d", names, listed, common, room/2)
+	}
+	if len(cuts) != 1 || !strings.HasPrefix(cuts[0], "what the author says (the commit messages, the merge request) 2000 ") {
+		t.Errorf("cuts said %q: want what the author says cut, once", cuts)
+	}
+	if !strings.Contains(in.st.Testimony, "(cut here: ") || !strings.Contains(in.st.People, "ship it") {
+		t.Errorf("testimony %d characters, people %q: want the testimony cut, said in it, the people's words kept", len(in.st.Testimony), in.st.People)
+	}
+	note := partNote(2, 3, files[:1], files[1:], false, listed)
+	if !strings.Contains(note, "This part holds 1 of the change's 400 files, each named in its diff below; the other parts hold the other 399.") || strings.Contains(note, files[2]) {
+		t.Errorf("the note, files counted: %q", note)
+	}
+
+	in = readerInput{st: state{Testimony: said.String()}, ignored: ignored}
+	cuts = nil
+	if names, listed, _ := in.shared(10*room, files, func(what string, from, to int) { cuts = append(cuts, what) }); names != min(len(ignored), ignoredNamesMax) || !listed || len(cuts) > 0 || in.st.Testimony != said.String() {
+		t.Errorf("room enough: names %d, listed %v, cuts %q: want nothing shrunk", names, listed, cuts)
+	}
+}
