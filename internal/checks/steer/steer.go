@@ -77,7 +77,7 @@ func Files(repo, tip string) (func(path string) string, error) {
 	}
 	read := map[string]bool{}
 	linked := map[string]bool{}
-	for len(queue) > 0 && len(read) < 50 {
+	for len(queue) > 0 { // each file read once: every import followed, however many
 		p := queue[0]
 		queue = queue[1:]
 		if read[p] {
