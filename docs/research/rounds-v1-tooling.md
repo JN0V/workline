@@ -9,10 +9,11 @@ sources:
   - tests/evaluation/round_test.go#runFor
   - tests/evaluation/round_test.go#readChain
   - tests/evaluation/round_test.go#roundSummary
+  - tests/evaluation/meaning/main.go#askerOf
   - tests/simulator/check_test.go#seeds
   - tests/evaluation/fingerprint/fingerprint.go#New
   - tests/evaluation/fingerprint/apart_test.go#roundApart
-checked: b0a653626
+checked: cd2e26ebb
 verified: agent:claude-code
 ---
 # The tooling of the V1 rounds: seeds, Round L, the chain scorer (2026-12-14)
@@ -68,7 +69,7 @@ scripts/seeds.sh --seeds 20 --shards 2 HEAD    # a try
 ```sh
 scripts/round-l.sh prepare ~/round-l --candidate <commit>
 scripts/round-l.sh drive ~/round-l --ai claude --passes 60 --every 300
-scripts/round-l.sh score ~/round-l --judge claude:opus
+scripts/round-l.sh score ~/round-l --judge claude:opus@medium
 ```
 
 - **prepare** builds the engine at the candidate into `<dir>/bin`: the
@@ -141,6 +142,11 @@ round's folder, then the meaning scorer on the reviewer's findings.
   that never asked its agent is not scored; `readReview` and
   `keepFindings` for the reviewer's findings; the meaning scorer
   (`tests/evaluation/meaning`) and its points.
+- **The judge**, `--judge`: `claude:<model>@<effort>` or
+  `cmd:<command>`, the forms the meaning scorer reads
+  (`claude:opus@medium` is its own default); another is refused at
+  once, exit 3, before a test runs. With none, the default, the points
+  are skipped, said so.
 - **A chain in the place of a replay run**:
   - the run scored, picked by the case's `run`:
     - the reviewer's: its last run on the developer's merge request,

@@ -98,3 +98,34 @@ func TestRoundLGivesItsJudgeToBothScorers(t *testing.T) {
 		}
 	}
 }
+
+// Given the command the tooling doc shows, When it is run on a prepared
+// round, Then the score ends 0: the doc writes the judge as the script
+// reads it. Reads the doc as it stands, so it runs where the docs'
+// tests do (WORKLINE_DOCS_TESTS=1).
+func TestRoundLDocsScoreCommandRuns(t *testing.T) {
+	if os.Getenv("WORKLINE_DOCS_TESTS") == "" {
+		t.Skip("reads the docs as they stand: run with WORKLINE_DOCS_TESTS=1")
+	}
+	doc, err := os.ReadFile("../docs/research/rounds-v1-tooling.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var shown int
+	for line := range strings.Lines(string(doc)) {
+		args, ok := strings.CutPrefix(strings.TrimSpace(line), "scripts/round-l.sh score ")
+		if !ok {
+			continue
+		}
+		shown++
+		round, path, _ := fakeRound(t)
+		fields := strings.Fields(args)
+		fields[0] = round // the doc's folder, a prepared one here
+		if out, code := roundL(t, path, append([]string{"score"}, fields...)...); code != 0 {
+			t.Errorf("the doc's %q: exit %d, want 0:\n%s", strings.TrimSpace(line), code, out)
+		}
+	}
+	if shown == 0 {
+		t.Error("the doc shows no `scripts/round-l.sh score` command")
+	}
+}
