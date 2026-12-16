@@ -181,5 +181,6 @@ whatever its form, to the forge's issues
     2 (`--json`: the result's `coverage`).
   - The map stays the judge's: run the import again to see the issues
     open.
-- **Options**: `--ai`, `--forge`, `--lines`; `--summary` as for `route`,
-  the map with it.
+- **Options**: `--ai`, `--forge`, `--lines` (300 by default, about 20 or
+  more: under 20 it says so and runs as typed, below 1 with 300);
+  `--summary` as for `route`, the map with it.
