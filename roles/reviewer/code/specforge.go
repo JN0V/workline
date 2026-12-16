@@ -544,8 +544,10 @@ func whoAnswers(in, mine []string) string {
 		b.WriteString("The product owner answers at its next refine. ")
 	}
 	for _, names := range [][]string{own, theirs} {
-		if len(names) > 0 { // a sentence opens on them: "its text on top" first
-			names[0] = strings.ToUpper(names[0][:1]) + names[0][1:]
+		// A sentence opens on them: the engine's words capitalized, a
+		// heading kept as the person wrote it.
+		if len(names) > 0 && names[0] == "its text on top" {
+			names[0] = "Its text on top"
 		}
 	}
 	if len(own) > 0 {
