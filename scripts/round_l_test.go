@@ -57,8 +57,14 @@ func round(t *testing.T, moves map[string]string, list string) string {
 
 func drive(t *testing.T, dir string, args ...string) (string, int) {
 	t.Helper()
-	cmd := exec.Command("bash", append([]string{"round-l.sh", "drive", dir, "--every", "0"}, args...)...)
-	cmd.Env = append(os.Environ(), gitEnv()...)
+	return driveIn(t, dir, nil, append([]string{"--every", "0"}, args...)...)
+}
+
+// driveIn drives the round with env added to the drive's environment.
+func driveIn(t *testing.T, dir string, env []string, args ...string) (string, int) {
+	t.Helper()
+	cmd := exec.Command("bash", append([]string{"round-l.sh", "drive", dir}, args...)...)
+	cmd.Env = append(append(os.Environ(), gitEnv()...), env...)
 	out, err := cmd.CombinedOutput()
 	var exit *exec.ExitError
 	if errors.As(err, &exit) {
@@ -107,7 +113,7 @@ func TestRoundDriveSaysIdlePassesOnce(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("exit %d, want 0:\n%s", code, out)
 	}
-	said := "3 passes in a row, 0 s, every copy's reconcile said nothing due"
+	said := "3 passes in a row over 0 s, every copy's reconcile said nothing due"
 	if n := strings.Count(out, said); n != 1 {
 		t.Fatalf("the idle passes said %d times, want once:\n%s", n, out)
 	}
@@ -125,12 +131,35 @@ func TestRoundDriveStopsIdleWithStopIdle(t *testing.T) {
 	if code != 0 {
 		t.Fatalf("exit %d, want 0:\n%s", code, out)
 	}
-	if !strings.Contains(out, "pass 3: 2 passes in a row, 0 s, every copy's reconcile said nothing due") ||
+	if !strings.Contains(out, "pass 3: 2 passes in a row over 0 s, every copy's reconcile said nothing due") ||
 		!strings.Contains(out, "--stop-idle: the drive stops, 6 passes not run") {
 		t.Errorf("the drive does not say it stops at pass 3:\n%s", out)
 	}
 	if strings.Contains(out, "pass 4, cpp") {
 		t.Errorf("the drive ran on past its idle passes:\n%s", out)
+	}
+}
+
+// Given idle passes 300 s apart, When the drive says them, Then it says
+// the time from the first to the last, five waits for six passes, and one
+// pass, or one left, in the singular. A sleep that returns at once stands
+// for the waits.
+func TestRoundDriveSaysTheIdlePassesSpan(t *testing.T) {
+	bin := t.TempDir()
+	write(t, filepath.Join(bin, "sleep"), "#!/bin/sh\nexit 0\n")
+	env := []string{"PATH=" + bin + string(os.PathListSeparator) + os.Getenv("PATH")}
+	for _, tc := range []struct {
+		args []string
+		want string
+	}{
+		{[]string{"--passes", "8", "--idle", "6"}, "pass 6: 6 passes in a row over 25 min, every copy's reconcile said nothing due"},
+		{[]string{"--passes", "2", "--idle", "1", "--stop-idle"}, "pass 1: 1 pass, every copy's reconcile said nothing due: the labels above say what each issue waits on; --stop-idle: the drive stops, 1 pass not run"},
+	} {
+		dir := round(t, map[string]string{"cpp": ""}, item("#", 1, "open", "t", "bug", ""))
+		out, code := driveIn(t, dir, env, append([]string{"--every", "300"}, tc.args...)...)
+		if code != 0 || !strings.Contains(out, tc.want) {
+			t.Errorf("%v: exit %d, want 0 and %q:\n%s", tc.args, code, tc.want, out)
+		}
 	}
 }
 

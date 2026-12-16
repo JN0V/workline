@@ -169,10 +169,14 @@ drive)
     done
     if [ "$moved" -eq 1 ]; then idles=0; else idles=$((idles + 1)); fi
     if [ "$idles" -eq "$idle" ] && [ "$idle" -gt 0 ] && [ "$p" -lt "$passes" ]; then
-      span="$((idle * every / 60)) min"; [ $((idle * every)) -ge 60 ] || span="$((idle * every)) s"
-      said="$idle passes in a row, $span, every copy's reconcile said nothing due: the labels above say what each issue waits on"
+      # N passes in a row are N-1 waits apart.
+      apart=$(((idle - 1) * every))
+      span="$((apart / 60)) min"; [ "$apart" -ge 60 ] || span="$apart s"
+      said="1 pass"; [ "$idle" -eq 1 ] || said="$idle passes in a row over $span"
+      said="$said, every copy's reconcile said nothing due: the labels above say what each issue waits on"
       if [ -n "$stopidle" ]; then
-        echo "pass $p: $said; --stop-idle: the drive stops, $((passes - p)) passes not run"
+        left="$((passes - p)) passes"; [ $((passes - p)) -ne 1 ] || left="1 pass"
+        echo "pass $p: $said; --stop-idle: the drive stops, $left not run"
         break
       fi
       echo "pass $p: $said; the drive goes on (--stop-idle would end it here)"
