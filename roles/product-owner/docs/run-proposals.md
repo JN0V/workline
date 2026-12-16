@@ -18,6 +18,11 @@ engine checks before it does anything.
   scenarios —, the code it is about
   (`sources`), an evident duplicate (`close`), the kind of an issue no
   label tells (`kind`, [the kind](kind.md)).
+- **A count or a clock crossed**: where a state is at its WIP number,
+  an issue past its state's age, a bug's reporter silent past the
+  delay, or a claim spent on its body, the line moves nothing on the
+  number and asks the role: `weigh`, it goes on or waits, its reason
+  said; a person only when it says one must decide.
 - **A blocked issue**: `unblock` to its state or to refine, or
   `blocked` afresh.
   - Blocked on its own read in refine, its text rewritten with

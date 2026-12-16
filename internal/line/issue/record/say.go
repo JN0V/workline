@@ -65,6 +65,8 @@ func Offer(c Proposal) string {
 		return say(fmt.Sprintf("Move it out of Blocked, to %s: `%s` off, `%s` on.", c.To, LabelBlocked, StateLabel(c.To)))
 	case "blocked":
 		return say("Keep it blocked, its reason said again.")
+	case "weigh":
+		return say(map[string]string{"go": "Let it go on, past what the line counted.", "wait": "Let it wait, as it is.", "person": "Leave it to a person to decide."}[Weighed(c)])
 	case "depend":
 		return say(fmt.Sprintf("Mark it as waiting on %s: ordered after, never offered first.", IssueList(c.BlockedBy)))
 	case "undepend":

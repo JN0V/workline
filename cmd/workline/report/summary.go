@@ -230,7 +230,7 @@ var heldBack = []string{"no-quote", "nothing-to-refine", "section-kept", "not-re
 	"title-same", "rename-title", "split-size", "split-title", "split-sections", "split-after", "already-split",
 	"parent-accepted-by-a-person", "parent-not-split", "parent-part-open", "depend-issue", "depend-same", "depend-cycle", "undepend-issue", "undepend-theirs",
 	"undepend-gone", "unready-not-ready", "milestone-title", "not-slipped", "exempt", "announced", "obsolete-kept",
-	"not-due", "not-judged", "not-announced"}
+	"not-due", "not-judged", "not-announced", "weigh-without-question"}
 
 // groupMax is how many issues a group lists; "and N more" after.
 const groupMax = 10

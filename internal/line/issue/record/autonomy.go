@@ -110,6 +110,11 @@ type Config struct {
 	// at ready (ADR-0064, §2). Set by the caller, from the run.
 	Sized     int
 	SizeAsked bool
+	// WeighAsked: the line asked the role to weigh what crossed on the
+	// issue the event names (the input `weigh`): a count or a clock opens
+	// its judgement, answered by a `weigh` on that issue alone. Set by
+	// the caller, from the run.
+	WeighAsked bool
 	// Symptom reads the tester's proof of a bug's parent's symptom, on
 	// the issue (ReadSymptom, #1212); nil, none is read. Tested says
 	// whether the tester's Draft of an issue holds its tests: a bug is

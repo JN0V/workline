@@ -931,6 +931,13 @@ func Pre(runDir, repo string) int {
 				// ready (ADR-0064, §2), no call of its own.
 				review += predictSaid(b, open, d.is, d.st, acts.SplitOff(cfg), testsFirst(b, d.is, cfg.Tester))
 			}
+			if d.is.ID == issueEvent() {
+				// A count or a clock crossed on it: the line asks it to
+				// weigh what that means, its question told whole.
+				if q, err := os.ReadFile(filepath.Join(runDir, "in", "input", inputname.WeighInput)); err == nil && strings.TrimSpace(string(q)) != "" {
+					review += strings.TrimSpace(string(q)) + "\n"
+				}
+			}
 			if slices.Contains(d.is.Labels, record.LabelBlocked) && d.is.ID == issueEvent() {
 				review += blockedSaid(runDir, d.is, d.comments, acts.SplitOff(cfg), func() string { return spentSaid(b, open, d.is, d.comments) })
 			} else if files := record.ScopeAsked(d.comments); len(files) > 0 && slices.Contains(d.is.Labels, record.LabelToRefine) {

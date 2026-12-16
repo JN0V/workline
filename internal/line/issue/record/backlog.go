@@ -440,6 +440,9 @@ type Proposal struct {
 	// lift the block (ADR-0059, amended).
 	To     string `yaml:"to,omitempty"`
 	Person bool   `yaml:"person,omitempty"`
+	// Go, on a weigh: the line's question answered yes — what crossed
+	// goes on; false, it waits; Person true over both, a person decides.
+	Go bool `yaml:"go,omitempty"`
 	Quote  *Quote `yaml:"quote"`
 	Why    string `yaml:"why"`
 	// Refining: the sections written, Need and Validation as drafts, with
@@ -628,4 +631,16 @@ type Setting struct {
 	Days   *int     // close-obsolete: the days an announcement waits; ObsoleteDays when nil
 	Exempt []string // close-obsolete: labels that keep an issue from it; DefaultExempt when nil
 	Drafts string   // refine: propose has Need and Validation drafts proposed, Scope and Verification written (ADR-0026)
+}
+
+// Weighed is a `weigh` act's answer to the line's question: "person"
+// when a person must decide, else "go" or "wait".
+func Weighed(c Proposal) string {
+	switch {
+	case c.Person:
+		return "person"
+	case c.Go:
+		return "go"
+	}
+	return "wait"
 }

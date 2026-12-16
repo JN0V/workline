@@ -24,6 +24,7 @@
 #	*-parent	roles/product-owner/code/acts/order_acts.go
 #	*-changed	roles/product-owner/code/backlog.go
 #	too-large-to-*	roles/documentalist/code/split.go
+#	weighed-*	roles/product-owner/code/acts/decide.go
 base-red	cmd	cmd/workline/apply.go
 main-issue	cmd	cmd/workline/apply.go
 release-dry-run	cmd	cmd/workline/apply.go
@@ -191,6 +192,7 @@ scope-kept	product-owner	roles/product-owner/code/acts/blocked.go
 scope-not-narrowed	product-owner	roles/product-owner/code/acts/blocked.go
 scope-not-widened	product-owner	roles/product-owner/code/acts/blocked.go
 unblock-to	product-owner	roles/product-owner/code/acts/blocked.go
+weigh-without-question	product-owner	roles/product-owner/code/acts/blocked.go
 items-omitted	product-owner	roles/product-owner/code/acts/coverage.go
 no-quote	product-owner	roles/product-owner/code/acts/coverage.go
 skip-unread	product-owner	roles/product-owner/code/acts/coverage.go

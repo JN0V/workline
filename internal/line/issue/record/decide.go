@@ -146,6 +146,8 @@ func Describe(c Proposal, verb string) string {
 			return fmt.Sprintf("Moved #%d out of Blocked, to %s (%s off, %s on; put %s back to undo): %s", c.Issue, c.To, LabelBlocked, label, LabelBlocked, strings.TrimSpace(c.Why))
 		}
 		return fmt.Sprintf("Move #%d out of Blocked, to %s (%s off, %s on): %s", c.Issue, c.To, LabelBlocked, label, strings.TrimSpace(c.Why))
+	case "weigh":
+		return fmt.Sprintf("Weighed #%d, as the line asked: %s: %s", c.Issue, map[string]string{"go": "it goes on", "wait": "it waits", "person": "a person decides"}[Weighed(c)], strings.TrimSpace(c.Why))
 	case "blocked":
 		who := ""
 		if c.Person {

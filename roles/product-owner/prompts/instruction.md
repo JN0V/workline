@@ -423,6 +423,15 @@ now, in one line; `person: true` only when no role can lift it — a
 person's decision, an access, a fix outside this repository. Both are
 done at once, their `why` on the issue. Never `ready` on it.
 
+**The line asks you to weigh.** Where a count or a clock crossed on an
+issue — a state at its WIP number, an issue past its state's age, a
+reporter silent past the delay, a claim spent on its body —, the line
+does nothing on the number alone: the task gives you its question,
+what each answer does. Read the issue, its comments and what is around
+it, then answer with one `weigh`: `go: true` or `false`, its `why` one
+plain line a person reads; `person: true` only when a person must
+decide, and why. Done at once; the line acts on it.
+
 **Rename** an issue whose title does not say what it is about: propose
 `rename` with about ten words that tell it from any other — the problem,
 not the fix. A title the task says is a person's is kept.

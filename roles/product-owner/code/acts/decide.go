@@ -201,7 +201,7 @@ func Decide(f forge.Backlog, repo, role string, cfg record.Config, closes map[in
 				continue
 			}
 		}
-		if (c.Do == "ready" || c.Do == "unready" || c.Do == "unblock" || c.Do == "blocked" || c.Do == "assume" || c.Do == "keep" || c.Do == "milestone" || c.Do == "order" || c.Do == "effort" || c.Do == "kind" || c.Do == "size" || c.Do == "split" || c.Do == "rename" || p.ticked[c.Key()]) && decided[c.Key()] {
+		if (c.Do == "ready" || c.Do == "unready" || c.Do == "unblock" || c.Do == "blocked" || c.Do == "weigh" || c.Do == "assume" || c.Do == "keep" || c.Do == "milestone" || c.Do == "order" || c.Do == "effort" || c.Do == "kind" || c.Do == "size" || c.Do == "split" || c.Do == "rename" || p.ticked[c.Key()]) && decided[c.Key()] {
 			p.Decisions = append(p.Decisions, Decision{Index: i, Mode: record.Off, Act: c}) // the engine's own and the agent's: one
 			if c.Do == "split" || c.Do == "rename" {
 				// Both checked against the state before either is applied:
@@ -210,7 +210,7 @@ func Decide(f forge.Backlog, repo, role string, cfg record.Config, closes map[in
 			}
 			continue
 		}
-		if c.Ticked == "" && p.aside(c.Issue) && c.Do != "keep" && (c.Do != "undepend" || !p.allClosed(c.BlockedBy)) && (c.Do != "milestone" || c.From == "") {
+		if c.Ticked == "" && p.aside(c.Issue) && c.Do != "keep" && c.Do != "weigh" && (c.Do != "undepend" || !p.allClosed(c.BlockedBy)) && (c.Do != "milestone" || c.From == "") {
 			// A person took workline:proposed off, without a yes: not now,
 			// on that issue, until it changes (ADR-0038).
 			dropped(c, "set-aside", "a person took "+p.ledger.States[c.Issue].LabelOr()+" off this issue: nothing is proposed nor done on it until it changes")
@@ -315,9 +315,10 @@ func Decide(f forge.Backlog, repo, role string, cfg record.Config, closes map[in
 					s = record.Setting{Mode: record.Act}
 				}
 			}
-			if c.Do == "unready" || c.Do == "unblock" || c.Do == "blocked" || c.Do == "assume" {
+			if c.Do == "unready" || c.Do == "unblock" || c.Do == "blocked" || c.Do == "weigh" || c.Do == "assume" {
 				// Back to refine, out of Blocked: cheap, undone by putting
-				// the label back; kept blocked, only said — done alone, its
+				// the label back; kept blocked, or the line's question
+				// weighed, only said — done alone, its
 				// reason on the issue (ADR-0059, amended); the rules below
 				// still hold it for a person.
 				s = record.Setting{Mode: record.Act}
@@ -382,7 +383,7 @@ func Decide(f forge.Backlog, repo, role string, cfg record.Config, closes map[in
 				p.Findings = append(p.Findings, verdict.Finding{Rule: "outsider-evidence", Where: c.Where(),
 					Message: "the words it quotes are only in a comment by someone outside the project: proposed, not done"})
 			}
-			if ch, ok := p.changedFor[c.Issue]; ok && d.Mode == record.Act && c.Do != "keep" && c.Do != "unready" && c.Do != "unblock" && c.Do != "blocked" && c.Do != "assume" && !cleanup {
+			if ch, ok := p.changedFor[c.Issue]; ok && d.Mode == record.Act && c.Do != "keep" && c.Do != "unready" && c.Do != "unblock" && c.Do != "blocked" && c.Do != "weigh" && c.Do != "assume" && !cleanup {
 				// Read again for a change to what it was built on: what the
 				// change asks of it is a person's to decide (ADR-0032); back to
 				// refine excepted, cheap to undo (ADR-0059, amended).
@@ -553,6 +554,13 @@ func (p *Plan) summary(role string) {
 		case d.Mode == record.Act:
 			p.Findings = append(p.Findings, verdict.Finding{Rule: "done", Level: "info", Where: d.Act.Where(),
 				Message: strings.TrimSpace(record.Describe(d.Act, "Closed"))})
+			if d.Act.Do == "weigh" {
+				// The line's question answered: its finding is what the
+				// line reads (weighed-go, -wait, -person), the reason its
+				// message.
+				p.Findings = append(p.Findings, verdict.Finding{Rule: "weighed-" + record.Weighed(d.Act), Level: "info", Where: d.Act.Where(),
+					Message: strings.TrimSuffix(strings.TrimSpace(d.Act.Why), ".")})
+			}
 			if d.Act.Do == "order" && d.Act.Priority == 1 && scale.Used.Detected && !scale.Used.Priority.Hidden() {
 				// Urgent is set like any level, said apart for a person to
 				// see at once (ADR-0040).
@@ -1128,7 +1136,7 @@ func (p *Plan) check(f forge.Backlog, repo, role string, c *record.Proposal) (ru
 		p.bugParent(c, st)
 		return "", ""
 	}
-	if c.Do == "milestone" || c.Do == "order" || c.Do == "effort" || c.Do == "kind" || c.Do == "size" || c.Do == "refine" || c.Do == "ready" || c.Do == "unready" || c.Do == "unblock" || c.Do == "blocked" || c.Do == "ask" || c.Do == "assume" || c.Do == "split" || c.Do == "rename" || c.Do == "depend" || c.Do == "undepend" {
+	if c.Do == "milestone" || c.Do == "order" || c.Do == "effort" || c.Do == "kind" || c.Do == "size" || c.Do == "refine" || c.Do == "ready" || c.Do == "unready" || c.Do == "unblock" || c.Do == "blocked" || c.Do == "weigh" || c.Do == "ask" || c.Do == "assume" || c.Do == "split" || c.Do == "rename" || c.Do == "depend" || c.Do == "undepend" {
 		return "", "" // writing a plan or asking says nothing of the issue's truth: no quote
 	}
 	if c.Do == "sources" && (c.Quote == nil || strings.TrimSpace(c.Quote.Text) == "") {
