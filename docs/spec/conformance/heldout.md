@@ -222,6 +222,10 @@ A case a fix was written from leaves the held-out set
     ([#2905](https://github.com/JN0V/workline/pull/2905)); a rule of
     [ADR-0078's decision 16](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-testers-lot-and-its-model)
     built on it.
+- 2026-12-16, the same re-seal, on the owner's ruling: developer
+  wl-2384, as ADR-0080 §5's estimate rule
+  ([#3002](https://github.com/JN0V/workline/pull/3002)) was written with
+  its held-out point in view.
 
 ## The scorer, checked
 

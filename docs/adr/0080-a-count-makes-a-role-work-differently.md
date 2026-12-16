@@ -144,6 +144,10 @@
 - **§4**: the same large cases.
 - **§5**: two blind judges on wl-2384 and three developer runs, as
   [#2944](https://github.com/JN0V/workline/issues/2944) asks.
+- **2026-12-16**: wl-2384 moved to the tune set
+  ([heldout.md](../spec/conformance/heldout.md#moved-to-the-tune-set));
+  §5's two blind judges and three runs on it measure a tuned case, not
+  a held-out one, until the owner names a held-out point for it.
 
 ## Not chosen
 

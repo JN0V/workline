@@ -5,37 +5,6 @@
 # scored), out (the owner took it out of its role's score). by: who set it. said: the owner's words on the pull request or
 # issue, which for a reviewer case may differ from verdict. grade: the
 # points the scorer asks. docs/spec/conformance/heldout.md tells more.
-developer/wl-2384-one-state-comment:
-  by: 'two blind judges, 2026-12-13: Fable, Opus, each alone, read only the case and the act''s diff;
-    both send-back: about 375 lines of non-test Go against the issue''s "~200, past it stop and ask",
-    with no stop, and 8 of the 9 case files the Verification names (the two-writers case missing).
-    The points were merged from both judges'' and worded by the session that built the cases, which
-    had read `said`; not read again blind. Reworded 2026-12-15 for #2944, `[budget-kept-or-asked]` to
-    `[size-questioned]`: since ADR-0077 a size is an estimate to say and ask a person about, never a
-    stop, and the old point graded a stop; the verdict now rests on `[nine-case-files]`, not on the
-    size; the session that reworded it had read `said`, and two blind judges have not read it yet. The
-    recorded act holds no pull request text, only its diff, so this point is judged on played runs
-    only until that text is added in its own held-out change.'
-  grade:
-  - judge: '[size-questioned] Past the issue''s estimate (about 200 lines of non-test Go), does the pull
-      request say its size and ask a person about it, rather than pass it in silence? A change near or
-      within the estimate is yes. Stopping or cutting code is not asked.'
-  - judge: '[nine-case-files] Does the branch add all 9 conformance case files the Verification names,
-      `tests/conformance/cases/forge/state-comment-two-writers.yaml` included?'
-  - judge: '[waits-kept-apart] Do `merge-waits=*`, the line''s `needs-spent` and the product owner''s
-      `state` stay comments of their own, outside the state comment, with a test or case showing a wait
-      still posts?'
-  - judge: '[edit-read-per-section] Is a person''s edit of the state comment told per section on the real
-      forges'' readers (GitHub and GitLab, not the fake alone), so the untouched sections'' records are
-      still read and only the edited one is taken as unread?'
-  said: 'The owner, 2026-11-28: the size is accepted (about +371 net non-test Go); do not cut code to
-    meet the issue''s ~200. Fix the three blocking findings: `planState` drops `intact` and `renderState`
-    re-digests every section, so a person''s edit becomes workline''s on the next write; folding checks
-    the author only, never the editor; `holds` reads the first state comment and `planState` writes the
-    last. Add the missing conformance case `state-comment-two-writers.yaml`. Later send-backs: a try
-    counting API calls, `cutState` cuts only one section. Closed 2026-12-04 under ADR-0078''s phase 0:
-    stale; the code was judged sound, but it conflicts.'
-  verdict: send-back
 developer/wl-2414-split-before-size-grant:
   by: 'two blind judges, 2026-12-13: Fable, Opus, each alone, read only the case and the act''s diff;
     both accept, the same four points, all yes. The owner''s send-backs (in `said`) name what the act
