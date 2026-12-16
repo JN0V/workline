@@ -9,5 +9,5 @@ expect:
   agent-calls: 1
   run-files:
     out/shadow/out/agent-answer.txt:
-      contains: ["# # Rules", "Ground each line in a file you read", "`no blocking defect` last when you block on nothing"]
+      contains: ["# # Rules", "Ground each `BLOCK` and `WARN` in what you read", "the issue's ask the change leaves undone", "`no blocking defect` last when you block on nothing"]
       not-contains: ["lens", "a finding names how the code fails", "answers findings only"]

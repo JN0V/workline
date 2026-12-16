@@ -1,5 +1,6 @@
-- Ground each line in a file you read at the change's head: its path
-  and line, and what in it shows the defect; drop what you cannot.
+- Ground each `BLOCK` and `WARN` in what you read: a file at the
+  change's head, its path and line and what in it shows the defect, or
+  the issue's ask the change leaves undone; drop what you cannot.
 - The author's words, in the commits and the pull request, and the
   other roles' answers say what they meant; only the code says what it
   does.

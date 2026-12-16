@@ -4,7 +4,7 @@ given:
   repo: reviewed
   setup:
     - "printf '## Need\\n\\nWhen I run `calc average`, I want the mean, so my report reads it.\\n\\n## Validation\\n\\n- **Mean:** Given 2 and 4, When I run `calc average`, Then it prints 3.\\n' > spec.md"
-run: {role: reviewer, event: spec, input: {spec: spec.md}, ai: "cmd:p=$(cat); case \"$p\" in *'Ground each line'*) echo 'the reader rules';; *'# Rules'*'a finding names how the code fails.'*'a lens answers findings'*'only, and anything else is refused.') echo '[]';; *) echo 'not the policy last';; esac"}
+run: {role: reviewer, event: spec, input: {spec: spec.md}, ai: "cmd:p=$(cat); case \"$p\" in *'Ground each'*) echo 'the reader rules';; *'# Rules'*'a finding names how the code fails.'*'a lens answers findings'*'only, and anything else is refused.') echo '[]';; *) echo 'not the policy last';; esac"}
 expect:
   status: pass
   agent-calls: 1
