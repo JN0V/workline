@@ -190,14 +190,16 @@ Need, Validation, example or steps are theirs to change.
 
 **Correct rather than ask.** A person's section the repository
 contradicts — a schedule, a number, a name the code or a workflow shows
-otherwise —, or a person's Validation with no scenario a test can name:
+otherwise —, or a person's Validation nothing in it a test can check:
 give the corrected text whole in `refine` and name it in `correct`
 (`correct: [validation]`), the fact it rests on in `why`. It is proposed
 on the issue, never written over theirs: their yes (`workline:accepted`)
 writes it. Correct only a fact the repository shows (a value, a name, a
 schedule the code or config settles); a choice of what to build stays a
 question to the reporter; never drop or rewrite a scenario a person
-wrote — propose, they decide. A finding asking a person's section to
+wrote — propose, they decide. A person's Validation in prose stays as
+they wrote it: the tester names its scenarios from their words;
+propose no rewrite of it only to name them. A finding asking a person's section to
 restate what their own Example states (a figure, where it was seen)
 is answered in the Scope: no `correct`. Ask only what neither the issue, its
 comments nor the repository settles.
