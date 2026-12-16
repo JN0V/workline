@@ -122,7 +122,9 @@ comment hides a line for each.
 - **A call**: `context.budget`, 100000 tokens, estimated 711 + 0.82 a
   character before the call
   ([#235](https://github.com/JN0V/workline/issues/235)). A change past it
-  is read in parts, each within it ([in parts](parts.md)); a prompt still
-  larger is not sent, the lens failing, said (`lens-failed`).
+  is read in parts, each within it ([in parts](parts.md)); a lens's
+  prompt still larger is read in parts by the engine, one answer on the
+  whole
+  ([past the context budget](../../../docs/spec/role-contract.md#past-the-context-budget)).
 
 What a run cost when measured: [research](../../../docs/research/code-review.md#the-reviewers-cost-measured).

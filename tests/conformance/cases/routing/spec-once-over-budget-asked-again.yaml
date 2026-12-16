@@ -1,10 +1,9 @@
-case: routing/spec-review-over-budget-said-on-the-issue
+case: routing/spec-once-over-budget-asked-again
 about: >
-  The same issue after the line's run on it: its drafts wait on a spec
-  review the reviewer could not be asked for, its prompt over the
-  reviewer's context budget. A person reading the issue finds the line
-  saying so: the spec review could not be asked, over budget, and what
-  would unblock it (a smaller issue, a split, a larger budget).
+  An issue whose spec review was once not asked, its prompt over the
+  reviewer's context budget, its record marking that body `over=`: that
+  record no longer holds it. The reviewer reads the spec again, in parts,
+  on the same body, and ready waits no more on its size.
 given:
   repo: backlog
   setup:
@@ -23,11 +22,14 @@ given:
         body: "## Need\n\nWhen I run `workline version --verbose=false`, I want the plain line, so my scripts read it.\n\n## Validation\n\n<!-- workline:draft -->\n\n- **Plain line:** Given workline installed, When I run `workline version --verbose=false`, Then it prints one line.\n\n---\n\n## Verification\n\nA test runs the command and reads one line.\n\n## Scope\n\nsrc/export/csv.go"
         comments:
           - {body: "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nbody: 1cf7c41e922f\n```\n\n<!-- workline:sticky=product-owner/state -->", created: "2099-01-01T09:00:00Z"}
+          - "**workline reviewer**, its spec — not read whole.\n\n**Spec review not asked, over budget**: the reviewer's prompt for this spec is over its context budget.\n\n<!-- workline:spec-review body= round=0 open=0 in= over=1cf7c41e922f -->\n<!-- workline:sticky=reviewer/spec -->"
           - "**workline's line** last woke the product owner on this issue, in its state refine (1 state step so far).\n\n<!-- workline:line-record {\"state\":\"refine\",\"body\":\"0a1b2c3d4e5f\",\"hops\":1,\"asked\":\"0a1b2c3d4e5f\"} -->\n<!-- workline:sticky=line/state -->"
 run: {route: issue, target: {issue: 9}, open-merge-request: true, ai: "cmd:cat > /dev/null; echo '[]'"}
 expect:
-  agent-calls: 0
+  findings: [{rule: read-in-parts}]
+  no-findings: [{rule: spec-over-budget}]
   forge:
     issues:
       - id: 9
-        comment-contains: ["spec review", "over budget", "smaller issue", "split", "larger budget"]
+        comment-contains: ["No important finding open"]
+        comment-lacks: ["Spec review not asked, over budget", "over="]

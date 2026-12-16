@@ -230,7 +230,6 @@ size-person	product-owner	roles/product-owner/code/acts/split.go
 size-unknown	product-owner	roles/product-owner/code/acts/split.go
 spec-findings-open	product-owner	internal/line/issue/record/spec.go
 spec-not-reviewed	product-owner	internal/line/issue/record/spec.go
-spec-over-budget	product-owner	internal/line/issue/record/spec.go
 spec-record-unread	product-owner	internal/line/issue/record/spec.go
 spec-rounds-spent	product-owner	internal/line/issue/record/spec.go
 findings-on-merge-requests	doctor	internal/machine/doctor/conversations.go
