@@ -56,8 +56,9 @@ real cases, and costs tokens, so it runs only when asked:
   `sources`, with the commit it was `checked` against: a few code files or
   folders for a page that describes code; for a page that sums up others
   (an overview, the engine page, an index), those pages or their sections
-  (`path.md#anchor`), so a change below makes it suspect in turn. Decision
-  records and generated pages name none; a list too wide to judge asks to
+  (`path.md#anchor`), so a change below makes it suspect in turn; for a
+  page of rules, the pages whose rules it restates or the code that
+  applies them. Decision records and generated pages name none; a list too wide to judge asks to
   be narrowed. A push says which
   docs your commits made suspect: fix the prose your change made wrong. A
   pull request need not reach 0 suspect

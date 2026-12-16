@@ -23,8 +23,9 @@ You get one decision about documentation. `task.md` says which kind:
   and nothing else; the header stays as it is.
 - **sources** — a doc names no `sources`. Add to its header a few entries
   whose change could make it wrong, with the `checked` given: the code it
-  describes, or the pages it sums up (`path.md#anchor`); `sources: []` for
-  a decision record or a generated page. The body stays as it is.
+  describes, the pages it sums up (`path.md#anchor`) or, for a page of
+  rules, the pages it restates or the code applying them; `sources: []`
+  for a decision record or a generated page. The body stays as it is.
 
 A patch taking words out of a doc gives, beside it, a `claim` for each place
 saying why, as the task shows, naming its doc in `doc`: a source's words, or

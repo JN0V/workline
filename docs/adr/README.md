@@ -1,3 +1,7 @@
+<!-- workline
+sources: [roles/documentalist/code/adr.go]
+checked: 6048ae72a
+-->
 # Decisions
 
 One record a decision: what the project chose, and why. How the design

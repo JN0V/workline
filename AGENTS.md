@@ -76,8 +76,10 @@ Whatever the agent, a person's assistant works the way the line does
   `sources`, with the commit it was `checked` against: a few code files or
   folders for a page that describes code; for one that sums up others (an
   overview, the engine page, an index), those pages or their sections
-  (`path.md#anchor`), so a change below makes it suspect in turn. ADRs and
-  generated pages name none; a list too wide to judge asks to be narrowed.
+  (`path.md#anchor`), so a change below makes it suspect in turn; for a
+  page of rules, the pages whose rules it restates or the code that
+  applies them. ADRs and generated pages name none; a list too wide to
+  judge asks to be narrowed.
   Where the documentalist says `suspect`, fix the prose your change made
   wrong and move `checked` of the pages you read; 0 suspect is not required
   ([ADR-0051](docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md#cut-3-no-docs-obligation-per-pr)).
