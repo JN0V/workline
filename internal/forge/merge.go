@@ -473,25 +473,26 @@ func (g *gitlab) mark(commit, text string) error {
 }
 
 // marked: the newest status of that name on commit set by the project's
-// bot, the token's user; one anyone else set is never read.
+// bot, the token's user, every page read; one anyone else set is never
+// read.
 func (g *gitlab) marked(commit string) (string, bool, error) {
 	app, _, err := g.app()
 	if err != nil || app == "" {
 		return "", false, err
 	}
-	out, err := g.api("projects/:id/repository/commits/" + commit + "/statuses?all=true&per_page=100&name=" + url.QueryEscape(ReadStatus))
+	out, err := g.api("--paginate", "projects/:id/repository/commits/"+commit+"/statuses?all=true&per_page=100&name="+url.QueryEscape(ReadStatus))
 	if err != nil {
 		return "", false, err
 	}
-	var found []struct {
+	found, err := pages[struct {
 		Name        string `json:"name"`
 		Description string `json:"description"`
 		Created     string `json:"created_at"`
 		Author      struct {
 			Username string `json:"username"`
 		} `json:"author"`
-	}
-	if err := decode(out, &found); err != nil {
+	}](out)
+	if err != nil {
 		return "", false, err
 	}
 	text, at, ok := "", "", false

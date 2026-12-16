@@ -790,18 +790,18 @@ const blockersAfter = `query($p: ID!, $iid: String!, $after: String) { project(f
 // license"), as an instance without links does (404): false, and the body
 // says it instead (ADR-0028).
 func (g *gitlab) AddBlocker(id, blocker int) (bool, error) {
-	out, err := g.api(path(Target{Kind: "issue", ID: id}) + "/links")
+	out, err := g.api("--paginate", path(Target{Kind: "issue", ID: id})+"/links?per_page=100")
 	if errors.Is(err, errNotFound) {
 		return false, nil
 	}
 	if err != nil {
 		return false, err
 	}
-	var links []struct {
+	links, err := pages[struct {
 		IID  int    `json:"iid"`
 		Type string `json:"link_type"`
-	}
-	if err := decode(out, &links); err != nil {
+	}](out)
+	if err != nil {
 		return false, err
 	}
 	for _, l := range links {
@@ -823,19 +823,19 @@ func (g *gitlab) AddBlocker(id, blocker int) (bool, error) {
 // RemoveBlocker deletes id's is_blocked_by link to blocker; one not
 // there, or an instance without links, is left.
 func (g *gitlab) RemoveBlocker(id, blocker int) error {
-	out, err := g.api(path(Target{Kind: "issue", ID: id}) + "/links")
+	out, err := g.api("--paginate", path(Target{Kind: "issue", ID: id})+"/links?per_page=100")
 	if errors.Is(err, errNotFound) {
 		return nil
 	}
 	if err != nil {
 		return err
 	}
-	var links []struct {
+	links, err := pages[struct {
 		IID  int    `json:"iid"`
 		Type string `json:"link_type"`
 		Link int    `json:"issue_link_id"`
-	}
-	if err := decode(out, &links); err != nil {
+	}](out)
+	if err != nil {
 		return err
 	}
 	for _, l := range links {

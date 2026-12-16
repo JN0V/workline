@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -587,5 +588,78 @@ func TestGitLabChildrenAndBlockersPastAPage(t *testing.T) {
 	}
 	if want := `[<nil> after "" 9 after "c1" 9 after "c2" <nil> after "" 9 after "b1"]`; fmt.Sprint(asked) != want {
 		t.Errorf("asked %v, want %s", asked, want)
+	}
+}
+
+// GitLab's lists read past their first page, each paged as GitLab pages
+// them: the tip's pipelines, an issue's links, a commit's statuses.
+func TestGitLabListsPastAPage(t *testing.T) {
+	page := func(w http.ResponseWriter, r *http.Request, all []map[string]any) {
+		size, _ := strconv.Atoi(r.URL.Query().Get("per_page"))
+		if size <= 0 {
+			size = 20
+		}
+		n, _ := strconv.Atoi(r.URL.Query().Get("page"))
+		n = max(n, 1)
+		from, to := min((n-1)*size, len(all)), min(n*size, len(all))
+		if to < len(all) {
+			w.Header().Set("X-Next-Page", strconv.Itoa(n+1))
+		}
+		_ = json.NewEncoder(w).Encode(all[from:to])
+	}
+	var pipelines, links, statuses []map[string]any
+	for i := 300; i > 200; i-- {
+		pipelines = append(pipelines, map[string]any{"id": i, "status": "canceled", "source": "push"})
+	}
+	pipelines = append(pipelines, map[string]any{"id": 200, "status": "failed", "source": "push"})
+	for i := 1; i <= 120; i++ {
+		links = append(links, map[string]any{"iid": i, "link_type": "relates_to", "issue_link_id": i})
+	}
+	links = append(links, map[string]any{"iid": 77, "link_type": "is_blocked_by", "issue_link_id": 500})
+	for i := 1; i <= 100; i++ {
+		statuses = append(statuses, map[string]any{"name": ReadStatus, "description": "old", "created_at": "2026-01-01T00:00:00Z", "author": map[string]any{"username": "someone"}})
+	}
+	statuses = append(statuses, map[string]any{"name": ReadStatus, "description": "read", "created_at": "2026-01-02T00:00:00Z", "author": map[string]any{"username": "project_1_bot_x"}})
+	var wrote []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		p := strings.TrimPrefix(r.URL.EscapedPath(), "/api/v4/projects/group%2Fproj")
+		switch {
+		case r.Method != "GET":
+			wrote = append(wrote, r.Method+" "+p)
+			_, _ = w.Write([]byte(`{}`))
+		case p == "/api/v4/user":
+			_, _ = w.Write([]byte(`{"username":"project_1_bot_x","bot":true}`))
+		case p == "/repository/branches/main":
+			_, _ = w.Write([]byte(`{"commit":{"id":"abc"}}`))
+		case p == "/pipelines":
+			page(w, r, pipelines)
+		case p == "/issues/9/links":
+			page(w, r, links)
+		case p == "/repository/commits/abc/statuses":
+			page(w, r, statuses)
+		default:
+			http.Error(w, `{"message":"404 Not Found"}`, http.StatusNotFound)
+		}
+	}))
+	defer srv.Close()
+	t.Setenv("CI_API_V4_URL", srv.URL+"/api/v4")
+	t.Setenv("CI_PROJECT_ID", "")
+	t.Setenv("CI_PROJECT_PATH", "group/proj")
+	t.Setenv("GITLAB_TOKEN", "secret")
+	g := &gitlab{repo: t.TempDir()}
+	if tip, err := g.Tip("main"); err != nil || tip.State != "failure" {
+		t.Errorf("Tip = %+v, %v: want red, the pipeline past a page of cancelled ones", tip, err)
+	}
+	if ok, err := g.AddBlocker(9, 77); err != nil || !ok {
+		t.Errorf("AddBlocker = %v, %v: want the link past the first page found", ok, err)
+	}
+	if err := g.RemoveBlocker(9, 77); err != nil {
+		t.Fatal(err)
+	}
+	if text, ok, err := g.marked("abc"); err != nil || !ok || text != "read" {
+		t.Errorf("marked = %q, %v, %v: want the bot's, past a page of others'", text, ok, err)
+	}
+	if fmt.Sprint(wrote) != "[DELETE /issues/9/links/500]" {
+		t.Errorf("wrote %v: want only the link past the first page deleted", wrote)
 	}
 }

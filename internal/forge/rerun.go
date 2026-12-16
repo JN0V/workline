@@ -259,16 +259,16 @@ func (g *github) BranchHead(branch string) (string, error) {
 }
 
 // QuotaKilled reads the failed jobs of run r's attempt, and of each its
-// annotations, then its log: one names the quota (NamesQuota), the run
+// annotations, every page of each, then its log: one names the quota (NamesQuota), the run
 // was refused for it. A log GitHub no longer keeps says nothing.
 func (g *github) QuotaKilled(r Run) (bool, error) {
-	out, err := g.api(fmt.Sprintf("repos/{owner}/{repo}/actions/runs/%d/attempts/%d/jobs?per_page=100", r.ID, max(r.Attempt, 1)),
+	out, err := g.api("--paginate", fmt.Sprintf("repos/{owner}/{repo}/actions/runs/%d/attempts/%d/jobs?per_page=100", r.ID, max(r.Attempt, 1)),
 		"--jq", `.jobs[] | select(.conclusion == "failure") | .id`)
 	if err != nil {
 		return false, err
 	}
 	for _, job := range strings.Fields(string(out)) {
-		notes, err := g.api(fmt.Sprintf("repos/{owner}/{repo}/check-runs/%s/annotations?per_page=100", job), "--jq", ".[].message")
+		notes, err := g.api("--paginate", fmt.Sprintf("repos/{owner}/{repo}/check-runs/%s/annotations?per_page=100", job), "--jq", ".[].message")
 		if err != nil {
 			return false, err
 		}

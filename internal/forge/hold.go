@@ -229,7 +229,7 @@ func (g *gitlab) Tip(branch string) (Tip, error) {
 		return Tip{}, err
 	}
 	t := Tip{Branch: branch, Commit: b.Commit.ID}
-	out, err = g.api("projects/:id/pipelines?per_page=100&sha=" + b.Commit.ID + "&ref=" + url.QueryEscape(branch))
+	out, err = g.api("--paginate", "projects/:id/pipelines?per_page=100&sha="+b.Commit.ID+"&ref="+url.QueryEscape(branch))
 	if err != nil {
 		return t, err
 	}
