@@ -169,8 +169,9 @@ scored against, so no judge reading a case sees it:
     settings and pages), `tests/conformance/cases/<role>/`,
     `tests/evaluation/cases/<role>/` and `replay/<role>/`, for a case
     held out of that role;
-  - a file of the engine (`internal/`) or a skill (`skills/`), for a
-    case held out of any role.
+  - a file of the engine (its main, `cmd/`; its code, `internal/`; what
+    it embeds, `defaults/` and `workline.go`) or a skill (`skills/`),
+    for a case held out of any role.
   A fix written from a case's point cites its item so, never its id.
   A number is another repository's only when what stands before it
   says so: `<owner>/<repo>#N` or a GitHub link to a repository not

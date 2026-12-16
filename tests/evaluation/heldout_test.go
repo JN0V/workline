@@ -381,11 +381,17 @@ func sealRole(rel string) string {
 	return ""
 }
 
-// sealShared: a file every role is built from, the engine (internal/) or
-// a skill (skills/): the item of a case held out of any role is read
-// there.
+// sealShared: a file every role is built from, the engine (its binary's
+// main, cmd/, its code, internal/, what it embeds, defaults/ and
+// workline.go) or a skill (skills/): the item of a case held out of any
+// role is read there.
 func sealShared(rel string) bool {
-	return strings.HasPrefix(rel, "internal/") || strings.HasPrefix(rel, "skills/")
+	for _, dir := range []string{"cmd/", "internal/", "defaults/", "skills/"} {
+		if strings.HasPrefix(rel, dir) {
+			return true
+		}
+	}
+	return rel == "workline.go"
 }
 
 // itemOwn is the item's own implementation, written before its case was
@@ -702,9 +708,9 @@ func TestSealLeaksPlanted(t *testing.T) {
 // 7, when its number (#7, issues/7, pull/7, workline#7, **#7**, PR#7,
 // {#7}, a github.com path in any case, the API's) is planted in the
 // reviewer's code, prompts, conformance, evaluation and replay cases, the
-// engine's code or a skill, then each is a leak; in another role's files,
-// a fixture, another repository's item 7 (o/r#7, a github.com path to
-// it), item 77, an anchor (x.md#7-y), or a citation sealAllowed lists,
+// engine's code, main, embedded defaults or workline.go, or a skill, then
+// each is a leak; in another role's files, a fixture, another
+// repository's item 7 (o/r#7, a github.com path to it), item 77, an anchor (x.md#7-y), or a citation sealAllowed lists,
 // none is, and an allowed citation that matches nothing is said.
 func TestSealItemsPlanted(t *testing.T) {
 	root := t.TempDir()
@@ -733,6 +739,9 @@ func TestSealItemsPlanted(t *testing.T) {
 		"skills/five-whys/SKILL.md":                         {"as in #7\n", true},
 		"tests/conformance/fixtures/agents/reviewer-x.sh":   {"# #7\n", false},
 		".claude/worktrees/other/roles/reviewer/prompts.md": {"#7\n", false},
+		"cmd/workline/main.go":                              {"// #7\n", true},
+		"defaults/routing.yaml":                             {"# #7\n", true},
+		"workline.go":                                       {"// #7\n", true},
 	}
 	items := map[string]map[string][]string{"reviewer": {"7": {"heldout/reviewer/wl-7-x.yaml"}}}
 	allowed := map[string]string{"roles/reviewer/docs/allowed.md#7": "read, harmless", "roles/reviewer/gone.md#7": "stale"}
