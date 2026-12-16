@@ -1,6 +1,6 @@
 ---
 sources: [roles/reviewer/role.yaml#context, roles/reviewer/role.yaml#settings, roles/reviewer/code/parts.go, roles/reviewer/code/verify.go#askVerifier, internal/runner/parts.go#askParts]
-checked: 6481bd76
+checked: 6048ae72
 verified: agent:claude-code
 ---
 # Reviewer — a change too large for one call
