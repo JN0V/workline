@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/doclink"
 	"github.com/JN0V/workline/internal/line/states/routing"
 	"go.yaml.in/yaml/v3"
 )
@@ -263,7 +264,7 @@ func SetPacks(repo string, names []string) ([]string, bool, error) {
 		*v = *list // `packs:` or `packs: ~`, nothing written
 	} else {
 		top.Content = append(top.Content, &yaml.Node{Kind: yaml.ScalarNode, Value: "packs",
-			HeadComment: "The language packs every role reads (ADR-0065), detected by `workline init`: docs/packs.md."}, list)
+			HeadComment: "The language packs every role reads, detected by `workline init`: " + doclink.URL(doclink.Packs)}, list)
 	}
 	if err := c.write(); err != nil {
 		return nil, false, err

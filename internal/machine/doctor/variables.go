@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/doclink"
 	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/forge"
 )
@@ -48,7 +49,7 @@ func tokensScoped(r *Report, o Options, projectForge string) {
 	if !ok {
 		return
 	}
-	fix := fmt.Sprintf("Settings → CI/CD → Variables, each one's Environments: %s; the template's jobs that hold a token declare it (docs/ci-gitlab.md)", Environment)
+	fix := fmt.Sprintf("Settings → CI/CD → Variables, each one's Environments: %s; the template's jobs that hold a token declare it (%s)", Environment, doclink.URL(doclink.GitLabVariables))
 	scopes, err := v.VariableScopes()
 	if err != nil {
 		r.add(Check{Area: "repository", Rule: "tokens-scope-unread", Level: Warn,

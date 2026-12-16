@@ -119,7 +119,7 @@ func (r *Result) OverBudget() string {
 	if m == nil || !m.Over {
 		return ""
 	}
-	said := fmt.Sprintf("%s took %s, over its budget of %s (ADR-0050)", moments[m.Name], Seconds(m.Seconds), Seconds(m.Budget))
+	said := fmt.Sprintf("%s took %s, over its budget of %s (routing.budgets)", moments[m.Name], Seconds(m.Seconds), Seconds(m.Budget))
 	for _, s := range r.Steps {
 		if s.Name == m.Step {
 			return said + fmt.Sprintf("; the step that took the most: %s, %s", s.Name, strings.TrimPrefix(s.timed(), s.Name+" "))

@@ -9,5 +9,5 @@ given:
 run: {cli: [hook, commit-msg, .git/COMMIT_EDITMSG]}
 expect:
   exit: 0
-  stderr: ["workline: over its budget: the commit took ", ", over its budget of 1 s (ADR-0050); the step that took the most: gate:slow, "]
+  stderr: ["workline: over its budget: the commit took ", ", over its budget of 1 s (routing.budgets); the step that took the most: gate:slow, "]
   stderr-lacks: [" s in all"]

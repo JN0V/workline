@@ -22,6 +22,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/doclink"
 	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
@@ -64,7 +65,7 @@ func (r prBounds) body() string {
 			fmt.Fprintf(&b, "\n%d beyond its %s, a hint, judged by the reviewer's intent lens: `%s`.\n", len(r.Beyond), worktext.Name(worktext.Scope), strings.Join(r.Beyond, "`, `"))
 		}
 	} else {
-		fmt.Fprintf(&b, "%d refused: its next round or a person reverts them ([the bounds](https://github.com/JN0V/workline/blob/main/roles/developer/docs/bounds.md)).\n\n| File | Rule |\n|---|---|\n", len(r.Refused))
+		fmt.Fprintf(&b, "%d refused: its next round or a person reverts them ([the bounds](%s)).\n\n| File | Rule |\n|---|---|\n", len(r.Refused), doclink.URL(doclink.Bounds))
 		for _, x := range r.Refused {
 			fmt.Fprintf(&b, "| `%s` | %s |\n", x.File, x.Rule)
 		}

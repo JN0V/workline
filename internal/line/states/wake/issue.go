@@ -8,6 +8,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/JN0V/workline/internal/base/doclink"
 	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/line/issue/record"
 )
@@ -21,8 +22,6 @@ const Kept = 7 * 24 * time.Hour
 
 // shown caps the entries a section lists; the rest are counted.
 const shown = 50
-
-const adrLink = "https://github.com/JN0V/workline/blob/main/docs/adr/0068-the-line-steps-back-on-its-own-drift.md#8-the-wake-script-print-only"
 
 // Marker opens the line of the issue's body holding what it lists, read
 // back by the next run.
@@ -132,7 +131,7 @@ func render(r *Result, entries []Entry, left int) string {
 	if left > 0 {
 		fmt.Fprintf(&b, "**%d oldest %s left out** of this issue, listed and kept: past the forge's size limit.\n\n", left, wording.Plural(left, "trigger", "triggers"))
 	}
-	fmt.Fprintf(&b, "Where the line may be drifting, read after each merge to the default branch, with no AI ([ADR-0068 §8](%s)). Nothing here holds a merge. To step back, put the label `%s` on any issue or merge request. workline keeps this issue: edited in place, never commented on; each trigger is listed 7 days.\n\n", adrLink, Label)
+	fmt.Fprintf(&b, "Where the line may be drifting, read after each merge to the default branch, with no AI ([the wake's issue](%s)). Nothing here holds a merge. To step back, put the label `%s` on any issue or merge request. workline keeps this issue: edited in place, never commented on; each trigger is listed 7 days.\n\n", doclink.URL(doclink.Wake), Label)
 	for _, s := range sections {
 		var list []Entry
 		for _, e := range entries {

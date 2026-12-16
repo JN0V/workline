@@ -1184,8 +1184,8 @@ func final(runDir string, v verdict.Verdict) int {
 // goneSettings are the settings the role no longer reads, each with why:
 // a project still setting one is told so (principle 12).
 var goneSettings = map[string]string{
-	"claim-label":  "the claim is the line's doing label, workline:developing, which every role reads (https://github.com/JN0V/workline/blob/main/roles/developer/docs/pick.md)",
-	"pending-file": "a red is sorted against the base alone (its status: https://github.com/JN0V/workline/blob/main/roles/developer/docs/status.md)",
+	"claim-label":  "the claim is the line's doing label, workline:developing, which every role reads",
+	"pending-file": "a red is sorted against the base alone",
 }
 
 // goneSaid says each setting of the run the role no longer reads.

@@ -540,7 +540,7 @@ func why(r devmark.Refusal) string {
 	case "bounds-unread":
 		return "the engine could not read what bounds the developer (" + r.Detail + "): every patch refused rather than one let past; a person fixes it and runs it again"
 	case "gate-file":
-		return "a gate's definition or the CI's: only a person changes it (docs/spec/gates.md, protection); a person must do it"
+		return "a gate's definition or the CI's: only a person changes it; a person must do it"
 	case "steering-file":
 		return "a file that steers agents, or one CODEOWNERS lists: never the developer's, whatever the scope; a person must do it"
 	case "symlink-out":

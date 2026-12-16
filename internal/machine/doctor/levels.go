@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/JN0V/workline/internal/base/doclink"
 	"github.com/JN0V/workline/internal/line/states/routing"
 	"github.com/JN0V/workline/internal/runner/role"
 )
@@ -51,7 +52,7 @@ func levels(r *Report, o Options, cfg *role.ProjectConfig, line *routing.Config)
 				msg = fmt.Sprintf("%s has no autonomy levels: its own `autonomy: %v` changes nothing", name, own)
 			}
 			r.add(Check{Area: "repository", Rule: rule, Where: name, Level: level, Message: msg,
-				Fix: "docs/autonomy.md#roles-with-no-levels says which roles have levels, and why"})
+				Fix: doclink.URL(doclink.NoLevels) + " says which roles have levels, and why"})
 			continue
 		}
 		lv, from := role.LevelOf(rl.MergedSettings(cfg), role.ProjectDefault)
@@ -73,6 +74,6 @@ func levels(r *Report, o Options, cfg *role.ProjectConfig, line *routing.Config)
 	case cfg.Autonomy != "":
 		r.add(Check{Area: "repository", Rule: "level-unused", Where: "merge", Level: Note,
 			Message: fmt.Sprintf("no merge policy: the project's default, %s, turns no auto-merge on; the merge keeps its own key, `merge: {autonomy: …}`", cfg.Autonomy),
-			Fix:     "docs/merge-policy.md"})
+			Fix:     doclink.URL(doclink.MergePolicy)})
 	}
 }

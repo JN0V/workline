@@ -15,6 +15,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/doclink"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/devmark"
 	"github.com/JN0V/workline/internal/line/issue/record"
@@ -94,12 +95,11 @@ func sayRefused(f forge.Forge, mr forge.MergeRequest, tip, due string, err error
 	}
 	var behind *behindBase
 	if errors.As(err, &behind) {
-		waits := fmt.Sprintf("It waits to be brought up to date with %[1]s: the developer's next round merges %[1]s in, a merge commit, nothing rewritten, proves it on the tests and pushes it; a red there is its agent's to fix. Its checks and the reviewer read the new head, then the merge policy weighs it again "+
-			"([ADR-0078, decision 12](https://github.com/JN0V/workline/blob/main/docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation)).", behind.Base)
+		waits := fmt.Sprintf("It waits to be brought up to date with %[1]s: the developer's next round merges %[1]s in, a merge commit, nothing rewritten, proves it on the tests and pushes it; a red there is its agent's to fix. Its checks and the reviewer read the new head, then "+
+			"[the merge policy](%[2]s) weighs it again.", behind.Base, doclink.URL(doclink.BehindBase))
 		switch {
 		case behind.Held:
-			waits = fmt.Sprintf("Its head is its developer's merge of %[1]s already, and its line still blocks it: %[1]s is not merged in again as it moves; what blocks it is read on its pull request "+
-				"([ADR-0078, decision 12](https://github.com/JN0V/workline/blob/main/docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation)). "+
+			waits = fmt.Sprintf("Its head is its developer's merge of %[1]s already, and its line still blocks it: %[1]s is not merged in again as it moves; what blocks it is read on its pull request. "+
 				"A new head is weighed again, as any head.", behind.Base)
 		case behind.Failed:
 			waits = fmt.Sprintf("The developer's round could not bring it up to date: its issue is blocked for a person, who merges %[1]s into `%[2]s`, fixes the tests and pushes, never a rebase. A new head is weighed again, as any head.", behind.Base, mr.Branch)
