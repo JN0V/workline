@@ -1193,7 +1193,24 @@ func (a *acting) act(kind string, d *acts.Decision) error {
 		}
 		return a.forge.Label(forge.Target{Kind: "issue", ID: d.Act.Issue}, add, remove)
 	case "blocked":
-		return nil // kept blocked: said in the role's one comment, nothing moved
+		if d == nil || d.Mode != record.Act || d.Act.Guard == "" {
+			return nil // kept blocked: said in the role's one comment, nothing moved
+		}
+		// Weighed at the line's guard, for a person: to Blocked, every
+		// other state's label off, why in the role's one comment.
+		line, err := routing.Load(a.repo)
+		if err != nil {
+			return err
+		}
+		blocked, ok := line.StateOf([]string{record.LabelBlocked})
+		if !ok {
+			return fmt.Errorf("routing.states holds no state labelled %s", record.LabelBlocked)
+		}
+		add, remove, err := line.Move(blocked.Name)
+		if err != nil {
+			return err
+		}
+		return a.forge.Label(forge.Target{Kind: "issue", ID: d.Act.Issue}, add, remove)
 	case "assume":
 		// A question unanswered past the delay (docs/adr/0060-the-person-is-on-the-loop.md): the assumption
 		// under the issue's Assumptions, said in the role's one comment

@@ -140,7 +140,7 @@ func TestDecideHopsCappedBlocks(t *testing.T) {
 	if err != nil || st != nil || w == nil {
 		t.Fatalf("decide = %v, %v, %v; want the issue blocked", st, w, err)
 	}
-	want := "4 state steps on this issue, past max-hops (3): roles sent it back and forth; its state was ready"
+	want := "4 state steps on this issue, past max-hops (3): roles sent it back and forth; its state was ready; no role weighs it here, the project not routing the product-owner on issue"
 	if w.Blocked != want || w.Record.State != BlockedState || w.Record.From != "ready" || w.Record.Since != decideAt.Format(time.RFC3339) {
 		t.Errorf("write = %+v", w)
 	}
@@ -149,6 +149,53 @@ func TestDecideHopsCappedBlocks(t *testing.T) {
 	}
 	if want := []string{"round"}; !slices.Equal(a.asked, want) {
 		t.Errorf("asked %v, want %v", a.asked, want)
+	}
+}
+
+// A guard wakes a judgement: Given an issue past max-hops, the product
+// owner routed on issue, When decide reads it, Then its step runs, the
+// product owner told the guard first, and the record keeps the hop it
+// is judged at; nothing blocked.
+func TestDecideHopsCappedJudged(t *testing.T) {
+	a := &answers{}
+	f := factsIn(t, "ready", a)
+	f.cfg.MaxHops = 3
+	f.cfg.Events = map[string][]string{IssueEvent: {record.Keeper, developerRole}}
+	f.had = true
+	f.rec = Record{State: "doing", Body: bodyHash(f.is.Body), Hops: 3, Reached: "doing"}
+	res := &Result{}
+	st, w, err := decide(res, f)
+	if err != nil || st == nil || w != nil {
+		t.Fatalf("decide = %v, %v, %v; want its step, judged first", st, w, err)
+	}
+	want := "4 state steps on this issue, past max-hops (3): roles sent it back and forth; its state was ready"
+	if st.judge != want || st.write.Record.Judged != 4 || st.write.Record.Hops != 4 || st.write.Record.State != "ready" {
+		t.Errorf("step = %+v", st)
+	}
+	if got := rulesOf(res); len(got) == 0 || got[0] != "hops-capped" || !strings.HasPrefix(res.Findings[0].Message, want+": the product owner weighs it") {
+		t.Errorf("findings = %v", res.Findings)
+	}
+}
+
+// The number stays: Given an issue judged at its fourth hop, max-hops 3,
+// When its seventh step is due, Then no guard is said; at its eighth,
+// past 3 since its judgement, it is said again.
+func TestDecideHopsJudgedCountsOn(t *testing.T) {
+	for hops, capped := range map[int]bool{6: false, 7: true} {
+		a := &answers{}
+		f := factsIn(t, "ready", a)
+		f.cfg.MaxHops = 3
+		f.cfg.Events = map[string][]string{IssueEvent: {record.Keeper, developerRole}}
+		f.had = true
+		f.rec = Record{State: "doing", Body: bodyHash(f.is.Body), Hops: hops, Judged: 4, Reached: "doing"}
+		res := &Result{}
+		st, _, err := decide(res, f)
+		if err != nil || st == nil {
+			t.Fatalf("hops %d: decide = %v, %v", hops, st, err)
+		}
+		if (st.judge != "") != capped || slices.Contains(rulesOf(res), "hops-capped") != capped {
+			t.Errorf("hops %d: judge %q, findings %v; want capped %v", hops+1, st.judge, res.Findings, capped)
+		}
 	}
 }
 

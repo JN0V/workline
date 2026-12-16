@@ -940,6 +940,8 @@ func Pre(runDir, repo string) int {
 			}
 			if slices.Contains(d.is.Labels, record.LabelBlocked) && d.is.ID == issueEvent() {
 				review += blockedSaid(runDir, d.is, d.comments, acts.SplitOff(cfg), func() string { return spentSaid(b, open, d.is, d.comments) })
+			} else if guard := guardSaid(runDir, d.is); d.is.ID == issueEvent() && guard != "" {
+				review += guard
 			} else if files := record.ScopeAsked(d.comments); len(files) > 0 && slices.Contains(d.is.Labels, record.LabelToRefine) {
 				// The developer's first step sent it back to ask for files
 				// outside the Scope (ADR-0063, §9): widened, or ready as it is.
@@ -2248,6 +2250,30 @@ func blockedSaid(runDir string, is forge.Issue, comments []string, splitOff bool
 	}
 	return fmt.Sprintf("Blocked (%s): %s. Read again because %s. Decide one, its `why` one plain line: `unblock` it, %s, when what blocked it is gone; `blocked`, the reason it stays as things are now, `person: true` when only a person can lift it — a decision, an access, a fix outside this repository; or a `close` by the rules above. Never `ready` on it.\n",
 		record.LabelBlocked, why, news, where)
+}
+
+// guardSaid tells the agent, on an issue not blocked the line woke it on
+// at its guard (max-hops), in the state the input names, what the line
+// reached and what it may decide: on, another course, or a person; ""
+// when it was not woken so. The guard's number stays; what happens at
+// it is this judgement.
+func guardSaid(runDir string, is forge.Issue) string {
+	input := func(name string) string {
+		data, _ := os.ReadFile(filepath.Join(runDir, "in", "input", name))
+		return strings.TrimSpace(string(data))
+	}
+	from, reached := input(inputname.RevisitFromInput), input(inputname.RevisitInput)
+	if from == "" || slices.Contains(is.Labels, record.LabelBlocked) {
+		return ""
+	}
+	on := fmt.Sprintf("`unblock` it `to: %s` to go on, when its next step can settle it: its state's role runs at once", from)
+	other := "; `unblock` it `to: refine` to change its course, when its text sends the roles back and forth"
+	if from == "refine" {
+		on = "`unblock` it `to: refine` to go on, your refine of it beside it when its text sends the roles back and forth"
+		other = ""
+	}
+	return fmt.Sprintf("At a guard on #%d (%s, %s): %s. Weigh its history — its comments, the roles' answers, what each step changed — and decide one, its `why` one plain line, the reason you weighed: %s%s; or `blocked`, `person: true`, when only a person can settle it — a decision, an access, a fix outside this repository. Never `ready` on it.\n",
+		is.ID, from, record.StateLabel(from), reached, on, other)
 }
 
 // keptMissing are the new test files the developer kept beside the
