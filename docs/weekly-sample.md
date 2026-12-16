@@ -146,7 +146,7 @@ roles:
 ## What it costs
 
 - **One call an act**; what a call and a busy week spent:
-  [measures](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/token-costs-measured.md#auditor),
+  [measures](research/token-costs-measured.md#auditor),
   [ADR-0046](adr/0046-the-auditor-re-checks-every-roles-acts.md#cost-a-week).
 - **The cap**: `sample: {ai-max-tokens: 400000}` by default; the acts
   left past it are listed unread.

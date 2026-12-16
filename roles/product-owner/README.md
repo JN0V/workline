@@ -161,7 +161,7 @@ roles:
 ## Cost
 
 - **One call a run** (standard tier, context budget 120k tokens,
-  estimated; [what it cost](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/token-costs-measured.md#product-owner)):
+  estimated; [what it cost](../../docs/research/token-costs-measured.md#product-owner)):
   `issues-per-run`, `code-lines-max` and
   `code-bytes-max` size it,
   and a run reads only the issues that fit the budget, the rest first at

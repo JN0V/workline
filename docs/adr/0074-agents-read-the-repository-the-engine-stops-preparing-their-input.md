@@ -199,7 +199,7 @@ no line count, still no new setting.
   on ready (the analysis's estimate): about 0.5M at the evaluation's
   63 pull requests in two days. Each push pays it from step 2.
 - **Documentalist**: cheaper than today, by the same analysis; a doc
-  in parts costs [130k to 250k tokens](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/token-costs-measured.md#documentalist).
+  in parts costs [130k to 250k tokens](../research/token-costs-measured.md#documentalist).
 - **Time**: the replays' wall time was not reported. [#2162]'s served
   reads took 12 to 50 s a run. Every bar holds seconds.
 - **Product owner, judges**: not measured. Each step says them.

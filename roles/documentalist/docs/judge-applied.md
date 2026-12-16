@@ -16,7 +16,7 @@ Part of [the check](judge.md).
 ## What holds is applied
 
 A refusal used to send the whole task again — two docs, a costly
-call ([measured](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/token-costs-measured.md#documentalist)) — for
+call ([measured](../../../docs/research/token-costs-measured.md#documentalist)) — for
 one place the engine had already named (step 4). Now:
 
 - a place withheld is not asked for again: the doc's fix is applied

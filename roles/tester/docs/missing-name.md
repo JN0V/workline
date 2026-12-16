@@ -111,4 +111,4 @@ flowchart LR
   past the tenth are not read. `-gcflags=-e` in the test command shows
   them all.
 - **The judge's tokens**: asked only past the fast path; measured on a
-  real build ([what a call spent](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/token-costs-measured.md#tester)).
+  real build ([what a call spent](../../../docs/research/token-costs-measured.md#tester)).

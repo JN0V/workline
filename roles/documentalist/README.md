@@ -166,7 +166,7 @@ Under the same key:
 ## Cost
 
 - What a doc judged whole, in parts, or a sample read spent:
-  [measured](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/token-costs-measured.md#documentalist).
+  [measured](../../docs/research/token-costs-measured.md#documentalist).
 - A doc too large is judged in parts, when gardening, never on a merge
   request
   ([#458](https://github.com/JN0V/workline/issues/458)); so is a doc a

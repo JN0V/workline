@@ -66,6 +66,7 @@ tree on 2026-12-16; read them, and their index, at
 | Card | Question it answers |
 |---|---|
 | [moments.md](moments.md) | How long a developer waits at each moment, the budgets others keep, where a check is skipped |
+| [token-costs-measured.md](token-costs-measured.md) | What a call of each role spent in tokens on real repositories, so a cap can be sized |
 | [test-roles-elsewhere.md](test-roles-elsewhere.md) | How an agent method's test architect designs, traces and reviews tests, and what the tester takes from it |
 | [rounds-v1-tooling.md](rounds-v1-tooling.md) | How the candidate's 3,000 seeds, Round L's four local copies and the scoring of its chains against the maintainer's recorded judgements are run, and what each borrows |
 

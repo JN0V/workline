@@ -97,5 +97,5 @@ passes.
 
 - On workline at v0.30.0, measured with a recording agent (no tokens): 3
   pages a run; the figures, estimated at 711 + 0.82 tokens a character,
-  are in [the measures](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/token-costs-measured.md#documentalist).
+  are in [the measures](../../../docs/research/token-costs-measured.md#documentalist).
 - `reader.agent-pages: 0` reads no page.

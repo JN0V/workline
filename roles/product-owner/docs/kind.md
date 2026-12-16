@@ -87,7 +87,7 @@ changes. A light read gives it a kind
 - **Its cost**, by the engine's estimate on a real backlog: alone, with
   its short instruction, about a quarter of what the full instruction
   costs
-  ([measures](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/token-costs-measured.md#product-owner)).
+  ([measures](../../../docs/research/token-costs-measured.md#product-owner)).
 
 ## A person's kind holds
 
