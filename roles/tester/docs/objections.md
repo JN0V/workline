@@ -45,9 +45,11 @@ them; a builder who disagrees objects, never edits.
   scenario; the developer no longer sends one, asking its review's
   test findings in its own round
   ([tests in a round](../../developer/docs/review-tests.md)). The agent reads every scenario and
-  the finding's file as the pull request has it
-  ([#1416](https://github.com/JN0V/workline/issues/1416)), and
-  answers:
+  the finding's file as the pull request has it: its first
+  `code-lines-max` lines when longer, the cut said in the answer you
+  read, with where the whole is. A task too large for the tester's
+  context is not asked: the thread says so, and the cut, for a person
+  to answer. It answers:
   - *added*: the test in one of its tests of the issue, the file whole
     (a diff it sends is still read), proven as a rewrite;
   - *none needed*: its reason;

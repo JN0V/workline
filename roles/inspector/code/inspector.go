@@ -12,6 +12,7 @@ import (
 	"bufio"
 	"encoding/json"
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 	"slices"
@@ -462,7 +463,7 @@ func triageModel(runDir string) string {
 	defer f.Close()
 	model := ""
 	sc := bufio.NewScanner(f)
-	sc.Buffer(make([]byte, 0, 64*1024), 1<<20)
+	sc.Buffer(nil, math.MaxInt) // a call's line of any length: memory its only bound
 	for sc.Scan() {
 		var c struct {
 			For   string `json:"for"`

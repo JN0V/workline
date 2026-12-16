@@ -45,7 +45,8 @@ checkout apart:
   given to [the removals](removals.md)' agent; a test is never removed
   on this alone.
 - **Coverage**, where the command writes one (`coverage-report`): Go's
-  profile or LCOV; its total and the five least covered packages.
+  profile or LCOV, a line of any length; its total and the five least
+  covered packages. A report that cannot be read says why.
 - **Mutation**: whether a tool exists for the project's language
   (Gremlins, go-mutesting, Stryker, PIT, mutmut, cargo-mutants), and
   whether one is set up here. [The removals](removals.md) run it.
@@ -57,7 +58,9 @@ checkout apart:
   as an artifact, `workline-curator`: no store of its own. GitHub keeps
   it 90 days; GitLab keeps a branch's latest. Missing: the first
   measure, said.
-- **A test gone** longer than the window is dropped from it.
+- **A test gone** longer than the window is dropped from it, each
+  named in the summary; past a year of weekly measures, the oldest
+  totals go, their count said.
 - **Said in the job's summary**: a person reads it there; nothing in it
   needs a person. [The removals](removals.md) open pull requests.
 

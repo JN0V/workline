@@ -18,7 +18,7 @@ flowchart LR
 ```
 
 For people: what the role does and how to set it. The AI never reads this
-file. All roles: [docs/roles.md](../../docs/roles.md). A run, step by
+file. All roles: [the overview](../../docs/overview.md#the-roles). A run, step by
 step: [docs/run.md](docs/run.md).
 
 **Does**: keeps a project's open issues true to the code and ready to

@@ -282,8 +282,15 @@ func prepareCopy(dir, wl, base string, c copyDef, replay, held map[string][]case
 	return rc, os.WriteFile(filepath.Join(dir, "doctor.txt"), out, 0o644)
 }
 
+// askWait is the product owner's acts.ask.wait on each copy: a bug's
+// question or drafts unanswered for it are taken as the role's, so its
+// chain goes on within a drive of 60 passes 5 minutes apart, where the
+// default 24 h outlasts it.
+const askWait = "30m"
+
 // lineConfig sets the project's line on the local forge, merging by
-// policy at `normal`, the copy's own settings over it, {copy} its folder.
+// policy at `normal`, the product owner's questions and drafts waiting
+// askWait, the copy's own settings over it, {copy} its folder.
 func lineConfig(repo, dir string, set map[string]any) error {
 	file := filepath.Join(repo, ".workline", "config.yaml")
 	cfg := map[string]any{}
@@ -293,7 +300,13 @@ func lineConfig(repo, dir string, set map[string]any) error {
 		}
 	}
 	cfg = overlay(cfg, set)
-	cfg = overlay(cfg, map[string]any{"forge": "local", "merge": map[string]any{"autonomy": "normal"}})
+	cfg = overlay(cfg, map[string]any{
+		"forge": "local",
+		"merge": map[string]any{"autonomy": "normal"},
+		"roles": map[string]any{"product-owner": map[string]any{"settings": map[string]any{
+			"acts": map[string]any{"ask": map[string]any{"wait": askWait}},
+		}}},
+	})
 	data, err := yaml.Marshal(cfg)
 	if err != nil {
 		return err

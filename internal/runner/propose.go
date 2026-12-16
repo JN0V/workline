@@ -58,14 +58,31 @@ func openMergeRequest(f forge.Forge, st runState, runDir, tree string) (int, str
 		return 0, "", fmt.Errorf("out/merge-request.yaml: %w", err)
 	}
 	mr.Key = mergeRequestKey(st, runDir)
-	limit := forge.TitleMax // a squash adds " (#N)" (docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md)
-	if mr.Draft {
+	mr.Title, mr.Body = fitTitle(mr.Title, mr.Body, st.Role, mr.Draft)
+	return proposeBranch(f, st.Repo, tree, st.Role, mr.Key, mr.Title, mr.Body, mr.Draft, st.trailers(), st.Written, mr.Proposal, st.Committed)
+}
+
+// fitTitle is the title a merge request opens with, and its body: the
+// role's own title for none, or for one past what a squash leaves within
+// the committer's subject (a squash adds " (#N)",
+// docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md), the
+// one proposed then said in the body, never replaced in silence.
+func fitTitle(title, body, role string, draft bool) (string, string) {
+	limit := forge.TitleMax
+	if draft {
 		limit -= len("Draft: ") // GitLab's draft is a title prefix
 	}
-	if mr.Title == "" || len([]rune(mr.Title)) > limit {
-		mr.Title = DefaultTitle(st.Role)
+	if title != "" && len([]rune(title)) <= limit {
+		return title, body
 	}
-	return proposeBranch(f, st.Repo, tree, st.Role, mr.Key, mr.Title, mr.Body, mr.Draft, st.trailers(), st.Written, mr.Proposal, st.Committed)
+	if title != "" {
+		if body = strings.TrimRight(body, "\n"); body != "" {
+			body += "\n\n"
+		}
+		body += fmt.Sprintf("The title proposed, %q, runs %d characters, past the %d a squash leaves within the committer's subject: replaced by the role's own; retitle it as you merge.\n",
+			title, len([]rune(title)), limit)
+	}
+	return DefaultTitle(role), body
 }
 
 // Proposal is how a role's branch is built, beyond the files written

@@ -588,3 +588,40 @@ func TestHeldReadsBeyondTheScope(t *testing.T) {
 		t.Errorf("held[2] = %v, %v: want held, with no path", p, ok)
 	}
 }
+
+// A catch-all CODEOWNERS rule is said once on a list of refusals: above
+// the files on the claim and the pull request, on the first file it
+// refused in a finding or a line; each other file keeps its short reason.
+func TestCatchAllSaidOnce(t *testing.T) {
+	const rule = "line 1 of CODEOWNERS, `* @team`"
+	refused := []devmark.Refusal{
+		{File: "lib.sh", Rule: "steering-file", Detail: rule},
+		{File: ".github/workflows/ci.yml", Rule: "gate-file"},
+		{File: "AGENTS.md", Rule: "steering-file", Detail: rule},
+	}
+	all := catchAll(refused)
+	if !strings.Contains(all, rule) || !strings.Contains(all, "narrows that rule") {
+		t.Fatalf("catchAll = %q, want the rule and what a person can do", all)
+	}
+	got := reasons(refused)
+	want := []string{all, why(refused[1]), why(refused[2])}
+	if !slices.Equal(got, want) {
+		t.Errorf("reasons = %q, want %q", got, want)
+	}
+	if catchAll(refused[1:2]) != "" || catchAll([]devmark.Refusal{{File: "AGENTS.md", Rule: "steering-file"}}) != "" {
+		t.Error("catchAll says a rule no refusal names")
+	}
+	a := devmark.Act{Issue: 2, Refused: refused}
+	for name, text := range map[string]string{
+		"the claim":        claimBody(a, Settings{}),
+		"the pull request": describe(a, false, Subjects{}, atHead{Draft: true}, nil),
+	} {
+		text, _, _ = strings.Cut(text, "<!--") // its record, hidden, keeps each refusal whole
+		if n := strings.Count(text, rule); n != 1 {
+			t.Errorf("%s names the catch-all rule %d times, want once:\n%s", name, n, text)
+		}
+		if !strings.Contains(text, "- `AGENTS.md`: ") || !strings.Contains(text, "- `lib.sh`: ") {
+			t.Errorf("%s lists not each refused file:\n%s", name, text)
+		}
+	}
+}

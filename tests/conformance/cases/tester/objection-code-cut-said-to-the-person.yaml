@@ -1,0 +1,42 @@
+case: tester/objection-code-cut-said-to-the-person
+about: >
+  A test the review finds missing, its cause in a file longer than
+  code-lines-max: the tester's agent is given the file's first lines,
+  told where it was cut, and the run's verdict says the same cut to the
+  person, from how many lines to how many, where the whole is, and the
+  setting that raises it; never the agent alone.
+given:
+  repo: tested-draft
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-3"
+    - "git checkout -q -b workline/developer/3 main && printf 'grid() {\\n  echo \"thirds at 300 600\"\\n}\\nspare() {\\n  echo spare\\n}\\n' > grid.sh && git add grid.sh && git commit -qm 'feat: a grid' && git push -q origin workline/developer/3 && git checkout -q workline/tester/issue-3"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}", code-lines-max: 3}}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        labels: ["workline:developing"]
+        body: "## Need\n\nWhen I total an order, I want to multiply a price by a count, so I need not add it up by hand.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n- **By zero:** Given the library, When I multiply 5 by 0, Then I get 0.\n\n---\n\n## Verification\n\nA test a scenario, in tests/.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n"
+    merge-requests:
+      - id: 1
+        branch: workline/tester/issue-3
+        draft: true
+        comments: ["The tests of #3, frozen.\n\n<!-- workline:tester-record {\"issue\":3,\"base\":\"main\",\"files\":{\"tests/test_mul_by_zero.sh\":\"8f123a0bacbd681063880b867df38dd216784b97\",\"tests/test_mul_two_by_three.sh\":\"2dee0641bd7a79057ade7bff5af43b603125f543\"}} -->\n<!-- workline:sticky=tester/tests -->"]
+        threads:
+          - {id: "7", path: tests/test_mul_by_zero.sh, line: 4, author: builder, body: "workline:objection\n- test: tests/test_mul_by_zero.sh\n- kind: missing\n- why: the reviewer's tests lens, on pull request 2, `grid.sh:2`: Important: the grid's lines have no test — nothing checks thirds at 300 and 600."}
+      - id: 2
+        branch: workline/developer/3
+        title: "Multiply two numbers"
+        body: "Closes #3"
+run: {test: [answer, --merge-request, "1"], ai: "fake:tester-answer-missing-needs"}
+expect:
+  status: pass
+  agent-calls: 1
+  findings:
+    - {rule: input-cut, level: warn, message: "the code the finding is on, `grid.sh`, given to the tester's agent is cut from 6 to 3 lines"}
+  run-files:
+    in/task.md: {contains: ["echo \"thirds at 300 600\"", "… cut: 3 lines past code-lines-max (3)"], not-contains: "echo spare"}
+  forge:
+    merge-requests:
+      - {id: 2, comment-contains: "cut from 6 to 3 lines"}

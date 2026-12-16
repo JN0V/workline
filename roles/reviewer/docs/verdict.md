@@ -68,6 +68,8 @@ each finding that blocked, its cause quoted, beside the commits reviewed
     lie in another file than its cause's
     ([#1598](https://github.com/JN0V/workline/issues/1598)). Found again and verified, it is
     the new review's finding, shown once.
+- **Gone, it is said**: the review names it, quotes its cause and says
+  why; say so on the merge request if it still holds.
 - **Its lens reads each push changing code**, whosever turn it is,
   beside the lens in turn, the cause's file or another, so the commit
   that may answer it is never recorded unread by it

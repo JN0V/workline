@@ -3,17 +3,18 @@ sources:
   - scripts/seeds.sh
   - scripts/round-l.sh
   - tests/evaluation/round/main.go#prepareCopy
+  - tests/evaluation/round/main.go#lineConfig
   - tests/evaluation/round/copies.yaml
   - tests/evaluation/round_test.go#TestRoundChains
   - tests/evaluation/round_test.go#scoreCase
-  - tests/evaluation/round_test.go#runFor
+  - tests/evaluation/round_test.go#chain.runFor
   - tests/evaluation/round_test.go#readChain
   - tests/evaluation/round_test.go#roundSummary
   - tests/evaluation/meaning/main.go#askerOf
   - tests/simulator/check_test.go#seeds
   - tests/evaluation/fingerprint/fingerprint.go#New
   - tests/evaluation/fingerprint/apart_test.go#roundApart
-checked: cd2e26ebb
+checked: 6deb4bbe5
 verified: agent:claude-code
 ---
 # The tooling of the V1 rounds: seeds, Round L, the chain scorer (2026-12-14)
@@ -80,8 +81,14 @@ scripts/round-l.sh score ~/round-l --judge claude:opus@medium
   - its `origin` a bare repository beside it, `origin.git`: nothing is
     pushed to a real forge;
   - the project's own `.workline/config.yaml` at that commit, with
-    `forge: local` and `merge: {autonomy: normal}` set over it, so a
-    bug merges by policy ([the line with no forge](../local-line.md));
+    set over it:
+    - `forge: local` and `merge: {autonomy: normal}`, so a bug merges
+      by policy ([the line with no forge](../local-line.md));
+    - the product owner's `acts.ask.wait: 30m`, so a bug's question
+      with no answer gets the role's assumption, and its drafts are
+      taken as written, within a drive of 60 passes 5 minutes apart;
+      the default 24 h outlasts it
+      ([how long a question waits](../../roles/product-owner/docs/settings.md#how-long-a-question-waits));
   - its own git hooks, handing over to the candidate, never to the
     person's installed engine;
   - its three issues opened at `workline:to-refine`, under their real
@@ -103,6 +110,16 @@ scripts/round-l.sh score ~/round-l --judge claude:opus@medium
   - A step that fails is said and the drive goes on; it exits 1 at its
     end. A copy whose work tree does not go back to `main` is skipped
     for that pass.
+  - Each pass prints a line a copy: each issue and merge request with
+    its number, state and labels, a merge request's branch; no title,
+    so a long one hides no other. A copy with none says so; one whose
+    list could not be read says so, its error kept in `<copy>/log/`.
+  - **Idle passes**: a pass where every copy's reconcile said `nothing
+    due` and neither sent a stale issue back to refine nor brought a
+    merge request's head up to date. A step that fails, or a copy
+    skipped, is never idle. After `--idle` of them in a row (6, 25 min
+    apart at 300 s), the drive says so once, until a pass moves again;
+    with `--stop-idle` it ends there. `--idle 0` says nothing.
 - **round.yaml** records the engine, its commit, and each copy: its
   commit, the `main` the chains start from, each issue with the replay
   cases that hold it.
@@ -130,7 +147,7 @@ scripts/round-l.sh score ~/round-l --judge claude:opus@medium
   count for the bars, not against judgements. The Python copy of
   2026-11-11 was another project; its issues are not kept.
 - **Bugs**: 10 of 12. A task and an enhancement wait for a person's
-  yes, as they would anywhere.
+  yes, as they would anywhere, whatever the wait.
 
 ## 3. The chain scorer: `round-l.sh score`
 
