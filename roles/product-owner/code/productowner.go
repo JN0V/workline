@@ -911,6 +911,10 @@ func Pre(runDir, repo string) int {
 					Message: fmt.Sprintf("the code given to the product owner's agent for it is cut past %s: %s; raise %s",
 						strings.Join(caps, " and "), c, strings.Join(raise, ", or "))})
 			}
+			if l := pick.LeftOut(); l != "" { // fixed bounds, no setting to raise
+				t.cuts = append(t.cuts, verdict.Finding{Rule: verdict.CutRule, Level: "warn", Where: fmt.Sprintf("#%d", d.is.ID),
+					Message: "the code given to the product owner's agent for it leaves out " + l})
+			}
 			files := pick.Named()
 			noCode = noCode || len(files) == 0
 			review := written + kindAsked(d.is, d.st, kindAct)

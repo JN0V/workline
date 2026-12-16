@@ -55,7 +55,8 @@ workline test write --issue 42 --ai claude
     where the product owner reads it at once to narrow its Scope
     ([routing](../../../docs/spec/routing.md#the-line-of-states)).
   - What was cut is said in the run (`input-cut`), with the setting that
-    raises it.
+    raises it; the files named past twelve and the calls past three,
+    which no setting raises, said as well.
 - **With `claude`, it reads the project itself**: a copy at the issue's
   base, read-only (Read, Glob, Grep; no shell, no network). No code is
   picked for it: its task holds the issue, how the tests run and its

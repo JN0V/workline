@@ -613,13 +613,14 @@ func writeAnswerTask(runDir, repo string, a answer, t forge.Thread, is *forge.Is
 	text := head + tail
 	if a.Kind == "interface" && !reads {
 		var cuts []string
+		var left string
 		var lines int
 		text, lines = fitTask(runDir, repo, s, func(s Settings) string {
 			var code strings.Builder
-			cuts = writeCode(&code, repo, is.Title+"\n"+is.Body, worktext.ByMeaning(is.Body)[worktext.Scope].Text, nil, nil, s)
+			cuts, left = writeCode(&code, repo, is.Title+"\n"+is.Body, worktext.ByMeaning(is.Body)[worktext.Scope].Text, nil, nil, s)
 			return head + code.String() + tail
 		})
-		if err := sayCuts(runDir, s, lines, cuts); err != nil {
+		if err := sayCuts(runDir, s, lines, cuts, left); err != nil {
 			return fail(err)
 		}
 	}

@@ -62,3 +62,29 @@ func TestUncalledSaidUnlessShown(t *testing.T) {
 		t.Errorf("file given whole: uncalled %q in:\n%s", pk.Uncalled, text)
 	}
 }
+
+// What the bounds left out is said to the person: Given a text naming
+// more files than are given, When the pick's cuts are said, Then the
+// files past the bound are, with no setting to raise.
+func TestLeftOutSaidToThePerson(t *testing.T) {
+	files := map[string]string{}
+	var names []string
+	for i := 1; i <= namedMax+cutListed+1; i++ {
+		f := fmt.Sprintf("src/f%02d.go", i)
+		files[f] = "package src\n"
+		names = append(names, f)
+	}
+	dir := repo(t, files)
+	pk, _ := pick(t, dir, Ask{Text: "Read " + strings.Join(names, ", ") + ".", Budget: 1500})
+	want := "the files named past the 12 given, none of them shown: `src/f13.go`, `src/f14.go`, `src/f15.go`, `src/f16.go`, `src/f17.go`, and 1 more"
+	if got := pk.LeftOut(); got != want {
+		t.Errorf("left out:\n got %q\nwant %q", got, want)
+	}
+	if pk, _ := pick(t, dir, Ask{Text: "Read src/f01.go.", Budget: 1500}); pk.LeftOut() != "" {
+		t.Errorf("nothing left out, said: %q", pk.LeftOut())
+	}
+	pk.Unnamed, pk.Uncalled = nil, []string{"`Delta`, called by `Top`"}
+	if got := pk.LeftOut(); got != "the functions a definition given calls past the 3 of each given, not shown: `Delta`, called by `Top`" {
+		t.Errorf("uncalled: %q", got)
+	}
+}
