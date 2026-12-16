@@ -82,7 +82,7 @@ func startDue(res *Result, cfg *routing.Config, f forge.Forge, spec string, o ru
 				wf := wipFacts(d.step.from, issues[d.at], d.step.write.Record.Labeled, holds)
 				switch w, ask := weighOn(res, cfg, d.step.rec, d.step.rec.State != "", d.step.from, id, issues[d.at].Body, wf); {
 				case ask != nil && leftOut(o, ask.role):
-					weighSkipped(res, id) // the product owner left out of this run: it waits, said
+					weighSkipped(res, ask) // the product owner left out of this run: it waits, said
 					if w := waiting(res, d.step.from, why, d.step.rec, where, id); w != nil && !list {
 						keepState(res, cfg, f, spec, o, *w, "")
 					}

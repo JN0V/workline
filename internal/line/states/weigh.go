@@ -93,8 +93,7 @@ func weighOn(res *Result, cfg *routing.Config, rec Record, had bool, s routing.S
 			res.Waiting = append(res.Waiting, id) // an error backoff pending: the heartbeat goes on
 			return nil, nil
 		}
-		res.Findings = append(res.Findings, verdict.Finding{Rule: "state-retry", Level: "info", Where: where,
-			Message: fmt.Sprintf("the %s's last run on it failed (%s): asked again, try %d of %d", roleSaid(record.Keeper), errs.Kind, errs.By[errs.Kind], ErrorBudget)})
+		res.Findings = append(res.Findings, weighRetry(where, errs))
 	}
 	if !slices.Contains(cfg.Events[IssueEvent], record.Keeper) {
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "weigh-unasked", Level: "info", Where: where,
@@ -116,17 +115,33 @@ func weighOn(res *Result, cfg *routing.Config, rec Record, had bool, s routing.S
 		inputs: inputs, weigh: true}
 }
 
+// weighRetry is the finding saying the question, its run having failed
+// with errs, is asked again on where.
+func weighRetry(where string, errs *Errors) verdict.Finding {
+	return verdict.Finding{Rule: "state-retry", Level: "info", Where: where,
+		Message: fmt.Sprintf("the %s's last run on it failed (%s): asked again, try %d of %d", roleSaid(record.Keeper), errs.Kind, errs.By[errs.Kind], ErrorBudget)}
+}
+
 // leftOut says whether role is among the steps --input skip leaves out
 // of the run of o.
 func leftOut(o runner.Options, role string) bool {
 	return o.Inputs[SkipInput] != "" && slices.Contains(strings.Split(o.Inputs[SkipInput], ","), role)
 }
 
-// weighSkipped says on issue id that the product owner, left out of this
-// run by --input skip, is not asked: its question unsaid, the issue
-// stays as it is, as with no product owner routed.
-func weighSkipped(res *Result, id int) {
-	where := fmt.Sprintf("#%d", id)
+// weighSkipped says on the issue of ask, the step asking the product
+// owner to weigh, that it is left out of this run by --input skip, so
+// not asked: its question unsaid, nor asked again after a failed run,
+// the issue stays as it is, as with no product owner routed.
+func weighSkipped(res *Result, ask *stateStep) {
+	where := fmt.Sprintf("#%d", ask.write.Issue)
+	if w := ask.write.Record.Weigh; w != nil && w.Errors != nil {
+		retry := weighRetry(where, w.Errors)
+		if i := slices.IndexFunc(res.Findings, func(f verdict.Finding) bool {
+			return f.Rule == retry.Rule && f.Where == where && f.Message == retry.Message
+		}); i >= 0 {
+			res.Findings = slices.Delete(res.Findings, i, i+1)
+		}
+	}
 	for i, f := range slices.Backward(res.Findings) {
 		if f.Rule == "state-weigh" && f.Where == where {
 			crossed := strings.TrimSuffix(f.Message, "; the "+roleSaid(record.Keeper)+" weighs it")
