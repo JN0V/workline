@@ -204,7 +204,7 @@ merge-request-ai: ready         # on a merge request, the agent judges once, on 
                                 # on every push but a draft's
 
 settings:                       # defaults, overridable per project
-  subject-max: 72
+  subject-chars: 72
 
 levels: {}                      # named sets of settings a project picks with
                                 # one setting, laid over the defaults first

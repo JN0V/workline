@@ -77,7 +77,7 @@ them; a builder who disagrees objects, never edits.
     their fixtures, or a new file beside them, never a file already
     there that is not its own; each proven red, a fixture through the
     frozen tests that read it. Its subject keeps within the
-    committer's subject limit and starts with a type the committer allows
+    committer's subject indicator and starts with a type the committer allows
     (`test` unless the project's settings forbid it). It
     must be red on the base, and keep its scenarios' declared tests,
     or name the new ones in a `covers` entry. The record

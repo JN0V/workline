@@ -18,7 +18,7 @@ A role ships its defaults in `role.yaml`. A project overrides them in
 roles:
   committer:
     settings:
-      body-max-lines: 8
+      body-lines: 8
 ```
 
 The project's settings are laid over the role's as Helm lays a chart's values

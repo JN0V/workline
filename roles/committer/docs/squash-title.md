@@ -1,6 +1,6 @@
 ---
 sources:
-  - roles/committer/role.yaml#settings.subject-max
+  - roles/committer/role.yaml#settings.subject-chars
   - roles/committer/code/committer.go#checkRange
   - roles/committer/code/committer.go#titleFix
   - roles/committer/code/committer.go#squashed
@@ -27,17 +27,19 @@ commits' rules, and blocks the same way
 
 - **The subject**: the title; on GitHub, set to take a lone commit's
   subject, that commit's when there is one.
-- **Room for the forge's suffix**: GitHub adds ` (#N)`, so a title holds
-  `subject-max` less its length: 65 characters for ` (#123)`. GitLab
-  adds nothing.
+- **Room for the forge's suffix**: GitHub adds ` (#N)`, so a title's
+  indicator is `subject-chars` less its length: 65 characters for
+  ` (#123)`. GitLab adds nothing. Past it, the length is said, a warning,
+  never a block: no agent weighs a title, so a person shortens it if it
+  reads better.
 - **The forge squashes** when its settings allow it: on GitHub, squash
   merging; on GitLab, any squash option but "Do not allow". A project
   that never squashes turns it off there.
 - **Not read**: a forge that does not say, or could not be read, gives a
   warning: the title is not checked.
-- **Checked on each push**, not on an edit. A title refused says the
-  fix: edit the title, then re-run the job that checked it (one click)
-  or push.
+- **Checked on each push**, not on an edit. A title refused (an
+  internal code, a wrong type) says the fix: edit the title, then re-run
+  the job that checked it (one click) or push.
 - **A person edits the title**: the AI rewrite is not built.
 - **Squash only, the title alone blocks**: where the forge lands a merge
   request by squash and no other way, the branch's commit messages never

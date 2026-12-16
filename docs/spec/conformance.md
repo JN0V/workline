@@ -392,7 +392,8 @@ it, as does a check `grade` does not know. Besides the fixtures, a case can star
 itself: `given.workline-commit: <sha>` stages that commit's diff on its parent
 (a message the hook refused, replayed with the author's words in
 `run.message`); `given.workline-at: <sha>` checks it out as it was. Each check
-in `grade` is a point: `status`, `agent-calls-max`, `subject-max`,
+in `grade` is a point: `status`, `agent-calls-max`, `subject-chars` (within it, or
+kept with the agent's reason),
 `keeps-words` (the share of the author's subject words kept), `no-vague-words`,
 `file-contains`, `file-lacks`, `checked-is-head`, `judged-is-head` (the
 doc's `judged` names the commit judged), `checked-unchanged` (the doc keeps
