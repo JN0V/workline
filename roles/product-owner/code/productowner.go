@@ -1046,7 +1046,7 @@ func Pre(runDir, repo string) int {
 			files := picker.Where(askOf(picker, tests, d.is, d.st, d.notes, forge.WroteOn(b), "", 0))
 			if shown < relatedMax && slices.ContainsFunc(files, func(f string) bool { return slices.Contains(code, f) }) {
 				shown++
-				fmt.Fprintf(&related, "## #%d %s\n\n%s\n\n", d.is.ID, d.is.Title, clip(d.is.Body, bodyMax/2))
+				fmt.Fprintf(&related, "## #%d %s\n\n%s\n\n", d.is.ID, d.is.Title, clipOn(d.is.Body, bodyMax/2, d.is.ID))
 				continue
 			}
 			others = append(others, fmt.Sprintf("- #%d %s%s", d.is.ID, d.is.Title, place(d.is, isOpen)))
@@ -1615,7 +1615,7 @@ func writeIssue(b *strings.Builder, role string, rounds int, is forge.Issue, st 
 	// Its body whole (#1331): a section is rewritten whole, and a line
 	// past a cut, a person's answer written there, was lost with it. Only
 	// a body past bodyWholeMax, logs pasted in, is cut.
-	fmt.Fprintf(b, "%s\n\n", clip(is.Body, bodyWholeMax))
+	fmt.Fprintf(b, "%s\n\n", clipOn(is.Body, bodyWholeMax, is.ID))
 	type said struct {
 		who, text string
 		person    bool // a person's who counts (record.Counted)
@@ -1646,14 +1646,14 @@ func writeIssue(b *strings.Builder, role string, rounds int, is forge.Issue, st 
 			}
 		}
 		if out := len(kept) - len(left); out > 0 {
-			fmt.Fprintf(b, "(%d earlier comments left out, none a person's)\n\n", out)
+			fmt.Fprintf(b, "(%d earlier comments left out, none a person's; they are %s)\n\n", out, onForge(is.ID))
 		}
 		kept = left
 	}
 	for _, c := range kept {
 		text := strings.TrimSpace(c.text)
 		if !c.person {
-			text = clipSaid(text, bodyMax)
+			text = clipOn(text, bodyMax, is.ID)
 		}
 		fmt.Fprintf(b, "Comment%s:\n> %s\n\n", c.who, strings.ReplaceAll(text, "\n", "\n> "))
 	}
@@ -2331,6 +2331,22 @@ func clipSaid(s string, n int) string {
 	return c
 }
 
+// clipOn is clipSaid for a text of issue id given in a task: past n,
+// an indicator, the cut says where the rest is, which the agent cannot
+// read.
+func clipOn(s string, n, id int) string {
+	if len(strings.TrimSpace(s)) <= n {
+		return strings.TrimSpace(s)
+	}
+	return clip(s, n) + fmt.Sprintf(" (cut at %d characters; the rest is %s)", n, onForge(id))
+}
+
+// onForge says where what a task left out of issue id is: its page on
+// the forge, which the agent reads nothing of.
+func onForge(id int) string {
+	return fmt.Sprintf("on #%d's page on the forge, which you cannot read here: if your judgement needs it, say so", id)
+}
+
 // quoteOf is a comment's text for a quote: whole when its author is a person
 // who counts, else cut at quoteMax, and said.
 func quoteOf(n forge.Note, is forge.Issue, text string) string {
@@ -2641,7 +2657,7 @@ func specFindings(is forge.Issue, st *record.State, comments []string, r *record
 	b.WriteString("The reviewer reads the spec again after your answer.\n")
 	for i := len(comments) - 1; i >= 0; i-- {
 		if strings.Contains(comments[i], record.SpecMarker) {
-			fmt.Fprintf(&b, "\n> %s\n", strings.ReplaceAll(clipSaid(marker.ReplaceAllString(comments[i], ""), bodyMax), "\n", "\n> "))
+			fmt.Fprintf(&b, "\n> %s\n", strings.ReplaceAll(clipOn(marker.ReplaceAllString(comments[i], ""), bodyMax, is.ID), "\n", "\n> "))
 			break
 		}
 	}

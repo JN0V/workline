@@ -3408,6 +3408,8 @@ fact	roles/product-owner/code/productowner.go	mentions	"\n(%d more ids of these 
 fact	roles/product-owner/code/productowner.go	preImport	"%d ids of lines %d to %d of `%s` not looked for elsewhere in the file, past the %d of a share: the agent is told, and reads the file for them"
 fact	roles/product-owner/code/productowner.go	writtenAt	"%d ids of lines %d to %d of `%s`, the item it was imported from, not looked for elsewhere in the file, past the %d of a share: the agent is told, and reads the file for them"
 fact	roles/product-owner/code/productowner.go	Pre	"the code given to the product owner's agent for it leaves out "
+fact	roles/product-owner/code/productowner.go	clipOn	" (cut at %d characters; the rest is %s)"
+fact	roles/product-owner/code/productowner.go	onForge	"on #%d's page on the forge, which you cannot read here: if your judgement needs it, say so"
 fact	roles/reviewer/code/intent.go	readIntent	"what the author says (the commit messages, the merge request)"
 fact	roles/reviewer/code/intent.go	readIntent	"what the line's other roles answered on the merge request"
 fact	roles/reviewer/code/intent.go	readIntent	"what the people of the project said in comments on the issues it closes and on the merge request"
