@@ -2,7 +2,7 @@
 type: reference
 sources: [internal/line/issue/record/backlog.go, internal/base/worktext/headings.go, internal/base/worktext/scope.go, roles/product-owner/code/acts/ledger.go, roles/product-owner/code/productowner.go#commented]
 status: draft
-checked: a17368768
+checked: eccf903f1
 verified: agent:claude-code
 ---
 # Writing the sections
