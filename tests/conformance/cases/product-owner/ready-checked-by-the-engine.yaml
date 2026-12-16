@@ -1,6 +1,10 @@
 case: product-owner/ready-checked-by-the-engine
 about: Ready is the engine's check, not the agent's word — four sections, Need and Validation no drafts — and an issue opened by someone without write access is the reporter's, moving it proposed on the issue.
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

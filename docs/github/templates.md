@@ -128,7 +128,9 @@ A fork's pull request gets no secret and no right to write: workline.yml
 only judges it, with no agent, and leaves its report as an artifact. The
 report is text a fork could have written
 ([CI and forge](../research/ci-and-forge.md)): the pull request it names
-must have the judged commit as its head, mentions are defused. A run a
+must have the judged commit as its head, mentions are defused. A report
+longer than a comment holds is cut there, and the comment says the rest
+is in its run's `workline-report` artifact, with the link. A run a
 newer push cancelled is not commented: the newer one is.
 
 ## workline-merge.yml

@@ -23,7 +23,7 @@ flowchart LR
 ```
 
 For people: what the role does and how to set it. The AI never reads this
-file. All roles: [docs/roles.md](../../docs/roles.md). Where it stands:
+file. All roles: [the overview](../../docs/overview.md#the-roles). Where it stands:
 [status](docs/status.md); its design:
 [ADR-0055](../../docs/adr/0055-the-tester-writes-the-acceptance-tests-before-the-code.md).
 

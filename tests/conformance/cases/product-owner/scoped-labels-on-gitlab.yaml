@@ -1,6 +1,10 @@
 case: product-owner/scoped-labels-on-gitlab
 about: 'On a forge with scoped labels (GitLab), the role''s labels are workline::proposed and workline::accepted (ADR-0038); the plan may not make them exclusive (GitLab Free keeps both), so accepted present is the yes, and the role takes proposed off itself; workline:accepted, unscoped, is a yes too.'
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     scoped-labels: true

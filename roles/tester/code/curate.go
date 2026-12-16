@@ -90,14 +90,25 @@ func curatePre(runDir, repo string, s Settings) int {
 	if err != nil {
 		return final(runDir, *refuse("the curator did not run", verdict.Finding{Rule: "history-unreadable", Where: hist, Message: err.Error()}))
 	}
-	dir, files, err := pickFolder(repo, s, h, curating)
+	dir, files, over, err := pickFolder(repo, s, h, curating)
 	if err != nil {
 		return fail(err)
 	}
+	overSaid := ""
+	if len(over) > 0 {
+		overSaid = fmt.Sprintf("%d %s of tests not weighed, over code-lines-max (%d lines) for one task: %s; raise %s",
+			len(over), wording.Plural(len(over), "folder", "folders"), s.CodeLinesMax, strings.Join(over, ", "), verdict.Setting("tester", "code-lines-max"))
+	}
 	if dir == "" {
-		return final(runDir, verdict.Verdict{Status: verdict.Pass, Summary: "no folder of tests to weigh",
-			Findings: []verdict.Finding{{Rule: "nothing-to-curate", Level: "warn", Where: "curator-paths",
-				Message: "each folder of tests is weighed already (an open pull request, or within curator-window measures), or over code-lines-max"}}})
+		findings := []verdict.Finding{{Rule: "nothing-to-curate", Level: "warn", Where: "curator-paths",
+			Message: "each folder of tests is weighed already (an open pull request, or within curator-window measures), or over code-lines-max"}}
+		if overSaid != "" {
+			findings = append(findings, verdict.Finding{Rule: verdict.CutRule, Level: "warn", Where: "curator-paths", Message: overSaid})
+		}
+		return final(runDir, verdict.Verdict{Status: verdict.Pass, Summary: "no folder of tests to weigh", Findings: findings})
+	}
+	if err := verdict.SayCut(runDir, overSaid); err != nil {
+		return fail(err)
 	}
 	head, err := gitcmd.Output(repo, "rev-parse", "HEAD")
 	if err != nil {
@@ -146,11 +157,12 @@ func protected(f forge.Forge) (map[string]int, map[string]bool, error) {
 
 // pickFolder is the folder of tests weighed this run: the largest by lines
 // that fits code-lines-max, with no curator's merge request open, not
-// weighed within curator-window measures; and its test files.
-func pickFolder(repo string, s Settings, h History, curating map[string]bool) (string, []string, error) {
+// weighed within curator-window measures; and its test files. over are
+// the folders left for their size, each with its lines, to say.
+func pickFolder(repo string, s Settings, h History, curating map[string]bool) (best string, files, over []string, err error) {
 	out, err := gitcmd.Output(repo, "ls-files", "-z")
 	if err != nil {
-		return "", nil, err
+		return "", nil, nil, err
 	}
 	paths := curatorPaths(s)
 	byDir := map[string][]string{}
@@ -160,7 +172,7 @@ func pickFolder(repo string, s Settings, h History, curating map[string]bool) (s
 		}
 	}
 	window := max(s.CuratorWindow, 1)
-	best, bestLines := "", 0
+	bestLines := 0
 	for _, dir := range slices.Sorted(func(yield func(string) bool) {
 		for d := range byDir {
 			if !yield(d) {
@@ -179,11 +191,15 @@ func pickFolder(repo string, s Settings, h History, curating map[string]bool) (s
 			data, _ := os.ReadFile(filepath.Join(repo, filepath.FromSlash(f)))
 			lines += strings.Count(string(data), "\n")
 		}
-		if lines > bestLines && (s.CodeLinesMax <= 0 || lines <= s.CodeLinesMax) {
+		if s.CodeLinesMax > 0 && lines > s.CodeLinesMax {
+			over = append(over, fmt.Sprintf("`%s` (%d lines)", dir, lines))
+			continue
+		}
+		if lines > bestLines {
 			best, bestLines = dir, lines
 		}
 	}
-	return best, byDir[best], nil
+	return best, byDir[best], over, nil
 }
 
 func curatorPaths(s Settings) []string {
@@ -578,7 +594,11 @@ func (p *proof) measure(tree string, s Settings, where string) (side, *verdict.F
 	}
 	out.blocks, out.unit, err = coveredBlocks(bufio.NewScanner(file))
 	_ = file.Close()
-	if err != nil || len(out.blocks) == 0 {
+	if err != nil {
+		return side{}, &verdict.Finding{Rule: "coverage-missing", Where: s.CoverageReport,
+			Message: fmt.Sprintf("%s %s could not be read (%v): no proof", s.CoverageReport, where, err)}
+	}
+	if len(out.blocks) == 0 {
 		return side{}, &verdict.Finding{Rule: "coverage-missing", Where: s.CoverageReport,
 			Message: fmt.Sprintf("%s %s is neither Go's profile nor LCOV, or empty: no proof", s.CoverageReport, where)}
 	}

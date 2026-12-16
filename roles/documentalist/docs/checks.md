@@ -1,6 +1,6 @@
 ---
-sources: [roles/documentalist/code/documentalist.go, roles/documentalist/code/identifiers.go, roles/documentalist/code/derive.go, roles/documentalist/code/freshness.go, roles/documentalist/code/counts.go, roles/documentalist/role.yaml]
-checked: ea1dacf1e
+sources: [roles/documentalist/code/documentalist.go, roles/documentalist/code/ancestor.go, roles/documentalist/code/identifiers.go, roles/documentalist/code/derive.go, roles/documentalist/code/freshness.go, roles/documentalist/code/counts.go, roles/documentalist/role.yaml]
+checked: eccf903f1
 verified: agent:claude-code
 judged-in-parts: ca63666
 ---
@@ -34,20 +34,19 @@ rendering shows, or in a frontmatter the doc has.
   replaced ([version bumps](#version-bumps)).
 - **A `checked` the branch does not hold** — one of a merge request since
   squashed or rebased — stands for the commit that brought it there, as
-  does a `judged` or `judged-in-parts`
-  ([ADR-0013](../../../docs/adr/0013-what-was-judged-is-not-asked-again.md)).
+  does a `judged` or `judged-in-parts`.
   With none, the doc is suspect and read against its sources as they are
   now, never blocking.
 - **A `checked` set by a push or a merge request** should name a commit
-  its base holds: a squash merge drops the branch's commits
-  ([#2029](https://github.com/JN0V/workline/issues/2029)). Any other is
-  said (`checked-not-ancestor`): a push blocks on it; a pull request is
-  only told, the commit that brought the doc to main standing for it
-  once squashed ([decision 13](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation)).
-  Squashed, the page names a commit `main` lacks: the weekly docs run
-  reports it in its issue (`TestEveryCheckedIsAnAncestorOfMain` fails,
-  by design), and whoever fixes it moves `checked` to a commit of `main`
-  ([ADR-0051](../../../docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md#amendment-2026-11-23-the-tests-that-read-the-docs-run-weekly)).
+  of the default branch: a squash merge drops the branch's commits. At a
+  push, it is looked for in the default branch as last fetched
+  (`origin/main`), so a branch that merged main in passes; with none
+  fetched, in the commit the push replaces. Any other is said
+  (`checked-not-ancestor`): a push blocks on it; a pull request is only
+  told, the commit that brought the doc to main standing for it once
+  squashed. Squashed, the page names a commit `main` lacks: the weekly
+  docs run reports it in its issue, and whoever fixes it moves `checked`
+  to a commit of `main`.
 - **A shallow clone**: the commit at its edge holds every file as if it
   brought them. When that is the only one bringing the name, the clone
   lacks the commit, and `shallow-clone` says so — the doc neither suspect
@@ -55,8 +54,7 @@ rendering shows, or in a frontmatter the doc has.
 - **At a push and on a merge request, only the docs its commits
   touched**: one of their sources, a merge's own change too, or the doc
   itself. The others are read when gardening; on main after a merge, none
-  is judged
-  ([ADR-0050](../../../docs/adr/0050-each-act-has-its-moment-and-a-wait-budget.md)).
+  is judged.
 - **The chain is followed**: a suspect technical section makes the product
   docs depending on it suspect too.
 
@@ -64,17 +62,15 @@ rendering shows, or in a frontmatter the doc has.
 
 A commit only putting a version number in place of another, line for
 line, is the release tool's bump, which would hold every release. It is
-no change unless the doc pins the version replaced
-([#346](https://github.com/JN0V/workline/issues/346)):
+no change unless the doc pins the version replaced:
 
 - **A pin** follows the bump, so the doc is suspect: the version said
   as the one to use, in a code block, an install line (`@v1.2.0`), an
   image's tag, or plain prose ("Clock **1.2.0**"). In a code block, the
   code pins whatever word comes before: `since: v1.2.0`, `--from
-  v1.2.0` ([#571](https://github.com/JN0V/workline/issues/571)). An
+  v1.2.0`. An
   HTML tag or a blockquote around it is markup, its `>` no range:
-  `<code>v1.2.0</code>`, `> v1.2.0`
-  ([#569](https://github.com/JN0V/workline/issues/569)).
+  `<code>v1.2.0</code>`, `> v1.2.0`.
 - **History** does not: the version right after "from", "since",
   "after", "before", "added in", "fixed in", "at least", or before "or
   later", "and newer", `+`, quoted or not, in prose (across a line
@@ -114,8 +110,7 @@ The text between `<!-- workline:derive name -->` and
   applied as a patch).
 - **On a push, a merge request or a release** it is reported behind
   (`derived-behind`) and left as it is, so two branches adding to one count
-  do not conflict on its line
-  ([ADR-0027](../../../docs/adr/0027-derived-blocks-are-regenerated-on-the-default-branch.md)).
+  do not conflict on its line.
 - Commands live in the config, which only people change, never in a doc;
   they run wherever the line runs, CI included.
 
@@ -139,9 +134,7 @@ ago (180) is `stale`.
 
 ### Line counts off
 
-`count-off`
-([ADR-0014](../../../docs/adr/0014-checked-is-earned-by-what-was-read.md),
-step 2): a count of lines next to a file the doc names among its sources
+`count-off`: a count of lines next to a file the doc names among its sources
 (matched by path suffix, one file only), off from the file as it is now.
 
 - **Where**: in prose ("`EventBus.h` is currently ~283 lines"; "`OTA.cpp`
@@ -186,7 +179,10 @@ turns one off with `enforce`.
   `too-large-to-split`, `too-large-to-read`,
   `reader-claim-dropped` and `reader-patch-withheld` (gardening); for a
   doc judged in parts, `sources-too-wide`, `uncovered`, `claims-dropped`;
-  on a draft, `ai-waits-for-ready`.
+  on a draft, `ai-waits-for-ready`; as information, `names-unread` (a
+  doc passed on the names it writes, its shorter ones not looked for)
+  and `duplicates-unread` (gardening: the paragraphs too short to
+  compare, counted).
 - **Reported, and the block regenerated**: `derived-stale` (gardening, `init`).
 - **Reported, left as it is**: `derive-unclosed`, a derive marker with no end before the next block's.
 - **Reported; the block left for gardening**: `derived-behind` (push,
@@ -205,7 +201,7 @@ turns one off with `enforce`.
     be regenerated;
   - `shallow-clone`, unless only docs the commits in range did not touch
     lack their `checked` (then reported);
-  - git failing: git's own text in the summary, what was found before
-    kept as warnings; no `enforce` lowers it.
+  - git failing: git's own text in the summary, and on a pull request
+    what was found before kept as warnings; no `enforce` lowers it.
 - **Blocks at a push**: `checked-not-ancestor` (warned on a pull request).
 - **`blocked-external`**: a source repository that cannot be reached.

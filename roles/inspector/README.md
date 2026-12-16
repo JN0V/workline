@@ -29,7 +29,7 @@ flowchart LR
 ```
 
 For people: what the role does and how to set it. The AI never reads this
-file. All roles: [docs/roles.md](../../docs/roles.md).
+file. All roles: [the overview](../../docs/overview.md#the-roles).
 
 **Does**:
 

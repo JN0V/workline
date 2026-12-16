@@ -1,0 +1,25 @@
+case: product-owner/refine-scope-seven-files-kept-said
+about: "A refine whose Scope names seven files of the repository, no sources of its own: all seven are kept as the code its later runs read, past the about 5 said with the agent's reason, never cut at the fifth."
+given:
+  repo: backlog
+  setup:
+    - "for f in a b c d e f g; do printf 'package export\\n\\n// Col%s writes a column.\\nfunc Col%s() {}\\n' $f $f > src/export/$f.go; done && git add . && git commit -qm 'feat: one file a column'"
+  forge:
+    issues:
+      - id: 9
+        comments: ["```yaml\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]
+        title: Rows lost
+        body: "## Need\n\nThe monthly report counts every sale. Its columns are written in src/export/a.go, src/export/b.go, src/export/c.go, src/export/d.go, src/export/e.go, src/export/f.go and src/export/g.go.\n\n## Validation\n\n- **A known day:** Given a day of three sales, When Ann opens it, Then she counts three."
+        author: ann
+        insider: true
+        labels: [workline:to-refine]
+run: {role: product-owner, event: schedule, ai: fake:refine-scope-seven-files}
+expect:
+  agent-calls: 1
+  findings:
+    - {rule: sources-unknown, level: warn, where: "#9", message: "7 files named, past about 5: not dropped on the count, the agent's reason: Each file writes one column of the report."}
+  forge:
+    issues:
+      - id: 9
+        body-contains: "- src/export/g.go"
+        comment-contains: "sources: [src/export/a.go, src/export/b.go, src/export/c.go, src/export/d.go, src/export/e.go, src/export/f.go, src/export/g.go]"

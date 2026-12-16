@@ -57,21 +57,25 @@ var refineRewritten = map[string]string{
 	"([#951]()). The sources its":                                          "([#951]()). Sources its",
 	"state names already, their code given in the run, are dropped":        "state names already, their code given in the run, are nothing new to",
 	"(`sources-same`): named again, the issue would only be read again. A": "([ADR-0078]()). A",
-	// A person's prose Validation gets its scenarios proposed; a
-	// ready quoting an answer is taken. A prose Validation holds no
+	// A ready quoting an answer is taken. A prose Validation holds no
 	// ready: it goes to its tests, the tester naming its scenarios; a
-	// person's proposal waits for their yes, the ready not for it.
+	// person's is never proposed rewritten only to name them (#3028).
 	"  the role's own text, the agent is told once a body to rewrite it (a":       "  the agent is told once a body to rewrite it (a `refine`, the",
 	"  `refine`, the Validation among those it revises); a person's, a person":    "  Validation among those it revises). A person's prose goes on to its",
-	"  rewrites it, the agent told to `ask` its reporter.":                        "  (a `refine` naming it in `correct`): the proposal waits for the",
+	"  rewrites it, the agent told to `ask` its reporter.":                        "  name them: a correction (`correct`) is for a fact the repository",
 	"  with none of these — prose — is held in refine where the tester is routed": "  with none of these — prose — holds no `ready`: a person may write it",
 	"  (`scenarios-unread`): the Definition of Ready of Tests is named":           "  so. Where the tester is routed, the role's own prose the product",
 	"  scenarios. It is said on the issue in the role's comment with the":         "  owner rewrites as scenarios, and the spec reviewer reads the rewrite:",
 	"  form expected, and kept until it reads":                                    "  tests as they wrote it, the tester naming its scenarios from their",
-	"  [#1019]()):": "  [#1019]()).",
+	"  [#1019]()):": "  [#1019](),",
 	"  project routes the tester, an issue whose Validation names scenarios": "  project routes the tester, the issue gets `workline:needs-tests`",
 	"  gets `workline:needs-tests` instead: the tester's result makes it":    "  instead, its Validation in prose too: the tester's result makes it",
 	"  did not write since it last read it) answers it; on any":              "  did not write since it last read it) answers it. The role reads an",
+	// #3028: what a person's comment settles, the product owner writes
+	// into the body; until then the developer takes the comment.
+	"  into the Scope, the tester and the developer building from the body,": "  into the Scope: the tester reads the body alone, and until it is",
+	"  never from its comments. The task quotes those comments":              "  there the developer takes the comment over the body. The task quotes",
+	"  ([#1331]()). It gives": "  [#3028]()). It gives",
 	// `Draft:` sections, all an issue lacks, wait on a person's yes.
 	"  accepts it ([#1019]()). Done, the issue gets": "  accepts it ([#1019]()).",
 	// A rewrite lifts no block: the engine's own unblock went with the

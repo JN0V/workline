@@ -7,6 +7,10 @@ about: >
   is written. #10's refine holds its Scope alone: nothing is written,
   and why is said, the agent told to name the code with a sources.
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

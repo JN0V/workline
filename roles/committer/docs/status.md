@@ -1,9 +1,28 @@
-# Committer — where it stands (2026-11-12)
+# Committer — where it stands (2026-12-16)
+
+**For rc.1:**
+
+- **Status**: built, not beta, since 2026-10-14 ([below](#the-three-criteria)).
+- **Held-out score**: no held-out score; the held-out set holds no
+  committer case
+  ([the set](../../../docs/spec/conformance/heldout.md#sealed)). Its
+  evaluation's four rewrite cases, on 2026-11-08: 3 of 4 earned every
+  point ([results.tsv](../../../tests/evaluation/results.tsv), rows
+  `6549cdd9`).
+- **Opt-in**: the `pre-push` hook (`workline init` routes it); the
+  author check, `allowed-identities` empty by default. The rewrite is
+  on wherever an agent is set; `rewrite: false` or `ai: none` turns it
+  off.
+- **A run**: a message that passes calls no agent. A refused one: one
+  Haiku call, about 5k tokens in, under 0.002 USD at API prices, 8 to
+  24 s; promoted to Sonnet when refused, about 11k tokens, 0.03 USD, up
+  to 28 s; 30 s at most (`ai-max-seconds`). Rows of 2026-10-18 to
+  2026-11-08.
 
 **In one line:** runs on every commit and push of workline's author, and
 on each merge request in CI; its rewrites tried with Claude on refused
 messages of this repository; its hooks tried on a copy of DomoticsCore
-(its [page](../README.md#tried-for-real)). Built: first on 2026-10-09,
+([below](#tried-for-real)). Built: first on 2026-10-09,
 back to beta on 2026-10-13 for a bug of its own,
 [#107](https://github.com/JN0V/workline/issues/107), built again on
 2026-10-14 once it was fixed.
@@ -97,3 +116,19 @@ Nothing to build: criterion 1 still holds on 2026-11-12.
 - **Tries on real use**: a hook that reads `pre-push`'s input after
   workline's line; husky or lefthook (parked,
   [#1380](https://github.com/JN0V/workline/issues/1380)).
+
+## Tried for real
+
+- **The rewrite**, 2026-09-24: four messages of this repository the hook
+  had refused, replayed with their diff and Claude (haiku). Until the
+  instruction asked to keep the author's words, rewrites traded precise
+  words for vague ones ("specify" became "test"); after, twice in a row,
+  each kept the type, the scope and the words, and only cut.
+- **The hooks**, 2026-10-06: a copy of a real repository with its own
+  `core.hooksPath`, no agent. doctor said `hooks-bypassed` and printed the
+  line to add, or the `git config --local --unset core.hooksPath` to run;
+  done, `AC-3 fix the thing` was blocked (`internal-code`, `format`). Not
+  tried: a hook reading `pre-push`'s input after workline's line; husky or
+  lefthook themselves.
+- **Daily use**: up to 2026-10-09, the maintainer ran it on all their
+  commits, and validated the role from that use.

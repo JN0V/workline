@@ -227,6 +227,8 @@ size-kept	product-owner	roles/product-owner/code/acts/split.go
 size-once	product-owner	roles/product-owner/code/acts/split.go
 size-person	product-owner	roles/product-owner/code/acts/split.go
 size-unknown	product-owner	roles/product-owner/code/acts/split.go
+act-unwatched	product-owner	roles/product-owner/code/acts/undo.go
+acts-unkept	product-owner	roles/product-owner/code/acts/undo.go
 spec-findings-open	product-owner	internal/line/issue/record/spec.go
 spec-not-reviewed	product-owner	internal/line/issue/record/spec.go
 spec-over-budget	product-owner	internal/line/issue/record/spec.go
@@ -277,6 +279,7 @@ bypass-allowed	doctor	internal/machine/doctor/guard.go
 bypass-no-ruleset	doctor	internal/machine/doctor/guard.go
 bypass-unread	doctor	internal/machine/doctor/guard.go
 guarded-list	doctor	internal/machine/doctor/guard.go
+guarded-list-catch-all	doctor	internal/machine/doctor/guard.go
 guarded-list-none	doctor	internal/machine/doctor/guard.go
 guarded-list-read-past	doctor	internal/machine/doctor/guard.go
 no-bypass	doctor	internal/machine/doctor/guard.go
@@ -715,8 +718,10 @@ derived-stale	documentalist	roles/documentalist/code/derive.go
 ai-waits-for-ready	documentalist	roles/documentalist/code/documentalist.go
 docs-not-read	documentalist	roles/documentalist/code/documentalist.go
 due	documentalist	roles/documentalist/code/documentalist.go
+duplicates-unread	documentalist	roles/documentalist/code/documentalist.go
 gardening-paused	documentalist	roles/documentalist/code/documentalist.go
 judged-at-ready	documentalist	roles/documentalist/code/documentalist.go
+names-unread	documentalist	roles/documentalist/code/documentalist.go
 nothing-tracked	documentalist	roles/documentalist/code/documentalist.go
 pending	documentalist	roles/documentalist/code/documentalist.go
 shallow-clone	documentalist	roles/documentalist/code/documentalist.go
@@ -812,6 +817,7 @@ estimates-stuck	product-owner	roles/product-owner/code/productowner.go
 input-cut	product-owner	roles/product-owner/code/productowner.go
 issues-cut	product-owner	roles/product-owner/code/productowner.go
 judge-unavailable	product-owner	roles/product-owner/code/productowner.go
+kinds-cut	product-owner	roles/product-owner/code/productowner.go
 left-to-a-person	product-owner	roles/product-owner/code/productowner.go
 need-changed	product-owner	roles/product-owner/code/productowner.go
 next-ready	product-owner	roles/product-owner/code/productowner.go
@@ -833,6 +839,7 @@ values-where	product-owner	roles/product-owner/code/productowner.go
 waiting	product-owner	roles/product-owner/code/productowner.go
 issue-unread	reviewer	roles/reviewer/code/intent.go
 scenario-unshown	reviewer	roles/reviewer/code/intent.go
+block-answered	reviewer	roles/reviewer/code/record.go
 threads-unread	reviewer	roles/reviewer/code/resolve.go
 ai-waits-for-ready	reviewer	roles/reviewer/code/reviewer.go
 base-not-set-apart	reviewer	roles/reviewer/code/reviewer.go
@@ -879,6 +886,7 @@ coverage-lost	tester	roles/tester/code/curate.go
 coverage-missing	tester	roles/tester/code/curate.go
 curator-path	tester	roles/tester/code/curate.go
 history-unreadable	tester	roles/tester/code/curate.go
+input-cut	tester	roles/tester/code/curate.go
 mutant-lost	tester	roles/tester/code/curate.go
 mutation-report-missing	tester	roles/tester/code/curate.go
 mutation-report-unread	tester	roles/tester/code/curate.go
@@ -938,6 +946,7 @@ objection-blocked	tester	roles/tester/code/objection.go
 objection-to-the-product-owner	tester	roles/tester/code/objection.go
 objection-unreadable	tester	roles/tester/code/objection.go
 patch-unreadable	tester	roles/tester/code/objection.go
+prompt-over-budget	tester	roles/tester/code/objection.go
 rewrite-not-whole	tester	roles/tester/code/objection.go
 rewrite-other-file	tester	roles/tester/code/objection.go
 scenario-without-test	tester	roles/tester/code/objection.go

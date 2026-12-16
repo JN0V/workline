@@ -249,11 +249,12 @@ const answerFile = "answer.json"
 // foundCode is the file a test missing's finding is on, as the pull
 // request whose review found it has it (#1416): the builder's branch,
 // fetched with the checkout, holds it when the tester's Draft does not.
-// Cut past code-lines-max, said; why when it cannot be read.
-func foundCode(f forge.Forge, repo string, mr int, file string, s Settings) (code, unread string) {
+// Cut past code-lines-max, said to the agent in it and to the person in
+// cut; why when it cannot be read.
+func foundCode(f forge.Forge, repo string, mr int, file string, s Settings) (code, unread, cut string) {
 	m, err := f.MergeRequest(mr)
 	if err != nil {
-		return "", fmt.Sprintf("pull request %d could not be read: %v", mr, err)
+		return "", fmt.Sprintf("pull request %d could not be read: %v", mr, err), ""
 	}
 	var refs []string
 	if m.Branch != "" {
@@ -275,10 +276,12 @@ func foundCode(f forge.Forge, repo string, mr int, file string, s Settings) (cod
 		}
 		if lines := strings.Split(strings.TrimRight(text, "\n"), "\n"); len(lines) > limit {
 			text = strings.Join(lines[:limit], "\n") + fmt.Sprintf("\n… cut: %d lines past code-lines-max (%d%s)", len(lines)-limit, limit, read)
+			cut = fmt.Sprintf("the code the finding is on, `%s`, given to the tester's agent is cut from %d to %d lines, past code-lines-max: the whole is on pull request %d's branch; raise %s",
+				file, len(lines), limit, mr, verdict.Setting("tester", "code-lines-max"))
 		}
-		return strings.TrimRight(text, "\n"), ""
+		return strings.TrimRight(text, "\n"), "", cut
 	}
-	return "", fmt.Sprintf("`%s` is not on pull request %d's branch, %s, as this checkout has it", file, mr, m.Branch)
+	return "", fmt.Sprintf("`%s` is not on pull request %d's branch, %s, as this checkout has it", file, mr, m.Branch), ""
 }
 
 // answerPre finds the first objection waiting for the tester's answer and
@@ -461,7 +464,14 @@ func answerPre(runDir, repo string, s Settings) int {
 	if a.Kind == "missing" {
 		a.From, a.Found, a.Title = reviewedOn(o.Why)
 		if a.From > 0 && a.Found != "" {
-			a.Code, a.CodeUnread = foundCode(f, repo, a.From, worktext.LineOff(a.Found), s)
+			var cut string
+			a.Code, a.CodeUnread, cut = foundCode(f, repo, a.From, worktext.LineOff(a.Found), s)
+			if a.Mode != modeAgent {
+				cut = "" // no agent is given it
+			}
+			if err := verdict.SayCut(runDir, cut); err != nil {
+				return fail(err)
+			}
 		}
 	}
 	if line, err := routing.Load(repo); err == nil {
@@ -608,13 +618,14 @@ func writeAnswerTask(runDir, repo string, a answer, t forge.Thread, is *forge.Is
 	text := head + tail
 	if a.Kind == "interface" && !reads {
 		var cuts []string
+		var left string
 		var lines int
 		text, lines = fitTask(runDir, repo, s, func(s Settings) string {
 			var code strings.Builder
-			cuts = writeCode(&code, repo, is.Title+"\n"+is.Body, worktext.ByMeaning(is.Body)[worktext.Scope].Text, nil, nil, s)
+			cuts, left = writeCode(&code, repo, is.Title+"\n"+is.Body, worktext.ByMeaning(is.Body)[worktext.Scope].Text, nil, nil, s)
 			return head + code.String() + tail
 		})
-		if err := sayCuts(runDir, s, lines, cuts); err != nil {
+		if err := sayCuts(runDir, s, lines, cuts, left); err != nil {
 			return fail(err)
 		}
 	}
@@ -668,6 +679,9 @@ func sayRefusal(runDir string, a answer) {
 	fmt.Fprintf(&b, "%s: %s.", testmark.RefusedWord, strings.TrimSuffix(v.Summary, "."))
 	for _, f := range v.Findings {
 		fmt.Fprintf(&b, "\n- `%s`: %s", f.Rule, f.Message)
+	}
+	for _, c := range verdict.Cuts(runDir) { // what its agent was given cut, said where the builder reads
+		fmt.Fprintf(&b, "\n\nNot given whole: %s.", c)
 	}
 	b.WriteString("\n\nThe objection goes on: reply in this thread.")
 	if err := intent.Write(filepath.Join(runDir, "out", "on-block.yaml"), []intent.Intention{a.reply(b.String())}); err != nil {
@@ -841,7 +855,17 @@ func judgeAnswer(runDir, repo string, a answer, s Settings) int {
 		reason, analyses = strings.TrimSpace(strings.Join(analyses, "\n\n")), nil
 	}
 	if reason == "" {
+		if why := os.Getenv("WORKLINE_AGENT_OVER_BUDGET"); why != "" && len(intents) == 0 {
+			// Not asked: no word of the agent's to fault, the budget's.
+			return block("prompt-over-budget", "the agent was not asked, its prompt over the tester's context budget ("+why+
+				"): a person answers in this thread, or context.budget in the tester's role.yaml is raised")
+		}
 		return block("no-reason", "the answer gives no reason, a `note`: kept or rewritten, the builder is told why")
+	}
+	// What its agent was given cut is said where the answer is read,
+	// never in the run alone.
+	for _, c := range verdict.Cuts(runDir) {
+		reason += "\n\nNot given whole: " + c + "."
 	}
 	// The five whys are offered, never required: given in the skill's
 	// form, posted as it lays them out; else in the tester's words.

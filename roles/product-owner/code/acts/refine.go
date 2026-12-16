@@ -635,6 +635,10 @@ func refined(c record.Proposal) string {
 	for _, d := range c.ScopeDropped {
 		said = append(said, fmt.Sprintf("Dropped: the %s line naming `%s`, not in the repository.", worktext.Name(worktext.Scope), d))
 	}
+	if len(c.SourcesLeft) > 0 {
+		said = append(said, fmt.Sprintf("Not read for it again: `%s`, past the first %d files its %s names, kept as the code its runs read.",
+			strings.Join(c.SourcesLeft, "`, `"), maxSources, worktext.Name(worktext.Scope)))
+	}
 	if c.CloseDropped {
 		said = append(said, "Not proposed: a close of it as done, "+closeBesideRefine+".")
 	}
@@ -643,22 +647,22 @@ func refined(c record.Proposal) string {
 
 // ScenariosUnreadTask tells the agent, on an issue whose Validation no
 // test can name, how it answers: a `refine` rewriting the Validation
-// when it is its own, which the spec reviewer reads; a proposal of its
-// scenarios otherwise, left for the person's yes. Nothing holds a ready
-// on it: a person's prose goes to its tests as written, the tester
-// naming its scenarios.
+// when it is its own, which the spec reviewer reads. A person's prose
+// goes to its tests as written, the tester naming its scenarios: no
+// rewrite proposed only to name them (#3028). Nothing holds a ready
+// on it.
 func ScenariosUnreadTask(own bool) string {
-	s := "I" + record.ScenariosNoneSilent[1:] + ": rewrite it so a test names each. The form: each scenario a bullet " + worktext.ScenarioForm + ". "
+	s := "I" + record.ScenariosNoneSilent[1:]
 	if own {
-		return s + "It is yours to rewrite: answer with a `refine` giving its whole new " + worktext.Name(worktext.Validation) + " in that form, its meaning unchanged.\n"
+		return s + ": rewrite it so a test names each. The form: each scenario a bullet " + worktext.ScenarioForm + ". " +
+			"It is yours to rewrite: answer with a `refine` giving its whole new " + worktext.Name(worktext.Validation) + " in that form, its meaning unchanged.\n"
 	}
-	return s + "It is a person's, never written over: propose its scenarios — a `refine` giving its whole " + worktext.Name(worktext.Validation) +
-		" in that form, from their words, with `correct: [validation]`. It is proposed for their yes, theirs kept until then.\n"
+	return s + ", in prose: a person's, kept as they wrote it. The tester names its scenarios from their words: propose no rewrite of it only to name them.\n"
 }
 
 // A correction the role proposes on a section of the person's part:
-// where the repository settles what a person wrote wrong, or a
-// person's Validation names no scenario the tester reads, the role gives
+// where the repository settles what a person wrote wrong, or nothing in
+// a person's Validation a test can check, the role gives
 // the corrected text in a `refine`, naming it in `correct`. It is never
 // written over theirs (section-kept): it is proposed on the issue, and a
 // person's yes (workline:accepted) writes it.
