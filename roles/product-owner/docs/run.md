@@ -32,9 +32,9 @@ waits for a run on the whole backlog.
 - **An act undone**: a title, a priority, a milestone put back,
   `workline:ready` taken off, or put back after the role moved the issue
   back to refine, a split's part closed as not planned, a closing
-  reopened. That kind is proposed on that issue from then on. The
-  newest 200 acts are watched; an older one dropped from the watch is
-  said in the summary, its issue named.
+  reopened. That kind is proposed on that issue from then on. Only
+  the newest acts are watched, a fixed bound for now; an older one
+  dropped from the watch is said in the summary, its issue named.
 - **Parked**: an open issue labelled `workline:parked` is not read nor
   offered next, until a person takes the label off
   ([#1752](https://github.com/JN0V/workline/issues/1752)).
@@ -94,8 +94,8 @@ Each issue comes with:
   else the repository's folders, to name the code to read from;
 - for an issue imported from a file: that file's lines around its item,
   and its other lines naming the item's id — facts to refine from, not
-  to ask you. Past 40 ids in a share, the others are named for the
-  agent to search, and said in the summary.
+  to ask you. Past a fixed bound of ids in a share, the others are
+  named for the agent to search, and said in the summary.
 
 ## 3. What it proposes, what the engine checks
 

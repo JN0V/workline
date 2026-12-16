@@ -62,9 +62,9 @@ engine checks before it does anything.
   wrote, edited or deleted; `ready` only with Need, Validation and Scope, and no draft;
   a Scope's files read from its text, each path found or on a line
   `New:`, a line naming a path the repository lacks left out, the Scope
-  whole when no line is left ([writing](writing.md)); its first five
-  files kept as the code later runs read, the others named on the
-  issue, never read for it again; never `ready` on
+  whole when no line is left ([writing](writing.md)); its first files,
+  up to a fixed bound for now, kept as the code later runs read, the
+  others named on the issue, never read for it again; never `ready` on
   an issue developing
   ([#1504](https://github.com/JN0V/workline/issues/1504)); an
   outsider's issue proposed; a closing as not planned only proposed,
