@@ -1,0 +1,13 @@
+case: reviewer/reader-ends-on-its-own-rules
+about: "The reader of a change ends its message on rules written for it, its answer form last, never on the spec lenses' policy: no word of a lens, no finding to answer. Its agent echoes the rules it was given, as YAML comments, before its note."
+given:
+  repo: reviewed
+  setup: ["sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count'"]
+run: {role: reviewer, event: review, input: {range: main..HEAD}, ai: "cmd:p=$(cat); printf '%s\\n' \"$p\" | sed -n '/^# Rules$/,$p' | sed 's/^/# /'; echo '- note: no blocking defect'"}
+expect:
+  status: pass
+  agent-calls: 1
+  run-files:
+    out/shadow/out/agent-answer.txt:
+      contains: ["# # Rules", "Ground each line in a file you read", "`no blocking defect` last when you block on nothing"]
+      not-contains: ["lens", "a finding names how the code fails", "answers findings only"]
