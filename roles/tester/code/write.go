@@ -1184,7 +1184,7 @@ func draftBody(t task, tested map[string][]string, said, undeclared map[string]s
 				fmt.Fprintf(&b, "- %s: the tester says: %s\n", devmark.InertText(sc.Name), strings.ReplaceAll(n, "\n", " "))
 			}
 		}
-		b.WriteString("\nThe pull request that builds it lists these scenarios with these reasons, for the reviewer's tests lens.\n")
+		b.WriteString("\nThe pull request that builds it lists these scenarios with these reasons: the person who accepts that pull request weighs each.\n")
 	}
 	if len(undeclared) > 0 {
 		// The engine's fact: no test the proof found red is declared for
@@ -1195,7 +1195,7 @@ func draftBody(t task, tested map[string][]string, said, undeclared map[string]s
 				fmt.Fprintf(&b, "- %s: %s\n", devmark.InertText(sc.Name), strings.ReplaceAll(n, "\n", " "))
 			}
 		}
-		b.WriteString("\nThe pull request that builds it lists them, for the reviewer's tests lens.\n")
+		b.WriteString("\nThe pull request that builds it lists them: the person who accepts that pull request weighs each.\n")
 	}
 	if len(assumes) > 0 {
 		b.WriteString("\n**Assumed**, not confirmed in the code by the tester:\n\n")
