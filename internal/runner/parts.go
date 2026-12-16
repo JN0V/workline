@@ -34,7 +34,8 @@ import (
 // intentions. Once its first part is asked, neither the run's
 // ai-max-tokens nor its ai-max-seconds refuses or cuts the others, each
 // asked within its own model.timeout: a spend cap never leaves a task half
-// read, and what each part spent and waited is counted as any call's. One
+// read, and what each part spent and waited is counted as any call's. Its
+// list followed by prose is read, the prose skipped, said. One
 // part out of reach leaves the next asked, its own retry in; two in a row,
 // the agent is taken as gone, and the parts after them are not asked.
 func askParts(r *role.Role, o Options, ag agent.Agent, runDir string, tasks []string, res *Result) error {
@@ -94,7 +95,23 @@ func askParts(r *role.Role, o Options, ag agent.Agent, runDir string, tasks []st
 				}(res.maxTokens, res.maxSeconds, len(res.Calls))
 				res.maxTokens, res.maxSeconds = 0, 0
 			}
-			return callAgent(ag, req, "part", runDir, res)
+			err := callAgent(ag, req, "part", runDir, res)
+			if whole == "" || !errors.Is(err, agent.ErrInvalidOutput) {
+				return err
+			}
+			// A part of a task whose list is followed by prose: the list
+			// read, the prose skipped, said; the role reads it in the
+			// answer as it came (out/agent-answer.txt), never asked again
+			// for it.
+			raw, _ := os.ReadFile(filepath.Join(dir, "out", "agent-answer.txt"))
+			list, _, mended, ok := agent.BeforeProse(string(raw), asked.Intentions)
+			if !ok || os.WriteFile(filepath.Join(dir, "out", "intentions.yaml"), list, 0o644) != nil {
+				return err
+			}
+			for _, m := range mended {
+				res.Findings = append(res.Findings, verdict.Finding{Rule: "answer-mended", Where: name, Level: "warn", Message: m})
+			}
+			return nil
 		}
 		calls := res.AgentCalls
 		err = ask()

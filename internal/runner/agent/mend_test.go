@@ -143,3 +143,30 @@ func TestMendQuotedThenMore(t *testing.T) {
 		t.Errorf("a quoted value with a comment was mended: %q, %v", got, said)
 	}
 }
+
+// A list, then prose
+// Given an answer whose list of notes is followed by prose,
+// When it is read before its prose,
+// Then the list is read, the prose given back and said as skipped; never
+// when the prose holds a key of a kind, an answer that opens on prose, or
+// one with no prose after its list.
+func TestBeforeProse(t *testing.T) {
+	answer := "- note: |\n    BLOCK a.go:3 — the count is off\n\n    no more\n- note: |\n    WARN b.go:4 — a stale comment\n\nI also read the other parts' files in the repository; nothing else holds.\nThat is all.\n"
+	list, prose, mended, ok := BeforeProse(answer, []string{"note"})
+	if !ok || !strings.Contains(string(list), "BLOCK a.go:3") || !strings.Contains(string(list), "WARN b.go:4") || strings.Contains(string(list), "That is all") {
+		t.Fatalf("list %q, ok %v: want both notes, no prose", list, ok)
+	}
+	if prose != "I also read the other parts' files in the repository; nothing else holds.\nThat is all." || len(mended) != 1 || !strings.HasPrefix(mended[0], "prose after the list, 2 line(s), skipped: ") {
+		t.Errorf("prose %q, mended %q", prose, mended)
+	}
+	for _, not := range []string{
+		"- note: |\n    no blocking defect\n",
+		"Here it is.\n- note: |\n    no blocking defect\n",
+		"- note: |\n    no blocking defect\nnote: BLOCK a.go:3 — x\n",
+		"- note: |\n    no blocking defect\n- also, a.go reads fine\n- note: x\n",
+	} {
+		if _, _, _, ok := BeforeProse(not, []string{"note"}); ok {
+			t.Errorf("%q read before its prose: want not", not)
+		}
+	}
+}

@@ -608,9 +608,9 @@ func unsaid(said string, before []intent.Intention) string {
 	return strings.Join(kept, "\n")
 }
 
-// partSaid is what a part of the reader answered, its notes together; or
-// why it got none that reads: the engine's reason, its prose rescued as
-// the one reader's is (afterProse).
+// partSaid is what a part of the reader answered, its notes together,
+// the prose after them in; or why it got none that reads: the engine's
+// reason, its prose rescued as the one reader's is (afterProse).
 func partSaid(runDir, name string) (string, error) {
 	dir := filepath.Join(runDir, "in", "parts", name)
 	var answers []intent.Intention
@@ -631,6 +631,13 @@ func partSaid(runDir, name string) (string, error) {
 	for _, a := range answers {
 		if a.Kind == "note" {
 			fmt.Fprintln(&said, a.Value)
+		}
+	}
+	// Prose after its note, the engine skipped (answer-mended): read as
+	// the note's, so a hold written in it is never lost.
+	if raw, err := os.ReadFile(filepath.Join(runDir, "parts", name, "out", "agent-answer.txt")); err == nil {
+		if _, prose, _, ok := agent.BeforeProse(string(raw), []string{"note"}); ok {
+			fmt.Fprintln(&said, "\n"+prose)
 		}
 	}
 	return said.String(), nil

@@ -9,6 +9,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/runner/agent"
 	"github.com/JN0V/workline/internal/runner/role"
 )
@@ -202,5 +203,56 @@ func TestPartOutOfReachAsksTheNext(t *testing.T) {
 				t.Errorf("down %q: %s unanswered %q (%v), want it not asked", c.down, name, why, err)
 			}
 		}
+	}
+}
+
+// proseAfter answers each part with a note, prose after it, and fails as
+// an agent whose answer is no YAML list does.
+type proseAfter struct{ calls int }
+
+func (a *proseAfter) Propose(req agent.Request) (agent.Call, error) {
+	a.calls++
+	call := agent.Call{Agent: "fake"}
+	answer := "- note: |\n    no blocking defect\n\nI read the other parts' files too.\n"
+	if err := os.WriteFile(filepath.Join(req.RunDir, "out", "agent-answer.txt"), []byte(answer), 0o644); err != nil {
+		return call, err
+	}
+	return call, &unreadError{"yaml: line 4: could not find expected ':'"}
+}
+
+// Prose after a part's note
+// Given a role's task in two parts, each answered with its note and a
+// sentence after it,
+// When the engine asks the parts,
+// Then each part's note is its answer, read at once, never asked again;
+// the prose skipped is said, answer-mended, where the part is.
+func TestPartProseAfterItsNoteSkipped(t *testing.T) {
+	runDir := t.TempDir()
+	tasks := partsOf(t, runDir, "reader-1", "reader-2")
+	r := readerRole()
+	r.Model.PromoteAfter = 1
+	verify := r.Model.Tasks["verify"]
+	verify.PromoteAfter = 1
+	r.Model.Tasks["verify"] = verify
+	ag := &proseAfter{}
+	res := &Result{}
+	if err := askParts(r, Options{}, ag, runDir, tasks, res); err != nil {
+		t.Fatal(err)
+	}
+	if ag.calls != 2 {
+		t.Errorf("%d calls, want 2: no part asked again", ag.calls)
+	}
+	for _, name := range []string{"reader-1", "reader-2"} {
+		if data, err := os.ReadFile(filepath.Join(runDir, "in", "parts", name, "answer.yaml")); err != nil || !strings.Contains(string(data), "no blocking defect") || strings.Contains(string(data), "other parts") {
+			t.Errorf("%s: answer %q (%v), want its note alone", name, data, err)
+		}
+		if !slices.ContainsFunc(res.Findings, func(f verdict.Finding) bool {
+			return f.Rule == "answer-mended" && f.Where == name && strings.HasPrefix(f.Message, "prose after the list, 1 line(s), skipped: ")
+		}) {
+			t.Errorf("%s: findings %+v, want the prose skipped said", name, res.Findings)
+		}
+	}
+	if slices.ContainsFunc(res.Findings, func(f verdict.Finding) bool { return f.Rule == "part-asked-again" }) {
+		t.Errorf("findings %+v: no part asked again", res.Findings)
 	}
 }

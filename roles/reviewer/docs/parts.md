@@ -49,6 +49,9 @@ agent is read in one call; a larger one is read in parts.
 - **Its answers are the reader's**: each part answers as one call does
   (`BLOCK`, `WARN`, `no blocking defect`); a point two parts both make
   is said once.
+- **Prose after a part's note** is skipped, said (`answer-mended`),
+  never a reason to ask that part again; a hold written in it is read
+  all the same.
 - **Said**: `the reader, in 3 parts: 1 blocking, 0 warnings` in the
   summary; each part's tokens in `out/review.json`.
 - **Spend caps**: once the first part is asked, every other one is,

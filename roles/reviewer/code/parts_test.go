@@ -416,3 +416,22 @@ func TestSharedShrinksBeforeAPartIsRefused(t *testing.T) {
 		t.Errorf("room enough: names %d, listed %v, cuts %q: want nothing shrunk", names, listed, cuts)
 	}
 }
+
+// A hold after a part's note
+// Given a part whose answer was its note, then prose the engine skipped,
+// a hold written in that prose,
+// When post reads the parts,
+// Then the hold is read as the part's: never lost to the prose.
+func TestPartProseAfterItsNoteRead(t *testing.T) {
+	runDir, parts := partsRun(t, map[string]string{"reader-1": "- note: |\n    no blocking defect\n", "reader-2": "- note: |\n    WARN f2.go:9 — a stale comment\n"})
+	out := filepath.Join(runDir, "parts", "reader-2", "out")
+	if err := errors.Join(os.MkdirAll(out, 0o755), os.WriteFile(filepath.Join(out, "agent-answer.txt"),
+		[]byte("- note: |\n    WARN f2.go:9 — a stale comment\n\nOne more thing I saw:\nBLOCK f2.go:3 — the count is off by one\n"), 0o644)); err != nil {
+		t.Fatal(err)
+	}
+	v := readInPartsReview(t, runDir, parts)
+	if v.Status != verdict.Block || !strings.Contains(v.Summary, "the reader, in 2 parts: 1 blocking, 1 warning") ||
+		!slices.ContainsFunc(v.Findings, func(f verdict.Finding) bool { return f.Rule == verifierLens && f.Where == "f2.go:3" }) {
+		t.Errorf("review %+v: want the hold in the prose read", v)
+	}
+}
