@@ -166,7 +166,7 @@ func weighed(res *Result, st *stateStep, steps []Step, out verdict.Outcome) {
 	}
 	where := fmt.Sprintf("#%d", st.write.Issue)
 	if out.Machine() {
-		w.Errors, st.write.Failed = w.Errors.with(out, clock().UTC()), true
+		w.Errors, st.write.FailedWeigh = w.Errors.with(out, clock().UTC()), true
 		next := "asked again after the back-off"
 		if last, err := time.Parse(time.RFC3339, w.Errors.Last); err == nil {
 			if _, _, spent := w.Errors.retry(last.Add(ErrorBackoff)); spent != "" {

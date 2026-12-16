@@ -1,0 +1,39 @@
+case: routing/wip-weigh-failed-said-with-its-own-error
+about: >
+  A failed weighing is said with its own error, never the issue's own
+  step's. Given Ready at its WIP number and #6's record holding a tester
+  run that failed at 07:00, due again after the back-off, When the
+  product owner's run on #6 fails (its agent's command fails), Then the
+  issue's comment says the product owner's error and asks it again from
+  08:10, its own back-off, never the tester's error nor its time.
+given:
+  repo: tested
+  env: {WORKLINE_CLOCK: "2026-11-05T08:00:00Z"}
+  config:
+    routing: {events: {issue: [product-owner, tester, developer]}}
+  forge:
+    issues:
+      - {id: 1, title: "Add", labels: ["workline:ready"], body: "## Need\n\nI want to add.\n"}
+      - {id: 2, title: "Subtract", labels: ["workline:ready"], body: "## Need\n\nI want to subtract.\n"}
+      - {id: 3, title: "Divide", labels: ["workline:ready"], body: "## Need\n\nI want to divide.\n"}
+      - {id: 4, title: "Round", labels: ["workline:ready"], body: "## Need\n\nI want to round.\n"}
+      - {id: 5, title: "Negate", labels: ["workline:ready"], body: "## Need\n\nI want to negate.\n"}
+      - id: 6
+        title: "Multiply"
+        labels: ["workline:needs-tests"]
+        labeled: {"workline:needs-tests": "2026-10-01T09:00:00Z"}
+        body: "## Need\n\nI want to multiply.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n"
+        comments: ["<!-- workline:line-record {\"state\":\"tests\",\"body\":\"4ddd2750a5af\",\"hops\":1,\"errors\":{\"by\":{\"run\":1},\"first\":{\"run\":\"2026-11-05T07:00:00Z\"},\"last\":\"2026-11-05T07:00:00Z\",\"kind\":\"run\",\"said\":\"TESTER-ERROR-X\"},\"v\":1} -->\n<!-- workline:sticky=line/state -->"]
+run: {route: issue, target: {issue: 6}, open-merge-request: true, ai: "cmd:cat > /dev/null; exit 3"}
+expect:
+  agent-calls: 1
+  findings:
+    - {rule: state-weigh, level: info, where: "#6", message: "the product owner weighs it"}
+    - {rule: weigh-failed, level: warn, where: "#6", message: "the product owner's run on it failed (run), which answered nothing: asked again after the back-off"}
+  no-findings: [{rule: weigh-unanswered}, {rule: state-weighed}]
+  forge:
+    issues:
+      - id: 6
+        labels: ["workline:needs-tests"]
+        comment-contains: ["saw the product owner's run on this issue fail (run)", "**Why**: agent unavailable", "from 2026-11-05 08:10 UTC"]
+        comment-lacks: ["**Why**: TESTER-ERROR-X", "from 2026-11-05 07:10 UTC"]

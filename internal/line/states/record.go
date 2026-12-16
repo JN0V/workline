@@ -244,6 +244,11 @@ type StateWrite struct {
 	// the record: said on the issue with it, its labels and state kept
 	// (ADR-0063, I3).
 	Failed bool `json:"failed,omitempty"`
+	// FailedWeigh: the product owner's run asked to weigh what crossed
+	// ended with a machine error, its Errors in the record's Weigh: said
+	// on the issue with them, never with the issue's own step's, which
+	// the record may still hold.
+	FailedWeigh bool `json:"failed-weigh,omitempty"`
 	// Runs: the folders of the runs the step left to apply, so a failure
 	// of one is counted on this issue alone (#1775).
 	Runs []string `json:"runs,omitempty"`
@@ -638,10 +643,10 @@ func writeState(f forge.Forge, cfg *routing.Config, repo string, w StateWrite, r
 	case w.Holds != "":
 		body = record.Said("workline's line", "waits for the reviewer to read this issue's spec", w.Holds,
 			"the reviewer's comment on its spec, then the line wakes the product owner to read it") + "\n" + body
+	case w.FailedWeigh && w.Record.Weigh != nil && w.Record.Weigh.Errors != nil:
+		body = failedBody(w.Record.Weigh.Errors, role) + "\n" + body // the question it was asked, unanswered
 	case w.Failed && w.Record.Errors != nil:
 		body = failedBody(w.Record.Errors, role) + "\n" + body
-	case w.Failed && w.Record.Weigh != nil && w.Record.Weigh.Errors != nil:
-		body = failedBody(w.Record.Weigh.Errors, role) + "\n" + body // the question it was asked, unanswered
 	case w.Record.Needs != nil && role != "":
 		who, next := strings.ReplaceAll(role, "-", " "), "the line moves it to Blocked at its next run, for a person to name its files in a comment"
 		if w.Record.Needs.Times < 2 {
