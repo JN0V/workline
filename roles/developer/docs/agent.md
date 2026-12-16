@@ -61,8 +61,9 @@ The agent is a choice: none, `claude`, or `cmd:<any command>`.
   long, what is left out said.
 - **The latest comment of a person of the project is named**. What it
   weighs against the body, the role's
-  [instruction](../prompts/instruction.md) says: where they disagree,
-  the comment wins.
+  [instruction](../prompts/instruction.md) says: what it settles, the
+  [product owner](../../product-owner/README.md) writes into the body;
+  until then, where they disagree, the comment wins.
 - Then its Scope as a hint, the frozen tests and the test command.
 
 ## claude
