@@ -1,5 +1,5 @@
 ---
-sources: [roles/tester/code/green.go, internal/line/landing/done.go, roles/tester/code/runcache.go, roles/tester/code/symptom.go, roles/tester/code/frozen.go, roles/tester/code/renamed.go, roles/tester/code/tester.go]
+sources: [roles/tester/code/green.go, internal/line/landing/done.go, roles/tester/code/runcache.go, roles/tester/code/symptom.go, roles/tester/code/frozen.go, roles/tester/code/renamed.go, roles/tester/code/flaky.go, roles/tester/code/tester.go]
 checked: e81df7b34
 verified: agent:claude-code
 ---
@@ -60,7 +60,8 @@ flowchart LR
 
 | Finding | Blocks | When |
 |---|---|---|
-| `test-flaky` | yes | a new test red in one run, green in the other: the run it was red in is named |
+| `test-flaky` | yes | a new test red in one run, green in the other, and the judge finds the cause in the change: its reason is said |
+| `test-flaky` | no, warns | a new test red in one run, green in the other, and the judge finds the cause elsewhere, cannot tell, or no agent: said for a person to read ([how](#a-test-red-in-one-run-of-two)) |
 | `test-flaky` | no, warns | a test the base already had is flaky here: not the change's |
 | `frozen-test-missing` | yes | a test of the record is in none of the runs: its id is named; for a `file:name` beside other new tests, only on the judge's "dropped" |
 | `frozen-test-judged` | no, informs | the judge says a `file:name` test ran under another name |
@@ -77,6 +78,22 @@ flowchart LR
 - **A flaky test the base had**: the ecosystem's skip and an issue
   naming it, never deleted
   ([ADR-0055](../../../docs/adr/0055-the-tester-writes-the-acceptance-tests-before-the-code.md#job-2-the-corpus-curator)).
+
+### A test red in one run of two
+
+Two runs tell that a new test is flaky, not why. The count alone never
+blocks the merge; the cause is weighed:
+
+- **The judge reads the facts**: the run the test was red in, what its
+  report or the run's output says, and the change with its tests. It
+  answers whether the cause is the change's own defect (a race, an
+  order or a file a run before leaves, a clock) or not (the machine,
+  the network, the runner).
+- **The change's**: it blocks, the judge's reason said.
+- **Not the change's**: a warning with the reason; the merge goes on.
+- **Unsure, no answer, or no agent**: a warning; a person reads it.
+- **Each is written** in the tester's comment on the pull request,
+  with the frozen tests the judge read, if any.
 
 ## A bug's parent
 
@@ -96,8 +113,9 @@ in QA does, rerunning the reproduction once the fixes merged.
   `<!-- workline:sticky=tester/symptom -->`: green, the tests and the
   commit named; or why not.
   - No open Draft of the parent: no test of its own.
-  - Its tests do not merge over the branch, or are red, flaky or
-    missing: not proven, the first finding said.
+  - Its tests do not merge over the branch, or are red or missing:
+    not proven, the first finding said. Flaky there, no judge is asked:
+    said, its closing left to a person.
   - The branch's commit is fetched from `origin`; a fetch that fails is
     no proof, never the clone's own copy, maybe behind.
   - A tester's run that fails leaves its older comment: the product

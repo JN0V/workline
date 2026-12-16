@@ -1,9 +1,11 @@
-case: tester/green-flaky-blocks
+case: tester/green-flaky-no-agent-said
 about: >
   A test red in the head's first run runs again; red in one run of two,
-  it is flaky: blocking, the test named, never retried until green. The
-  code here fails its first call, kept in a counter all checkouts share:
-  the first test of the first run.
+  it is flaky, never retried until green. Two runs are a count, not a
+  cause: with no agent to weigh it, it is said on the pull request for
+  a person to read, the test named, and the merge is not blocked on the
+  count alone. The code here fails its first call, kept in a counter all
+  checkouts share: the first test of the first run.
 given:
   repo: tested-draft
   setup:
@@ -22,7 +24,12 @@ given:
         comments: ["The tests of #3, frozen.\n\n<!-- workline:tester-record {\"issue\":3,\"base\":\"main\",\"files\":{\"tests/test_mul_by_zero.sh\":\"8f123a0bacbd681063880b867df38dd216784b97\",\"tests/test_mul_two_by_three.sh\":\"2dee0641bd7a79057ade7bff5af43b603125f543\"},\"tests\":[\"tests.test_mul_by_zero\",\"tests.test_mul_two_by_three\"]} -->\n<!-- workline:sticky=tester/tests -->"]
 run: {role: tester, event: merge-request, target: {merge-request: 1}}
 expect:
-  status: block
+  status: pass
   agent-calls: 0
-  findings: [{rule: test-flaky, where: tests.test_mul_by_zero, message: "passed 1 of 2 runs, red in run 1"}]
+  findings: [{rule: test-flaky, level: warn, where: tests.test_mul_by_zero, message: "passed 1 of 2 runs, red in run 1"},
+    {rule: test-flaky, level: warn, where: tests.test_mul_by_zero, message: "no agent weighs it"}]
   no-findings: [{rule: test-flaky, where: tests.test_mul_two_by_three}, {rule: test-red-on-head}]
+  forge:
+    merge-requests:
+      - id: 1
+        comment-contains: ["The tester's green proof", "test-flaky", "tests.test_mul_by_zero", "no agent weighs it"]

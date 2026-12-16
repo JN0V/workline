@@ -325,9 +325,13 @@ Each step: conformance cases first; a try told under `## Tried` ([ADR-0043]).
   the first pass. A random order is the project's `test-command`'s,
   `-shuffle=on` in Go
   ([per ecosystem](../../roles/tester/docs/green-proof.md)).
-- **Findings**: one red of three is `test-flaky`, blocking, the runs
-  named; red in all three, `test-red-on-head`; a flaky test the base
+- **Findings**: one red of the runs is `test-flaky`, the runs named,
+  its cause weighed by the judge: the change's defect blocks, its
+  reason said; not the change's, unsure or no agent warns, said on the
+  pull request; red in all, `test-red-on-head`; a flaky test the base
   had warns, not the change's (principle 8).
+  Amended 2026-12-16: the owner's decision that a count is an indicator
+  a judgement answers, never a refusal on its own.
 
 ## Amendment 2026-10-28: step 6 as built
 

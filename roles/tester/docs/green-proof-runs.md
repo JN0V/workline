@@ -1,5 +1,5 @@
 ---
-sources: [roles/tester/code/green.go, roles/tester/code/runcache.go, roles/tester/code/frozen.go, roles/tester/code/renamed.go, roles/tester/code/tester.go]
+sources: [roles/tester/code/green.go, roles/tester/code/runcache.go, roles/tester/code/frozen.go, roles/tester/code/renamed.go, roles/tester/code/flaky.go, roles/tester/code/tester.go]
 checked: e81df7b34
 verified: agent:claude-code
 ---
@@ -51,7 +51,9 @@ builder's own new tests (required green too) from the base's.
   ([#1425](https://github.com/JN0V/workline/issues/1425)).
 - **Again only when a test is red**: one more run in the same
   checkout tells flaky (green in the other run) from red (red in
-  both). Never a third: not "until it passes".
+  both). Never a third: not "until it passes". A new test flaky has
+  its cause weighed, never blocked on the two runs alone
+  ([how](green-proof.md#a-test-red-in-one-run-of-two)).
 - **The tests' folders alone**, when `draft-command` names
   `{packages}`: the base and the head run it on the folders holding
   the tester's test files, said by `proof-scope`. The pull request's
@@ -62,4 +64,5 @@ builder's own new tests (required green too) from the base's.
   cache. On a copy of workline, a Go package: 4.5 s the first run,
   1 s the next.
 - **A test that a run before it breaks** (a file it leaves, a port it
-  holds) fails on a person's second run too: it counts as flaky.
+  holds) fails on a person's second run too: it counts as flaky, and
+  the judge reads it as the change's.

@@ -205,7 +205,11 @@ func guardPre(runDir, repo string, s Settings) int {
 	kind, num, _ := strings.Cut(os.Getenv("WORKLINE_TARGET"), ":")
 	id, _ := strconv.Atoi(num)
 	if os.Getenv("WORKLINE_JUDGED") == "answered" {
-		if v, matched, ok, err := renameAnswered(runDir); err != nil {
+		v, matched, ok, err := renameAnswered(runDir)
+		if err == nil {
+			v, matched, ok, err = flakyAnswered(runDir, v, matched, ok)
+		}
+		if err != nil {
 			return fail(err)
 		} else if ok {
 			return greenEnd(runDir, id, v, matched)
@@ -284,12 +288,18 @@ func guardPre(runDir, repo string, s Settings) int {
 	case mr.Draft: // its tests are meant red until whoever builds marks it ready
 		v.Summary += "; the green proof waits for the pull request marked ready"
 	default:
-		g, doubt := green(repo, r, s, mr.Base)
+		g, doubt, fl := green(repo, r, s, mr.Base)
 		g.Summary = v.Summary + "; " + g.Summary
 		v = g
 		if code, said := stopSaid(runDir, id, v); said {
 			return code
 		}
+		ai := os.Getenv("WORKLINE_AI")
+		noAgent := ai == "" || ai == "none"
+		if fl != nil && noAgent {
+			g, fl = fl.unweighed(g, "no agent weighs it"), nil
+		}
+		var matched map[string]string
 		if doubt != nil {
 			doubt.Verdict = g
 			if k, err := forge.ReadKept(f, forge.Target{Kind: "merge-request", ID: id}); err == nil {
@@ -297,17 +307,29 @@ func guardPre(runDir, repo string, s Settings) int {
 					doubt.remembered(matchedBefore(body))
 				}
 			}
-			if len(doubt.Missing) == 0 {
-				return greenEnd(runDir, id, doubt.Verdict, doubt.Matched)
+			matched = doubt.Matched
+			switch {
+			case len(doubt.Missing) == 0:
+				g, doubt = doubt.Verdict, nil
+			case noAgent:
+				g, doubt = doubt.unproven("no agent judges it"), nil
 			}
-			if ai := os.Getenv("WORKLINE_AI"); ai == "" || ai == "none" {
-				return greenEnd(runDir, id, doubt.unproven("no agent judges it"), doubt.Matched)
-			}
+		}
+		if doubt == nil && fl == nil {
+			return greenEnd(runDir, id, g, matched)
+		}
+		if doubt != nil {
 			if err := doubt.ask(runDir); err != nil {
 				return fail(err)
 			}
-			return 0 // the engine asks the judge, and runs pre again with its answer
 		}
+		if fl != nil {
+			fl.Verdict, fl.Matched = g, matched
+			if err := fl.ask(runDir); err != nil {
+				return fail(err)
+			}
+		}
+		return 0 // the engine asks the judge, and runs pre again with its answer
 	}
 	return final(runDir, v)
 }

@@ -1,0 +1,2 @@
+# The green proof's judge of a flaky new test: the cause is not the change's.
+- note: "no: the red run was the machine's first build and timed out; the test and `mul` hold no state between runs."

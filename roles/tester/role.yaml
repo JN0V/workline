@@ -17,7 +17,9 @@ mission: Each test a change adds is proven red on its base before the code makes
 #        tester wrote, changed or deleted by another, blocks
 #        (tester-test-changed); routed where the project lists it. Then,
 #        the pull request marked ready, the green proof (step 5): each
-#        new test passes on the head, run again only when red (test-flaky).
+#        new test passes on the head, run again only when red; red in
+#        one run of two, its cause weighed by the judge (test-flaky):
+#        the change's blocks, else said; never blocked on the count.
 # objection: `workline test answer --merge-request <n>` — the first
 #        objection waiting on the tester's Draft, kept or rewritten
 #        (step 3); in CI, woken by the comment (workline-objection.yml).
@@ -233,7 +235,9 @@ settings:
   # test files it may change (none: test-paths; leave out a test whose
   # coverage the report cannot see, one running a built binary); files
   # listing tests never removed, a name a line (a conformance suite's
-  # pending list); the tests a run removes at most; the proof's command,
+  # pending list); the tests a run removes, an indicator: past it the
+  # pull request is still opened, the count said with each removal's
+  # reason for a person or the reviewer to read; the proof's command,
   # on the touched folders ({packages}), writing test-report and
   # coverage-report (none: curator-command, else test-command, the whole
   # suite); the mutation tool's, on each touched folder ({package}),

@@ -1,0 +1,33 @@
+case: tester/green-flaky-judged-the-changes-blocks
+about: >
+  A new test red in one run of two on the head: the judge weighs the
+  cause and finds it in the change, whose code keeps a counter every
+  run shares. It blocks on that judgement, its reason said on the pull
+  request, not on the count of runs.
+given:
+  repo: tested-draft
+  setup:
+    - |
+      cat >> lib.sh <<'L'
+      mul() { c="$(git rev-parse --git-common-dir)/mul-calls"; n=$(($(cat "$c" 2>/dev/null || echo 0) + 1)); echo $n > "$c"; [ $n -eq 1 ] && { echo 1; return; }; echo $(($1 * $2)); }
+      L
+      git commit -qam 'feat: multiply'
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-flaky-the-changes.yaml"}
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+  forge:
+    merge-requests:
+      - id: 1
+        branch: workline/tester/issue-3
+        body: "Closes #3"
+        comments: ["The tests of #3, frozen.\n\n<!-- workline:tester-record {\"issue\":3,\"base\":\"main\",\"files\":{\"tests/test_mul_by_zero.sh\":\"8f123a0bacbd681063880b867df38dd216784b97\",\"tests/test_mul_two_by_three.sh\":\"2dee0641bd7a79057ade7bff5af43b603125f543\"},\"tests\":[\"tests.test_mul_by_zero\",\"tests.test_mul_two_by_three\"]} -->\n<!-- workline:sticky=tester/tests -->"]
+run: {role: tester, event: merge-request, target: {merge-request: 1}, ai: "fake:tester-two-scenarios"}
+expect:
+  status: block
+  agent-calls: 1
+  findings: [{rule: test-flaky, where: tests.test_mul_by_zero, message: "the change's: `mul` keeps its calls"}]
+  no-findings: [{rule: test-red-on-head}, {rule: test-flaky, level: warn}]
+  forge:
+    merge-requests:
+      - id: 1
+        comment-contains: ["The tester's green proof", "test-flaky", "keeps its calls"]
