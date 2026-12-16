@@ -574,7 +574,7 @@ func (g *gitlab) children() (map[int][]int, error) {
 					continue
 				}
 				out[id] = append(out[id], w.Children.iids()...)
-				rest, err := g.iidsAfter(childrenAfter, id, w.Children.PageInfo, func(data []byte) (iidPage, error) {
+				rest, err := g.iidsAfter(childrenAfter, id, len(w.Children.Nodes), w.Children.PageInfo, func(data []byte) (iidPage, error) {
 					var v struct {
 						Project struct {
 							WorkItems struct {
@@ -641,16 +641,17 @@ func (p iidPage) iids() []int {
 }
 
 // iidsAfter reads the rest of item iid's connection, from where a page
-// stopped to its last page: query asks it with $p, $iid and $after,
-// pick finds it in the answer. A GitLab that answers no page more is no
-// list ended: it is said, the rest unread.
-func (g *gitlab) iidsAfter(query string, iid int, from pageInfo, pick func([]byte) (iidPage, error)) ([]int, error) {
+// stopped to its last page, read of it already: query asks it with $p,
+// $iid and $after, pick finds it in the answer. A GitLab that answers no
+// page more is no list ended: it is said, with how many were read, the
+// rest unread.
+func (g *gitlab) iidsAfter(query string, iid, read int, from pageInfo, pick func([]byte) (iidPage, error)) ([]int, error) {
 	var all []int
 	for at := from; at.HasNextPage; {
 		var data json.RawMessage
 		ok, err := g.graphql(query, map[string]any{"p": g.projectPath(), "iid": strconv.Itoa(iid), "after": at.EndCursor}, &data)
 		if err == nil && !ok {
-			err = fmt.Errorf("%w: GitLab answered no page past the first %d of #%d's list: the rest is not read", ErrUnreachable, 100+len(all), iid)
+			err = fmt.Errorf("%w: GitLab answered no page past the first %d of #%d's list: the rest is not read", ErrUnreachable, read+len(all), iid)
 		}
 		if err != nil {
 			return all, err
@@ -758,7 +759,7 @@ func (g *gitlab) blockedBy() (map[int][]int, error) {
 		for _, n := range v.Project.Issues.Nodes {
 			id, _ := strconv.Atoi(n.IID)
 			out[id] = append(out[id], n.BlockedByIssues.iids()...)
-			rest, err := g.iidsAfter(blockersAfter, id, n.BlockedByIssues.PageInfo, func(data []byte) (iidPage, error) {
+			rest, err := g.iidsAfter(blockersAfter, id, len(n.BlockedByIssues.Nodes), n.BlockedByIssues.PageInfo, func(data []byte) (iidPage, error) {
 				var v struct {
 					Project struct {
 						Issue struct {

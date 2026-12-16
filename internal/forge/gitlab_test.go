@@ -663,3 +663,34 @@ func TestGitLabListsPastAPage(t *testing.T) {
 		t.Errorf("wrote %v: want only the link past the first page deleted", wrote)
 	}
 }
+
+// A GitLab answering no page past a short first one says how many were
+// read: the first page's count, never a hundred taken for it.
+func TestGitLabBlockersUnreadPastAShortPageSaid(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var req struct {
+			Query string `json:"query"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&req)
+		if strings.Contains(req.Query, "issue(iid: $iid") {
+			_ = json.NewEncoder(w).Encode(map[string]any{"errors": []any{map[string]any{"message": "refused"}}})
+			return
+		}
+		var nodes []map[string]any
+		for i := 1; i <= 30; i++ {
+			nodes = append(nodes, map[string]any{"iid": fmt.Sprint(i)})
+		}
+		_ = json.NewEncoder(w).Encode(map[string]any{"data": map[string]any{"project": map[string]any{"issues": map[string]any{
+			"nodes":    []map[string]any{{"iid": "9", "blockedByIssues": map[string]any{"nodes": nodes, "pageInfo": map[string]any{"hasNextPage": true, "endCursor": "b1"}}}},
+			"pageInfo": map[string]any{"hasNextPage": false}}}}})
+	}))
+	defer srv.Close()
+	t.Setenv("CI_API_V4_URL", srv.URL+"/api/v4")
+	t.Setenv("CI_PROJECT_ID", "")
+	t.Setenv("CI_PROJECT_PATH", "group/proj")
+	t.Setenv("GITLAB_TOKEN", "secret")
+	blocked, err := (&gitlab{repo: t.TempDir()}).blockedBy()
+	if err == nil || !strings.Contains(err.Error(), "past the first 30 of #9's list") || len(blocked[9]) != 30 {
+		t.Errorf("%d of #9's blockers, %v: want the 30 read and the stop said past them", len(blocked[9]), err)
+	}
+}
