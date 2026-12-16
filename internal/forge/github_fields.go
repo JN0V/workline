@@ -13,14 +13,15 @@ import (
 	"strings"
 )
 
-// fieldsQuery lists the repository's single-select issue fields, whether
-// it is public, and whether the token's user is a member of the
-// organisation owning it; issueFields is null on a user's repository.
-const fieldsQuery = `query($owner: String!, $name: String!) {
+// fieldsQuery lists the repository's single-select issue fields, fifty a
+// page after $endCursor, gh following the pages, whether it is public,
+// and whether the token's user is a member of the organisation owning
+// it; issueFields is null on a user's repository.
+const fieldsQuery = `query($owner: String!, $name: String!, $endCursor: String) {
   repository(owner: $owner, name: $name) {
     isPrivate
     owner { ... on Organization { viewerIsAMember } }
-    issueFields(first: 50) { nodes { ... on IssueFieldSingleSelect { fullDatabaseId name visibility options { name } } } }
+    issueFields(first: 50, after: $endCursor) { pageInfo { hasNextPage endCursor } nodes { ... on IssueFieldSingleSelect { fullDatabaseId name visibility options { name } } } }
   }
 }`
 
@@ -29,11 +30,11 @@ const fieldsQuery = `query($owner: String!, $name: String!) {
 const fieldsVersion = "X-GitHub-Api-Version: 2026-03-10"
 
 func (g *github) issueFields() (Fields, error) {
-	out, err := g.api("graphql", "-f", "query="+fieldsQuery, "-F", "owner={owner}", "-F", "name={repo}")
+	out, err := g.api("graphql", "--paginate", "-f", "query="+fieldsQuery, "-F", "owner={owner}", "-F", "name={repo}")
 	if err != nil {
 		return Fields{}, err
 	}
-	var v struct {
+	type answer struct {
 		Data struct {
 			Repository struct {
 				IsPrivate bool `json:"isPrivate"`
@@ -53,13 +54,22 @@ func (g *github) issueFields() (Fields, error) {
 			} `json:"repository"`
 		} `json:"data"`
 	}
-	if err := decode(out, &v); err != nil {
+	pages, err := lines[answer](out)
+	if err != nil {
 		return Fields{}, err
 	}
-	r := v.Data.Repository
+	if len(pages) == 0 {
+		return Fields{}, fmt.Errorf("%w: GitHub gave no issue fields' answer", ErrUnreachable)
+	}
+	r := pages[0].Data.Repository
 	fs := Fields{Public: !r.IsPrivate, Blind: g.blind(r.Owner.ViewerIsAMember)}
 	if r.IssueFields == nil {
 		return fs, nil
+	}
+	for _, p := range pages[1:] {
+		if more := p.Data.Repository.IssueFields; more != nil {
+			r.IssueFields.Nodes = append(r.IssueFields.Nodes, more.Nodes...)
+		}
 	}
 	for _, n := range r.IssueFields.Nodes {
 		id, err := n.ID.Int64()
