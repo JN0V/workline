@@ -223,6 +223,11 @@ gh workflow run eval-replay.yml -f ref=<branch|refs/pull/<n>/head|sha> \
   spaces or `;`.
 - `run` names cases as `go test -run` does, in `TestEvaluation`,
   `TestReplay` or `TestHeldOut`; `runs` times each, at most 256 jobs.
+  A case is named by its `case:` line, as its subtest is, not by its
+  file: a case moved from the held-out set may be named apart from its
+  file, when another role's held-out case keeps that name.
+  `TestReplayCasesLoad` checks the plan reads each replay case's name as
+  its subtest's.
   A `|` goes inside one element, as `TestReplay/(developer|reviewer)/`;
   outside parentheses it is refused.
 - A job whose case did not run, pass, fail or skip itself fails: no

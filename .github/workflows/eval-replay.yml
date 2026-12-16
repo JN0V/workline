@@ -60,13 +60,15 @@ jobs:
           for td in TestEvaluation:cases TestReplay:replay TestHeldOut:heldout; do
             for f in tests/evaluation/${td#*:}/*/*.yaml; do
               [ -e "$f" ] || continue
-              part=("${td%%:*}" "$(basename "$(dirname "$f")")" "$(basename "$f" .yaml)")
+              # The subtest's name is the case's own (case: <role>/<name>),
+              # not its file's: TestReplayCasesLoad checks they agree.
+              part=("${td%%:*}" "$(basename "$(dirname "$f")")" "$(sed -n 's|^case: [^/]*/||p' "$f" | head -n 1)")
               ok=1
               for i in 0 1 2; do
                 [ -z "${pat[i]:-}" ] || [[ "${part[i]}" =~ ${pat[i]} ]] || { ok=0; break; }
               done
               (( ok )) || continue
-              [[ "${part[1]}/${part[2]}" =~ ^[A-Za-z0-9_-]+/[A-Za-z0-9_-]+$ ]] || { echo "::error::$f: a case file's name is letters, digits, '-' and '_'"; exit 1; }
+              [[ "${part[1]}/${part[2]}" =~ ^[A-Za-z0-9_-]+/[A-Za-z0-9_-]+$ ]] || { echo "::error::$f: a case's name (its folder, its case: line) is letters, digits, '-' and '_'"; exit 1; }
               names+=("${part[0]}/${part[1]}/${part[2]}")
             done
           done
