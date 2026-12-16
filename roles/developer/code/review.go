@@ -270,10 +270,8 @@ func reviewPre(runDir, repo string, s Settings, id int) int {
 			var ready bool
 			if ready, kept = devmark.DraftReady(f, a, head); ready {
 				r.Ready = true
-				said := readied(head)
-				if r.Rewrite = readyDescription(a, mr.Body, head); r.Rewrite != "" {
-					said = append(said, intent.Intention{Kind: "comment", Value: map[string]any{"sticky": devmark.RecordKey, "body": recordBody(a.Written(r.Rewrite))}})
-				}
+				var said []intent.Intention
+				r.Rewrite, said = readySaid(a, mr.Body, head)
 				if err := writeIn(runDir, roundFile, r); err != nil {
 					return fail(err)
 				}

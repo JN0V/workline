@@ -13,6 +13,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/line/issue/devmark"
 )
 
 // readyBody is what the round says on its pull request, marking it ready.
@@ -33,6 +34,21 @@ func readyPost(runDir string, r round) int {
 	}
 	return writeVerdict(runDir, verdict.Verdict{Status: verdict.Pass,
 		Summary: fmt.Sprintf("every project check green at its head, no cap reached: merge request %d marked ready for review", r.MR)})
+}
+
+// readySaid is the description a ready round writes and what it says:
+// the ready comment, the record keeping that description. A description
+// past what the record keeps whole (devmark.WroteMax) is not rewritten:
+// the ready comment says so.
+func readySaid(a devmark.Act, live, head string) (rewrite string, said []intent.Intention) {
+	if rewrite = readyDescription(a, live, head); rewrite != "" {
+		return rewrite, append(readied(head), intent.Intention{Kind: "comment", Value: map[string]any{"sticky": devmark.RecordKey, "body": recordBody(a.Written(rewrite))}})
+	}
+	if a.Wrote == "" && a.WroteMark != "" {
+		return "", []intent.Intention{{Kind: "comment", Value: map[string]any{"sticky": "ready", "body": readyBody(head) +
+			fmt.Sprintf("\nIts description, past the %d characters its record keeps whole, is not rewritten: its top may still call it a Draft.\n", devmark.WroteMax)}}}
+	}
+	return "", readied(head)
 }
 
 // readied is what pre leaves for the engine when its Draft is ready: the

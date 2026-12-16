@@ -129,7 +129,9 @@ failed — is marked ready for review once its rounds make it green
 - **When**: nothing new is asked, and every project check at its head
   is done and green. With no project check, its last proof green.
 - **What**: no agent; the engine marks it ready, a comment says so.
-  The reviewer and the merge policy take it from there.
+  Its description is rewritten to say ready; one over 20,000
+  characters is not, and the comment says that too. The reviewer and
+  the merge policy take it from there.
 - **A Draft kept**: a cap reached in its record, or its agent failed
   with no round since, said in the verdict: a person marks it ready.
 

@@ -3386,6 +3386,7 @@ fact	roles/developer/code/behind.go	cleanPost	"**The developer**: %s merged in, 
 fact	roles/developer/code/behind.go	cleanPost	"Merge branch '%s' into %s"
 fact	roles/developer/code/behind.go	cleanPost	"behind %s, it merges clean: %[1]s merged into %s, the tests %s on the merge (%s); a merge commit pushed, nothing rewritten, no agent asked"
 fact	roles/developer/code/behind.go	cleanPost	"%s: %s merged in, no review round counted, the tests %s"
+fact	roles/developer/code/ready.go	readySaid	"\nIts description, past the %d characters its record keeps whole, is not rewritten: its top may still call it a Draft.\n"
 fact	roles/documentalist/code/documentalist.go	checkHygiene	"%d paragraphs under duplicates.min-words (%d words) were not compared for a passage written twice; lower it to compare them"
 fact	roles/documentalist/code/documentalist.go	findSuspects	"%s changed since it was checked, touching none of the names of four characters or more it writes, so it is not suspect; its shorter names, `%s`, were not looked for: read it against\n%s"
 fact	roles/product-owner/code/acts/refine.go	checkRefining	"its %s names %d files; the first %d are kept as the code its runs read: %s; left out: %s"
