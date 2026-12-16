@@ -32,14 +32,18 @@ workline test write --issue 42 --ai claude
   or `Scenario: Old debt` line with its steps below is read too.
 - **A Validation in prose**: given to the agent whole; it names the
   scenarios it tests, a `covers` entry each, and its names are the
-  Draft's scenarios, said to be the tester's
-  ([ADR-0078, decision 14](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation)).
+  Draft's scenarios, said to be the tester's.
   An empty one is refused, `no-validation`.
 - **The test command runs first**, on the base, a minute at most: one
   that fails with no report (an SDK not found, a tool missing) stops the
   run before the agent, its error lines quoted (`test-command-fails`);
-  `workline doctor` runs it on HEAD the same way
-  ([#1333](https://github.com/JN0V/workline/issues/1333)).
+  `workline doctor` runs it on HEAD the same way.
+  - On the line, the issue says the test command cannot run, with its
+    error and when the tester runs again: a
+    [machine error](../../../docs/spec/routing.md#once-a-state-the-record),
+    tried again a bounded number of times, then the issue is blocked
+    for a person, the error said. Mend the machine or the
+    `test-command` setting: the next try runs the agent as usual.
 
 ## What the agent reads
 
@@ -55,12 +59,12 @@ workline test write --issue 42 --ai claude
     where the product owner reads it at once to narrow its Scope
     ([routing](../../../docs/spec/routing.md#the-line-of-states)).
   - What was cut is said in the run (`input-cut`), with the setting that
-    raises it.
+    raises it; the files named past twelve and the calls past three,
+    which no setting raises, said as well.
 - **With `claude`, it reads the project itself**: a copy at the issue's
   base, read-only (Read, Glob, Grep; no shell, no network). No code is
   picked for it: its task holds the issue, how the tests run and its
-  turns
-  ([ADR-0078 §2](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only)).
+  turns.
   A helper it could not confirm is listed on the Draft as assumed;
   what it read is logged with the call. Stopped at its turns with no
   answer, it is asked once more, no tool, one turn, to answer with what
@@ -78,8 +82,7 @@ workline test write --issue 42 --ai claude
     all its rows.
   - Each id must be one of the new tests red on the base, or, the build
     broken with no report, a test a new file declares, or that file
-    alone where no `test-name` names its tests
-    ([#1293](https://github.com/JN0V/workline/issues/1293)); nothing is
+    alone where no `test-name` names its tests; nothing is
     read from a test's name.
   - The declaration is the agent's word, never a block
     ([principle 15](../../../docs/PRINCIPLES.md)): a scenario with no
@@ -87,8 +90,7 @@ workline test write --issue 42 --ai claude
     new tests, the Draft opens and lists it under **Not proven**, for
     the reviewer's tests lens.
   - A scenario kept as today gets a guard: its test, its entry's reason
-    "kept as today", green on the base, not red
-    ([#2164](https://github.com/JN0V/workline/issues/2164)).
+    "kept as today", green on the base, not red.
   - A scenario a reader checks better than a test (a fact a doc states
     in free prose, a look) gets the tester's reason instead, never a
     keyword test; what the code does (a value, a message, a file it
@@ -97,9 +99,7 @@ workline test write --issue 42 --ai claude
   - A scenario that allows several outcomes (fix it, or document the
     bound): its test passes on each, or it has none and a reason; never
     a test red by design on an allowed one. The Draft says it as the tester's, under No new test, for
-    a builder to object to
-    ([ADR-0065](../../../docs/adr/0065-code-only-what-converges-language-knowledge-in-packs.md#4-the-agent-says-which-test-covers-which-scenario),
-    [ADR-0078 §2](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only)).
+    a builder to object to.
 - **Where the project keeps its tests**: what `test-paths` names, never
   the code. A new file, or one already there, as the agent judges: to
   that one it only adds lines, none changed nor removed.

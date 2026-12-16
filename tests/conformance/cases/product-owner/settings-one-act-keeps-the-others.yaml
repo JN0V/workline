@@ -6,6 +6,7 @@ given:
     roles:
       product-owner:
         settings:
+          autonomy: normal
           acts: {refine: {mode: propose}}
   forge:
     issues:

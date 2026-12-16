@@ -84,8 +84,10 @@ workline review          # the reviewer reads this branch before you push
   is shown, an Important that holds nothing. `ai-findings: block` in its
   settings makes it hold the merge
   ([the reviewer's settings](../roles/reviewer/README.md#settings)).
-- `--human-po yes` says a person is the Product Owner; `--autonomy` sets
-  how far the roles go alone ([autonomy](autonomy.md)).
+- `--human-po yes` says a person is the Product Owner, `no` that nobody
+  is, so the product owner acts alone unless the project sets a default
+  level; `--autonomy` sets that default, how far the roles go alone
+  ([autonomy](autonomy.md)).
 
 ### Try each role once, on a real repository
 
@@ -123,7 +125,6 @@ plain script: [triggers.md](triggers.md).
 - [Install](install.md) — your machine and CI, in full.
 - [The line with no forge](local-line.md) — need, tests, code, review
   and merge on your machine.
-- [Concepts](concepts.md) — the words used everywhere.
-- [Roles](roles.md) — what each role does, its settings.
+- [How it works](overview.md) — the roles, the line, the words used everywhere.
 - [Configuration](config.md) — `.workline/config.yaml`, your config, variables.
 - [Troubleshooting](troubleshooting.md) — when something does not run.

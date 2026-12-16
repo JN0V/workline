@@ -5,8 +5,8 @@ sources:
   - internal/line/landing/code.go#steersAny
   - internal/machine/doctor/guard.go#guardedList
   - internal/line/landing/merge.go#mergePolicy
-checked: 624716770
-verified: agent:documentalist
+checked: cd2e26ebb
+verified: agent:claude-code
 reader: efab3a2a0b35
 judged-in-parts: 87b34bc
 ---
@@ -14,8 +14,7 @@ judged-in-parts: 87b34bc
 
 Part of [the merge policy](merge-policy.md): at `normal`, workline's own
 routine pull requests merge with no person's yes; everything else waits
-for one, as at `cautious`
-([ADR-0042](adr/0042-the-engine-merges-by-the-projects-policy.md)).
+for one, as at `cautious`.
 
 ```yaml
 merge: {autonomy: normal}   # a project's choice, never a default
@@ -35,8 +34,7 @@ merge: {autonomy: normal}   # a project's choice, never a default
 
 - **The files that define oversight and authority**, listed in the
   project's `CODEOWNERS`: a pull request changing one waits for a
-  person's `workline:accepted`, whatever its kind
-  ([ADR-0068 §4](adr/0068-the-line-steps-back-on-its-own-drift.md#4-the-guard-is-guarded)).
+  person's `workline:accepted`, whatever its kind.
   workline's own list: [CODEOWNERS](../CODEOWNERS).
 - **One list**: the engine holds every path `CODEOWNERS` gives an owner
   (a folder named with or without a trailing `/`, all of it), and a
@@ -44,6 +42,9 @@ merge: {autonomy: normal}   # a project's choice, never a default
   in the order the forge documents, chosen from the forge the engine runs on —
   GitHub: `.github/`, the root, `docs/`; GitLab: the root, `docs/`, `.gitlab/`; on the base, never the
   pull request's own copy.
+- **A catch-all rule**, one that gives every file an owner (`* @team`
+  or `/* @team`, say): nothing merges alone, and the developer changes
+  no file. `workline doctor` warns of it and names the line to narrow.
 - **Other role prompts take the normal path**: the reviewer reads them,
   the auditor samples the acts.
 - **With no `CODEOWNERS`**: the files that steer agents —

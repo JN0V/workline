@@ -1,6 +1,10 @@
 case: product-owner/close-a-duplicate
 about: A duplicate whose original is quoted is closed with the forge's own reason, a comment linking the original and saying how to undo, and the job's summary lists it.
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

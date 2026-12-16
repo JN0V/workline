@@ -1,0 +1,10 @@
+# A refine that drafts a Need and a Validation, and a ready on an issue
+# whose four sections are a person's: what the level does with each.
+- refine:
+    issue: 9
+    scope: "WriteRows in src/export/csv.go."
+    sources: [src/export/csv.go]
+    need: "Every row exported, so a report counts what was sold."
+    validation: "The maintainer opens an export of a known day."
+    why: "The issue says what is wrong, not how it will be proved."
+- ready: {issue: 10, why: "four sections, Need and Validation the reporter's"}

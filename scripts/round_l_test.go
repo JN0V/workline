@@ -2,12 +2,261 @@ package scripts
 
 import (
 	"errors"
+	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
 )
+
+// fakeEngine is a round's engine for the drive: `route reconcile` says
+// `nothing due` but on the passes moves names for its copy (a pass a
+// reconcile call, counted in the copy's folder), its summary followed on
+// a pass by what the copy's extra holds for it (`<pass>|<text>` a line),
+// `follow` says nothing, `issues` prints list as the engine does.
+const fakeEngine = `#!/usr/bin/env bash
+for a; do [ "$prev" = --repo ] && copy=$(dirname "$a"); prev=$a; done
+case "$1 $2" in
+  "route reconcile")
+    n=$(( $(cat "$copy/n" 2>/dev/null || echo 0) + 1 )); echo "$n" > "$copy/n"
+    if [[ " $(cat "$copy/moves") " == *" $n "* ]]; then said="reconcile: 1 issue due, its step run (pass)"
+    else said="reconcile: nothing due (3 issues on the line acted on already)"; fi
+    said=$said$(sed -n "s/^$n|//p" "$copy/extra" 2>/dev/null)
+    printf '{\n  "event": "reconcile",\n  "status": "pass",\n  "summary": "%s"\n}\n' "$said" ;;
+  "follow --repo") echo '{}' ;;
+  "issues --repo") cat "$copy/list" ;;
+  *) exit 64 ;;
+esac
+`
+
+// round makes a round's folder, prepared as `round-l.sh prepare` leaves
+// it, for the copies named, each with its passes that move.
+func round(t *testing.T, moves map[string]string, list string) string {
+	t.Helper()
+	dir := t.TempDir()
+	write(t, filepath.Join(dir, "bin", "workline"), fakeEngine)
+	yaml := "candidate: 0123456789\ncopies:\n"
+	for _, c := range []string{"cpp", "go"} {
+		m, ok := moves[c]
+		if !ok {
+			continue
+		}
+		yaml += "  - name: " + c + "\n"
+		work := filepath.Join(dir, c, "repo")
+		write(t, filepath.Join(work, "README"), c)
+		git(t, work, "init", "-q", "-b", "main")
+		git(t, work, "add", "-A")
+		git(t, work, "commit", "-q", "-m", "c")
+		write(t, filepath.Join(dir, c, "moves"), m)
+		write(t, filepath.Join(dir, c, "list"), list)
+	}
+	write(t, filepath.Join(dir, "round.yaml"), yaml)
+	return dir
+}
+
+func drive(t *testing.T, dir string, args ...string) (string, int) {
+	t.Helper()
+	return driveIn(t, dir, nil, append([]string{"--every", "0"}, args...)...)
+}
+
+// driveIn drives the round with env added to the drive's environment.
+func driveIn(t *testing.T, dir string, env []string, args ...string) (string, int) {
+	t.Helper()
+	cmd := exec.Command("bash", append([]string{"round-l.sh", "drive", dir}, args...)...)
+	cmd.Env = append(append(os.Environ(), gitEnv()...), env...)
+	out, err := cmd.CombinedOutput()
+	var exit *exec.ExitError
+	if errors.As(err, &exit) {
+		return string(out), exit.ExitCode()
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(out), 0
+}
+
+// item is a line of `workline issues`, in the engine's own format.
+func item(sign string, id int, state, title, labels, more string) string {
+	if labels != "" {
+		labels = "  [" + labels + "]"
+	}
+	return fmt.Sprintf("%s%-4d %-7s %s%s%s\n", sign, id, state, title, labels, more)
+}
+
+func TestRoundDriveShowsEveryIssueWhateverItsTitle(t *testing.T) {
+	long := strings.Repeat("HA: three copies of a long title [x] ", 8)
+	list := item("#", 168, "open", long, "workline:to-refine, bug", "") +
+		item("#", 167, "open", long, "workline:needs-tests, task", "") +
+		item("#", 189, "open", long, "workline:waiting, bug", "") +
+		item("!", 3, "open", long, "workline:review", "  (workline/189-ha into main)")
+	dir := round(t, map[string]string{"cpp": "1"}, list)
+	out, code := drive(t, dir, "--passes", "2")
+	if code != 0 {
+		t.Fatalf("exit %d, want 0:\n%s", code, out)
+	}
+	want := "#168 open [workline:to-refine, bug]; #167 open [workline:needs-tests, task]; #189 open [workline:waiting, bug]; !3 open [workline:review] (workline/189-ha into main)"
+	for _, p := range []string{"pass 1, cpp: " + want + "\n", "pass 2, cpp: " + want + "\n"} {
+		if !strings.Contains(out, p) {
+			t.Errorf("no line %q in the drive's log:\n%s", p, out)
+		}
+	}
+	if strings.Contains(out, "HA: three") {
+		t.Errorf("the titles are printed, a long one hiding the next:\n%s", out)
+	}
+}
+
+func TestRoundDriveSaysIdlePassesOnce(t *testing.T) {
+	// go moves at pass 2: passes 3 to 5 are the first three idle in a row.
+	dir := round(t, map[string]string{"cpp": "1", "go": "2"}, item("#", 1, "open", "t", "bug", ""))
+	out, code := drive(t, dir, "--passes", "9", "--idle", "3")
+	if code != 0 {
+		t.Fatalf("exit %d, want 0:\n%s", code, out)
+	}
+	said := "3 passes in a row over 0 s, every copy's reconcile said nothing due"
+	if n := strings.Count(out, said); n != 1 {
+		t.Fatalf("the idle passes said %d times, want once:\n%s", n, out)
+	}
+	if !strings.Contains(out, "pass 5: "+said) || !strings.Contains(out, "the drive goes on (--stop-idle would end it here)") {
+		t.Errorf("the idle passes not said at pass 5, the drive going on:\n%s", out)
+	}
+	if !strings.Contains(out, "pass 9, go: ") {
+		t.Errorf("the drive did not run its 9 passes:\n%s", out)
+	}
+}
+
+func TestRoundDriveStopsIdleWithStopIdle(t *testing.T) {
+	dir := round(t, map[string]string{"cpp": "1 5"}, item("#", 1, "open", "t", "bug", ""))
+	out, code := drive(t, dir, "--passes", "9", "--idle", "2", "--stop-idle")
+	if code != 0 {
+		t.Fatalf("exit %d, want 0:\n%s", code, out)
+	}
+	if !strings.Contains(out, "pass 3: 2 passes in a row over 0 s, every copy's reconcile said nothing due") ||
+		!strings.Contains(out, "--stop-idle: the drive stops, 6 passes not run") {
+		t.Errorf("the drive does not say it stops at pass 3:\n%s", out)
+	}
+	if strings.Contains(out, "pass 4, cpp") {
+		t.Errorf("the drive ran on past its idle passes:\n%s", out)
+	}
+}
+
+// Given idle passes 300 s apart, When the drive says them, Then it says
+// the time from the first to the last, five waits for six passes, and one
+// pass, or one left, in the singular. A sleep that returns at once stands
+// for the waits.
+func TestRoundDriveSaysTheIdlePassesSpan(t *testing.T) {
+	bin := t.TempDir()
+	write(t, filepath.Join(bin, "sleep"), "#!/bin/sh\nexit 0\n")
+	env := []string{"PATH=" + bin + string(os.PathListSeparator) + os.Getenv("PATH")}
+	for _, tc := range []struct {
+		args []string
+		want string
+	}{
+		{[]string{"--passes", "8", "--idle", "6"}, "pass 6: 6 passes in a row over 25 min, every copy's reconcile said nothing due"},
+		{[]string{"--passes", "2", "--idle", "1", "--stop-idle"}, "pass 1: 1 pass, every copy's reconcile said nothing due: the labels above say what each issue waits on; --stop-idle: the drive stops, 1 pass not run"},
+	} {
+		dir := round(t, map[string]string{"cpp": ""}, item("#", 1, "open", "t", "bug", ""))
+		out, code := driveIn(t, dir, env, append([]string{"--every", "300"}, tc.args...)...)
+		if code != 0 || !strings.Contains(out, tc.want) {
+			t.Errorf("%v: exit %d, want 0 and %q:\n%s", tc.args, code, tc.want, out)
+		}
+	}
+}
+
+// Given counts written with a leading 0, When the drive reads them, Then
+// it takes them in base 10, as a person means them, never as octal.
+func TestRoundDriveReadsALeadingZeroInBaseTen(t *testing.T) {
+	dir := round(t, map[string]string{"cpp": ""}, item("#", 1, "open", "t", "bug", ""))
+	out, code := drive(t, dir, "--passes", "09", "--idle", "08")
+	if code != 0 || !strings.Contains(out, "pass 8: 8 passes in a row") || !strings.Contains(out, "pass 9, cpp: ") {
+		t.Errorf("--passes 09 --idle 08: exit %d, want 0, said at pass 8, 9 passes run:\n%s", code, out)
+	}
+}
+
+// Given a copy whose issues cannot be read, or that has none, When a
+// pass ends, Then its line says so, never an empty line.
+func TestRoundDriveSaysAListNotReadOrEmpty(t *testing.T) {
+	dir := round(t, map[string]string{"cpp": "", "go": ""}, "")
+	engine := filepath.Join(dir, "bin", "workline")
+	b, err := os.ReadFile(engine)
+	if err != nil {
+		t.Fatal(err)
+	}
+	failing := `"issues --repo") [ "$(basename "$copy")" = go ] && { echo "workline: the forge is broken" >&2; exit 1; }; cat "$copy/list" ;;`
+	write(t, engine, strings.Replace(string(b), `"issues --repo") cat "$copy/list" ;;`, failing, 1))
+	out, code := drive(t, dir)
+	if code != 0 {
+		t.Fatalf("exit %d, want 0:\n%s", code, out)
+	}
+	if !strings.Contains(out, "pass 1, cpp: no issue nor merge request\n") {
+		t.Errorf("an empty list is not said:\n%s", out)
+	}
+	read := "pass 1, go: its issues not read, exit 1 (read " + filepath.Join(dir, "go", "log")
+	if !strings.Contains(out, read) {
+		t.Fatalf("a list not read is not said, with its error's file:\n%s", out)
+	}
+	errs, _ := filepath.Glob(filepath.Join(dir, "go", "log", "*-issues.err"))
+	if len(errs) != 1 {
+		t.Fatalf("the error kept in %d files, want 1: %v", len(errs), errs)
+	}
+	if e, err := os.ReadFile(errs[0]); err != nil || !strings.Contains(string(e), "the forge is broken") {
+		t.Errorf("the error's file holds %q (%v), want the engine's error", e, err)
+	}
+	if kept, _ := filepath.Glob(filepath.Join(dir, "cpp", "log", "*-issues.err")); len(kept) != 0 {
+		t.Errorf("a list read kept its error's file: %v", kept)
+	}
+}
+
+// Given a reconcile that says nothing due and, after it, moved a stale
+// issue back to refine or brought a head up to date, When the drive
+// counts its idle passes, Then that pass moved; a late notice alone, which
+// moves nothing, leaves it idle.
+func TestRoundDriveCountsAnActAfterNothingDueAsAMove(t *testing.T) {
+	for _, tc := range []struct {
+		extra string
+		stop  int
+	}{
+		{"; 1 stale issue back to refine", 4},
+		{"; 2 stale issues back to refine", 4},
+		{"; 1 merge-request head with no checks brought up to date with its base", 4},
+		{"; late: 5 h 00 min since the last reconcile (2026-12-16T08:00:00Z), over 2 h: a step an event missed waited that long", 2},
+	} {
+		dir := round(t, map[string]string{"cpp": ""}, item("#", 1, "open", "t", "bug", ""))
+		write(t, filepath.Join(dir, "cpp", "extra"), "2|"+tc.extra+"\n")
+		out, code := drive(t, dir, "--passes", "5", "--idle", "2", "--stop-idle")
+		if code != 0 {
+			t.Fatalf("%q: exit %d, want 0:\n%s", tc.extra, code, out)
+		}
+		if want := fmt.Sprintf("pass %d: 2 passes in a row", tc.stop); !strings.Contains(out, want) {
+			t.Errorf("%q at pass 2: no %q in the drive's log:\n%s", tc.extra, want, out)
+		}
+	}
+}
+
+// Given a step that fails each pass, its reconcile or its follow, When
+// the drive counts its idle passes, Then none is: what it did is not
+// known, so nothing is read as idle that was not said to be.
+func TestRoundDriveCountsAFailedStepAsNoIdlePass(t *testing.T) {
+	for _, tc := range []struct{ step, was, failing string }{
+		{"reconcile", `"route reconcile")`, `"route reconcile") exit 1 ;; "never")`},
+		{"follow", `"follow --repo") echo '{}' ;;`, `"follow --repo") exit 1 ;;`},
+	} {
+		dir := round(t, map[string]string{"cpp": ""}, item("#", 1, "open", "t", "bug", ""))
+		engine := filepath.Join(dir, "bin", "workline")
+		b, err := os.ReadFile(engine)
+		if err != nil {
+			t.Fatal(err)
+		}
+		write(t, engine, strings.Replace(string(b), tc.was, tc.failing, 1))
+		out, code := drive(t, dir, "--passes", "4", "--idle", "1", "--stop-idle")
+		if code != 1 {
+			t.Fatalf("%s fails: exit %d, want 1 (its steps failed):\n%s", tc.step, code, out)
+		}
+		if strings.Contains(out, "nothing due") || !strings.Contains(out, "4 steps failed") || !strings.Contains(out, "pass 4, cpp: ") {
+			t.Errorf("a %s that failed is read as an idle pass:\n%s", tc.step, out)
+		}
+	}
+}
 
 // judgeForm is the judge's form the meaning scorer reads
 // (tests/evaluation/meaning, askerOf), as round-l.sh says it.

@@ -14,6 +14,8 @@ import (
 
 	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/reviewmark"
+	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/record"
 )
@@ -248,14 +250,15 @@ func (r Record) owing(asked, failed []string) []string {
 // it was found on (#570): one found on the head's lines only there, never
 // on a line the change removes that holds its quote too; one found on a
 // removed line while the change still removes it. A cause no longer found
-// is a commit's answer; one whose file moved is found on its new path, and
+// is a commit's answer, said (the second list); one whose file moved is found on its new path, and
 // kept there (#358). One quoted from an issue, or misquoted and judged
 // on its file (onUnfound), stands until its lens reads again; the
 // verifier's, until the verifier does, asked on every run at a head it
 // has not read (verifierReads). A block recorded before its side was is
 // looked for on both, as it was then.
-func standing(repo string, s Settings, st state, blocks []Block) []Block {
+func standing(repo string, s Settings, st state, blocks []Block) ([]Block, []verdict.Finding) {
 	var out []Block
+	var answered []verdict.Finding
 	for _, b := range blocks {
 		if b.Lens == verifierLens { // the reader's: until it reads again (#2392)
 			out = append(out, b)
@@ -266,14 +269,19 @@ func standing(repo string, s Settings, st state, blocks []Block) []Block {
 		}
 		if !strings.HasPrefix(b.Cause.Path, "#") && b.Side != onUnfound {
 			f, why := found(repo, st, b.Lens, false, map[string]any{"severity": "important", "title": b.Lens, "cause": b.Cause}, b.Side)
-			if why != "" || !f.Related || f.Side == onUnfound { // not found again: answered
+			if why != "" || !f.Related || f.Side == onUnfound { // not found again: answered, said
+				if why == "" {
+					why = "its cause is no longer found in what the change adds, removes or exposes"
+				}
+				answered = append(answered, verdict.Finding{Rule: "block-answered", Level: "info", Where: b.Where,
+					Message: fmt.Sprintf("the block %q of the %s lens, quoting `%s`, is taken as answered: %s; if it still holds, say so on the merge request", b.Title, b.Lens, wording.OneLine(b.Cause.Quote), why)})
 				continue
 			}
 			b.Where, b.Cause.Path = f.Where, f.Cause.Path
 		}
 		out = append(out, b)
 	}
-	return out
+	return out, answered
 }
 
 // reread leaves out the standing blocks a review read again (#326): a

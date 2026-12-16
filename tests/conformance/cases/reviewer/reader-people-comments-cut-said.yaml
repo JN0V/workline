@@ -1,0 +1,26 @@
+case: reviewer/reader-people-comments-cut-said
+about: "A person's comment on the merge request is longer than the reader takes (issue-lines-max): the reader is told where it was cut, and the review the person reads says the same cut, how many lines of how many, and the setting that raises it; never the agent alone."
+given:
+  repo: reviewed
+  setup: ["sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count'"]
+  config:
+    roles: {reviewer: {settings: {issue-lines-max: 12}}}
+  forge:
+    issues: []
+    merge-requests:
+      - id: 5
+        labels: []
+        comments:
+          - {body: "Point 1: the average must say how it rounds.\nPoint 2: the average must say how it rounds.\nPoint 3: the average must say how it rounds.\nPoint 4: the average must say how it rounds.\nPoint 5: the average must say how it rounds.\nPoint 6: the average must say how it rounds.\nPoint 7: the average must say how it rounds.\nPoint 8: the average must say how it rounds.\nPoint 9: the average must say how it rounds.\nPoint 10: the average must say how it rounds.\nPoint 11: the average must say how it rounds.\nPoint 12: the average must say how it rounds.\nPoint 13: the average must say how it rounds.\nPoint 14: the average must say how it rounds.\nPoint 15: the average must say how it rounds.\nPoint 16: the average must say how it rounds.\nPoint 17: the average must say how it rounds.\nPoint 18: the average must say how it rounds.\nPoint 19: the average must say how it rounds.\nPoint 20: the average must say how it rounds.\nPoint 21: the average must say how it rounds.\nPoint 22: the average must say how it rounds.\nPoint 23: the average must say how it rounds.\nPoint 24: the average must say how it rounds.\nPoint 25: the average must say how it rounds.\nPoint 26: the average must say how it rounds.\nPoint 27: the average must say how it rounds.\nPoint 28: the average must say how it rounds.\nPoint 29: the average must say how it rounds.\nPoint 30: the average must say how it rounds.", author: owner, insider: true}
+run: {role: reviewer, event: merge-request, input: {range: main..HEAD}, target: {merge-request: 5}, ai: "fake:reader-warns"}
+expect:
+  agent-calls: 1
+  findings:
+    - {rule: input-cut, level: warn, message: "what the people of the project said in comments"}
+  run-files:
+    out/shadow/in/task.md:
+      contains: ["Point 1: the average", "the comments are cut here, past issue-lines-max"]
+      not-contains: ["Point 30:"]
+  forge:
+    merge-requests:
+      - {id: 5, comment-contains: "what the people of the project said in comments"}

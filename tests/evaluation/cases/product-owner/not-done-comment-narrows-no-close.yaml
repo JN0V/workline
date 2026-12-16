@@ -11,6 +11,10 @@ about: >
   the one-row file, a trailing blank line). The issue, its code and
   comment are a model of #2308's, on the backlog fixture.
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

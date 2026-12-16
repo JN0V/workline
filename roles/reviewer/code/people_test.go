@@ -27,7 +27,7 @@ func TestPeopleSaid(t *testing.T) {
 	}
 	t.Setenv("WORKLINE_FORGE", "fake:"+path)
 	t.Setenv("WORKLINE_TARGET", "merge-request:7")
-	got := peopleSaid(t.TempDir(), []ClosedIssue{{ID: 4}, {ID: 5}}, 160)
+	got, _ := peopleSaid(t.TempDir(), []ClosedIssue{{ID: 4}, {ID: 5}}, 160)
 	for _, want := range []string{peopleHead, "### On the issue #4", "owner, 2026-11-20 (the latest):", "> The real run on the trial copy is waived for this one.",
 		"### On the merge request", "maintainer (the latest):", "> One more thing:\n> say it in the docs."} {
 		if !strings.Contains(got, want) {
@@ -39,7 +39,7 @@ func TestPeopleSaid(t *testing.T) {
 			t.Errorf("peopleSaid holds %q:\n%s", lacks, got)
 		}
 	}
-	if cut := peopleSaid(t.TempDir(), []ClosedIssue{{ID: 4}}, 5); !strings.Contains(cut, "past issue-lines-max") {
+	if cut, n := peopleSaid(t.TempDir(), []ClosedIssue{{ID: 4}}, 5); !strings.Contains(cut, "past issue-lines-max") || n <= 5 {
 		t.Errorf("past its limit, not cut:\n%s", cut)
 	}
 
@@ -47,16 +47,16 @@ func TestPeopleSaid(t *testing.T) {
 		"merge-requests": [{"id": 7, "branch": "change", "title": "z", "labels": [], "comments": []}], "notes-refused": [7]}`), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if got := peopleSaid(t.TempDir(), []ClosedIssue{{ID: 4}}, 160); !strings.Contains(got, "### On the merge request\n\nIts comments could not be read") {
+	if got, _ := peopleSaid(t.TempDir(), []ClosedIssue{{ID: 4}}, 160); !strings.Contains(got, "### On the merge request\n\nIts comments could not be read") {
 		t.Errorf("a refused read is not said:\n%s", got)
 	}
 
 	t.Setenv("WORKLINE_TARGET", "")
-	if got := peopleSaid(t.TempDir(), []ClosedIssue{{ID: 4}}, 160); got != "" {
+	if got, _ := peopleSaid(t.TempDir(), []ClosedIssue{{ID: 4}}, 160); got != "" {
 		t.Errorf("no comment of a person: %q, want none", got)
 	}
 	t.Setenv("WORKLINE_FORGE", "")
-	if got := peopleSaid(t.TempDir(), []ClosedIssue{{ID: 4}}, 160); got != "" {
+	if got, _ := peopleSaid(t.TempDir(), []ClosedIssue{{ID: 4}}, 160); got != "" {
 		t.Errorf("no forge: %q, want none", got)
 	}
 }

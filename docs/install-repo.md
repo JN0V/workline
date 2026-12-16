@@ -1,6 +1,7 @@
 ---
 sources:
   - cmd/workline/init.go#initCmd
+  - internal/machine/adopt/adopt.go
   - cmd/workline/hooks.go#prePush
   - cmd/workline/hooks.go#prePushLine
   - cmd/workline/review.go#reviewCmd
@@ -27,9 +28,11 @@ workline init      # routes pre-push; proposes each doc's sources, for you to re
   (`ai-findings: warn`); `ai-findings: block` makes it hold the merge
   ([the reviewer's settings](../roles/reviewer/README.md#settings)).
 - `--human-po yes` says a person is the project's Product Owner: the
-  product owner role then proposes what sets direction rather than doing
-  it, on the issue, where a person answers
-  ([the product owner](../roles/product-owner/README.md)).
+  product owner role proposes what sets direction, on the issue, where a
+  person answers ([the product owner](../roles/product-owner/README.md)),
+  as it does with nothing set. `--human-po no` has it act alone
+  (`autonomy: normal`), unless the project sets a default level
+  ([autonomy](autonomy.md)).
 
 To start the product owner on one open issue:
 `workline run-role product-owner --event issue --target issue:<n> --forge github`
