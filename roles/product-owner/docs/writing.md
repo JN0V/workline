@@ -193,7 +193,9 @@ the product owner goes on with its best answer, written plainly.
   Validation are never rewritten; the assumption sits beside them.
 - **Said in its comment** too: "Assumption taken on #844: …. Answer
   here, or edit its line under Assumptions in the issue, to change it."
-- **A draft unanswered** is taken as written, its line saying so.
+- **A draft unanswered** past the delay is weighed by the product
+  owner: taken as written, its line saying so, or rewritten, or asked
+  again. Never taken on the delay alone.
 - **To correct one**: answer on the issue, or edit its line. Your answer
   marks the line "Answered by @you", and the product owner reworks what
   it built on it, back to refine if it was ready.

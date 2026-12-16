@@ -42,6 +42,12 @@ var refineOldHeadings = []string{
 // refineRewritten maps a line of the old refine.md, rewritten on purpose
 // since the split, to the line of a page that now stands in its place.
 var refineRewritten = map[string]string{
+	// #3015: drafts past the wait are the agent's to weigh, never readied
+	// by the engine on the delay alone.
+	"  `workline:draft`, or a person's later comment. Past it, the engine":  "  `workline:draft`, or a person's later comment. Past it, the agent is",
+	"  moves the issue to ready with no agent, its draft marks out, a line": "  told once a wait (`State.DraftsTold`) and weighs them: its `ready`",
+	"  under Assumptions saying the draft was taken as written; an agent's": "  takes them as written, its draft marks out, a line under Assumptions",
+	"  `ready` passes so too. At `cautious`, `ready` still needs a person;": "  the drafts wait for one (`drafts-wait-judgement`). At `cautious`, `ready` still needs a person;",
 	// #2569: the late-answer mark is written with the login bare, never an @.
 	"  (`assumed-at`) marks each line \"Answered by @x on <day>: their answer": "  \"Answered by <login> on <day>: their answer stands over it\", the",
 	"  stands over it\", with no agent, and is read as a person's comment on":  "  agent, and is read as a person's comment on",

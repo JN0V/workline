@@ -92,9 +92,13 @@ flowchart LR
   | `enterprising` | asks and goes on at once, the assumption written in the same run |
 
 - **A Validation draft is a question too**: unanswered past the delay,
-  at `normal` and `enterprising`, it is taken as an assumption and the
-  issue may go on. At `cautious`, `ready` still needs a person's
-  Validation ([ADR-0026]).
+  at `normal` and `enterprising`, the product owner's agent weighs it:
+  taken as an assumption and the issue may go on, rewritten, or asked
+  again, its reason said; the delay alone takes nothing. At `cautious`,
+  `ready` still needs a person's Validation ([ADR-0026]).
+- **Amended 2026-12-16**: the code readied drafts on the delay alone; the
+  owner decided a clock opens a judgement, never acts
+  ([#3015](https://github.com/JN0V/workline/issues/3015)).
 - **Silence is still never a yes** to close, merge or release: an
   assumption is written, and undone by a comment.
 - **Why**: Apache's lazy consensus states the plan where people read,

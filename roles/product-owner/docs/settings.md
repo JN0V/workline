@@ -105,8 +105,11 @@ Need or Validation draft no person accepted, waits for an answer
   assumption is taken; drafts waiting call no agent, a person's comment,
   edit or label does. **Past the delay**, it wakes the role once, with
   no agent until then: one call writes the assumption
-  ([on the issue](writing.md#assumptions)); a draft is taken as written
+  ([on the issue](writing.md#assumptions)), or weighs the drafts: ready
+  as written, rewritten, or asked again, its reason said
   ([the line](../../../docs/spec/routing.md#once-a-state-the-record)).
+  The delay alone never readies an issue; with no agent, nothing is
+  readied and the run says the drafts wait for one.
 - **A product choice is never settled by silence**: a feature's
   question or drafts, a question the role finds the issue leaves
   open, or one of its own on what the product should do (which

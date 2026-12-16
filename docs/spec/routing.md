@@ -676,7 +676,8 @@ whose result moves the issue to the next. The table is the routing's
   of `workline:draft`). The step is due again, once
   (`state-timeout`; `timeout` in the record, `ask=N` or
   `drafts=<body>`), no agent until then: the product owner writes its
-  assumption, or takes the drafts as written. An answer before the
+  assumption, or its agent weighs the drafts (ready, rewritten or asked
+  again), never readied on the delay alone. An answer before the
   delay cancels it; `wait: never` (cautious), a feature, or a question
   the product owner was woken for and left to a person (no assumption
   taken), wakes none
