@@ -26,6 +26,7 @@ const (
 	BehindBase        Key = "behind-base"
 	NoBypass          Key = "no-bypass"
 	NeverAlone        Key = "never-alone"
+	Autonomy          Key = "autonomy"
 	NoLevels          Key = "no-levels"
 	Packs             Key = "packs"
 	Languages         Key = "languages"
@@ -54,6 +55,7 @@ var pages = map[Key]string{
 	BehindBase:        "docs/merge-policy.md#what-it-does",
 	NoBypass:          "docs/merge-policy.md#nobody-bypasses-main",
 	NeverAlone:        "docs/merge-policy-normal.md#what-never-merges-alone",
+	Autonomy:          "docs/autonomy.md#what-each-level-changes",
 	NoLevels:          "docs/autonomy.md#roles-with-no-levels",
 	Packs:             "docs/packs.md",
 	Languages:         "docs/languages.md#the-gate-check-to-add",

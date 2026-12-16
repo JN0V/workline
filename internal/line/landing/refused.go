@@ -86,7 +86,7 @@ func sayRefused(f forge.Forge, mr forge.MergeRequest, tip, due string, err error
 			// The developer's merge round failed at this head (docs/adr/0067-a-role-request-behind-main-merges-main-in.md).
 			waits = fmt.Sprintf("The developer's round could not merge %[1]s in: its issue is blocked for a person, who merges %[1]s into `%[2]s`, settles the conflict and pushes, never a rebase. A new head is weighed again, as any head.", c.Base, mr.Branch)
 		case c.Commit != "":
-			waits = fmt.Sprintf("It waits to be brought up to date with %[1]s: the developer's next review round merges %[1]s in, settles the conflict keeping both changes, and pushes a merge commit, never a rebase; its checks and the reviewer read it, then it merges (ADR-0067).", c.Base)
+			waits = fmt.Sprintf("It waits to be brought up to date with %[1]s: the developer's next review round merges %[1]s in, settles the conflict keeping both changes, and pushes a merge commit, never a rebase; its checks and the reviewer read it, then it merges.", c.Base)
 		}
 		body = fmt.Sprintf("**Not merged: it conflicts with %s**: its merge was due, %s, but at its head %s, %s and its branch change the same lines%s.\n\n%s\n\n**What a person can do**: bring `%s` up to date with %s, or close this pull request.",
 			c.Base, due, at, c.Base, where, waits, mr.Branch, c.Base)

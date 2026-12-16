@@ -206,7 +206,7 @@ func countComment(ws []week) string {
 	var nothing, before []string
 	var b strings.Builder
 	b.WriteString("### The count, every week\n\n")
-	b.WriteString("Written again each week from every week's rows, never added to; a rerun writes the same (ADR-0046). A 👍 on a week's comment agrees with all its rows; a 👎 and a reply naming rows (`not 3, 7`) contests those, the rest agreed.\n\n")
+	b.WriteString("Written again each week from every week's rows, never added to; a rerun writes the same. A 👍 on a week's comment agrees with all its rows; a 👎 and a reply naming rows (`not 3, 7`) contests those, the rest agreed.\n\n")
 	var weekLines strings.Builder
 	for _, w := range ws {
 		if !w.Kept {

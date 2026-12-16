@@ -51,7 +51,7 @@ const (
 // once the project's scheme is in use.
 func effortHigh() int { return len(scale.Effort.Names) }
 
-const sizeIntro = `workline's line keeps here the normal size of an issue in this project (ADR-0064): the fresh tokens its runs spent, measured from the line's record on each issue done. Its comment is written again each night, in place. An issue's normal sets its backstop, 4× it: past it, the line blocks the issue for a person. A run's normal is reported only.
+const sizeIntro = `workline's line keeps here the normal size of an issue in this project: the fresh tokens its runs spent, measured from the line's record on each issue done. Its comment is written again each night, in place. An issue's normal sets its backstop, 4× it: past it, the line blocks the issue for a person. A run's normal is reported only.
 
 Kept up to date by the line, not by hand.`
 
@@ -479,7 +479,7 @@ func effortScheme(repo string, b forge.Backlog, open []forge.Issue) *verdict.Fin
 // reads them back.
 func sizeComment(s *Sizes, roles []string) string {
 	var b strings.Builder
-	b.WriteString("**workline's line** measured the normal size of an issue here (ADR-0064): the fresh tokens its runs spent, ")
+	b.WriteString("**workline's line** measured the normal size of an issue here: the fresh tokens its runs spent, ")
 	fmt.Fprintf(&b, "the 85th percentile (p85) of the last %d issues done, per kind; a seed until %d of a kind are done. ", sizeWindow, sizeMeasured)
 	fmt.Fprintf(&b, "An issue's normal sets its backstop, %d× it: past it, the line blocks the issue for a person; a run's is reported only.\n\n| Kind | Done | An issue |", backstopTimes)
 	for _, r := range roles {

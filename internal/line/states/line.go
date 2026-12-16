@@ -344,7 +344,7 @@ func RunWith(event string, base runner.Options, gates *Gates) *Result {
 		// on release: the step is skipped and said, never a release held.
 		if r, err := role.Load(base.RolesDir, name); event == "release" && !isGate && err == nil && !r.Accepts(event) {
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "step-skipped", Level: "warn", Where: name,
-				Message: fmt.Sprintf("the role %s does not run on release: step skipped; remove it from routing.events.release (ADR-0051)", name)})
+				Message: fmt.Sprintf("the role %s does not run on release: step skipped; remove it from routing.events.release", name)})
 			continue
 		}
 		considered++

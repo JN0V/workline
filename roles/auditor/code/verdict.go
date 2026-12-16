@@ -159,7 +159,7 @@ func (rd *reader) readAct(a *Act) {
 	a.Verdict = "not-read"
 	kind := kindOf(*a)
 	if kind == "" {
-		a.Why = fmt.Sprintf("ADR-0046 asks no question of a `%s`: for a person", a.Kind)
+		a.Why = fmt.Sprintf("the weekly sample asks no question of a `%s`: for a person", a.Kind)
 		return
 	}
 	if rd.spec == "" || rd.spec == "none" {
@@ -528,7 +528,7 @@ func (rd *reader) issueAct(a *Act, m *material, kind string) string {
 	if err != nil {
 		return fmt.Sprintf("the comments of %s could not be read: %v", a.Ref, err)
 	}
-	m.about = "The issue as it reads now, and its comments up to that day: its record, from an engine before ADR-0046, does not say the text the product owner read."
+	m.about = "The issue as it reads now, and its comments up to that day: its record, from an older engine, does not say the text the product owner read."
 	a.older = a.Commit == ""
 	var now *forge.Issue // the issue as it reads now, beside the text a refine read: what it wrote
 	if a.Body != "" {

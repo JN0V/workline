@@ -18,9 +18,9 @@ var AutonomyLevels = []string{record.Cautious, record.Normal, record.Enterprisin
 // a project still setting one is told so.
 var GoneSettings = map[string]string{
 	// The pause lived on the report, gone (ADR-0038).
-	"ignored-runs-max": "the role keeps no report, and never pauses (ADR-0038)",
+	"ignored-runs-max": "the role keeps no report, and never pauses",
 	// Its own weekly issue, folded into every role's (ADR-0046).
-	"weekly-sample": "the weekly sample of every role's acts draws the product owner's, and says the level they suggest (ADR-0046)",
+	"weekly-sample": "the weekly sample of every role's acts draws the product owner's, and says the level they suggest",
 }
 
 // byLevel is the setting the engine adds beside a role's own: its settings
