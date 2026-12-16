@@ -47,17 +47,13 @@ type Run struct {
 // Going says whether the run is queued, waiting or running.
 func (r Run) Going() bool { return r.Status != "completed" }
 
-// RunsPages bounds a workflow's listing: past it, older runs are not
-// read, and a job whose last run is older is said due.
-const RunsPages = 5
-
 // Runs is a forge that lists its CI runs.
 type Runs interface {
 	// RunsGoing lists every run queued, waiting or running, of any
 	// workflow.
 	RunsGoing() ([]Run, error)
 	// RunsSince lists workflow's runs started at since or after, newest
-	// first, RunsPages pages at most.
+	// first, every page.
 	RunsSince(workflow string, since time.Time) ([]Run, error)
 }
 
@@ -83,7 +79,7 @@ const RunsWindow = 7 * 24 * time.Hour
 // window: a role's `runs` input.
 type Recent interface {
 	// RunsAfter lists the runs of every workflow started at since or
-	// after, newest first, RunsPages pages at most.
+	// after, newest first, every page.
 	RunsAfter(since time.Time) ([]Run, error)
 }
 
@@ -160,8 +156,8 @@ const goingLookBack = 24 * time.Hour
 
 // RunsGoing reads the runs created in the last day, of every workflow,
 // and keeps those not completed: requested, queued, waiting, pending or
-// in progress (#1761). One call when fewer than 100 (#1762), RunsPages
-// at most; read conditionally, the listing costs no quota when no run
+// in progress (#1761). One call when fewer than 100 (#1762), every page
+// read; read conditionally, the listing costs no quota when no run
 // changed.
 func (g *github) RunsGoing() ([]Run, error) {
 	all, err := g.runs("repos/{owner}/{repo}/actions/runs", time.Now().Add(-goingLookBack), `select(.status != "completed") | `)
@@ -169,7 +165,7 @@ func (g *github) RunsGoing() ([]Run, error) {
 }
 
 // RunsSince reads workflow's runs created since, page by page, until no
-// page follows or RunsPages are read.
+// page follows.
 func (g *github) RunsSince(workflow string, since time.Time) ([]Run, error) {
 	all, err := g.runs(fmt.Sprintf("repos/{owner}/{repo}/actions/workflows/%s/runs", url.PathEscape(workflow)), since, "")
 	return slices.DeleteFunc(all, func(r Run) bool {
@@ -179,7 +175,7 @@ func (g *github) RunsSince(workflow string, since time.Time) ([]Run, error) {
 }
 
 // RunsAfter reads the runs of every workflow created since, page by
-// page, until no page follows or RunsPages are read.
+// page, until no page follows.
 func (g *github) RunsAfter(since time.Time) ([]Run, error) {
 	all, err := g.runs("repos/{owner}/{repo}/actions/runs", since, "")
 	return slices.DeleteFunc(all, func(r Run) bool { return !started(r, since) }), err
@@ -196,7 +192,7 @@ func (g *github) runs(endpoint string, since time.Time, filter string) ([]Run, e
 	if strings.Contains(endpoint, "?") {
 		sep = "&"
 	}
-	for page := 1; page <= RunsPages; page++ {
+	for page := 1; ; page++ {
 		out, next, err := g.listing(fmt.Sprintf("%s%sper_page=100&page=%d&created=%s", endpoint, sep, page, created), ".workflow_runs[] | "+filter+githubRunJQ)
 		if err != nil {
 			return nil, err
@@ -207,8 +203,7 @@ func (g *github) runs(endpoint string, since time.Time, filter string) ([]Run, e
 		}
 		all = append(all, runs...)
 		if !next {
-			break
+			return all, nil
 		}
 	}
-	return all, nil
 }

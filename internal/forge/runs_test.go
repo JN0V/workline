@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 // fakeGH puts a gh on PATH that logs each call's arguments to the file
@@ -137,5 +138,25 @@ esac
 	}
 	if got := callsIn(t, calls); len(got) != 4 || !strings.Contains(got[3], `If-None-Match: W/"e2"`) {
 		t.Errorf("calls %q: the last one with the new ETag", got)
+	}
+}
+
+// A workflow's runs since a time are read to the last page, however
+// many: a job whose last run is on the seventh page is found, never said
+// due for a page left unread.
+func TestGitHubRunsSinceReadsEveryPage(t *testing.T) {
+	calls := fakeGH(t, `case "$2" in
+*page=7\&*) printf 'HTTP/2.0 200 OK\r\n\r\n'
+  echo '{"name":"workline nightly","workflow":"workline-nightly.yml","status":"completed","success":true,"started":"2026-11-16T02:00:00Z"}' ;;
+*) printf 'HTTP/2.0 200 OK\r\nLink: <https://api.github.com/x?page=2>; rel="next"\r\n\r\n'
+  echo '{"name":"workline other","workflow":"workline-nightly.yml","status":"completed","started":"2026-11-17T02:00:00Z"}' ;;
+esac
+`)
+	runs, err := (&github{repo: t.TempDir()}).RunsSince("workline-nightly.yml", time.Date(2026, 11, 10, 0, 0, 0, 0, time.UTC))
+	if err != nil || len(runs) != 7 || runs[6].Name != "workline nightly" {
+		t.Errorf("RunsSince = %d runs, %v: want 7, the last the nightly", len(runs), err)
+	}
+	if got := callsIn(t, calls); len(got) != 7 {
+		t.Errorf("%d calls: want 7, a page each, the last naming no next", len(got))
 	}
 }
