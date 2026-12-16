@@ -30,8 +30,7 @@ Part of [main after a merge](main-after-merge.md).
   the old debt is shown once, then only what changes;
 - red mains counted a week, each once, on the run it turned red at:
   above one a week, the forge's queue is worth turning on
-  ([a merge queue or train](merge-queue.md),
-  [ADR-0051](adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md#cut-2-strict-up-to-date-dropped));
+  ([a merge queue or train](merge-queue.md));
 - the product owner leaves it alone, as its other issues;
 - the night's release dry run keeps a part of its own there, *The next release*: what would hold
   it ([the release](release.md)). Each writer leaves the other's part

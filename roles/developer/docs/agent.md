@@ -13,8 +13,7 @@ verified: agent:claude-code
 ---
 # The agent: where it works, what it gets
 
-Part of [the developer](../README.md). Its design:
-[ADR-0056](../../../docs/adr/0056-the-developers-agent-works-in-a-sandbox-with-tools.md).
+Part of [the developer](../README.md).
 
 The agent is a choice: none, `claude`, or `cmd:<any command>`.
 
@@ -97,10 +96,8 @@ Checked against Claude Code 2.1.314; each flag in its `--help`:
   command boxed by bubblewrap, its network through socat. Either
   missing, no command runs: the engine does not ask the agent, its
   finding `agent-unavailable` names what to install. The GitHub
-  template installs both with the agent, in about 7 s
-  ([#900](https://github.com/JN0V/workline/issues/900)); the GitLab
-  image holds both
-  ([#906](https://github.com/JN0V/workline/issues/906)).
+  template installs both with the agent, in about 7 s; the GitLab
+  image holds both.
 - **Its sandbox started once first**: a container the runner does not
   let create a namespace refuses bubblewrap, installed or not (Docker's
   default profile). The engine starts it once; refused, the agent is
@@ -111,8 +108,7 @@ Checked against Claude Code 2.1.314; each flag in its `--help`:
   empty files where its folder lacks them (`.env*`, `package.json`,
   lock files) and lists them in `.git/info/exclude`, which a worktree
   cannot hold. Once it ran, the engine removes each one it created
-  that is still empty
-  ([#745](https://github.com/JN0V/workline/issues/745)).
+  that is still empty.
 - **What it used**: `--output-format stream-json --verbose`; its
   turns, fresh tokens, cache reads and the tools it used, one count a
   tool, go in the claim's record.
@@ -163,8 +159,7 @@ It names the code, never pastes it; the agent reads it in its worktree:
   could not be read;
 - its bounds: turns, seconds, no commit nor push.
 
-It answers with its edits; its diff is its code
-([#746](https://github.com/JN0V/workline/issues/746)):
+It answers with its edits; its diff is its code:
 
 - **An objection goes in a file**, `.workline/objections.yaml` in its
   worktree, a YAML list the question shows: the engine reads it, then
@@ -183,10 +178,8 @@ It answers with its edits; its diff is its code
   person may do, a try it could not run that no linked issue holds)
   is an item of `.workline/left.yaml` in its worktree, `- what is
   left: why`. The engine reads the file and takes it out of the diff;
-  it reads no prose for it
-  ([ADR-0078 §2](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only)).
-- **What it cannot do goes to who can**
-  ([#2573](https://github.com/JN0V/workline/issues/2573)): an item's
+  it reads no prose for it.
+- **What it cannot do goes to who can**: an item's
   `to` field names who does it, `product-owner` (an issue to open, or
   this one to change) or `person`, the default.
   - Each item new since the last list is posted once, in one new
@@ -220,9 +213,6 @@ It answers with its edits; its diff is its code
 - **Its shell boxed in its worktree, settings of ours**: Claude Code's
   sandbox boxes its commands on GitHub's runner (tried there), with its
   own defaults; workline sets no `allowWrite` nor `allowedDomains`
-  yet, and a container runner may not give the user namespaces it needs
-  ([#719](https://github.com/JN0V/workline/issues/719),
-  [ADR-0056](../../../docs/adr/0056-the-developers-agent-works-in-a-sandbox-with-tools.md#amendment-the-agents-settings-and-its-shell)).
+  yet, and a container runner may not give the user namespaces it needs.
 
-- **Tokens and time a run, measured** with a real agent: step 7 of
-  [ADR-0056](../../../docs/adr/0056-the-developers-agent-works-in-a-sandbox-with-tools.md).
+- **Tokens and time a run, measured** with a real agent.
