@@ -65,12 +65,12 @@ func Files(repo, tip string) (func(path string) string, error) {
 			}, nil
 		}
 	}
-	out, err := gitcmd.Output(repo, "ls-tree", "-r", "--name-only", tip)
+	files, err := gitcmd.Paths(repo, "ls-tree", "-r", "--name-only", tip)
 	if err != nil {
 		return nil, err
 	}
 	var queue []string
-	for _, p := range strings.Split(out, "\n") {
+	for _, p := range files {
 		if Agent(p) {
 			queue = append(queue, p)
 		}

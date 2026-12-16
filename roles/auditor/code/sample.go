@@ -442,12 +442,12 @@ func vouched(repo string, s docmark.SampleView, commits []string, h *heads) ([]c
 		if err != nil {
 			return nil, err
 		}
-		files, err := git(repo, "diff-tree", "--root", "--no-commit-id", "-r", "--name-only", c)
+		files, err := gitcmd.Paths(repo, "diff-tree", "--root", "--no-commit-id", "-r", "--name-only", c)
 		if err != nil {
 			return nil, err
 		}
-		for _, f := range strings.Split(files, "\n") {
-			if f == "" || !s.IsDoc(f) {
+		for _, f := range files {
+			if !s.IsDoc(f) {
 				continue
 			}
 			m, ok := moved(repo, c, f)

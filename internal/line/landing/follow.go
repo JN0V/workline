@@ -12,6 +12,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/runner"
@@ -278,13 +279,13 @@ func followMay(repo, base, branch, role string, local, mayPush bool) (verdict.Fi
 		if err != nil {
 			return verdict.Finding{}, err
 		}
-		moved, err := runner.Git(repo, nil, append([]string{"diff", "--name-only", from, baseTip, "--"}, docs...)...)
+		moved, err := gitcmd.Paths(repo, append([]string{"diff", "--name-only", from, baseTip, "--"}, docs...)...)
 		if err != nil {
 			return verdict.Finding{}, err
 		}
-		if moved != "" {
+		if len(moved) > 0 {
 			return verdict.Finding{Rule: "closed", Where: branch,
-				Message: fmt.Sprintf("it only records when docs were read (`judged`), and %s changed %s since; the next gardening judges again those still due", base, strings.Join(strings.Split(moved, "\n"), ", "))}, nil
+				Message: fmt.Sprintf("it only records when docs were read (`judged`), and %s changed %s since; the next gardening judges again those still due", base, strings.Join(moved, ", "))}, nil
 		}
 	}
 	if !mayPush {

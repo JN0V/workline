@@ -84,17 +84,11 @@ func changedFiles(repo string, keeps bool, m forge.MergeRequest) ([]string, bool
 	if base == "" {
 		base = localBase(repo, m.Base)
 	}
-	out, err := gitcmd.Trimmed(repo, "diff", "--name-only", "-z", "--no-renames", base+"..."+tip)
+	files, err := gitcmd.Paths(repo, "diff", "--name-only", "--no-renames", base+"..."+tip)
 	if err != nil {
 		return nil, false
 	}
-	files := []string{}
-	for _, f := range strings.Split(out, "\x00") {
-		if f != "" {
-			files = append(files, f)
-		}
-	}
-	return files, true
+	return append([]string{}, files...), true
 }
 
 // fetched fetches refs from origin into FETCH_HEAD alone, and is the

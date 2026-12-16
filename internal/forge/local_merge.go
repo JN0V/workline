@@ -11,6 +11,8 @@ import (
 	"slices"
 	"strings"
 	"time"
+
+	"github.com/JN0V/workline/internal/base/gitcmd"
 )
 
 // The local forge's merge (#1322, ADR-0042 amended): it has no auto-merge
@@ -265,23 +267,20 @@ func (l *Local) AutoMerge(mr MergeRequest, head string, on bool) (bool, error) {
 	if _, err := git(l.Repo, "merge-base", "--is-ancestor", head, base); err == nil {
 		return true, nil // its base holds it already
 	}
-	out, err := exec.Command("git", "-C", l.Repo, "merge-tree", "--write-tree", "--name-only", "--no-messages", base, head).Output()
-	var ee *exec.ExitError
+	listed, err := gitcmd.Output(l.Repo, "merge-tree", "--write-tree", "-z", "--name-only", "--no-messages", base, head)
+	var ge *gitcmd.Error
 	switch {
-	case errors.As(err, &ee) && ee.ExitCode() == 1:
-		// The tree, then the files that conflict, one a line.
+	case errors.As(err, &ge) && ge.ExitCode() == 1:
+		// The tree, then the files that conflict, each ended by NUL.
 		c := &Conflict{Base: it.Base}
-		_, files, _ := strings.Cut(strings.TrimSpace(string(out)), "\n")
-		for f := range strings.Lines(files) {
-			if f = strings.TrimSpace(f); f != "" {
-				c.Files = append(c.Files, f)
-			}
+		if files := gitcmd.Split(ge.Stdout); len(files) > 1 {
+			c.Files = files[1:]
 		}
 		return false, fmt.Errorf("%w: %w", errRefused, c)
 	case err != nil:
 		return false, fmt.Errorf("git merge-tree (2.38 or later): %v", err)
 	}
-	tree, _, _ := strings.Cut(strings.TrimSpace(string(out)), "\n")
+	tree, _, _ := strings.Cut(listed, "\x00")
 	wt, err := checkedOut(l.Repo, it.Base)
 	if err != nil {
 		return false, err
@@ -304,7 +303,7 @@ func (l *Local) AutoMerge(mr MergeRequest, head string, on bool) (bool, error) {
 	cmd.Stdin = strings.NewReader(msg)
 	var stderr strings.Builder
 	cmd.Stderr = &stderr
-	out, err = cmd.Output()
+	out, err := cmd.Output()
 	if err != nil {
 		return false, fmt.Errorf("git commit-tree: %v: %s", err, strings.TrimSpace(stderr.String()))
 	}

@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/release"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
@@ -460,12 +461,12 @@ func (c *candidateRun) yes(title string, v runner.MinorVersion, is forge.Issue, 
 // untried names the files the branch changes past the candidate tried
 // that are more than the release tool's bumps and changelog; "" when none.
 func untried(repo, tagged, btip string) (string, error) {
-	files, err := runner.Git(repo, nil, "diff", "--name-only", "--no-renames", tagged, btip)
-	if err != nil || files == "" {
+	files, err := gitcmd.Paths(repo, "diff", "--name-only", "--no-renames", tagged, btip)
+	if err != nil {
 		return "", err
 	}
 	var more []string
-	for _, p := range strings.Split(files, "\n") {
+	for _, p := range files {
 		if strings.HasPrefix(strings.ToUpper(p[strings.LastIndex(p, "/")+1:]), "CHANGELOG") {
 			continue
 		}

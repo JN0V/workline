@@ -114,3 +114,21 @@ func TestCodeownersOwns(t *testing.T) {
 		t.Errorf("optional section: owned %v required %v, want owned, not required", owned, required)
 	}
 }
+
+// An agent file in a folder git quotes on a line steers as any: it and the
+// page it links are held.
+func TestFilesReadsAnAgentFileGitQuotes(t *testing.T) {
+	repo, tip := commit(t, map[string]string{
+		`sub "q"/AGENTS.md`: "Read [the guide](guide.md).\n",
+		`sub "q"/guide.md`:  "A guide.\n",
+	})
+	held, err := Files(repo, tip)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range []string{`sub "q"/AGENTS.md`, `sub "q"/guide.md`} {
+		if got := held(p); got != AgentsWhy {
+			t.Errorf("%s: %q, want %q", p, got, AgentsWhy)
+		}
+	}
+}

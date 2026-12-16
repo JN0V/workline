@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/JN0V/workline/internal/base/clock"
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/checks/steer"
 	"github.com/JN0V/workline/internal/forge"
@@ -451,11 +452,11 @@ func OwnCommit(repo, commit, base string) string {
 			return ""
 		}
 	case 1:
-		files, err := runner.Git(repo, nil, "diff-tree", "--no-commit-id", "--name-only", "-r", commit)
-		if err != nil || files == "" {
+		files, err := gitcmd.Paths(repo, "diff-tree", "--no-commit-id", "--name-only", "-r", commit)
+		if err != nil || len(files) == 0 {
 			return ""
 		}
-		for _, f := range strings.Split(files, "\n") {
+		for _, f := range files {
 			if !docPage(f) {
 				return ""
 			}
@@ -1481,13 +1482,13 @@ func resolveAccepted(f forge.Forge, mr forge.MergeRequest, tip string, st forge.
 // agents —, the rules read at base, at most three then a count; "" none.
 // A change that cannot be read names itself.
 func forkGuarded(repo, base, tip string) string {
-	out, err := runner.Git(repo, nil, "diff", "--name-only", "--no-renames", base+"..."+tip)
+	files, err := gitcmd.Paths(repo, "diff", "--name-only", "--no-renames", base+"..."+tip)
 	if err != nil {
 		return "its change could not be read"
 	}
 	rule := contract.BuiltinCode().Guarded(repo, base)
 	var hit []string
-	for _, p := range strings.Fields(out) {
+	for _, p := range files {
 		if rule(p) != "" {
 			hit = append(hit, p)
 		}

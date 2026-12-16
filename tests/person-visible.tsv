@@ -1933,7 +1933,6 @@ fact	roles/developer/code/prbounds.go	boundsPre	"the forge lists no comments: th
 fact	roles/developer/code/prbounds.go	boundsPre	"the pull request's commits cannot be read: the bounds were not checked"
 fact	roles/developer/code/prbounds.go	boundsPre	"the pull request's diff cannot be read: the bounds were not checked"
 fact	roles/developer/code/prbounds.go	boundsPre	"the tester's Draft for this issue holds no record it can read: which tests are frozen cannot be told, so the bounds cannot pass"
-fact	roles/developer/code/prbounds.go	prRefusals	"core.quotePath=false"
 fact	roles/developer/code/proof.go	ProofFindings	"%d test%s passed on its code, none red: `%s`%s"
 fact	roles/developer/code/proof.go	ProofFindings	"%d test%s red on its code: %s"
 fact	roles/developer/code/proof.go	ProofFindings	"%d test%s red, unsorted: the base did not run (%s): %s"
