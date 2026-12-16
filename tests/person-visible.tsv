@@ -2843,6 +2843,7 @@ fact	roles/reviewer/code/specforge.go	whoAnswers	" A person may accept the issue
 fact	roles/reviewer/code/specforge.go	whoAnswers	"%s, a person's: the product owner never rewrites %s and asks its reporter; a person answers, editing %s, or accepts the issue as it reads with `%s`. "
 fact	roles/reviewer/code/specforge.go	whoAnswers	"%s, the product owner's: it rewrites %s at its next refine. "
 fact	roles/reviewer/code/specforge.go	whoAnswers	"%s, the tester's: it answers %s as it writes the tests, before ready, and holds nothing back. "
+fact	roles/reviewer/code/specforge.go	whoAnswers	"Its text on top"
 fact	roles/reviewer/code/specforge.go	whoAnswers	"The product owner answers at its next refine. "
 fact	roles/reviewer/code/specforge.go	whoAnswers	"The reviewer then reads the spec again."
 fact	roles/reviewer/code/specforge.go	whoAnswers	"its text on top"
