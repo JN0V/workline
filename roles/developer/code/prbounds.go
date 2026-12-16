@@ -267,11 +267,7 @@ func prRefusals(repo string, b Bounds, base, head string) (files int, refused []
 		if (rule == "steering-file" || rule == "gate-file") && byPerson(repo, from, head, name) {
 			person = append(person, name) // a guarded file a person wrote waits on their label
 		} else if rule != "" {
-			r := devmark.Refusal{File: name, Rule: rule}
-			if rule == "bounds-unread" {
-				r.Detail = c.unread.Error()
-			}
-			refused = append(refused, r)
+			refused = append(refused, c.refusal(name, rule))
 		} else if c.beyond(name) {
 			beyond = append(beyond, name)
 		}

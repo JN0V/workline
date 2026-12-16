@@ -326,6 +326,10 @@ type checker struct {
 	// steer says whether a path never merges alone: CODEOWNERS's list,
 	// else the files that steer agents (internal/checks/steer).
 	steer func(string) bool
+	// catchAll names the CODEOWNERS rule that gives every file an owner,
+	// "" when none does (steer.Codeowners.CatchAll): said on each
+	// steering-file refusal, the reason no file is the developer's.
+	catchAll string
 	// unread is why the gates or the steering files could not be read:
 	// every file is refused then, rather than one let past.
 	unread error
@@ -365,7 +369,24 @@ func newCheckerAt(repo string, b Bounds, at string) checker {
 	} else {
 		c.steer = func(p string) bool { return s(p) != "" }
 	}
+	if co := steer.CodeownersAt(repo, tip); co != nil {
+		c.catchAll = co.CatchAll()
+	}
 	return c
+}
+
+// refusal is the refusal of a file by its rule, with what explains it:
+// why the bounds could not be read, the catch-all rule holding a
+// steering file.
+func (c checker) refusal(file, rule string) devmark.Refusal {
+	r := devmark.Refusal{File: file, Rule: rule}
+	switch rule {
+	case "bounds-unread":
+		r.Detail = c.unread.Error()
+	case "steering-file":
+		r.Detail = c.catchAll
+	}
+	return r
 }
 
 func (c checker) rule(p string) string {
@@ -542,6 +563,9 @@ func why(r devmark.Refusal) string {
 	case "gate-file":
 		return "a gate's definition or the CI's: only a person changes it; a person must do it"
 	case "steering-file":
+		if r.Detail != "" {
+			return r.Detail + ", a catch-all rule, gives every file an owner: no file is the developer's, whatever the scope; a person makes the change, or narrows that rule to the files that define oversight and authority, then runs it again"
+		}
 		return "a file that steers agents, or one CODEOWNERS lists: never the developer's, whatever the scope; a person must do it"
 	case "symlink-out":
 		return "a link leading out of the worktree: nothing outside the repository is the developer's, so refused and reverted"
@@ -657,17 +681,14 @@ func bounded(repo string, b Bounds, claim, proposed []intent.Intention) (kept []
 			if !read || len(files) == 0 { // a patch the bounds cannot hold
 				ref := devmark.Refusal{File: "(a patch)", Rule: "patch-unread"}
 				if c.unread != nil {
-					ref.Rule, ref.Detail = "bounds-unread", c.unread.Error()
+					ref = c.refusal(ref.File, "bounds-unread")
 				}
 				bad = append(bad, ref)
 			}
 			shown := false // the patch's diff, once, on its first file a person's
 			for _, f := range files {
 				if r := c.rule(f); r != "" {
-					ref := devmark.Refusal{File: path.Clean(filepath.ToSlash(f)), Rule: r}
-					if r == "bounds-unread" {
-						ref.Detail = c.unread.Error()
-					}
+					ref := c.refusal(path.Clean(filepath.ToSlash(f)), r)
 					if personsFile(r) && !shown {
 						ref.Diff, shown = patchText(i.Value), true
 					}

@@ -1,0 +1,23 @@
+case: developer/refuses-catch-all-codeowners
+about: >
+  A CODEOWNERS whose catch-all rule (`* @team`) gives every file an
+  owner leaves the developer no file: lib.sh, in the issue's Scope, is
+  refused at apply, and the issue is told why — the catch-all rule, its
+  line — and what a person can do: make the change, or narrow the rule.
+given:
+  repo: tested
+  setup:
+    - "printf '* @team\\n' > CODEOWNERS && git add CODEOWNERS && git commit -qm 'chore: owners'"
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  forge:
+    issues:
+      - {id: 2, title: "Multiply", labels: ["workline:ready"], body: "## Need\n\nI want to multiply.\n\n## Scope\n\n- `lib.sh`: a `mul` function.\n"}
+run: {develop: [], ai: "fake:developer-steering-file"}
+expect:
+  agent-calls: 1
+  findings:
+    - {rule: steering-file, level: warn, where: lib.sh, message: "catch-all rule"}
+  forge:
+    issues:
+      - id: 2
+        comment-contains: ["`lib.sh`: line 1 of CODEOWNERS, `* @team`, a catch-all rule", "narrows that rule", '"rule":"steering-file"']
