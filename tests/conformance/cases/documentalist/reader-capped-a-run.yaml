@@ -1,5 +1,5 @@
 case: documentalist/reader-capped-a-run
-about: "The agent reads at most `reader.agent-pages` pages a run, within one task's characters (#256): a page too large for a task alone is said (`too-large-to-read`), the pages past the cap wait for a later run, said. A page read with nothing to say gets its record all the same."
+about: "The agent reads at most `reader.agent-pages` pages a run, whatever their size (#256): a page larger than one reading is read all the same, its task read in parts by the engine past the role's context budget; the pages past the cap wait for a later run, said. A page read with nothing to say gets its record all the same."
 given:
   repo: documented
   setup:
@@ -15,11 +15,12 @@ expect:
   status: pass
   agent-calls: 1
   findings:
-    - {rule: too-large-to-read, where: docs/b.md}
+    - {rule: paragraph-too-long, where: docs/c.md, message: "read by the agent in a later run"}
     - {rule: paragraph-too-long, where: docs/d.md, message: "read by the agent in a later run"}
+  no-findings: [{rule: too-large-to-read}]
   run-files:
-    in/task.md: {contains: ["## docs/a.md", "## docs/c.md"], not-contains: ["## docs/b.md", "## docs/d.md"]}
+    in/task.md: {contains: ["## docs/a.md", "## docs/b.md"], not-contains: ["## docs/c.md", "## docs/d.md"]}
   files:
     docs/a.md: {contains: "reader: "}
-    docs/c.md: {contains: "reader: "}
+    docs/b.md: {contains: "reader: "}
     docs/d.md: {lacks: "reader:"}

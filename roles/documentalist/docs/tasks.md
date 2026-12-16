@@ -1,6 +1,6 @@
 ---
 sources:
-  - roles/documentalist/code/documentalist.go#taskMaxChars
+  - roles/documentalist/code/documentalist.go#readingChars
   - roles/documentalist/code/documentalist.go#docEvidenceLines
   - roles/documentalist/code/documentalist.go#suspectDoc.evidenceFor
   - roles/documentalist/code/documentalist.go#preRun.giveSourcesNow
@@ -9,7 +9,6 @@ sources:
   - roles/documentalist/code/documentalist.go#docTask
   - roles/documentalist/code/cite.go#citeTask
   - roles/documentalist/code/freshness.go#wholeChars
-  - roles/documentalist/code/freshness.go#wholeCharsMax
   - roles/documentalist/code/freshness.go#sourcesNow
   - roles/documentalist/code/parts.go#vouchFor
   - roles/documentalist/role.yaml#settings.ai-max-calls
@@ -46,7 +45,8 @@ pages the reader checks flag: [gardening](gardening.md). Part of [the documental
 - The commits its `checked` must name.
 - A doc too long to be shown with all that: named, for an agent that
   reads files itself (`claude`) to read in a copy of the repository;
-  `checked` cannot move. Another agent leaves it to a person.
+  `checked` cannot move. Another agent is shown it all the same: a task
+  past the role's context budget is read in parts.
 - For an agent that reads files itself (`claude`), the whole project to
   read, in a copy of the repository at the commit judged, beside what is
   shown: words nothing in the project does are fixed, citing the code
@@ -58,9 +58,10 @@ pages the reader checks flag: [gardening](gardening.md). Part of [the documental
 
 ### How many
 
-- At most `ai-max-calls` docs per call, and no more than fits the role's
-  context budget.
-- Docs left out are taken in the run's next round, once the first ones are
+- At most `ai-max-calls` docs per call, whatever their size: a task past
+  the role's context budget is never refused, the engine reads it in
+  parts, then the agent answers once on the whole.
+- Docs past `ai-max-calls` are taken in the run's next round, once the first ones are
   applied ([role contract](../../../docs/spec/role-contract.md#one-run),
   "Again"); past the last round,
   they stay suspect for a person or a later run.
@@ -76,8 +77,9 @@ pages the reader checks flag: [gardening](gardening.md). Part of [the documental
   every one of its sources went whole into the task, as it is now — every
   text file under a source path, the section of a source doc, the part of
   a file a source names (`f.go#Name`) — up to the
-  project's `whole-chars` together (20,000 characters by default, 25,000
-  at most; the task grows by as much as it is raised).
+  project's `whole-chars` together (20,000 characters by default; the
+  task grows by as much as it is raised, and is read in parts past the
+  role's context budget).
 - **Otherwise**: a doc judged on diffs alone, or beside a doc of the same
   task it follows, is told that `checked` cannot move. Its fix leaves it
   and sets `judged`, the judge refusing a move (`checked-unread`), and the

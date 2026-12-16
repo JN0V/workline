@@ -69,10 +69,9 @@ type Settings struct {
 	// doc names in its sources is reported.
 	Documented []string `json:"documented"`
 	// JudgeInParts judges a doc whose sources do not fit a task in parts,
-	// instead of leaving it to a person (ADR-0009); PartsMax caps the parts
-	// of one doc, PartsMaxPerRun those asked in one run.
+	// instead of leaving it to a person (ADR-0009), in as many parts as it
+	// needs; PartsMaxPerRun paces the parts asked in one run.
 	JudgeInParts   bool `json:"judge-in-parts"`
-	PartsMax       int  `json:"parts-max"`
 	PartsMaxPerRun int  `json:"parts-max-per-run"`
 	// PartsMoveChecked moves the `checked` of a doc judged in parts when
 	// they found nothing wrong and every line stating something is
@@ -97,8 +96,9 @@ type Settings struct {
 		Pattern string   `json:"pattern"`
 		Files   []string `json:"files"`
 	} `json:"versions"`
-	// WholeChars caps the characters a doc's sources may take to be judged
-	// whole; past it, a person judges the doc, or it is judged in parts.
+	// WholeChars is the characters a doc's sources may take to be judged
+	// whole; past it, the doc is judged in parts, or by a person when the
+	// project turned parts off.
 	WholeChars int `json:"whole-chars"`
 	// Sample: who reads the weekly sample of the docs vouched for
 	// (ADR-0014, step 4; workline sample).
@@ -704,10 +704,12 @@ func (sd *suspectDoc) evidenceFor(dir, checked, rev, path, anchor string) string
 	return e
 }
 
-// taskMaxChars keeps the task inside the role's context budget (48000
-// tokens, about 57000 characters at agent.Tokens' ratio, facets included).
-// Docs left out stay suspect, and are judged by a person or by a later run.
-const taskMaxChars = 40000
+// readingChars is what one reading holds within the role's context budget
+// (48000 tokens, about 57000 characters at agent.Tokens' ratio, facets
+// included). It sizes a reading — a part of a doc judged in parts, a doc
+// read where it lies — and never cuts a task: a task past the budget holds
+// all that is due, and the engine reads it in parts.
+const readingChars = 40000
 
 // Pre finds suspect and pending docs, runs the hygiene checks, and writes the
 // suspect docs into task.md for the agent to judge. It exits 3 when a source
@@ -821,9 +823,6 @@ func newPreRun(runDir, repo string) (*preRun, error) {
 	useRecords(s)
 	useLanguage(s)
 	if err := useVersions(s); err != nil {
-		return nil, err
-	}
-	if err := checkWholeChars(s); err != nil {
 		return nil, err
 	}
 	tree, err := loadTree(repo, s.Docs)
@@ -1388,7 +1387,7 @@ func (r *preRun) inPartsTask(docs map[string]*suspectDoc) error {
 		}
 	}
 	if !r.partsNow {
-		return leftForGardening(docs, r.repo, r.s, &r.findings)
+		return leftForGardening(docs, r.repo, r.s)
 	}
 	if r.task != "" {
 		return nil
@@ -1539,11 +1538,9 @@ func (r *preRun) askRewrite() error {
 			if r.rewriteWaits(c.key(), c.resolves) {
 				continue
 			}
+			// However large the doc, its task is given: past the role's
+			// context budget, the engine reads it in parts.
 			t := writeSplitTask(c, problems, tree, s.Budgets)
-			if len(t) > taskChars(s) {
-				r.findings = append(r.findings, tooLargeToRewrite("split", c.Doc, len(t), taskChars(s)))
-				continue
-			}
 			if !r.asksNothing() && r.then == "" {
 				r.next = "budget" // a doc over its budget, whatever task answers it
 				break
@@ -1661,12 +1658,12 @@ func (r *preRun) leaveForNextRound() error {
 		}
 		said.decide(f.Where)
 		if asked {
-			f.Message += "\n(not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)"
+			f.Message += "\n(not put before the agent in this round: past ai-max-calls, or the round judges docs in parts or writes records)"
 			fmt.Fprintf(&left, "%s %s\n", f.Rule, f.Where)
 		}
 	}
 	r.findings = slices.DeleteFunc(r.findings, func(f verdict.Finding) bool {
-		return f.Rule == "" || r.then != "" && !slices.Contains(readerShown, f.Rule) && f.Rule != "too-large-to-read" && f.Rule != "reader-declined-unread"
+		return f.Rule == "" || r.then != "" && !slices.Contains(readerShown, f.Rule) && f.Rule != "reader-declined-unread"
 	})
 	said.keepUndecided()
 	if err := said.write(runDir); err != nil {
@@ -1818,7 +1815,7 @@ func docTask(header string, suspects map[string]*suspectDoc, s Settings, pl *pla
 		// A doc too long to share a task with its sources is read where it
 		// lies by an agent that reads, never left to a person for its length.
 		shown := len(numberedDoc(p, string(content)))
-		byName := agent.ReadsFiles(os.Getenv("WORKLINE_AI")) && shown > taskMaxChars*3/4 &&
+		byName := agent.ReadsFiles(os.Getenv("WORKLINE_AI")) && shown > readingChars*3/4 &&
 			(sd.tooLarge || len(header)+shown+len(strings.Join(sd.evidence, "\n")) > taskChars(s))
 		if sd.tooLarge && !byName || sd.note != "" {
 			continue // a person judges it, or it is judged in parts
@@ -1891,13 +1888,8 @@ func docTask(header string, suspects map[string]*suspectDoc, s Settings, pl *pla
 			}
 			entry.WriteString("```\n\n")
 		}
-		if len(header)+entry.Len() > taskChars(s) {
-			sd.tooLarge = true
-			continue
-		}
-		if b.Len()+entry.Len() > taskChars(s) {
-			break
-		}
+		// However large, the doc is put before the agent: a task past the
+		// role's context budget is read in parts by the engine.
 		b.WriteString(entry.String())
 		judged[p] = want
 	}
@@ -1966,9 +1958,6 @@ func Post(runDir, repo string) int {
 	if err := useVersions(s); err != nil {
 		return fail(err)
 	}
-	if err := checkWholeChars(s); err != nil {
-		return fail(err)
-	}
 	fallback, err := intent.Read(filepath.Join(runDir, "in", "fallback.yaml"))
 	if err != nil {
 		return fail(err)
@@ -1994,8 +1983,9 @@ func Post(runDir, repo string) int {
 		}
 	}
 	patched, partly := map[string]bool{}, map[string]bool{}
-	resolved := map[string]bool{} // "rule where" of budget problems a split patch resolves
-	var mergedPair []string       // the two docs a duplicates patch merged
+	resolved := map[string]bool{}    // "rule where" of budget problems a split patch resolves
+	stillOver := map[string]string{} // those it was for and leaves standing, as they stand once it is applied
+	var mergedPair []string          // the two docs a duplicates patch merged
 	// A task moving text between docs judges the agent's patches as git
 	// applies them, their hunks placed by the engine (placedPatches), and
 	// the engine applies them so once none is refused (#592).
@@ -2016,11 +2006,16 @@ func Post(runDir, repo string) int {
 		if err != nil {
 			return fail(err)
 		}
-		if refused, err = judgeSplit(repo, s, &c, placedIn, fallback); err != nil {
+		var standing map[string]string
+		if refused, standing, err = judgeSplit(repo, s, &c, placedIn, fallback); err != nil {
 			return fail(err)
 		}
 		for _, k := range c.Keys {
-			resolved[k] = len(refused) == 0 && proposedPatch(intents, fallback)
+			_, stands := standing[k]
+			resolved[k] = len(refused) == 0 && proposedPatch(intents, fallback) && !stands
+		}
+		for k, now := range standing {
+			stillOver[k] = now
 		}
 	} else if data, err := os.ReadFile(filepath.Join(runDir, "in", "reader.yaml")); err == nil {
 		// The pages read for their reader: what the agent answers never
@@ -2183,6 +2178,9 @@ func Post(runDir, repo string) int {
 		}
 		if judgedFix.countFixed(f) {
 			f.Message += " (fixed in this run)"
+		}
+		if now, ok := stillOver[f.Rule+" "+f.Where]; ok {
+			f.Message += "\n(split in this run, as the agent judged it; once applied, still: " + now + "; the next gardening asks again)"
 		}
 		switch {
 		case f.Level == "block" && informs() && notRun[f.Rule]:

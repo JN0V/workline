@@ -128,9 +128,6 @@ A commented example of every key, and what its comments point to: [a config exam
   (`0123456`, octal), an `e` between digits (`1234e56`, a float) — saying
   to quote it. A commit written unquoted is a number to YAML when all
   digits (`after: 7515148`): a setting naming a commit reads it as written.
-- **`whole-chars` above 25000** is refused: a doc's task would no longer
-  fit the documentalist's context
-  ([#235](https://github.com/JN0V/workline/issues/235)).
 
 ### How settings merge
 

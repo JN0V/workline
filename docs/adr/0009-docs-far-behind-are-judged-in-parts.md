@@ -38,14 +38,14 @@ not settled for our case, nor whether a light model checks as well.
   fill the task: not one call per file. A file larger than a part is cut in
   consecutive pieces, every piece read, so no line is vouched for unread.
   The doc comes first, the same in every part.
-- **Not in parts**:
-  - a doc leaving less than a quarter of the task for sources: it is over
-    its budget, condensed or split first (the existing tasks);
-  - sources that are docs: a doc following another is propagation, judged
-    along its edge, not as evidence;
-  - a doc needing more than `parts-max` parts (8 by default): its sources
-    are too wide to be judged; a person narrows them or splits the doc, and
-    the finding says so, with how many parts it would take.
+- **No size keeps a doc from parts**: it takes as many parts as its
+  sources need, `parts-max-per-run` pacing a night's; a doc leaving less
+  than a quarter of the task for sources still gets a quarter, that part
+  read in parts by the engine.
+  *Amended 2026-12-16: the owner's decision that a size never refuses
+  nor blocks on its own; a task past the budget is read in parts.*
+- **Not in parts**: sources that are docs: a doc following another is
+  propagation, judged along its edge, not as evidence.
 - **Each part answers in a closed shape**, a new intention of the catalogue:
   for each passage of the doc it has something to say about — a line range,
   no claim extraction — `contradicted` (the doc's words, the source's words

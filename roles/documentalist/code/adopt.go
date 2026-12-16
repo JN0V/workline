@@ -131,11 +131,7 @@ lines by the numbers shown; the body stays as it is. A doc describing no code
 			fmt.Fprintf(&entry, "%4d | %s\n", i+1, l)
 		}
 		entry.WriteString("```\n\n")
-		if len(judged) > 0 && b.Len()+entry.Len() > taskMaxChars {
-			left = append(left, p)
-			continue
-		}
-		b.WriteString(entry.String())
+		b.WriteString(entry.String()) // past the role's context budget, the engine reads the task in parts
 		judged[p] = map[string]string{"": last[p]}
 	}
 	if len(judged) == 0 {

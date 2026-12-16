@@ -183,9 +183,8 @@ turns one off with `enforce`.
   `no-sources` and `sources-by-name` (on `init`), `undocumented`,
   `source-gone`, `docs-not-read`, `gardening-paused`, the reader checks
   and `setting-invalid` (a `reader.references` pattern left out),
-  `too-large-to-split`, `too-large-to-read`,
   `reader-claim-dropped` and `reader-patch-withheld` (gardening); for a
-  doc judged in parts, `sources-too-wide`, `uncovered`, `claims-dropped`;
+  doc judged in parts, `uncovered`, `claims-dropped`;
   on a draft, `ai-waits-for-ready`.
 - **Reported, and the block regenerated**: `derived-stale` (gardening, `init`).
 - **Reported, left as it is**: `derive-unclosed`, a derive marker with no end before the next block's ([#302](https://github.com/JN0V/workline/issues/302)).

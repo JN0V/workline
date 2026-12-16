@@ -23,7 +23,6 @@
 #	*-no-label	roles/product-owner/code/acts/order_acts.go
 #	*-parent	roles/product-owner/code/acts/order_acts.go
 #	*-changed	roles/product-owner/code/backlog.go
-#	too-large-to-*	roles/documentalist/code/split.go
 base-red	cmd	cmd/workline/apply.go
 main-issue	cmd	cmd/workline/apply.go
 release-dry-run	cmd	cmd/workline/apply.go
@@ -760,7 +759,6 @@ truth-doc-changed	documentalist	roles/documentalist/code/judge.go
 record-unread	documentalist	roles/documentalist/code/kept.go
 claims-dropped	documentalist	roles/documentalist/code/parts.go
 comment-disagrees	documentalist	roles/documentalist/code/parts.go
-sources-too-wide	documentalist	roles/documentalist/code/parts.go
 uncovered	documentalist	roles/documentalist/code/parts.go
 cell-too-long	documentalist	roles/documentalist/code/reader.go
 flow-without-diagram	documentalist	roles/documentalist/code/reader.go
@@ -790,7 +788,6 @@ patch-unreadable	documentalist	roles/documentalist/code/split.go
 rewritten	documentalist	roles/documentalist/code/split.go
 rule-lost	documentalist	roles/documentalist/code/split.go
 sources-not-carried	documentalist	roles/documentalist/code/split.go
-still-over-budget	documentalist	roles/documentalist/code/split.go
 written-anew	documentalist	roles/documentalist/code/split.go
 value-left	documentalist	roles/documentalist/code/values.go
 findings-max	inspector	roles/inspector/code/inspector.go

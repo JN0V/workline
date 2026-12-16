@@ -38,8 +38,9 @@ model:
 
 context:
   knowledge: [doc-model.md]
-  # Estimated tokens, 711 + 0.82 a character (#235): a task of 40,000
-  # characters (taskMaxChars) and the facets; real calls up to 41k tokens in.
+  # Estimated tokens, 711 + 0.82 a character (#235): a reading of 40,000
+  # characters (readingChars) and the facets; real calls up to 41k tokens in.
+  # A task past it is read in parts by the engine, never refused.
   budget: 48000
 
 duties:
@@ -152,18 +153,20 @@ settings:
   # call). Higher, more docs can be vouched for, and each costs more tokens,
   # every night when gardening: on the six public repositories probed, 0 to
   # 33% of docs fit 20,000 (docs/research/documentalist-genericity.md). The
-  # task grows by as much as the cap does.
+  # task grows by as much as the setting does; past the context budget, the
+  # engine reads it in parts. Past it, a doc is judged in parts (below).
   whole-chars: 20000
   # A suspect doc whose sources, as they are now, do not fit a task is judged
   # in parts (ADR-0009): the doc whole with a share of its source files in
   # each part, then one call fixing what the parts found wrong; `checked`
   # does not move, and the doc stays suspect. On by default since #82
-  # (2026-10-14); a run asks at most parts-max-per-run parts. Only when
+  # (2026-10-14); a doc takes as many parts as its sources need. Only when
   # gardening (#458): a merge request, the push or the release leaves such a
   # doc for the next gardening. Turned off, such a doc goes to a person.
   judge-in-parts: true
-  parts-max: 8                       # parts a doc may take; past it, its sources are too wide
-  parts-max-per-run: 16              # parts asked in one run; the other docs wait for the next round
+  # Parts asked in one run; the other docs wait for the next round. A doc
+  # needing more is asked first, alone, in all its parts.
+  parts-max-per-run: 16
   # A doc judged in parts whose parts found nothing wrong, and quote each
   # word of every line stating something in a support from the code: its
   # `checked` moves (#482). On since five evaluation runs held ADR-0014
