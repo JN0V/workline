@@ -7,7 +7,7 @@
 # The project's routing decides what runs on a merge request (.workline/config.yaml,
 # `routing:`; by default the committer, then the documentalist).
 #
-# Two jobs, two trust zones (docs/research/server-side.md), the gates first:
+# Two jobs, two trust zones, the gates first:
 #   gates  runs the project's gates alone (`gate:<name>`; the first release
 #          after v0.35.0), their tools the merge request's code: what they
 #          add is its Code Quality report, their verdicts propose's to read

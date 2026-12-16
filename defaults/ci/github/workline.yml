@@ -60,7 +60,7 @@ jobs:
           echo "$bin" >> "$GITHUB_PATH"
           "$bin/workline" version
       # The tools your gates run: install them here, pinned, their checksums
-      # verified, with `get` as above (docs/ci-github.md#gates).
+      # verified, with `get` as above (docs/gates-in-ci.md).
       # The findings main kept at the commit compared with: a pull request's
       # merge base, a group's base, main's tip before the merge. Kept by
       # main's runs only: a pull request's cache is its own.
