@@ -3,6 +3,7 @@ sources:
   - scripts/seeds.sh
   - scripts/round-l.sh
   - tests/evaluation/round/main.go#prepareCopy
+  - tests/evaluation/round/main.go#doctorSays
   - tests/evaluation/round/main.go#seedsOf
   - tests/evaluation/round/main.go#lineConfig
   - tests/evaluation/round/copies.yaml
@@ -16,7 +17,7 @@ sources:
   - tests/simulator/check_test.go#seeds
   - tests/evaluation/fingerprint/fingerprint.go#New
   - tests/evaluation/fingerprint/apart_test.go#roundApart
-checked: cd2e26ebb
+checked: 10dd995f0
 verified: agent:claude-code
 ---
 # The tooling of the V1 rounds: seeds, Round L, the chain scorer (2026-12-14)
@@ -97,7 +98,11 @@ scripts/round-l.sh score ~/round-l --judge claude:opus@medium
     numbers, so the cases' checks and the roles' branches name them
     alike;
   - `workline doctor` kept in `doctor.txt`; what the copy's suite needs
-    and the machine lacks said (`pio`, `$ANDROID_HOME`).
+    and the machine lacks said (`pio`, `$ANDROID_HOME`, `javac`).
+  - `doctor: ok` unless the doctor finds a problem, or the copy's test
+    command cannot run here (not set, or failing on HEAD): its issues
+    would never get past their tests. Its other warnings, a lint tool
+    missing, leave it ok.
   - One candidate a round folder: a folder prepared on another is
     refused before anything is built, its engine left as it was.
 - **drive**: each pass, on each copy, `workline route reconcile` then
