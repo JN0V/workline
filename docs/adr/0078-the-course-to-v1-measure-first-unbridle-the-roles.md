@@ -932,7 +932,7 @@ inventory](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b54250
 - An Opus probe now: the writer on Opus at medium effort, the second
   reader on Sonnet; on five held-out tester cases (wl-2645 among
   them, since moved to the tune set;
-  [the tester on Opus](../research/models-measured.md#the-tester-on-opus-2026-12-14));
+  [the tester on Opus](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/models-measured.md#the-tester-on-opus-2026-12-14));
   3 runs each; on the maintainer's first subscription.
 - The full comparison in the "after" measure, once the lot's first
   parts merge (the subtest ids, T3 and T18; the budget and the caps;
@@ -1205,7 +1205,7 @@ One dated line per gate: measure, value, pass or fail.
   (the 6 cases left scored after the owner's ruling; among them the
   one [#2829](https://github.com/JN0V/workline/pull/2829) was written
   from, as [the course
-  re-read](../research/course-to-v1-2026-12/11-re-read-2026-12-09.md)
+  re-read](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/course-to-v1-2026-12/11-re-read-2026-12-09.md)
   records), product owner 7.50, reviewer 7.22, tester 5.32
   (7.08 on 12-09); 7 asked for each. Runs
   [48727624372](https://github.com/JN0V/workline/actions/runs/48727624372),
