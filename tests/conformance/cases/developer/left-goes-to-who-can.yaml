@@ -46,5 +46,5 @@ expect:
     issues:
       - id: 3
         comment-contains:
-          - "**For the product owner**, an issue to open or this one to change:\n\n- open a follow-up issue to cache the parsed config: found on the way"
+          - "**For the product owner**, an issue to open:\n\n- open a follow-up issue to cache the parsed config: found on the way"
           - "**For a person**:\n\n- port this to .github/workflows/ci.yml: only a person changes the CI workflows"
