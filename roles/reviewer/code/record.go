@@ -274,7 +274,7 @@ func standing(repo string, s Settings, st state, blocks []Block) ([]Block, []ver
 					why = "its cause is no longer found in what the change adds, removes or exposes"
 				}
 				answered = append(answered, verdict.Finding{Rule: "block-answered", Level: "info", Where: b.Where,
-					Message: fmt.Sprintf("the block %q of the %s lens, quoting `%s`, is taken as answered: %s; if it still holds, say so on the merge request", b.Title, b.Lens, wording.OneLineCut(b.Cause.Quote, 120), why)})
+					Message: fmt.Sprintf("the block %q of the %s lens, quoting `%s`, is taken as answered: %s; if it still holds, say so on the merge request", b.Title, b.Lens, wording.OneLine(b.Cause.Quote), why)})
 				continue
 			}
 			b.Where, b.Cause.Path = f.Where, f.Cause.Path
