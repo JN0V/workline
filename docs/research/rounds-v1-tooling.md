@@ -110,6 +110,16 @@ scripts/round-l.sh score ~/round-l --judge claude:opus@medium
   - A step that fails is said and the drive goes on; it exits 1 at its
     end. A copy whose work tree does not go back to `main` is skipped
     for that pass.
+  - Each pass prints a line a copy: each issue and merge request with
+    its number, state and labels, a merge request's branch; no title,
+    so a long one hides no other. A copy with none says so; one whose
+    list could not be read says so, its error kept in `<copy>/log/`.
+  - **Idle passes**: a pass where every copy's reconcile said `nothing
+    due` and neither sent a stale issue back to refine nor brought a
+    merge request's head up to date. A step that fails, or a copy
+    skipped, is never idle. After `--idle` of them in a row (6, 25 min
+    apart at 300 s), the drive says so once, until a pass moves again;
+    with `--stop-idle` it ends there. `--idle 0` says nothing.
 - **round.yaml** records the engine, its commit, and each copy: its
   commit, the `main` the chains start from, each issue with the replay
   cases that hold it.
