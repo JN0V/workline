@@ -8,7 +8,7 @@ sources:
   - internal/runner/apply.go
   - internal/runner/agent/claude.go
   - internal/line/issue/devmark
-checked: 8891b61fc
+checked: 2c8b787ef
 verified: agent:claude-code
 ---
 # The pull request

@@ -4,7 +4,7 @@ sources:
   - roles/tester/code/proof.go
   - internal/line/issue/testmark
   - internal/line/issue/devmark
-checked: b85f39148
+checked: 2c8b787ef
 verified: agent:claude-code
 ---
 # The pick
@@ -99,9 +99,12 @@ claim is a label, on every forge:
   alone leaves the issue in no state, off the line.
 - **No code, no pull request**: the comment says so, and when the issue
   is blocked for a person, its body unchanged
-  ([letting a claim go](#letting-a-claim-go)). An agent that lists why
-  in `.workline/left.yaml` is blocked at once, each item sent to who its
-  `to` names: a reason stated waits for nothing. Meanwhile the claim holds no Scope: an issue overlapping it
+  ([letting a claim go](#letting-a-claim-go)). An agent that lists a
+  reason for a person in `.workline/left.yaml` is blocked at once, each
+  item sent to who its `to` names: a reason stated waits for nothing.
+  A follow-up for the product owner alone states no reason: it is
+  sent, and the claim waits `claim-hours`, as when the agent lists
+  nothing. Meanwhile the claim holds no Scope: an issue overlapping it
   may be taken.
   - **A Draft already green**: a person may push to the tester's Draft
     (a guarded file too: the bounds on its pull request pass a person's commit, said)
