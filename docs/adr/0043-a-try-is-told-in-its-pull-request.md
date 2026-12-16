@@ -7,6 +7,8 @@
   (where a measure is recorded, what a role's status.md holds)
 - **Builds on:** [ADR-0018](0018-the-product-owner.md) (work to do is an
   issue); principles 3, 13, 14
+- **Amended:** 2026-12-16, [#3009](https://github.com/JN0V/workline/pull/3009):
+  the tried.md files left the tree, read at a fixed commit
 
 ## Context
 
@@ -34,12 +36,23 @@
   `.github/pull_request_template.md`;
   [GitLab](https://docs.gitlab.com/user/project/description_templates/),
   `.gitlab/merge_request_templates/Default.md`).
+- **Amended 2026-12-16**: nobody read the frozen pages, and a fixed
+  commit keeps them readable; [#3009](https://github.com/JN0V/workline/pull/3009)
+  took them out of the tree.
 
 ## Decision
 
-- **tried.md is frozen.** A note at its top says it is an archive, with
-  no new entry since 2026-10-13, and links here. Its entries stay as they
-  are: code comments, ADRs and docs cite them. No new tried.md anywhere.
+- **No tried.md in the tree.** The three tried.md files (the
+  [documentalist's](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/documentalist/docs/tried.md),
+  the [product owner's](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/product-owner/docs/tried.md),
+  the [reviewer's](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/reviewer/docs/tried.md); no
+  entry after 2026-10-13), the dated working papers of docs/research/,
+  the backlogs and the 1.0 runbook left the tree on 2026-12-16.
+- **They are read at commit
+  [6048ae72](https://github.com/JN0V/workline/tree/6048ae72ad325c3821041bdb7b542509d32bb9b4)**: code comments, ADRs
+  and docs link them by permalink to that commit. The 1.0 runbook is
+  issue [#3010](https://github.com/JN0V/workline/issues/3010). No new
+  tried.md anywhere.
 - **A try for real is told in the pull request's description**, under a
   heading `## Tried`: what was run, where, the numbers with their units,
   and what was not tried. The pull request is the evidence; status.md
@@ -66,9 +79,9 @@
   shared log, and an agent reads a short status.md.
 - **The evidence of a try lives on the forge**, as the issues do: moving
   to another forge means carrying the pull requests' descriptions, and a
-  clone alone no longer holds them. The tries before 2026-10-13 stay in
-  the repository.
+  clone alone no longer holds them. The tries before 2026-10-13 are in
+  the repository's history, at commit 6048ae72, not in its tree.
 - **status.md stays written by hand.** Missing derived from labelled
   issues and Built from the cases is a possible later step, not now.
 - **The committer's README** keeps its "Tried for real" section, history
-  as tried.md is; a new try goes to the pull request there too.
+  as tried.md was; a new try goes to the pull request there too.

@@ -49,8 +49,9 @@
 [ADR-0043](0043-a-try-is-told-in-its-pull-request.md):
 
 - **Criterion 3's result** is recorded in an ADR or docs/research/,
-  status.md linking to it; no longer in status.md or tried.md, which is
-  frozen.
+  status.md linking to it; no longer in status.md or tried.md, which
+  left the tree on 2026-12-16
+  ([ADR-0043's amendment](0043-a-try-is-told-in-its-pull-request.md#decision)).
 - **status.md holds** the summary, "To leave beta" with each criterion's
   proof as links, "Built" with its cases, and "Missing" as links to
   issues.
