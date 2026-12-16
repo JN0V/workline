@@ -106,7 +106,8 @@ rewrite it.
 - **The agent** gets the findings and the staged diff, and proposes one
   message, or a note that the commit should be split: then the verdict is
   `human`, and you split it.
-- **The rewrite is checked** by the same rules, and must keep every
+- **The rewrite is checked** by the same rules, but
+  `possible-internal-code`, which the agent judged. It must keep every
   trailer (`Co-Authored-By:`, `Refs:`…), your type, scope and breaking
   mark (unless the header was what was refused; it may add a scope), and
   add no `Workline-` trailer. Refused, it is asked once more, of a
