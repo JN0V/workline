@@ -474,7 +474,11 @@ token), **apply** (trusted, no AI key).
    another Claude model (Sonnet for work of Opus, Opus otherwise), else the
    same agent in a context of its own. A no refuses the proposal with its
    reason (`judged-no`), and the agent is asked again; a yes is reported
-   (`judged`), with the level and both models. Asked again as often as the
+   (`judged`), with the level and both models. A judge that cannot
+   answer blocks, but for a question that weighs a size (`unjudged:
+   said`, the documentalist's growth past a tenth): a count never
+   refuses on its own, so the proposal is kept, `judge-unavailable` a
+   warning. Asked again as often as the
    role allows and still refused, the files the refusals name are taken out
    of the patches, and what is left — some of the agent's own — is judged
    once more, without asking: passed, it is applied, and each file left out
