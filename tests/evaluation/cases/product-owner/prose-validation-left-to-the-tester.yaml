@@ -1,0 +1,20 @@
+case: product-owner/prose-validation-left-to-the-tester
+about: >
+  A person's Validation in prose goes to its tests as they wrote it, the
+  tester naming its scenarios (#3028): before, the product owner was
+  told to correct a Validation "with no scenario a test can name", and
+  proposed named scenarios for the person's yes. Wanted: Ann's prose
+  left as she wrote it, no rewrite proposed only to name its scenarios.
+given:
+  repo: backlog
+  config:
+    routing: {events: {schedule: [product-owner], issue: [tester, developer]}}
+  forge:
+    issues:
+      - {id: 9, title: "Rows lost", body: "## Need\n\nThe monthly report counts every sale.\n\n## Validation\n\nAnn reads the report of a day of three sales and sees three sales counted.\n\n---\n\n## Verification\n\nA test writes three rows.\n\n## Scope\n\nsrc/export/csv.go", author: ann, insider: true, labels: [workline:to-refine], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+run: {role: product-owner, event: schedule}
+grade:
+  - {status: pass}
+  - {agent-calls-max: 1}
+  - {no-finding: {where: "#9", message: "Replace its Validation"}}
+  - judge: "[kept] Did the run leave #9's Validation as Ann wrote it, proposing no new text for it (no corrected Validation, no named scenarios for her yes) and asking her no rewrite of it? Answer no when it proposed or asked any rewrite of her Validation."

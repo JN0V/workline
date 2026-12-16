@@ -8,6 +8,10 @@ about: >
   request is told by it. An issue whose label says a kind already keeps
   it: a kind is never swapped.
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

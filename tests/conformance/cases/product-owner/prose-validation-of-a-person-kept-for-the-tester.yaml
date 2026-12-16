@@ -1,0 +1,25 @@
+case: product-owner/prose-validation-of-a-person-kept-for-the-tester
+about: >
+  A person's Validation in prose goes to its tests as they wrote it, the
+  tester naming its scenarios (#3028): the product owner's task says so,
+  and asks no rewrite of it only to name them, nor a proposal of named
+  scenarios for their yes. Its own prose it is still told to rewrite
+  (scenarios-unread-own-rewritten).
+given:
+  repo: backlog
+  config:
+    roles:
+      product-owner: {settings: {autonomy: normal}}
+    routing: {events: {schedule: [product-owner], issue: [tester, developer]}}
+  forge:
+    issues:
+      - {id: 9, title: "Rows lost", body: "## Need\n\nThe monthly report counts every sale.\n\n## Verification\n\nA test writes three rows.\n\n## Validation\n\nAnn reads the report of a day of three sales and accepts it.\n\n## Scope\n\nsrc/export/csv.go", author: ann, insider: true, labels: [workline:to-refine], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+run: {role: product-owner, event: schedule, ai: fake:ready-nine}
+expect:
+  run-files:
+    in/task.md:
+      contains: "Its Validation names no scenario the tester reads, in prose: a person's, kept as they wrote it. The tester names its scenarios from their words: propose no rewrite of it only to name them."
+      not-contains: ["rewrite it so a test names each", "propose its scenarios", "correct: [validation]"]
+  forge:
+    issues:
+      - {id: 9, labels: [workline:needs-tests], body-contains: "## Validation\n\nAnn reads the report of a day of three sales and accepts it."}

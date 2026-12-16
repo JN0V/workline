@@ -1,17 +1,17 @@
 ---
 sources:
   - cmd/workline/cli.go#topHelp
-  - cmd/workline/main.go#setupCmd
-  - cmd/workline/main.go#doctorPrint
-  - cmd/workline/main.go#initCmd
-  - cmd/workline/main.go#docsCmd
-  - cmd/workline/main.go#reviewCmd
+  - cmd/workline/setup.go#setupCmd
+  - cmd/workline/doctor.go#doctorPrint
+  - cmd/workline/init.go#initCmd
+  - cmd/workline/docs.go#docsCmd
+  - cmd/workline/review.go#reviewCmd
   - cmd/workline/main.go#report
   - roles/committer/role.yaml#settings.internal-codes
   - roles/committer/role.yaml#settings.rewrite
   - roles/committer/role.yaml#settings.ai-max-seconds
   - roles/committer/role.yaml#personal
-checked: e81df7b34
+checked: 10dd995f0
 verified: agent:claude-code
 ---
 # Quickstart
@@ -73,8 +73,10 @@ workline review          # the reviewer reads this branch before you push
 ```
 
 `workline init --review` also puts the reviewer on each merge request;
-`--human-po yes` says a person is the Product Owner; `--autonomy` sets how
-far the roles go alone ([autonomy](autonomy.md)).
+`--human-po yes` says a person is the Product Owner, `no` that nobody is,
+so the product owner acts alone unless the project sets a default level;
+`--autonomy` sets that default, how far the roles go alone
+([autonomy](autonomy.md)).
 
 ### Try each role once, on a real repository
 

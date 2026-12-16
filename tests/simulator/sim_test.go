@@ -179,8 +179,12 @@ var traces = func() []trace {
 // developer, each woken by an issue's state, and the reviewer on a pull
 // request's line, its findings blocking as DomoticsCore's; the tester's and the
 // developer's settings the trial copy's, its g++ error shapes; go's for
-// the Go packages workline's own issues name.
+// the Go packages workline's own issues name. The product owner at normal,
+// the role's default the trial ran at (cautious since #3024).
 const config = `roles:
+  product-owner:
+    settings:
+      autonomy: normal
   tester:
     settings:
       test-command: tools/workline-tests.sh {report}
