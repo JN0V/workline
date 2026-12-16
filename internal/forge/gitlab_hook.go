@@ -22,10 +22,14 @@ import (
 // project's Settings → CI/CD → Pipeline trigger tokens show it.
 const TriggerDescription = "workline: the issue webhook"
 
-// isTrigger says whether a trigger token is workline's: its name, or
-// its name followed by what an older engine added to it.
+// oldTriggerDescription is the name an older engine gave its trigger
+// token, still read so that setup makes no second one. Never printed.
+const oldTriggerDescription = "workline: the issue webhook (ADR-0059)"
+
+// isTrigger says whether a trigger token is workline's: one of the two
+// names it ever gave one, exactly; a person's token named alike is theirs.
 func isTrigger(description string) bool {
-	return strings.HasPrefix(description, TriggerDescription)
+	return description == TriggerDescription || description == oldTriggerDescription
 }
 
 // IssueHook is a forge whose issue events can start the project's own

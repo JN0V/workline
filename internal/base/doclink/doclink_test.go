@@ -190,6 +190,10 @@ var outside = []struct {
 // workline's.
 var examples = []string{"docs/ROADMAP.md", "docs/example.md", "docs/guide.md", "docs/tech/auth.md"}
 
+// names are strings the code compares with what a forge holds, never
+// printed, each kept whole: the trigger token's name an older engine gave.
+var names = []string{"workline: the issue webhook (ADR-0059)"}
+
 // No string of the code, but the table's, links workline's repository,
 // names one of its pages or cites a record: every link a person reads
 // goes through the table, read at the binary's release.
@@ -234,6 +238,9 @@ func said(lit string) []string {
 	if err != nil {
 		s = lit
 	}
+	if slices.Contains(names, s) {
+		return nil
+	}
 	var out []string
 	for _, o := range outside {
 		for _, m := range o.re.FindAllStringSubmatch(s, -1) {
@@ -266,6 +273,8 @@ func TestSaid(t *testing.T) {
 		`"see https://github.com/JN0V/workline/issues/128"`:              1,
 		`"closes #14, after #13"`:                                        0,
 		`" (#NNNNN)"`:                                                    0,
+		`"workline: the issue webhook (ADR-0059)"`:                       0,
+		`"workline: the issue webhook (ADR-0059) and more"`:              1,
 	} {
 		if got := said(lit); len(got) != want {
 			t.Errorf("%s: %d said, want %d: %v", lit, len(got), want, got)
