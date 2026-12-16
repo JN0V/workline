@@ -61,14 +61,11 @@ func (st *state) verifierReads(runDir, repo string, s Settings) error {
 	if err != nil {
 		return err
 	}
-	if st.Issues, _ = readIssues(repo, closes(mr, msgs), s.IssueLinesMax); len(st.Issues) > 0 {
-		st.Beyond = beyondListed(mr, msgs)
-	}
-	st.People = peopleSaid(repo, st.Issues, s.IssueLinesMax)
-	st.Roles = rolesSaid(repo, s.IssueLinesMax)
-	if st.Testimony, _, err = testimony(repo, *st, mr, s.TestimonyLines); err != nil {
+	unread, cuts, err := st.readIntent(repo, mr, msgs, s)
+	if err != nil {
 		return err
 	}
+	st.advise(append(unread, cuts...)...) // what the verifier is not given is said, as on a run of the whole change
 	return writeJSON(filepath.Join(runDir, "in", "review-state.json"), st)
 }
 

@@ -24,6 +24,14 @@ flowchart LR
   and the other roles' answers on the merge request, each a role's
   word, never a person's. No first review: no lens nor judge reads a
   change before it.
+- **What is cut is said to you too**: past `issue-lines-max` or
+  `testimony-lines-max`, the review says what was cut, from how many
+  lines to how many, and the setting that raises it; the whole is on
+  the issue and the merge request. Said on each run the verifier reads,
+  a read again for a point it added included.
+- **A block taken for answered is said**: a block of an earlier review
+  whose quoted line the change no longer holds goes, and the review
+  says which, and why; say so on the merge request if it still holds.
 - **Reads**: with `claude`, the repository at the change's head, through
   read and search tools only (a read tree).
 - **Answers**: one note, `BLOCK <path>:<line> — why` (or `BLOCK #<n>`

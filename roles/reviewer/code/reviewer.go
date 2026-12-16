@@ -325,7 +325,9 @@ func prepare(runDir, repo string, s Settings) int {
 	st.Advisories = append(st.Advisories, notWhole(runDir, repo, s, base, head)...)
 	// What blocked the last review stands until a commit answers it (#326):
 	// a run with nothing new to read never turns it green.
-	st.Standing = standing(repo, s, st, rec.Blocks)
+	var answered []verdict.Finding
+	st.Standing, answered = standing(repo, s, st, rec.Blocks)
+	st.advise(answered...)
 	// A point the verifier added at a commit before the head is read again
 	// by it, whatever this run asks of the lenses (#2736); the rules first.
 	if !rulesHold {
@@ -379,31 +381,19 @@ func prepare(runDir, repo string, s Settings) int {
 	if err != nil {
 		return fail(err)
 	}
-	ids := closes(mr, msgs)
-	var unread []verdict.Finding
-	st.Issues, unread = readIssues(repo, ids, s.IssueLinesMax)
-	if len(st.Issues) > 0 {
-		st.Beyond = beyondListed(mr, msgs)
-	}
-	st.People = peopleSaid(repo, st.Issues, s.IssueLinesMax) // the reader's: a later ask holds, a waiver stands
-	st.Roles = rolesSaid(repo, s.IssueLinesMax)              // the reader's: the tester's answers, a role's word
-	// An issue cut is said once the lenses are asked to read it, with
-	// the testimony's: a change no lens reads says why, not what they
+	// The people's comments: a later ask holds, a waiver stands; the
+	// roles' answers: a role's word. Each cut is said once the reader is
+	// asked to read it: a change nobody reads says why, not what it
 	// would have read.
-	issueCuts := slices.DeleteFunc(slices.Clone(unread), func(f verdict.Finding) bool { return f.Rule != verdict.CutRule })
-	unread = slices.DeleteFunc(unread, func(f verdict.Finding) bool { return f.Rule == verdict.CutRule })
-	st.Advisories = append(st.Advisories, unread...)
+	unread, cuts, err := st.readIntent(repo, mr, msgs, s)
+	if err != nil {
+		return fail(err)
+	}
+	st.advise(unread...)
 	// One reader reads the change whole, in the repository at its head
 	// (docs/adr/0078 §2): no lens, no judge. Post leaves it its task
 	// (askVerifier); what it blocks on and warns of is the review.
-	var cut int
-	if st.Testimony, cut, err = testimony(repo, st, mr, s.TestimonyLines); err != nil {
-		return fail(err)
-	}
-	st.Advisories = append(st.Advisories, issueCuts...)
-	if cut > 0 {
-		st.Advisories = append(st.Advisories, cutSaid("", "what the author says (the commit messages, the merge request)", cut, s.TestimonyLines, "testimony-lines-max"))
-	}
+	st.advise(cuts...)
 	if err := errors.Join(writeJSON(filepath.Join(runDir, "in", "review-state.json"), st), writeJSON(filepath.Join(runDir, "in", "candidates.json"), candidates{})); err != nil {
 		return fail(err)
 	}
