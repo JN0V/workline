@@ -129,7 +129,7 @@ its opening:
 - **Marked ready** once every project check at its head is green, its
   Draft state and its checks are said again there.
 - **The engine's last description is kept in its record**, whole up to
-  20,000 characters, its digest always. Each round compares the live
+  20,000 bytes, its digest always. Each round compares the live
   description with it: the same, it is the engine's to rewrite; not the
   same, a person edited it. What they added below the engine's part, or
   the whole description when they edited that part, goes under

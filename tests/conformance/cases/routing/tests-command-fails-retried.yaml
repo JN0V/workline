@@ -1,0 +1,38 @@
+case: routing/tests-command-fails-retried
+about: >
+  The project's test command cannot run on the base (an SDK not found):
+  the tester stops before its agent, the command's error said. Its run
+  is a machine error, never a verdict on the issue nor a silence (#3030):
+  #3 keeps workline:needs-tests, its comment says the test command
+  cannot run, with its error, and when the tester runs again; its record
+  counts the error by its kind. The same reconcile run again starts
+  nothing: it says it waits until then. No agent asked.
+given:
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  env: {WORKLINE_CLOCK: "2026-11-05T08:00:00Z"}
+  config:
+    roles: {tester: {settings: {test-command: "echo 'SDK location not found' >&2; exit 1"}}}
+    routing: {events: {issue: [tester, developer]}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        labels: ["workline:needs-tests"]
+        body: "## Need\n\nWhen I total an order, I want to multiply a price by a count, so I need not add it up by hand.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n- **By zero:** Given the library, When I multiply 5 by 0, Then I get 0.\n\n---\n\n## Verification\n\nA test a scenario, in tests/.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n"
+run: {route: reconcile, open-merge-request: true, ai: "fake:tester-two-scenarios", then: again}
+expect:
+  agent-calls: 0
+  findings:
+    - {rule: state-wakes, level: info, where: "#3", message: "its state, tests, wakes the tester"}
+    - {rule: test-command-fails, message: "SDK location not found"}
+    - {rule: state-waits, level: info, where: "#3", message: "the tester's last run on it failed (setup): run again from 2026-11-05 08:10 UTC"}
+  no-findings: [{rule: machine-error-spent}]
+  not-pushed: [workline/tester/issue-3]
+  forge:
+    issues:
+      - id: 3
+        labels: ["workline:needs-tests"]
+        comment-contains: ["**workline's line** saw the tester's run on this issue fail (setup).", "the test command cannot run", "SDK location not found", "from 2026-11-05 08:10 UTC, 1 of 2 tries for this kind of error", "\"errors\":{\"by\":{\"setup\":1}"]
+        comment-lacks: ["blocks this issue"]

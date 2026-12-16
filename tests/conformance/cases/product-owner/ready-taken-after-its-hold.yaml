@@ -6,6 +6,10 @@ about: >
   quotes her answer again and says the ready was held; the agent checks
   the spec and proposes `ready` again: taken, never held twice.
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

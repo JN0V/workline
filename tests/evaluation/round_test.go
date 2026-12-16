@@ -52,7 +52,8 @@ type chain struct {
 	fresh            int    // the fresh tokens of every run on the issue or its merge requests
 	lastWords        string // the line's last comment on the issue, its first line
 	runs             []chainRun
-	lost             []string // its runs the engine dropped and no drive kept
+	kept             map[string]*result // the runs' results the drive kept, by run folder (keptResults)
+	lost             []string           // its runs the engine dropped and no drive kept
 }
 
 type chainRun struct {
@@ -203,6 +204,7 @@ func readChain(repo, name, main string, id int, kind string) (*chain, error) {
 		}
 	}
 	names := slices.Sorted(maps.Keys(byName)) // a run folder is named for when it started
+	ch.kept = keptResults(filepath.Join(filepath.Dir(repo), "log"))
 	onChain := func(t forge.Target) bool {
 		return t.Kind == "issue" && t.ID == id || t.Kind == "merge-request" && mine[t.ID]
 	}
@@ -262,9 +264,14 @@ func runCalls(dir string) []call {
 // runFor is the run a case is scored on, as a replay's result reads it,
 // or why there is none. The reviewer's: its last on the developer's merge
 // request, not its review of the issue's spec. A case run on an issue
-// (event issue or schedule, or none: the developer's): the role's last
-// run on the issue itself, never one of its runs on a merge request, as
-// the tester's frozen guard is. A case on another event is not scored.
+// (event issue or schedule, or none: the developer's): the role's runs on
+// the issue itself, never one of its runs on a merge request, as the
+// tester's frozen guard is. They are read as one, as a replay's one run
+// does all the role does on the issue: what the agent decided in one run,
+// what the role did by rule in a later one (ready, once the reviewer read
+// the spec). Their status is the last one's; their findings, notes, acts
+// and calls are all of theirs; their folder, the last one's. A case on
+// another event is not scored.
 func (ch *chain) runFor(c *caseFile) (*result, string) {
 	role := c.Run.Role
 	var want forge.Target
@@ -279,22 +286,67 @@ func (ch *chain) runFor(c *caseFile) (*result, string) {
 	default:
 		return nil, "not scored: the case runs the " + role + " on " + c.Run.Event + ", which the round does not pick a run for"
 	}
-	for i := len(ch.runs) - 1; i >= 0; i-- {
-		r := ch.runs[i]
-		if r.role != role || r.target != want {
-			continue
+	var runs []chainRun
+	for _, r := range ch.runs {
+		if r.role == role && r.target == want {
+			runs = append(runs, r)
 		}
-		res := &result{RunDir: r.dir, Calls: runCalls(r.dir)}
-		res.AgentCalls = len(res.Calls)
-		if v, err := verdict.Read(filepath.Join(r.dir, "out", "verdict.yaml")); err == nil {
-			res.Status = v.Status
-			for _, f := range v.Findings {
-				res.Findings = append(res.Findings, finding{Rule: f.Rule, Where: f.Where, Message: f.Message, Level: f.Level})
+	}
+	if len(runs) == 0 {
+		return nil, fmt.Sprintf("not reached: the %s never ran on %s:%d", role, want.Kind, want.ID)
+	}
+	if role == "reviewer" {
+		runs = runs[len(runs)-1:]
+	}
+	res := &result{}
+	for _, r := range runs {
+		one := ch.kept[filepath.Base(r.dir)]
+		if one == nil { // run by no drive: its verdict alone
+			one = &result{}
+			if v, err := verdict.Read(filepath.Join(r.dir, "out", "verdict.yaml")); err == nil {
+				one.Status = v.Status
+				for _, f := range v.Findings {
+					one.Findings = append(one.Findings, finding{Rule: f.Rule, Where: f.Where, Message: f.Message, Level: f.Level})
+				}
 			}
 		}
-		return res, ""
+		res.Status, res.RunDir = one.Status, r.dir
+		res.Findings = append(res.Findings, one.Findings...)
+		res.Notes = append(res.Notes, one.Notes...)
+		res.Applied = append(res.Applied, one.Applied...)
+		res.Calls = append(res.Calls, runCalls(r.dir)...)
 	}
-	return nil, fmt.Sprintf("not reached: the %s never ran on %s:%d", role, want.Kind, want.ID)
+	res.AgentCalls = len(res.Calls)
+	return res, ""
+}
+
+// keptResults are the runs' results the round's drive kept whole, each
+// step of its <copy>/log/*.json by its run folder's name: the engine's
+// own, as a replay reads it, with the findings of the acts a run applied
+// that its verdict.yaml does not hold.
+func keptResults(log string) map[string]*result {
+	kept := map[string]*result{}
+	files, _ := filepath.Glob(filepath.Join(log, "*.json"))
+	for _, f := range files {
+		data, err := os.ReadFile(f)
+		if err != nil {
+			continue
+		}
+		var line struct {
+			Steps []struct {
+				Result *result `json:"result"`
+			} `json:"steps"`
+		}
+		if json.Unmarshal(data, &line) != nil {
+			continue
+		}
+		for _, s := range line.Steps {
+			if s.Result != nil && s.Result.RunDir != "" {
+				kept[filepath.Base(s.Result.RunDir)] = s.Result
+			}
+		}
+	}
+	return kept
 }
 
 // scoreCase holds the chain to one replay case: the run runFor picks as
@@ -305,10 +357,16 @@ func scoreCase(t *testing.T, ch *chain, c *caseFile) string {
 	if res == nil {
 		return why
 	}
+	// As a replay's: runs whose agent never answered measure nothing of
+	// the role, and are never scored; but where they asked it nothing and
+	// still acted, by the role's rules alone, those acts are scored, said
+	// so.
+	byRule := false
 	if r := (&run{res: *res}); reached(r) == 0 {
-		// As a replay's: a run that never asked its agent measures
-		// nothing of the role, and is never scored.
-		return "not reached: " + strings.Join(strings.Fields(unreached(c, r)), " ")
+		if ownCalls(r) > 0 || len(res.Applied) == 0 {
+			return "not reached: " + strings.Join(strings.Fields(unreached(c, r)), " ")
+		}
+		byRule = true
 	}
 	work := t.TempDir()
 	repo := filepath.Join(work, "repo")
@@ -343,6 +401,9 @@ func scoreCase(t *testing.T, ch *chain, c *caseFile) string {
 	score := fmt.Sprintf("%d/%d", passed, passed+len(failed))
 	if len(skipped) > 0 {
 		score += fmt.Sprintf(", %d skipped", len(skipped))
+	}
+	if byRule {
+		score += ", by rule: no agent call, acts " + strings.Join(res.Applied, ", ")
 	}
 	if r.judgedBy != "" {
 		score += ", judged by " + r.judgedBy
@@ -601,6 +662,104 @@ func TestRunForCase(t *testing.T) {
 	c.Run.Role = "reviewer"
 	if res, why := ch.runFor(c); res != nil || why != "not reached: no merge request of the developer's to review" {
 		t.Errorf("the reviewer with no merge request: %+v, %q", res, why)
+	}
+}
+
+// TestScoreCaseReadiedByRule: Given a product owner's case on an issue,
+// When its chain is scored where the role's agent named the issue's code
+// in a first run and the role readied it by rule, with no agent call, in
+// a later one, Then the case is scored on both runs' acts; where the rule
+// run alone is left, it is scored, said by rule; where its agent was
+// asked and never answered, or it asked nothing and did nothing, it is
+// not reached.
+func TestScoreCaseReadiedByRule(t *testing.T) {
+	roundOutsideCI(t)
+	copyDir := t.TempDir()
+	repo := filepath.Join(copyDir, "repo")
+	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
+	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
+	for _, args := range [][]string{{"init", "-q", "-b", "main", repo}, {"-C", repo, "-c", "user.name=T", "-c", "user.email=t@example.invalid", "commit", "-q", "--allow-empty", "-m", "base"}} {
+		if out, err := exec.Command("git", args...).CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, out)
+		}
+	}
+	main, err := exec.Command("git", "-C", repo, "rev-parse", "HEAD").Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	id, err := (&forge.Local{Repo: repo}).Open("A bug", "It breaks.", []string{"bug", "workline:ready"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	live := filepath.Join(repo, ".git", "workline", "runs")
+	runYAML := fmt.Sprintf("role: product-owner\ntarget: {kind: issue, id: %d}\n", id)
+	asked, byRule := "20261216T065233.000000000-product-owner", "20261216T071116.000000000-product-owner"
+	for name, calls := range map[string]string{asked: `{"model":"m","tokens-in":100,"tokens-out":10}` + "\n", byRule: ""} {
+		dir := filepath.Join(live, name, "out")
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		files := map[string]string{"run.yaml": runYAML, "verdict.yaml": "status: pass\n"}
+		if calls != "" {
+			files["calls.jsonl"] = calls
+		}
+		for f, body := range files {
+			if err := os.WriteFile(filepath.Join(dir, f), []byte(body), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	// The drive's log: each run's result as the engine printed it, the
+	// findings of the acts it applied among them.
+	logs := map[string]string{
+		"20261216T065233Z-reconcile.json": fmt.Sprintf(`{"status":"pass","steps":[{"name":"product-owner","result":{"status":"pass","findings":[{"rule":"done","where":"#%d","message":"Named the code #%d is about: a.go"}],"agent-calls":1,"applied":["sources"],"run-dir":%q}}]}`,
+			id, id, filepath.Join(live, asked)),
+		"20261216T071116Z-reconcile.json": fmt.Sprintf(`{"status":"pass","steps":[{"name":"product-owner","result":{"status":"pass","findings":[{"rule":"done","where":"#%d","message":"Moved #%d to ready: the reviewer read its spec","level":"info"}],"agent-calls":0,"applied":["ready"],"run-dir":%q}}]}`,
+			id, id, filepath.Join(live, byRule)),
+		"20261216T071116Z-follow.json": `{"status":"pass","agent-calls":0,"applied":[],"run-dir":""}`,
+	}
+	if err := os.MkdirAll(filepath.Join(copyDir, "log"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for name, body := range logs {
+		if err := os.WriteFile(filepath.Join(copyDir, "log", name), []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	ch, err := readChain(repo, "kotlin", strings.TrimSpace(string(main)), id, "bug")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var c caseFile
+	kase := fmt.Sprintf(`case: product-owner/x
+run: {role: product-owner, event: schedule}
+grade:
+  - {status: pass}
+  - {finding: {where: "#%d", message: "Named the code"}}
+  - {finding: {where: "#%d", message: "Moved #%d to ready"}}
+  - {no-finding: {where: "#%d", message: "Asked #%d's reporter"}}
+`, id, id, id, id, id)
+	if err := yaml.Unmarshal([]byte(kase), &c); err != nil {
+		t.Fatal(err)
+	}
+	if got := scoreCase(t, ch, &c); got != "4/4" {
+		t.Errorf("both runs: %q, want 4/4", got)
+	}
+	all := ch.runs
+	ch.runs = all[1:]
+	if got, want := scoreCase(t, ch, &c), "3/4, by rule: no agent call, acts ready; finding: no finding"; !strings.HasPrefix(got, want) {
+		t.Errorf("the rule's run alone: %q, want it to start %q", got, want)
+	}
+	ch.kept[byRule].Applied = nil
+	if got := scoreCase(t, ch, &c); !strings.HasPrefix(got, "not reached: product-owner/x never reached its role's agent") {
+		t.Errorf("no call, nothing done: %q, want not reached", got)
+	}
+	ch.kept[byRule].Applied = []string{"ready"}
+	if err := os.WriteFile(filepath.Join(live, byRule, "out", "calls.jsonl"), []byte(`{"model":"m","failed":"claude: not found"}`+"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if got := scoreCase(t, ch, &c); !strings.Contains(got, "not reached") || !strings.Contains(got, "call failed: claude: not found") {
+		t.Errorf("its agent asked, never answered: %q, want not reached", got)
 	}
 }
 

@@ -743,8 +743,9 @@ func command(line string) asker {
 }
 
 // askerOf reads the judge's name: claude:<model>@<effort>, or cmd:<command>.
+// scripts/round-l.sh refuses another form before it scores, in these words.
 func askerOf(spec string) (asker, error) {
-	if line, ok := strings.CutPrefix(spec, "cmd:"); ok {
+	if line, ok := strings.CutPrefix(spec, "cmd:"); ok && line != "" {
 		return command(line), nil
 	}
 	rest, ok := strings.CutPrefix(spec, "claude:")
@@ -847,15 +848,15 @@ var judgeDir = regexp.MustCompile(`[^A-Za-z0-9.]+`)
 // run scores the findings file into out. What was judged is written even
 // when a judgement failed: the error names what was not.
 func run(findings, out, spec, cases string, parallel int) error {
+	ask, err := askerOf(spec)
+	if err != nil {
+		return err
+	}
 	defs, err := loadPoints()
 	if err != nil {
 		return err
 	}
 	runs, err := readFindings(findings)
-	if err != nil {
-		return err
-	}
-	ask, err := askerOf(spec)
 	if err != nil {
 		return err
 	}

@@ -1,6 +1,10 @@
 case: product-owner/refine-adds-missing-sections
 about: Refining, the engine adds the sections an issue lacks after its text, which stays — Need and Validation as drafts, marked so by a line a reader does not see, above a thematic break; the Scope below it, a Verification given left out, the tester's (ADR-0066) — gives its state the files Scope names, labels it to-refine, draft and proposed, and makes the label a person accepts drafts with; a Scope naming a file not in the commit is left out, the rest written.
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

@@ -1,4 +1,22 @@
-# Auditor — where it stands (2026-11-12)
+# Auditor — where it stands (2026-12-16)
+
+**For rc.1:**
+
+- **Status**: beta ([below](#to-leave-beta)).
+- **Held-out score**: no held-out score; the held-out set holds no
+  auditor case
+  ([the set](../../../docs/spec/conformance/heldout.md#sealed)). Its
+  six planted evaluation cases, on 2026-11-08: 6 of 6 earned every
+  point ([results.tsv](../../../tests/evaluation/results.tsv), rows
+  `6549cdd9`).
+- **Opt-in**: the whole role: a weekly job in the forge's CI, or
+  `workline sample` by hand
+  ([the weekly sample](../../../docs/weekly-sample.md)).
+- **A run**: one Opus call an act read, three more when its verdict
+  goes against the act (a panel of three models): 1.7k to 7.3k tokens
+  in, 0.01 to 0.05 USD at API prices, 4 to 27 s an act, rows of
+  2026-11-08; a week capped at 400000 tokens
+  (`sample: {ai-max-tokens}`).
 
 **In one line:** re-checks, each week, one in ten of every role's acts,
 per kind (`workline sample`): the docs the documentalist vouched for, the

@@ -3,16 +3,20 @@ sources:
   - scripts/seeds.sh
   - scripts/round-l.sh
   - tests/evaluation/round/main.go#prepareCopy
+  - tests/evaluation/round/main.go#seedsOf
+  - tests/evaluation/round/main.go#lineConfig
   - tests/evaluation/round/copies.yaml
   - tests/evaluation/round_test.go#TestRoundChains
   - tests/evaluation/round_test.go#scoreCase
-  - tests/evaluation/round_test.go#runFor
+  - tests/evaluation/round_test.go#chain.runFor
   - tests/evaluation/round_test.go#readChain
+  - tests/evaluation/round_test.go#keptResults
   - tests/evaluation/round_test.go#roundSummary
+  - tests/evaluation/meaning/main.go#askerOf
   - tests/simulator/check_test.go#seeds
   - tests/evaluation/fingerprint/fingerprint.go#New
   - tests/evaluation/fingerprint/apart_test.go#roundApart
-checked: b0a653626
+checked: eccf903f1
 verified: agent:claude-code
 ---
 # The tooling of the V1 rounds: seeds, Round L, the chain scorer (2026-12-14)
@@ -68,7 +72,7 @@ scripts/seeds.sh --seeds 20 --shards 2 HEAD    # a try
 ```sh
 scripts/round-l.sh prepare ~/round-l --candidate <commit>
 scripts/round-l.sh drive ~/round-l --ai claude --passes 60 --every 300
-scripts/round-l.sh score ~/round-l --judge claude:opus
+scripts/round-l.sh score ~/round-l --judge claude:opus@medium
 ```
 
 - **prepare** builds the engine at the candidate into `<dir>/bin`: the
@@ -79,8 +83,14 @@ scripts/round-l.sh score ~/round-l --judge claude:opus
   - its `origin` a bare repository beside it, `origin.git`: nothing is
     pushed to a real forge;
   - the project's own `.workline/config.yaml` at that commit, with
-    `forge: local` and `merge: {autonomy: normal}` set over it, so a
-    bug merges by policy ([the line with no forge](../local-line.md));
+    set over it:
+    - `forge: local` and `merge: {autonomy: normal}`, so a bug merges
+      by policy ([the line with no forge](../local-line.md));
+    - the product owner's `acts.ask.wait: 30m`, so a bug's question
+      with no answer gets the role's assumption, and its drafts are
+      taken as written, within a drive of 60 passes 5 minutes apart;
+      the default 24 h outlasts it
+      ([how long a question waits](../../roles/product-owner/docs/settings.md#how-long-a-question-waits));
   - its own git hooks, handing over to the candidate, never to the
     person's installed engine;
   - its three issues opened at `workline:to-refine`, under their real
@@ -102,6 +112,16 @@ scripts/round-l.sh score ~/round-l --judge claude:opus
   - A step that fails is said and the drive goes on; it exits 1 at its
     end. A copy whose work tree does not go back to `main` is skipped
     for that pass.
+  - Each pass prints a line a copy: each issue and merge request with
+    its number, state and labels, a merge request's branch; no title,
+    so a long one hides no other. A copy with none says so; one whose
+    list could not be read says so, its error kept in `<copy>/log/`.
+  - **Idle passes**: a pass where every copy's reconcile said `nothing
+    due` and neither sent a stale issue back to refine nor brought a
+    merge request's head up to date. A step that fails, or a copy
+    skipped, is never idle. After `--idle` of them in a row (6, 25 min
+    apart at 300 s), the drive says so once, until a pass moves again;
+    with `--stop-idle` it ends there. `--idle 0` says nothing.
 - **round.yaml** records the engine, its commit, and each copy: its
   commit, the `main` the chains start from, each issue with the replay
   cases that hold it.
@@ -121,6 +141,13 @@ scripts/round-l.sh score ~/round-l --judge claude:opus
 - **An issue's body** is the one the first role read: the product
   owner's case when there is one, as the person opened it; else the
   tester's or the developer's, refined.
+- **A body that asks for a live forge**: Go's 2077 and 2143 asked for
+  a run on clones of DomoticsCore and TraceGlass, and a check on a
+  sandbox. A developer on a copy cannot do either and leaves the chain
+  open for a person. Their bodies are issue files
+  (`tests/evaluation/round/issues/`), the recorded ones less those
+  lines; their replay cases still score the chains, and read their
+  own bodies as recorded.
 - **Python**: no replay case is Python. httpx is the Python project
   [the documentalist's study](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/documentalist-genericity.md) read, at
   0.28's time. Its three issues are written from a real issue and two
@@ -129,7 +156,7 @@ scripts/round-l.sh score ~/round-l --judge claude:opus
   count for the bars, not against judgements. The Python copy of
   2026-11-11 was another project; its issues are not kept.
 - **Bugs**: 10 of 12. A task and an enhancement wait for a person's
-  yes, as they would anywhere.
+  yes, as they would anywhere, whatever the wait.
 
 ## 3. The chain scorer: `round-l.sh score`
 
@@ -138,17 +165,31 @@ round's folder, then the meaning scorer on the reviewer's findings.
 
 - **Borrowed**: the replay harness's `grade`, with its `sh` checks and
   `judge` points, its judge (`WORKLINE_JUDGE`), its rule that a run
-  that never asked its agent is not scored; `readReview` and
+  whose agent never answered is not scored; `readReview` and
   `keepFindings` for the reviewer's findings; the meaning scorer
   (`tests/evaluation/meaning`) and its points.
+- **The judge**, `--judge`: `claude:<model>@<effort>` or
+  `cmd:<command>`, the forms the meaning scorer reads
+  (`claude:opus@medium` is its own default); another is refused at
+  once, exit 3, before a test runs. With none, the default, the points
+  are skipped, said so.
 - **A chain in the place of a replay run**:
   - the run scored, picked by the case's `run`:
     - the reviewer's: its last run on the developer's merge request,
       not its review of the issue's spec;
     - a case on the issue (event `issue` or `schedule`: the tester's,
-      the product owner's; or none: the developer's): the role's last
-      run whose target is the issue itself, never one of its runs on a
-      merge request, as the tester's frozen guard is;
+      the product owner's; or none: the developer's): the role's runs
+      whose target is the issue itself, never one of its runs on a
+      merge request, as the tester's frozen guard is. They are read as
+      one, as a replay's single run does all the role does on the
+      issue: the agent's acts in a first run, the role's own by rule in
+      a later one (ready, once the reviewer read the spec). The status
+      is the last run's; the findings, notes, acts and calls are all
+      of theirs;
+    - each run read from the result the drive kept in `<copy>/log`, as
+      the engine printed it: it holds the findings of the acts the run
+      applied, which its `verdict.yaml` does not; a run no drive kept,
+      from its `verdict.yaml`;
     - a case on another event: not scored, said so;
   - the copy's `workline/*` branches in an `origin.git` beside a clone,
     `main` at the chain's start;
@@ -161,8 +202,12 @@ round's folder, then the meaning scorer on the reviewer's findings.
     which of the maintainer's points they state. Its points by place
     are left out: they place the defect in the case's change, not in
     the chain's.
-  - a role that never ran where its case runs, or ran there with no
-    agent call: **not reached**, never 0.
+  - a role that never ran where its case runs, or whose agent was
+    asked there and never answered, or that asked it nothing and did
+    nothing: **not reached**, never 0;
+  - a role that asked its agent nothing there but acted by its rules
+    alone (it readied the issue): its checks are scored, the row says
+    `by rule: no agent call` and the acts.
 - **The bars**, in `score/summary.md`:
   - reviewed and green: the developer's merge request, the line's
     verdict `pass` on its last head (the bar: 11 of 12);

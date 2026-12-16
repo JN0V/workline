@@ -98,8 +98,7 @@ func (rd *reader) developerMaterial(a *Act, m *material) string {
 	if err != nil {
 		return fmt.Sprintf("the diff of %.7s cannot be read", a.Commit)
 	}
-	diff = cutDiff(diff)
-	m.items = append(m.items, issueItem(is), item{name: "diff", text: diff, full: diff})
+	m.items = append(m.items, issueItem(is), diffItem(diff))
 	if d.record.Proof != nil {
 		proof := devmark.ProofLines(*d.record.Proof, d.record.Caps)
 		m.items = append(m.items, item{name: "proof", text: proof, full: proof})

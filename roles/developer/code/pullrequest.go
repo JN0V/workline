@@ -149,6 +149,9 @@ func describe(a devmark.Act, ready bool, sub Subjects, h atHead, left []string, 
 	var b strings.Builder
 	persons, others := refusals(a.Refused)
 	left, next := followUps(left)
+	if all := catchAll(a.Refused); all != "" { // said once, above the files it refused
+		persons = slices.Insert(persons, 0, strings.ToUpper(all[:1])+all[1:]+".")
+	}
 	left = slices.Concat(persons, left)
 	kept, unread := said, a.Unread
 	if len(left) == 0 {

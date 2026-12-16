@@ -178,6 +178,34 @@ func SetProjectAutonomy(repo, level string) (string, bool, error) {
 		"Each role's autonomy unless it sets its own: cautious, normal or enterprising; the merge keeps merge: {autonomy: …}. "+doclink.URL(doclink.Autonomy))
 }
 
+// ProjectAutonomy is the project's default level, the top-level
+// `autonomy` of its .workline/config.yaml: "" when none is set.
+func ProjectAutonomy(repo string) (string, error) {
+	return levelAt(repo)
+}
+
+// Autonomy is the product owner's own level, its
+// `roles.product-owner.settings.autonomy`: "" when none is set.
+func Autonomy(repo string) (string, error) {
+	return levelAt(repo, "roles", "product-owner", "settings")
+}
+
+// levelAt reads `autonomy` under the keys named: "" when it is not set.
+func levelAt(repo string, under ...string) (string, error) {
+	c, err := readConfig(repo)
+	if err != nil {
+		return "", err
+	}
+	m := c.doc.Content[0]
+	for _, key := range under {
+		m = value(m, key)
+	}
+	if v := value(m, "autonomy"); v != nil && v.Kind == yaml.ScalarNode && v.Tag != "!!null" {
+		return v.Value, nil
+	}
+	return "", nil
+}
+
 // setLevel sets `autonomy` under the keys named, made when missing.
 func setLevel(repo string, under []string, level, comment string) (string, bool, error) {
 	c, err := readConfig(repo)

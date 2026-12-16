@@ -9,7 +9,7 @@ given:
   config:
     roles:
       product-owner:
-        settings: {acts: {kind: {max: 1}}}
+        settings: {autonomy: normal, acts: {kind: {max: 1}}}
   forge:
     issues:
       - {id: 9, title: "Rows lost on export", body: "The export loses the last row.", author: ann, insider: true, labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}

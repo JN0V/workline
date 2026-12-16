@@ -12,7 +12,9 @@ given:
   setup:
     - "git checkout -q main && printf 'mul() { echo $(($1 * $2)); }\n' >> lib.sh && git commit -qam 'fix: multiply'"
   config:
-    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    roles:
+      tester: {settings: {test-command: "sh run-tests.sh {report}"}}
+      product-owner: {settings: {autonomy: normal}}
     routing: {events: {issue: [product-owner, tester]}}
   forge:
     sub-issues: true

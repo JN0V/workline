@@ -1,0 +1,25 @@
+case: product-owner/refine-scope-sources-cut-said
+about: "A refine whose Scope names seven files of the repository: the product owner keeps the first five as the code its later runs read, and says so where the person reads its run, naming the five kept and the two left out, never a silent drop."
+given:
+  repo: backlog
+  setup:
+    - "for f in a b c d e f g; do printf 'package export\\n\\n// Col%s writes a column.\\nfunc Col%s() {}\\n' $f $f > src/export/$f.go; done && git add . && git commit -qm 'feat: one file a column'"
+  forge:
+    issues:
+      - id: 9
+        comments: ["```yaml\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]
+        title: Rows lost
+        body: "## Need\n\nThe monthly report counts every sale. Its columns are written in src/export/a.go, src/export/b.go, src/export/c.go, src/export/d.go, src/export/e.go, src/export/f.go and src/export/g.go.\n\n## Validation\n\n- **A known day:** Given a day of three sales, When Ann opens it, Then she counts three."
+        author: ann
+        insider: true
+        labels: [workline:to-refine]
+run: {role: product-owner, event: schedule, ai: fake:refine-scope-seven-files}
+expect:
+  agent-calls: 1
+  findings:
+    - {rule: sources-cut, level: warn, where: "#9", message: "names 7 files; the first 5 are kept as the code its runs read: src/export/a.go, src/export/b.go, src/export/c.go, src/export/d.go, src/export/e.go; left out: src/export/f.go, src/export/g.go"}
+  forge:
+    issues:
+      - id: 9
+        body-contains: "- src/export/g.go"
+        comment-contains: "Not read for it again: `src/export/f.go`, `src/export/g.go`, past the first 5 files its Scope names, kept as the code its runs read."

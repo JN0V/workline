@@ -55,8 +55,8 @@ The agent is a choice: none, `claude`, or `cmd:<any command>`.
     out, and said;
   - an outside reporter's comment never a person's.
 - **Bounded**: 40,000 characters for all the comments, the newest
-  first; the latest person's comment is always given whole, what is
-  left out said.
+  first; the latest person's comment is always given whole, however
+  long, what is left out said.
 - **The latest comment of a person of the project is named**. What it
   weighs against the body, the role's
   [instruction](../prompts/instruction.md) says: where they disagree,
