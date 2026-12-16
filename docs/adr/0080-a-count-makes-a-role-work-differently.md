@@ -148,7 +148,8 @@
 - **2026-12-16**: wl-2384 moved to the tune set on the owner's ruling
   of that day
   ([heldout.md](../spec/conformance/heldout.md#moved-to-the-tune-set));
-  a held-out measure for §5 is to be named.
+  a held-out measure for §5 is to be named
+  ([#3006](https://github.com/JN0V/workline/issues/3006)).
 
 ## Not chosen
 
