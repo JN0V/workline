@@ -77,7 +77,7 @@ func prepareSpec(runDir, repo string, s Settings) int {
 	if err != nil {
 		return fail(err)
 	}
-	st := state{Head: head, From: head, Base: head, Spec: &sp}
+	st := state{Head: head, From: head, Base: head, Spec: &sp, Advisories: renamedSaid(s)}
 	if cut > 0 {
 		st.Advisories = append(st.Advisories, specCut(sp, cut, s))
 	}
@@ -107,7 +107,7 @@ func prepareSpecs(runDir, repo string, s Settings, head string) int {
 	if !ok {
 		return code
 	}
-	run := state{Head: head, From: head, Base: head, Advisories: q.said, Stops: q.stops, Stopped: q.stopped, Waits: q.rest}
+	run := state{Head: head, From: head, Base: head, Advisories: append(renamedSaid(s), q.said...), Stops: q.stops, Stopped: q.stopped, Waits: q.rest}
 	var subs []state
 	for k := range q.read {
 		sp := q.read[k]
@@ -229,14 +229,15 @@ func askSpec(runDir, repo string, s Settings, st *state) (asked bool, err error)
 	if slices.ContainsFunc(st.Lenses, func(l string) bool { return read[l].Needs == "code" }) {
 		material += code
 	}
-	floor := ""
-	if s.FinderFloor {
-		each := ""
-		if st.Together {
-			each = " for each lens"
-		}
-		floor = fmt.Sprintf("\nLook for at least %d candidates%s before you stop; then give only those whose cause you can quote, important or nit as each deserves.\n", candidatesFor(len(material)), each)
+	each := ""
+	if st.Together {
+		each = " for each lens"
 	}
+	floor := ""
+	if s.FinderHint {
+		floor = fmt.Sprintf("\nA spec of this size holds about %d candidates%s: a hint, never a quota. Stop sooner when nothing more is there, go past it when there is; then give only those whose cause you can quote, important or nit as each deserves.\n", candidatesFor(len(material)), each)
+	}
+	floor += weighAtSaid(s)
 	write := func(name, task string) error {
 		dir := filepath.Join(runDir, "in", "parts", name)
 		if err := os.MkdirAll(dir, 0o755); err != nil {
@@ -510,4 +511,22 @@ func answersScenario(line, name string) bool {
 	}
 	r, _ := utf8.DecodeRuneInString(rest)
 	return !unicode.IsLetter(r) && !unicode.IsDigit(r)
+}
+
+// weighAtSaid tells a spec's lenses how many findings and questions for a
+// person a review usually holds: past them, they weigh which matter most
+// and say in a note what they left. A number at 0 is not said.
+func weighAtSaid(s Settings) string {
+	var counts, names []string
+	if s.FindingsWeighAt > 0 {
+		counts, names = append(counts, fmt.Sprintf("%d findings", s.FindingsWeighAt)), append(names, "findings-weigh-at")
+	}
+	if s.QuestionsWeighAt > 0 {
+		counts, names = append(counts, fmt.Sprintf("%d questions for a person", s.QuestionsWeighAt)), append(names, "questions-weigh-at")
+	}
+	if len(counts) == 0 {
+		return ""
+	}
+	return fmt.Sprintf("\nA review of a spec usually holds no more than %s (%s). Past that, weigh which matter most and give those; then one `note` saying what you left and why. None you give is cut.\n",
+		strings.Join(counts, " and "), strings.Join(names, ", "))
 }

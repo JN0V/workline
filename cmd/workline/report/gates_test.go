@@ -64,7 +64,7 @@ func TestGatesShown(t *testing.T) {
 		"- **`vet`** did not pass",
 		"- **`errcheck`**, 4 new: `a.go:1`, `a.go:2`, `a.go:3`, …. Error return value of `os.Remove` is not checked @\u200bsomeone &lt;b&gt;",
 		"- **`rule09`**, 1 new: `b.go:9`",
-		"- 4 more rules, 4 findings, not listed here: the reviewer's `findings-max` (10)",
+		"- 4 more rules, 4 findings, not listed here: the reviewer's `findings-weigh-at` (10)",
 		"the check [workline gates](https://github.com/o/r/runs/7)",
 	} {
 		if !strings.Contains(c, want) {

@@ -183,7 +183,7 @@ its measure in
   `judge-no-quote-not-found-shown-not-verified`,
   `judge-unsure-shown-not-verified`.
 - **Warn until measured, `ai-findings` by lens, caps**:
-  `new-ai-rules-warn`, `ai-findings-*`, `findings-capped-rest-counted`,
+  `new-ai-rules-warn`, `ai-findings-*`, `reader-findings-past-weigh-at-all-shown`,
   `agent-unreachable-is-blocked-external`.
 - **A blocked merge request still gets the comment**: `blocked-run-*`,
   `rules-block-still-comments`.
@@ -202,7 +202,7 @@ its measure in
 - **Intent, claims, a decision for a person, the diff alone, the finder
   floor**: `intent-*`, `claim-contradicted-is-a-finding-on-the-line`,
   `merge-request-body-given-as-testimony`, `decision-*`, `diff-alone-*`,
-  `finder-floor-nothing-found-is-clean`.
+  `spec-lens-weighs-past-findings-weigh-at`.
 - **Simplicity, warns when kept**: more than the issue needs, against
   it, judged; a finding its judge keeps warns and is asked of the
   developer, one it cannot tell is a nit

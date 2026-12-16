@@ -32,6 +32,7 @@ import (
 type Verified struct {
 	Added    []string `json:"added,omitempty"`     // where — why: it blocks
 	Warned   []string `json:"warned,omitempty"`    // where — why: it warns
+	Left     []string `json:"left,omitempty"`      // what it left past findings-weigh-at, and why
 	NoAnswer string   `json:"no-answer,omitempty"` // why it gave none
 }
 
@@ -100,7 +101,7 @@ func askVerifier(runDir, repo string, v *Review) {
 		shownDiff, all, left, past := cutChange(diff, s.DiffLinesMax, chars)
 		task := fmt.Sprintf("# The change to review\n\nThe commits %s..%s. %s\n\n%s\n%s\n%s\n%s\n## The change\n\n```diff\n%s```\n",
 			wording.Short(st.Base), wording.Short(st.Head), where, st.Testimony, whatFor(st.Issues, st.Beyond), st.People, st.Roles, shownDiff)
-		task += ignoredSaid(ignored, errIgnored, names, canRead)
+		task += ignoredSaid(ignored, errIgnored, names, canRead) + leftSaid(s)
 		if all > 0 { // what is not shown whole is named
 			read := "Read each in the repository at the head, against the base."
 			if !canRead {
@@ -205,7 +206,7 @@ func verified(runDir, why string) int {
 // variant. unread are holds in another form, or as a heading over a
 // place, never dropped in silence (docs/verifier.md).
 func readLines(said string, vf *Verified) (clean bool, unread []string) {
-	to := map[string]*[]string{"BLOCK": &vf.Added, "WARN": &vf.Warned}
+	to := map[string]*[]string{"BLOCK": &vf.Added, "WARN": &vf.Warned, "LEFT": &vf.Left}
 	var last *string // the item a reason's next line runs on
 	heading := ""    // a block's heading, waiting for the line naming its place
 	for _, l := range strings.Split(said, "\n") {
@@ -450,22 +451,22 @@ func applyVerifier(runDir, repo string, v *Review) error {
 		}
 		changed = true
 	}
-	// Its warnings within findings-max, its holds first and never cut;
-	// the rest counted in the summary.
-	room := len(vf.Warned)
-	if s.FindingsMax > 0 {
-		room = max(min(room, s.FindingsMax-len(vf.Added)), 0)
-	}
 	// Each an Important that warns: owed an answer before the merge, never
 	// a fix (the maintainer, 2026-12-10), so the developer's round asks it
-	// and the merge policy holds on it, as on any Important warning.
-	for _, a := range vf.Warned[:room] { // never held on: not kept in the record
+	// and the merge policy holds on it, as on any Important warning. None
+	// is cut: past findings-weigh-at, the reader weighed them, and says
+	// what it left (its LEFT lines).
+	for _, a := range vf.Warned { // never held on: not kept in the record
 		where, reason := addedOf(a)
 		v.Findings = append(v.Findings, verdict.Finding{Rule: verifierLens, Where: where, Level: "warn", Message: "Important: " + reason})
 		changed = true
 	}
-	if left := len(vf.Warned) - room; left > 0 {
-		v.Summary += fmt.Sprintf("; %d more %s of the reader's not shown, past findings-max", left, wording.Plural(left, "warning", "warnings"))
+	if n := len(vf.Added) + len(vf.Warned); s.FindingsWeighAt > 0 && n > s.FindingsWeighAt {
+		v.Summary += fmt.Sprintf("; %d findings of the reader's, past findings-weigh-at (%d), each shown", n, s.FindingsWeighAt)
+		changed = true
+	}
+	for _, l := range vf.Left {
+		v.Summary += "; the reader left " + wording.OneLineCut(strings.TrimLeft(l, "—–-: "), 300)
 		changed = true
 	}
 	if changed {
@@ -748,4 +749,15 @@ func cutChange(diff string, max, chars int) (shown string, all int, left []strin
 		left = append([]string{midway}, left...)
 	}
 	return strings.Join(lines[:at], "") + "\n(the change is cut here, past " + past + ": the files named below are not shown whole)\n", len(lines), left, past
+}
+
+// leftSaid tells the reader how many findings a review usually holds:
+// past it, it weighs which matter most and says what it left; none of
+// what it gives is cut. "" at 0.
+func leftSaid(s Settings) string {
+	if s.FindingsWeighAt <= 0 {
+		return ""
+	}
+	return fmt.Sprintf("\n## Past %d findings\n\nA review rarely holds more than %d lines of BLOCK and WARN together (findings-weigh-at). Past that, weigh which matter most before the merge and give those, every BLOCK among them; then, for the warnings you leave, one line `LEFT — <how many, which, and why>`. Nothing you give is cut.\n",
+		s.FindingsWeighAt, s.FindingsWeighAt)
 }

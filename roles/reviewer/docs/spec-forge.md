@@ -46,8 +46,9 @@ routing:
   ([#433](https://github.com/JN0V/workline/issues/433)), its priorities
   read where the product owner's settings say the project keeps them
   ([settings](../../product-owner/docs/settings.md#priority-and-effort)):
-  - each read as one alone: its lens call, its judges, its caps
-    (`findings-max`, `questions-max`), its comment;
+  - each read as one alone: its lens call, its judges, its counts
+    (`findings-weigh-at`, `questions-weigh-at`: past them, the lens
+    weighs and says what it left), its comment;
   - the rest wait, named in one finding (`spec-waits`), and come first
     at the next run unless the backlog puts another before them;
   - the run's tokens spent, the specs after are not read: nothing
