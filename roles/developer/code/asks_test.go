@@ -3,6 +3,8 @@ package developer
 import (
 	"strings"
 	"testing"
+
+	"github.com/JN0V/workline/internal/line/issue/devmark"
 )
 
 // Given a list of what is left whose items name their owner in `to`,
@@ -76,5 +78,23 @@ func TestLeftPlainItemsStillRead(t *testing.T) {
 	want := []string{leftLead + "what is left: why", leftLead + "GitLab, same change: not made"}
 	if !ok || strings.Join(got, "\n") != strings.Join(want, "\n") {
 		t.Errorf("read %v, %v, want %v", got, ok, want)
+	}
+}
+
+// Given what is left at a review round, When its description is written,
+// Then a follow-up for the product owner keeps `Closes` and is listed
+// below; an item for a person beside it makes `Part of`, it alone on top.
+func TestFollowUpKeepsTheIssueClosing(t *testing.T) {
+	a := devmark.Act{Issue: 3}
+	next := leftLeadOwner + "cache the parsed config: found on the way"
+	open := leftLead + "By zero: not built yet"
+	only := describe(a, false, Subjects{}, atHead{Round: 1}, []string{next})
+	if !strings.HasPrefix(only, "Closes #3\n") || !strings.Contains(only, "\n## "+FollowUpHeading+"\n\n") || !strings.Contains(only, next) || strings.Contains(only, LeftHeading) {
+		t.Errorf("a follow-up alone, its description:\n%s", only)
+	}
+	both := describe(a, false, Subjects{}, atHead{Round: 1}, []string{open, next})
+	top, _, _ := strings.Cut(both, "## Changes")
+	if !strings.HasPrefix(both, "Part of #3\n") || !strings.Contains(top, open) || strings.Contains(top, next) || !strings.Contains(both, next) {
+		t.Errorf("a part left beside a follow-up, its description:\n%s", both)
 	}
 }
