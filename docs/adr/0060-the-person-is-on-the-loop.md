@@ -141,8 +141,11 @@ The kind is the forge's ([ADR-0039]): bug, feature, task.
     base, which removes any doubt ([ADR-0055], proof kind `new-tests`);
   - then fixed; it merges by the policy once every gate passes.
 - **A bug that cannot be reproduced**: its reporter is asked, with the
-  same delay as a question. No answer: Blocked, reason "not reproduced"
-  ([ADR-0059]). Never turned into a feature, never fixed blind.
+  same delay as a question. No answer: the product owner weighs it —
+  its steps rewritten from what is known, a longer wait, or Blocked,
+  reason "not reproduced" ([ADR-0059]), when a person must decide.
+  Never turned into a feature, never fixed blind. *Amended 2026-12-16:
+  the owner's decision that a clock opens a judgement, never an act.*
 - **A bug fix is never a feature**, whatever its size.
 - **A task** waits for a person's yes, as a feature does
   ([amended 2026-11-03](#amendment-2026-11-03-a-task-waits-as-a-feature);
