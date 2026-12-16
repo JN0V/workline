@@ -1,0 +1,8 @@
+# The product owner answers a finding on #9's text on top with a
+# description, as an older engine asked, and the Scope it holds already.
+- refine:
+    issue: 9
+    description: "Exporting a big day is slow: each row costs three times what it should."
+    scope: "- `src/export/csv.go`: `WriteRows`."
+    sources: [src/export/csv.go]
+    why: "The reviewer found the text on top in code words."
