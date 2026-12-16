@@ -15,6 +15,7 @@ import (
 	"fmt"
 	"slices"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/JN0V/workline/internal/base/verdict"
@@ -65,7 +66,7 @@ func startDue(res *Result, cfg *routing.Config, f forge.Forge, spec string, o ru
 				Message: fmt.Sprintf("due, past reconcile-max (%d) this run: the next run starts it", cfg.ReconcileMax)})
 			continue
 		}
-		if d.step != nil && d.step.next != "" && cfg.Limit(d.step.next) > 0 {
+		if d.step != nil && d.step.next != "" && !d.step.judged && cfg.Limit(d.step.next) > 0 {
 			why, _, err := waits(cfg, b, d.step.from, issues[d.at], d.step.since, &issues, t)
 			if err != nil {
 				res.Status = worst(res.Status, verdict.Block)
@@ -73,11 +74,29 @@ func startDue(res *Result, cfg *routing.Config, f forge.Forge, spec string, o ru
 				continue
 			}
 			if why != "" {
+				// Full since its step was found due, by the steps of this
+				// run: the product owner weighs it, as any step into a
+				// state at its WIP number (decide).
 				res.Findings = slices.DeleteFunc(res.Findings, func(f verdict.Finding) bool { return f.Rule == "state-wakes" && f.Where == where })
-				if w := waiting(res, d.step.from, why, d.step.rec, where, id); w != nil && !list {
-					keepState(res, cfg, f, spec, o, *w, "")
+				holds := strings.TrimSuffix(why, roomSuffix(d.step.from))
+				wf := wipFacts(d.step.from, issues[d.at], d.step.write.Record.Labeled, holds)
+				switch w, ask := weighOn(res, cfg, d.step.rec, d.step.rec.State != "", d.step.from, id, issues[d.at].Body, wf); {
+				case ask != nil:
+					d.step = ask
+				case w != nil && w.Answer == WeighGo:
+					res.Findings = append(res.Findings, verdict.Finding{Rule: "state-wakes", Level: "info", Where: where,
+						Message: fmt.Sprintf("its state, %s, wakes the %s: %s", d.step.from.Name, d.step.role, judgedWhy(holds, w))})
+				default:
+					if w != nil && w.Answer == WeighWait {
+						why = judgedWhy(holds, w) + roomSuffix(d.step.from)
+					}
+					// A person's answer is read at the issue's own step,
+					// which blocks it: here it waits meanwhile.
+					if w := waiting(res, d.step.from, why, d.step.rec, where, id); w != nil && !list {
+						keepState(res, cfg, f, spec, o, *w, "")
+					}
+					continue
 				}
-				continue
 			}
 		}
 		*started++

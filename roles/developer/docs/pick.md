@@ -140,12 +140,11 @@ on any event, with or without an agent:
     ran on (`issue-passed`); a change to its body frees it.
 - **Its pull request gone, the same body**: merged `Part of #n`, a part
   left for a person, or closed by a person. One workline closed (main
-  changed its lines) is built again. Past `claim-hours`, the line takes
-  the claim's label off and blocks the issue for a person, the reason
-  written (`no-code-spent`,
-  [#1120](https://github.com/JN0V/workline/issues/1120)).
-  - A developer's run keeps that claim (`claim-left-to-line`): the line
-    alone decides the block.
+  changed its lines) is built again. Past `claim-hours`, the product
+  owner weighs what is left of it: back to refine, its claim's label
+  off; the claim kept; or blocked for a person, the reasons written.
+  - A developer's run keeps that claim (`claim-left-to-line`): the
+    line acts on the product owner's answer.
 - **What**: `workline:developing` taken off, `workline:ready` put back on; the
   claim's comment edited to say why and what comes next. The issue is
   not taken again in the same run.

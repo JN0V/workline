@@ -163,6 +163,10 @@ type Record struct {
 	// product owner has not read the issue for it; "" once it did.
 	Sized  []string `json:"sized,omitempty"`
 	SizeOf string   `json:"size-of,omitempty"`
+	// Weigh: the product owner's judgement the line asked where a count
+	// or a clock crossed on the issue (weigh.go): asked once on its key,
+	// its answer acted on then, never the number alone.
+	Weigh *Weigh `json:"weigh,omitempty"`
 	// Backstop: the backstop, in fresh tokens, the issue's runs reached
 	// when the line blocked it (backstop.go). The backstop is the hard
 	// cap on all the fresh tokens an issue's runs spend, about 4× the

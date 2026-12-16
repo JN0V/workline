@@ -471,7 +471,8 @@ func TestRefineSplitIndexTableRow(t *testing.T) {
 		t.Fatal("docs/spec/backlog-acts.md has no `Refining to ready` row")
 	}
 	want := "| [Refining to ready]() | `refine`, `ready`, `unready`, `ask`; [a question nobody answers](), `assume`; " +
-		"[a blocked issue read again](), `unblock`, `blocked`; [a body's footer](); [naming its sources](). |"
+		"[a blocked issue read again](), `unblock`, `blocked`; [a count or a clock, weighed](), `weigh`; " +
+		"[a body's footer](); [naming its sources](). |"
 	if got := refineLinkTarget.ReplaceAllString(row, "]()"); got != want {
 		t.Errorf("the row's wording changed:\n got: %s\nwant: %s", got, want)
 	}

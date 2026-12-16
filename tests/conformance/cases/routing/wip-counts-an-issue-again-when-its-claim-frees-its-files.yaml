@@ -37,11 +37,11 @@ run: {route: issue, target: {issue: 3}, open-merge-request: true, ai: "fake:test
 expect:
   status: pass
   agent-calls: 0
-  findings: [{rule: state-waits, level: info, where: "#3", message: "ready holds 1 open issue, its limit 1 (routing.wip)"}]
+  findings: [{rule: state-waits, level: info, where: "#3", message: "ready holds 1 open issue, its WIP number 1 (routing.wip)"}]
   forge:
     issues:
       - {id: 2, labels: ["workline:ready"]}
       - id: 3
         labels: ["workline:needs-tests"]
         comments: 1
-        comment-contains: ["ready holds 1 open issue, its limit 1"]
+        comment-contains: ["ready holds 1 open issue, its WIP number 1"]

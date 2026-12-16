@@ -104,6 +104,13 @@ type stateStep struct {
 	// what it found is its comment on the issue.
 	first       string
 	firstInputs map[string]string
+	// weigh: the product owner asked to weigh what crossed on the issue
+	// (weigh.go): its answer kept in the record, nothing else of its run
+	// read as the issue's step.
+	weigh bool
+	// judged: its next state at its WIP number, the product owner judged
+	// it goes now: no count of the run holds it after.
+	judged bool
 }
 
 // never is a step's since when how long it waited is not known: a re-try
@@ -161,8 +168,8 @@ func stepOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, o
 	}
 	where := fmt.Sprintf("#%d", is.ID)
 	s, name, why := cfg.Wakes(is.Labels, IssueEvent)
-	if w, err := stale(res, cfg, b, x, is, s); err != nil || w != nil {
-		return nil, w, err
+	if st, w, err := stale(res, cfg, b, x, is, s); err != nil || st != nil || w != nil {
+		return st, w, err
 	}
 	if _, on := cfg.StateOf(is.Labels); !on || (s.Name == BlockedState && name == "") {
 		// A parent its state wakes nobody on: told as its parts close
@@ -197,10 +204,11 @@ func stepOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, o
 		}
 	}
 	if s.Role == "tester" && slices.Contains(is.Labels, record.LabelNeedsRepro) {
-		// A bug its tests did not show: its reporter's answer, or the
-		// delay, moves it; with no agent (ADR-0060).
-		if w, held, err := repro(res, b, t, s, is, rec, had, trail.Labeled, notes); err != nil || held {
-			return nil, w, err
+		// A bug its tests did not show: its reporter's answer moves it,
+		// with no agent; past the delay, the product owner weighs it
+		// (ADR-0060, amended).
+		if st, w, held, err := repro(res, cfg, b, t, s, is, rec, had, trail.Labeled, notes); err != nil || held {
+			return st, w, err
 		}
 	}
 	f := stepFacts{cfg: cfg, is: is, s: s, name: name, rec: rec, had: had, spec: spec, refused: refused,
@@ -498,6 +506,14 @@ func runStateStep(res *Result, cfg *routing.Config, f forge.Forge, spec string, 
 	if status == verdict.BlockedExternal {
 		return
 	}
+	if st.weigh {
+		// Asked to weigh what crossed: its answer is all the line reads
+		// of its run, acted on at the issue's next step.
+		weighed(res, &st, res.Steps[steps:])
+		st.write.Record.Spent = spend(st.write.Record.Spent, res.Steps[first:])
+		keepState(res, cfg, f, spec, o, st.write, st.role)
+		return
+	}
 	// A machine error moves nothing (ADR-0063, I3): its count kept in the
 	// record, said on the issue; the step runs again after the back-off,
 	// within the budget. A run too big for its role, never retried, asks
@@ -744,7 +760,7 @@ func reconcile(res *Result, cfg *routing.Config, o runner.Options) *Result {
 		var block *StateWrite
 		var err error
 		if left { // its staleness alone checked
-			block, err = stale(res, cfg, b, x, is, s)
+			step, block, err = stale(res, cfg, b, x, is, s)
 		} else {
 			step, block, err = stateOf(res, cfg, b, is, &issues, x, t)
 		}

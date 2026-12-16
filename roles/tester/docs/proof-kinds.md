@@ -108,7 +108,9 @@ its tests must fail on the base. Its kind is its label
   - its steps edited: the tester runs again;
   - its reporter answers: back to refine, for the product owner;
   - no answer within the product owner's delay (`acts.ask.wait`, 24 h
-    at `normal`): Blocked, reason "not reproduced".
+    at `normal`): the product owner weighs it — back to refine to
+    rewrite its steps from what is known, a longer wait, or Blocked,
+    reason "not reproduced", when a person must decide.
 - **Never another kind**: a bug not shown is not turned into a feature,
   nor fixed blind.
 - **A proof kind on a bug**: only new tests; `flaky-n-of-n`,

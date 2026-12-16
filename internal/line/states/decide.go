@@ -398,10 +398,28 @@ func decide(res *Result, f stepFacts) (*stateStep, *StateWrite, error) {
 	}
 	since := waitedSince(s, rec, had, trail.Labeled)
 	why, passed, err := f.later.room(since)
+	judged := false
 	if err != nil {
 		return nil, nil, err
 	} else if why != "" {
-		return nil, waiting(res, s, why, rec, where, is.ID), nil
+		// Its next state at its WIP number: the product owner weighs
+		// whether it goes now; the number alone never holds it.
+		holds := strings.TrimSuffix(why, roomSuffix(s))
+		wf := wipFacts(s, is, trail.Labeled, holds)
+		w, ask := weighOn(res, cfg, rec, had, s, is.ID, is.Body, wf)
+		switch {
+		case ask != nil:
+			return ask, nil, nil
+		case w == nil:
+			return nil, waiting(res, s, why, rec, where, is.ID), nil
+		case w.Answer == WeighWait:
+			return nil, waiting(res, s, judgedWhy(holds, w)+roomSuffix(s), rec, where, is.ID), nil
+		case w.Answer == WeighPerson:
+			why := personWhy(wf.crossed, w)
+			res.Findings = append(res.Findings, verdict.Finding{Rule: "weighed-for-a-person", Level: "warn", Where: where, Message: why + ": moved to " + BlockedState})
+			return nil, &StateWrite{Issue: is.ID, Record: blocking(now, s.Name, why, comments, f.at), Blocked: why}, nil
+		}
+		passed, judged = ": "+judgedWhy(holds, w), true
 	}
 	if now, err = f.later.woken(now); err != nil {
 		return nil, nil, err
@@ -422,5 +440,5 @@ func decide(res *Result, f stepFacts) (*stateStep, *StateWrite, error) {
 	if role != name {
 		now.Alone = role // its retry runs it alone again
 	}
-	return &stateStep{role: role, next: s.Next, write: StateWrite{Issue: is.ID, Record: now}, inputs: inputs, from: s, since: since, rec: rec, tier: record.SizeTier(is.Labels), ai: ai}, nil, nil
+	return &stateStep{role: role, next: s.Next, write: StateWrite{Issue: is.ID, Record: now}, inputs: inputs, from: s, since: since, rec: rec, tier: record.SizeTier(is.Labels), ai: ai, judged: judged}, nil, nil
 }

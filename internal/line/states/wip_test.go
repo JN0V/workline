@@ -68,7 +68,7 @@ func TestWaitsCountsWhatCanBePulled(t *testing.T) {
 
 	open[1].Body = "## Need\n\nx\n" // no scenario: the developer takes it as it is
 	why, _, err = waits(cfg, b, tests, forge.Issue{}, time.Time{}, &open, newTally())
-	if err != nil || !strings.Contains(why, "ready holds 2 open issues the developer can take, its limit 2 (routing.wip), and 1 waiting for its tests, another issue or paths taken, not counted") {
+	if err != nil || !strings.Contains(why, "ready holds 2 open issues the developer can take, its WIP number 2 (routing.wip), and 1 waiting for its tests, another issue or paths taken, not counted") {
 		t.Errorf("at the limit: %q (%v)", why, err)
 	}
 
@@ -86,7 +86,7 @@ func TestWaitsTesterNotRouted(t *testing.T) {
 	tests, _ := cfg.State("tests")
 	b := &drafting{counted: counted{calls: map[string]int{}}}
 	open := []forge.Issue{{ID: 1, Labels: []string{"workline:ready"}, Body: "## Need\n\nx\n\n## Validation\n\n- **One:** Given a, When b, Then c.\n"}}
-	if why, _, err := waits(cfg, b, tests, forge.Issue{}, time.Time{}, &open, newTally()); err != nil || !strings.HasPrefix(why, "ready holds 1 open issue, its limit 1") {
+	if why, _, err := waits(cfg, b, tests, forge.Issue{}, time.Time{}, &open, newTally()); err != nil || !strings.HasPrefix(why, "ready holds 1 open issue, its WIP number 1") {
 		t.Errorf("no tester routed: %q (%v)", why, err)
 	}
 	if len(b.calls) != 0 {
@@ -106,7 +106,7 @@ func TestWaitsUrgentPassesOnce(t *testing.T) {
 	open := []forge.Issue{{ID: 1, Labels: []string{"workline:ready"}}, urgent}
 	at := func(id int) time.Time { s, _ := time.Parse(time.RFC3339, b.claimed[id]); return s }
 	why, passed, err := waits(cfg, b, tests, urgent, at(2), &open, newTally())
-	if err != nil || why != "" || passed != ": ready holds 1 open issue, its limit 1 (routing.wip), its limit passed for an issue of priority Urgent, one at a time" {
+	if err != nil || why != "" || passed != ": ready holds 1 open issue, its WIP number 1 (routing.wip), its WIP number passed for an issue of priority Urgent, one at a time" {
 		t.Fatalf("an Urgent issue at a full Ready: waits %q, passed %q (%v)", why, passed, err)
 	}
 

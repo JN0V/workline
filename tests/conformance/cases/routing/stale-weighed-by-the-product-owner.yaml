@@ -1,0 +1,33 @@
+case: routing/stale-weighed-by-the-product-owner
+about: >
+  An age is a sign, not the verdict. Given #3 in Ready past its age (30
+  days, shipped), its Scope naming a function no longer in the code,
+  and the product owner routed on issue, When the line reads it, Then
+  it is not sent back to refine on the date: the product owner is woken
+  on it, told what crossed, and its agent judges it still holds — its
+  reason kept, #3 left in Ready, no person asked
+  (stale-judged-current-stays: the judgement read after).
+given:
+  repo: tested
+  config:
+    routing: {events: {issue: [product-owner, developer]}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply a list"
+        labels: ["workline:ready"]
+        labeled: {"workline:ready": "2026-09-01T09:00:00Z"}
+        body: "## Need\n\nI want to multiply a list.\n\n## Scope\n\n- `lib.sh`: `multiply_all()` beside `add()`.\n"
+run: {route: issue, target: {issue: 3}, open-merge-request: true, ai: "fake:weigh-stale-holds"}
+expect:
+  status: pass
+  agent-calls: 1
+  findings:
+    - {rule: state-weigh, level: info, where: "#3", message: "in ready since 2026-09-01, past its age of 30 days (routing.stale), and its Scope names `multiply_all()`, no longer in the code; the product owner weighs it"}
+    - {rule: state-weighed, level: info, where: "#3", message: "the product owner weighed it: it waits, multiply_all was renamed mul_all in lib.sh"}
+  no-findings: [{rule: state-stale}, {rule: state-wakes, message: "developer"}]
+  forge:
+    issues:
+      - id: 3
+        labels: ["workline:ready"]
+        comment-contains: ["\"answer\":\"wait\""]

@@ -461,6 +461,7 @@ quota-rerun	engine	internal/line/states/budget.go
 no-code-spent	engine	internal/line/states/claimwait.go
 state-waits	engine	internal/line/states/claimwait.go
 state-wakes	engine	internal/line/states/claimwait.go
+claim-weighed	engine	internal/line/states/claimwait.go
 size-run-uncounted	engine	internal/line/states/countruns.go
 label-not-made	engine	internal/line/states/crossed.go
 machine-error-spent	engine	internal/line/states/crossed.go
@@ -516,6 +517,7 @@ not-reproduced	engine	internal/line/states/repro.go
 repro-answered	engine	internal/line/states/repro.go
 repro-undated	engine	internal/line/states/repro.go
 repro-waits	engine	internal/line/states/repro.go
+repro-weighed	engine	internal/line/states/repro.go
 state-blocked-quiet	engine	internal/line/states/revisit.go
 state-blocked-seen	engine	internal/line/states/revisit.go
 state-revisit	engine	internal/line/states/revisit.go
@@ -524,6 +526,7 @@ reconcile-left	engine	internal/line/states/room.go
 room-unread	engine	internal/line/states/room.go
 state-room	engine	internal/line/states/room.go
 state-unread	engine	internal/line/states/room.go
+state-wakes	engine	internal/line/states/room.go
 review-round-due	engine	internal/line/states/round.go
 round-unread	engine	internal/line/states/round.go
 state-wakes	engine	internal/line/states/round.go
@@ -535,6 +538,8 @@ stale-unchecked	engine	internal/line/states/stale.go
 stale-unknown	engine	internal/line/states/stale.go
 state-stale	engine	internal/line/states/stale.go
 state-stale-kept	engine	internal/line/states/stale.go
+state-stale-weighed	engine	internal/line/states/stale.go
+weighed-for-a-person	engine	internal/line/states/stale.go
 hops-capped	engine	internal/line/states/decide.go
 needs-spent	engine	internal/line/states/decide.go
 needs-spent	engine	internal/line/states/states.go
@@ -564,6 +569,7 @@ state-waits	engine	internal/line/states/decide.go
 state-wakes	engine	internal/line/states/decide.go
 state-wakes-none	engine	internal/line/states/states.go
 tests-refused	engine	internal/line/states/decide.go
+weighed-for-a-person	engine	internal/line/states/decide.go
 state-unsaid	engine	internal/line/states/testerblock.go
 state-untested	engine	internal/line/states/wip.go
 state-untested-kept	engine	internal/line/states/wip.go
@@ -986,3 +992,7 @@ state-moved	tester	roles/tester/code/write.go
 test-line-changed	tester	roles/tester/code/write.go
 tests-lint	tester	roles/tester/code/write.go
 tests-lint-gate-not-run	tester	roles/tester/code/write.go
+state-weigh	engine	internal/line/states/weigh.go
+state-weighed	engine	internal/line/states/weigh.go
+weigh-unanswered	engine	internal/line/states/weigh.go
+weigh-unasked	engine	internal/line/states/weigh.go

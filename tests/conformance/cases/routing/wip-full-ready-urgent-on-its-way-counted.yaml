@@ -32,12 +32,12 @@ run: {route: issue, target: {issue: 20}, open-merge-request: true, ai: "fake:tes
 expect:
   status: pass
   agent-calls: 0
-  summary: "issue: #20 waits: ready holds 10 open issues, its limit 10"
+  summary: "issue: #20 waits: ready holds 10 open issues, its WIP number 10"
   findings:
-    - {rule: state-waits, level: info, where: "#20", message: "its state, tests, waits to wake the tester: ready holds 10 open issues, its limit 10 (routing.wip)"}
+    - {rule: state-waits, level: info, where: "#20", message: "its state, tests, waits to wake the tester: ready holds 10 open issues, its WIP number 10 (routing.wip)"}
   forge:
     issues:
       - id: 20
         labels: ["workline:needs-tests", "workline:priority/1"]
         comments: 1
-        comment-contains: ["ready holds 10 open issues, its limit 10", "\"waits\":\"ready\""]
+        comment-contains: ["ready holds 10 open issues, its WIP number 10", "\"waits\":\"ready\""]
