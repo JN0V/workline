@@ -1,9 +1,9 @@
 case: tester/second-reader-prose-asked-again
 about: >
-  The second reader answers in prose, no `- note:` list: its answer
-  cannot be read, so it is asked again once, told why, never taken
-  for no objection. Its second answer objects; the tester, told so,
-  sends 601 bytes, and that answer is the Draft (#2326).
+  The second reader answers in prose, no `- note:` list, as on
+  tester/dc-191: its answer cannot be read, so it is asked again once,
+  told why, never taken for no objection. Its second answer objects; the
+  tester, told so, sends 601 bytes, and that answer is the Draft (#2326).
 given:
   env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested

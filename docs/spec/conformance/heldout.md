@@ -160,8 +160,10 @@ scored against, so no judge reading a case sees it:
   (other checkouts; the rest of `.claude`, a skill or agent a session
   reads, is read) and `.heldout-tmp` at the root, the set itself,
   `results.tsv`, `docs/research/` and this page, which records the
-  moves; a replay case (`replay/<role>/`) may name a case held out of
-  another role, never of its own.
+  moves; a role's case (`replay/<role>/`, `tests/evaluation/cases/<role>/`
+  or `tests/conformance/cases/<role>/`, at any depth, `<role>` a folder
+  of `roles/`) may name a case held out of another role, never of its
+  own: qualified, `tester/dc-191`, rather than deleted.
   `TestSealLeaksPlanted` proves it on a planted tree;
 - a file names, by its number (`#NNNN`, `issues/NNNN`, `pull/NNNN`, in
   any typography: `**#NNNN**`, `PR#NNNN`, a link in any case), the
@@ -175,8 +177,8 @@ scored against, so no judge reading a case sees it:
     for a case held out of any role.
   A fix written from a case's point cites its item so, never its id.
   A number is another repository's only when what stands before it
-  says so: `<owner>/<repo>#N` or a GitHub link to a repository not
-  workline. Not read so: another role's files, the fixtures, nor
+  says so: `<owner>/<repo>#N`, a GitHub link to a repository not
+  workline, or another forge's link (`gitlab.com/o/r/-/issues/N`). Not read so: another role's files, the fixtures, nor
   DomoticsCore's numbers. The citations read and ruled harmless are
   listed in the test (`sealAllowed`), each with its reason; one that
   names nothing held out any more fails. `TestSealItemsPlanted` proves

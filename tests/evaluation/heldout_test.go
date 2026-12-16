@@ -340,8 +340,9 @@ var itemRef = regexp.MustCompile(`([^\s()\[\]<>"'` + "`" + `]*?)(?:#|\bissues/|\
 var otherRepo = regexp.MustCompile(`(?:^|[^A-Za-z0-9_.-])[A-Za-z0-9_.-]+/([A-Za-z0-9_.-]+)$`)
 
 // itemNumbers is each workline item text names by its number. A number is
-// skipped only when what stands before it names another repository: a
-// github.com path to a repository not workline (github.com/JN0V/DomoticsCore/pull/12,
+// skipped only when what stands before it names another repository:
+// another forge's link (gitlab.com/o/r/-/issues/12), a github.com path
+// to a repository not workline (github.com/JN0V/DomoticsCore/pull/12,
 // api.github.com/repos/o/r/issues/12), or "<owner>/<repo>#12" with
 // another repo; in either case. Anything else is workline's: #12, **#12**,
 // PR#12, issue#12, {#12}, workline#12, ../pull/12.
@@ -355,11 +356,20 @@ func itemNumbers(text string) map[string]bool {
 	return nums
 }
 
+// forgeHost is the first host a text names, a name with a dot before a
+// "/" (gitlab.com/, https://git.example.org/): the forge of a link.
+var forgeHost = regexp.MustCompile(`(?:^|[^a-z0-9.-])((?:[a-z0-9-]+\.)+[a-z]{2,})/`)
+
 // otherRepoItem: before, what stands before an item's number, names
-// another repository than workline.
+// another repository than workline: another forge's link
+// (gitlab.com/o/r/-/issues/12), a GitHub path to another repository, or
+// "<owner>/<repo>#12".
 func otherRepoItem(before string) bool {
 	before = strings.TrimLeft(before, "*_:{")
 	lower := strings.ToLower(before)
+	if m := forgeHost.FindStringSubmatch(lower); m != nil && m[1] != "github.com" && !strings.HasSuffix(m[1], ".github.com") {
+		return true
+	}
 	if _, path, ok := strings.Cut(lower, "github.com/"); ok {
 		parts := strings.Split(strings.TrimPrefix(path, "repos/"), "/")
 		return len(parts) >= 2 && parts[1] != "" && parts[1] != "workline"
@@ -465,7 +475,7 @@ func sealLeaks(root string, marks map[string][]string, items map[string]map[stri
 				if strings.Contains(mark, "/") { // a source, a link
 					named = strings.Contains(text, mark)
 				}
-				if named && !tuneRecord(rel, role) {
+				if named && !tuneRecord(root, rel, role) {
 					leaks = append(leaks, fmt.Sprintf("%s names the held-out case %s (%q)", rel, f, mark))
 				}
 			}
@@ -508,7 +518,7 @@ func sealLeaks(root string, marks map[string][]string, items map[string]map[stri
 //   - the scores kept, tests/evaluation/results.tsv;
 //   - the findings, docs/research/;
 //   - the spec page that records the moves, docs/spec/conformance/heldout.md;
-//   - and, by tuneRecord, a tune-set record naming another role's case.
+//   - and, by tuneRecord, a role's case naming another role's case.
 //
 // Every other file is read: code and its comments, tests, prompts,
 // skills, workflows, the config, cases, ADRs and a role's pages.
@@ -521,13 +531,22 @@ func sealExempt(rel string) bool {
 	return rel == "tests/evaluation/results.tsv" || rel == "docs/spec/conformance/heldout.md"
 }
 
-// tuneRecord: a file of the tune set, tests/evaluation/replay/<role>/,
-// may name a case held out of another role: the same item, its act by
-// another role, is the replay case of this one (heldout.md, "Moved to the
-// tune set"). A case held out of its own role it may not name.
-func tuneRecord(rel, heldRole string) bool {
+// tuneRecord: a role's case, under tests/evaluation/replay/<role>/,
+// tests/evaluation/cases/<role>/ or tests/conformance/cases/<role>/ at
+// any depth, <role> a folder of root's roles/, may name a case held out
+// of another role: the same item, its act by another role, is a case of
+// this one (heldout.md, "Moved to the tune set"). A case held out of its
+// own role it may not name; nor may an engine's case (cases/engine/).
+func tuneRecord(root, rel, heldRole string) bool {
 	parts := strings.Split(rel, "/")
-	return len(parts) == 5 && strings.Join(parts[:3], "/") == "tests/evaluation/replay" && parts[3] != heldRole
+	for _, pre := range [][]string{{"tests", "conformance", "cases"}, {"tests", "evaluation", "cases"}, {"tests", "evaluation", "replay"}} {
+		if len(parts) > len(pre)+1 && slices.Equal(parts[:len(pre)], pre) {
+			role := parts[len(pre)]
+			fi, err := os.Stat(filepath.Join(root, "roles", role))
+			return role != heldRole && err == nil && fi.IsDir()
+		}
+	}
+	return false
 }
 
 // verdictWords are the words in text that state a verdict or the act
@@ -648,9 +667,11 @@ func TestReadHeldOutRefusesAGrade(t *testing.T) {
 // comment, a test, a conformance case, an ADR, a role's README and a
 // reviewer's replay case, in capitals or after "_" too, before a mark
 // (’ — … ») or qualified by its own role (reviewer/wl-1-x), and its
-// source in an engine file or a project skill (.claude/skills/), when the
+// source in an engine file, a project skill (.claude/skills/), an
+// engine's conformance case or a reviewer's evaluation case, when the
 // seal reads the tree, then each is a leak; in what sealExempt lists
-// (another checkout, .claude/worktrees/), a developer's replay case, a
+// (another checkout, .claude/worktrees/), another role's case (a
+// developer's replay, at any depth, evaluation or conformance case), a
 // file git ignores, a stopped run's leftover, beside another id (wl-12,
 // wl-10x, wl-1é, owl-1), or qualified by a role it is not held out of
 // (developer/wl-1-x), none is.
@@ -694,6 +715,12 @@ func TestSealLeaksPlanted(t *testing.T) {
 		"docs/spec/conformance/heldout.md":                  {id, false},
 		".claude/worktrees/other/roles/reviewer/prompts.md": {id, false},
 		".claude/skills/x/SKILL.md":                         {id, true},
+		"roles/developer/role.yaml":                         {"name: developer\n", false},
+		"tests/evaluation/replay/developer/k/x.yaml":        {id, false},
+		"tests/evaluation/cases/developer/x.yaml":           {id, false},
+		"tests/conformance/cases/developer/x.yaml":          {"as on reviewer/wl-1\n", false},
+		"tests/conformance/cases/engine/x.yaml":             {id, true},
+		"tests/evaluation/cases/reviewer/x.yaml":            {id, true},
 	}
 	got := plantSeal(t, root, files, map[string][]string{"wl-1": {"heldout/reviewer/wl-1-x.yaml"}, source: {"heldout/reviewer/wl-1-x.yaml"}}, nil, nil)
 	var want []string
@@ -714,7 +741,8 @@ func TestSealLeaksPlanted(t *testing.T) {
 // reviewer's code, prompts, conformance, evaluation and replay cases, the
 // engine's code, main, embedded defaults or workline.go, or a skill, then
 // each is a leak; in another role's files, a fixture, another
-// repository's item 7 (o/r#7, a github.com path to it), item 77, an anchor (x.md#7-y), or a citation sealAllowed lists,
+// repository's item 7 (o/r#7, a github.com path to it, another forge's
+// link), item 77, an anchor (x.md#7-y), or a citation sealAllowed lists,
 // none is, and an allowed citation that matches nothing is said.
 func TestSealItemsPlanted(t *testing.T) {
 	root := t.TempDir()
@@ -746,6 +774,8 @@ func TestSealItemsPlanted(t *testing.T) {
 		"cmd/workline/main.go":                              {"// #7\n", true},
 		"defaults/routing.yaml":                             {"# #7\n", true},
 		"workline.go":                                       {"// #7\n", true},
+		"roles/reviewer/code/gitlab.go":                     {"// https://gitlab.com/o/r/-/issues/7, git.example.org/o/r/pull/7, gitlab.com/o/r#7\n", false},
+		"roles/reviewer/code/www.go":                        {"// https://www.github.com/JN0V/workline/issues/7\n", true},
 	}
 	items := map[string]map[string][]string{"reviewer": {"7": {"heldout/reviewer/wl-7-x.yaml"}}}
 	allowed := map[string]string{"roles/reviewer/docs/allowed.md#7": "read, harmless", "roles/reviewer/gone.md#7": "stale"}

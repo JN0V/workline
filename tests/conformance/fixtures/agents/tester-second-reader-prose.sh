@@ -1,6 +1,6 @@
 #!/bin/sh
-# A cmd: agent whose second reader answers in prose, no `- note:` list
-# (#2326). Asked again, told its answer could not be read, it
+# A cmd: agent whose second reader answers in prose, no `- note:` list, as
+# on tester/dc-191 (#2326). Asked again, told its answer could not be read, it
 # answers its objection as a note; with ALWAYS set, prose again. The
 # tester sends 900 bytes, a test a cheap wrong limit of 700 still passes;
 # told the objection, 601.
