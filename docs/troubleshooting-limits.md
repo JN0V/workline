@@ -3,7 +3,8 @@ sources:
   - roles/documentalist/role.yaml#settings.ai-max-tokens
   - roles/committer/role.yaml#settings.ai-max-seconds
   - internal/line/states/size.go#issueSeed
-checked: e81df7b34
+  - internal/runner/inputs.go#sayInputCuts
+checked: d2a94979c
 verified: agent:claude-code
 ---
 # Troubleshooting: token caps and the agent
@@ -17,8 +18,12 @@ Part of [troubleshooting](troubleshooting.md).
   (`review-not-whole`, `lens-failed`) and says what each call used. `ai-max-calls`, `parts-max-per-run`, the product owner's
   `issues-per-run` and `code-lines-max`, the reviewer's `diff-lines-max`
   and `code-lines-max` size each run (each role's page).
-- `input-cut` (a warning): the agent read part of what the run gives it;
-  the line says what, how much of it, and the setting that raises it.
+- `input-cut` (a warning): the agent was given part of what the run
+  reads; the line says what, how much of it, where the rest lies (a file,
+  a `git` command, an item on the forge), and the setting that raises
+  it, if any. An agent that reads files (`claude`) may read the files
+  left out itself; when the agent could not, the line says its judgement
+  did not see the rest.
 ## An issue too big
 
 - `size-crossed`: a role's run on an issue was too big for it: its task

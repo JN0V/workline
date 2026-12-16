@@ -64,9 +64,16 @@ wake script's latest output, the body of its open issue) and `sample` (the
 results of the last weekly sample drawn, its latest week's comment). Any other
 name is refused when the role loads, with the list. Each input has a cap (a diff
 60000 bytes, a text 20000, all the comments together 60000, the oldest left out;
-`issues` 3000, `runs`, `wake` and `sample` 20000 each), cut on a line: a cut is
-kept in the task and said in `in/cuts` with the input's name and its size before
-and after, so as an `input-cut` warning. An input the forge or git does not give
+`issues` 3000, `runs`, `wake` and `sample` 20000 each), cut on a line: a cap is
+an indicator, not a wall. A cut is
+kept in the task and said in `in/cuts` with the input's name, its size before
+and after, and where the rest lies (a diff: the files left out and the `git diff`
+of the range that reads them; a commit list: its `git log`; a text: the
+item on the forge), so as an `input-cut` warning. The task's `## Left out` lists
+the same: an agent that reads files (`claude`) gets a checkout of the range's
+head, the files left out there, and reads one when its judgement needs it,
+saying so in its answer; any other is told it cannot, and the warning says its
+judgement did not see the rest ([#3016](https://github.com/JN0V/workline/issues/3016)). An input the forge or git does not give
 stops the run with the error `input <name> not read`: a wake output never
 written, a sample never drawn, a forge that lists no runs (the local forge) or does not answer its issues among them. On GitLab, `runs` is a gap: its
 pipelines are not read, and a role declaring it stops so. A
