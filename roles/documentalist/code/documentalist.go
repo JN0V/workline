@@ -1201,9 +1201,9 @@ func (r *preRun) checkHygiene() error {
 		if r.onMain && p.Rule == "links-not-checked" {
 			continue // links to other sites are the night's: main's issue lists problems, not checks left to it
 		}
-		f := verdict.Finding{Rule: p.Rule, Where: p.Where, Message: p.Message}
-		if p.Rule == "setting-missing" {
-			f.Level = "block" // a check that could not run is not a pass
+		f := verdict.Finding{Rule: p.Rule, Where: p.Where, Message: p.Message, Level: p.Level}
+		if p.Rule == "setting-missing" && f.Level == "" {
+			f.Level = "block" // a check that could not run is not a pass; a size unset is only said
 		}
 		if doc, _, _ := strings.Cut(p.Where, "#"); (p.Rule == "doc-too-long" || p.Rule == "section-too-long") && os.Getenv("WORKLINE_EVENT") == "merge-request" && slices.Contains(pages, doc) && takenOver(r.repo, rangeOf(r.runDir), doc, tree.Docs[doc], p.Key, s.Budgets) {
 			f.Level, f.Message = "warn", f.Message+" "+docmark.TakenOver
