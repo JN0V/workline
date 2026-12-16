@@ -70,34 +70,25 @@
   (`max-hops`, `ai-max-turns`, `ai-max-seconds`, round counts) and the
   per-issue token backstop of
   [ADR-0064](0064-size-is-a-target-not-a-wall.md). They bound loops
-  and spend, not size.
+  and spend, not size; a reading begun is never stopped by a spend cap
+  (§2).
 - **A cut stays said** ([principle 12](../PRINCIPLES.md)): what was not
   read is named, never passed in silence.
 
 ### 2. The reviewer reads the whole change, in parts past one call
 
-- **No cut**: the reader is given the whole change; no count of lines
-  cuts what it reads. `diff-lines-max` goes, said to a project still
-  setting it.
-- **Past one call** (the context budget), it reads in parts, by the
-  engine's parts (`in/parts`, each asked as the reader's own task): its
-  diff packed in order, a file past a part cut between its hunks, a
-  hunk between its lines; every changed line in one part. Each part
-  holds what the author says, the issues, what people and roles said,
-  and every file named; with `claude`, the repository at the head. Its
-  answers together are the reader's answer. This replaces "Parts
-  first" under Not chosen.
-- **The size is a question**: past `size-indicator-lines` (1,500 lines
-  added and removed, context aside), the review asks the author whether
-  the change could be split (`change-size`); it holds nothing, asks no
-  label, and the change is read whole all the same.
-- **`review-not-whole` only for what no agent read**: a part whose call
-  failed, or whose answer did not read, its files and why named; its
-  commits are read again on the next run. A size alone never says it.
-- **A spend cap never leaves a change half read**: once its first part
-  is asked, every other is, whatever `ai-max-tokens` has left; each
-  part's tokens are said.
-- **`workline:accepted-whole` stays** for what is left so, unchanged.
+- **No line count cuts or holds**: `diff-lines-max` goes, said to a
+  project still setting it.
+- **Past one call, it reads in parts**: every changed line is read by
+  an agent; how, in
+  [the reviewer's parts](../../roles/reviewer/docs/parts.md).
+- **The size is a question**: past `size-indicator-lines`, the review
+  asks the author whether the change could be split; it holds nothing.
+- **`review-not-whole` only for what no agent read**, never for a size.
+- **A spend cap never leaves a change half read**: once a change's
+  reading has begun, neither `ai-max-tokens` nor `ai-max-seconds` stops
+  it; each call keeps its own `model.timeout` and `ai-max-turns`.
+- **`workline:accepted-whole` stays**, unchanged.
 
 ### 3. A move proven mechanically is read as a move
 
@@ -150,26 +141,29 @@
   [#2962](https://github.com/JN0V/workline/pull/2962)'s bytes pass the
   context room anyway; attention falls with length; the held-out set
   has almost no case past 1,500 to show the change.
-- **Delete the count**: the task would then hold the whole diff, past
-  the budget; the count still picks what is shown.
-- **Parts first**: undoes one reader before a cheaper way is measured;
-  its blind spot across parts is known.
+- **A cut, the rest read in the repository**
+  ([#2966](https://github.com/JN0V/workline/issues/2966) as written):
+  the read log shows reading, not attention, and a size would still
+  leave a review not whole; the owner's decision of 2026-12-16 rules a
+  cut out.
 - **The developer must split**: a stop by another name. Asked and
   questioned, never forced.
 
 ## Consequences
 
-- **The owner's label** is asked for a review not whole only when the
-  reader left a file unread or says a person must read it.
+- **The owner's label** is asked for a review not whole only when a
+  part of the change got no agent's answer; otherwise a person is asked
+  through the reader's own `WARN` or `BLOCK`.
 - **Each count's comment** in a `role.yaml` says what the role does
   past it; a count with no "differently" is a defect to fix, not a
   stop to keep.
-- **More Go in the reviewer** (the read-log check, the base side, the
-  count), each with its test; a move proof in a pack.
+- **More Go in the reviewer**: the diff packed into parts, a line
+  longer than a part cut in marked pieces, what every part holds shrunk
+  so that no part is refused for its size, each with its test; a move
+  proof (§3) in a pack, when built.
 - **More tokens on large changes**, read rather than labelled: stated
   by the measure in §6.
-- **`roles/reviewer/docs/parts.md`** still describes parts and
-  `parts-max`, removed by #2760: rewritten or deleted with §2.
-- **Risks**: a reader that reads a file whole is not proof it weighed
-  it; the log shows reading, not attention. A move proof is language
+- **Risks**: a part's reading is not proof it weighed what it read; a
+  defect seen only across two parts may be missed, which a part that
+  reads the repository can still look for. A move proof is language
   knowledge: it misses, and its miss must stay a pass to the reader.
