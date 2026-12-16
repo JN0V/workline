@@ -1514,6 +1514,8 @@ fact	internal/line/states/timeout.go	timedOut	"a person labels it `%s` to take t
 fact	internal/line/states/timeout.go	timedOut	"its drafts got no answer in %s (acts.ask.wait): the %s takes them as written"
 fact	internal/line/states/timeout.go	timedOut	"its question of %s got no answer in %s (acts.ask.wait): the %s takes its assumption"
 fact	internal/line/states/timeout.go	timedOut	"its reporter's answer in a comment wakes the "
+fact	internal/line/states/unrefined.go	findingNext	"a person answers the finding by editing the issue, which the reviewer reads again, or labels it `%s` to take it as it reads"
+fact	internal/line/states/unrefined.go	findingWaits	"%s of the reviewer open on its spec, in %s, and the product owner's read of this text answered none by a rewrite: read again on the same text, it would get the same"
 fact	internal/line/states/unrefined.go	idleWaits	": the product owner read it as it is, complete, and its run neither readied it nor asked anything"
 fact	internal/line/states/unrefined.go	noText	"its body holds no text under a heading named "
 fact	internal/line/states/unrefined.go	refineAgain	"the product owner's last read wrote no draft nor question, and %s: woken again, with the code its state names now"
