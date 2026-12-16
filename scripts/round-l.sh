@@ -11,7 +11,7 @@ set -euo pipefail
 usage() {
   cat >&2 <<'EOF'
 usage: round-l.sh prepare <dir> [--candidate <commit>] [--only cpp,kotlin,go,python]
-       round-l.sh drive <dir> [--ai <agent>] [--passes N] [--every SECONDS] [--only ...]
+       round-l.sh drive <dir> [--ai <agent>] [--passes N] [--every SECONDS] [--accept] [--only ...]
        round-l.sh score <dir> [--judge <agent>]
   prepare  builds the engine at the candidate (default HEAD) into <dir>/bin,
            then makes each copy in <dir>/<name>: repo/, origin.git, its issues
@@ -19,7 +19,10 @@ usage: round-l.sh prepare <dir> [--candidate <commit>] [--only cpp,kotlin,go,pyt
            `workline follow`, as a schedule would; each kept in <copy>/log/,
            its run folders in <copy>/runs/
            (--ai: none, claude or cmd:<command>; default none; --passes 1;
-           --every 300 seconds between passes)
+           --every 300 seconds between passes); a task or an enhancement
+           showing workline:proposed waits on a person's yes: --accept
+           gives it, workline:accepted, kept in <copy>/log/accepted.tsv;
+           never a bug's
   score    each chain against the replay cases its issue came from, and the
            round's bars: <dir>/score/summary.md (--judge: the judge of the
            cases' meaning points, default none: those are skipped, said so)
@@ -30,7 +33,7 @@ EOF
 [ $# -ge 2 ] || usage
 cmd=$1 dir=$2
 shift 2
-candidate=HEAD only= ai=none passes=1 every=300 judge=none
+candidate=HEAD only= ai=none passes=1 every=300 judge=none accept=0
 while [ $# -gt 0 ]; do
   case $1 in
     --candidate) [ $# -ge 2 ] || usage; candidate=$2; shift ;;
@@ -39,6 +42,7 @@ while [ $# -gt 0 ]; do
     --passes) [ $# -ge 2 ] || usage; passes=$2; shift ;;
     --every) [ $# -ge 2 ] || usage; every=$2; shift ;;
     --judge) [ $# -ge 2 ] || usage; judge=$2; shift ;;
+    --accept) accept=1 ;;
     *) usage ;;
   esac
   shift
@@ -69,6 +73,15 @@ stepin() { (cd "$1" && shift && exec "$@") & wait $!; } # step, in a folder
 copies() { # the copies prepared, or those --only names
   sed -n 's/^ *- name: //p' "$dir/round.yaml" | while read -r c; do
     if [ -z "$only" ] || [[ ",$only," == *",$c,"* ]]; then echo "$c"; fi
+  done
+}
+
+proposed() { # a copy's open issues showing workline:proposed, not accepted yet: "<n>" or "<n> bug"
+  "$wl" issues --repo "$1" 2>/dev/null | while IFS= read -r line; do
+    [[ $line =~ ^#([0-9]+)\ +open\ .*\[([^]]*)\]$ ]] || continue
+    labels=", ${BASH_REMATCH[2]},"
+    [[ $labels == *", workline:proposed,"* && $labels != *", workline:accepted,"* ]] || continue
+    if [[ $labels == *", bug,"* ]]; then echo "${BASH_REMATCH[1]} bug"; else echo "${BASH_REMATCH[1]}"; fi
   done
 }
 
@@ -124,6 +137,22 @@ drive)
         mkdir -p "$dir/$c/runs"
         cp -a -u "$runs/." "$dir/$c/runs/" || { echo "$c: its run folders not kept"; failed=$((failed + 1)); }
       fi
+      # A proposal on a task or an enhancement waits on a person's yes.
+      # --accept gives it at this pass, as a person would by command; the
+      # scorer reads accepted.tsv and never counts it as a person's. A
+      # bug's is never given: the round's bar is bugs merged with none.
+      while read -r n kind; do
+        if [ "$accept" = 0 ] || [ "$kind" = bug ]; then
+          echo "pass $p, $c: #$n waits on a person's yes (workline:proposed${kind:+, a bug})"
+        elif step "$wl" issues label "$n" --add workline:accepted --repo "$repo" >/dev/null 2>"$log/$at-accept-$n.err"; then
+          rm -f "$log/$at-accept-$n.err"
+          printf '%s\t%s\t%s\n' "$at" "$n" "$p" >>"$log/accepted.tsv"
+          echo "pass $p, $c: #$n labelled workline:accepted, the drive's yes (--accept), not a person's"
+        else
+          echo "$c: #$n not labelled workline:accepted (read $log/$at-accept-$n.err)"
+          failed=$((failed + 1))
+        fi
+      done < <(proposed "$repo")
       echo "pass $p, $c: $("$wl" issues --repo "$repo" 2>/dev/null | tr '\n' ' ' | cut -c1-300)"
     done
     if [ "$p" -lt "$passes" ]; then step sleep "$every"; fi
