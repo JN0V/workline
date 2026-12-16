@@ -110,3 +110,34 @@ func TestGitLabTrail(t *testing.T) {
 		t.Errorf("trail = %+v\nwant %+v", tr, want)
 	}
 }
+
+// An issue's timeline is read to its last page: a label set past the
+// first hundred events is read. Read with others, one with more than a
+// page is not kept from that call, and is read again on its own.
+func TestGitHubTrailPastAPage(t *testing.T) {
+	bin := t.TempDir()
+	event := `{"__typename":"ReferencedEvent","createdAt":"2026-10-01T08:00:00Z","commit":{"abbreviatedOid":"1a2b3c4"}}`
+	first := `{"data":{"repository":{"issue":{"timelineItems":{"pageInfo":{"hasNextPage":true,"endCursor":"e"},"nodes":[` + event + `]}}}}}`
+	second := `{"data":{"repository":{"issue":{"timelineItems":{"pageInfo":{"hasNextPage":false},"nodes":[{"__typename":"LabeledEvent","createdAt":"2026-10-05T09:02:26Z","label":{"name":"workline:ready"}}]}}}}}`
+	batch := `{"data":{"repository":{"i79":{"timelineItems":{"pageInfo":{"hasNextPage":true,"endCursor":"e"},"nodes":[` + event + `]}},` +
+		`"i80":{"timelineItems":{"pageInfo":{"hasNextPage":false},"nodes":[]}}}}}`
+	for name, body := range map[string]string{"pages": first + "\n" + second, "batch": batch} {
+		if err := os.WriteFile(filepath.Join(bin, name), []byte(body+"\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	calls := filepath.Join(bin, "calls")
+	script := "#!/bin/sh\necho \"$*\" >> " + calls + "\ncase \"$*\" in\n*--paginate*) cat " + filepath.Join(bin, "pages") + " ;;\n*) cat " + filepath.Join(bin, "batch") + " ;;\nesac\n"
+	if err := os.WriteFile(filepath.Join(bin, "gh"), []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
+	g := &github{repo: t.TempDir()}
+	if _, ok := g.trails([]int{79, 80}); ok {
+		t.Errorf("trails gave #79's first page as its whole timeline")
+	}
+	tr, err := g.Trail(79, "workline:ready")
+	if err != nil || tr.Labeled != "2026-10-05T09:02:26Z" || len(tr.Links) != 1 {
+		t.Errorf("trail = %+v, %v; want the label set on the second page, and the commit on the first", tr, err)
+	}
+}
