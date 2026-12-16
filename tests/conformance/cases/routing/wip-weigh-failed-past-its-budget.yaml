@@ -1,0 +1,40 @@
+case: routing/wip-weigh-failed-past-its-budget
+about: >
+  A weighing that keeps failing goes to a person, never stays unsaid.
+  Given Ready at its WIP number and #6's record saying the product
+  owner's runs on it failed twice, 2 of 2 tries, When its run fails once
+  more, Then the line says its tries are spent, on the issue too; read
+  again, #6 goes to Blocked for a person, the failure said, its tester
+  never run on the number alone.
+given:
+  repo: tested
+  env: {WORKLINE_CLOCK: "2026-11-05T08:00:00Z"}
+  config:
+    routing: {events: {issue: [product-owner, tester, developer]}}
+  forge:
+    issues:
+      - {id: 1, title: "Add", labels: ["workline:ready"], body: "## Need\n\nI want to add.\n"}
+      - {id: 2, title: "Subtract", labels: ["workline:ready"], body: "## Need\n\nI want to subtract.\n"}
+      - {id: 3, title: "Divide", labels: ["workline:ready"], body: "## Need\n\nI want to divide.\n"}
+      - {id: 4, title: "Round", labels: ["workline:ready"], body: "## Need\n\nI want to round.\n"}
+      - {id: 5, title: "Negate", labels: ["workline:ready"], body: "## Need\n\nI want to negate.\n"}
+      - id: 6
+        title: "Multiply"
+        labels: ["workline:needs-tests"]
+        labeled: {"workline:needs-tests": "2026-10-01T09:00:00Z"}
+        comments:
+          - "<!-- workline:line-record {\"state\":\"tests\",\"body\":\"4ddd2750a5af\",\"hops\":0,\"waits\":\"ready\",\"v\":1,\"weigh\":{\"key\":\"wip:ready:2026-10-01T09:00:00Z\",\"asked\":\"2026-11-05T07:00:00Z\",\"errors\":{\"by\":{\"run\":2},\"first\":{\"run\":\"2026-11-05T07:00:00Z\"},\"last\":\"2026-11-05T07:30:00Z\",\"kind\":\"run\",\"said\":\"agent unavailable: the command failed\"}},\"labels\":\"-\"} -->\n<!-- workline:sticky=line/state -->"
+        body: "## Need\n\nI want to multiply.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n"
+run: {route: issue, target: {issue: 6}, open-merge-request: true, ai: "cmd:cat > /dev/null; exit 3", then: again}
+expect:
+  agent-calls: 1
+  findings:
+    - {rule: state-retry, level: info, where: "#6", message: "the product owner's last run on it failed (run): asked again, try 2 of 2"}
+    - {rule: weigh-failed, level: warn, where: "#6", message: "the product owner's run on it failed (run), which answered nothing: its tries are spent: a person decides at the next run"}
+    - {rule: weighed-for-a-person, level: warn, where: "#6", message: "the product owner's runs on it failed, so a person decides: its run failed 3 times (run)"}
+  no-findings: [{rule: weigh-unanswered}, {rule: state-weighed}, {rule: state-wakes, message: "wakes the tester"}]
+  forge:
+    issues:
+      - id: 6
+        labels: ["workline:blocked"]
+        comment-contains: ["the product owner's runs on it failed, so a person decides: its run failed 3 times (run)"]

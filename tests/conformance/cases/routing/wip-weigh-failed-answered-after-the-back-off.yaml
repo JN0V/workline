@@ -1,0 +1,42 @@
+case: routing/wip-weigh-failed-answered-after-the-back-off
+about: >
+  A failed weighing is asked again once its back-off passed. Given
+  Ready at its WIP number and #6's record saying the product owner was
+  asked on it an hour ago, its run failing (1 of 2 tries), When the line
+  reads #6 after the back-off, Then it asks the product owner again, told
+  its last run failed; its agent answers that #6 waits: the answer kept,
+  the error count gone, the tester not run.
+given:
+  repo: tested
+  env: {WORKLINE_CLOCK: "2026-11-05T08:00:00Z"}
+  config:
+    routing: {events: {issue: [product-owner, tester, developer]}}
+  forge:
+    issues:
+      - {id: 1, title: "Add", labels: ["workline:ready"], body: "## Need\n\nI want to add.\n"}
+      - {id: 2, title: "Subtract", labels: ["workline:ready"], body: "## Need\n\nI want to subtract.\n"}
+      - {id: 3, title: "Divide", labels: ["workline:ready"], body: "## Need\n\nI want to divide.\n"}
+      - {id: 4, title: "Round", labels: ["workline:ready"], body: "## Need\n\nI want to round.\n"}
+      - {id: 5, title: "Negate", labels: ["workline:ready"], body: "## Need\n\nI want to negate.\n"}
+      - id: 6
+        title: "Multiply"
+        labels: ["workline:needs-tests"]
+        labeled: {"workline:needs-tests": "2026-10-01T09:00:00Z"}
+        comments:
+          - "<!-- workline:line-record {\"state\":\"tests\",\"body\":\"4ddd2750a5af\",\"hops\":0,\"waits\":\"ready\",\"v\":1,\"weigh\":{\"key\":\"wip:ready:2026-10-01T09:00:00Z\",\"asked\":\"2026-11-05T07:00:00Z\",\"errors\":{\"by\":{\"run\":1},\"first\":{\"run\":\"2026-11-05T07:00:00Z\"},\"last\":\"2026-11-05T07:00:00Z\",\"kind\":\"run\",\"said\":\"agent unavailable: the command failed\"}},\"labels\":\"-\"} -->\n<!-- workline:sticky=line/state -->"
+        body: "## Need\n\nI want to multiply.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n"
+run: {route: issue, target: {issue: 6}, open-merge-request: true, ai: "fake:weigh-wip-waits"}
+expect:
+  status: pass
+  agent-calls: 1
+  findings:
+    - {rule: state-retry, level: info, where: "#6", message: "the product owner's last run on it failed (run): asked again, try 1 of 2"}
+    - {rule: state-weigh, level: info, where: "#6", message: "the product owner weighs it"}
+    - {rule: state-weighed, level: info, where: "#6", message: "the product owner weighed it: it waits, Ready holds older issues of the same priority"}
+  no-findings: [{rule: weigh-unanswered}, {rule: weigh-failed}, {rule: state-wakes, message: "wakes the tester"}]
+  forge:
+    issues:
+      - id: 6
+        labels: ["workline:needs-tests"]
+        comment-contains: ["\"answer\":\"wait\""]
+        comment-lacks: ["\"errors\""]

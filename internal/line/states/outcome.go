@@ -275,10 +275,10 @@ func outcomeOf(steps []Step, status string) verdict.Outcome {
 	return verdict.OutcomeOf(status, steps[0].Result.Findings)
 }
 
-// failedBody is what the line's comment says of a step's machine error:
-// what failed, and when it runs again, or that a person is waited on.
-func failedBody(w StateWrite, role string) string {
-	e := w.Record.Errors
+// failedBody is what the line's comment says of a step's machine
+// error, e: what failed, and when it runs again, or that a person is
+// waited on.
+func failedBody(e *Errors, role string) string {
 	who := "the " + strings.ReplaceAll(role, "-", " ")
 	last, err := time.Parse(time.RFC3339, e.Last)
 	if err != nil {

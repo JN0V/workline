@@ -1000,6 +1000,9 @@ test-line-changed	tester	roles/tester/code/write.go
 tests-lint	tester	roles/tester/code/write.go
 tests-lint-gate-not-run	tester	roles/tester/code/write.go
 state-weigh	engine	internal/line/states/weigh.go
+state-retry	engine	internal/line/states/weigh.go
+state-waits	engine	internal/line/states/weigh.go
 state-weighed	engine	internal/line/states/weigh.go
 weigh-unanswered	engine	internal/line/states/weigh.go
 weigh-unasked	engine	internal/line/states/weigh.go
+weigh-failed	engine	internal/line/states/weigh.go

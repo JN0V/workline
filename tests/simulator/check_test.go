@@ -42,13 +42,14 @@ func (f *failure) String() string {
 // left unsettled, machine errors past the budget — waits on them. One
 // whose count or clock the product owner was asked to weigh, and gave
 // no answer on, or no product owner reads, stays as it is: it waits on
-// that judgement.
+// that judgement; one it judged a person's, or whose runs on it failed
+// past the budget, is blocked for a person.
 // TestOracleRulesExist fails when the engine no longer has one of them.
 var (
 	dueRules     = []string{"state-wakes", "reconcile-left"}
 	waitingRules = []string{"state-blocked-quiet", "state-blocked-seen", "state-waits", "state-room", "repro-waits", "state-review-missing",
 		"no-code-spent", "needs-spent", "no-test-unsettled", "machine-error-spent", "backstop-crossed", "backstop-waits",
-		"weigh-unanswered", "weigh-unasked"}
+		"weigh-unanswered", "weigh-unasked", "weighed-for-a-person"}
 	notStatus = []string{"state-acted"}
 )
 

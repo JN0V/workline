@@ -508,8 +508,9 @@ func runStateStep(res *Result, cfg *routing.Config, f forge.Forge, spec string, 
 	}
 	if st.weigh {
 		// Asked to weigh what crossed: its answer is all the line reads
-		// of its run, acted on at the issue's next step.
-		weighed(res, &st, res.Steps[steps:])
+		// of its run, acted on at the issue's next step. Its agent failed,
+		// or its answer did not read: the question stands (ADR-0063, I3).
+		weighed(res, &st, res.Steps[steps:], unanswered(out, res.Findings[before:]))
 		st.write.Record.Spent = spend(st.write.Record.Spent, res.Steps[first:])
 		keepState(res, cfg, f, spec, o, st.write, st.role)
 		return

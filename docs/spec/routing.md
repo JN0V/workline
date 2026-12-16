@@ -999,8 +999,15 @@ readies, blocks nothing on the number.
 - **No product owner routed on `issue`**, or no answer: it stays as it
   is, said (`weigh-unasked`, `weigh-unanswered`); nothing is done on
   the number alone.
-- **A person** only on that answer, blocked with its reason
-  (`weighed-for-a-person`, `not-reproduced`, `no-code-spent`).
+- **Its run failed** (its agent unavailable, its answer unread): that
+  answered nothing, and the question is not spent. The error is counted
+  in the record's `weigh.errors`, said on the issue (`weigh-failed`);
+  the line asks again after the back-off (`state-waits`, then
+  `state-retry`), within the [machine-error budget](#once-a-state-the-record),
+  then a person decides, the failure said.
+- **A person** only on that answer, or its runs failed past the
+  budget, blocked with its reason (`weighed-for-a-person`,
+  `not-reproduced`, `no-code-spent`).
 
 ### Staleness
 
