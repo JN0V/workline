@@ -1,11 +1,12 @@
 ---
 sources:
-  - cmd/workline/main.go#initCmd
-  - cmd/workline/main.go#prePush
-  - cmd/workline/main.go#prePushLine
-  - cmd/workline/main.go#reviewCmd
-  - cmd/workline/main.go#runRole
-checked: e2e165c2d
+  - cmd/workline/init.go#initCmd
+  - internal/machine/adopt/adopt.go
+  - cmd/workline/hooks.go#prePush
+  - cmd/workline/hooks.go#prePushLine
+  - cmd/workline/review.go#reviewCmd
+  - cmd/workline/runrole.go#runRole
+checked: 10dd995f0
 verified: agent:claude-code
 ---
 # Adopt a repository

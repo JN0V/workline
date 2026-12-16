@@ -1,17 +1,17 @@
 ---
 sources:
   - cmd/workline/cli.go#topHelp
-  - cmd/workline/main.go#setupCmd
-  - cmd/workline/main.go#doctorPrint
-  - cmd/workline/main.go#initCmd
-  - cmd/workline/main.go#docsCmd
-  - cmd/workline/main.go#reviewCmd
+  - cmd/workline/setup.go#setupCmd
+  - cmd/workline/doctor.go#doctorPrint
+  - cmd/workline/init.go#initCmd
+  - cmd/workline/docs.go#docsCmd
+  - cmd/workline/review.go#reviewCmd
   - cmd/workline/main.go#report
   - roles/committer/role.yaml#settings.internal-codes
   - roles/committer/role.yaml#settings.rewrite
   - roles/committer/role.yaml#settings.ai-max-seconds
   - roles/committer/role.yaml#personal
-checked: e81df7b34
+checked: 10dd995f0
 verified: agent:claude-code
 ---
 # Quickstart
