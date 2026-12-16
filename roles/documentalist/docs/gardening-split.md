@@ -7,7 +7,7 @@ sources:
   - roles/documentalist/code/split.go#saidOn
   - roles/documentalist/code/split.go#bornHeader
   - roles/documentalist/code/records.go#isHistory
-checked: a17368768
+checked: eccf903f1
 verified: agent:claude-code
 ---
 # Documentalist — a doc that seems too big

@@ -6,7 +6,7 @@ no preview, forge or PDF shows:
 ```
 <!-- workline
 sources: [src/auth/token.go, docs/tech/auth.md#token-refresh]
-checked: 3f2a91c
+checked: eccf903f1
 -->
 ```
 
@@ -19,7 +19,7 @@ type: concept | task | reference | decision
 sources: [src/auth/token.go]
 owner: team-or-person
 verified: human:alice | agent:documentalist # who last confirmed it is true
-checked: 3f2a91c # commit it was last confirmed against
+checked: eccf903f1 # commit it was last confirmed against
 status: draft | stable | deprecated
 ---
 ```
