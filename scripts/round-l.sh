@@ -56,19 +56,19 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
-# The judge goes to the cases' points and to the meaning scorer, which
-# reads only these forms (tests/evaluation/meaning, askerOf): another is
-# refused before a test runs, never after hours of scoring.
-case $judge in
-  none | claude:?*@?* | cmd:?*) ;;
-  *) echo "refused: --judge $judge: claude:<model>@<effort> or cmd:<command>" >&2; exit 3 ;;
-esac
+root=$(git rev-parse --show-toplevel)
+# The judge goes to the cases' points and to the meaning scorer: the
+# scorer's own check (tests/evaluation/meaning -check) refuses one it
+# would not read before a test runs, never after hours of scoring.
+if [ "$judge" != none ]; then
+  why=$(cd "$root" && go run ./tests/evaluation/meaning -check -judge "$judge" 2>&1) ||
+    { echo "refused: --judge $judge: ${why%$'\n'exit status *}" >&2; exit 3; }
+fi
 for n in "$passes" "$every" "$idle"; do
   case $n in ''|*[!0-9]*) echo "refused: $n is not a whole number" >&2; exit 3 ;; esac
 done
 # Read in base 10: a leading 0 would make bash read 08 as octal, and fail.
 passes=$((10#$passes)) every=$((10#$every)) idle=$((10#$idle))
-root=$(git rev-parse --show-toplevel)
 mkdir -p "$dir"
 dir=$(cd "$dir" && pwd)
 wl=$dir/bin/workline

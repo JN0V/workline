@@ -13,6 +13,7 @@ package main
 import (
 	"bytes"
 	_ "embed"
+	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
@@ -238,11 +239,7 @@ func prepareCopy(dir, wl, base string, c copyDef, replay, held map[string][]case
 		return rc, err
 	}
 	rc.Main = strings.TrimSpace(string(head))
-	for _, n := range c.Needs {
-		if v, ok := strings.CutPrefix(n, "$"); ok && os.Getenv(v) == "" || !ok && !onPath(n) {
-			rc.Missing = append(rc.Missing, n)
-		}
-	}
+	rc.Missing = missing(c.Needs)
 	local := &forge.Local{Repo: repo}
 	for _, is := range issues {
 		id, err := local.Open(is.Title, is.Body, []string{is.Kind, "workline:to-refine"})
@@ -254,12 +251,59 @@ func prepareCopy(dir, wl, base string, c copyDef, replay, held map[string][]case
 		}
 		rc.Issues = append(rc.Issues, Seeded{ID: is.ID, Kind: is.Kind, Title: is.Title, Cases: is.Cases, Source: is.Source})
 	}
-	out, err := exec.Command(wl, "doctor", "--repo", repo).CombinedOutput()
-	rc.Doctor = "ok"
-	if err != nil {
-		rc.Doctor = fmt.Sprintf("%v: read doctor.txt", err)
-	}
+	// The doctor twice: its report read, then written for the person.
+	report, err := exec.Command(wl, "doctor", "--repo", repo, "--json").Output()
+	rc.Doctor = doctorSays(report, err)
+	out, _ := exec.Command(wl, "doctor", "--repo", repo).CombinedOutput()
 	return rc, os.WriteFile(filepath.Join(dir, "doctor.txt"), out, 0o644)
+}
+
+// missing are the needs this machine lacks: a $VARIABLE unset, a
+// command not on the PATH.
+func missing(needs []string) []string {
+	var out []string
+	for _, n := range needs {
+		if v, ok := strings.CutPrefix(n, "$"); ok && os.Getenv(v) == "" || !ok && !onPath(n) {
+			out = append(out, n)
+		}
+	}
+	return out
+}
+
+// doctorSays is "ok", or why not, from `workline doctor --json`: a
+// problem, or a warning of the tester's, whose checks are the test
+// command's (not set, or not running on HEAD): a copy that cannot test
+// is said before a drive of hours finds it out. Its other warnings, a
+// lint tool missing, leave it ok.
+func doctorSays(report []byte, runErr error) string {
+	var r struct {
+		Status  string `json:"status"`
+		Summary string `json:"summary"`
+		Checks  []struct {
+			Rule  string `json:"rule"`
+			Where string `json:"where"`
+			Level string `json:"level"`
+		} `json:"checks"`
+	}
+	if err := json.Unmarshal(report, &r); err != nil {
+		if runErr != nil {
+			return fmt.Sprintf("%v: read doctor.txt", runErr)
+		}
+		return fmt.Sprintf("its report unread (%v): read doctor.txt", err)
+	}
+	var why []string
+	for _, c := range r.Checks {
+		if c.Where == "tester" && c.Level == "warn" {
+			why = append(why, fmt.Sprintf("the test command cannot run here (%s), the copy's issues never get past their tests", c.Rule))
+		}
+	}
+	if r.Status != "pass" {
+		why = append(why, r.Summary)
+	}
+	if len(why) == 0 {
+		return "ok"
+	}
+	return strings.Join(why, "; ") + ": read doctor.txt"
 }
 
 // seedsOf are the issues a copy seeds, each with the replay cases that

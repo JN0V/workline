@@ -2,7 +2,7 @@
 type: reference
 sources: [internal/line/issue/record/backlog.go, internal/base/worktext/scenarios.go, internal/forge/forge.go, roles/product-owner/code/backlog.go]
 status: draft
-checked: 10dd995f0
+checked: eccf903f1
 verified: agent:claude-code
 ---
 # Ready, unready and ask
