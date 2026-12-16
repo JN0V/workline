@@ -8,7 +8,7 @@ against it. Then only what the task needs:
 | a role's behaviour | `roles/<name>/` (README for humans, facets for the AI, docs/ about the role) and docs/spec/role-contract.md |
 | where a role stands | `roles/<name>/docs/status.md`: its criteria to leave beta, what is built, what is missing, each a link ([ADR-0043](docs/adr/0043-a-try-is-told-in-its-pull-request.md)) |
 | the engine | docs/spec/ (role contract, routing, gates, model grid, conformance, multi-repo) and docs/adr/ |
-| what exists elsewhere | docs/research/ — its README says how to search |
+| what exists elsewhere | docs/research/README.md: what was found; new research goes in its issue |
 | what comes next | the GitHub issues (`gh issue list`); docs/BACKLOG.md is archived |
 
 ## Through the line, never around
@@ -61,17 +61,23 @@ Whatever the agent, a person's assistant works the way the line does
 
 ## How we work
 
-- **Borrow before building**: research what exists, in the ecosystem's words
-  (docs/research/README.md), before designing anything new.
+- **Borrow before building**: research what exists, in the ecosystem's words,
+  before designing anything new (what was found is in
+  docs/research/README.md; new research goes in the issue, the record
+  keeps what was borrowed and from whom).
 - **Write down what decides, once**: a decision in docs/adr/ ([what a
   record holds](docs/adr/README.md)); work to do or parked as a GitHub
   issue ([ADR-0018](docs/adr/0018-the-product-owner.md)). A finding, a
   measure, a plan or a try stays in the issue or pull request that used it,
-  which the record links. No working paper in the tree, nothing in chat or memory.
-- **Docs follow the code, where it pays**: a page a person follows step by
-  step names in `sources` the contract it describes (a shipped template, a
-  `role.yaml`, the routing), a few entries, with the commit it was
-  `checked` against; an overview, a generated page or a record names none.
+  which the record links. No working paper in the tree (those still under
+  docs/research/ leave in a later pull request); nothing in chat, memory or
+  a local file.
+- **Docs follow the code, in a chain**: each hand-kept page names a short
+  `sources`, with the commit it was `checked` against: a few code files or
+  folders for a page that describes code; for one that sums up others (an
+  overview, the engine page, an index), those pages or their sections
+  (`path.md#anchor`), so a change below makes it suspect in turn. ADRs and
+  generated pages name none; a list too wide to judge asks to be narrowed.
   Where the documentalist says `suspect`, fix the prose your change made
   wrong and move `checked` of the pages you read; 0 suspect is not required
   ([ADR-0051](docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md#cut-3-no-docs-obligation-per-pr)).
@@ -113,9 +119,10 @@ For README.md, docs/ outside spec/, adr/ and research/, and each role's
 README and docs/ pages other than status.md and the archived tried.md:
 
 - **Three kinds, for a human**: how the whole works (one page), the engine
-  (one page, a page below it for a function a person reads alone), each
-  role (its README); install, troubleshooting and writing a role hang
-  under them. A new page says which it replaces, or who looks for it alone.
+  (one page), each role (its README); a page below either for a part a
+  person reads alone. Install, troubleshooting and writing a role hang
+  under them. A new page's pull request says which page it replaces, or
+  who looks for it alone.
 - **A size is a question, never an order**: a page that seems too big or
   too small, a set that seems too big, asks what its reader needs. The
   answer is a judgement: leave it and say why, cut, delete, regroup, or
@@ -126,9 +133,11 @@ README and docs/ pages other than status.md and the archived tried.md:
 - **An overview stays an overview**: the README, docs/roles.md and other
   front tables hold one short sentence and a link per row; no ADR lists,
   settings or edge cases. Detail goes on the role's page or a page below it.
-- **A user page says what and how, in its own words**, linking the page
-  read next; it cites no ADR nor issue: the why is the record's, the history
-  the issue's. Contributor pages (this one, CONTRIBUTING.md, docs/spec/, docs/adr/) link what they cite.
+- **A user page says what and how, in its own words**, linking every page
+  it names; it cites no ADR nor issue: the why is the record's, the history
+  the issue's. A page written before is brought to it as a change touches
+  it. Contributor pages (this one, CONTRIBUTING.md, docs/spec/, docs/adr/)
+  link what they cite.
 - **Diagrams readable at a glance**: macro blocks first, a few words each;
   detail goes in the text below. Each role's README opens with one.
 - **Install covers a person's machine and CI**; the README links to the docs
@@ -138,7 +147,8 @@ README and docs/ pages other than status.md and the archived tried.md:
 - **No unexplained internals**: no sandbox issue numbers, token histories
   ("430k before #147"), other projects by name, internal words ("vouched",
   verdict codes) left unexplained to a newcomer. A measure or a try's
-  numbers stay in its issue or pull request; a user doc carries neither.
+  numbers stay in its issue or pull request; a user doc says what its
+  reader needs from them (a typical cost) in its own words.
 
 ## Writing issues
 
