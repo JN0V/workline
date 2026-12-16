@@ -10,7 +10,7 @@ sources:
   - defaults/ci/gitlab/workline-bounds.gitlab-ci.yml
   - internal/checks/steer
   - internal/line/issue/devmark
-checked: 7c650fc50
+checked: cd2e26ebb
 verified: agent:claude-code
 ---
 # The bounds: what its code may never touch
