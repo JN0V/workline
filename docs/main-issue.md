@@ -24,8 +24,10 @@ Part of [main after a merge](main-after-merge.md).
   with what main gained since; then, folded, each finding the gates
   found main gained, kept while main holds it, and the whole
   repository's findings. A list past 100 shows the first 100 and says
-  how many more, all of them in the summary of the default branch's
-  job. On day one, the old debt is shown once, then only what changes;
+  how many more, and where: the whole repository's are each in the
+  summary of this run's job; a gates' finding is in the summary of the
+  job of the run that found it new, at the commit named. On day one,
+  the old debt is shown once, then only what changes;
 - red mains counted a week, each once, on the run it turned red at:
   above one a week, the forge's queue is worth turning on
   ([a merge queue or train](merge-queue.md),

@@ -203,7 +203,7 @@ func MainIssue(r *states.Result, now string) (body string, changed, any bool) {
 				s += fmt.Sprintf(" (since %s)", span(short7(e.Since)))
 			}
 			return s
-		})
+		}, gatesListed)
 	}
 	if len(docs) > 0 {
 		fmt.Fprintf(&b, "<details><summary>The whole repository: %d %s</summary>\n\n", len(docs), wording.Plural(len(docs), "finding", "findings"))
@@ -216,7 +216,7 @@ func MainIssue(r *states.Result, now string) (body string, changed, any bool) {
 				s += " — " + m
 			}
 			return s
-		})
+		}, stepsListed)
 	}
 	if any {
 		fmt.Fprintf(&b, "Last changed at %s.\n", span(short7(head)))
@@ -231,17 +231,35 @@ func MainIssue(r *states.Result, now string) (body string, changed, any bool) {
 	return b.String(), changed, any
 }
 
-// list writes entries, mainShown at most, the rest counted, folded in
-// the <details> its caller opened.
-func list(b *strings.Builder, es []mainEntry, say func(mainEntry) string) {
+// list writes entries, mainShown at most, the rest counted and where
+// they are said, folded in the <details> its caller opened.
+func list(b *strings.Builder, es []mainEntry, say func(mainEntry) string, where func(rest []mainEntry) string) {
 	for i, e := range es {
 		if i == mainShown {
-			fmt.Fprintf(b, "- and %d more, not listed here: the default branch's run lists every finding, in its job's summary\n", len(es)-mainShown)
+			fmt.Fprintf(b, "- and %d more, not listed here: %s\n", len(es)-mainShown, where(es[mainShown:]))
 			break
 		}
 		b.WriteString("- " + say(e) + "\n")
 	}
 	b.WriteString("\n</details>\n\n")
+}
+
+// stepsListed is where the steps' findings a section leaves out are:
+// this run's summary, which lists each one.
+func stepsListed([]mainEntry) string {
+	return "the default branch's run lists every one, in its job's summary"
+}
+
+// gatesListed is where the gates' findings a section leaves out are: the
+// summary of the run that found each new, at the commit it is said since.
+func gatesListed(rest []mainEntry) string {
+	var at []string
+	for _, e := range rest {
+		if c := span(short7(e.Since)); !slices.Contains(at, c) {
+			at = append(at, c)
+		}
+	}
+	return fmt.Sprintf("each is listed in the job's summary of the default branch's run that found it new, at %s", strings.Join(at, ", "))
 }
 
 // byKind counts the findings by rule, the most first: `53
