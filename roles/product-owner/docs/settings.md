@@ -1,26 +1,10 @@
 ---
 sources:
-  - roles/product-owner/role.yaml#settings
-  - roles/product-owner/role.yaml#levels
-  - roles/product-owner/code/acts/autonomy_acts.go#GoneSettings
-  - roles/product-owner/code/acts/autonomy_acts.go#ReadConfig
-  - roles/product-owner/code/acts/ledger.go#UndoneMaxLimit
-  - roles/product-owner/code/acts/ledger.go#ProposalsMaxLimit
-  - roles/product-owner/code/acts/ledger.go#Plan.labelWithin
-  - roles/product-owner/code/acts/ledger.go#RevisionsMax
-  - roles/product-owner/code/acts/ask.go#RoundsMax
-  - roles/product-owner/code/acts/board.go#NextMaxLimit
-  - roles/product-owner/code/acts/board.go#StuckDaysLimit
-  - roles/product-owner/code/acts/write.go#RepeatedPercentMax
-  - internal/line/issue/record/assume.go#ReadWait
-  - internal/line/issue/record/assume.go#Unanswered
-  - internal/line/issue/record/assume.go#DraftsSince
-  - internal/line/issue/record/assume.go#firstRead
-  - roles/product-owner/code/acts/split.go#SplitOff
-  - roles/product-owner/code/productowner.go#Settings
-  - internal/base/verdict/cut.go#CutRule
-checked: cf8d4d9f
-verified: human:JN0V
+  - roles/product-owner/role.yaml
+  - roles/product-owner/code/acts
+  - internal/line/issue/record/assume.go
+checked: 10dd995f0
+verified: agent:claude-code
 ---
 # Product owner — settings
 
@@ -28,14 +12,14 @@ Part of [the product owner](../README.md). Under
 `roles: {product-owner: {settings: …}}` in `.workline/config.yaml`
 ([config reference](../../../docs/config.md)). A key the project sets wins
 over the level, field by field. The level: `autonomy` here, else the
-project's top-level `autonomy`, else `normal`; the task says which
+project's top-level `autonomy`, else `cautious`; the task says which
 ([autonomy](../../../docs/autonomy.md)).
 
 ## The role's own
 
 | Key | Default | Says |
 |---|---|---|
-| `autonomy` | `normal` | how far it goes alone: `cautious`, `normal`, `enterprising` (below) |
+| `autonomy` | `cautious` | how far it goes alone: `cautious`, `normal`, `enterprising` (below) |
 | `issues-per-run` | `8` | issues read a run |
 | `code-lines-max` | `1500` | lines of code given a run, all files together; a cut said in the run (`input-cut`, [how](../../../docs/spec/role-contract.md#one-run)) |
 | `code-bytes-max` | `16000` | bytes of code given each issue read: 0, the lines bound it alone ([code picker](../../../docs/spec/code-picker.md#each-role)); a cut said in the run (`input-cut`) |
@@ -44,7 +28,7 @@ project's top-level `autonomy`, else `normal`; the task says which
 | `next-max` | `5` (0 to 20) | ready issues the summary lists as next |
 | `stuck-days` | `14` (1 to 365) | days an issue waits on a person before the summary says it stuck |
 | `archived` | `[]` | files no longer a source: a change to their lines flags nothing |
-| `changed-needs` | `false` | a changed Need or Scope flags the issues built on it ([ADR-0032](../../../docs/adr/0032-a-changed-need-flags-the-issues-built-on-it.md)) |
+| `changed-needs` | `false` | a changed Need or Scope flags the issues built on it |
 | `moved-percent-max` | `20` | with `milestone` or `order` on: the share of the open issues a run moves |
 | `repeated-percent-max` | `90` (1 to 100) | a draft whose words are past this share, in percent, already said above it is not written ([each thing said once](writing.md#each-thing-said-once)) |
 | `priority`, `effort` | unset | where the project keeps each: unset, workline's own labels and no effort; `auto` finds it; `{in: labels, prefix: P}` names a family ([below](#priority-and-effort)) |
@@ -52,11 +36,9 @@ project's top-level `autonomy`, else `normal`; the task says which
 
 No longer read, each said by the run:
 
-- `ignored-runs-max`: the role never pauses
-  ([ADR-0038](../../../docs/adr/0038-the-product-owner-proposes-on-the-issue-a-person-answers-there.md)).
+- `ignored-runs-max`: the role never pauses.
 - `weekly-sample`: the weekly sample of every role's acts draws the
-  role's, with no setting
-  ([ADR-0046](../../../docs/adr/0046-the-auditor-re-checks-every-roles-acts.md)).
+  role's, with no setting.
 A project still setting it is told so in every run.
 
 ## Each kind of act
@@ -75,18 +57,18 @@ issue, for a person to accept) or `off` (dropped).
 | `size` | act, max 3 | propose | max 5 |
 | `open` | act, max 30 (importing) | | |
 
-An empty cell is the `normal` value. `ask.rounds` also bounds the
+An empty cell is the `normal` value; `cautious`, the default, lays
+its column over it. `ask.rounds` also bounds the
 revisions a person's comments get: the first draft and two more.
 
 ## How long a question waits
 
 `acts.ask.wait` is how long a question to an issue's reporter, or a
-Need or Validation draft no person accepted, waits for an answer
-([ADR-0060](../../../docs/adr/0060-the-person-is-on-the-loop.md#1-questions-time-out-as-lazy-consensus)):
+Need or Validation draft no person accepted, waits for an answer:
 
 | Level | `wait` | A question unanswered |
 |---|---|---|
-| `cautious` | `never` | waits for the answer |
+| `cautious`, the default | `never` | waits for the answer |
 | `normal` | `24h` | waits 24 h, then the role writes its assumption; a feature's waits for the answer |
 | `enterprising` | `"0"` | the assumption is written in the run that asks; a feature's waits for the answer |
 
@@ -96,11 +78,9 @@ Need or Validation draft no person accepted, waits for an answer
 - **Counted from the question's comment**, as the forge dates it,
   never from the issue's last update; a draft from when the issue got
   `workline:draft`, or from a person's later comment. Draft marks in a
-  body that never had the label: from the role's first comment on it
-  ([#1021](https://github.com/JN0V/workline/issues/1021)).
+  body that never had the label: from the role's first comment on it.
 - **An answer before the delay** cancels it: no assumption. A bot's
-  comment, an outsider's or a "+1" is none
-  ([#1400](https://github.com/JN0V/workline/issues/1400)).
+  comment, an outsider's or a "+1" is none.
 - **While it waits**, the line says so: on whom, and the day the
   assumption is taken; drafts waiting call no agent, a person's comment,
   edit or label does. **Past the delay**, it wakes the role once, with
@@ -111,16 +91,13 @@ Need or Validation draft no person accepted, waits for an answer
   question or drafts, a question the role finds the issue leaves
   open, or one of its own on what the product should do (which
   behaviour, which cases, which channel, which wording a person
-  reads), wait for the person: today, at every level; a role that owns
-  product choices may take them at `enterprising`, a later ADR's to
-  open. Drafts wait while a question does; the line says so once
-  ([amendment](../../../docs/adr/0060-the-person-is-on-the-loop.md#amendment-2026-11-25-a-product-choice-waits-for-a-person)).
+  reads), wait for the person, at every level. Drafts wait while a
+  question does; the line says so once.
 - **Silence is still no yes** to close, merge or release.
 - **Not an objection's wait**: an objection to a tester's test with
   no word for 24 h asks a person, at every level, and no assumption
   is taken. That 24 h is fixed, not this delay
-  ([the tester's objections](../../tester/docs/objections.md#the-answer),
-  [#2590](https://github.com/JN0V/workline/issues/2590)).
+  ([the tester's objections](../../tester/docs/objections.md#the-answer)).
 
 ```yaml
 roles:
@@ -131,18 +108,17 @@ roles:
 
 ## Off by default
 
-The code stays; each comes back with a mode
-([ADR-0038](../../../docs/adr/0038-the-product-owner-proposes-on-the-issue-a-person-answers-there.md)):
+The code stays; each comes back with a mode:
 
 | Kind | Turned on, does |
 |---|---|
 | `milestone` | puts an issue in its release's milestone; moves one that slipped |
 | `order` | sets an issue's priority, `workline:priority/1` to `/4` unless `priority` says where the project keeps it; a person's kept |
 | `effort` | sets an issue's effort, Low to High, once, where `effort` says the project keeps it, on code the run read ([below](#priority-and-effort)) |
-| `split` | splits a need too big into 2 to 6 issues ([ADR-0022](../../../docs/adr/0022-a-split-keeps-the-need-a-rename-keeps-a-persons-title.md)); off, still done on an issue past its size or where a person's comment asks it, unless set off ([how](../../../docs/spec/backlog-acts/autonomy.md)) |
+| `split` | splits a need too big into 2 to 6 issues, the need kept in their parent; off, still done on an issue past its size or where a person's comment asks it, unless set off ([how](../../../docs/spec/backlog-acts/autonomy.md)) |
 | `rename` | renames a vague title; a person's kept |
-| `depend` | says what an issue waits on ([ADR-0028](../../../docs/adr/0028-an-issue-names-what-it-waits-on.md)) |
-| `close-obsolete` | announces an obsolete issue, closes it `days` later (7) on silence and a second judge's yes ([ADR-0024](../../../docs/adr/0024-obsolete-is-announced-then-closed-on-silence-and-a-second-judge.md)) |
+| `depend` | says what an issue waits on: the forge's relation, or a line in its body |
+| `close-obsolete` | announces an obsolete issue, closes it `days` later (7) on silence and a second judge's yes |
 
 Off, `close-obsolete` still speaks: an issue the code already does is
 said so on the issue, the code quoted, for you to close; nothing is
@@ -159,8 +135,7 @@ roles:
 ## Priority and effort
 
 Where the project keeps each issue's priority and effort
-([ADR-0040](../../../docs/adr/0040-priority-and-effort-are-the-forges-the-product-owner-estimates-them.md),
-[examples](priority-and-effort.md)). Unset by default: workline's own
+([examples](priority-and-effort.md)). Unset by default: workline's own
 labels, and no effort read.
 
 - **`auto`** finds where each is kept; `{in: labels, prefix: P}`,

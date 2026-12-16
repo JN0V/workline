@@ -1,33 +1,19 @@
 ---
 sources:
   - internal/runner/role/role.go#Role.MergedSettings
-  - internal/runner/role/role.go#LoadProjectConfig
-  - internal/runner/role/role.go#MergeLevels
-  - internal/runner/role/role.go#LevelFrom
-  - internal/machine/doctor/levels.go#levels
-  - roles/product-owner/code/acts/autonomy_acts.go#ReadConfig
-  - internal/machine/adopt/adopt.go#SetAutonomy
-  - internal/machine/adopt/adopt.go#SetProjectAutonomy
-  - roles/product-owner/role.yaml#levels
-  - roles/product-owner/role.yaml#settings.acts
-  - roles/product-owner/role.yaml#settings.undone-max
-  - roles/developer/role.yaml#levels
-  - roles/developer/role.yaml#settings.review-rounds
-  - roles/developer/role.yaml#settings.autonomy
-  - roles/reviewer/role.yaml#settings.ai-findings
-  - internal/runner/landingfacts.go#MergeNormal
-  - internal/line/landing/routine.go#kindCode
-  - internal/line/landing/routine.go#mergeKinds
-  - roles/developer/docs/merge.md#at-enterprising
-checked: 624716770
-verified: agent:documentalist
+  - internal/machine/adopt/adopt.go
+  - internal/machine/doctor/levels.go
+  - internal/line/landing/routine.go
+  - roles/product-owner/role.yaml
+  - roles/developer/role.yaml
+checked: 10dd995f0
+verified: agent:claude-code
 judged-in-parts: eb16524
 ---
 # Autonomy
 
 How far each role goes alone before a person: `cautious`, `normal` or
-`enterprising`, one level a role, with one default for the project
-([ADR-0060](adr/0060-the-person-is-on-the-loop.md#3-autonomy-is-a-level-per-role)).
+`enterprising`, one level a role, with one default for the project.
 
 ```yaml
 autonomy: enterprising                         # the project's default
@@ -44,7 +30,9 @@ The first that holds:
    owner's setting, as it always was.
 2. **The project's default**, the top-level `autonomy`, when the role
    has that level.
-3. **The role's default**: `normal`.
+3. **The role's default**: `cautious` for the product owner, so a
+   team turning it on reads its proposals first; `normal` for the
+   others.
 
 - **Each task says which**: `role setting`, `project default` or
   `role default`, beside the level.
@@ -59,7 +47,7 @@ The first that holds:
 - **An unknown level** is refused: at the top, by every command reading
   the config; in a role's settings, by its run.
 - **Set it**: `workline init --autonomy <level>` writes the project's
-  default; `--human-po yes` sets the product owner's own to `cautious`
+  default; `--human-po yes` writes the product owner's own as `cautious`
   ([commands](commands-setup.md)).
 
 ## What each level changes

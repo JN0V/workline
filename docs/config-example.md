@@ -7,6 +7,7 @@ sources:
   - roles/documentalist/role.yaml#settings.whole-chars
   - roles/reviewer/role.yaml#settings.ai-findings
   - defaults/routing.yaml#budgets
+  - docs/autonomy.md#which-level-a-role-runs-at
 checked: e81df7b34
 verified: agent:claude-code
 ---
@@ -18,7 +19,7 @@ Part of [the configuration](config.md#worklineconfigyaml).
 
 ```yaml
 ai: claude                  # the project's agent, one choice: none (default), claude, cmd:<command>…
-autonomy: normal            # each role's level unless it sets its own: cautious | normal (default) | enterprising
+autonomy: normal            # each role's level unless it sets its own: cautious | normal | enterprising; unset, each role's own (the product owner's cautious)
 forge: github               # github | gitlab | local | none (default)
 roles:
   committer:
@@ -85,9 +86,10 @@ project's choice, never a default
 ## Where the comments point
 
 Where the comments point: `sample`'s independence,
-[ADR-0005](adr/0005-independence-takes-the-best-level-available.md);
-`diff-alone`, [#126](https://github.com/JN0V/workline/issues/126); the
-reviewer on `schedule`, [#128](https://github.com/JN0V/workline/issues/128);
+[the auditor](../roles/auditor/README.md); `diff-alone`,
+[the reviewer's settings](../roles/reviewer/docs/settings.md); the
+reviewer on `schedule`, [a spec](../roles/reviewer/docs/spec-forge.md);
 `gates`, [gates](spec/gates.md); `repos`, [multi-repo](spec/multi-repo.md);
-`release`, [ADR-0017](adr/0017-the-release-manager.md).
+`release`, [the release](release.md); each level,
+[autonomy](autonomy.md).
 
