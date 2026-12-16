@@ -11,7 +11,7 @@ set -euo pipefail
 usage() {
   cat >&2 <<'EOF'
 usage: round-l.sh prepare <dir> [--candidate <commit>] [--only cpp,kotlin,go,python]
-       round-l.sh drive <dir> [--ai <agent>] [--passes N] [--every SECONDS] [--only ...]
+       round-l.sh drive <dir> [--ai <agent>] [--passes N] [--every SECONDS] [--accept] [--only ...]
                         [--idle N] [--stop-idle]
        round-l.sh score <dir> [--judge claude:<model>@<effort> | cmd:<command>]
   prepare  builds the engine at the candidate (default HEAD) into <dir>/bin,
@@ -20,7 +20,10 @@ usage: round-l.sh prepare <dir> [--candidate <commit>] [--only cpp,kotlin,go,pyt
            `workline follow`, as a schedule would; each kept in <copy>/log/,
            its run folders in <copy>/runs/
            (--ai: none, claude or cmd:<command>; default none; --passes 1;
-           --every 300 seconds between passes). Each pass prints, a line a
+           --every 300 seconds between passes); a task or an enhancement
+           showing workline:proposed waits on a person's yes: --accept
+           gives it, workline:accepted, kept in <copy>/log/accepted.tsv;
+           never a bug's. Each pass prints, a line a
            copy, its issues and merge requests: number, state, labels.
            After --idle passes in a row (default 6) where every copy's
            reconcile said `nothing due`, it says so once (--idle 0:
@@ -37,7 +40,7 @@ EOF
 [ $# -ge 2 ] || usage
 cmd=$1 dir=$2
 shift 2
-candidate=HEAD only= ai=none passes=1 every=300 judge=none idle=6 stopidle=
+candidate=HEAD only= ai=none passes=1 every=300 judge=none accept=0 idle=6 stopidle=
 while [ $# -gt 0 ]; do
   case $1 in
     --candidate) [ $# -ge 2 ] || usage; candidate=$2; shift ;;
@@ -46,6 +49,7 @@ while [ $# -gt 0 ]; do
     --passes) [ $# -ge 2 ] || usage; passes=$2; shift ;;
     --every) [ $# -ge 2 ] || usage; every=$2; shift ;;
     --judge) [ $# -ge 2 ] || usage; judge=$2; shift ;;
+    --accept) accept=1 ;;
     --idle) [ $# -ge 2 ] || usage; idle=$2; shift ;;
     --stop-idle) stopidle=1 ;;
     *) usage ;;
@@ -109,6 +113,15 @@ copies() { # the copies prepared, or those --only names
   done
 }
 
+proposed() { # a copy's open issues showing workline:proposed, not accepted yet: "<n>" or "<n> bug"
+  "$wl" issues --repo "$1" 2>/dev/null | while IFS= read -r line; do
+    [[ $line =~ ^#([0-9]+)\ +open\ .*\[([^]]*)\]$ ]] || continue
+    labels=", ${BASH_REMATCH[2]},"
+    [[ $labels == *", workline:proposed,"* && $labels != *", workline:accepted,"* ]] || continue
+    if [[ $labels == *", bug,"* ]]; then echo "${BASH_REMATCH[1]} bug"; else echo "${BASH_REMATCH[1]}"; fi
+  done
+}
+
 case $cmd in
 prepare)
   sha=$(git -C "$root" rev-parse --verify -q "$candidate^{commit}") || { echo "refused: no commit $candidate" >&2; exit 3; }
@@ -140,7 +153,8 @@ drive)
   # on to the next copy and pass, and exits 1 at its end.
   # An idle pass: every copy's reconcile said `nothing due`, and moved no
   # stale issue back to refine nor brought a head up to date, the two acts
-  # it adds with no step (its notices, late or stalled, move nothing).
+  # it adds with no step (its notices, late or stalled, move nothing); and
+  # the drive gave no yes (--accept), whose next reconcile has work.
   # After --idle of them in a row, said once until one moves; --stop-idle
   # ends there. A step that fails is never idle: what it did is not known.
   failed=0 idles=0
@@ -173,6 +187,23 @@ drive)
         mkdir -p "$dir/$c/runs"
         cp -a -u "$runs/." "$dir/$c/runs/" || { echo "$c: its run folders not kept"; failed=$((failed + 1)); }
       fi
+      # A proposal on a task or an enhancement waits on a person's yes.
+      # --accept gives it at this pass, as a person would by command; the
+      # scorer reads accepted.tsv and never counts it as a person's. A
+      # bug's is never given: the round's bar is bugs merged with none.
+      while read -r n kind; do
+        if [ "$accept" = 0 ] || [ "$kind" = bug ]; then
+          echo "pass $p, $c: #$n waits on a person's yes (workline:proposed${kind:+, a bug})"
+        elif step "$wl" issues label "$n" --add workline:accepted --repo "$repo" >/dev/null 2>"$log/$at-accept-$n.err"; then
+          rm -f "$log/$at-accept-$n.err"
+          printf '%s\t%s\t%s\n' "$at" "$n" "$p" >>"$log/accepted.tsv"
+          echo "pass $p, $c: #$n labelled workline:accepted, the drive's yes (--accept), not a person's"
+          moved=1
+        else
+          echo "$c: #$n not labelled workline:accepted (read $log/$at-accept-$n.err)"
+          failed=$((failed + 1)) moved=1
+        fi
+      done < <(proposed "$repo")
       echo "pass $p, $c: $(states "$repo" "$log/$at-issues.err")"
     done
     if [ "$moved" -eq 1 ]; then idles=0; else idles=$((idles + 1)); fi
