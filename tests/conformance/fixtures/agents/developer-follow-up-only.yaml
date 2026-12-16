@@ -1,0 +1,7 @@
+# The developer's agent writing no code, and listing only a follow-up
+# found on the way, for the product owner: no reason for a person.
+- patch:
+    file: .workline/left.yaml
+    content: |
+      - cache the parsed config: found on the way
+        to: product-owner
