@@ -3,6 +3,7 @@ package documentalist
 import (
 	"errors"
 	"fmt"
+	"os"
 	"os/exec"
 	"strings"
 
@@ -15,21 +16,30 @@ import (
 // checkedNotAncestor refuses a `checked` a change sets to a commit its base
 // lacks: a squash merge drops the commits of the branch, and the header would
 // name a commit main does not hold (#2029). Only the docs whose `checked` the
-// range changed are looked at, this repository's commit only.
+// range changed are looked at, this repository's commit only. At a push, the
+// base is origin's main as fetched, when there is one: the tip the push
+// replaces lacks what a merge of main brings, and holds the branch's own
+// commits (#3054).
 func (r *preRun) checkedNotAncestor() error {
 	if !r.atPush {
 		return nil
 	}
-	base := gitrange.Base(rangeOf(r.runDir))
-	if base == "" {
+	since := gitrange.Base(rangeOf(r.runDir))
+	if since == "" {
 		return nil
+	}
+	base, said := since, strings.TrimSpace(shortRef(since))
+	if os.Getenv("WORKLINE_EVENT") == "pre-push" {
+		if main := gitrange.MainRef(r.repo, gitrange.Fetched); main != "" {
+			base, said = main, strings.TrimPrefix(main, "refs/remotes/")
+		}
 	}
 	for _, d := range r.docs {
 		now := d.Checked[""]
 		if now == "" {
 			continue
 		}
-		if old, err := gitcmd.Trimmed(r.repo, "show", base+":"+d.Path); err == nil {
+		if old, err := gitcmd.Trimmed(r.repo, "show", since+":"+d.Path); err == nil {
 			if od, err := docmark.ParseDoc(d.Path, []byte(old)); err == nil && od != nil && od.Checked[""] == now {
 				continue
 			}
@@ -50,7 +60,7 @@ func (r *preRun) checkedNotAncestor() error {
 				short = short[:12]
 			}
 			r.findings = append(r.findings, verdict.Finding{Rule: "checked-not-ancestor", Where: d.Path, Level: "block",
-				Message: fmt.Sprintf("`checked` names %s, a commit the base %s does not hold: a squash merge drops it; name a commit of the default branch", short, strings.TrimSpace(shortRef(base)))})
+				Message: fmt.Sprintf("`checked` names %s, a commit the base %s does not hold: a squash merge drops it; name a commit of the default branch", short, said)})
 		}
 	}
 	return nil
