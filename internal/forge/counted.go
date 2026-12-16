@@ -111,10 +111,6 @@ const (
 	changeCommitsQuery = `query($owner: String!, $name: String!, $number: Int!, $endCursor: String) { repository(owner: $owner, name: $name) { pullRequest(number: $number) { commits(first: 100, after: $endCursor) { pageInfo { hasNextPage endCursor } nodes { commit { oid committedDate } } } } } }`
 )
 
-// changesPages guards Changes against a runaway read: 2,000 pull
-// requests updated since. Past it, the read stops and says so (ErrCut).
-const changesPages = 40
-
 // changeAuthor is who wrote a pull request or a comment, as GraphQL says.
 type changeAuthor struct {
 	Type  string `json:"__typename"`
@@ -147,7 +143,8 @@ type changeCommits struct {
 
 // Changes reads the pull requests updated at since or after, in any
 // state, and keeps those opened or closed then, each with every comment
-// and commit. Past changesPages, it stops and says so, with what it read.
+// and commit, page by page until one was updated before since or no
+// page follows.
 func (g *github) Changes(since time.Time) ([]Change, error) {
 	type author = changeAuthor
 	type pull struct {
@@ -170,8 +167,7 @@ func (g *github) Changes(since time.Time) ([]Change, error) {
 	}
 	var out []Change
 	after := ""
-	read := 0
-	for range changesPages {
+	for {
 		args := []string{"graphql", "-f", "query=" + changesQuery, "-F", "owner={owner}", "-F", "name={repo}"}
 		if after != "" {
 			args = append(args, "-f", "after="+after)
@@ -198,7 +194,6 @@ func (g *github) Changes(since time.Time) ([]Change, error) {
 		}
 		older := false
 		for _, raw := range v.Data.Repository.Pulls.Nodes {
-			read++
 			var p pull
 			if json.Unmarshal(raw, &p) != nil {
 				continue
@@ -252,8 +247,6 @@ func (g *github) Changes(since time.Time) ([]Change, error) {
 		}
 		after = page.Cursor
 	}
-	sort.Slice(out, func(i, j int) bool { return out[i].ID < out[j].ID })
-	return out, cut(read, "pull requests updated since "+since.UTC().Format(time.RFC3339))
 }
 
 // changePages reads every page of pull request number's connection

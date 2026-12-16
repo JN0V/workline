@@ -1,10 +1,8 @@
 package forge
 
 import (
-	"errors"
 	"os"
 	"path/filepath"
-	"strings"
 	"testing"
 	"time"
 )
@@ -76,15 +74,21 @@ func TestGitHubChangesReadsEveryCommentAndCommit(t *testing.T) {
 	}
 }
 
-// A guard stops a runaway read: past its pages, Changes says how many
-// pull requests it read and that the rest was not, with what it read.
-func TestGitHubChangesCutSaid(t *testing.T) {
-	answer := `{"data":{"repository":{"pullRequests":{"pageInfo":{"hasNextPage":true,"endCursor":"c"},"nodes":[` +
-		`{"number":7,"headRefName":"x","createdAt":"2026-01-02T08:00:00Z","closedAt":null,"merged":false,"updatedAt":"2026-01-02T10:00:00Z","comments":{"nodes":[]},"commits":{"nodes":[]}}]}}}}`
-	ghStub(t, "*graphql*) echo '"+answer+"' ;;\n")
+// No guard stops the read: past forty pages of pull requests all
+// updated since, Changes reads on to the forge's last page, no error.
+func TestGitHubChangesPastFortyPages(t *testing.T) {
+	bin := t.TempDir()
+	count := filepath.Join(bin, "count")
+	page := `{"data":{"repository":{"pullRequests":{"pageInfo":{"hasNextPage":%s,"endCursor":"c"},"nodes":[` +
+		`{"number":%s,"headRefName":"x","createdAt":"2026-01-02T08:00:00Z","closedAt":null,"merged":false,"updatedAt":"2026-01-02T10:00:00Z","comments":{"nodes":[]},"commits":{"nodes":[]}}]}}}}`
+	script := "#!/bin/sh\nn=$(cat " + count + " 2>/dev/null || echo 0)\nn=$((n+1))\necho $n > " + count + "\n" +
+		"next=true\n[ $n -ge 45 ] && next=false\nprintf '" + page + "\\n' $next $n\n"
+	if err := os.WriteFile(filepath.Join(bin, "gh"), []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
 	got, err := (&github{repo: t.TempDir()}).Changes(countedSince)
-	if !errors.Is(err, ErrCut) || !strings.Contains(err.Error(), "40 pull requests updated since 2026-01-01T00:00:00Z read") ||
-		!strings.Contains(err.Error(), "the rest was not read") || len(got) != 40 {
-		t.Errorf("%d changes, %v: want the 40 read, and the cut said", len(got), err)
+	if err != nil || len(got) != 45 || got[0].ID != 1 || got[44].ID != 45 {
+		t.Errorf("%d changes, %v: want the 45 of the 45 pages, no error", len(got), err)
 	}
 }

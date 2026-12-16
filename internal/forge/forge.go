@@ -557,16 +557,6 @@ func (m MergeRequest) ByBot() bool {
 // something outside the role.
 var ErrUnreachable = errors.New("forge unreachable")
 
-// ErrCut marks a list a guard against a runaway read stopped before its
-// end: its words say how many were read, and that the rest was not.
-// What was read is given with it.
-var ErrCut = errors.New("a read stopped before the end of its list")
-
-// cut is ErrCut, having read n what.
-func cut(n int, what string) error {
-	return fmt.Errorf("%w: %d %s read, then the guard against a runaway read stopped it: the rest was not read", ErrCut, n, what)
-}
-
 // ErrAuthorsUnknown marks comments read without knowing which authors are
 // of the project: on GitLab, a token that may not list the project's
 // members, as the job's own (#552). Notes returns the comments with it,
