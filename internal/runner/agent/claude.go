@@ -45,6 +45,13 @@ type claude struct{ model, effort string }
 var claudeTier = map[string]string{"light": "haiku", "standard": "sonnet", "frontier": "opus"}
 var claudeEffort = map[string]string{"none": "low", "low": "low", "medium": "medium", "high": "high", "xhigh": "xhigh", "max": "max"}
 
+// ClaudeEffort is the --effort claude is given for a level, and whether
+// the level is one Parse reads: another caller of claude says it alike.
+func ClaudeEffort(level string) (string, bool) {
+	e, ok := claudeEffort[level]
+	return e, ok
+}
+
 func (c claude) Propose(req Request) (Call, error) {
 	call := Call{Agent: "claude", Tier: req.tier(), Effort: req.Role.Model.Effort}
 	if c.effort != "" {
