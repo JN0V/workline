@@ -853,6 +853,7 @@ record-unread	reviewer	roles/reviewer/code/reviewer.go
 review-not-whole	reviewer	roles/reviewer/code/reviewer.go
 setting-gone	reviewer	roles/reviewer/code/reviewer.go
 setting-invalid	reviewer	roles/reviewer/code/reviewer.go
+setting-out-of-range	reviewer	roles/reviewer/code/reviewer.go
 internal-code	reviewer	roles/reviewer/code/rules.go
 input-cut	reviewer	roles/reviewer/code/spec.go
 not-reviewed	reviewer	roles/reviewer/code/spec.go

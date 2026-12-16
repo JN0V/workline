@@ -1,0 +1,36 @@
+case: reviewer/spec-counts-out-of-range-said-and-run
+about: >
+  A project sets `specs-per-run: 0` and `spec-rounds: 30`, outside the 1
+  to 20 the reviewer expects. Nothing stops: each is said, the run reads
+  one spec, the least it can, the other waiting for the next run, and
+  takes the rounds as set.
+given:
+  repo: reviewed
+  config: {roles: {reviewer: {settings: {specs-per-run: 0, spec-rounds: 30}}}}
+  forge:
+    issues:
+      - id: 4
+        title: The mean of no values
+        body: "## Need\n\nAverage gives 0 for an empty list.\n\n## Verification\n\nA test of Average on [] expects 0.\n\n## Validation\n\nThe maintainer reads the test.\n\n## Scope\n\ncalc/calc.go\n"
+        labels: [workline:to-refine]
+        comments: ["```yaml\nsources: []\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]
+      - id: 8
+        title: The sum of no values
+        body: "## Need\n\nThe sum of no values is 0.\n\n## Verification\n\nA test of Sum on [] expects 0.\n\n## Validation\n\nThe maintainer reads the test.\n\n## Scope\n\ncalc/calc.go\n"
+        labels: [workline:to-refine]
+        comments: ["```yaml\nsources: []\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]
+    merge-requests: []
+run: {role: reviewer, event: schedule, ai: "fake:review-nothing"}
+expect:
+  status: pass
+  agent-calls: 1
+  findings:
+    - {rule: setting-out-of-range, level: warn, message: "specs-per-run: 0 is below 1, the least it can run with: the review runs with 1, one spec a run"}
+    - {rule: setting-out-of-range, level: warn, message: "spec-rounds: 30 is past the 1 to 20 expected: the review runs with 30, as set"}
+    - {rule: spec-waits, message: "(specs-per-run 1): #8"}
+  no-findings: [{rule: setting-invalid}]
+  summary: "0 findings on the spec"
+  forge:
+    issues:
+      - {id: 4, comments: 2, comment-contains: "round=1 open=0 in= -->"}
+      - {id: 8, comments: 1}
