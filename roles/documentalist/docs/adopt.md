@@ -23,9 +23,11 @@ documentalist on `init`.
 ## With an agent
 
 - Each doc the `docs` setting covers whose header has no `sources` is put
-  before the agent with the repository's files. The agent proposes the
-  code it describes — `sources: []` for a doc describing none, a decision
-  or a changelog.
+  before the agent with the repository's files. The agent proposes a few
+  entries whose change could make it wrong: the code it describes, the
+  pages it sums up, or, for a page of rules, the pages whose rules it
+  restates or the code that applies them; `sources: []` only for a
+  decision record or a generated page.
 - Its `checked` is the commit that last changed the doc, never HEAD: the
   doc was written against the code as it was then, so a source changed
   since makes it suspect, to be judged (`workline docs`, a merge request)
@@ -38,7 +40,7 @@ documentalist on `init`.
 ## Without an agent
 
 - Each doc is listed (`no-sources`) with the commit its `checked` would
-  name.
+  name, and what its `sources` may name, as with an agent.
 - When its name or a folder holding it up to `docs/` is a code folder's or
   file's, those sources are proposed — the shallowest, tests aside,
   `docs/cli.md` → `src/cli/` — for the person to review: never written.

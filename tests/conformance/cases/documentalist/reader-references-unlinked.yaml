@@ -36,7 +36,7 @@ expect:
   status: pass
   agent-calls: 0
   findings:
-    - {rule: reference-unlinked, where: docs/guide.md, message: "4 decision, doc or issue named without a link: line 3 `ADR-0003`, line 3 `#12`, line 3 `docs/tech/auth.md`, line 17 `ADR-0006`"}
+    - {rule: reference-unlinked, where: docs/guide.md, message: "4 decision, doc or issue named without a link: line 3 `ADR-0003`, line 3 `#12`, line 3 `docs/tech/auth.md`, line 17 `ADR-0006`; link each page it names; on a user page, say a decision or an issue in the page's own words, and link it only on a contributor page"}
   no-findings:
     - {rule: reference-unlinked, where: docs/adr/0001-go.md}
     - {rule: reference-unlinked, where: README.md}

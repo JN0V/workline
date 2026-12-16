@@ -11,4 +11,4 @@ expect:
   findings:
     - {rule: doc-too-long, where: 'docs/tech/a "b".md'}
   no-findings:
-    - {rule: doc-too-long, where: 'docs/tech/a "b".md', message: "within it on the base"}
+    - {rule: doc-too-long, where: 'docs/tech/a "b".md', message: "it was within on its base"}
