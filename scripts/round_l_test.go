@@ -97,3 +97,55 @@ func TestRoundDriveShowsEveryIssueWhateverItsTitle(t *testing.T) {
 		t.Errorf("the titles are printed, a long one hiding the next:\n%s", out)
 	}
 }
+
+func TestRoundDriveSaysIdlePassesOnce(t *testing.T) {
+	// go moves at pass 2: passes 3 to 5 are the first three idle in a row.
+	dir := round(t, map[string]string{"cpp": "1", "go": "2"}, item("#", 1, "open", "t", "bug", ""))
+	out, code := drive(t, dir, "--passes", "9", "--idle", "3")
+	if code != 0 {
+		t.Fatalf("exit %d, want 0:\n%s", code, out)
+	}
+	said := "3 passes in a row, 0 s, every copy's reconcile said nothing due"
+	if n := strings.Count(out, said); n != 1 {
+		t.Fatalf("the idle passes said %d times, want once:\n%s", n, out)
+	}
+	if !strings.Contains(out, "pass 5: "+said) || !strings.Contains(out, "the drive goes on (--stop-idle would end it here)") {
+		t.Errorf("the idle passes not said at pass 5, the drive going on:\n%s", out)
+	}
+	if !strings.Contains(out, "pass 9, go: ") {
+		t.Errorf("the drive did not run its 9 passes:\n%s", out)
+	}
+}
+
+func TestRoundDriveStopsIdleWithStopIdle(t *testing.T) {
+	dir := round(t, map[string]string{"cpp": "1 5"}, item("#", 1, "open", "t", "bug", ""))
+	out, code := drive(t, dir, "--passes", "9", "--idle", "2", "--stop-idle")
+	if code != 0 {
+		t.Fatalf("exit %d, want 0:\n%s", code, out)
+	}
+	if !strings.Contains(out, "pass 3: 2 passes in a row, 0 s, every copy's reconcile said nothing due") ||
+		!strings.Contains(out, "--stop-idle: the drive stops, 6 passes not run") {
+		t.Errorf("the drive does not say it stops at pass 3:\n%s", out)
+	}
+	if strings.Contains(out, "pass 4, cpp") {
+		t.Errorf("the drive ran on past its idle passes:\n%s", out)
+	}
+}
+
+func TestRoundDriveCountsAFailedReconcileAsNoIdlePass(t *testing.T) {
+	dir := round(t, map[string]string{"cpp": ""}, item("#", 1, "open", "t", "bug", ""))
+	engine := filepath.Join(dir, "bin", "workline")
+	b, err := os.ReadFile(engine)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Its reconcile fails, each pass: nothing said of it is read as idle.
+	write(t, engine, strings.Replace(string(b), `"route reconcile")`, `"route reconcile") exit 1 ;; "never")`, 1))
+	out, code := drive(t, dir, "--passes", "4", "--idle", "1", "--stop-idle")
+	if code != 1 {
+		t.Fatalf("exit %d, want 1 (its steps failed):\n%s", code, out)
+	}
+	if strings.Contains(out, "nothing due") || !strings.Contains(out, "4 steps failed") {
+		t.Errorf("a reconcile that failed is read as an idle pass:\n%s", out)
+	}
+}

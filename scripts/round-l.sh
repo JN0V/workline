@@ -12,6 +12,7 @@ usage() {
   cat >&2 <<'EOF'
 usage: round-l.sh prepare <dir> [--candidate <commit>] [--only cpp,kotlin,go,python]
        round-l.sh drive <dir> [--ai <agent>] [--passes N] [--every SECONDS] [--only ...]
+                        [--idle N] [--stop-idle]
        round-l.sh score <dir> [--judge <agent>]
   prepare  builds the engine at the candidate (default HEAD) into <dir>/bin,
            then makes each copy in <dir>/<name>: repo/, origin.git, its issues
@@ -20,7 +21,10 @@ usage: round-l.sh prepare <dir> [--candidate <commit>] [--only cpp,kotlin,go,pyt
            its run folders in <copy>/runs/
            (--ai: none, claude or cmd:<command>; default none; --passes 1;
            --every 300 seconds between passes). Each pass prints, a line a
-           copy, its issues and merge requests: number, state, labels
+           copy, its issues and merge requests: number, state, labels.
+           After --idle passes in a row (default 6) where every copy's
+           reconcile said `nothing due`, it says so once (--idle 0:
+           never); --stop-idle ends the drive there instead
   score    each chain against the replay cases its issue came from, and the
            round's bars: <dir>/score/summary.md (--judge: the judge of the
            cases' meaning points, default none: those are skipped, said so)
@@ -31,7 +35,7 @@ EOF
 [ $# -ge 2 ] || usage
 cmd=$1 dir=$2
 shift 2
-candidate=HEAD only= ai=none passes=1 every=300 judge=none
+candidate=HEAD only= ai=none passes=1 every=300 judge=none idle=6 stopidle=
 while [ $# -gt 0 ]; do
   case $1 in
     --candidate) [ $# -ge 2 ] || usage; candidate=$2; shift ;;
@@ -40,11 +44,13 @@ while [ $# -gt 0 ]; do
     --passes) [ $# -ge 2 ] || usage; passes=$2; shift ;;
     --every) [ $# -ge 2 ] || usage; every=$2; shift ;;
     --judge) [ $# -ge 2 ] || usage; judge=$2; shift ;;
+    --idle) [ $# -ge 2 ] || usage; idle=$2; shift ;;
+    --stop-idle) stopidle=1 ;;
     *) usage ;;
   esac
   shift
 done
-for n in "$passes" "$every"; do
+for n in "$passes" "$every" "$idle"; do
   case $n in ''|*[!0-9]*) echo "refused: $n is not a whole number" >&2; exit 3 ;; esac
 done
 root=$(git rev-parse --show-toplevel)
@@ -115,20 +121,26 @@ drive)
   [ -x "$wl" ] && [ -f "$dir/round.yaml" ] || { echo "refused: prepare $dir first" >&2; exit 3; }
   # Each run's result kept whole; a step that fails is said, the drive goes
   # on to the next copy and pass, and exits 1 at its end.
-  failed=0
+  # An idle pass: every copy's reconcile said `nothing due`. After --idle
+  # of them in a row, said once until one moves; --stop-idle ends there.
+  failed=0 idles=0
   for ((p = 1; p <= passes; p++)); do
+    moved=0
     for c in $(copies); do
       repo=$dir/$c/repo log=$dir/$c/log
       mkdir -p "$log"
       at=$(date -u +%Y%m%dT%H%M%SZ)
       if ! git -C "$repo" checkout -q main 2>"$log/$at-checkout.err"; then
         echo "pass $p, $c: skipped, its work tree does not go back to main (read $log/$at-checkout.err)"
-        failed=$((failed + 1))
+        failed=$((failed + 1)) moved=1
         continue
       fi
       rm -f "$log/$at-checkout.err"
-      step "$wl" route reconcile --repo "$repo" --ai "$ai" --json >"$log/$at-reconcile.json" 2>"$log/$at-reconcile.err" ||
-        { echo "$c: reconcile exited $? (read $log/$at-reconcile.err)"; failed=$((failed + 1)); }
+      if step "$wl" route reconcile --repo "$repo" --ai "$ai" --json >"$log/$at-reconcile.json" 2>"$log/$at-reconcile.err"; then
+        grep -q '^  "summary": "reconcile: nothing due' "$log/$at-reconcile.json" || moved=1
+      else
+        echo "$c: reconcile exited $? (read $log/$at-reconcile.err)"; failed=$((failed + 1)) moved=1
+      fi
       step "$wl" follow --repo "$repo" --json >"$log/$at-follow.json" 2>"$log/$at-follow.err" ||
         { echo "$c: follow exited $? (read $log/$at-follow.err)"; failed=$((failed + 1)); }
       # The engine drops a repository's run folders past its last 50: each
@@ -140,6 +152,16 @@ drive)
       fi
       echo "pass $p, $c: $(states "$repo")"
     done
+    if [ "$moved" -eq 1 ]; then idles=0; else idles=$((idles + 1)); fi
+    if [ "$idles" -eq "$idle" ] && [ "$idle" -gt 0 ] && [ "$p" -lt "$passes" ]; then
+      span="$((idle * every / 60)) min"; [ $((idle * every)) -ge 60 ] || span="$((idle * every)) s"
+      said="$idle passes in a row, $span, every copy's reconcile said nothing due: the labels above say what each issue waits on"
+      if [ -n "$stopidle" ]; then
+        echo "pass $p: $said; --stop-idle: the drive stops, $((passes - p)) passes not run"
+        break
+      fi
+      echo "pass $p: $said; the drive goes on (--stop-idle would end it here)"
+    fi
     if [ "$p" -lt "$passes" ]; then step sleep "$every"; fi
   done
   [ "$failed" -eq 0 ] || { echo "$failed steps failed" >&2; exit 1; }
