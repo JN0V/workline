@@ -28,7 +28,7 @@ roles/<name>/
   post              optional; deterministic: validates, decides the verdict
   lenses/*.md       the reviewer's: one facet per lens
   criteria/*.md     optional: what a well-done act of each kind is; the auditor's criteria/<role>/*.md win
-  tasks/*.md        optional: a kind of task's own instruction (model.tasks)
+  tasks/*.md        optional: a kind of task's own instruction or rules (model.tasks)
   skills/<n>/SKILL.md  optional: the role's own copy of a shared skill (see "Shared skills")
   docs/             about the role, never loaded: reference pages, status.md
 ```
@@ -130,6 +130,8 @@ model:                          # what kind of thinking, never a model name
     #   its own instruction facet, read in place of instruction.md, and the
     #   few intentions its agent answers with; any other it answers is
     #   dropped, said. What pre falls back on keeps the role's intentions.
+    #   policy: tasks/kind-policy.md, its own rules, read in place of
+    #   policy.md; one named and missing stops the run.
 
 inputs: []                      # what the shared pre reads for the agent: target,
                                 # commits, runs, issues, wake, sample
@@ -223,7 +225,7 @@ or reused on its own. The engine assembles them in a fixed order:
 | `instruction.md` | the task, in a few lines; a kind of task may name its own (`model.tasks.<kind>.instruction`) | yes |
 | output contract | the schema of `out/intentions.yaml`, restricted to the role's `intentions` | generated |
 | the task | `in/task.md`, then the skills `pre` named, then a refused answer's feedback | written by `pre` |
-| `policy.md` | the rules it must follow | no |
+| `policy.md` | the rules it must follow; a kind of task may name its own (`model.tasks.<kind>.policy`) | no |
 
 A role may keep its facets, and its `knowledge/`, `lenses/`, `tasks/` and
 `skills/` folders, under a `prompts/` folder. A role that has one is read

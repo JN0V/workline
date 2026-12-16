@@ -107,11 +107,13 @@ func TestTheBinaryShipsEveryFileARunReads(t *testing.T) {
 			continue
 		}
 		for kind, task := range r.Model.Tasks {
-			if task.Instruction == "" {
-				continue
-			}
-			if _, err := fs.Stat(workline.Roles, path.Join("roles", n.Name(), "prompts", task.Instruction)); err != nil {
-				t.Errorf("%s: model.tasks.%s names %s, not embedded under prompts/", n.Name(), kind, task.Instruction)
+			for _, f := range []string{task.Instruction, task.Policy} {
+				if f == "" {
+					continue
+				}
+				if _, err := fs.Stat(workline.Roles, path.Join("roles", n.Name(), "prompts", f)); err != nil {
+					t.Errorf("%s: model.tasks.%s names %s, not embedded under prompts/", n.Name(), kind, f)
+				}
 			}
 		}
 	}

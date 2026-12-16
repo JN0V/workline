@@ -189,6 +189,14 @@ func Prompt(req Request) (system, user string, err error) {
 		s.WriteString("\n" + BlockScalars + "\n\nYou cannot act, only propose; anything else is refused.\n")
 	}
 	system = s.String()
+	policyFacet := "policy.md"
+	if req.Role.PolicyFacet != "" {
+		policyFacet = req.Role.PolicyFacet // a kind of task's own (role.ForTask)
+	}
+	policy, hasPolicy := facet(req, policyFacet)
+	if !hasPolicy && req.Role.PolicyFacet != "" {
+		return "", "", fmt.Errorf("role %q has no %s", req.Role.Name, policyFacet)
+	}
 	var b strings.Builder
 	task, err := os.ReadFile(filepath.Join(req.RunDir, "in", "task.md"))
 	if err != nil {
@@ -206,7 +214,6 @@ func Prompt(req Request) (system, user string, err error) {
 		if delta {
 			tail = DeltaTail
 		}
-		policy, _ := facet(req, "policy.md")
 		limit := maxRefusedChars
 		if budget := req.Role.Context.Budget; budget > 0 && !delta {
 			// What the budget leaves, in characters, once all else is in.
@@ -220,7 +227,7 @@ func Prompt(req Request) (system, user string, err error) {
 		}
 		b.WriteString(tail)
 	}
-	if policy, ok := facet(req, "policy.md"); ok {
+	if hasPolicy {
 		b.WriteString("# Rules\n\n" + policy)
 	}
 	user = b.String()
