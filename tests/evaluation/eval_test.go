@@ -237,6 +237,9 @@ func evaluate(t *testing.T, pattern string) {
 	out := func(*caseFile) string { return "" }
 	var prints *fingerprint.Set
 	if strings.HasPrefix(pattern, "heldout/") { // its grades are in its reference
+		if err := heldOutClean("../.."); err != nil { // before any case plays: no token spent
+			t.Fatal(err)
+		}
 		refs, err := readReferences()
 		if err != nil {
 			t.Fatal(err)
@@ -1241,6 +1244,31 @@ func worklineVersion() string {
 		v += "+changes"
 	}
 	return v
+}
+
+// heldOutInputs are what a held-out row depends on, all of it: what is
+// evaluated, what else the engine embeds or is built from at the root
+// (skills, defaults, workline.go, go.sum), and the set itself, its grades
+// in its reference. The version's own list, evaluated, stays as it is.
+var heldOutInputs = append(slices.Clone(evaluated), "skills", "defaults", "workline.go", "go.sum", "tests/evaluation/heldout")
+
+// heldOutClean refuses held-out rows from the checkout at root when it has
+// changes in heldOutInputs: their commit would not hold what played or
+// what scored it. WORKLINE_HELDOUT_LOCAL=1 says the run is a local try,
+// its rows kept with a commit marked "+changes" when the change is in
+// what is evaluated.
+func heldOutClean(root string) error {
+	if os.Getenv("WORKLINE_HELDOUT_LOCAL") == "1" {
+		return nil
+	}
+	dirty, err := exec.Command("git", append([]string{"-C", root, "status", "--porcelain", "--"}, heldOutInputs...)...).Output()
+	if err != nil {
+		return fmt.Errorf("held-out rows need the tree's status, which git did not give: %v", err)
+	}
+	if len(dirty) > 0 {
+		return fmt.Errorf("held-out rows from a tree with changes in what plays or scores them: their commit does not hold it; commit first, or set WORKLINE_HELDOUT_LOCAL=1 for a local try:\n%s", dirty)
+	}
+	return nil
 }
 
 // keepJudged keeps what a judge was asked and what it said, a file a

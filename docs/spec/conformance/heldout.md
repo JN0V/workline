@@ -281,6 +281,19 @@ WORKLINE_EVAL=claude WORKLINE_JUDGE=claude:opus go test -count=3 -timeout 240m \
   the dispatch's run id and run number; a rerun of one case sets
   `WORKLINE_EVAL_RUN` to the run it completes, with `runs` 1 (the
   workflow refuses more: its jobs would share one id).
+- A row names the commit that played, `+changes` when the tree had
+  changes in what is evaluated. `TestHeldOut` and `TestHeldOutScorer`
+  refuse a tree with changes before any case plays, unless
+  `WORKLINE_HELDOUT_LOCAL=1` says it is a local try: a setting, so its
+  rows' fingerprint is never a measure's.
+  - Checked (`heldOutInputs`, `git status`): what is evaluated (`cmd`,
+    `internal`, `roles` but their READMEs, `go.mod`,
+    `tests/evaluation/cases`, `replay` and `*.go`,
+    `tests/conformance/fixtures/repos`); what else the engine embeds or
+    is built from (`skills`, `defaults`, `workline.go`, `go.sum`); and
+    the set itself, `tests/evaluation/heldout`, its grades included.
+  - Not checked: any other path, the docs and `results.tsv` among
+    them, so rows appended or a page edited never refuse a run.
 - A reviewer's run is judged on its status and findings; a tester's or
   a developer's on the branch it pushed, its diff from main, with the
   pull request it opened and the engine's record of the run: its

@@ -479,6 +479,58 @@ func TestVerdictWords(t *testing.T) {
 	}
 }
 
+// TestHeldOutClean: given a checkout, when held-out rows would be
+// written, then a change to a skill the engine embeds, or to the held-out
+// reference, refuses them, unless WORKLINE_HELDOUT_LOCAL=1 says it is a
+// local try; a clean tree, or a change to a doc alone, takes them.
+func TestHeldOutClean(t *testing.T) {
+	repo := t.TempDir()
+	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
+	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
+	t.Setenv("WORKLINE_HELDOUT_LOCAL", "")
+	write := func(path, text string) {
+		t.Helper()
+		full := filepath.Join(repo, path)
+		if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(full, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	gitIn := func(args ...string) {
+		t.Helper()
+		if out, err := exec.Command("git", append([]string{"-C", repo, "-c", "user.name=T", "-c", "user.email=t@example.invalid"}, args...)...).CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, out)
+		}
+	}
+	write("skills/x/SKILL.md", "a skill\n")
+	write("tests/evaluation/heldout/reference.yaml", "a: {}\n")
+	write("docs/notes.md", "a page\n")
+	gitIn("init", "-q", "-b", "main")
+	gitIn("add", ".")
+	gitIn("commit", "-q", "-m", "base")
+	if err := heldOutClean(repo); err != nil {
+		t.Errorf("a clean tree refused: %v", err)
+	}
+	write("docs/notes.md", "a page, edited\n")
+	if err := heldOutClean(repo); err != nil {
+		t.Errorf("a change to a doc alone refused: %v", err)
+	}
+	for _, path := range []string{"skills/x/SKILL.md", "tests/evaluation/heldout/reference.yaml"} {
+		write(path, "changed\n")
+		if heldOutClean(repo) == nil {
+			t.Errorf("a change to %s taken", path)
+		}
+		t.Setenv("WORKLINE_HELDOUT_LOCAL", "1")
+		if err := heldOutClean(repo); err != nil {
+			t.Errorf("a local try refused: %v", err)
+		}
+		t.Setenv("WORKLINE_HELDOUT_LOCAL", "")
+		gitIn("checkout", "-q", "--", path)
+	}
+}
+
 // TestReadHeldOutRefusesAGrade: given a case file that holds its own
 // grade, when read, then it is refused; given one with none, its grade is
 // its reference's.
@@ -738,6 +790,9 @@ func TestHeldOutScorer(t *testing.T) {
 	cases := loadHeldOut(t)
 	refs := loadReferences(t)
 	version := worklineVersion()
+	if err := heldOutClean("../.."); err != nil {
+		t.Fatal(err)
+	}
 	files := make([]string, 0, len(cases))
 	for f := range cases {
 		files = append(files, f)
