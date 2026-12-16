@@ -360,7 +360,7 @@ func evaluate(t *testing.T, pattern string) {
 			switch {
 			case held: // a held-out row, told apart from the tuning set's
 				r.measure = strings.TrimSuffix("heldout; "+r.measure, "; ")
-			case c.Run.Role == "reviewer" && c.Review == nil: // a set of its own, not recall
+			case strings.HasPrefix(pattern, "replay/") && c.Run.Role == "reviewer" && c.Review == nil: // a set of its own, not recall; not TestEvaluation's verifier cases
 				r.measure = strings.TrimSuffix("graded; "+r.measure, "; ")
 			}
 			r.runID, r.fingerprint = id, printed
