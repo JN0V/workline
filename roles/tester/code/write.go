@@ -266,13 +266,13 @@ func Pre(runDir, repo string) int {
 		intro := b.String()
 		var cuts []string
 		var lines int
-		text, lines = fitTask(runDir, repo, s, func(s Settings) string {
+		text, lines = fitTask(s, func(s Settings) string {
 			var b strings.Builder
 			b.WriteString(intro)
 			cuts = writeCode(&b, repo, is.Title+"\n"+is.Body, sections[worktext.Scope].Text, sources, needs, s)
 			return b.String()
 		})
-		if err := sayCuts(runDir, s, lines, cuts); err != nil {
+		if err := sayCuts(runDir, lines, cuts); err != nil {
 			return fail(err)
 		}
 	}

@@ -50,10 +50,10 @@ workline test write --issue 42 --ai claude
     picker](../../../docs/spec/code-picker.md): the Scope's files, a
     folder's own, a pattern's matches; each definition of a name its
     title, Need or Scope writes as code; a long file by those pieces.
-  - Long lines over the context budget: fewer lines given; still over,
-    the issue says so and names `context.budget`, and goes to Blocked,
-    where the product owner reads it at once to narrow its Scope
-    ([routing](../../../docs/spec/routing.md#the-line-of-states)).
+  - A task past the context budget (long lines, a large Scope): the
+    code is never shrunk for it, nor the issue blocked; the agent reads
+    the task in parts and answers once on the whole
+    ([past the context budget](../../../docs/spec/role-contract.md#past-the-context-budget)).
   - What was cut is said in the run (`input-cut`), with the setting that
     raises it.
 - **With `claude`, it reads the project itself**: a copy at the issue's
