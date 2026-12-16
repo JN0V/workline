@@ -674,6 +674,9 @@ func sayRefusal(runDir string, a answer) {
 	for _, f := range v.Findings {
 		fmt.Fprintf(&b, "\n- `%s`: %s", f.Rule, f.Message)
 	}
+	for _, c := range verdict.Cuts(runDir) { // what its agent was given cut, said where the builder reads
+		fmt.Fprintf(&b, "\n\nNot given whole: %s.", c)
+	}
 	b.WriteString("\n\nThe objection goes on: reply in this thread.")
 	if err := intent.Write(filepath.Join(runDir, "out", "on-block.yaml"), []intent.Intention{a.reply(b.String())}); err != nil {
 		fmt.Fprintln(os.Stderr, "tester:", err)
@@ -846,6 +849,11 @@ func judgeAnswer(runDir, repo string, a answer, s Settings) int {
 		reason, analyses = strings.TrimSpace(strings.Join(analyses, "\n\n")), nil
 	}
 	if reason == "" {
+		if why := os.Getenv("WORKLINE_AGENT_OVER_BUDGET"); why != "" && len(intents) == 0 {
+			// Not asked: no word of the agent's to fault, the budget's.
+			return block("prompt-over-budget", "the agent was not asked, its prompt over the tester's context budget ("+why+
+				"): a person answers in this thread, or context.budget in the tester's role.yaml is raised")
+		}
 		return block("no-reason", "the answer gives no reason, a `note`: kept or rewritten, the builder is told why")
 	}
 	// What its agent was given cut is said where the answer is read,

@@ -48,7 +48,9 @@ them; a builder who disagrees objects, never edits.
   the finding's file as the pull request has it
   ([#1416](https://github.com/JN0V/workline/issues/1416)): its first
   `code-lines-max` lines when longer, the cut said in the answer you
-  read, with where the whole is. It answers:
+  read, with where the whole is. A task too large for the tester's
+  context is not asked: the thread says so, and the cut, for a person
+  to answer. It answers:
   - *added*: the test in one of its tests of the issue, the file whole
     (a diff it sends is still read), proven as a rewrite;
   - *none needed*: its reason;

@@ -938,6 +938,7 @@ objection-blocked	tester	roles/tester/code/objection.go
 objection-to-the-product-owner	tester	roles/tester/code/objection.go
 objection-unreadable	tester	roles/tester/code/objection.go
 patch-unreadable	tester	roles/tester/code/objection.go
+prompt-over-budget	tester	roles/tester/code/objection.go
 rewrite-not-whole	tester	roles/tester/code/objection.go
 rewrite-other-file	tester	roles/tester/code/objection.go
 scenario-without-test	tester	roles/tester/code/objection.go
