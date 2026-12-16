@@ -1,0 +1,22 @@
+case: reviewer/reader-parts-read-the-repository
+about: "A change read in parts, with an agent that reads files (claude): each part is asked in the repository at the change's head, its question saying so, as the one reader is; one tree is checked out for the run, shared by its parts, and none is left."
+given:
+  repo: reviewed
+  setup:
+    - "git checkout -q main && (echo 'package calc'; echo; for i in $(seq 1 2000); do printf 'var table%04d = \"a value kept in the table, moved\"\\n' $i; done) > calc/table.go && git add calc && git commit -qm 'feat: a table' && git checkout -q feature && git merge -q main"
+    - "for p in a:3:669 b:670:1336 c:1337:2002; do n=${p%%:*}; r=${p#*:}; (echo 'package calc'; echo; sed -n \"${r%:*},${r#*:}p\" calc/table.go) > calc/table_$n.go; done && git rm -q calc/table.go && git add calc && git commit -qm 'refactor: split the table in three files'"
+    - "mkdir ../bin && cp $FIXTURES/claude-reviewer-reads-in-parts/claude ../bin/claude && chmod +x ../bin/claude"
+  env: {PATH: "$WORK/bin:$PATH"}
+  forge:
+    issues: []
+    merge-requests: [{id: 5, labels: [], comments: []}]
+run: {role: reviewer, event: merge-request, input: {range: main..HEAD}, target: {merge-request: 5}, ai: claude}
+expect:
+  status: pass
+  agent-calls: 2
+  trees-left: 0
+  summary: "the reader, in 2 parts: 0 blocking, 0 warnings"
+  no-findings:
+    - {rule: review-not-whole}
+    - {rule: part-unanswered}
+    - {rule: agent-unavailable}

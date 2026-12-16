@@ -1,5 +1,5 @@
-case: reviewer/reader-change-past-diff-lines-max-not-whole-on-a-re-run
-about: "A change past what one task shows (diff-lines-max) is reviewed, then the review runs again on the same head (the merge request reopened, a job run again). Nobody is asked again, and the second run still says the review may not be whole (review-not-whole): the merge policy keeps holding the head for a person's whole yes."
+case: reviewer/reader-change-past-the-size-indicator-on-a-re-run
+about: "A head read whole stays whole: a change past size-indicator-lines is read in one call, then the review runs again on the same head (the merge request reopened, a job run again). Nobody is asked again; neither run says `review-not-whole`; each asks, holding nothing, whether the change could be split."
 given:
   repo: reviewed
   setup:
@@ -20,4 +20,6 @@ expect:
   agent-calls: 1  # the first run only
   again-status: pass
   again-findings:
-    - {rule: review-not-whole, level: warn, message: "the change given to the reviewer's agent is cut from 2418 to 1500 lines, past diff-lines-max: 2 files not shown whole"}
+    - {rule: change-size, level: info, message: "2400 lines changed"}
+  no-findings:
+    - {rule: review-not-whole}

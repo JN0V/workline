@@ -1,0 +1,20 @@
+case: reviewer/reader-many-small-hunks-counted-in-changed-lines
+about: "A size counts the lines a change changes, not its context: one line in ten of a file of 4,000 lines changed, 800 lines changed in 400 hunks, a diff of about 3,600 lines with its context and headers. Under size-indicator-lines (1,500), nothing is said of its size; the reader reads it whole, in one call."
+given:
+  repo: reviewed
+  setup:
+    - "git checkout -q main && (echo 'package calc'; echo; for i in $(seq 1 4000); do echo \"var w$i = $i\"; done) > calc/many.go && git add calc && git commit -qm 'feat: many values' && git checkout -q feature && git merge -q main"
+    - "awk 'NR > 2 && (NR - 2) % 10 == 0 { sub(/= [0-9]+$/, \"= 0\") } { print }' calc/many.go > calc/many.go.new && mv calc/many.go.new calc/many.go && git commit -qam 'fix: every tenth value is zero'"
+  forge:
+    issues: []
+    merge-requests: [{id: 5, labels: [], comments: []}]
+run: {role: reviewer, event: merge-request, input: {range: main..HEAD}, target: {merge-request: 5}, ai: "fake:reader-blocks-nothing"}
+expect:
+  status: pass
+  agent-calls: 1
+  no-findings:
+    - {rule: change-size}
+    - {rule: review-not-whole}
+  run-files:
+    out/shadow/in/task.md:
+      contains: ["+var w4000 = 0\n"]

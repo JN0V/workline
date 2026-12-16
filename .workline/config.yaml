@@ -155,7 +155,7 @@ roles:
       ai-max-tokens: 600000
       # The code a spec names, given to the spec lenses, and the whole
       # change a judge is shown, not the role's 600 lines (#2491). The
-      # reader's change is cut by diff-lines-max.
+      # reader of a change reads it whole, in parts past one call.
       code-lines-max: 750
 routing:
   # Before a push, the committer checks the commits leaving the machine, and

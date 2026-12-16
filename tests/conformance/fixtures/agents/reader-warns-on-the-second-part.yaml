@@ -1,0 +1,8 @@
+# The reviewer's reader asked in parts: nothing holds in the first part;
+# in the second, one point a person should confirm before it ships.
+calls:
+  - - note: |
+        no blocking defect
+  - - note: |
+        WARN calc/rate.go:3 — every rate now rounds up: confirm with the issue's owner that a price never rounds down
+        no blocking defect

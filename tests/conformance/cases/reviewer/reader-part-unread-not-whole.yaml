@@ -1,0 +1,20 @@
+case: reviewer/reader-part-unread-not-whole
+about: "A change read in parts, one part left unread: the large move of reader-move-past-one-call-read-in-parts, its second part's answer not a list of notes, asked again once, still not. What the first part said is applied; `review-not-whole` names the part no agent read, its files and why, and the commits are not recorded as read, so the merge waits for a run that reads them. A size alone never says it: only a part not read."
+given:
+  repo: reviewed
+  setup:
+    - "git checkout -q main && (echo 'package calc'; echo; for i in $(seq 1 2000); do printf 'var table%04d = \"a value kept in the table, moved\"\\n' $i; done) > calc/table.go && git add calc && git commit -qm 'feat: a table' && git checkout -q feature && git merge -q main"
+    - "for p in a:3:669 b:670:1336 c:1337:2002; do n=${p%%:*}; r=${p#*:}; (echo 'package calc'; echo; sed -n \"${r%:*},${r#*:}p\" calc/table.go) > calc/table_$n.go; done && git rm -q calc/table.go && git add calc && git commit -qm 'refactor: split the table in three files'"
+  forge:
+    issues: []
+    merge-requests: [{id: 5, labels: [], comments: []}]
+run: {role: reviewer, event: merge-request, input: {range: main..HEAD}, target: {merge-request: 5}, ai: "fake:reader-second-part-unread"}
+expect:
+  status: pass
+  agent-calls: 3  # part 1; part 2, asked again once
+  summary: "the reader, in 2 parts: 0 blocking, 0 warnings"
+  findings:
+    - {rule: part-asked-again, where: reader-2}
+    - {rule: review-not-whole, level: warn, message: "part 2 of 2 of the change, "}
+    - {rule: review-not-whole, level: warn, message: "was read by no agent: invalid: "}
+    - {rule: review-not-whole, level: warn, message: "the commits are read again on the next run, and the merge waits until then"}

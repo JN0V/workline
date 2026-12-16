@@ -1,0 +1,7 @@
+# The reviewer's reader asked in parts: the first part answers that
+# nothing holds the merge; every answer after it reads as no list of
+# notes, asked again or not.
+calls:
+  - - note: |
+        no blocking defect
+  - unread: "this is not a list of notes"
