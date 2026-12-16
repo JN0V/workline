@@ -256,3 +256,67 @@ func TestPartsReadAsOneReader(t *testing.T) {
 		t.Errorf("no part answered: %+v", v)
 	}
 }
+
+// A hold standing in a part no agent read
+// Given a hold the reader raised on f2.go at a head before, and the change
+// read in two parts, the first answering that nothing blocks, the second,
+// holding f2.go, with no answer,
+// When post applies the parts' answers,
+// Then the hold stands: in the findings, in the record kept for the next
+// run, and in the summary's count of a review before; the review is not
+// whole, and blocks on it.
+func TestHoldStandsInAPartUnread(t *testing.T) {
+	runDir, parts := partsRun(t, map[string]string{"reader-1": "- note: |\n    no blocking defect\n", "reader-2": "unanswered: unavailable: the provider is overloaded\n"})
+	hold := Block{Lens: verifierLens, At: "0000000", Where: "f2.go:3", Title: "Important: the count is off by one"}
+	if err := writeJSON(filepath.Join(runDir, "in", "review-state.json"), state{Head: "abc1234", Standing: []Block{hold}}); err != nil {
+		t.Fatal(err)
+	}
+	v := Review{Status: verdict.Block, Summary: "0 findings on the change" + still(1), Stood: 1, Complete: true,
+		Findings: []verdict.Finding{{Rule: verifierLens, Where: "f2.go:3", Message: "Important: the count is off by one (found reviewing 0000000)"}},
+		Record:   Record{Reviewed: []string{"abc"}, Blocks: []Block{hold}}}
+	why, err := partsRead(runDir, t.TempDir(), parts, &v)
+	if err == nil {
+		err = writeJSON(filepath.Join(runDir, "out", "review.json"), v)
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	verifiedApplied(runDir, t.TempDir(), why)
+	v = Review{}
+	if err := jsonfile.Read(filepath.Join(runDir, "out", "review.json"), &v); err != nil {
+		t.Fatal(err)
+	}
+	if v.Status != verdict.Block || v.Complete || !strings.Contains(v.Summary, still(1)) || v.Stood != 1 {
+		t.Errorf("status %s, complete %v, stood %d, summary %q: want the hold standing, the review not whole", v.Status, v.Complete, v.Stood, v.Summary)
+	}
+	if !slices.ContainsFunc(v.Findings, func(f verdict.Finding) bool { return f.Rule == verifierLens && f.Where == "f2.go:3" }) ||
+		!slices.ContainsFunc(v.Findings, func(f verdict.Finding) bool { return f.Rule == "review-not-whole" }) {
+		t.Errorf("findings %+v: want the hold on f2.go:3 and review-not-whole", v.Findings)
+	}
+	if !slices.ContainsFunc(v.Record.Blocks, func(b Block) bool { return b.Lens == verifierLens && b.Where == "f2.go:3" && b.At == "0000000" }) {
+		t.Errorf("record %+v: want the hold kept for the next run", v.Record.Blocks)
+	}
+
+	// The part holding f2.go read, the hold not raised again: it goes.
+	runDir, parts = partsRun(t, map[string]string{"reader-1": "unanswered: unavailable: the provider is overloaded\n", "reader-2": "- note: |\n    no blocking defect\n"})
+	if err := writeJSON(filepath.Join(runDir, "in", "review-state.json"), state{Head: "abc1234", Standing: []Block{hold}}); err != nil {
+		t.Fatal(err)
+	}
+	v = Review{Status: verdict.Block, Summary: "0 findings on the change" + still(1), Stood: 1, Complete: true,
+		Findings: []verdict.Finding{{Rule: verifierLens, Where: "f2.go:3", Message: "Important: the count is off by one"}},
+		Record:   Record{Blocks: []Block{hold}}}
+	if why, err = partsRead(runDir, t.TempDir(), parts, &v); err == nil {
+		err = writeJSON(filepath.Join(runDir, "out", "review.json"), v)
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	verifiedApplied(runDir, t.TempDir(), why)
+	v = Review{}
+	if err := jsonfile.Read(filepath.Join(runDir, "out", "review.json"), &v); err != nil {
+		t.Fatal(err)
+	}
+	if v.Status != verdict.Pass || v.Stood != 0 || len(v.Record.Blocks) != 0 || slices.ContainsFunc(v.Findings, func(f verdict.Finding) bool { return f.Rule == verifierLens }) {
+		t.Errorf("f2.go read again: status %s, stood %d, record %+v, findings %+v: want the hold gone", v.Status, v.Stood, v.Record.Blocks, v.Findings)
+	}
+}

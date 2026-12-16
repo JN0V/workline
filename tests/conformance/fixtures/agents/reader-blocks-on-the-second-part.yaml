@@ -1,0 +1,7 @@
+# The reviewer's reader asked in parts: nothing holds in the first part;
+# in the second, one hold on the last of the table's three files.
+calls:
+  - - note: |
+        no blocking defect
+  - - note: |
+        BLOCK calc/table_c.go:3 — the first value of the third file is not the one moved

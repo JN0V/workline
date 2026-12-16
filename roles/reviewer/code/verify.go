@@ -434,8 +434,14 @@ func applyVerifier(runDir, repo string, v *Review) error {
 	// (Stood, the count it was written with). A block of a lens it
 	// replaced, recorded on a merge request open before one reader read
 	// changes (docs/adr/0078 §2), no lens reads again: the reader read the
-	// head whole, its answer now holds or not in its place.
+	// head whole, its answer now holds or not in its place. Read in parts,
+	// a file of a part no agent read is not read again: what stands on it
+	// stands (unreadFiles).
+	unread := unreadFiles(runDir)
 	read := func(lens, where string) bool {
+		if path, _, ok := fileLine(where); slices.Contains(unread, where) || ok && slices.Contains(unread, path) {
+			return false
+		}
 		return lens == verifierLens || s.standsFor(lens) && slices.ContainsFunc(st.Standing, func(b Block) bool { return b.Lens == lens && b.Where == where })
 	}
 	gone, found := len(v.Record.Blocks), len(v.Findings)
@@ -452,6 +458,9 @@ func applyVerifier(runDir, repo string, v *Review) error {
 	}
 	for _, a := range vf.Added {
 		where, reason := addedOf(a)
+		if slices.ContainsFunc(v.Record.Blocks, func(b Block) bool { return b.Lens == verifierLens && b.Where == where }) {
+			continue // stands already, on a file of a part no agent read: said once
+		}
 		if !s.readerBlocks() { // ai-findings warns: shown as an Important, holds nothing, not kept
 			v.Findings = append(v.Findings, verdict.Finding{Rule: verifierLens, Where: where, Level: "warn", Message: "Important: " + reason})
 			changed = true

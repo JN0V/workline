@@ -454,15 +454,34 @@ func partSaid(runDir, name string) (string, error) {
 	return said.String(), nil
 }
 
+// partsAsRead are the parts as post read them (partsRead), each with why
+// it got no answer that reads; none when the one reader was asked.
+func partsAsRead(runDir string) []readerPart {
+	var parts []readerPart // in/ is pre's, never written after it
+	if jsonfile.Read(filepath.Join(runDir, "out", readerPartsFile), &parts) != nil {
+		return nil
+	}
+	return parts
+}
+
+// unreadFiles are the files of the parts no agent read: what stood on
+// them from a review before stands, none of it read again (applyVerifier).
+func unreadFiles(runDir string) []string {
+	var files []string
+	for _, p := range partsAsRead(runDir) {
+		if p.Unread != "" {
+			files = append(files, p.Files...)
+		}
+	}
+	return files
+}
+
 // partsUnread says what of the change no part read, the parts read: each
 // part with no answer that reads, its files and why (review-not-whole).
 // The review is not whole: its commits are not recorded as read, so the
 // next run reads them again; until then the merge waits.
 func partsUnread(runDir string, st state, v *Review) {
-	var parts []readerPart // as read (partsRead): in/ is pre's, never written after it
-	if jsonfile.Read(filepath.Join(runDir, "out", readerPartsFile), &parts) != nil {
-		return
-	}
+	parts := partsAsRead(runDir)
 	for i, p := range parts {
 		if p.Unread == "" {
 			continue
