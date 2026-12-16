@@ -588,9 +588,10 @@ func TestVerdictWords(t *testing.T) {
 }
 
 // TestHeldOutClean: given a checkout, when held-out rows would be
-// written, then a change to a skill the engine embeds, or to the held-out
-// reference, refuses them, unless WORKLINE_HELDOUT_LOCAL=1 says it is a
-// local try; a clean tree, or a change to a doc alone, takes them; a
+// written, then a change to a skill the engine embeds, the held-out
+// reference or a role's prompt refuses them, unless
+// WORKLINE_HELDOUT_LOCAL=1 says it is a local try; a clean tree, or a
+// change to a doc alone, a role's page (roles/x/docs/) too, takes them; a
 // row names HEAD, after a commit changing a skill alone too.
 func TestHeldOutClean(t *testing.T) {
 	repo := t.TempDir()
@@ -616,6 +617,8 @@ func TestHeldOutClean(t *testing.T) {
 	write("skills/x/SKILL.md", "a skill\n")
 	write("tests/evaluation/heldout/reference.yaml", "a: {}\n")
 	write("docs/notes.md", "a page\n")
+	write("roles/x/docs/p.md", "a role's page\n")
+	write("roles/x/prompts/p.md", "a role's prompt\n")
 	gitIn("init", "-q", "-b", "main")
 	gitIn("add", ".")
 	gitIn("commit", "-q", "-m", "base")
@@ -629,10 +632,11 @@ func TestHeldOutClean(t *testing.T) {
 		t.Errorf("a held-out row names %q, want HEAD, %q", got, want)
 	}
 	write("docs/notes.md", "a page, edited\n")
+	write("roles/x/docs/p.md", "a role's page, edited\n")
 	if err := heldOutClean(repo); err != nil {
 		t.Errorf("a change to a doc alone refused: %v", err)
 	}
-	for _, path := range []string{"skills/x/SKILL.md", "tests/evaluation/heldout/reference.yaml"} {
+	for _, path := range []string{"skills/x/SKILL.md", "tests/evaluation/heldout/reference.yaml", "roles/x/prompts/p.md"} {
 		write(path, "changed\n")
 		if heldOutClean(repo) == nil {
 			t.Errorf("a change to %s taken", path)

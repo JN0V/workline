@@ -1294,10 +1294,11 @@ func changed(root string) string {
 }
 
 // heldOutInputs are what a held-out row depends on, all of it: what is
-// evaluated, what else the engine embeds or is built from at the root
-// (skills, defaults, workline.go, go.sum), and the set itself, its grades
-// in its reference. The version's own list, evaluated, stays as it is.
-var heldOutInputs = append(slices.Clone(evaluated), "skills", "defaults", "workline.go", "go.sum", "tests/evaluation/heldout")
+// evaluated but a role's pages (roles/<role>/docs, which no agent reads),
+// what else the engine embeds or is built from at the root (skills,
+// defaults, workline.go, go.sum), and the set itself, its grades in its
+// reference. The version's own list, evaluated, stays as it is.
+var heldOutInputs = append(slices.Clone(evaluated), ":(exclude,glob)roles/*/docs/**", "skills", "defaults", "workline.go", "go.sum", "tests/evaluation/heldout")
 
 // heldOutClean refuses held-out rows from the checkout at root when it has
 // changes in heldOutInputs: their commit would not hold what played or
