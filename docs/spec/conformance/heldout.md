@@ -226,6 +226,20 @@ A case a fix was written from leaves the held-out set
   wl-2384, as ADR-0080 §5's estimate rule
   ([#3002](https://github.com/JN0V/workline/pull/3002)) was written with
   its held-out point in view.
+- 2026-12-16, the same re-seal, on the owner's ruling: three cases whose
+  role's tuning names their item by its number (`#N`), written from
+  their own point:
+  - developer wl-2685: the engine's removal of sandbox stubs
+    ([#2769](https://github.com/JN0V/workline/pull/2769)) was written
+    from its point on stray files at the root. Its case is named
+    `developer/wl-2685-loop-runs-role-work`: the reviewer's held-out
+    case of the same pull request keeps the file's name.
+  - product owner wl-2317: its reading of bold labels as sections
+    ([#2804](https://github.com/JN0V/workline/pull/2804)) was written
+    from its point on each section said once.
+  - reviewer wl-2726: the verifier's read of each new head
+    ([#2752](https://github.com/JN0V/workline/pull/2752)) was written
+    from its try ([#2736](https://github.com/JN0V/workline/issues/2736)).
 
 ## The scorer, checked
 
