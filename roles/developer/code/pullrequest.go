@@ -52,7 +52,7 @@ const shippedTaskNote = "- Typed `fix`: a task that changes shipped code, so tha
 
 // squashRoom is what a squash adds to the title it lands, GitHub's
 // " (#N)" for a number of five digits (ADR-0051), as forge.TitleMax.
-var squashRoom = len(" (#12345)")
+var squashRoom = len(" (#NNNNN)")
 
 // subjects are its commits' subjects for the issue, as the project's
 // committer checks them: `test` and the issue's kind, the folder its

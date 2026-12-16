@@ -183,6 +183,7 @@ var outside = []struct {
 	{regexp.MustCompile(`JN0V/workline/(?:blob|tree)/`), "a link to workline's repository: go through doclink.URL or doclink.File"},
 	{regexp.MustCompile(`(?:^|[^\w/.])((?:docs|roles/[a-z-]+/docs)/[\w./-]+\.md|roles/[a-z-]+/README\.md)`), "a page's path, which a person's repository does not hold: link it with doclink.URL"},
 	{regexp.MustCompile(`ADR-\d{4}`), "a record's number, which a person cannot open: say the point, or link the user page that says it"},
+	{regexp.MustCompile(`\(#\d+\)|JN0V/workline/issues/`), "an issue of workline's cited, which a person need not open: say the point so the sentence stands alone"},
 }
 
 // examples are paths the code shows an agent as an example, no page of
@@ -245,7 +246,8 @@ func said(lit string) []string {
 	return out
 }
 
-// The test catches each spelling a link took before the table.
+// The test catches each spelling a link or a citation took before the
+// table; an issue's number outside a citation is left to the prompts.
 func TestSaid(t *testing.T) {
 	for lit, want := range map[string]int{
 		`"see https://github.com/JN0V/workline/blob/main/docs/usage.md"`: 1,
@@ -260,6 +262,10 @@ func TestSaid(t *testing.T) {
 		`"quote: {path: \"docs/ROADMAP.md\"}"`:                           0,
 		`"../docs/x.md, the project's own"`:                              0,
 		`"task.md"`:                                                      0,
+		`"review this spec file, not the code (#128)"`:                   1,
+		`"see https://github.com/JN0V/workline/issues/128"`:              1,
+		`"closes #14, after #13"`:                                        0,
+		`" (#NNNNN)"`:                                                    0,
 	} {
 		if got := said(lit); len(got) != want {
 			t.Errorf("%s: %d said, want %d: %v", lit, len(got), want, got)
