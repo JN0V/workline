@@ -394,19 +394,23 @@ func decide(res *Result, f stepFacts) (*stateStep, *StateWrite, error) {
 	if cfg.MaxHops > 0 && now.Hops-now.Judged > cfg.MaxHops {
 		// A loop's guard: its number kept, what happens at it the product
 		// owner's judgement (hopsJudged), a person only when it says so.
-		why := fmt.Sprintf("%d state steps on this issue, past max-hops (%d): roles sent it back and forth; its state was %s",
+		judge = fmt.Sprintf("%d state steps on this issue, past max-hops (%d): roles sent it back and forth; its state was %s",
 			now.Hops, cfg.MaxHops, s.Name)
 		if !slices.Contains(cfg.Events[IssueEvent], record.Keeper) {
-			why += "; no role weighs it here, the project not routing the " + record.Keeper + " on " + IssueEvent
+			why := judge + "; no role weighs it here, the project not routing the " + record.Keeper + " on " + IssueEvent
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "hops-capped", Level: "warn", Where: where, Message: why + ": moved to " + BlockedState})
 			return nil, &StateWrite{Issue: is.ID, Record: blocking(now, s.Name, why, comments, f.at), Blocked: why}, nil
 		}
-		res.Findings = append(res.Findings, verdict.Finding{Rule: "hops-capped", Level: "warn", Where: where,
-			Message: why + ": the " + roleSaid(record.Keeper) + " weighs it: on, another course, or a person"})
-		judge, now.Judged = why, now.Hops
 	}
 	if w := splitAfterTests(res, cfg, s, is, now, comments, f.at); w != nil {
+		// Blocked on its size, the product owner reading it at once: its
+		// guard is not judged in this step, said again at the next.
 		return nil, w, nil
+	}
+	if judge != "" {
+		res.Findings = append(res.Findings, verdict.Finding{Rule: "hops-capped", Level: "warn", Where: where,
+			Message: judge + ": the " + roleSaid(record.Keeper) + " weighs it: on, another course, or a person"})
+		now.Judged = now.Hops
 	}
 	since := waitedSince(s, rec, had, trail.Labeled)
 	why, passed, err := f.later.room(since)

@@ -199,6 +199,31 @@ func TestDecideHopsJudgedCountsOn(t *testing.T) {
 	}
 }
 
+// A judgement announced is asked: Given a bug past max-hops whose size
+// the product owner predicted past its normal, its tests written, When
+// decide blocks it on its size, Then no guard is said nor kept judged:
+// it comes at the next step.
+func TestDecideHopsSplitFirstJudgesNothing(t *testing.T) {
+	a := &answers{}
+	f := factsIn(t, "ready", a)
+	f.cfg.MaxHops = 3
+	f.cfg.Events = map[string][]string{IssueEvent: {record.Keeper, developerRole}}
+	days := 7
+	f.cfg.Revisit = &days
+	f.is.Labels = append(f.is.Labels, "bug")
+	f.comments = []string{record.FormatState(record.State{Confirmed: "d8c4dff", SplitTests: true}) + "\n" + record.StateMarker(record.Keeper)}
+	f.had = true
+	f.rec = Record{State: "doing", Body: bodyHash(f.is.Body), Hops: 3, Reached: "doing"}
+	res := &Result{}
+	st, w, err := decide(res, f)
+	if err != nil || st != nil || w == nil || w.Record.SizeOf != inputname.SizePredicted {
+		t.Fatalf("decide = %v, %+v, %v; want it blocked on its size", st, w, err)
+	}
+	if w.Record.Judged != 0 || slices.Contains(rulesOf(res), "hops-capped") {
+		t.Errorf("judged %d, findings %v; want no guard said nor kept", w.Record.Judged, res.Findings)
+	}
+}
+
 func TestDecideActedAsksFreedOnly(t *testing.T) {
 	a := &answers{}
 	f := factsIn(t, "ready", a)
