@@ -1,5 +1,5 @@
 case: documentalist/size-deletes-a-part-gone-from-the-code
-about: "When gardening, a page past its size telling of what the code no longer has has that part deleted, a claim beside the patch saying why (`Revoke`, gone): the delete is applied, though the page stays past its size; a size refuses no answer."
+about: "When gardening, a page past its size telling of what the code no longer has has that part deleted, a claim beside the patch saying why (`Revoke`, gone): the delete is applied, though the page stays past its size, which its finding says; a size refuses no answer."
 given:
   repo: untidy
   setup:
@@ -11,6 +11,7 @@ expect:
   status: pass
   agent-calls: 1
   applied: [patch]   # a claim is evidence, not applied
+  findings: [{rule: doc-too-long, where: docs/sessions.md, message: "weighed in this run's merge request, which leaves it past this size"}]
   no-findings: [{rule: still-over-budget}]
   files:
     docs/sessions.md: {contains: "Signing out ends the session.", lacks: "Call `Revoke`"}

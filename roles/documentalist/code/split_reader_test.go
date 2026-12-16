@@ -51,7 +51,7 @@ func TestNewPageAmongUserPages(t *testing.T) {
 		},
 	}
 	c := &splitTask{Doc: "docs/dev/a.md", Keys: []string{"doc-too-long docs/dev/a.md"}}
-	found, err := judgeSplit(repo, s, c, splitOf(diff), nil)
+	found, _, err := judgeSplit(repo, s, c, splitOf(diff), nil)
 	if err != nil {
 		t.Fatal(err)
 	}

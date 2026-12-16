@@ -2221,6 +2221,7 @@ fact	roles/documentalist/code/documentalist.go	(package)	"read: only part of its
 fact	roles/documentalist/code/documentalist.go	(package)	"said, not blocking: on a pull request the documentalist informs"
 fact	roles/documentalist/code/documentalist.go	Post	" (fixed in this run)"
 fact	roles/documentalist/code/documentalist.go	Post	"\n(its record is kept in the documentalist's comment on this merge request: nothing committed for it)"
+fact	roles/documentalist/code/documentalist.go	Post	"\n(weighed in this run's merge request, which leaves it past this size)"
 fact	roles/documentalist/code/documentalist.go	Post	"\nLeft as it is, the agent's judgement: "
 fact	roles/documentalist/code/documentalist.go	Post	"\nRunning the same task"
 fact	roles/documentalist/code/documentalist.go	Post	"\nWhat a reader would miss or skip, as the agent read the pages:\n\n"

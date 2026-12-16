@@ -180,18 +180,18 @@ var rule = regexp.MustCompile(`\b(MUST|SHOULD)\b`)
 // joins keeps its lines; no MUST or SHOULD lost; each page a part joins
 // linked from the doc; a new page named for its reader's reason, in a note;
 // no new problem anywhere. No size refuses an answer: a page may stay past
-// its size, and a part may be short.
-func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []intent.Intention) ([]verdict.Finding, error) {
+// its size, and a part may be short. left are the task's sizes an answer
+// accepted leaves the doc past.
+func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []intent.Intention) (refused []verdict.Finding, left []string, err error) {
 	if !proposedPatch(intents, fallback) {
-		return nil, nil // no agent, or a note leaving the doc as it is: the findings are reported as they are
+		return nil, nil, nil // no agent, or a note leaving the doc as it is: the findings are reported as they are
 	}
-	var refused []verdict.Finding
 	refuse := func(rule, where, msg string) {
 		refused = append(refused, verdict.Finding{Rule: rule, Where: where, Message: msg})
 	}
 	tree, err := loadTree(repo, s.Docs)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	after := map[string]string{}
 	for p, content := range tree.Docs {
@@ -276,7 +276,7 @@ func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []inten
 		}
 	}
 	if len(refused) > 0 {
-		return refused, nil
+		return refused, nil, nil
 	}
 	// A split says why a reader reads its parts apart: the person merging
 	// reads it, and a page split for a count alone is not one.
@@ -409,7 +409,7 @@ func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []inten
 	if len(gone) > 0 {
 		cc, err := newCiteContext(repo, tree.Files)
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		claims, unread := readCitations(intents)
 		var places []placeRefusal
@@ -453,7 +453,7 @@ func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []inten
 		}
 	}
 	if len(refused) > 0 {
-		return refused, nil
+		return refused, nil, nil
 	}
 	// No new problem, but a size: a size is a question, never a refusal,
 	// whether the doc stays past it or a page is short.
@@ -462,6 +462,9 @@ func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []inten
 		old[p.Key] = p
 	}
 	for _, p := range Hygiene(Tree{Docs: after, Files: files}, s.Budgets, s.Duplicates) {
+		if slices.Contains(c.Keys, p.Key) {
+			left = append(left, p.Key)
+		}
 		switch prev, was := old[p.Key]; {
 		case budgetRule[p.Rule] || slices.Contains(splittable, p.Rule):
 		case p.Rule == "links-not-checked" && slices.Contains(pages, p.Where):
@@ -478,7 +481,7 @@ func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []inten
 	for _, p := range readerIntroduced(tree, Tree{Docs: after, Files: files}, s.Reader, as) {
 		refuse("patch-introduces", p.Where, p.Rule+": "+p.Message)
 	}
-	return refused, nil
+	return refused, left, nil
 }
 
 // saidOn says whether a line cut from doc is said on a page its pointers

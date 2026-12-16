@@ -2046,6 +2046,8 @@ func Post(runDir, repo string) int {
 	resolved := map[string]bool{} // "rule where" of budget problems a split patch resolves
 	var sizeDoc splitTask         // the doc that seems too big, when it is the task
 	var sizeSaid string           // why the agent left it whole, or changed it, in its notes
+	var sizeLeft []string         // "rule where" of its sizes the patch accepted leaves it past
+	sizePatched := false          // the agent answered its size with a patch
 	var mergedPair []string       // the two docs a duplicates patch merged
 	// A task moving text between docs judges the agent's patches as git
 	// applies them, their hunks placed by the engine (placedPatches), and
@@ -2067,11 +2069,12 @@ func Post(runDir, repo string) int {
 		if err != nil {
 			return fail(err)
 		}
-		if refused, err = judgeSplit(repo, s, &c, placedIn, fallback); err != nil {
+		if refused, sizeLeft, err = judgeSplit(repo, s, &c, placedIn, fallback); err != nil {
 			return fail(err)
 		}
+		sizePatched = proposedPatch(intents, fallback)
 		for _, k := range c.Keys {
-			resolved[k] = len(refused) == 0 && proposedPatch(intents, fallback)
+			resolved[k] = len(refused) == 0 && sizePatched && !slices.Contains(sizeLeft, k)
 		}
 		sizeDoc, sizeSaid = c, notesSaid(intents, fallback, c.Doc)
 	} else if data, err := os.ReadFile(filepath.Join(runDir, "in", "reader.yaml")); err == nil {
@@ -2236,8 +2239,13 @@ func Post(runDir, repo string) int {
 		if judgedFix.countFixed(f) {
 			f.Message += " (fixed in this run)"
 		}
-		if sizeSaid != "" && !proposedPatch(intents, fallback) && slices.Contains(sizeDoc.Keys, f.Rule+" "+f.Where) {
-			f.Message += "\nLeft as it is, the agent's judgement: " + sizeSaid
+		if slices.Contains(sizeDoc.Keys, f.Rule+" "+f.Where) {
+			switch {
+			case sizePatched:
+				f.Message += "\n(weighed in this run's merge request, which leaves it past this size)"
+			case sizeSaid != "":
+				f.Message += "\nLeft as it is, the agent's judgement: " + sizeSaid
+			}
 		}
 		switch {
 		case f.Level == "block" && informs() && notRun[f.Rule]:
