@@ -1,11 +1,17 @@
 ---
 sources:
   - internal/runner/role/role.go#Role.MergedSettings
+  - internal/runner/role/role.go#LevelFrom
   - internal/machine/adopt/adopt.go
   - internal/machine/doctor/levels.go
-  - internal/line/landing/routine.go
+  - internal/runner/landingfacts.go#MergeNormal
+  - internal/line/landing/routine.go#kindCode
+  - internal/line/landing/routine.go#mergeKinds
   - roles/product-owner/role.yaml
+  - roles/product-owner/code/acts/autonomy_acts.go#ReadConfig
   - roles/developer/role.yaml
+  - roles/developer/docs/merge.md#at-enterprising
+  - roles/reviewer/role.yaml#settings.ai-findings
 checked: 10dd995f0
 verified: agent:claude-code
 judged-in-parts: eb16524
