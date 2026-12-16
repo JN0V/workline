@@ -40,11 +40,9 @@ step 6).
   `workline develop --merge-request <n>`.
   - **A yes's trace asks nothing**: a comment by the account that put
     `workline:accepted` (or `-whole`), within two minutes of the label,
-    is its record, not a request
-    ([#2206](https://github.com/JN0V/workline/issues/2206)): said in
-    the run, by who and when; one meant as a request is written again.
-    Any other
-    comment of a person still asks, the pull request accepted or not. With no forge
+    is its record, not a request: said in the run, by who and when;
+    one meant as a request is written again. Any other comment of a
+    person still asks, the pull request accepted or not. With no forge
   ([`forge: local`](../../../docs/local-line-review.md)),
   the reconciler runs it, in a worktree of the head.
 - **No memory**: it reads its record on the pull request (the rounds
