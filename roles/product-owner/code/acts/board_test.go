@@ -31,7 +31,7 @@ func TestWaitDays(t *testing.T) {
 }
 
 // A count of days or issues is a whole number: one cut from 0.5 to 0, or
-// 2.5 to 2, stops the run as any other out of range.
+// 2.5 to 2, does not read: it stops the run.
 func TestBoardSettingsWhole(t *testing.T) {
 	for _, v := range []any{0.5, 2.5, "5"} {
 		if _, err := ReadConfig(map[string]any{"stuck-days": v}); err == nil {

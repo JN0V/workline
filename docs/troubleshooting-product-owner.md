@@ -24,6 +24,9 @@ When the product owner pauses, or an issue gets nothing. Part of
   `code-lines-max`.
 - `setting-gone`: `ignored-runs-max` or `weekly-sample` is no longer read;
   take it off.
+- `setting-out-of-range`: a number is outside the range the role expects
+  ([settings](../roles/product-owner/docs/settings.md#the-roles-own)); the
+  warning says the value it ran with. Set one in the range.
 - `values-where`, blocking: the `priority` or `effort` setting names a
   family of labels the project has none of, or GitLab's weight on GitLab
   Free; name one it has, or `auto`

@@ -53,8 +53,9 @@ const ReadFile = "read.yaml"
 
 // ReadConfig reads the role's settings: the level, the acts, the moved
 // share, what the summary lists first, the undoing, the proposals waiting
-// and how much a draft may repeat. A level or a number out of range is an error, never read as a
-// default (principle 12).
+// and how much a draft may repeat. A level that is none of them, or a
+// number that does not read, is an error, never read as a default
+// (principle 12); a number out of its range is said (OutOfRange).
 func ReadConfig(settings map[string]any) (record.Config, error) {
 	c := record.Config{Level: record.Normal, Acts: Settings(settings), Origins: map[string]string{},
 		MovedPercent: MovedPercent(settings), NextMax: NextMax, StuckDays: StuckDays,
@@ -90,19 +91,35 @@ func ReadConfig(settings map[string]any) (record.Config, error) {
 		}
 		c.ChangedNeeds = b
 	}
+	// A number out of the range expected is said and run with: as set
+	// where it can run, else the nearest value that does (a count under
+	// the least it needs, a share past 100 percent). Only a value that
+	// does not read as a whole number stops the run.
 	for _, b := range []struct {
 		name     string
 		min, max int
+		share    bool // a percent: past 100 cannot run
 		to       *int
-	}{{"next-max", 0, NextMaxLimit, &c.NextMax}, {"stuck-days", 1, StuckDaysLimit, &c.StuckDays},
-		{"undone-max", 1, UndoneMaxLimit, &c.UndoneMax}, {"proposals-max", 1, ProposalsMaxLimit, &c.ProposalsMax},
-		{"repeated-percent-max", 1, 100, &c.RepeatedPercent}} {
+	}{{"next-max", 0, NextMaxLimit, false, &c.NextMax}, {"stuck-days", 1, StuckDaysLimit, false, &c.StuckDays},
+		{"undone-max", 1, UndoneMaxLimit, false, &c.UndoneMax}, {"proposals-max", 1, ProposalsMaxLimit, false, &c.ProposalsMax},
+		{"repeated-percent-max", 1, 100, true, &c.RepeatedPercent}} {
 		if v, ok := settings[b.name]; ok && v != nil {
 			n, isNumber := whole(v)
-			if !isNumber || n < b.min || n > b.max {
-				return c, fmt.Errorf("%s: %v is not a number from %d to %d", b.name, v, b.min, b.max)
+			if !isNumber {
+				return c, fmt.Errorf("%s: %v is not a whole number", b.name, v)
 			}
 			*b.to = n
+			said := fmt.Sprintf("%s: %d is out of the range expected, %d to %d", b.name, n, b.min, b.max)
+			switch {
+			case n < b.min:
+				*b.to = b.min
+				c.OutOfRange = append(c.OutOfRange, fmt.Sprintf("%s; run with %d, the least it runs with", said, b.min))
+			case n > b.max && b.share:
+				*b.to = b.max
+				c.OutOfRange = append(c.OutOfRange, fmt.Sprintf("%s; run with %d, a share being 100 percent at most", said, b.max))
+			case n > b.max:
+				c.OutOfRange = append(c.OutOfRange, said+"; run with it as set")
+			}
 		}
 	}
 	if v, ok := settings["archived"]; ok && v != nil {

@@ -49,6 +49,10 @@ type Config struct {
 	// Gone are the settings the project still sets that the role no
 	// longer reads: said, never silently ignored.
 	Gone []string
+	// OutOfRange says each number set out of the range the role expects:
+	// the key, the value, the range and the value run with; said, the
+	// run going on.
+	OutOfRange []string
 	// Archived are the files no longer a source, as globs: an issue
 	// imported from one is not flagged when its lines change (ADR-0032).
 	Archived []string

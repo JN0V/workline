@@ -50,6 +50,12 @@ project's top-level `autonomy`, else `normal`; the task says which
 | `priority`, `effort` | unset | where the project keeps each: unset, workline's own labels and no effort; `auto` finds it; `{in: labels, prefix: P}` names a family ([below](#priority-and-effort)) |
 | `kinds` | unset | the label set per kind, the first the project has: unset, `bug`, `enhancement`, `task` ([the kind](kind.md)) |
 
+A number out of the range in brackets is said in the run
+(`setting-out-of-range`, a warning), and the run goes on: with the value
+as set where it can run; under the least it needs (a count under 1, or
+`next-max` under 0), with that least; a share past 100, with 100. A value
+that is not a whole number stops the run.
+
 No longer read, each said by the run:
 
 - `ignored-runs-max`: the role never pauses

@@ -59,7 +59,9 @@ settings:
   autonomy: normal
   # A person undoing an act done alone has that kind proposed on that issue
   # from then on; undone this many times across the issues (1 to 20), the
-  # kind is proposed on every issue (ADR-0038, amended).
+  # kind is proposed on every issue (ADR-0038, amended). A count out of its
+  # range here and below is said (setting-out-of-range) and run with:
+  # as set, or under the least it needs, that least; a share past 100, 100.
   undone-max: 3
   # Issues waiting on a person's answer (the label workline:proposed) before
   # the role slows down: past it, only the issues answered are read (1 to

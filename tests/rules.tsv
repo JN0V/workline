@@ -822,6 +822,7 @@ proposal-unread	product-owner	roles/product-owner/code/productowner.go
 proposals-waiting	product-owner	roles/product-owner/code/productowner.go
 ready-left-open	product-owner	roles/product-owner/code/productowner.go
 setting-gone	product-owner	roles/product-owner/code/productowner.go
+setting-out-of-range	product-owner	roles/product-owner/code/productowner.go
 state-broken	product-owner	roles/product-owner/code/productowner.go
 stuck	product-owner	roles/product-owner/code/productowner.go
 stuck-unknown	product-owner	roles/product-owner/code/productowner.go
