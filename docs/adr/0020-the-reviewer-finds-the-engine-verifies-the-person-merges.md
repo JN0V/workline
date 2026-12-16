@@ -163,7 +163,7 @@ merge-request line; on in workline's own repository.
 - **`ai-findings` by lens** (#222): one value, `warn` or `block`, still
   sets every lens; a map sets each lens apart,
   `{correctness: block, edge-cases: warn}`, a lens not named warning.
-  #90's step 1 found the lenses unequal (roles/reviewer/docs/tried.md):
+  #90's step 1 found the lenses unequal ([roles/reviewer/docs/tried.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/reviewer/docs/tried.md)):
   correctness ready to block, edge cases in doubt, tests not ready. One
   switch for all would hold a merge request on the weakest lens's guess,
   or let the strongest lens's defect through.
@@ -181,7 +181,7 @@ merge-request line; on in workline's own repository.
 - **Findings on one line are grouped, each judged by its lens.** Merged
   and judged once by the leading lens's question, a tests-lens "no test"
   under a correctness finding was refused with it
-  (roles/reviewer/docs/tried.md, restock).
+  ([roles/reviewer/docs/tried.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/reviewer/docs/tried.md), restock).
 - Grouping only shapes what the author reads: one row, the others beside
   the leader, each with its own verdict. A refused finding is dropped
   alone (`finding-judged-no`).
@@ -221,7 +221,7 @@ merge-request line; on in workline's own repository.
 - **A removal's exposed lines are the change's.** #90's step 1: every
   lens found the guard removed from `Page`, each quoting
   `from := (p - 1) * size`, a line the change kept; the engine sent the
-  change's defect to an issue (roles/reviewer/docs/tried.md).
+  change's defect to an issue ([roles/reviewer/docs/tried.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/reviewer/docs/tried.md)).
 - **The rule**, in order: a cause on a line the change added; else on a
   kept line within three lines of a removal; else on a line the change
   removed, even one whose text is also kept elsewhere; else outside the
@@ -239,7 +239,7 @@ merge-request line; on in workline's own repository.
 
 ## Amendment (2026-10-06, #147)
 
-- **A full review's cost, measured** (roles/reviewer/docs/tried.md):
+- **A full review's cost, measured** ([roles/reviewer/docs/tried.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/reviewer/docs/tried.md)):
   #146's eight commits, every lens, 430k tokens in. Its prompts replayed
   with no agent: the lenses 64%, each sent the same change and files; two
   tests judges 29%, 68k characters of tests each.
@@ -330,7 +330,7 @@ merge-request line; on in workline's own repository.
   is a yes to a proposal the engine then applies; a question leaves the
   engine nothing to apply: the person decides, the author follows.
 - **Cost**: no judge call; the lenses' prompt 0.4% larger on #146's
-  review, offline (roles/reviewer/docs/tried.md).
+  review, offline ([roles/reviewer/docs/tried.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/reviewer/docs/tried.md)).
 - **Rejected**: a decision judged (a judge says whether code fails, not
   what a person wants); one opened as an issue (nobody decides it before
   the merge); a `severity: decision` (the question itself is the mark).
@@ -350,7 +350,7 @@ merge-request line; on in workline's own repository.
   routed by where the cause lies, the important ones judged with the
   usual question and material (the code around the cause, the change
   near it); `ai-findings` may name it.
-- **Off by default, by measure** (roles/reviewer/docs/tried.md): on the
+- **Off by default, by measure** ([roles/reviewer/docs/tried.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/reviewer/docs/tried.md)): on the
   evaluation's twelve cases, alone, 10 of 11 planted defects shown on the
   change (the eleventh, an answer that did not read), nothing false
   shown, 82k tokens in and out; but every defect it found, the lenses
@@ -385,7 +385,7 @@ merge-request line; on in workline's own repository.
 - **Seam for the forge** (part 2): the `spec` event takes an issue's
   number, so a line can route it after the product owner's refine; the
   hold on `ready`, the answers and the five rounds are not built.
-- **Cost** (roles/reviewer/docs/tried.md): the lenses' prompt 9k
+- **Cost** ([roles/reviewer/docs/tried.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/reviewer/docs/tried.md)): the lenses' prompt 9k
   characters on #128's own body, 13k on a spec naming one Go file; at
   most the spec and 600 lines of code. Tried on workline-sandbox#43: both
   planted defects found and verified, 22.5k tokens.
@@ -433,7 +433,7 @@ merge-request line; on in workline's own repository.
   important finding, within the reviewer's `ai-max-tokens`; the product
   owner's prompt grows by the comment, clipped at 3000 characters. On the
   sandbox, 19.2k to 23.3k tokens a review, three or four judges
-  (roles/reviewer/docs/tried.md).
+  ([roles/reviewer/docs/tried.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/reviewer/docs/tried.md)).
 - **Rejected**: the hold as a label of the reviewer's (a second state to
   keep in step); the reviewer in the product owner's call (one role, one
   job); rewriting a person's section to answer a finding (principle 1).
@@ -489,7 +489,7 @@ merge-request line; on in workline's own repository.
   resolved apart.
 - **The diff read first**: GitHub refuses a whole review for one line its
   diff does not show (422); GitLab takes it as a discussion on no line,
-  silently (both tried live, roles/reviewer/docs/tried.md). Such a
+  silently (both tried live, [roles/reviewer/docs/tried.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/reviewer/docs/tried.md)). Such a
   finding, or one a forge refuses (a token without the right), goes in
   full into the summary comment, said, never a failed run.
 - **The trust split kept**: the proposing job proposes the comments with
@@ -508,7 +508,7 @@ merge-request line; on in workline's own repository.
   read. Run again with nothing new — the job again on the same commits, a
   merge of the base that settled nothing — only the rules ran, and the
   check turned green over a finding nobody answered
-  (roles/reviewer/docs/tried.md).
+  ([roles/reviewer/docs/tried.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/reviewer/docs/tried.md)).
 - **The record keeps what blocked**: each finding that blocked, its lens,
   its cause quoted, the commit reviewed; a line of its own beside the
   record (`workline:blocks`), JSON with no `--` in it, which an engine

@@ -30,13 +30,13 @@
     save tokens": that move is proven too (decision 4). Said in
     ADR-0066 §2.
 - **Research:** [code or prompt,
-  measured](../research/code-or-prompt-measured.md); [the code budget,
-  measured](../research/code-budget-measured.md)
+  measured](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/code-or-prompt-measured.md); [the code budget,
+  measured](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/code-budget-measured.md)
 
 ## Context
 
 All numbers are on [the research
-page](../research/code-or-prompt-measured.md).
+page](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/code-or-prompt-measured.md).
 
 - **The code grew 80% in a month**: non-test Go 66.6k → 120.0k lines,
   10-26 → 11-25. **Growth had stopped on 11-20**, five days before the

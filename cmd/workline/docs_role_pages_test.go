@@ -25,7 +25,7 @@ var rolePageList = func() []string {
 		files, _ := filepath.Glob(filepath.Join(userRepo, dir, "*.md"))
 		sort.Strings(files)
 		for _, f := range files {
-			if b := filepath.Base(f); b != "status.md" && b != "tried.md" {
+			if b := filepath.Base(f); b != "status.md" {
 				pages = append(pages, dir+"/"+b)
 			}
 		}

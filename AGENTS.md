@@ -9,7 +9,7 @@ against it. Then only what the task needs:
 | where a role stands | `roles/<name>/docs/status.md`: its criteria to leave beta, what is built, what is missing, each a link ([ADR-0043](docs/adr/0043-a-try-is-told-in-its-pull-request.md)) |
 | the engine | docs/spec/ (role contract, routing, gates, model grid, conformance, multi-repo) and docs/adr/ |
 | what exists elsewhere | docs/research/README.md: what was found; new research goes in its issue |
-| what comes next | the GitHub issues (`gh issue list`); docs/BACKLOG.md is archived |
+| what comes next | the GitHub issues (`gh issue list`) |
 
 ## Through the line, never around
 
@@ -95,8 +95,8 @@ Whatever the agent, a person's assistant works the way the line does
   it on `main` after the merge (ADR-0027).
 - **Try it for real** before calling it done (a copy of a real repository, a real
   agent call). Tell what was tried, and what was not, under `## Tried` in the
-  pull request's description; status.md links to it. tried.md is an archive:
-  never append to it ([ADR-0043](docs/adr/0043-a-try-is-told-in-its-pull-request.md)).
+  pull request's description; status.md links to it
+  ([ADR-0043](docs/adr/0043-a-try-is-told-in-its-pull-request.md)).
   - **A fix runs the roles it touches for real**, once, on a clone of the
     current trial copy, with a fake forge or local pushes: a fix's run
     never changes the copy itself, only a pin's try does
@@ -117,7 +117,7 @@ Whatever the agent, a person's assistant works the way the line does
 ## Writing user docs
 
 For README.md, docs/ outside spec/, adr/ and research/, and each role's
-README and docs/ pages other than status.md and the archived tried.md:
+README and docs/ pages other than status.md:
 
 - **Three kinds, for a human**: how the whole works (one page), the engine
   (one page, with its parts below: install and CI per forge,

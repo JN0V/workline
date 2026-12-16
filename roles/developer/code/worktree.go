@@ -90,7 +90,7 @@ func notTextFile(tree, name, diff string) string {
 
 // executableNew is the diff of a new text file its agent made
 // executable, its mode 100755, as a script lands (A5 in
-// docs/research/hard-rules-audit-2026-12/developer-rules.md); any other
+// https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/hard-rules-audit-2026-12/developer-rules.md); any other
 // diff as it is.
 func executableNew(tree, name, diff string) string {
 	const plain = "\nnew file mode 100644\n"

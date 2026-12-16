@@ -1,5 +1,5 @@
 case: documentalist/removal-rule-reads-french
-about: "Before the removal rule compares a line's words, apostrophes, quotes and spaces are made plain (`'` and `’`, a no-break space, `1 000` and `1000`), and the words carrying no fact are the doc's language's (English, French; `language`, or read from the doc): a French rewording — an apostrophe, an article mended — needs no claim, a negation dropped still does (les-emplois: 26 refused for an apostrophe alone, docs/research/documentalist-genericity.md)."
+about: "Before the removal rule compares a line's words, apostrophes, quotes and spaces are made plain (`'` and `’`, a no-break space, `1 000` and `1000`), and the words carrying no fact are the doc's language's (English, French; `language`, or read from the doc): a French rewording — an apostrophe, an article mended — needs no claim, a negation dropped still does (les-emplois: 26 refused for an apostrophe alone, https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/documentalist-genericity.md)."
 given:
   repo: documented
   setup:

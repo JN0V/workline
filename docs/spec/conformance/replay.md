@@ -24,7 +24,7 @@ so a change to a role is measured on it before and after.
   project's config at that commit sets it, is twice the tester's
   `suite-max-seconds`, so a red proof has time to run its base and sort
   its reds: on workline, the 3000 s its config sets today
-  ([why](../../research/developer-act-not-fault-2026-12.md#the-proofs-budget)).
+  ([why](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/developer-act-not-fault-2026-12.md#the-proofs-budget)).
 - `given.forge`: the issue and the pull request as they read then.
 - `about` names each point, who found it, and what the line said then.
 

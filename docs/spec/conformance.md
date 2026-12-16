@@ -429,7 +429,7 @@ send-backs and corrections no fix was written from, sealed, is in
 **Pass rates, not the best.** A measure is read over at least five runs per
 model, as the share of runs earning every point, never from the best run.
 What a change is designed on is never what it is accepted on: the
-**held-out set** — WaterMeter (a solo repository, [tried](../../roles/documentalist/docs/tried.md)),
+**held-out set** — WaterMeter (a solo repository, [tried](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/documentalist/docs/tried.md)),
 DomoticsCore after its pull request #114, and workline's own nightly
 gardening — is not looked at while designing
 [ADR-0014](../adr/0014-checked-is-earned-by-what-was-read.md)'s steps, and is

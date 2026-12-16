@@ -34,11 +34,10 @@ roles:
         roles/tester/docs/build-errors.md, roles/committer/docs/checks.md, roles/committer/docs/secrets.md,
         roles/committer/docs/rewrite.md, roles/reviewer/docs/lines-forge.md, roles/reviewer/docs/lines-again.md]
       # The user pages (AGENTS.md, "Writing user docs"): the role pages too,
-      # but their status and the archived backlog; each role page opens
-      # with a diagram.
+      # but their status; each role page opens with a diagram.
       reader:
         pages: ["README.md", "docs/**", "roles/*/README.md", "roles/*/docs/*.md"]
-        skip: ["docs/spec/**", "roles/*/docs/status.md", docs/BACKLOG.md, docs/backlog-parked.md]
+        skip: ["docs/spec/**", "roles/*/docs/status.md"]
         flow: ["roles/*/README.md"]
       # Catching up its own docs, far behind: those whose sources do not fit
       # one call are judged in parts (ADR-0009, on by default), one doc a
@@ -67,8 +66,9 @@ roles:
       acts:
         refine: {max: 10}
         ready: {max: 10}
-      # The backlog file the issues were imported from, archived since: the
-      # issues are the source, an edit to it flags none of them (ADR-0032).
+      # The backlog file the issues were imported from, archived, then out
+      # of the tree since 2026-12-16: the issues are the source, its lines
+      # gone flag none of them (ADR-0032).
       archived: [docs/BACKLOG.md]
   tester:
     settings:
@@ -124,7 +124,7 @@ roles:
       # Two of the tester's runs (suite-max-seconds 1500): the change's,
       # then the base's that sorts its reds. The role's 900 s left the base
       # unrun, its reds unsorted (the owner, 2026-12-09;
-      # docs/research/developer-act-not-fault-2026-12.md).
+      # https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/developer-act-not-fault-2026-12.md).
       proof-seconds: 3000
   reviewer:
     settings:

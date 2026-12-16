@@ -61,7 +61,7 @@ its docs page "Review a change" and its issue 1332.
 
 - **A minimum number of findings**: its own users report loops on good
   code, and workline's bar counts false alarms on clean changes
-  ([the reviewer's bench](diagnosing-the-reviewer.md): 0 for the free
+  ([the reviewer's bench](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/diagnosing-the-reviewer.md): 0 for the free
   reader). The reader re-checks once, then may say nothing blocks.
 - **No severity at all**: workline's verdict needs what holds the
   merge told apart from what does not; the reader says `BLOCK` or

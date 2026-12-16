@@ -21,7 +21,7 @@ service it may consult. Words used here:
 - **withheld**: one place of a fix refused while the rest is applied
   ([what holds is applied](judge-applied.md#what-holds-is-applied));
 - **the C++ project**: one the role ran on in CI, where many of
-  these rules were found ([tried for real](tried.md));
+  these rules were found ([tried for real](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/documentalist/docs/tried.md));
 - **steps 2 to 4**: the steps of
   [ADR-0014](../../../docs/adr/0014-checked-is-earned-by-what-was-read.md),
   `checked` earned by what was read.

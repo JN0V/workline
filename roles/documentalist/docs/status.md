@@ -8,7 +8,7 @@ docs too large in parts, on by default, ran six nights on DomoticsCore
 and workline; a fix in parts once followed a stale code comment, and
 once made a true line false, each now refused.
 
-Each try: up to 2026-10-13 in [tried.md](tried.md), an archive; since, in
+Each try: up to 2026-10-13 in [tried.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/documentalist/docs/tried.md), an archive; since, in
 its pull request's `## Tried`
 ([ADR-0043](../../../docs/adr/0043-a-try-is-told-in-its-pull-request.md)).
 Sandboxes for trying CI: github.com/JN0V/workline-sandbox, its fork
@@ -58,17 +58,17 @@ hold:
 3. **AI verdicts measured**: **met** (2026-10-17). Step 4 of
    [ADR-0014](../../../docs/adr/0014-checked-is-earned-by-what-was-read.md#4-acceptance-written-before-it-is-measured)
    holds, at the third run, on the held-out set: the bars and runs in
-   [research](../../../docs/research/documentalist-fixes-reviewed.md#the-held-out-set-adr-0014-step-4)
-   and [tried.md](tried.md) (2026-10-01 to 10-02). The `drifted` cases,
+   [research](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/documentalist-fixes-reviewed.md#the-held-out-set-adr-0014-step-4)
+   and [tried.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/documentalist/docs/tried.md) (2026-10-01 to 10-02). The `drifted` cases,
    five runs each, and how to run them again: [the
    evaluation](../../../docs/spec/conformance/evaluation.md#real-shapes).
    Every evaluation case, five concordant full runs on one engine: 12 of
    14 at be99f444, after the guard of
    [#451](https://github.com/JN0V/workline/pull/451)
-   ([the documentalist, measured](../../../docs/research/documentalist-measured.md#after-the-guard-2026-10-17-afternoon));
+   ([the documentalist, measured](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/documentalist-measured.md#after-the-guard-2026-10-17-afternoon));
    the last two that evening at 2c532600, after
    [#460](https://github.com/JN0V/workline/pull/460)
-   ([measured](../../../docs/research/documentalist-measured.md#the-last-two-cases-met-2026-10-17-evening)).
+   ([measured](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/documentalist-measured.md#the-last-two-cases-met-2026-10-17-evening)).
 
 ## Built
 

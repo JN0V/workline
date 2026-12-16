@@ -268,31 +268,31 @@ each role reads only what it needs, and now chooses it.
 
 Measured on 2026-11-26/27, scored by meaning
 ([#2282](https://github.com/JN0V/workline/pull/2282)); the method on
-[diagnosing-a-role.md](../research/diagnosing-a-role.md), the overview on
-[diagnosing-a-role-findings.md](../research/diagnosing-a-role-findings.md).
+[diagnosing-a-role.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/diagnosing-a-role.md), the overview on
+[diagnosing-a-role-findings.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/diagnosing-a-role-findings.md).
 
 - **Step 2 is stopped.** The pickers stay; no role's deletion merged.
-- **Reviewer** ([its page](../research/diagnosing-the-reviewer.md#round-1-structure-and-model-3-runs-an-arm)):
+- **Reviewer** ([its page](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/diagnosing-the-reviewer.md#round-1-structure-and-model-3-runs-an-arm)):
   at equal model the structures are level (lenses reading, Sonnet: 14
   to 18 points a run of 28, against 15 to 17 without reads). Reading
   costs about 55 % more tokens and loses kept catches (1 to 3 of 5 a
   run, against 2 to 4).
   [#2273](https://github.com/JN0V/workline/pull/2273) is closed.
-- **Documentalist** ([its page](../research/diagnosing-the-documentalist.md#held-out-one-run-each-21-claims)):
+- **Documentalist** ([its page](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/diagnosing-the-documentalist.md#held-out-one-run-each-21-claims)):
   reading helped clearly once told what to cite for an absence. Held
   out, 17 of 21 false claims fixed against production's 9, no false
   edit, one run each. Shipped as
   [#2313](https://github.com/JN0V/workline/pull/2313) in v0.93.0; its
   parts stay, so step 3's deletions are not made.
   [#2276](https://github.com/JN0V/workline/pull/2276) is closed.
-- **Product owner** ([its page](../research/diagnosing-the-product-owner.md#strategies-preregistered)):
+- **Product owner** ([its page](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/diagnosing-the-product-owner.md#strategies-preregistered)):
   reading with the new text (S5) is not shown better than the text alone
   (S4), no class apart at p < 0.01, at about 4 times the tokens (80k
   against 21.7k a case run). The text shipped as
   [#2297](https://github.com/JN0V/workline/pull/2297);
   [#2277](https://github.com/JN0V/workline/pull/2277) is closed.
 - **The bar is amended to "not worse"**, as
-  [the findings](../research/diagnosing-a-role-findings.md#strategies-and-their-status)
+  [the findings](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/diagnosing-a-role-findings.md#strategies-and-their-status)
   say. It replaces [the gate](#the-gate)'s "every step's bar":
   - scored by meaning, never by where a finding sits: by place, 61 of
     310 reviewer points were earned by place only;

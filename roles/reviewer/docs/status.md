@@ -11,7 +11,7 @@ repository copies
 ([round 3](https://github.com/JN0V/workline/issues/1266#issuecomment-6803875764)).
 Released in v0.9.0; beta.
 
-Each try: up to 2026-10-13 in [tried.md](tried.md), an archive; since, in
+Each try: up to 2026-10-13 in [tried.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/reviewer/docs/tried.md), an archive; since, in
 its pull request's `## Tried`
 ([ADR-0043](../../../docs/adr/0043-a-try-is-told-in-its-pull-request.md)).
 
@@ -45,9 +45,9 @@ hold:
 3. **AI verdicts measured**: met. Five runs a case, every lens
    together, the judge reading: 55 of 55 planted defects found, no false
    finding verified
-   ([the reviewer, measured](../../../docs/research/reviewer-measured.md));
+   ([the reviewer, measured](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/reviewer-measured.md));
    its judge measured on real use
-   ([the judge, measured](../../../docs/research/judge-measured.md)).
+   ([the judge, measured](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/judge-measured.md)).
    Its cost:
    [measured](../../../docs/research/code-review.md#the-reviewers-cost-measured).
    On real use, the auditor's count of its weekly samples: of 42 dropped
@@ -174,7 +174,7 @@ its measure in
   `judge-reads-the-function-the-cause-calls`,
   `judge-reach-capped-rest-named`.
 - **A judge asks for the code it needs**, on since its
-  [replay](../../../docs/research/judge-measured.md#replayed-2026-10-14)
+  [replay](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/judge-measured.md#replayed-2026-10-14)
   ([ADR-0045, amended](../../../docs/adr/0045-the-judge-asks-for-the-code-it-needs.md#amendment-2026-10-14-on-by-default)):
   `judge-reads-by-default`,
   `judge-reads-a-function-then-answers`, `judge-reads-past-its-caps`,

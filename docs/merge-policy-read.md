@@ -25,5 +25,5 @@ Part of [the merge policy](merge-policy.md).
 
 ## Tried
 
-Tried live: [tried.md](../roles/documentalist/docs/tried.md#2026-10-12--the-merge-policy-cautious-live);
+Tried live: [tried.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/documentalist/docs/tried.md#2026-10-12--the-merge-policy-cautious-live);
 left: [status.md](../roles/documentalist/docs/status.md).

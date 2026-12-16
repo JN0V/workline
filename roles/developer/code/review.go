@@ -674,7 +674,7 @@ func roundTask(r round, is forge.Issue, b Bounds, s Settings, test string, testE
 	switch {
 	case len(r.NitRows) > 0:
 		// This round runs anyway: its nits shown, optional, never asked
-		// (C1 in docs/research/hard-rules-audit-2026-12/developer-rules.md).
+		// (C1 in https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/hard-rules-audit-2026-12/developer-rules.md).
 		t.WriteString("\n## Optional: the reviewer's nits\n\nNot asked, and never a round of their own. Fix one in this change only when it is small and safe; leave the rest.\n\n")
 		for _, n := range r.NitRows {
 			fmt.Fprintf(&t, "- %s\n", n)
@@ -1003,7 +1003,7 @@ func reviewPost(runDir, repo string, s Settings) int {
 	// Silent on a red check (no fix, no note, nothing listed nor
 	// objected): asked once more in this run, the check's log as its
 	// feedback, before a person is (C4 in
-	// docs/research/hard-rules-audit-2026-12/developer-rules.md); an
+	// https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/hard-rules-audit-2026-12/developer-rules.md); an
 	// answer that says why it cannot goes to a person at once.
 	silent := len(notes) == 0 && len(analyses) == 0 && len(others) == 0 && left == nil && len(unread) == 0 && len(refused) == 0 && len(said) == 0
 	if red := redChecks(r.Asked); len(patches) == 0 && len(takes) == 0 && heldRed == nil && len(red) > 0 && silent && !askedAgain(runDir) {
@@ -1447,7 +1447,7 @@ type whySaid struct{ rule, msg string }
 // fiveWhysPosted is the five whys a round posts when due: each analysis
 // its agent gave, as the skill's form reads it, else as it came, fenced;
 // none given, none, said. Their form is asked, never a reason to drop the
-// round's fix (docs/research/hard-rules-audit-2026-12/developer-rules.md,
+// round's fix (https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/hard-rules-audit-2026-12/developer-rules.md,
 // B9).
 func fiveWhysPosted(due bool, analyses []string) (string, []whySaid) {
 	if !due {

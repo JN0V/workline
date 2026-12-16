@@ -138,7 +138,7 @@ one.
 - **A finding still there at round three**: the developer runs the five
   whys — the shared skill any role loads
   ([role-adapting.md](../spec/role-adapting.md#defects-become-guards),
-  [backlog-parked.md](../backlog-parked.md)) — writes them in the pull
+  [backlog-parked.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/backlog-parked.md)) — writes them in the pull
   request, and fixes the cause, not the symptom.
 - **Past five**: the pull request goes to a person (`human`).
 

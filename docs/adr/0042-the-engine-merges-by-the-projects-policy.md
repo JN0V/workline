@@ -269,7 +269,7 @@ Built for workline's own routine pull requests: the
 - **Tried live** on both forges, real auto-merges and merges, no agent;
   on GitHub, a head pushed after the yes, its other checks green, held
   five minutes by the required status until `follow` took the yes back:
-  [tried.md](../../roles/documentalist/docs/tried.md#2026-10-12--the-merge-policy-cautious-live).
+  [tried.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/documentalist/docs/tried.md#2026-10-12--the-merge-policy-cautious-live).
 - Conformance: merge/* (41 cases), the simulated forge, GitLab's mock, a
   `cmd:` forge; routing/forged-merge-is-judged, merge-of-another-branch-is-judged,
   committer-checks-workline-s-own-commits;

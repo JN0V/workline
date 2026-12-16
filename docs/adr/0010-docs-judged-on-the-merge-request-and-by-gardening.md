@@ -69,7 +69,7 @@ push of a merge request.
 - 2026-09-30, a throwaway pull request on workline (#10): Claude judged the
   doc the change made false, the App committed the fix to the branch, the
   checks ran again unattended, the loop guard held
-  (roles/documentalist/docs/tried.md). Left: `checked` names the head of the
+  ([roles/documentalist/docs/tried.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/documentalist/docs/tried.md)). Left: `checked` names the head of the
   branch, not GitHub's merge commit; the agent stays off an example.
 
 ## Consequences

@@ -124,7 +124,7 @@ Checked against Claude Code 2.1.314; each flag in its `--help`:
 - **Why**: reliability over tokens, the owner's choice of 2026-11-27.
   On 11 replayed send-backs, Opus with the checklist below scored
   16, 16, 15 of 19; Sonnet with it 7, 12, 7
-  ([the bench](../../../docs/research/diagnosing-a-role-findings.md#developer)).
+  ([the bench](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/diagnosing-a-role-findings.md#developer)).
 - **Its instruction opens with a checklist**: each sentence of the
   issue done and tested, a frozen test that proves only part of its
   scenario completed by a test of its own, a new test red without the

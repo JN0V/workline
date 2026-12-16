@@ -42,21 +42,21 @@
   §7](0068-the-line-steps-back-on-its-own-drift.md#6-nobody-bypasses-on-main)
   (nobody bypasses `main`; a person's yes is assisted, never delegated)
 - **Research:** [the course to V1, ten
-  analyses](../research/course-to-v1-2026-12.md); [the gates and the
-  dated plan of 12-13](../research/course-v1-gates-2026-12/README.md)
+  analyses](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/course-to-v1-2026-12.md); [the gates and the
+  dated plan of 12-13](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/course-v1-gates-2026-12/README.md)
 
 ## Context
 
-All numbers are on [the research page](../research/course-to-v1-2026-12.md)
+All numbers are on [the research page](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/course-to-v1-2026-12.md)
 and its ten pages.
 
 - **The four V1 roles score 6, 6, 6, 5** (product owner, tester,
   developer, reviewer) on 12-04, unmoved since 12-02
-  ([the scores](../research/course-to-v1-2026-12/09-scores-2026-12-04.md)).
+  ([the scores](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/course-to-v1-2026-12/09-scores-2026-12-04.md)).
   None is near the 8 of 10 that
   [ADR-0052](0052-v1-0-when-the-core-roles-are-out-of-beta.md) asks.
 - **The model's own judgement is a minority cause**
-  ([the diagnosis](../research/course-to-v1-2026-12/10-why-roles-judge-badly.md)):
+  ([the diagnosis](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/course-to-v1-2026-12/10-why-roles-judge-badly.md)):
   - **The engine cuts what a role sees**: the reviewer's lenses and the
     product owner run with no tools; a spec review got 343 of 8,706
     lines of the files it named.
@@ -82,7 +82,7 @@ and its ten pages.
   bypasses), the tick, the thin merge queue, and 1.0 as a guarded line
   for one maintainer. Forge scheduling and "shrink the orchestration"
   were measured and failed
-  ([the critique](../research/course-to-v1-2026-12/02-adversarial-critique.md)).
+  ([the critique](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/course-to-v1-2026-12/02-adversarial-critique.md)).
 
 ## Decision
 
@@ -170,7 +170,7 @@ nothing. Until V1, sessions build workline, not the line.**
 ### 4. Structure v2, as move-only steps
 
 - **The tree** ([structure
-  v2](../research/course-to-v1-2026-12/08-structure-v2-and-tests.md#4-structure-v2-six-units-not-ten)):
+  v2](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/course-to-v1-2026-12/08-structure-v2-and-tests.md#4-structure-v2-six-units-not-ten)):
   `base`, `forge`, `checks`, `runner`, `line/{states,issue,request,landing}`,
   `machine`, `roles/*`; imports go down only, enforced by a layer table
   in `tests/imports_check_test.go`.
@@ -510,8 +510,8 @@ The plan's 14 open decisions, taken as recommended:
 
 - **A rebuild on skills and prompts**: code-to-prompt moves won 0 of 3
   at 1.6 to 4 times the tokens, and it would lose the guards
-  ([the judgement](../research/course-to-v1-2026-12/01-independent-judgement.md),
-  [the critique](../research/course-to-v1-2026-12/02-adversarial-critique.md)).
+  ([the judgement](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/course-to-v1-2026-12/01-independent-judgement.md),
+  [the critique](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/course-to-v1-2026-12/02-adversarial-critique.md)).
 - **The forge's scheduling in place of the tick**: crons fired in 1 to
   12% of slots
   ([ADR-0075](0075-urgent-work-first-and-a-merge-queue-of-our-own.md)).
@@ -520,7 +520,7 @@ The plan's 14 open decisions, taken as recommended:
   ([ADR-0077](0077-each-decision-where-it-can-be-proven.md)).
 - **A borrowed runtime** (gh-aw, Copilot's agent, Claude Ship): each
   GitHub-only or one model only
-  ([the synthesis](../research/course-to-v1-2026-12/04-synthesis-under-constraints.md)).
+  ([the synthesis](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/course-to-v1-2026-12/04-synthesis-under-constraints.md)).
 - **A replay on an outside project** (an Unciv fork): tokens better
   spent on workline's own past problems.
 - **A full re-cut before the measure**: it moves no role score; the
@@ -528,13 +528,13 @@ The plan's 14 open decisions, taken as recommended:
 - **The product owner reading the repository** (one issue a call):
   0.92 under its baseline at 2.2 times the tokens; the draft
   [#2759](https://github.com/JN0V/workline/pull/2759) closed on
-  2026-12-11 ([measures](../research/phase2-measures-2026-12.md),
-  [re-read](../research/course-to-v1-2026-12/11-re-read-2026-12-09.md)).
+  2026-12-11 ([measures](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/phase2-measures-2026-12.md),
+  [re-read](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/course-to-v1-2026-12/11-re-read-2026-12-09.md)).
 - **An adversarial reviewer as the reader** (the BMAD-style reader):
   4.31 held out, under the soft reader's 6.27, at 1.54 times the strict
   reader's fresh tokens; the draft
   [#2795](https://github.com/JN0V/workline/pull/2795) closed on
-  2026-12-11 ([measures](../research/phase2-measures-2026-12.md)).
+  2026-12-11 ([measures](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/phase2-measures-2026-12.md)).
 
 ## Amendment 2026-12-06: three runs to measure, six to decide
 
@@ -600,7 +600,7 @@ Decided by the maintainer on 2026-12-07, after G1's last draw
 ## Amendment 2026-12-09: G2 failed; release now; structure now
 
 Decided by the maintainer on 2026-12-09, on [the course
-re-read](../research/course-to-v1-2026-12/11-re-read-2026-12-09.md).
+re-read](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/course-to-v1-2026-12/11-re-read-2026-12-09.md).
 
 - **Release now**: 0.104.0 is released and DomoticsCore goes back on
   the line, pinned to it, with a daily label pass
@@ -609,7 +609,7 @@ re-read](../research/course-to-v1-2026-12/11-re-read-2026-12-09.md).
   [§6](#6-the-line-stops-working-on-workline-until-v1): "none before
   the roles are fixed".
   - **Why**, in [the re-read's
-    reasoning](../research/course-to-v1-2026-12/11-re-read-2026-12-09.md#conclusions):
+    reasoning](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/course-to-v1-2026-12/11-re-read-2026-12-09.md#conclusions):
     the live half has the longest lead time, and only the real line
     gives fresh held-out cases.
 - **Phase 4 starts now, whole**, in parallel with lane A, instead of
@@ -639,7 +639,7 @@ Decided by the maintainer on 2026-12-11.
   [#2804](https://github.com/JN0V/workline/pull/2804),
   [#2827](https://github.com/JN0V/workline/pull/2827)) are merged, but
   none is that arm. As
-  [the 12-09 re-read](../research/course-to-v1-2026-12/11-re-read-2026-12-09.md)
+  [the 12-09 re-read](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/course-to-v1-2026-12/11-re-read-2026-12-09.md)
   proposed.
 - **§2** keeps its text as the plan of 12-04: for the product owner,
   "every role call reads the repository" is not chosen.
@@ -651,12 +651,12 @@ Decided by the maintainer on 2026-12-12.
 - **The rest of the course, in four steps, in order:**
   1. **The moves.** **Done, 12-11 to 12-13** ([the amendment of
      2026-12-13](#step-1-is-done)). Structure v2's steps left in [the move
-     plan](../research/structure-v2-rules-2026-12/moves.md#the-moves-in-order):
+     plan](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/structure-v2-rules-2026-12/moves.md#the-moves-in-order):
      M5, M6c, M7a, M7b, M8, and the M9 deletions ready by then. M6b is
      open as [#2875](https://github.com/JN0V/workline/pull/2875).
      - Done locally, one commit per step. Each move is proven
        move-only as [the plan's
-       proof](../research/structure-v2-rules-2026-12/moves.md#the-proof-of-a-move-for-every-pull-request-below)
+       proof](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/structure-v2-rules-2026-12/moves.md#the-proof-of-a-move-for-every-pull-request-below)
        says, on its commit; each deletion on its measure.
      - Sent as one or two pull requests.
      - M6d and M7c (the contract between the runner and the product
@@ -677,8 +677,8 @@ Decided by the maintainer on 2026-12-12.
      feature and every hard-coded rule (lock), reviewed with the
      maintainer, to find the false good ideas that degrade the role.
      - Inputs, re-read on the new paths: [the hard-rules audit of
-       12-08](../research/hard-rules-audit-2026-12/README.md) and [the
-       130 rules of 12-09](../research/structure-v2-rules-2026-12/inventory.md).
+       12-08](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/hard-rules-audit-2026-12/README.md) and [the
+       130 rules of 12-09](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/structure-v2-rules-2026-12/inventory.md).
   4. **Simplify, measure, decide.**
      - Held out (3 runs, per [the 2026-12-06
        amendment](#amendment-2026-12-06-three-runs-to-measure-six-to-decide)),
@@ -757,7 +757,7 @@ roles are reworked, or not."
   - G4's "non-test Go at 119k lines or fewer (126.6k today, an estimate
     of the deletions, not a measure)";
   - the [measure](#measures) "Non-test Go lines: 119k or fewer";
-  - [the move plan's deletions](../research/structure-v2-rules-2026-12/moves.md#deletions-m9),
+  - [the move plan's deletions](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/structure-v2-rules-2026-12/moves.md#deletions-m9),
     sized to reach 119k.
 - **Size is a signal, never a reason to cut code**, as
   [ADR-0077 §3](0077-each-decision-where-it-can-be-proven.md#3-no-line-count-goal)
@@ -790,12 +790,12 @@ Decided by the maintainer on 2026-12-13, on the step 2 plan and on an
 independent review of the course, in three versions, each revised on
 his answer to the last
 ([the gates and the dated
-plan](../research/course-v1-gates-2026-12/README.md)).
+plan](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/course-v1-gates-2026-12/README.md)).
 
 ### Step 1 is done
 
 - **The moves merged from 12-11 to 12-13**, each proven as [the move
-  plan](../research/structure-v2-rules-2026-12/moves.md#the-moves-in-order)
+  plan](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/structure-v2-rules-2026-12/moves.md#the-moves-in-order)
   says:
   - M6a ([#2866](https://github.com/JN0V/workline/pull/2866)), M6b
     ([#2875](https://github.com/JN0V/workline/pull/2875));
@@ -820,12 +820,12 @@ plan](../research/course-v1-gates-2026-12/README.md)).
   independent review per pull request.
 - **M5 is done in part**: the rest, the backlog's words, was dropped
   by the maintainer on 2026-12-12 ([the move
-  plan](../research/structure-v2-rules-2026-12/moves.md#m5-to-m8-as-done-2026-12-12)).
+  plan](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/structure-v2-rules-2026-12/moves.md#m5-to-m8-as-done-2026-12-12)).
 - **The freeze of step 1 ends.** Marked done in place: step 1 of [the
   first amendment of
   2026-12-12](#amendment-2026-12-12-structure-first-then-the-chain-simulated-then-the-rules-role-by-role),
   and the rows of [the move
-  plan](../research/structure-v2-rules-2026-12/moves.md#the-moves-in-order).
+  plan](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/structure-v2-rules-2026-12/moves.md#the-moves-in-order).
 
 ### Step 2: the chain simulated
 
@@ -869,7 +869,7 @@ plan](../research/course-v1-gates-2026-12/README.md)).
    forward), or postponed to step 3 (a skip and its issue). Never
    patch code step 3 will delete. Steps 2 and 3 may overlap.
    - Why: the review found [#2697](https://github.com/JN0V/workline/issues/2697)'s planned fix adds a judgement in Go
-     to code [the inventory](../research/structure-v2-rules-2026-12/inventory.md#the-engines-own-rules-about-the-roles)
+     to code [the inventory](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/structure-v2-rules-2026-12/inventory.md#the-engines-own-rules-about-the-roles)
      moves to the developer (row E20).
 
 ### The maintainer on the loop
@@ -904,7 +904,7 @@ decision per rule with its evidence.
 
 **Decision 16. The tester's lot**, as an independent critique of its
 inventory report proposed it, item by item (rows of [the
-inventory](../research/structure-v2-rules-2026-12/inventory.md#tester)):
+inventory](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/structure-v2-rules-2026-12/inventory.md#tester)):
 
 - subtest ids that hold a `/` are matched;
 - T3 opens the Draft instead of blocking, on principle 15 and the
@@ -932,7 +932,7 @@ inventory](../research/structure-v2-rules-2026-12/inventory.md#tester)):
 - An Opus probe now: the writer on Opus at medium effort, the second
   reader on Sonnet; on five held-out tester cases (wl-2645 among
   them, since moved to the tune set;
-  [the tester on Opus](../research/models-measured.md#the-tester-on-opus-2026-12-14));
+  [the tester on Opus](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/models-measured.md#the-tester-on-opus-2026-12-14));
   3 runs each; on the maintainer's first subscription.
 - The full comparison in the "after" measure, once the lot's first
   parts merge (the subtest ids, T3 and T18; the budget and the caps;
@@ -946,7 +946,7 @@ inventory](../research/structure-v2-rules-2026-12/inventory.md#tester)):
 **Decision 12. Keeping a branch current is the developer's**, in its
 merge round. The engine only says the branch is behind (row E20 of
 [the
-inventory](../research/structure-v2-rules-2026-12/inventory.md#the-engines-own-rules-about-the-roles)).
+inventory](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/structure-v2-rules-2026-12/inventory.md#the-engines-own-rules-about-the-roles)).
 
 - [#2874](https://github.com/JN0V/workline/pull/2874), which extended
   the engine's merge to every role's branch, is closed;
@@ -987,7 +987,7 @@ failing, which no setting lowers.
 **Decision 14. A person may write Validation in prose.** The product
 owner or the tester rewrites it as scenarios; the spec reviewer checks
 them (rows P3 and T2 of [the
-inventory](../research/structure-v2-rules-2026-12/inventory.md)).
+inventory](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/structure-v2-rules-2026-12/inventory.md)).
 
 - Why: today the product owner holds an issue and the tester refuses
   it, with no agent, when no named scenario is found; a tester in that
@@ -1008,7 +1008,7 @@ fixes merge by policy with no label
 other projects than DomoticsCore. It led to decision 11.
 
 **Decision 11. The gates adopted**
-([the review's §4](../research/course-v1-gates-2026-12/README.md#4-the-gates)).
+([the review's §4](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/course-v1-gates-2026-12/README.md#4-the-gates)).
 
 | Gate | Now | Still proves | No longer proves |
 |---|---|---|---|
@@ -1079,7 +1079,7 @@ the 15 merged chains in production."
 ### The dated plan
 
 From [the review's
-§5](../research/course-v1-gates-2026-12/README.md#5-the-dated-plan):
+§5](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/course-v1-gates-2026-12/README.md#5-the-dated-plan):
 
 | When | Work |
 |---|---|
@@ -1177,7 +1177,7 @@ Decided by the maintainer on 2026-12-14.
   `effort: medium`), its writer and its second reader, at +0.50: 6.17
   against Sonnet high's 5.67 on decision 17's five held-out cases,
   3 runs each, the same fresh tokens (1.79M against 1.88M)
-  ([the measure](../research/models-measured.md#the-tester-on-opus-2026-12-14)).
+  ([the measure](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/models-measured.md#the-tester-on-opus-2026-12-14)).
 - **Under the bar**: [decision 17](#step-3-the-testers-lot-and-its-model)
   asked +1 point at most 2 times the fresh tokens. Chosen anyway: the
   same fresh tokens, better on two cases.
@@ -1195,7 +1195,7 @@ One dated line per gate: measure, value, pass or fail.
 - **G2**, 2026-12-09: held out, three runs each: developer 4.19,
   product owner 4.44, reviewer 6.47, tester 7.08 (7 asked for each):
   fail ([the course
-  re-read](../research/course-to-v1-2026-12/11-re-read-2026-12-09.md)).
+  re-read](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/course-to-v1-2026-12/11-re-read-2026-12-09.md)).
   Applied by [the
   amendment](#amendment-2026-12-09-g2-failed-release-now-structure-now).
 - **G2 re-gate**, 2026-12-11: held out, three runs each, judge
@@ -1205,7 +1205,7 @@ One dated line per gate: measure, value, pass or fail.
   (the 6 cases left scored after the owner's ruling; among them the
   one [#2829](https://github.com/JN0V/workline/pull/2829) was written
   from, as [the course
-  re-read](../research/course-to-v1-2026-12/11-re-read-2026-12-09.md)
+  re-read](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/course-to-v1-2026-12/11-re-read-2026-12-09.md)
   records), product owner 7.50, reviewer 7.22, tester 5.32
   (7.08 on 12-09); 7 asked for each. Runs
   [48727624372](https://github.com/JN0V/workline/actions/runs/48727624372),

@@ -311,7 +311,7 @@ func skillBody(text string) string {
 // Tokens estimates what a prompt of so many characters (bytes) costs, before
 // the call, with no tokenizer: 711 + 0.82 a character. Fitted on ten real
 // calls of the reviewer, Go code and diffs, Claude Sonnet and Opus, 87k to
-// 117k characters (#147, roles/reviewer/docs/tried.md, 2026-10-06), within
+// 117k characters (#147, https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/reviewer/docs/tried.md, 2026-10-06), within
 // 2% of what Claude reported. On the documentalist's evaluation calls
 // (Sonnet and Opus, 6k to 43k characters) it reads Markdown 5 to 15% high
 // and C++ sources 10% low (#235): one ratio, code and prose alike, since

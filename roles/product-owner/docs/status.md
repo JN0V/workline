@@ -15,7 +15,7 @@ copies; round 3 merged all 9
 ([round 3](https://github.com/JN0V/workline/issues/1266#issuecomment-6803875764)).
 Beta.
 
-Each try: up to 2026-10-13 in [tried.md](tried.md), an archive (the first
+Each try: up to 2026-10-13 in [tried.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/product-owner/docs/tried.md), an archive (the first
 nights of the trial, 2026-10-08 to 10-12, among them); since, in its pull
 request's `## Tried`
 ([ADR-0043](../../../docs/adr/0043-a-try-is-told-in-its-pull-request.md)).

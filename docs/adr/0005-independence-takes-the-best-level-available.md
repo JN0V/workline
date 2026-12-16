@@ -36,7 +36,7 @@ Opus with a fresh context — is not known, and was not measured.
 - **A floor when it matters.** A role or a project may require a minimum
   (`at-least: provider`); below it, the role runs without AI, as before.
 - **Measure it.** Evaluation cases with defects planted on purpose, reviewed
-  by each model and level, say what each one catches (docs/BACKLOG.md).
+  by each model and level, say what each one catches ([docs/BACKLOG.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/BACKLOG.md)).
 
 ## Consequences
 

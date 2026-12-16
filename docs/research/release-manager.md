@@ -190,7 +190,7 @@ entry, which the generated changelog does not carry.
 **Self-reference.** A project whose own files name its next version: CI
 templates pinning `WORKLINE_VERSION`, a README's install line
 (`go install …@v0.2.3`, ripgrep README still installing 14.1.1 while
-Cargo.toml says 15.2.0, docs/research/documentalist-genericity.md), a GitHub
+Cargo.toml says 15.2.0, [docs/research/documentalist-genericity.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/documentalist-genericity.md)), a GitHub
 Action's `uses: owner/repo@v1`, a Dockerfile `FROM` its own image. These
 are version files like any other: declared, rewritten in the release PR.
 But a pin that is *executed* by the release PR's own CI cannot resolve
