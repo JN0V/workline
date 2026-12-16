@@ -206,8 +206,9 @@ func Prompt(req Request) (system, user string, err error) {
 		if delta {
 			tail = DeltaTail
 		}
-		// The refused answer is given back whole, never cut to what the
-		// context budget leaves: an answer asked again is asked past it.
+		// The refused answer is given back cut at maxRefusedChars only,
+		// never to what the context budget leaves: an answer asked again
+		// is asked past it.
 		b.WriteString("# Your previous answer was refused\n\n" + string(fb) + "\n")
 		b.WriteString(refusedAnswerMax(req.RunDir, maxRefusedChars))
 		b.WriteString(tail)
@@ -441,8 +442,8 @@ func bodyLimit(sizes []int, total int) int {
 	return total
 }
 
-// maxRefusedChars caps the refused answer given back, so a large one does
-// not push the retry over the role's budget.
+// maxRefusedChars caps the refused answer given back: the one cut of a
+// retry's prompt, which is asked past the role's budget.
 const maxRefusedChars = 60000
 
 // fence is a code fence longer than any backtick run in text.
