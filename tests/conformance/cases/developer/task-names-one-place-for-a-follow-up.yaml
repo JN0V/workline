@@ -1,5 +1,4 @@
 case: developer/task-names-one-place-for-a-follow-up
-red: "#3026"
 about: >
   The task agrees with itself on a fix found on the way. It names one
   place for it, .workline/left.yaml with `to: product-owner`, and says

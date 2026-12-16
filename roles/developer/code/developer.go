@@ -672,11 +672,11 @@ func question(is forge.Issue, b Bounds, test string, testErr error, s Settings) 
 		"the engine reads it and takes it out of your diff, and the pull request lists those files for the reviewer, who judges each. " +
 		"What your change leaves that keeps the issue open (a " + worktext.Name(worktext.Validation) + " scenario not met, a part only a person can do, a try the issue asks that you could not run and no linked issue holds), " +
 		"list in the file `" + LeftFile + "` of your worktree, YAML, one item each, `- what is left: why`; the engine reads it and takes it out of your diff. " +
-		"With an item the pull request says `Part of` the issue and lists them for a person; with none it says `Closes`. Words elsewhere, a note or your last message, keep nothing open. " +
+		"With an item for a person the pull request says `Part of` the issue and lists those on top; with none it says `Closes`. Words elsewhere, a note or your last message, keep nothing open. " +
 		leftToTask +
 		"What you ran yourself beyond the tests (a command the issue names, a use by hand), list in the file `" + TriedFile + "` of your worktree, YAML, one item each, `- what you ran: what it showed`; " +
 		"the pull request shows them under `## " + TriedHeading + "` as you wrote them. " +
-		"Stay on the issue: a fix it does not ask, found on the way, belongs in another issue, said in your answer. " +
+		"Stay on the issue: a fix it does not ask, found on the way, belongs in another issue: list it in `" + LeftFile + "`, `" + leftTo + ": product-owner`, nowhere else; it keeps nothing open. " +
 		"Only a person changes the files the project's CODEOWNERS lists, agent files (AGENTS.md, CLAUDE.md…) and, with no CODEOWNERS, the pages they link, " +
 		"`.workline/` (but the files named here), the CI's workflows, a gate's definition: a change to one is never applied. " +
 		"When the issue needs one, write it all the same: the engine leaves it out of the pull request and posts its diff on the issue for a person to apply.\n")

@@ -1,5 +1,4 @@
 case: developer/follow-up-for-the-product-owner-closes
-red: "#3026"
 about: >
   A follow-up found on the way keeps nothing open. Its change meets
   every scenario of the issue; its agent lists one item in

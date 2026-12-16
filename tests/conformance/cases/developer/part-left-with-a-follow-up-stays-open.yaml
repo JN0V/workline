@@ -1,5 +1,4 @@
 case: developer/part-left-with-a-follow-up-stays-open
-red: "#3026"
 about: >
   A part left keeps it open, a follow-up beside it or not. One
   Validation scenario of the issue is not built: its agent lists it in
