@@ -1,0 +1,16 @@
+case: documentalist/size-delete-uncited-refused
+about: "A line that leaves a page past its size, joining no page, said on no page it links to and cited by no claim, is refused (`rewritten`): a delete says why the words go, and the page stays as it was."
+red: "#3007"
+given:
+  repo: untidy
+  setup:
+    - "printf '      freshness: {stale-after-days: 3650}\\n' >> .workline/config.yaml && git add .workline && git rm -q docs/faq.md && git commit -qam 'docs: drop the faq; ten years fresh'"
+    - "printf '\\nfunc Revoke(t string) {}\\n' >> src/token.go && sed -i 's/^Signing out ends the session.$/&\\nCall `Revoke` to end it at once, from any device./' docs/sessions.md && git commit -qam 'docs: say how to end a session at once'"
+    - "sed -i '/Revoke/d' src/token.go && git commit -qam 'refactor(auth): drop Revoke again'"
+run: {role: documentalist, event: schedule, ai: "fake:size-deletes-uncited"}
+expect:
+  status: pass   # refused, said as a warning, not failed: on schedule
+  applied: []
+  findings: [{rule: rewritten, where: docs/sessions.md, message: "with no claim saying why"}]
+  files:
+    docs/sessions.md: {contains: "Call `Revoke`"}

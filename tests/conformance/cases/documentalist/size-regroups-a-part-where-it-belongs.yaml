@@ -1,0 +1,15 @@
+case: documentalist/size-regroups-a-part-where-it-belongs
+about: "When gardening, a part of a page past its size that belongs on another page of the docs moves there as written, the page it joins keeping every line it had, and a link left in its place: the regroup is applied."
+red: "#3007"
+given:
+  repo: untidy
+  setup:
+    - "printf '      freshness: {stale-after-days: 3650}\\n' >> .workline/config.yaml && git add .workline && git rm -q docs/faq.md && git commit -qam 'docs: drop the faq; ten years fresh'"
+run: {role: documentalist, event: schedule, ai: "fake:size-regroups-a-part"}
+expect:
+  status: pass
+  agent-calls: 1
+  applied: [patch]
+  files:
+    docs/sessions.md: {contains: "(auth.md#signing-out)", lacks: "Signing out ends the session."}
+    docs/auth.md: {contains: "Signing out ends the session."}

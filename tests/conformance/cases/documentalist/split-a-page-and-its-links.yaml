@@ -13,7 +13,7 @@ expect:
   status: pass
   agent-calls: 1
   calls: [{task: split, tier: frontier}]
-  applied: [patch]
+  applied: [patch, note]
   files:
     docs/sessions-length.md: {contains: "checked: 776e6be"}
     docs/sessions.md: {contains: "(sessions-length.md)", lacks: "A session lasts"}

@@ -1,0 +1,17 @@
+case: documentalist/size-left-whole-says-why
+about: "When gardening, a page past its size that reads best whole is left as it is: the agent patches nothing and says why in one sentence, which the size's finding carries for a person."
+red: "#3007"
+given:
+  repo: untidy
+  setup:
+    - "printf '      freshness: {stale-after-days: 3650}\\n' >> .workline/config.yaml && git add .workline && git rm -q docs/faq.md && git commit -qam 'docs: drop the faq; ten years fresh'"
+run: {role: documentalist, event: schedule, ai: "fake:size-left-whole"}
+expect:
+  status: pass
+  agent-calls: 1
+  calls: [{task: split}]
+  applied: [note]
+  notes: ["how long a session lasts and how it ends together"]
+  findings: [{rule: doc-too-long, where: docs/sessions.md, message: "Left as it is, the agent's judgement: A reader reads"}]
+  files:
+    docs/sessions.md: {contains: "Signing out ends the session."}

@@ -1,0 +1,17 @@
+case: documentalist/size-deletes-a-part-gone-from-the-code
+about: "When gardening, a page past its size telling of what the code no longer has has that part deleted, a claim beside the patch saying why (`Revoke`, gone): the delete is applied, though the page stays past its size; a size refuses no answer."
+red: "#3007"
+given:
+  repo: untidy
+  setup:
+    - "printf '      freshness: {stale-after-days: 3650}\\n' >> .workline/config.yaml && git add .workline && git rm -q docs/faq.md && git commit -qam 'docs: drop the faq; ten years fresh'"
+    - "printf '\\nfunc Revoke(t string) {}\\n' >> src/token.go && sed -i 's/^Signing out ends the session.$/&\\nCall `Revoke` to end it at once, from any device./' docs/sessions.md && git commit -qam 'docs: say how to end a session at once'"
+    - "sed -i '/Revoke/d' src/token.go && git commit -qam 'refactor(auth): drop Revoke again'"
+run: {role: documentalist, event: schedule, ai: "fake:size-deletes-a-gone-part"}
+expect:
+  status: pass
+  agent-calls: 1
+  applied: [patch]   # a claim is evidence, not applied
+  no-findings: [{rule: still-over-budget}]
+  files:
+    docs/sessions.md: {contains: "Signing out ends the session.", lacks: "Call `Revoke`"}

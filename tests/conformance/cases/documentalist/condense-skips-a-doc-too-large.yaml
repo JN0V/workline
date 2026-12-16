@@ -10,7 +10,7 @@ expect:
   status: pass
   agent-calls: 1
   calls: [{task: split}]
-  applied: [patch]
+  applied: [patch, note]
   findings: [{rule: too-large-to-split, where: docs/a-long.md}]
   files:
     docs/sessions.md: {contains: "(cards/signing-out.md)"}

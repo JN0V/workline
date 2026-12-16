@@ -1,0 +1,18 @@
+case: documentalist/size-split-names-its-readers-reason
+about: "When gardening, a page holding parts a person reads apart is split, and the agent's note naming the reader's reason is said in the merge request, beside the page, for the person merging it."
+red: "#3007"
+given:
+  repo: untidy
+  setup:
+    - "printf '      freshness: {stale-after-days: 3650}\\n' >> .workline/config.yaml && git add .workline && git rm -q docs/faq.md && sed -i \"s|^they had not saved.*|& See [the spec](https://example.com/token).|\" docs/sessions.md && git commit -qam 'docs: drop the faq; ten years fresh'"
+    - "C=$(git rev-parse --short HEAD) && printf -- '---\\nsources: [src/token.go]\\nchecked: %s\\n---\\n' $C | cat - docs/sessions.md > x && mv x docs/sessions.md && git add docs/sessions.md && git commit -qm 'docs: track the sessions doc'"
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  forge: {merge-requests: []}
+run: {role: documentalist, event: schedule, ai: "fake:split-a-page", open-merge-request: true}
+expect:
+  status: pass
+  applied: [patch, issue, issue, note]   # the two kept issues, each only kept if already open
+  forge:
+    merge-requests:
+      - {id: 1, title: "docs: weigh docs/sessions.md for its reader",
+         body-contains: ["docs/sessions.md` — A reader comes to the part moved on its own"]}
