@@ -7,7 +7,7 @@ bounds at apply, proves it on the project's tests and opens a pull
 request on the tester's Draft, ready when green with no cap reached,
 else a Draft, its record hidden on it; with none, it names the issue.
 Routed, it runs when an issue is labelled ready and on the schedule.
-On its pull request, a fresh run fixes each review: the five whys at
+On its pull request, a fresh run fixes each review: the five whys offered at
 round three, a person past round five. At the merge policy's `normal`,
 its pull request for a reproduced bug's fix, reviewed at its head, merges with no person's
 yes; a feature or a task waits for one. Measured on planted issues and a copy of a
@@ -258,13 +258,14 @@ hold:
 - **The review loop** (step 6): a fresh run a reviewer's verdict or a
   person's comment on its pull request, reading its record, not a
   memory; what blocks and what is Important asked, nits shown optional;
-  its fix bounded, proven and pushed on its branch; the five whys at
-  round three, warned, never a reason to drop the fix; a person past
+  its fix bounded, proven and pushed on its branch; the five whys offered at
+  round three, weighed, never a reason to drop the fix; a person past
   round five; the GitHub jobs and the GitLab
   ones ([the review loop](review-loop.md)). Cases
   `developer/fixes-blocking-finding`, `skips-nits`,
   `reads-trace-not-memory`, `round-three-five-whys`,
-  `round-three-six-whys-kept`, `round-silent-on-a-red-check-asked-again`,
+  `round-three-six-whys-kept`, `round-three-five-whys-weighed-none`,
+  `round-silent-on-a-red-check-asked-again`,
   `round-five-hands-to-person`, `person-comment-is-a-round`,
   `round-applied-from-the-default-branch`.
 - **A gate red is a round** ([#891](https://github.com/JN0V/workline/issues/891)):
