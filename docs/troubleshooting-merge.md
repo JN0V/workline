@@ -24,8 +24,9 @@ The line of states says why on the issue and in the run's summary
   nor said why: it waits on a person, named, to change the body.
 - `hops-capped`: past `max-hops` steps, the product owner weighs it:
   on, back to refine, or Blocked for a person, its reason in its comment
-  (`hops-judged`). With no product owner on `issue`, or no agent, it went
-  Blocked (`hops-blocked`); put a state's label back to start again.
+  (`hops-judged`). With no product owner on `issue`, no agent, or no
+  judgement from it, it went Blocked (`hops-blocked`); put a state's
+  label back to start again.
 - `reconcile-left`: past `reconcile-max`, it waits for the next run.
 - Blocked: read again on news, else every `revisit` days
   ([blocked, read again](spec/routing.md#blocked-read-again)).

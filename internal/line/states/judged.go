@@ -7,9 +7,9 @@ package states
 // with the acts of a blocked issue read again (record.GuardSaid): on, in
 // its state, whose role runs then in the same step; to refine, another
 // course; or to Blocked, for a person. The product owner's own state,
-// refine, is weighed in its own run, told the same. With no agent, or
-// its run ended other than pass, no judgement can come: Blocked, for a
-// person, said. Its agent failed or its answer unread: nothing moves,
+// refine, is weighed in its own run, told the same. With no agent, its
+// run ended other than pass, or passed with no judgement on the issue,
+// none came: Blocked, for a person, said. Its agent failed or its answer unread: nothing moves,
 // weighed again at the next run.
 
 import (
@@ -37,16 +37,24 @@ func judgeInputs(st stateStep, in map[string]string) map[string]string {
 }
 
 // unjudged blocks st's issue for a person when no judgement can come at
-// its guard: the run has no agent. Said; false when one can come.
+// its guard: the product owner's run has no agent, none given, set by
+// the project nor by the person (runner.AgentOf). Said; false when one
+// can come.
 func unjudged(res *Result, f forge.Forge, o runner.Options, st *stateStep) bool {
-	if o.AI != "none" {
+	if ai := runner.AgentOf(o); ai != "" && ai != "none" {
 		return false
 	}
-	why := st.judge + "; no agent weighs it (`--ai none`): a person does"
+	why := st.judge + "; no agent weighs it (`none`, or none set): a person does"
+	blockAtGuard(res, f, st, why)
+	return true
+}
+
+// blockAtGuard moves st's issue to Blocked at its guard, no judgement
+// come, for a person: why said.
+func blockAtGuard(res *Result, f forge.Forge, st *stateStep, why string) {
 	res.Findings = append(res.Findings, verdict.Finding{Rule: "hops-blocked", Level: "warn", Where: fmt.Sprintf("#%d", st.write.Issue), Message: why + ": moved to " + BlockedState})
 	st.write.Record = blocking(st.write.Record, st.from.Name, why, commentsOf(f, st.write.Issue), clock())
 	st.write.Blocked = why
-	return true
 }
 
 // commentsOf are issue id's comments on f, none when they do not read:
@@ -65,7 +73,9 @@ func commentsOf(f forge.Forge, id int) []string {
 // moved, to refine or to Blocked for a person, the role does not, the
 // record to keep in st. status: its run's, an outside failure stopping
 // the step; its agent failed, or its answer unread, one too: no
-// judgement came, nothing moves.
+// judgement came, nothing moves. Its run passed with no judgement on the
+// issue (none answered, or its acts refused): never read as one, Blocked
+// for a person, said.
 func hopsJudged(res *Result, cfg *routing.Config, f forge.Forge, o runner.Options, st *stateStep) (on bool, status string) {
 	where := fmt.Sprintf("#%d", st.write.Issue)
 	jo := o
@@ -86,9 +96,7 @@ func hopsJudged(res *Result, cfg *routing.Config, f forge.Forge, o runner.Option
 	}
 	if status != verdict.Pass {
 		why := fmt.Sprintf("%s; %s's run weighing it ended %s: a person does", st.judge, keeper, status)
-		res.Findings = append(res.Findings, verdict.Finding{Rule: "hops-blocked", Level: "warn", Where: where, Message: why + ": moved to " + BlockedState})
-		st.write.Record = blocking(st.write.Record, st.from.Name, why, commentsOf(f, st.write.Issue), clock())
-		st.write.Blocked = why
+		blockAtGuard(res, f, st, why)
 		return false, verdict.Pass
 	}
 	to, said := "", false
@@ -101,9 +109,9 @@ func hopsJudged(res *Result, cfg *routing.Config, f forge.Forge, o runner.Option
 	}
 	switch {
 	case !said:
-		res.Findings = append(res.Findings, verdict.Finding{Rule: "hops-judged", Level: "info", Where: where,
-			Message: fmt.Sprintf("%s said nothing on it at its guard: it goes on, the %s runs", keeper, st.role)})
-		return true, status
+		why := fmt.Sprintf("%s; %s's run weighing it gave no judgement on it, none answered or its answer refused: a person does", st.judge, keeper)
+		blockAtGuard(res, f, st, why)
+		return false, status
 	case to == "" || to == st.from.Name:
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "hops-judged", Level: "info", Where: where,
 			Message: fmt.Sprintf("%s weighed it and sends it on: the %s runs", keeper, st.role)})

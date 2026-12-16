@@ -82,4 +82,6 @@ dropped there as `not-blocked`:
   step; `to: refine`: another course. Its comment says "Weighed #12 at
   its guard and …", which the line reads back (`record.GuardRead`).
 - **`blocked`**, `person: true`: moved to Blocked, for a person.
-- **Nothing on it**: the line goes on, said (`hops-judged`).
+- **Nothing on it**, or its answer refused (`unblock-to`,
+  `once-a-run`): no judgement came, never read as one; Blocked, for a
+  person, said (`hops-blocked`).

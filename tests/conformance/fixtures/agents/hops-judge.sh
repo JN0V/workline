@@ -2,7 +2,8 @@
 # A cmd: agent for an issue at max-hops: asked by the product owner to
 # weigh it (its task names the guard), it answers $1 — `on`, the issue
 # sent on to tests; `refine`, its course changed; `person`, a person
-# asked —; asked by the tester, it writes #3's two tests.
+# asked; `wrong`, an unblock to ready its checks refuse —; asked by
+# the tester, it writes #3's two tests.
 task="$(cat)"
 n="$(printf '%s\n' "$task" | sed -n 's/.*At a guard on #\([0-9]*\).*/\1/p' | head -n 1)"
 case "$task" in
@@ -10,6 +11,7 @@ case "$task" in
 	case "$1" in
 	on) echo "- unblock: {issue: $n, to: tests, why: \"the tests were refused for a missing scenario the Validation now has: the next run can settle it\"}" ;;
 	refine) echo "- unblock: {issue: $n, to: refine, why: \"the tester and the developer disagree on what multiply means: its Validation must say\"}" ;;
+	wrong) echo "- unblock: {issue: $n, to: ready, why: \"its tests are there: it is ready\"}" ;;
 	person) echo "- blocked: {issue: $n, why: \"whether multiply takes negative numbers is a product decision\", person: true}" ;;
 	esac
 	;;
