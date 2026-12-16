@@ -42,8 +42,7 @@ file. All roles: [docs/roles.md](../../docs/roles.md).
 
 **Does not**:
 
-- approve, change the code or merge: the author fixes, the person merges
-  ([ADR-0020](../../docs/adr/0020-the-reviewer-finds-the-engine-verifies-the-person-merges.md));
+- approve, change the code or merge: the author fixes, the person merges;
 - review a change of prose for people alone (`ignore`), nor the
   versions a release tool bumps on its own pull request
   ([more](docs/run.md#12-the-range-the-rules));
@@ -66,7 +65,7 @@ file. All roles: [docs/roles.md](../../docs/roles.md).
   tokens a run ([all of it](docs/cost.md)).
 - **Without AI**: the rules alone; the change is left for a person
   (`not-reviewed`, [more](docs/verdict.md#8-the-verdict-and-what-goes-wrong)).
-- **Status**: [beta](../../docs/adr/0036-a-roles-status-is-earned-by-written-criteria.md), released in v0.9.0; [where it stands](docs/status.md); each try in its pull request
+- **Status**: beta, released in v0.9.0; [where it stands](docs/status.md); each try in its pull request
   ([before 2026-10-13](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/reviewer/docs/tried.md)).
 
 ## A run, in short
@@ -121,8 +120,8 @@ still gets its comments ([more](docs/run.md#on-a-merge-request)).
 
 - **What it asks**: what blocks, a commit that fixes it; what warns,
   an answer before the merge, never necessarily a fix
-  ([more](docs/lines.md#what-it-asks)). A nit is on no line, listed last in the summary comment
-  ([ADR-0051, cut 4](../../docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md#cut-4-no-fix-round-for-nits)).
+  ([more](docs/lines.md#what-it-asks)). A nit is on no line, listed
+  last in the summary comment, worth no round of fixes.
 - **To hold the merge on important findings**: the forge's own
   "conversations resolved" rule ([how](docs/lines.md#what-it-asks)).
 - **What the merge policy reads**: the head its summary comment names,
@@ -140,8 +139,7 @@ verdict's run ([apart](docs/apart.md)).
 
 - **Where**: under `roles: {reviewer: {settings: …}}` in
   `.workline/config.yaml` ([config reference](../../docs/config.md)).
-- **What blocks** (`ai-findings`): one reader reads a change
-  ([ADR-0078 §2](../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only)).
+- **What blocks** (`ai-findings`): one reader reads a change.
   - `warn`, the default: what it would block on is shown, an Important
     that holds nothing.
   - `block`, or a map setting a change's former lens to block

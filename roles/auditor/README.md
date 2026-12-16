@@ -45,9 +45,9 @@ file. All roles: [docs/roles.md](../../docs/roles.md).
 - apply anything: a false `checked` is put back by a merge request a
   person reviews;
 - read on a model that acted: the judge is the best independence
-  available ([ADR-0005](../../docs/adr/0005-independence-takes-the-best-level-available.md));
-- speak for a person: their 👍 or 👎 on the week's comment is theirs
-  ([ADR-0068 §7](../../docs/adr/0068-the-line-steps-back-on-its-own-drift.md#7-a-persons-yes-is-assisted-never-delegated)).
+  available: the judge set, else another model, else the same agent in
+  a context of its own;
+- speak for a person: their 👍 or 👎 on the week's comment is theirs.
 
 ## When, what it costs
 
@@ -59,7 +59,7 @@ file. All roles: [docs/roles.md](../../docs/roles.md).
 - **Without AI**: what is drawn is listed for a person, with no verdict.
 - **Cost**: one call an act, a week capped by `ai-max-tokens`
   ([what it costs](../../docs/weekly-sample.md#what-it-costs)).
-- **Status**: [beta](../../docs/adr/0036-a-roles-status-is-earned-by-written-criteria.md);
+- **Status**: beta;
   [where it stands](docs/status.md); each try in its pull request.
 
 ## Settings
@@ -83,5 +83,3 @@ file. All roles: [docs/roles.md](../../docs/roles.md).
   writes, the week's tokens.
 - [Where it stands](docs/status.md): the criteria to leave beta, what is
   built, what is missing.
-- [ADR-0046](../../docs/adr/0046-the-auditor-re-checks-every-roles-acts.md):
-  why every role's acts are drawn, and how the verdicts are counted.
