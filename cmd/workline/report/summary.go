@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/doclink"
 	"github.com/JN0V/workline/internal/base/scale"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/base/wording"
@@ -151,7 +152,7 @@ func (s Summary) Markdown() string {
 		b.WriteString("- **seconds**: " + s.Times + "\n")
 	}
 	if s.Over != "" {
-		b.WriteString("- **over its budget**: " + strings.Replace(s.Over, "(ADR-0050)", "([ADR-0050]("+budgets+"))", 1) + "\n")
+		b.WriteString("- **over its budget**: " + strings.Replace(s.Over, "(routing.budgets)", "([routing.budgets]("+doclink.URL(doclink.WaitBudgets)+"))", 1) + "\n")
 	}
 	for _, r := range s.Reads {
 		fmt.Fprintf(&b, "- read, %s: %s\n", r[0], r[1])
@@ -192,9 +193,6 @@ func (s Summary) Markdown() string {
 	b.WriteString("\n")
 	return b.String()
 }
-
-// budgets is where each moment's wait budget is decided.
-const budgets = "https://github.com/JN0V/workline/blob/main/docs/adr/0050-each-act-has-its-moment-and-a-wait-budget.md#1-a-wait-budget-per-moment"
 
 // A group of a backlog's findings, one line an issue under its heading
 // (ADR-0038): what was done or will be, what waits on a person.

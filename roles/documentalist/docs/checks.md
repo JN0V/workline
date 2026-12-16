@@ -166,7 +166,7 @@ step 2): a count of lines next to a file the doc names among its sources
   counts go through a project's `derive`, never guessed.
 
 Why (step 4): on a C++ project the role runs on in CI
-([tried for real](tried.md)), "`OTA.cpp` line count (607)" went unreported,
+([tried for real](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/documentalist/docs/tried.md)), "`OTA.cpp` line count (607)" went unreported,
 and its right fix was refused for want of a claim; an OTA table's total,
 unreported, was withdrawn by the agent for want of a claim.
 

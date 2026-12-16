@@ -14,7 +14,7 @@
 
 ## Context
 
-DomoticsCore's first gardening with parts on (2026-10-01, roles/documentalist/docs/tried.md)
+DomoticsCore's first gardening with parts on (2026-10-01, [roles/documentalist/docs/tried.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/documentalist/docs/tried.md))
 judged one doc: Opus fixed a version five times and left `checked`, as
 ADR-0012 asks of a fix it cannot vouch for. Run again before the person
 merged it, the line put the same doc first, judged it again — 26k tokens —
@@ -63,7 +63,7 @@ it in review.
 
 ## Amendment (2026-10-02)
 
-workline's first nightly gardening (roles/documentalist/docs/tried.md,
+workline's first nightly gardening ([roles/documentalist/docs/tried.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/documentalist/docs/tried.md),
 2026-10-02) judged one doc whole and put thirteen off "to be judged in parts
 in a later round": a CI run judged with `--no-apply` has one round, and a
 round judging docs whole asks no parts. The waiting above lets the parts go
@@ -120,7 +120,7 @@ tokens in, no code changed
 A merge of the base had the same flaw
 ([#134](https://github.com/JN0V/workline/issues/134)): the lens was given
 `git diff <newest reviewed> <head>`, which holds the code the merge brought
-from `main`, reviewed there (roles/reviewer/docs/tried.md, workline's pull
+from `main`, reviewed there ([roles/reviewer/docs/tried.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/reviewer/docs/tried.md), workline's pull
 request [#132](https://github.com/JN0V/workline/pull/132)).
 
 - **A merge's own change is what it settled.** When the commits after the
@@ -141,7 +141,7 @@ request [#132](https://github.com/JN0V/workline/pull/132)).
   as before.
 
 Measured on copies of workline, with a fake agent
-(roles/reviewer/docs/tried.md, 2026-10-12): the three commits up to
+([roles/reviewer/docs/tried.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/reviewer/docs/tried.md), 2026-10-12): the three commits up to
 [#304](https://github.com/JN0V/workline/pull/304) rebased,
 74k bytes put to a lens before, nothing after; `main` merged in with no
 conflict, 74k before, nothing after; a conflict settled wrong, 73k

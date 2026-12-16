@@ -37,7 +37,7 @@ func TestQuoteIn(t *testing.T) {
 		{"library.json", "{\"version\": \"2.12.0\" // no comments in JSON\n}", "no comments in JSON", true, true, 1},
 		{"a.go", "x := 'a' // it's a rune\n", "it's a rune", true, false, 1},
 		// Python: a string standing as a statement is a docstring, a comment;
-		// a string a value takes is code (docs/research/documentalist-genericity.md).
+		// a string a value takes is code (https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/documentalist-genericity.md).
 		{"a.py", "\"\"\"Tokens last one hour.\"\"\"\nTTL = 3600\n", "Tokens last one hour.", true, false, 1},
 		{"a.py", "def ttl():\n    \"\"\"Tokens last\n    one hour.\n    \"\"\"\n    return 3600\n", "Tokens last one hour.", true, false, 2},
 		{"a.py", "class T:\n    r'''Raw docstring.'''\n", "Raw docstring.", true, false, 2},

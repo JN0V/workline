@@ -169,7 +169,7 @@ func Measure(repo, history string, s Settings) Measured {
 		case red > 0 && red < ran:
 			k.Flaky++
 			v.Findings = append(v.Findings, verdict.Finding{Rule: "test-flaky", Level: "warn", Where: id,
-				Message: fmt.Sprintf("red in %d of %d runs on %s: flaky; an issue naming it and the ecosystem's skip, never deleted (ADR-0055)", red, ran, wording.Short(head))})
+				Message: fmt.Sprintf("red in %d of %d runs on %s: flaky; an issue naming it and the ecosystem's skip, never deleted", red, ran, wording.Short(head))})
 		case red > 0:
 			v.Findings = append(v.Findings, verdict.Finding{Rule: "test-red", Level: "warn", Where: id,
 				Message: fmt.Sprintf("red in each of the %d runs on %s", ran, wording.Short(head))})

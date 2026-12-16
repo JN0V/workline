@@ -70,13 +70,13 @@ func autonomyFinding(au *Autonomy) []verdict.Finding {
 // ADR-0046 completes: as their issue reads now.
 func olderWords(refs []string) string {
 	if len(refs) == 1 {
-		return fmt.Sprintf("the product owner's act on %s, read on its issue as it reads now and the last commit of its day, the model that acted unknown: an engine before ADR-0046 kept no `at`, `model` nor `body` in its record", refs[0])
+		return fmt.Sprintf("the product owner's act on %s, read on its issue as it reads now and the last commit of its day, the model that acted unknown: an older engine kept no `at`, `model` nor `body` in its record", refs[0])
 	}
-	return fmt.Sprintf("the product owner's acts on %s, read on their issues as they read now and the last commit of their day, the model that acted unknown: an engine before ADR-0046 kept no `at`, `model` nor `body` in their record", strings.Join(refs, ", "))
+	return fmt.Sprintf("the product owner's acts on %s, read on their issues as they read now and the last commit of their day, the model that acted unknown: an older engine kept no `at`, `model` nor `body` in their record", strings.Join(refs, ", "))
 }
 
 // foldedSays is what the product owner's former tracking issue is told.
-const foldedSays = "The product owner's acts are folded into #%d, the weekly sample of every role's acts (ADR-0046): " +
+const foldedSays = "The product owner's acts are folded into #%d, the weekly sample of every role's acts: " +
 	"drawn there each week, one in ten of each kind, each re-checked by the auditor and saying when a person undid it, " +
 	"with the level they suggest. This issue gets no more weeks.\n\nWritten by `workline sample --apply`, with no AI."
 

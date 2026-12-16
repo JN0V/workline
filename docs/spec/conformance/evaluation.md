@@ -55,7 +55,7 @@ runs: stopped at three in the morning when one vouched for a falsehood;
 after the guard against it, 12 of 14 cases earning every point in every
 run; the last two too that evening, once a merge request left a doc too
 large for the gardening: all 14 met
-([the documentalist, measured](../../research/documentalist-measured.md)).
+([the documentalist, measured](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/documentalist-measured.md)).
 
 ## The auditor's verdicts
 
@@ -113,7 +113,7 @@ model and independence matrix of
 `WORKLINE_EVAL=claude:<model>` and `WORKLINE_JUDGE=claude:<model>`, never
 by default. Measured on 2026-10-15, five runs a case, the commands with
 the results:
-[the reviewer, measured](../../research/reviewer-measured.md).
+[the reviewer, measured](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/reviewer-measured.md).
 
 ## The judge's replay
 
@@ -121,7 +121,7 @@ the results:
 ([ADR-0045](../../adr/0045-the-judge-asks-for-the-code-it-needs.md),
 [#362](https://github.com/JN0V/workline/issues/362)). The 40 verdicts of
 the reviewer's judge measured on 2026-10-14
-([the judge, measured](../../research/judge-measured.md)), kept in
+([the judge, measured](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/judge-measured.md)), kept in
 `tests/evaluation/judge-replay/`, a folder each:
 
 - `question.yaml`, `answer.yaml`: what the judge was asked and answered,
@@ -165,4 +165,4 @@ no 12 of 20, as measured; `TestJudgeReplayWithFakeJudge` asks the 40 of a
 `cmd:` judge, and stops at its tokens;
 `TestJudgeReplayReadingWithFakeJudge` asks one as the judge that reads.
 Replayed on 2026-10-14:
-[results](../../research/judge-measured.md#replayed-2026-10-14).
+[results](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/judge-measured.md#replayed-2026-10-14).

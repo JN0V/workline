@@ -1,6 +1,6 @@
 #!/bin/sh
 # A component whose docs drifted the way real ones did (ADR-0014, step 1;
-# docs/research/documentalist-fixes-reviewed.md). Written true, then the code
+# https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/documentalist-fixes-reviewed.md). Written true, then the code
 # moved on and a person moved `checked` without reading the sources, as
 # DomoticsCore's 9e20ce2 did: at HEAD every doc is checked, none is suspect,
 # and these stand false under it, as in DomoticsCore:

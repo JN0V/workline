@@ -23,7 +23,7 @@
   release), [ADR-0034] (removed with the release's docs), [ADR-0042]
   (up to date, one at a time)
 - **Builds on:** [ADR-0011], [ADR-0043]; principles 4, 5, 7, 9, 12, 13
-- **Research:** [catch-and-cost.md](../research/catch-and-cost.md)
+- **Research:** [catch-and-cost.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/catch-and-cost.md)
 
 ## Context
 
@@ -210,7 +210,7 @@ By upkeep removed per unit of work:
     rules on the subject a squash lands, ` (#N)` left room, when the
     forge's settings allow a squash; a refused title says to edit it, then
     re-run the job or push. The AI rewrite is not built: a person edits the title
-    ([the squash title](../../roles/committer/docs/squash-title.md)).
+    ([the squash title](../../roles/committer/README.md#the-squash-title)).
 
 ## Consequences
 

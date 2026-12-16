@@ -1,5 +1,5 @@
 case: documentalist/docs-not-read-reported
-about: "When gardening, the files that read as docs and that the documentalist does not read — `.rst`, `.mdx`, `.adoc`, `.txt` under a docs folder, a package's README outside the docs globs — are said in one finding, with how to include them, not left out in silence (pip's 68 `.rst`, backstage's 241 package READMEs: docs/research/documentalist-genericity.md). What is not a doc stays out: a `requirements.txt`, a fixture."
+about: "When gardening, the files that read as docs and that the documentalist does not read — `.rst`, `.mdx`, `.adoc`, `.txt` under a docs folder, a package's README outside the docs globs — are said in one finding, with how to include them, not left out in silence (pip's 68 `.rst`, backstage's 241 package READMEs: https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/documentalist-genericity.md). What is not a doc stays out: a `requirements.txt`, a fixture."
 given:
   repo: documented
   setup:

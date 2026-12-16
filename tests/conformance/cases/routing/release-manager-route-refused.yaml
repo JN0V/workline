@@ -7,4 +7,4 @@ run: {route: release, ai: none}
 expect:
   status: block
   steps: []
-  findings: [{rule: config-invalid, message: "ADR-0017"}, {rule: config-invalid, message: "release-please"}]
+  findings: [{rule: config-invalid, message: "workline cuts no releases"}, {rule: config-invalid, message: "release-please"}]

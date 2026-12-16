@@ -12,7 +12,7 @@ usage() {
   cat >&2 <<'EOF'
 usage: round-l.sh prepare <dir> [--candidate <commit>] [--only cpp,kotlin,go,python]
        round-l.sh drive <dir> [--ai <agent>] [--passes N] [--every SECONDS] [--only ...]
-       round-l.sh score <dir> [--judge <agent>]
+       round-l.sh score <dir> [--judge claude:<model>@<effort> | cmd:<command>]
   prepare  builds the engine at the candidate (default HEAD) into <dir>/bin,
            then makes each copy in <dir>/<name>: repo/, origin.git, its issues
   drive    a pass is, on each copy, `workline route reconcile` then
@@ -22,7 +22,9 @@ usage: round-l.sh prepare <dir> [--candidate <commit>] [--only cpp,kotlin,go,pyt
            --every 300 seconds between passes)
   score    each chain against the replay cases its issue came from, and the
            round's bars: <dir>/score/summary.md (--judge: the judge of the
-           cases' meaning points, default none: those are skipped, said so)
+           cases' meaning points, claude:<model>@<effort> or cmd:<command>,
+           refused at once in another form; default none: those are skipped,
+           said so)
 EOF
   exit 3
 }
@@ -43,6 +45,13 @@ while [ $# -gt 0 ]; do
   esac
   shift
 done
+# The judge goes to the cases' points and to the meaning scorer, which
+# reads only these forms (tests/evaluation/meaning, askerOf): another is
+# refused before a test runs, never after hours of scoring.
+case $judge in
+  none | claude:?*@?* | cmd:?*) ;;
+  *) echo "refused: --judge $judge: claude:<model>@<effort> or cmd:<command>" >&2; exit 3 ;;
+esac
 for n in "$passes" "$every"; do
   case $n in ''|*[!0-9]*) echo "refused: $n is not a whole number" >&2; exit 3 ;; esac
 done

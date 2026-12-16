@@ -50,7 +50,7 @@ func whatFor(issues []ClosedIssue, beyond string) string {
 		b.WriteString(is.Text + "\n")
 	}
 	if beyond != "" {
-		fmt.Fprintf(&b, "\n### %s, as the author lists them\n\nThe %s is the product owner's hint, not a fence (ADR-0065): each file below was changed beyond it, its reason the author's. Judge each against the issue.\n\n%s", beyondHeading, worktext.Name(worktext.Scope), beyond)
+		fmt.Fprintf(&b, "\n### %s, as the author lists them\n\nThe %s is the product owner's hint, not a fence: each file below was changed beyond it, its reason the author's. Judge each against the issue.\n\n%s", beyondHeading, worktext.Name(worktext.Scope), beyond)
 	}
 	return b.String()
 }

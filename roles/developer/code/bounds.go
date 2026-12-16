@@ -540,7 +540,7 @@ func why(r devmark.Refusal) string {
 	case "bounds-unread":
 		return "the engine could not read what bounds the developer (" + r.Detail + "): every patch refused rather than one let past; a person fixes it and runs it again"
 	case "gate-file":
-		return "a gate's definition or the CI's: only a person changes it (docs/spec/gates.md, protection); a person must do it"
+		return "a gate's definition or the CI's: only a person changes it; a person must do it"
 	case "steering-file":
 		return "a file that steers agents, or one CODEOWNERS lists: never the developer's, whatever the scope; a person must do it"
 	case "symlink-out":
@@ -548,9 +548,9 @@ func why(r devmark.Refusal) string {
 	case "not-text":
 		return "not a text file (a link, a binary, a submodule): the developer writes text files, so refused and reverted; a person must do it"
 	case conflictRule:
-		return "a file neither in conflict nor changed by the base: a round merging the base in settles its conflicts and fixes only what the base brought (ADR-0067)"
+		return "a file neither in conflict nor changed by the base: a round merging the base in settles its conflicts and fixes only what the base brought"
 	case "acceptance-test-edit":
-		return "an acceptance test the tester froze: read-only to the developer, which objects to it on its line instead; the tester keeps or rewrites it (ADR-0055)"
+		return "an acceptance test the tester froze: read-only to the developer, which objects to it on its line instead; the tester keeps or rewrites it"
 	}
 	return "a path out of the repository: nothing outside it is the developer's"
 }
@@ -709,7 +709,7 @@ func bounded(repo string, b Bounds, claim, proposed []intent.Intention) (kept []
 				notes = append(notes, strings.TrimSpace(body))
 			}
 		default:
-			said = append(said, fmt.Sprintf("a %s: the developer never labels, accepts, merges, closes nor moves an issue (ADR-0054)", i.Kind))
+			said = append(said, fmt.Sprintf("a %s: the developer never labels, accepts, merges, closes nor moves an issue", i.Kind))
 		}
 	}
 	kept = append(slices.Clone(claim), kept...)
@@ -724,7 +724,7 @@ func bounded(repo string, b Bounds, claim, proposed []intent.Intention) (kept []
 	if len(objections) > 0 {
 		kept = append(kept, intent.Intention{Kind: "comment", Value: map[string]any{
 			"merge-request": b.Draft, "sticky": "objection",
-			"body": fmt.Sprintf("**The developer** objects to the tester's tests of #%d, on their lines: the tester keeps or rewrites each (ADR-0055).\n\n%s\n%s\n%s",
+			"body": fmt.Sprintf("**The developer** objects to the tester's tests of #%d, on their lines: the tester keeps or rewrites each.\n\n%s\n%s\n%s",
 				b.Issue, forge.ReviewHere, forge.Unplaced(objections, "the engine that applied this run posts no comment on a line").Section(), forge.ReviewEnd),
 			"review": map[string]any{"head": b.Head, "body": "", "comments": objections}}})
 	}

@@ -29,4 +29,4 @@ expect:
   forge:
     issues:
       - {id: 45, title: "workline: the weekly sample of every role's acts", comment-contains: "| #40 | product owner, `ready` | 2026-01-07, at normal | Moved #40 to ready | **false** |"}
-      - {id: 45, comment-contains: "\nThe product owner's act on #43, read on its issue as it reads now and the last commit of its day, the model that acted unknown: an engine before ADR-0046 kept no `at`, `model` nor `body` in its record.\n"}
+      - {id: 45, comment-contains: "\nThe product owner's act on #43, read on its issue as it reads now and the last commit of its day, the model that acted unknown: an older engine kept no `at`, `model` nor `body` in its record.\n"}

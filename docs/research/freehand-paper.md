@@ -17,7 +17,7 @@ Read 2026-12-08: the whole PDF (31 pages, v1 of 2026-12-01) and the abstract pag
 - **Arms are reported as paired per-case differences**: the difference
   per case, wins, ties and losses, a sign-flip p and a bootstrap
   interval, beside the mean and sd (item 2). Done for the arms measured
-  so far: [phase 2 measures, "Arms read case by case"](phase2-measures-2026-12.md#arms-read-case-by-case).
+  so far: [phase 2 measures, "Arms read case by case"](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/phase2-measures-2026-12.md#arms-read-case-by-case).
 - **Then a short-prompt product owner arm on Opus**, against the current
   prompt on Opus (item 3).
 - **Freehand as the developer's harness, after V1**, through `cmd:`
@@ -59,7 +59,7 @@ Ce papier (Microsoft Research, prépublication du 1er décembre, non relue par d
 1. **Try each failed "unbridled" arm on Opus before closing it.** Measure.
    - [P] Fewer presets help frontier models and hurt the tier below, in the Claude family too.
    - Fact: [`internal/agent/claude.go`](../../internal/runner/agent/claude.go) maps `standard` to Sonnet; product owner, tester and reviewer are `tier: standard`, only the developer is `frontier`.
-   - Fact: the product owner's read-the-repository arm ([#2759](https://github.com/JN0V/workline/pull/2759)) scored 3.56 against 4.48 at 2.2 times the tokens, on Sonnet ([phase 2 measures](phase2-measures-2026-12.md#product-owner)).
+   - Fact: the product owner's read-the-repository arm ([#2759](https://github.com/JN0V/workline/pull/2759)) scored 3.56 against 4.48 at 2.2 times the tokens, on Sonnet ([phase 2 measures](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/phase2-measures-2026-12.md#product-owner)).
    - [I] That loss may be the tier, not the structure. [ADR-0078 phase 2](../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#phase-2-unbridle-the-roles-silence-the-engine) already allows "one variant (a stronger model)": run #2759 and the tester's read arm on `claude:opus`, 3 runs, same points. Bar unchanged (score, clean changes, 2 times fresh tokens).
    - [I] Contradicts nothing decided; it changes the order: model first, then rules.
 2. **Report arms as paired per-case differences.** Measure change, no new run.
@@ -77,7 +77,7 @@ Ce papier (Microsoft Research, prépublication du 1er décembre, non relue par d
 5. **Freehand as the developer's harness through `cmd:`, after V1.**
    - [P] Opus 5.5 under Freehand beats Opus 5.5 under Claude Code at 0.3 to 0.7 times the cost.
    - Fact: the developer runs Claude Code with its own prompt kept (`--append-system-prompt-file`), the paper's baseline; [ADR-0078 §11](../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#11-the-cmd-agent-kept-as-a-seam-and-a-test-hook) keeps `cmd:` for one held-out pass after V1.
-   - [I] Make that pass Freehand on Opus, in the worktree sandbox, bounds unchanged: it isolates the harness from the model. Expect tokens to move more than score: the developer audit says its held-out points are craft points ([the developer audit](hard-rules-audit-2026-12/developer.md#summary), item 4).
+   - [I] Make that pass Freehand on Opus, in the worktree sandbox, bounds unchanged: it isolates the harness from the model. Expect tokens to move more than score: the developer audit says its held-out points are craft points ([the developer audit](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/hard-rules-audit-2026-12/developer.md#summary), item 4).
 
 ### What it confirms
 
@@ -85,7 +85,7 @@ Ce papier (Microsoft Research, prépublication du 1er décembre, non relue par d
 - **[ADR-0078 §2](../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only) token rule** (simpler wins up to 2 times the tokens): [P] the simpler harness was also cheaper. workline's soft reader shows the same shape: +1.83 at 0.33 times the fresh tokens (fact; its `role.yaml` says `standard`, the run's model is not on the measures page).
 - **[Principle 6](../PRINCIPLES.md) and the guards** (propose/apply, bounds, frozen tests, no token): [P] "permissions, sandboxing and total budgets limit what an agent may do, not how"; boundaries belong to the environment, not to prompt rules.
 - **[ADR-0077](../adr/0077-each-decision-where-it-can-be-proven.md)** (mechanics in tested code, judgement in the prompt): compatible; the paper removes prescriptions on how to solve, not checks on facts.
-- **[The hard-rules audit](hard-rules-audit-2026-12/README.md)**: [I] its LOOSEN verdicts on form (refusing an answer for six whys, a try by its opening keyword) are presets in the paper's sense.
+- **[The hard-rules audit](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/hard-rules-audit-2026-12/README.md)**: [I] its LOOSEN verdicts on form (refusing an answer for six whys, a try by its opening keyword) are presets in the paper's sense.
 
 ### What it contradicts or qualifies
 

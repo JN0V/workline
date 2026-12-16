@@ -24,7 +24,7 @@ verified: agent:claude-code
 # Using workline
 
 The commands, their options and exit codes.
-What a role does is on its page ([roles.md](roles.md)); the files, the
+What a role does is on its page ([the roles](overview.md#the-roles)); the files, the
 settings and the variables, in [config.md](config.md).
 
 ## Help
@@ -119,7 +119,7 @@ Each in detail: [the commands](commands.md),
 - `claude` gets your environment without the variables a Claude Code
   session exports (`CLAUDECODE`, `CLAUDE_CODE_ENTRYPOINT`…): started
   from a session, a commit's hook included, the call would run as its
-  child, at twice the tokens ([measured](research/claude-session-env.md)).
+  child, at twice the tokens ([measured](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/claude-session-env.md)).
   They are dropped even when you set one (`CLAUDE_EFFORT`). Your login
   (`CLAUDE_CODE_OAUTH_TOKEN`, `ANTHROPIC_API_KEY`…) and other settings
   pass.

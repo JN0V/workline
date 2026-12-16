@@ -2,7 +2,7 @@ package evaluation
 
 // The judge's replay (ADR-0045, #362): the 40 questions the reviewer's
 // judge was asked on workline's pull requests, measured on 2026-10-14
-// (docs/research/judge-measured.md). Each is kept in judge-replay/<item>/
+// (https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/judge-measured.md). Each is kept in judge-replay/<item>/
 // as the run asked it (question.yaml) and as the judge answered it then
 // (answer.yaml), both copied from the run's workline-runs artifact, with
 // the truth the measure settled (item.yaml). TestJudgeReplay asks them
@@ -220,7 +220,7 @@ func askReading(spec string, judgeRole *role.Role, it replayItem, repo string, r
 }
 
 // replayTally is a replay against the measure's truth, and against what
-// the judge said then (docs/research/judge-measured.md).
+// the judge said then (https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/judge-measured.md).
 type replayTally struct {
 	Items, Right               int
 	YesThen, YesThenRight      int      // the items it said yes to then; right now

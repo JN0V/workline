@@ -9,10 +9,11 @@ sources:
   - tests/evaluation/round_test.go#runFor
   - tests/evaluation/round_test.go#readChain
   - tests/evaluation/round_test.go#roundSummary
+  - tests/evaluation/meaning/main.go#askerOf
   - tests/simulator/check_test.go#seeds
   - tests/evaluation/fingerprint/fingerprint.go#New
   - tests/evaluation/fingerprint/apart_test.go#roundApart
-checked: b0a653626
+checked: cd2e26ebb
 verified: agent:claude-code
 ---
 # The tooling of the V1 rounds: seeds, Round L, the chain scorer (2026-12-14)
@@ -68,7 +69,7 @@ scripts/seeds.sh --seeds 20 --shards 2 HEAD    # a try
 ```sh
 scripts/round-l.sh prepare ~/round-l --candidate <commit>
 scripts/round-l.sh drive ~/round-l --ai claude --passes 60 --every 300
-scripts/round-l.sh score ~/round-l --judge claude:opus
+scripts/round-l.sh score ~/round-l --judge claude:opus@medium
 ```
 
 - **prepare** builds the engine at the candidate into `<dir>/bin`: the
@@ -122,7 +123,7 @@ scripts/round-l.sh score ~/round-l --judge claude:opus
   owner's case when there is one, as the person opened it; else the
   tester's or the developer's, refined.
 - **Python**: no replay case is Python. httpx is the Python project
-  [the documentalist's study](documentalist-genericity.md) read, at
+  [the documentalist's study](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/documentalist-genericity.md) read, at
   0.28's time. Its three issues are written from a real issue and two
   real pull requests merged in the six days after the copy's commit
   (`tests/evaluation/round/issues/`, each its source). Their chains
@@ -141,6 +142,11 @@ round's folder, then the meaning scorer on the reviewer's findings.
   that never asked its agent is not scored; `readReview` and
   `keepFindings` for the reviewer's findings; the meaning scorer
   (`tests/evaluation/meaning`) and its points.
+- **The judge**, `--judge`: `claude:<model>@<effort>` or
+  `cmd:<command>`, the forms the meaning scorer reads
+  (`claude:opus@medium` is its own default); another is refused at
+  once, exit 3, before a test runs. With none, the default, the points
+  are skipped, said so.
 - **A chain in the place of a replay run**:
   - the run scored, picked by the case's `run`:
     - the reviewer's: its last run on the developer's merge request,
@@ -193,14 +199,14 @@ round's folder, then the meaning scorer on the reviewer's findings.
   copy's records.
 - **A held-out measure**: the rounds use tune-set cases only; a chain
   that passes on them proves the chain runs on real code, less about
-  judgement ([the gates' review](course-v1-gates-2026-12/README.md#1-which-projects-can-carry-the-live-part)).
+  judgement ([the gates' review](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/course-v1-gates-2026-12/README.md#1-which-projects-can-carry-the-live-part)).
 
 ## Sources
 
 - The gates and bars: [ADR-0078, decision
   11](../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#the-gates-and-the-date);
   the review behind them: [the course to V1's
-  gates](course-v1-gates-2026-12/README.md).
+  gates](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/course-v1-gates-2026-12/README.md).
 - The 2026-11-11 round: [#1266](https://github.com/JN0V/workline/issues/1266).
 - httpx's items: [issue 3411](https://github.com/encode/httpx/issues/3411),
   [pull request 3380](https://github.com/encode/httpx/pull/3380),

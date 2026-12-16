@@ -17,6 +17,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/doclink"
 	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/gitrange"
 	"github.com/JN0V/workline/internal/base/intent"
@@ -871,8 +872,9 @@ func lensFindings(repo string, s Settings, st state, ls []string, answers []inte
 		if len(ls) > 1 {
 			// Asked together, a finding names its lens. One naming none
 			// is read as the first lens's, said: dropping it lost a whole
-			// call's findings (tried.md, #147). One naming a lens not
-			// asked is dropped, said.
+			// call's findings (#147,
+			// https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/reviewer/docs/tried.md#2026-10-06--a-full-reviews-cost-measured-offline-then-cut-147).
+			// One naming a lens not asked is dropped, said.
 			named, title := lensNamed(a.Value)
 			switch {
 			case named == "":
@@ -1922,7 +1924,7 @@ func goneSaid(s Settings, lenses string) []verdict.Finding {
 		return nil
 	}
 	return []verdict.Finding{{Rule: "setting-gone", Level: "warn",
-		Message: "read no more, one reader reads the change (the reviewer's settings: https://github.com/JN0V/workline/blob/main/roles/reviewer/README.md#settings): " + strings.Join(gone, ", ") + "; take them off the project's settings"}}
+		Message: "read no more, one reader reads the change (the reviewer's settings: " + doclink.URL(doclink.ReviewerSettings) + "): " + strings.Join(gone, ", ") + "; take them off the project's settings"}}
 }
 
 // Gate is what a verified important finding does: warn or block, one value

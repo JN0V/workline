@@ -901,7 +901,7 @@ func Post(runDir, repo string) int {
 		// No code, and its agent says why in its list of what is left,
 		// each item to who its `to` names: the reason stated, nothing to
 		// wait claim-hours for; a silent no-code keeps the wait (#1084,
-		// D5 in docs/research/hard-rules-audit-2026-12/developer-rules.md).
+		// D5 in https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/hard-rules-audit-2026-12/developer-rules.md).
 		// A list that did not read sends nothing: said so, its text shown
 		// as it came in the claim on the issue.
 		sent := leftSent(a.Issue, nil, left)
@@ -1184,8 +1184,8 @@ func final(runDir string, v verdict.Verdict) int {
 // goneSettings are the settings the role no longer reads, each with why:
 // a project still setting one is told so (principle 12).
 var goneSettings = map[string]string{
-	"claim-label":  "the claim is the line's doing label, workline:developing, which every role reads (https://github.com/JN0V/workline/blob/main/roles/developer/docs/pick.md)",
-	"pending-file": "a red is sorted against the base alone (its status: https://github.com/JN0V/workline/blob/main/roles/developer/docs/status.md)",
+	"claim-label":  "the claim is the line's doing label, workline:developing, which every role reads",
+	"pending-file": "a red is sorted against the base alone",
 }
 
 // goneSaid says each setting of the run the role no longer reads.

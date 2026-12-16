@@ -170,9 +170,9 @@ What reviews a spec before it is built, in the field's words:
 ## The reviewer's cost, measured
 
 workline's own, 2026-10-06 to 10-12: the runs in its
-[tried.md](../../roles/reviewer/docs/tried.md) (archived), what they decided in
+[tried.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/reviewer/docs/tried.md) (archived), what they decided in
 [ADR-0020](../adr/0020-the-reviewer-finds-the-engine-verifies-the-person-merges.md).
-Five runs a case, 2026-10-15: [the reviewer, measured](reviewer-measured.md).
+Five runs a case, 2026-10-15: [the reviewer, measured](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/reviewer-measured.md).
 
 - **Code, every lens**: [#146]'s eight commits, 142k tokens in, estimated;
   the lenses' call 73.6k (430k before [#147]). The judges reading whole

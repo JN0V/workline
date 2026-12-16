@@ -27,13 +27,13 @@
   [ADR-0044] (the App's key stays with the default branch's runs);
   [ADR-0058] §1 and §2 (whoever pushes meets the forge's guards;
   locally an agent has the person's rights, isolation an opt-in)
-- **Research:** [stepping-back.md](../research/stepping-back.md),
-  [nobody-bypasses.md](../research/nobody-bypasses.md)
+- **Research:** [stepping-back.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/stepping-back.md),
+  [nobody-bypasses.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/nobody-bypasses.md)
 
 ## Context
 
 Measured on `main` at `e16e4e7b0`, the forge read on 2026-11-13
-([the measures](../research/stepping-back.md#the-runaway-measured)):
+([the measures](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/stepping-back.md#the-runaway-measured)):
 
 - **Growth ran away**: non-test Go 13,856 lines (09-30) → 110,989
   (11-13); role settings 20 → 118 and rule codes 50 → 531, never
@@ -52,7 +52,7 @@ Measured on `main` at `e16e4e7b0`, the forge read on 2026-11-13
   requests accepted, one over-built, missed by the reviewer.
 - **Only the maintainer's unease stepped back**; agent panels, briefed by
   the builder, answered "how", never "whether".
-  [A backtest](../research/stepping-back.md#the-unease-backtest): AI
+  [A backtest](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/stepping-back.md#the-unease-backtest): AI
   judges caught the fix storm only, and a one-line rule matched them.
 
 ## Decision
@@ -136,7 +136,7 @@ guard", becomes:
   list); the auditor samples the acts.
 - **Why**: the person stays on the loop, not in it. Since 10-16, 313 of
   534 commits touched `roles/` (59%), the guarded list 90 (17%), 59 of
-  them workflows ([the count](../research/stepping-back.md#what-codeowners-would-hold));
+  them workflows ([the count](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/stepping-back.md#what-codeowners-would-hold));
   a yes on each prompt would make the person a bottleneck, or a stamp.
 - **[ADR-0042]'s "what steers agents never merges alone" narrows** to
   that list, and [ADR-0054]'s steering bound alike: other role folders
@@ -188,7 +188,7 @@ guard", becomes:
   §1 as written. Only `main`: the release branch keeps workline's App
   on its bypass list, an allow-list of who pushes there.
 - **Nothing legitimate needs a bypass**: the App's merges, releases,
-  gardening, a labelled pull request ([the forge read](../research/nobody-bypasses.md)).
+  gardening, a labelled pull request ([the forge read](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/nobody-bypasses.md)).
 - **The emergency, written** in [the merge policy](../merge-policy.md)
   (step 1): when no head can get `workline/accepted` (say `follow`
   broken on `main`, so its own fix cannot merge), the person

@@ -22,7 +22,7 @@ import (
 
 // gitlab talks to GitLab's REST API itself, with nothing to install: on
 // gitlab.com or an instance of one's own, in CI or on a machine. Tried on
-// gitlab.com (roles/documentalist/docs/tried.md).
+// gitlab.com (https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/documentalist/docs/tried.md).
 type gitlab struct {
 	repo                  string
 	base, project, header string // the API's root, the project's id, how the token goes

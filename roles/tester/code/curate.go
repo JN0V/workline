@@ -842,8 +842,7 @@ func mutationScore(sd side) string {
 // each test removed and why.
 func (p *proof) body(t curateTask, s Settings, notes []string) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "The tester's curator removes %d test%s of `%s` that other tests already hold "+
-		"([ADR-0055](https://github.com/JN0V/workline/blob/main/docs/adr/0055-the-tester-writes-the-acceptance-tests-before-the-code.md)). "+
+	fmt.Fprintf(&b, "The tester's curator removes %d test%s of `%s` that other tests already hold. "+
 		"Proven with no agent, before and after, on %s at `%s`: nothing lost. Merged by the project's merge policy.\n\n",
 		len(p.removed), wording.Plural(len(p.removed), "", "s"), t.Dir, "`"+strings.Join(p.pkgs, "`, `")+"`", wording.Short(p.base))
 	b.WriteString("| | Before | After |\n|---|---|---|\n")

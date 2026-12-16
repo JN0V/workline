@@ -34,7 +34,7 @@ flowchart LR
 ```
 
 For people: what the role does and how to set it. The AI never reads this
-file. All roles: [docs/roles.md](../../docs/roles.md).
+file. All roles: [the overview](../../docs/overview.md#the-roles).
 
 **Does**: keeps the docs true to the code they describe.
 
@@ -208,4 +208,4 @@ written then. Gardening only regenerates derived blocks.
 - [At the push and the adoption](docs/push.md).
 
 **Status**: [beta](../../docs/adr/0036-a-roles-status-is-earned-by-written-criteria.md), used on workline and on a C++ project in CI;
-[docs/status.md](docs/status.md); each try in its pull request ([before 2026-10-13](docs/tried.md)).
+[docs/status.md](docs/status.md); each try in its pull request ([before 2026-10-13](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/documentalist/docs/tried.md)).

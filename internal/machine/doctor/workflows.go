@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/doclink"
 	"github.com/JN0V/workline/internal/line/states/routing"
 )
 
@@ -102,15 +103,11 @@ func templateOf(rel string) string {
 	return "defaults/ci/github/" + filepath.Base(rel)
 }
 
-// templateURL is where a template of this engine's release is read; a build
-// that is no release, its default branch's.
+// templateURL is where a template of this engine's release is read, as
+// its doc links are; a build that is no release, its default branch's.
 func templateURL(engine, t string) string {
 	if !strings.Contains(t, "/") {
 		t = "defaults/ci/github/" + t
 	}
-	ref := "main"
-	if release(engine) != nil {
-		ref = engine
-	}
-	return "https://github.com/JN0V/workline/blob/" + ref + "/" + t
+	return doclink.File(engine, t)
 }

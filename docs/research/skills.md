@@ -266,7 +266,7 @@ the headings; `listed` is the name and size alone.
 - **First, what the trials paid for and no agent is told**: how a
   toolchain behaves when a test is written and run. Today it lives in
   Go comments, a README's rows and closed fixes
-  ([round6-root-causes.md](round6-root-causes.md)): a build that
+  ([round6-root-causes.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/round6-root-causes.md)): a build that
   stops at the tests' compiling writes no report; a runner's filter
   may skip a new suite; a project not installed needs its root on the
   import path.

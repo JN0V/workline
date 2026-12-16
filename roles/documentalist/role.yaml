@@ -161,7 +161,7 @@ settings:
   # (about four a token; characters, as the engine measures a task before the
   # call). Higher, more docs can be vouched for, and each costs more tokens,
   # every night when gardening: on the six public repositories probed, 0 to
-  # 33% of docs fit 20,000 (docs/research/documentalist-genericity.md). The
+  # 33% of docs fit 20,000 (https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/documentalist-genericity.md). The
   # task grows by as much as the cap does.
   whole-chars: 20000
   # A suspect doc whose sources, as they are now, do not fit a task is judged

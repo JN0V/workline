@@ -78,7 +78,7 @@ func followCmd(args []string) int {
 	res := landing.Follow(o)
 	if gone {
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "setting-gone", Level: "warn",
-			Message: "the documentalist's update-branches is no longer read: workline merges nothing into a person's merge request (ADR-0051); take it off the project's settings"})
+			Message: "the documentalist's update-branches is no longer read: workline merges nothing into a person's merge request; take it off the project's settings"})
 	}
 	if err := wlreport.AppendSummary(summaryFiles, wlreport.RoleSummary("follow", "", res)); err != nil {
 		fmt.Fprintln(os.Stderr, "workline:", err)

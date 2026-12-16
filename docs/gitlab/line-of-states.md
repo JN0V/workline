@@ -55,4 +55,4 @@ the template's jobs ([workline.gitlab-ci.yml](../../defaults/ci/gitlab/workline.
 
 Tried on gitlab.com Free, 2026-10-31: a label added, then removed, each
 started a pipeline in about 1 to 2 s; the job printed the label change
-([the try](../research/line-of-states.md#tried-after-the-review-gitlab-alone-starts-a-pipeline-on-a-label)).
+([the try](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/line-of-states.md#tried-after-the-review-gitlab-alone-starts-a-pipeline-on-a-label)).
