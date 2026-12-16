@@ -42,6 +42,12 @@ type SpecReview struct {
 	Over string
 }
 
+// SpecTop names, in the record, the text above an issue's sections: a
+// name no heading holds, a heading read trimmed (worktext.Heading), so a
+// section headed `## Description` is never taken for it (#3031). Escaped,
+// the record writes it `+top`.
+const SpecTop = " top"
+
 // The record names a section by its heading in the body, as the issue's
 // state does, read by meaning (ADR-0039). Each heading is escaped as a
 // URL's query escapes a value: words, spaces, a comma or a "-->" read back
@@ -243,7 +249,7 @@ func (r SpecReview) Where() string {
 	names := make([]string, len(r.In))
 	for i, h := range r.In {
 		names[i] = h
-		if h == DescriptionName {
+		if h == SpecTop {
 			names[i] = "its text on top"
 		}
 	}
@@ -251,7 +257,7 @@ func (r SpecReview) Where() string {
 }
 
 // SectionAt is the section of a body a line lies in, by its `## ` (or
-// `### `) heading above it; DescriptionName above the first, where the
+// `### `) heading above it; SpecTop above the first, where the
 // body holds a text there (DescriptionOf); "" in the body's footer, or
 // for no line.
 func SectionAt(body string, line int) string {
@@ -260,7 +266,7 @@ func SectionAt(body string, line int) string {
 		return ""
 	}
 	if DescriptionOf(body) != "" {
-		name = DescriptionName
+		name = SpecTop
 	}
 	for i, l := range strings.Split(body, "\n") {
 		if i+1 > line {
@@ -336,7 +342,7 @@ func Revisable(is forge.Issue, st *State, r *SpecReview) []string {
 	have := worktext.ByMeaning(is.Body)
 	var out []string
 	for _, name := range r.In {
-		if name == DescriptionName {
+		if name == SpecTop {
 			if need := have[worktext.Need]; TopRevisable(is, st) && !worktext.Has(out, worktext.Need) {
 				out = append(out, cmp.Or(need.Heading, worktext.Name(worktext.Need)))
 			}

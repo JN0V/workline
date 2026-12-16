@@ -72,7 +72,7 @@ type waiting struct {
 // accepted, or a text as it wrote it. The others are a person's: the
 // product owner asks its reporter, never rewrites them. Its state not
 // read, it wrote nothing the reviewer can tell: drafts by their marker.
-// Its text on top, the role's, is among them (record.DescriptionName):
+// Its text on top, the role's, is among them (record.SpecTop):
 // rewritten through the Need it is taken into.
 func revisable(is forge.Issue, st *record.State) []string {
 	var all []string
@@ -82,7 +82,7 @@ func revisable(is forge.Issue, st *record.State) []string {
 	slices.Sort(all)
 	mine := record.Revisable(is, st, &record.SpecReview{In: all})
 	if record.TopRevisable(is, st) {
-		mine = append(mine, record.DescriptionName)
+		mine = append(mine, record.SpecTop)
 	}
 	return mine
 }
@@ -523,13 +523,13 @@ func whoAnswers(in, mine []string) string {
 	var own, theirs, testers []string
 	for _, n := range in {
 		named := n
-		if n == record.DescriptionName {
+		if n == record.SpecTop {
 			named = "its text on top"
 		}
 		switch {
-		case n == record.DescriptionName && slices.Contains(mine, n):
+		case n == record.SpecTop && slices.Contains(mine, n):
 			own = append(own, named)
-		case n == record.DescriptionName:
+		case n == record.SpecTop:
 			theirs = append(theirs, named)
 		case worktext.Testers(worktext.MeaningOf(n)):
 			testers = append(testers, n)

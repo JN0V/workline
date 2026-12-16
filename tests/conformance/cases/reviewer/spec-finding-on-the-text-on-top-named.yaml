@@ -2,8 +2,9 @@ case: reviewer/spec-finding-on-the-text-on-top-named
 about: >
   An imported issue whose text on top, above its sections, is in code
   words: the reviewer's important finding lies there. Its record names
-  where, the issue's Description, as it names a section, so the product
-  owner is told which text to answer, never a finding in no place. That
+  where, the text on top, by a name no heading holds (`+top`), so the
+  product owner is told which text to answer, never a finding in no
+  place, nor a section headed Description taken for it. That
   text the role's, no person having edited it, its comment says the
   product owner rewrites it.
 given:
@@ -24,4 +25,4 @@ expect:
     issues:
       - id: 4
         comments: 2
-        comment-contains: ["**Holds it from ready**: 1 important finding open, round 1 of 5", "open=1 in=Description -->", "Its text on top, the product owner's: it rewrites it at its next refine", "<!-- workline:sticky=reviewer/spec -->"]
+        comment-contains: ["**Holds it from ready**: 1 important finding open, round 1 of 5", "open=1 in=+top -->", "Its text on top, the product owner's: it rewrites it at its next refine", "<!-- workline:sticky=reviewer/spec -->"]

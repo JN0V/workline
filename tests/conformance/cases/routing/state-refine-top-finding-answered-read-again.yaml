@@ -20,7 +20,7 @@ given:
         body: "- LO-34: **Three costs on the export path.** WriteRows reopens the file for each row, flushes each row, and formats each value twice: costs left by MEM-2.\n\nOpened from `ROADMAP.md`, lines 5 to 5 by the product-owner role.\n\n<!-- workline:import=ROADMAP.md:bf02fae449b2 -->\n\n## Need\n\n<!-- workline:draft -->\n\nThe export is slow on a big day.\n\n## Validation\n\n<!-- workline:draft -->\n\n- **A big day:** Given a day of 10000 sales, When Ann exports it, Then the file is written within a second.\n\n---\n\n## Scope\n\n- `src/export/csv.go`: `WriteRows`."
         comments:
           - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nbody: 63aa9d9cfce6\n```\n\n<!-- workline:sticky=product-owner/state -->"
-          - "**workline reviewer**, its spec.\n\n<!-- workline:spec-review body=63aa9d9cfce6 round=1 open=1 in=Description -->\n\n<!-- workline:sticky=reviewer/spec -->"
+          - "**workline reviewer**, its spec.\n\n<!-- workline:spec-review body=63aa9d9cfce6 round=1 open=1 in=+top -->\n\n<!-- workline:sticky=reviewer/spec -->"
 run: {route: issue, target: {issue: 9}, ai: fake:refine-answers-top-finding-then-spec-clear}
 expect:
   status: pass

@@ -22,7 +22,7 @@ given:
         labels: [workline:to-refine]
         comments:
           - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nbody: 63aa9d9cfce6\n```\n\n<!-- workline:sticky=product-owner/state -->"
-          - "**workline reviewer**, its spec.\n\n<!-- workline:spec-review body=63aa9d9cfce6 round=1 open=1 in=Description -->\n\n<!-- workline:sticky=reviewer/spec -->"
+          - "**workline reviewer**, its spec.\n\n<!-- workline:spec-review body=63aa9d9cfce6 round=1 open=1 in=+top -->\n\n<!-- workline:sticky=reviewer/spec -->"
 run: {role: product-owner, event: schedule, ai: fake:refine-answers-top-finding}
 expect:
   findings:

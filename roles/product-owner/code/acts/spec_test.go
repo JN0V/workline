@@ -95,7 +95,7 @@ func TestLeftOpenHoldsTheRolesOwnOpenWork(t *testing.T) {
 
 func TestSectionAt(t *testing.T) {
 	body := "Intro.\n\n## Need\n\nA.\n\n### Verification\n\nB."
-	for line, want := range map[int]string{0: "", 1: record.DescriptionName, 3: "Need", 5: "Need", 7: "Verification", 9: "Verification"} {
+	for line, want := range map[int]string{0: "", 1: record.SpecTop, 3: "Need", 5: "Need", 7: "Verification", 9: "Verification"} {
 		if got := record.SectionAt(body, line); got != want {
 			t.Errorf("line %d: %q, want %q", line, got, want)
 		}
@@ -103,6 +103,25 @@ func TestSectionAt(t *testing.T) {
 	// No text above the sections, an engine's line alone: none there.
 	if got := record.SectionAt("<!-- workline:opened-by=reviewer -->\n\n## Need\n\nA.", 1); got != "" {
 		t.Errorf("an engine's line on top: %q, want none", got)
+	}
+	// A section headed Description is that section, never the text on
+	// top (#3031): said by its heading, the record reading it back so.
+	described := "## Description\n\nThe export rewrites the file per row.\n\n## Need\n\nFaster export."
+	if got := record.SectionAt(described, 3); got != "Description" {
+		t.Errorf("a Description section: %q, want Description", got)
+	}
+	r := record.SpecReview{Open: 1, In: []string{"Description"}}
+	back, err := record.ReadSpecReview([]string{r.String() + "\n\n" + record.SpecMarker})
+	if err != nil || back == nil || back.Where() != "Description" {
+		t.Errorf("a Description section read back: %+v, %v, want said Description", back, err)
+	}
+	top := record.SpecReview{Open: 1, In: []string{record.SpecTop}}
+	if !strings.Contains(top.String(), " in=+top ") {
+		t.Errorf("the text on top recorded as %q, want in=+top", top.String())
+	}
+	back, err = record.ReadSpecReview([]string{top.String() + "\n\n" + record.SpecMarker})
+	if err != nil || back == nil || back.Where() != "its text on top" {
+		t.Errorf("the text on top read back: %+v, %v, want said its text on top", back, err)
 	}
 }
 
@@ -147,7 +166,7 @@ func TestRevisableBuildersPartAlwaysPersonsPartWhenOwn(t *testing.T) {
 func TestRevisableTextOnTopThroughItsNeed(t *testing.T) {
 	top := "- LO-7: **Mean of none.** NaN since MEM-2."
 	key := "\n\n<!-- workline:import=ROADMAP.md:" + record.DescriptionDigest(top) + " -->\n\n"
-	r := &record.SpecReview{Open: 1, In: []string{record.DescriptionName}}
+	r := &record.SpecReview{Open: 1, In: []string{record.SpecTop}}
 	for _, c := range []struct {
 		name, body string
 		want       []string
@@ -160,6 +179,13 @@ func TestRevisableTextOnTopThroughItsNeed(t *testing.T) {
 		if got := record.Revisable(forge.Issue{Body: c.body}, &record.State{}, r); !slices.Equal(got, c.want) {
 			t.Errorf("%s: revisable %v, want %v", c.name, got, c.want)
 		}
+	}
+	// A finding in a section headed Description, the text on top the
+	// role's: that section, a person's, never the Need.
+	desc := &record.SpecReview{Open: 1, In: []string{"Description"}}
+	body := top + key + "## Description\n\nX.\n\n## Need\n\n" + DraftLine("product-owner") + "\n\nA."
+	if got := record.Revisable(forge.Issue{Body: body}, &record.State{}, desc); got != nil {
+		t.Errorf("a Description section: revisable %v, want none", got)
 	}
 	if got := r.Where(); got != "its text on top" {
 		t.Errorf("where %q, want its text on top", got)

@@ -2565,16 +2565,16 @@ func specFindings(is forge.Issue, st *record.State, comments []string, r *record
 	if len(mine) > 0 {
 		fmt.Fprintf(&b, "Answer them with a `refine` giving the whole new text of the sections they lie in that are yours to rewrite: %s. ", strings.Join(mine, ", "))
 	}
-	top := slices.Contains(r.In, record.DescriptionName)
+	top := slices.Contains(r.In, record.SpecTop)
 	if top && record.TopRevisable(is, st) {
 		// The role's text on top, answered by the Need it is taken into
 		// (ADR-0039, amended): never by a description given apart.
 		fmt.Fprintf(&b, "Its text on top is a role's, no person edited it: answer the finding there with the `need` draft, the whole new %s rewritten in plain words from that text and the %[1]s it has; the engine takes the text from the top. ", worktext.Name(worktext.Need))
 	}
 	theirs := slices.DeleteFunc(slices.Clone(r.In), func(n string) bool {
-		return worktext.Has(mine, worktext.MeaningOf(n)) || n == record.DescriptionName && record.TopRevisable(is, st)
+		return worktext.Has(mine, worktext.MeaningOf(n)) || n == record.SpecTop && record.TopRevisable(is, st)
 	})
-	if i := slices.Index(theirs, record.DescriptionName); i >= 0 {
+	if i := slices.Index(theirs, record.SpecTop); i >= 0 {
 		theirs[i] = "its text on top"
 	}
 	testers := slices.DeleteFunc(slices.Clone(theirs), func(n string) bool { return !worktext.Testers(worktext.MeaningOf(n)) })
