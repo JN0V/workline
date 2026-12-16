@@ -352,7 +352,7 @@ judgement	internal/line/issue/record/backlog.go	Say	"read this issue and did not
 fact	internal/line/issue/record/backlog.go	Say	"sections of this issue"
 judgement	roles/product-owner/code/acts/decide.go	scopeUnread	"its %[1]s was left out: no code of #%[2]d was given in this run, so its paths would be a guess. The code they name is read at the next run, and its %[1]s is written from that code"
 fact	roles/product-owner/code/acts/decide.go	silentWhy	"its body holds no text under a heading named %s, and the run wrote no draft nor question for it"
-fact	roles/product-owner/code/acts/split.go	past	"%s: kept, the agent's reason: %s"
+fact	roles/product-owner/code/acts/split.go	past	"%s: not dropped on the count, the agent's reason: %s"
 fact	roles/product-owner/code/acts/split.go	splitAfterTests	"#%d's size was not asked in this run, in refine"
 fact	roles/product-owner/code/acts/split.go	splitAfterTests	"a part of a split is never split again"
 fact	roles/product-owner/code/acts/split.go	splitAfterTests	"its tests are written already: split it now, or grant it"

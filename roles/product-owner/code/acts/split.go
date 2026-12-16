@@ -61,14 +61,15 @@ var titleRefused = fmt.Sprintf("a title is one line, %d characters at most, what
 
 // past notes a count of an act past its indicator, said in the run's
 // findings with the agent's reason once the act passes its checks
-// (Decide): kept, never dropped on the count.
+// (Decide): never dropped on the count, whatever its mode or a cap
+// then makes of it.
 func (p *Plan) past(c *record.Proposal, rule, what string) {
 	why := strings.TrimSpace(c.Why)
 	if why == "" {
 		why = "none given"
 	}
 	p.pastSaid = append(p.pastSaid, verdict.Finding{Rule: rule, Level: "warn", Where: c.Where(),
-		Message: fmt.Sprintf("%s: kept, the agent's reason: %s", what, why)})
+		Message: fmt.Sprintf("%s: not dropped on the count, the agent's reason: %s", what, why)})
 }
 
 // pastTitle notes a title past about limit characters.

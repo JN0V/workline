@@ -30,8 +30,9 @@ When the product owner pauses, or an issue gets nothing. Part of
 - `split-size`, `split-title`, `rename-title`, `open-title`,
   `milestone-title`, `sources-unknown`, `depend-issue` as warnings: an act
   past what is usual (about 6 parts, a title of about 120 characters or a
-  milestone's of 60, about 5 files or blockers) was kept, the agent's
-  reason said. Without the warning, the act was dropped: no part, file or
+  milestone's of 60, about 5 files or blockers) was not dropped on the
+  count, the agent's reason said; its mode or a cap may still only
+  propose or hold it. Without the warning, the act was dropped: no part, file or
   blocker named, or a title no forge takes (over 255 characters, or on
   several lines); the agent rewords it at the next run.
 - `values-where`, blocking: the `priority` or `effort` setting names a
