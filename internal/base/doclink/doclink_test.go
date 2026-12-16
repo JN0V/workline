@@ -266,3 +266,69 @@ func TestSaid(t *testing.T) {
 		}
 	}
 }
+
+// templateLink is a link a CI template prints to workline's repository;
+// release, the version release-please bumps on a line it marks: the first.
+var (
+	templateLink = regexp.MustCompile(`https://github\.com/JN0V/workline/blob/([^/]+)/([\w./-]+)(?:#([\w-]+))?`)
+	release      = regexp.MustCompile(`v\d+\.\d+\.\d+`)
+	templatePath = regexp.MustCompile(`(?:^|[^\w/.])docs/[\w./-]+\.md`)
+)
+
+// marker is what has release-please bump a line's version.
+const marker = "x-release-please-version"
+
+// A CI template prints a page of workline's as a link at the release it
+// pins, bumped with its pin: a path alone means nothing in a person's
+// repository, a link at main may not match the release they run.
+func TestTemplatesLinkTheirRelease(t *testing.T) {
+	err := filepath.WalkDir(filepath.Join(root, "defaults", "ci"), func(p string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() {
+			return err
+		}
+		data, err := os.ReadFile(p)
+		if err != nil {
+			return err
+		}
+		pin := ""
+		for i, l := range strings.Split(string(data), "\n") {
+			bumped := ""
+			if strings.Contains(l, marker) {
+				bumped = release.FindString(l)
+			}
+			if v := bumped; v != "" {
+				if pin == "" {
+					pin = v
+				}
+				if v != pin {
+					t.Errorf("%s:%d: bumped to %s, its pin %s", p, i+1, v, pin)
+				}
+			}
+			if strings.HasPrefix(strings.TrimSpace(l), "#") {
+				continue // a comment, for whoever reads the template
+			}
+			code, _, _ := strings.Cut(l, " # ")
+			if templatePath.MatchString(templateLink.ReplaceAllString(code, "")) {
+				t.Errorf("%s:%d prints a page's path: print its link at the release, marked x-release-please-version", p, i+1)
+			}
+			for _, m := range templateLink.FindAllStringSubmatch(l, -1) {
+				if m[1] != bumped {
+					t.Errorf("%s:%d links %s, not bumped with its pin: mark the line "+marker+", the link its first version", p, i+1, m[0])
+				}
+				if pin != "" && m[1] != pin {
+					t.Errorf("%s:%d links %s at %s, its pin %s", p, i+1, m[2], m[1], pin)
+				}
+				page, err := os.ReadFile(filepath.Join(root, m[2]))
+				if err != nil {
+					t.Errorf("%s:%d links %s: %v", p, i+1, m[2], err)
+				} else if m[3] != "" && !anchors(string(page))[m[3]] {
+					t.Errorf("%s:%d links %s, which has no heading nor id %q", p, i+1, m[2], m[3])
+				}
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+}
