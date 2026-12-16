@@ -12,17 +12,24 @@ checked: 6deb4bbe5
 
 ```mermaid
 flowchart LR
-  person(["A person<br/>states the need, accepts"])
-  machine["Your machine<br/>commit, push"]
-  mr["The merge request<br/>checks, review"]
-  main["main<br/>after a merge, gardening, release"]
-  issues["The issues<br/>refine, tests, code"]
-  person -- an issue --> issues
-  machine -- push --> mr
-  issues -- a pull request --> mr
-  mr -- merge --> main
-  main -- gardening --> issues
-  person -. accepts .-> mr
+  need["a need"]
+  issue["an issue"]
+  refined["a refined issue"]
+  ready["a ready issue"]
+  pr["a pull request"]
+  checked["a checked<br/>pull request"]
+  main["main"]
+  machine["your machine"]
+  need -- "1. you:<br/>write an issue" --> issue
+  issue -- "2. product owner:<br/>refines it" --> refined
+  refined -- "3. tester:<br/>writes its tests" --> ready
+  ready -- "4. developer:<br/>writes the code" ---> pr
+  pr -- "5. committer, documentalist:<br/>check; reviewer: reviews" --> checked
+  checked -- "6. you: accept (label);<br/>forge: merges" --> main
+  machine -- "or 4. you:<br/>commit, push" --> pr
+  main -- "7. documentalist: gardens,<br/>opens a pull request" --> pr
+  %% layout only, drawn as nothing: keeps your machine below the main path
+  ready ~~~ machine
 ```
 
 - **A line of roles**, each doing one person's job: the committer, the
