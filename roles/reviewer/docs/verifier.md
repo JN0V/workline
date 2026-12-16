@@ -1,6 +1,6 @@
 ---
 sources: [roles/reviewer/code/verify.go, roles/reviewer/code/reviewer.go#held, roles/reviewer/role.yaml#model, internal/runner/judge.go#verify]
-checked: 10dd995f0
+checked: eccf903f
 verified: agent:claude-code
 ---
 # Reviewer — the reader
