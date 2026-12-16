@@ -193,7 +193,7 @@ turns one off with `enforce`.
   merge request).
 - **Warned on a pull request**: `doc-too-long`, `section-too-long` of a
   user page it takes over its budget, within it on the base, its author
-  told to condense or split it; `checked-not-ancestor`.
+  asked what the addition replaces; `checked-not-ancestor`.
 - **Blocks**, a check that could not run, named in the summary on a
   pull request, where all else is only said
   ([decision 13](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation)):

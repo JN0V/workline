@@ -17,8 +17,8 @@ given:
         name: workline findings
         conclusion: neutral
         annotations:
-          - {path: README.md, line: 1, level: failure, title: documentalist/doc-too-long, message: "5 lines; the budget is 4: split whole parts into linked pages; within it on the base, this merge request takes it over: condense or split it"}
-          - {path: docs/guide.md, line: 1, level: warning, title: documentalist/doc-too-long, message: "9 lines; the budget is 4: split whole parts into linked pages"}
+          - {path: README.md, line: 1, level: failure, title: documentalist/doc-too-long, message: "5 lines, past 4 (`budgets.doc-lines`): does its reader need all of it at one time?; within it on the base, this merge request takes it over: what does the addition replace?"}
+          - {path: docs/guide.md, line: 1, level: warning, title: documentalist/doc-too-long, message: "9 lines, past 4 (`budgets.doc-lines`): does its reader need all of it at one time?"}
     issues:
       - id: 3
         title: "Multiply two numbers"

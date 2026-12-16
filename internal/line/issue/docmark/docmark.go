@@ -52,7 +52,7 @@ const SampleTokens = 400000
 // request takes over, within it on its base (#2248): the documentalist
 // warns of it, never blocks on a pull request (decision 13 of
 // docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md).
-const TakenOver = "within it on the base, this merge request takes it over: condense or split it"
+const TakenOver = "within it on the base, this merge request takes it over: what does the addition replace?"
 
 // TokensCap is the weekly sample's cap on tokens.
 func (s SampleSettings) TokensCap() int {

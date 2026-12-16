@@ -1,5 +1,5 @@
 case: documentalist/budget-a-merge-request-adds-warns
-about: "A merge request that pushes a user page over its budget, within it on the base, is warned with no agent, its author told to condense or split the page; it never blocks: on a pull request the documentalist informs (ADR-0078, decision 13)."
+about: "A merge request that pushes a user page over its budget, within it on the base, is warned with no agent, its author asked what the addition replaces; it never blocks: on a pull request the documentalist informs (ADR-0078, decision 13)."
 given:
   repo: documented
   config: {roles: {documentalist: {settings: {budgets: {doc-lines: 6, section-words: 12}}}}}

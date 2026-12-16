@@ -70,12 +70,18 @@ settings:
   propagation:
     - {from: code, to: "docs/tech/**", when: now}
     - {from: "docs/tech/**", to: "docs/product/**", when: schedule}
+  # Sizes are indicators, not limits; the key keeps its name, `budgets`,
+  # which a project's config sets. Past one, the page or the set is asked
+  # what its reader needs, and the answer is a judgement: leave it (say
+  # why), cut, delete, regroup, or split for a reader's reason. Today the
+  # finding asks the question and gardening proposes a split only; the
+  # other answers are to come.
   budgets:
-    doc-lines: 200                   # above it: split into linked pages, don't compress
-    section-words: 400
-    page-words: 80                   # the fewest a page a split creates holds: smaller is fragmentation
-    folder-lines: 2000
-    root-agent-file-lines: 200       # AGENTS.md / CLAUDE.md: a routing file, not a dump
+    doc-lines: 200                   # a page seems too big
+    section-words: 400               # a section seems too big
+    page-words: 80                   # a page a split creates seems too small: a fragment
+    folder-lines: 2000               # a folder's pages seem too many together
+    root-agent-file-lines: 200       # AGENTS.md / CLAUDE.md seem to hold what they could route to
   freshness:                         # on schedule: a doc confirmed longer ago is stale
     stale-after-days: 180
   # Whether the user pages serve their reader, beside whether they are true

@@ -51,7 +51,7 @@ moves to the commit the task gave.
   or for a person.
 - **A user page it takes over its budget is warned**: within it at the
   merge base (under its old name if moved), over it on the head; the
-  author is told to condense or split it. One already over on the base
+  author is asked what the addition replaces. One already over on the base
   is listed. Neither blocks: on a pull request the documentalist
   informs ([decision 13](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation)).
 - **A docs check that could not run blocks**: git failing, a shallow
