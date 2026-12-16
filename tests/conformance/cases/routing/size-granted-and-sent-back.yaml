@@ -13,7 +13,9 @@ given:
     - "mkdir -p src && awk 'BEGIN { printf \"# \"; for (i = 1; i <= 2000; i++) printf \"%050d\", i; printf \"\\n\" }' > src/wide.sh && git add src && git commit -qm 'src' && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
   env: {WORKLINE_CLOCK: "2026-11-05T08:00:00Z"}
   config:
-    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    roles:
+      tester: {settings: {test-command: "sh run-tests.sh {report}"}}
+      product-owner: {settings: {autonomy: normal}}
     routing: {events: {issue: [product-owner, tester]}}
   forge:
     issues:

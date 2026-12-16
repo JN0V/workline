@@ -4,7 +4,9 @@ package simulator
 // .workline/config.yaml copied whole at 03205a6590a9 (JN0V/DomoticsCore),
 // comments cut, plus one gate on its pull requests, which DomoticsCore
 // has not yet: a static check, here g++'s syntax check of every
-// component's public headers (an _impl.h is read through its own).
+// component's public headers (an _impl.h is read through its own); and
+// the product owner's level, normal, the role's default it ran at then
+// (cautious since #3024).
 //
 // The chain the pairs cut from: an issue through the product owner, the
 // spec reviewer, the tester and the developer; its pull request through
@@ -25,6 +27,7 @@ const chainConfig = `roles:
       sample: {judge: "claude:opus", after: ab2876ae9f5c20fa1128aae15e16f36c1bc3d118}
   product-owner:
     settings:
+      autonomy: normal
       acts: {split: {mode: act}, effort: {mode: act}}
   tester:
     settings:

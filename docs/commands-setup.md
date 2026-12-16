@@ -50,7 +50,7 @@ sources:
   - internal/line/states/seconds.go#Result.Times
   - internal/line/states/seconds.go#Result.OverBudget
   - defaults/routing.yaml#budgets
-checked: 90c564b2f
+checked: cd2e26ebb
 verified: agent:documentalist
 ---
 # The commands that set up
@@ -85,7 +85,7 @@ shows; then prints `workline doctor`.
     note) events back on; a hook GitLab disabled, or on another branch, is
     said, for you to mend in Settings → Webhooks;
   - the token is a masked variable of the hook's URL, never printed.
-- Run again, it offers what is set up as the default.
+- Run again, it offers the agent set up as the default.
 - `--hooks yes|no`, `--ai <agent>`, `--install <tool,...>|all|none` and
   `--issue-hook yes|no` answer a question; `--yes` takes the defaults;
   `--forge` names the forge of the clone, by default the project's
@@ -107,12 +107,14 @@ Adopts this repository; run it again to do what is left.
   repository holds (`go.mod`, `settings.gradle.kts`…) as `packs:`,
   unless the project lists some already.
 - `--review` also adds the reviewer to the project's merge-request line
-  ([ADR-0020](adr/0020-the-reviewer-finds-the-engine-verifies-the-person-merges.md)).
+  ([the reviewer](../roles/reviewer/README.md)).
 - Asks whether a person is the project's Product Owner (`--human-po
-  yes|no` answers with no terminal): yes sets the product owner to
-  `autonomy: cautious`
-  ([ADR-0038](adr/0038-the-product-owner-proposes-on-the-issue-a-person-answers-there.md)),
-  unless the project set a level.
+  yes|no` answers with no terminal); a level the project set for the
+  role is kept, whatever the answer ([autonomy](autonomy.md)):
+  - yes writes `autonomy: cautious`: it proposes what sets direction;
+  - no writes `autonomy: normal`: it acts alone, unless the project
+    sets a default level, which it then runs at;
+  - no answer writes nothing: it proposes, its default.
 - `--autonomy cautious|normal|enterprising` writes the project's
   default level, each role's unless it sets its own, unless the project
   set one ([autonomy](autonomy.md)).
@@ -163,7 +165,9 @@ changes nothing.
   workflows run workline.
 - Where the merge policy merges alone, or the developer runs: which
   list holds a file from a merge by the policy alone, the project's
-  `CODEOWNERS` or, with none, the files that steer agents
+  `CODEOWNERS` or, with none, the files that steer agents; a warning
+  for a catch-all rule there (`* @team`), with which nothing merges
+  alone and the developer changes no file
   ([what never merges alone](merge-policy-normal.md#what-never-merges-alone)).
 - On GitLab (`--forge gitlab`, the project's `forge`, or a
   `.gitlab-ci.yml` naming workline): whether workline's tokens are
@@ -179,7 +183,8 @@ changes nothing.
   forge plugged by a command, removed), is an error naming the forges to
   set instead.
 - Exits 1 only on an error — the agent named cannot be called, the config
-  does not load — never for a tool left out; `--json` prints every check.
+  does not load — never for a tool left out; 64 when `--repo` names no
+  folder it can read; `--json` prints every check.
 
 ## workline version
 

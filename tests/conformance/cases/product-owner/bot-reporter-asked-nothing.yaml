@@ -1,6 +1,10 @@
 case: product-owner/bot-reporter-asked-nothing
 about: "An issue a bot opened is never addressed to it: a question to its reporter is asked of no one, said; a refine is the project's, its drafts written in the body as for an issue of the project's, never proposed to @the-bot in a comment (#429)."
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

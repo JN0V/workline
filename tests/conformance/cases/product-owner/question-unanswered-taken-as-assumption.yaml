@@ -7,6 +7,10 @@ about: >
   on to ready. The person's sections read word for word as they wrote
   them.
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

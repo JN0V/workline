@@ -6,6 +6,10 @@ about: >
   the agent gave it none: said. #10 is a person's bug: no kind asked,
   nothing said.
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

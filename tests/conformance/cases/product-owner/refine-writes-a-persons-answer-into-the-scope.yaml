@@ -4,9 +4,9 @@ about: >
   person a question, the reporter answered in a comment the product
   owner has not read. What the answer settles goes into the Scope, the
   role's at every level (ADR-0060), even one a person wrote: the tester
-  and the developer build from the body, never from its comments. The
-  task says so. #10, with no comment unread, keeps its Scope word for
-  word.
+  reads the body alone, and until it is there the developer takes the
+  comment over the body, as its own instruction says (#3028). The task
+  says so. #10, with no comment unread, keeps its Scope word for word.
 given:
   repo: backlog
   forge:
@@ -32,7 +32,7 @@ given:
 run: {role: product-owner, event: schedule, ai: fake:refine-scope-from-answer}
 expect:
   run-files:
-    in/task.md: {contains: "an answer to the reviewer's question — goes into the Scope"}
+    in/task.md: {contains: ["an answer to the reviewer's question — goes into the Scope", "The tester reads the body alone; until it is there, the developer takes the comment over the body."]}
   forge:
     issues:
       - id: 9

@@ -10,6 +10,10 @@ about: >
   their code given, are no refusal (ADR-0078): nothing new to read,
   said in the run's findings, never as a reason on the issue.
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

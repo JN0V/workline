@@ -1,6 +1,10 @@
 case: product-owner/proposal-on-a-read-issue-posted-anew
 about: "A proposal on an issue the role already commented on is posted anew, as the role's own comment, last on the issue, and the one before is deleted — one comment of the role's still, and one mail to whoever follows the issue, since a forge mails for a new comment and never for an edit (#426). That comment was created under a person's account, as when the role once ran with their token: the proposal is not left under their name."
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

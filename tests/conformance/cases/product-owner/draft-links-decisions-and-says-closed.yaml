@@ -1,6 +1,10 @@
 case: product-owner/draft-links-decisions-and-says-closed
 about: What the role writes in an issue follows the docs rules a reader needs, where the engine can tell — a decision cited bare (ADR-0007) becomes a link to its page on the forge, a closed issue cited is said closed so nobody waits on it; the agent is told which issues an issue cites are closed, and how to link a file.
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   setup:
     - "mkdir -p docs/adr && printf '# ADR-0007: Rows are exported whole\\n' > docs/adr/0007-rows-are-exported-whole.md && git add docs && git commit -qm 'docs: a decision'"

@@ -6,6 +6,10 @@ about: >
   Actions' own bot counts only with that marker: a workflow may open an
   issue holding an outsider's text.
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:
