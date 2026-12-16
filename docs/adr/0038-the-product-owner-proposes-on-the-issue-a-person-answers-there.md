@@ -44,6 +44,10 @@
 
 ## Decision
 
+*Amended 2026-12-16: the owner decided that a count opens a judgement,
+never a cut ([#3015](https://github.com/JN0V/workline/issues/3015)):
+each number of the role is where it weighs, said in its task.*
+
 ### Refocus
 
 | On by default | Off by default (the code stays) |
@@ -67,9 +71,10 @@
 | `enterprising` | completes, and moves issues to `ready` much more often |
 
 - An outsider's issue is never moved to `ready` alone (ADR-0021 stands).
-- An act done alone and undone by a person (`ready` taken off…) still
-  demotes that kind, as ADR-0026 — amended below: on that issue first,
-  everywhere after `undone-max`.
+- An act done alone and undone by a person (`ready` taken off…) is
+  proposed on that issue from then on; past `undone-weigh-at` undos of
+  a kind across the issues, the role is told so and weighs each act of
+  that kind, never demoted on the count alone.
 
 ### Shown on the issue, through forge labels
 
@@ -97,8 +102,9 @@
 | not now | take `workline:proposed` off | proposes nothing more on that issue until it changes — that issue only, never a repo-wide demotion |
 | it should not exist | close it | never reopens it |
 
-- **Silence is never a yes.** Open proposals are capped: past the cap,
-  the role slows down instead of piling up.
+- **Silence is never a yes.** Past `proposals-weigh-at` issues waiting
+  on a person, the role is told the count and proposes only what a
+  person must decide now; every issue is still read.
 - **At most three rounds** (the draft and two revisions), then one line
   "left to a person" in the job summary, nothing more on the issue.
 - **Reused, not new**: ADR-0021's bounded loop (`acts.ask.rounds`),
@@ -179,9 +185,10 @@ the role takes `proposed` off itself; either spelling of `accepted` is a
 yes.
 
 **An act undone is a proposal on that issue first.** Undone by a person,
-that kind is proposed on that issue only; once undone `undone-max` times
-across the open issues (3, from 1 to 20), on every issue. One undo never
-switches `normal` off.
+that kind is proposed on that issue only; once undone `undone-weigh-at`
+times across the open issues (3, from 1 to 20), the role is told and
+weighs each act of that kind, asking a person where it judges one
+should decide. One undo never switches `normal` off.
 
 **What building it settled**:
 
@@ -194,12 +201,13 @@ switches `normal` off.
 - **GitLab labels**: `workline::proposed`, `workline::accepted`.
 - **Revise**: one revision a run, however many comments; a comment on an
   issue with no proposal is context.
-- **Slowing down**: `proposals-max` (10).
+- **Weighing what waits**: `proposals-weigh-at` (10), an indicator
+  the role is told, never a cut.
 - **The night's summary**, grouped, one line an issue linked, 10 a group
   then "and N more" and the filter: the proposing job decides the plan,
   reading only, and says it; the applying job does that plan
   ([On the issue](../spec/backlog-acts/on-the-issue.md)).
-- **`enterprising`** raises the caps; `ready` never has a draft.
+- **`enterprising`** raises each kind's `weigh-at`; `ready` never has a draft.
 - **Reading order** (from [#270](https://github.com/JN0V/workline/pull/270)):
   answers, then a person's new issues newest first, the catch-up last.
 - **No quick action**: a line starting with `/` is escaped, every role.
@@ -297,8 +305,8 @@ The next run
 - **Five was too few**: the maintainer's backlog holds about fifty open
   issues; at five a night, issues a person commented on waited behind
   never-read ones.
-- **The trial reads fifteen**, completes and readies ten at most;
-  `proposals-max` (10) still bounds what waits on a person. Workline's
+- **The trial reads fifteen**, and weighs past ten completed or
+  readied; `proposals-weigh-at` (10) tells it what waits on a person. Workline's
   own `.workline/config.yaml`; the role's defaults are unchanged.
 - **No unlimited mode**: a run is one agent call holding every issue it
   reads, about ten thousand tokens each. Reading a whole backlog would
@@ -413,15 +421,17 @@ person, none answered.
   unchanged.
 - **The cap holds the label too** ([#428](https://github.com/JN0V/workline/issues/428)).
   Upgrading from the report, one night labelled 15 issues, past
-  `proposals-max` (10), its summary counting 1; the role then read
-  nothing. Now no run labels past the cap: the issues it decided on
-  first, then by number; the others keep their proposal, said, labelled
-  once fewer wait. Each issue labelled is named in the summary.
+  `proposals-weigh-at` (10), its summary counting 1; the role then read
+  nothing. Now a proposal the role weighed in this run is labelled, said
+  past the number; one no agent weighed in this run (carried, or the
+  engine's own) keeps its proposal, said, labelled once fewer wait. Each
+  issue labelled is named in the summary.
 - **A question past the night's limit waits for the next night**
   ([#430](https://github.com/JN0V/workline/issues/430)). The fourth
   question of a night became a proposal to be asked, labelled, one of
-  the 15. A question is the role's to ask: past `acts.ask.max` it is
-  held, never a person's to answer, and its issue read again first. One
+  the 15. A question is the role's to ask: past `acts.ask.weigh-at`
+  the role weighs it, and one it leaves with `later` is held, never a
+  person's to answer, its issue read again first. One
   an earlier engine recorded so waits on no one: its label comes off.
 - **Workline's own issues are not the backlog**
   ([#429](https://github.com/JN0V/workline/issues/429)). The role asked
