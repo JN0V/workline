@@ -3383,7 +3383,7 @@ fact	internal/base/doclink/doclink.go	(package)	"docs/autonomy.md#roles-with-no-
 fact	internal/base/doclink/doclink.go	(package)	"docs/ci-github.md#public-repositories-and-pull_request_target"
 fact	internal/base/doclink/doclink.go	(package)	"docs/ci-github.md#the-pull-requests-workflows"
 fact	internal/base/doclink/doclink.go	(package)	"docs/ci-gitlab.md#2-the-variables"
-fact	internal/base/doclink/doclink.go	(package)	"docs/config.md#keys-routing-packs"
+fact	internal/base/doclink/doclink.go	(package)	"docs/config.md#routing-budgets"
 fact	internal/base/doclink/doclink.go	(package)	"docs/gates-in-ci.md"
 fact	internal/base/doclink/doclink.go	(package)	"docs/github/pull-request-target.md"
 fact	internal/base/doclink/doclink.go	(package)	"docs/gitlab-trigger.md#a-label-or-a-comment-with-gitlab-alone"

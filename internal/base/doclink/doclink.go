@@ -48,7 +48,7 @@ var pages = map[Key]string{
 	MainIssue:         "docs/main-issue.md",
 	DryRun:            "docs/release.md#with-each-gardening-a-dry-run",
 	MergeQueue:        "docs/merge-queue.md",
-	WaitBudgets:       "docs/config.md#keys-routing-packs",
+	WaitBudgets:       "docs/config.md#routing-budgets",
 	Gates:             "docs/gates-in-ci.md",
 	Wake:              "docs/wake-issue.md",
 	MergePolicy:       "docs/merge-policy.md",

@@ -40,6 +40,28 @@ func TestEveryKeyResolves(t *testing.T) {
 	}
 }
 
+// A key a message names points to the row that says it: the message
+// prints the key's name, the page's line at the anchor names it too.
+func TestThePageNamesTheKey(t *testing.T) {
+	for k, name := range map[Key]string{WaitBudgets: "`routing.budgets`"} {
+		file, anchor, _ := strings.Cut(pages[k], "#")
+		data, err := os.ReadFile(filepath.Join(root, file))
+		if err != nil {
+			t.Fatal(err)
+		}
+		found := false
+		for _, l := range strings.Split(string(data), "\n") {
+			if strings.Contains(l, `<a id="`+anchor+`"`) {
+				found = strings.Contains(l, name)
+				break
+			}
+		}
+		if !found {
+			t.Errorf("%s: %s's line at #%s does not name %s", k, file, anchor, name)
+		}
+	}
+}
+
 // Every key declared is in the table: a constant with no page would print
 // the help page in its place.
 func TestEveryKeyDeclaredIsInTheTable(t *testing.T) {
