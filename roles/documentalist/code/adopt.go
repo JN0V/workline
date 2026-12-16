@@ -55,7 +55,7 @@ func noSources(repo string, t Tree, globs []string) ([]verdict.Finding, map[stri
 			continue // not committed yet: nothing to date it by
 		}
 		last[p] = c
-		msg := fmt.Sprintf("declares no sources, so it is never found suspect: name the code it describes in its header, `sources: [...]` with `checked: %s`, the commit that last changed it; or `sources: []` if it describes no code", c[:7])
+		msg := fmt.Sprintf("declares no sources, so it is never found suspect: name in its header a few entries whose change could make it wrong, `sources: [...]` with `checked: %s`, the commit that last changed it: the code it describes, the pages it sums up (`path.md#anchor`), or, for a page of rules, the pages whose rules it restates or the code that applies them; `sources: []` only for a decision record or a generated page", c[:7])
 		if srcs := byName(p, code); proposing && len(srcs) > 0 {
 			matched++
 			msg += fmt.Sprintf("; proposed by name, for you to review: `sources: [%s]`", strings.Join(srcs, ", "))
