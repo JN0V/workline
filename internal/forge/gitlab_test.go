@@ -525,3 +525,67 @@ func TestGitLabTitledPastAPage(t *testing.T) {
 		}
 	}
 }
+
+// A GitLab issue with more than a hundred tasks, or waiting on more than
+// a hundred issues, has the rest read, page by page: never the read
+// refused for its count.
+func TestGitLabChildrenAndBlockersPastAPage(t *testing.T) {
+	nodes := func(from, to int) []map[string]any {
+		var all []map[string]any
+		for i := from; i <= to; i++ {
+			all = append(all, map[string]any{"iid": fmt.Sprint(i)})
+		}
+		return all
+	}
+	conn := func(from, to int, next string) map[string]any {
+		return map[string]any{"nodes": nodes(from, to), "pageInfo": map[string]any{"hasNextPage": next != "", "endCursor": next}}
+	}
+	var asked []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var req struct {
+			Query     string         `json:"query"`
+			Variables map[string]any `json:"variables"`
+		}
+		_ = json.NewDecoder(r.Body).Decode(&req)
+		after, _ := req.Variables["after"].(string)
+		asked = append(asked, fmt.Sprintf("%v after %q", req.Variables["iid"], after))
+		var data map[string]any
+		switch {
+		case strings.Contains(req.Query, "workItems(state: opened"):
+			data = map[string]any{"project": map[string]any{"workItems": map[string]any{
+				"nodes":    []map[string]any{{"iid": "9", "widgets": []map[string]any{{}, {"children": conn(1001, 1100, "c1")}}}},
+				"pageInfo": map[string]any{"hasNextPage": false}}}}
+		case strings.Contains(req.Query, "workItems(iid: $iid"):
+			page := conn(1101, 1200, "c2")
+			if after == "c2" {
+				page = conn(1201, 1250, "")
+			}
+			data = map[string]any{"project": map[string]any{"workItems": map[string]any{
+				"nodes": []map[string]any{{"widgets": []map[string]any{{"children": page}}}}}}}
+		case strings.Contains(req.Query, "issues(state: opened"):
+			data = map[string]any{"project": map[string]any{"issues": map[string]any{
+				"nodes":    []map[string]any{{"iid": "9", "blockedByIssues": conn(1, 100, "b1")}, {"iid": "10", "blockedByIssues": conn(3, 3, "")}},
+				"pageInfo": map[string]any{"hasNextPage": false}}}}
+		case strings.Contains(req.Query, "issue(iid: $iid"):
+			data = map[string]any{"project": map[string]any{"issue": map[string]any{"blockedByIssues": conn(101, 120, "")}}}
+		}
+		_ = json.NewEncoder(w).Encode(map[string]any{"data": data})
+	}))
+	defer srv.Close()
+	t.Setenv("CI_API_V4_URL", srv.URL+"/api/v4")
+	t.Setenv("CI_PROJECT_ID", "")
+	t.Setenv("CI_PROJECT_PATH", "group/proj")
+	t.Setenv("GITLAB_TOKEN", "secret")
+	g := &gitlab{repo: t.TempDir()}
+	children, err := g.children()
+	if err != nil || len(children[9]) != 250 || children[9][0] != 1001 || children[9][249] != 1250 {
+		t.Errorf("children = %d of #9's, %v; want its 250 tasks, #1001 to #1250", len(children[9]), err)
+	}
+	blocked, err := g.blockedBy()
+	if err != nil || len(blocked[9]) != 120 || blocked[9][119] != 120 || len(blocked[10]) != 1 {
+		t.Errorf("blockedBy = %d of #9's, %v of #10's, %v; want its 120 blockers, and #10's one", len(blocked[9]), blocked[10], err)
+	}
+	if want := `[<nil> after "" 9 after "c1" 9 after "c2" <nil> after "" 9 after "b1"]`; fmt.Sprint(asked) != want {
+		t.Errorf("asked %v, want %s", asked, want)
+	}
+}
