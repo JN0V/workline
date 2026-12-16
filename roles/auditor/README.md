@@ -30,7 +30,9 @@ file. All roles: [docs/roles.md](../../docs/roles.md).
 - asks a judge, one call an act, whether the act holds against what it
   was done on; its question is a file per kind of act, its criteria;
 - calls an act false only with a quote of the material that the engine
-  finds again; else the act is listed for a person;
+  finds again, in the whole diff or file, past what the judge is shown
+  too (a file past its share named, not shown); else the act is listed
+  for a person;
 - settles a dispute with a panel of three judges;
 - keeps the verdicts and counts them, and opens an issue for a true
   finding the judge dropped.
