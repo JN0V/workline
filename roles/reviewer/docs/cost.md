@@ -1,6 +1,6 @@
 ---
-sources: [roles/reviewer/role.yaml#events, roles/reviewer/role.yaml#apart, roles/reviewer/role.yaml#duties, roles/reviewer/role.yaml#part-intentions, roles/reviewer/role.yaml#settings, cmd/workline/main.go#reviewCmd, internal/machine/adopt/adopt.go#AddReviewer, roles/reviewer/code/reviewer.go#settings, roles/reviewer/code/reviewer.go#ahead, defaults/ci/gitlab/workline.gitlab-ci.yml#workline:propose.script]
-checked: e81df7b34
+sources: [roles/reviewer/role.yaml#events, roles/reviewer/role.yaml#apart, roles/reviewer/role.yaml#duties, roles/reviewer/role.yaml#part-intentions, roles/reviewer/role.yaml#settings, roles/reviewer/role.yaml#model, cmd/workline/review.go#reviewCmd, internal/machine/adopt/adopt.go#AddReviewer, roles/reviewer/code/reviewer.go#settings, roles/reviewer/code/reviewer.go#ahead, defaults/ci/gitlab/workline.gitlab-ci.yml#workline:propose.script]
+checked: 10dd995f0
 verified: agent:claude-code
 ---
 # Reviewer — outputs and cost
@@ -12,29 +12,22 @@ Part of [the reviewer](../README.md): what a run writes, what it costs, and what
 - **Outputs**: on a machine, the findings and `out/review.json` for your
   agent to fix; on a merge request, each important finding as a comment
   on its line in the forge's own review ([more](lines.md)), one summary
-  comment edited each run, the nits last, hiding a line per finding judged for the
-  weekly sample ([more](verdict.md#every-finding-judged-kept-for-the-weekly-sample)),
-  and the findings for GitHub's code scanning or
+  comment edited each run, and the findings for GitHub's code scanning or
   GitLab's Code Quality (`--sarif`, `--code-quality`).
 
 ## Cost
 
-- **Cost**:
-  - one call for the lenses: all of them on a machine, together; one a
-    push on a merge request, none on a draft;
-  - one judge call for each important finding, up to three when it
-    reads the code it needs; a spec, one call;
-  - a change too large for one call: a call a part
-    ([in parts](parts.md)).
+- **A change**: one call of the reader, on the frontier tier, 20 minutes
+  at most, asked once a run ([the reader](verifier.md)):
+  - on a machine, and on a merge request at each head bringing code it
+    has not read: it reads the whole change, and the repository at its
+    head as it needs;
+  - none on a draft, nor on a head with no new code, but to read again a
+    point it holds from an earlier head.
+- **A spec**: one call for its lenses, together; a judge's call for each
+  important finding ([a spec](spec.md)).
 - **Capped** at 300000 tokens a run (`ai-max-tokens`) and by the `*-max`
-  [settings](settings.md#caps). Measured:
-  [research](../../../docs/research/code-review.md#the-reviewers-cost-measured).
-
-- **The run when a merge request becomes ready** costs more: every lens
-  on the whole change, a full review as on a machine, under the same cap
-  ([how the templates tell it](ready.md)); the templates split it in
-  two calls, the lenses that block and those that warn, the change given
-  to each ([apart](apart.md)).
+  [settings](settings.md#caps); each call's tokens are said in the run.
 
 ## Without AI
 
