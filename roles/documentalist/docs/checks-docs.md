@@ -22,11 +22,15 @@ main's run after a merge and gardening read every doc
   nothing), per folder, and of the agents' entry points at the root
   (`AGENTS.md`, `CLAUDE.md`).
 - Words per section (its own text, up to the next heading).
-- Words of a page a split creates, at least `page-words`: smaller is
-  fragmentation, and the part stays with its neighbour.
-- On a merge request, a user page it takes over a lines or words budget
-  blocks, no agent asked; one already over on the base only warns
-  ([ADR-0051](../../../docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md#amendment-2026-11-25-a-budget-a-pull-request-adds-blocks)).
+- Words of a page a split creates, at least `page-words`: today a split
+  leaving a part under it is refused
+  ([splitting](gardening-split.md#splitting)).
+- Each is an indicator: past it, the finding asks what the reader needs,
+  and the answer is a judgement.
+- On a merge request, a user page it takes past a lines or words budget
+  is warned, its author asked what the addition replaces; one already
+  over on the base is listed. Neither blocks
+  ([on a merge request](push.md#on-a-merge-request)).
 - An archived doc (`archived: <date>` or `true` in its header) is left
   out of budgets and duplicates; its links are still checked.
 
@@ -91,12 +95,16 @@ serve their reader. User pages: the docs matching `reader.pages`, but
 finding a page, with its lines:
 
 - `reference-unlinked`: a decision (`ADR-12`), a doc of the repository or
-  an issue (`#128`) named as plain text. Left alone: a name in a code span
+  an issue (`#128`) named as plain text: a page named is a link; on a
+  user page a decision or an issue is said in the page's own words, on a
+  contributor page linked. Left alone: a name in a code span
   (an example) or an HTML comment; a link's definition
   (`[x]: docs/x.md`) is a link. The project's own naming: below.
-- `paragraph-too-long`: a paragraph, or a list item, over
-  `reader.paragraph-words` (80).
-- `cell-too-long`: a table cell over `reader.cell-words` (30).
+- `paragraph-too-long`: a paragraph, or a list item, past
+  `reader.paragraph-words` (80), asked whether its reader takes it in
+  at one reading.
+- `cell-too-long`: a table cell past `reader.cell-words` (30), asked
+  whether a reader reading across takes it in at a glance.
 - `flow-without-diagram`: a page of `reader.flow`, or with a heading
   holding one of `reader.flow-headings` ("how it works"; as words, any spacing or
   case, in the docs' language), with no diagram (a Mermaid, PlantUML,

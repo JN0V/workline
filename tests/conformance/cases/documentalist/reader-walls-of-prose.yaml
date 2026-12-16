@@ -19,7 +19,7 @@ run: {role: documentalist, event: schedule, ai: none}
 expect:
   status: pass
   findings:
-    - {rule: paragraph-too-long, where: docs/guide.md, message: "2 paragraph(s) over 80 words: line 3 (90 words), line 7 (85 words)"}
-    - {rule: cell-too-long, where: docs/guide.md, message: "1 table cell(s) over 30 words: line 12 (35 words)"}
+    - {rule: paragraph-too-long, where: docs/guide.md, message: "2 paragraph(s) past 80 words (`reader.paragraph-words`): line 3 (90 words), line 7 (85 words); does its reader take each in at one reading?"}
+    - {rule: cell-too-long, where: docs/guide.md, message: "1 table cell(s) past 30 words (`reader.cell-words`): line 12 (35 words); does a reader reading across the table take each in at a glance?"}
   no-findings:
     - {rule: paragraph-too-long, where: README.md}

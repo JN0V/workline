@@ -11,5 +11,5 @@ expect:
   status: pass
   agent-calls: 0
   summary: "docs to check"
-  findings: [{rule: doc-too-long, where: docs/notes.md, level: warn, message: "within it on the base"}]
+  findings: [{rule: doc-too-long, where: docs/notes.md, level: warn, message: "it was within on its base"}]
   no-findings: [{rule: ai-waits-for-ready}, {rule: suspect}]

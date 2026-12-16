@@ -11,4 +11,4 @@ expect:
   findings:
     - {rule: doc-too-long, where: docs/tech/authentication.md}
   no-findings:
-    - {rule: doc-too-long, where: docs/tech/authentication.md, message: "within it on the base"}
+    - {rule: doc-too-long, where: docs/tech/authentication.md, message: "it was within on its base"}

@@ -53,7 +53,7 @@ moves to the commit the task gave.
   merge base (under its old name if moved), over it on the head; the
   author is asked what the addition replaces. One already over on the base
   is listed. Neither blocks: on a pull request the documentalist
-  informs ([decision 13](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation)).
+  informs ([levels](checks.md#levels)).
 - **A docs check that could not run blocks**: git failing, a shallow
   clone, an undeclared derived block, a setting missing. Its summary
   names the check, git's own text when git failed; a project's

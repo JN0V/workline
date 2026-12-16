@@ -1206,7 +1206,7 @@ func (r *preRun) checkHygiene() error {
 			f.Level = "block" // a check that could not run is not a pass
 		}
 		if doc, _, _ := strings.Cut(p.Where, "#"); (p.Rule == "doc-too-long" || p.Rule == "section-too-long") && os.Getenv("WORKLINE_EVENT") == "merge-request" && slices.Contains(pages, doc) && takenOver(r.repo, rangeOf(r.runDir), doc, tree.Docs[doc], p.Key, s.Budgets) {
-			f.Level, f.Message = "warn", f.Message+"; "+docmark.TakenOver
+			f.Level, f.Message = "warn", f.Message+" "+docmark.TakenOver
 		}
 		r.findings = append(r.findings, f)
 	}
