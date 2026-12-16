@@ -135,8 +135,8 @@ blocked merge request still gets its comments.
   In a GitLab merged results pipeline, the head read is the source
   branch's, not the merge commit.
 
-The templates still start a run apart from the verdict, once for the
-lenses that only warn; it asks nobody now, the reader reading on the
+The templates still start a run apart from the verdict, formerly the
+lenses' that only warn; it asks nobody now, the reader reading on the
 verdict's run ([apart](docs/apart.md)).
 
 ## Settings
