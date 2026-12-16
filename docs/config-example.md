@@ -8,7 +8,7 @@ sources:
   - roles/reviewer/role.yaml#settings.ai-findings
   - defaults/routing.yaml#budgets
   - docs/autonomy.md#which-level-a-role-runs-at
-checked: e81df7b34
+checked: 10dd995f0
 verified: agent:claude-code
 ---
 # A config example
