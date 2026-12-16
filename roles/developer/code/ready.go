@@ -46,7 +46,7 @@ func readySaid(a devmark.Act, live, head string) (rewrite string, said []intent.
 	}
 	if a.Wrote == "" && a.WroteMark != "" {
 		return "", []intent.Intention{{Kind: "comment", Value: map[string]any{"sticky": "ready", "body": readyBody(head) +
-			fmt.Sprintf("\nIts description, past the %d characters its record keeps whole, is not rewritten: its top may still call it a Draft.\n", devmark.WroteMax)}}}
+			fmt.Sprintf("\nIts description, past the %d bytes its record keeps whole, is not rewritten: its top may still call it a Draft.\n", devmark.WroteMax)}}}
 	}
 	return "", readied(head)
 }
