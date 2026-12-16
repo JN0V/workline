@@ -3,6 +3,7 @@ sources:
   - scripts/seeds.sh
   - scripts/round-l.sh
   - tests/evaluation/round/main.go#prepareCopy
+  - tests/evaluation/round/main.go#doctorSays
   - tests/evaluation/round/copies.yaml
   - tests/evaluation/round_test.go#TestRoundChains
   - tests/evaluation/round_test.go#scoreCase
@@ -89,6 +90,10 @@ scripts/round-l.sh score ~/round-l --judge claude:opus@medium
     alike;
   - `workline doctor` kept in `doctor.txt`; what the copy's suite needs
     and the machine lacks said (`pio`, `$ANDROID_HOME`, `javac`).
+  - `doctor: ok` unless the doctor finds a problem, or the copy's test
+    command cannot run here (not set, or failing on HEAD): its issues
+    would never get past their tests. Its other warnings, a lint tool
+    missing, leave it ok.
   - One candidate a round folder: a folder prepared on another is
     refused before anything is built, its engine left as it was.
 - **drive**: each pass, on each copy, `workline route reconcile` then
