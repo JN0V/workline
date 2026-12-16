@@ -593,6 +593,7 @@ engine-error	product-owner	internal/line/issue/work/work.go
 forge-unreachable	product-owner	internal/line/issue/work/work.go
 no-item	product-owner	internal/line/issue/work/work.go
 not-ready	product-owner	internal/line/issue/work/work.go
+setting-gone	committer	roles/committer/code/committer.go
 several-messages	committer	roles/committer/code/committer.go
 title-unread	committer	roles/committer/code/committer.go
 trailer-added	committer	roles/committer/code/committer.go

@@ -1,4 +1,4 @@
-- Subject: `type(scope): summary`, imperative, plain language, under the limit.
+- Subject: `type(scope): summary`, imperative, plain language, short.
   Someone who has never seen the project understands it.
 - A rewrite keeps the original type and scope, unless the finding is about
   them, and keeps the author's words wherever they were not the problem.

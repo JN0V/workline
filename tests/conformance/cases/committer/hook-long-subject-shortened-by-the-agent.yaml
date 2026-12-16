@@ -1,0 +1,15 @@
+case: committer/hook-long-subject-shortened-by-the-agent
+about: "A subject past its indicator at the commit-msg hook, an agent at hand: the hook says the agent weighs it; the agent proposes a shorter message, which passes and is the one committed."
+given:
+  repo: basic
+  setup: ["printf 'fix(parser): stop crashing on an empty input file, and name the file read\\n' > .git/COMMIT_EDITMSG"]
+  env: {WORKLINE_AI: "fake:$FIXTURES/agents/good-commit-message.yaml"}
+run: {cli: [hook, commit-msg, .git/COMMIT_EDITMSG]}
+expect:
+  exit: 0
+  stderr:
+    - "workline committer: the message is past its indicators; the agent (fake) weighs it, 30 s at most…"
+    - "the commit goes on with this message instead of yours"
+  stderr-lacks: ["commit aborted"]
+  files:
+    .git/COMMIT_EDITMSG: {contains: "fix(parser): stop crashing on an empty input file\n", lacks: "name the file read"}

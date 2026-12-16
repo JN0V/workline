@@ -8,7 +8,7 @@ about: >
 given:
   repo: basic
   setup:
-    - "git checkout -qb workline/developer/1 && echo one > one.txt && git add one.txt && git commit -qm 'fix: write the first file of the series, the one the rest of the work depends on'"
+    - "git checkout -qb workline/developer/1 && echo one > one.txt && git add one.txt && git commit -qm 'fix: write the first file of AC-3'"
     - |
       mkdir -p .git/workline/merge-requests && cat > .git/workline/merge-requests/1.md <<'MR'
       ---
@@ -35,5 +35,5 @@ expect:
   stderr: ["verdict-red", "the line's verdict on its head is block (committer block)"]
   files:
     .git/workline/merge-requests/1.md:
-      contains: ["**The line blocks this head**", "- **committer**: block", "  - `subject-length`", "**What a person can do**", "<!-- workline:line-verdict -->"]
+      contains: ["**The line blocks this head**", "- **committer**: block", "  - `internal-code`", "**What a person can do**", "<!-- workline:line-verdict -->"]
     one.txt: {exists: false}

@@ -1,0 +1,10 @@
+case: committer/long-subject-kept-by-the-agent
+about: "A subject past its indicator, nothing else found: the agent weighs it and keeps it, its reason in a note. The commit passes as written, the length said with the agent's reason."
+given: {repo: basic}
+run: {role: committer, event: commit-msg, input: {message: "fix(parser): stop crashing on an empty input file, and name the file read"}, ai: "fake:keeps-a-long-subject"}
+expect:
+  status: pass
+  summary: "the message is kept as written"
+  agent-calls: 1
+  applied: [note]
+  findings: [{rule: subject-length, level: warn, message: "the agent keeps it: the subject names the parser and the file it reads"}]

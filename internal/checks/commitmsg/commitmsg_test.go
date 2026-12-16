@@ -3,8 +3,8 @@ package commitmsg
 import "testing"
 
 var defaults = Settings{
-	SubjectMax:         72,
-	BodyMaxLines:       12,
+	SubjectChars:       72,
+	BodyLines:          12,
 	Types:              []string{"feat", "fix", "docs", "test", "refactor", "perf", "build", "ci", "chore", "revert"},
 	InternalCodes:      []string{`\b[A-Z]{1,4}(-NEW)?-[0-9]+\b`},
 	InternalCodesAllow: []string{"UTF-8", "UTF-16", "SHA-1", "SHA-256", "SHA-512", "ISO-8601", "RFC-[0-9]+", "CVE-[0-9]+"},
@@ -48,6 +48,12 @@ func TestCheck(t *testing.T) {
 			for i := range rules {
 				if rules[i] != c.rules[i] {
 					t.Fatalf("rules = %v, want %v", rules, c.rules)
+				}
+			}
+			// A length is an indicator, said at warn; every other rule refuses.
+			for _, f := range got {
+				if indicator := f.Level == "warn"; indicator != Indicator(f) {
+					t.Errorf("%s at level %q: a length is a warning, never a refusal; the rest refuse", f.Rule, f.Level)
 				}
 			}
 		})

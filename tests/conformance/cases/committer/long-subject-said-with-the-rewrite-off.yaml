@@ -1,0 +1,9 @@
+case: committer/long-subject-said-with-the-rewrite-off
+about: "The rewrite turned off, an agent at hand: a subject past its indicator, and nothing else found, is said and passes; no agent is asked."
+given: {repo: basic, config: {roles: {committer: {settings: {rewrite: false}}}}}
+run: {role: committer, event: commit-msg, input: {message: "fix(parser): stop crashing on an empty input file, and name the file read"}, ai: "fake:good-commit-message"}
+expect:
+  status: pass
+  agent-calls: 0
+  applied: []
+  findings: [{rule: subject-length, level: warn, message: "73 characters, past the indicator of 72 (subject-chars): a shorter one reads whole in a log; no agent weighed it"}]

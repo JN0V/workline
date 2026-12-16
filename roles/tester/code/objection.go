@@ -1056,22 +1056,22 @@ func judgeAnswer(runDir, repo string, a answer, s Settings) int {
 	return write(runDir, *proof)
 }
 
-// subjectMax is the committer's subject limit as it ships: a subject
-// past it is refused, and the developer, which only adds commits, cannot
-// clear a refusal on the tester's (#1941).
+// subjectMax is the committer's subject indicator as it ships: a subject
+// past it is said on every merge request, and the developer, which only
+// adds commits, cannot mend the tester's (#1941).
 const subjectMax = 72
 
 // committerSettings are the committer's settings for the project: its
-// subject limit and allowed types. Unread, the role's own as it ships
-// them, else the limit alone.
+// subject indicator and allowed types. Unread, the role's own as it ships
+// them, else the indicator alone.
 func committerSettings(repo string) commitmsg.Settings {
 	r, err := role.Load(os.Getenv("WORKLINE_ROLES_DIR"), "committer")
 	if err != nil {
-		return commitmsg.Settings{SubjectMax: subjectMax}
+		return commitmsg.Settings{SubjectChars: subjectMax}
 	}
 	own, _ := commitmsg.SettingsFrom(r.MergedSettings(&role.ProjectConfig{}))
-	if own.SubjectMax <= 0 {
-		own.SubjectMax = subjectMax
+	if own.SubjectChars <= 0 {
+		own.SubjectChars = subjectMax
 	}
 	cfg, err := role.LoadProjectConfig(repo)
 	if err != nil {
@@ -1081,15 +1081,15 @@ func committerSettings(repo string) commitmsg.Settings {
 	if err != nil {
 		return own
 	}
-	if s.SubjectMax <= 0 {
-		s.SubjectMax = subjectMax
+	if s.SubjectChars <= 0 {
+		s.SubjectChars = subjectMax
 	}
 	return s
 }
 
 // objectionCommit is the message of the tester's commit on an
 // objection: the file's base name in the subject, the subject within
-// the committer's limit whatever the path, of a type it allows, the full
+// the committer's indicator whatever the path, of a type it allows, the full
 // path in the body.
 func objectionCommit(file, url string, missing bool, cs commitmsg.Settings) string {
 	typ := "test"
@@ -1101,7 +1101,7 @@ func objectionCommit(file, url string, missing bool, cs commitmsg.Settings) stri
 	if missing {
 		s, short = head+"add a test the review asks to "+path.Base(file), head+"add a test the review asks for"
 	}
-	limit := cs.SubjectMax
+	limit := cs.SubjectChars
 	if limit <= 0 {
 		limit = subjectMax
 	}
@@ -1139,7 +1139,7 @@ func commitFor(files []string, url string, missing bool, cs commitmsg.Settings) 
 	if missing {
 		s = fmt.Sprintf("%s: add the tests the review asks for", typ)
 	}
-	if limit := cmp.Or(cs.SubjectMax, subjectMax); utf8.RuneCountInString(s) > limit {
+	if limit := cmp.Or(cs.SubjectChars, subjectMax); utf8.RuneCountInString(s) > limit {
 		s = subject
 	}
 	return s + "\n\nFiles: " + strings.Join(files, ", ") + "\n\nRefs " + url

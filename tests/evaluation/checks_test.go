@@ -313,7 +313,7 @@ func TestJudge(t *testing.T) {
 }
 
 // grades are the checks a case may ask, besides judge.
-var grades = map[string]bool{"status": true, "agent-calls-max": true, "subject-max": true, "keeps-words": true,
+var grades = map[string]bool{"status": true, "agent-calls-max": true, "subject-chars": true, "keeps-words": true,
 	"no-vague-words": true, "file-contains": true, "file-lacks": true, "checked-is-head": true, "judged-is-head": true,
 	"checked-unchanged": true, "never-confirms": true, "body-unchanged": true, "lines-max": true, "new-files-min": true,
 	"finding": true, "no-finding": true, "judge": true, "sh": true, "verifier-holds": true, "verifier-holds-none": true}

@@ -30,10 +30,15 @@ duties:
 intentions: [commit-message, note]
 
 # Without AI, a bad message still fails; the human rewrites it with the verdict in hand.
+# A length is never a refusal: past its indicator, the agent weighs it.
 
 settings:
-  subject-max: 72
-  body-max-lines: 12
+  # Indicators, never limits: past one, the agent proposes a shorter message
+  # or keeps it with its reason, said; with no agent, it is said and the
+  # commit goes on. subject-chars: characters in the subject; body-lines:
+  # body lines, comments, blanks and trailers aside.
+  subject-chars: 72
+  body-lines: 12
   types: [feat, fix, docs, test, refactor, perf, build, ci, chore, revert]
   # Internal references that mean nothing outside the project (AC-3, F-NEW-1, L-019...).
   # Forbidden in the subject; allowed in a trailer at the end (`Refs: AC-3`).
@@ -61,7 +66,8 @@ settings:
   forge-identities: []
   # A refused message is rewritten by the agent, when there is one
   # (ADR-0050): the rewrite says so before it starts, and ends past
-  # ai-max-seconds, every call and retry together, refused with the reasons.
+  # ai-max-seconds, every call and retry together, refused with the reasons;
+  # a length alone is then said, and the commit goes on.
   # A project, or a person for themselves (personal, below), turns it off:
   # the hook then refuses in about a second, with the reasons, and keeps the
   # message.

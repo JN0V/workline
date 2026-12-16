@@ -8,7 +8,7 @@ about: >
 given:
   repo: basic
   setup:
-    - "git checkout -qb workline/developer/1 && echo one > one.txt && git add one.txt && git commit -qm 'fix: write the first file of the series, the one the rest of the work depends on'"
+    - "git checkout -qb workline/developer/1 && echo one > one.txt && git add one.txt && git commit -qm 'fix: write the first file of AC-3'"
     - |
       mkdir -p .git/workline/merge-requests && cat > .git/workline/merge-requests/1.md <<'MR'
       ---

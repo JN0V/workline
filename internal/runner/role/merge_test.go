@@ -126,9 +126,9 @@ func TestMergeSettingsSharesNothing(t *testing.T) {
 }
 
 func TestMergedSettingsWithoutProjectSettings(t *testing.T) {
-	r := &Role{Name: "committer", Settings: map[string]any{"subject-max": 72}}
+	r := &Role{Name: "committer", Settings: map[string]any{"subject-chars": 72}}
 	got := r.MergedSettings(&ProjectConfig{})
-	if !reflect.DeepEqual(got, map[string]any{"subject-max": 72}) {
+	if !reflect.DeepEqual(got, map[string]any{"subject-chars": 72}) {
 		t.Errorf("got %v", got)
 	}
 }
@@ -215,8 +215,8 @@ func TestMergedSettingsProjectDefault(t *testing.T) {
 			}
 		})
 	}
-	plain := &Role{Name: "committer", Settings: map[string]any{"subject-max": 72}}
-	if got := plain.MergedSettings(&ProjectConfig{Autonomy: "enterprising"}); !reflect.DeepEqual(got, map[string]any{"subject-max": 72}) {
+	plain := &Role{Name: "committer", Settings: map[string]any{"subject-chars": 72}}
+	if got := plain.MergedSettings(&ProjectConfig{Autonomy: "enterprising"}); !reflect.DeepEqual(got, map[string]any{"subject-chars": 72}) {
 		t.Errorf("a role with no levels took the project's default: %v", got)
 	}
 }

@@ -6,6 +6,7 @@ package committer
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -53,7 +54,7 @@ func Pre(runDir, repo string) int {
 	if err != nil {
 		return fail(err)
 	}
-	secrets = append(secrets, who...)
+	secrets = append(append(secrets, who...), goneSaid(runDir)...)
 	var advisories, blocking []verdict.Finding
 	for _, f := range secrets {
 		if f.Level == "warn" {
@@ -84,10 +85,15 @@ func Pre(runDir, repo string) int {
 		}
 		return 10
 	}
+	counted := !slices.ContainsFunc(findings, func(f verdict.Finding) bool { return !commitmsg.Indicator(f) })
 	if !s.Rewrite {
 		// The agent's rewrite turned off (ADR-0050): the person rewrites,
-		// the reasons in hand, their message kept.
-		v := verdict.Verdict{Status: verdict.Block, Summary: "rewrite the commit message", Findings: append(findings, advisories...)}
+		// the reasons in hand, their message kept. A length past its
+		// indicator alone is said, and the commit goes on.
+		v := verdict.Verdict{Status: verdict.Block, Summary: "rewrite the commit message", Findings: append(unweighed(findings), advisories...)}
+		if counted {
+			v.Status, v.Summary = verdict.Pass, "the message passes; its length is said, no agent weighed it"
+		}
 		if err := verdict.Write(filepath.Join(runDir, "out", "verdict.yaml"), &v); err != nil {
 			return fail(err)
 		}
@@ -96,15 +102,23 @@ func Pre(runDir, repo string) int {
 	if err := writeYAML(filepath.Join(runDir, "in", "findings.yaml"), findings); err != nil {
 		return fail(err)
 	}
-	if said := rewriting(os.Getenv("WORKLINE_AI"), s.AIMaxSeconds); said != "" {
+	if said := rewriting(os.Getenv("WORKLINE_AI"), s.AIMaxSeconds, counted); said != "" {
 		fmt.Fprintln(os.Stderr, said) // before the wait, not after it
 	}
 	stat, _ := exec.Command("git", "-C", repo, "-c", "core.quotePath=off", "diff", "--cached", "--stat").Output()
 	diff, _ := exec.Command("git", "-C", repo, "-c", "core.quotePath=off", "diff", "--cached", "--unified=2").Output()
 	var task strings.Builder
-	fmt.Fprintf(&task, "This commit message was refused:\n\n```\n%s\n```\n\nWhy:\n", msg)
+	if counted {
+		fmt.Fprintf(&task, "This commit message is past the project's indicators, and nothing else was found:\n\n```\n%s\n```\n\nWhat was found:\n", msg)
+	} else {
+		fmt.Fprintf(&task, "This commit message was refused:\n\n```\n%s\n```\n\nWhy:\n", msg)
+	}
 	for _, f := range findings {
 		fmt.Fprintf(&task, "- %s: %s\n", f.Rule, f.Message)
+	}
+	if slices.ContainsFunc(findings, commitmsg.Indicator) {
+		task.WriteString("\nA length past its indicator never refuses a commit: weigh it. Propose a shorter message that says the same, " +
+			"or keep the length and give your reason in a `note` (with your `commit-message`, if something else needs rewriting).\n")
 	}
 	fmt.Fprintf(&task, "\nStaged changes:\n\n```\n%s```\n\n```diff\n%s```\n", stat, capText(string(diff), maxDiff))
 	if len(diff) > maxDiff {
@@ -131,66 +145,73 @@ func Post(runDir, repo string) int {
 	if err != nil {
 		return fail(err)
 	}
-	messages := 0
-	for _, in := range intents {
-		if in.Kind == "commit-message" {
-			messages++
-		}
-	}
-	if messages > 1 {
-		return write(runDir, verdict.Verdict{Status: verdict.Block, Summary: "one commit, one message",
-			Findings: []verdict.Finding{{Rule: "several-messages", Where: "proposal",
-				Message: fmt.Sprintf("%d messages were proposed for one commit; to split it, return a note saying how", messages)}}})
-	}
+	var messages, notes []string
 	for _, in := range intents {
 		switch in.Kind {
 		case "commit-message":
 			msg, _ := in.Value.(string)
-			checked, err := commitmsg.Check(msg, s)
-			if err != nil {
-				return fail(err)
-			}
-			var findings []verdict.Finding
-			for _, f := range checked {
-				if f.Rule != "possible-internal-code" { // the agent judged it: kept, a public name
-					findings = append(findings, f)
-				}
-			}
-			findings = append(findings, commitmsg.KeepsHeader(original, msg, s)...)
-			said, err := MessageLeaks(repo, []Message{{Text: msg}})
-			if err != nil {
-				return fail(err)
-			}
-			findings = append(findings, said...)
-			kept := map[string]bool{}
-			for _, t := range Trailers(msg) {
-				kept[t] = true
-			}
-			for _, t := range Trailers(original) {
-				if !kept[t] {
-					findings = append(findings, verdict.Finding{Rule: "trailer-dropped", Where: "trailers",
-						Message: fmt.Sprintf("the rewrite dropped %q, or did not keep it on its own line in the last paragraph; trailers are kept as written", t)})
-				}
-			}
-			// workline's own trailers say who made or rewrote a commit:
-			// the engine writes them, never the agent (ADR-0046).
-			had := map[string]bool{}
-			for _, l := range ownLines(original) {
-				had[l] = true
-			}
-			for _, l := range ownLines(msg) {
-				if !had[l] {
-					findings = append(findings, verdict.Finding{Rule: "trailer-added", Where: "trailers",
-						Message: fmt.Sprintf("the rewrite added %q; workline's own trailers are the engine's to write", l)})
-				}
-			}
-			if len(findings) > 0 {
-				return write(runDir, verdict.Verdict{Status: verdict.Block, Summary: "the rewritten message still fails", Findings: findings})
-			}
-			return write(runDir, verdict.Verdict{Status: verdict.Pass, Summary: "message rewritten"})
+			messages = append(messages, msg)
 		case "note":
-			return write(runDir, verdict.Verdict{Status: verdict.Human, Summary: fmt.Sprint(in.Value)})
+			notes = append(notes, strings.TrimSpace(fmt.Sprint(in.Value)))
 		}
+	}
+	// One commit carries one message: not a count, a fact of git. Which
+	// of them is the agent's to say, asked again once (promote-after).
+	if len(messages) > 1 {
+		return write(runDir, verdict.Verdict{Status: verdict.Block, Summary: "one commit, one message",
+			Findings: []verdict.Finding{{Rule: "several-messages", Where: "proposal",
+				Message: fmt.Sprintf("%d messages were proposed for one commit; to split it, return a note saying how", len(messages))}}})
+	}
+	// The agent's note, beside a length it kept, is its reason.
+	why := strings.Join(notes, " ")
+	if len(messages) == 1 {
+		msg := messages[0]
+		checked, err := commitmsg.Check(msg, s)
+		if err != nil {
+			return fail(err)
+		}
+		var findings []verdict.Finding
+		for _, f := range checked {
+			switch {
+			case f.Rule == "possible-internal-code": // the agent judged it: kept, a public name
+			case commitmsg.Indicator(f):
+				findings = append(findings, kept(f, why))
+			default:
+				findings = append(findings, f)
+			}
+		}
+		findings = append(findings, commitmsg.KeepsHeader(original, msg, s)...)
+		said, err := MessageLeaks(repo, []Message{{Text: msg}})
+		if err != nil {
+			return fail(err)
+		}
+		findings = append(findings, said...)
+		carried := map[string]bool{}
+		for _, t := range Trailers(msg) {
+			carried[t] = true
+		}
+		for _, t := range Trailers(original) {
+			if !carried[t] {
+				findings = append(findings, verdict.Finding{Rule: "trailer-dropped", Where: "trailers",
+					Message: fmt.Sprintf("the rewrite dropped %q, or did not keep it on its own line in the last paragraph; trailers are kept as written", t)})
+			}
+		}
+		// workline's own trailers say who made or rewrote a commit:
+		// the engine writes them, never the agent (ADR-0046).
+		had := map[string]bool{}
+		for _, l := range ownLines(original) {
+			had[l] = true
+		}
+		for _, l := range ownLines(msg) {
+			if !had[l] {
+				findings = append(findings, verdict.Finding{Rule: "trailer-added", Where: "trailers",
+					Message: fmt.Sprintf("the rewrite added %q; workline's own trailers are the engine's to write", l)})
+			}
+		}
+		if slices.ContainsFunc(findings, func(f verdict.Finding) bool { return f.Level != "warn" }) {
+			return write(runDir, verdict.Verdict{Status: verdict.Block, Summary: "the rewritten message still fails", Findings: findings})
+		}
+		return write(runDir, verdict.Verdict{Status: verdict.Pass, Summary: "message rewritten", Findings: findings})
 	}
 	var findings []verdict.Finding
 	if data, err := os.ReadFile(filepath.Join(runDir, "in", "findings.yaml")); err == nil {
@@ -198,7 +219,69 @@ func Post(runDir, repo string) int {
 			return fail(err)
 		}
 	}
-	return write(runDir, verdict.Verdict{Status: verdict.Block, Summary: "rewrite the commit message", Findings: findings})
+	counted := !slices.ContainsFunc(findings, func(f verdict.Finding) bool { return !commitmsg.Indicator(f) })
+	switch {
+	case len(notes) > 0 && counted:
+		// Only a length was found, and the agent keeps it: its reason said.
+		for i := range findings {
+			findings[i] = kept(findings[i], why)
+		}
+		return write(runDir, verdict.Verdict{Status: verdict.Pass, Summary: "the message is kept as written, its length weighed by the agent", Findings: findings})
+	case len(notes) > 0:
+		return write(runDir, verdict.Verdict{Status: verdict.Human, Summary: why})
+	case counted:
+		return write(runDir, verdict.Verdict{Status: verdict.Pass, Summary: "the message passes; its length is said, no agent weighed it", Findings: unweighed(findings)})
+	}
+	return write(runDir, verdict.Verdict{Status: verdict.Block, Summary: "rewrite the commit message", Findings: unweighed(findings)})
+}
+
+// kept is a length past its indicator the agent's message keeps, said
+// with the reason the agent gave.
+func kept(f verdict.Finding, why string) verdict.Finding {
+	f.Level = "warn"
+	if why == "" {
+		f.Message += "; the agent's message keeps it, no reason given"
+	} else {
+		f.Message += "; the agent keeps it: " + why
+	}
+	return f
+}
+
+// unweighed says, on each length past its indicator, that no agent
+// weighed it; the other findings are left as they are.
+func unweighed(findings []verdict.Finding) []verdict.Finding {
+	out := slices.Clone(findings)
+	for i := range out {
+		if commitmsg.Indicator(out[i]) {
+			out[i].Level = "warn"
+			out[i].Message += "; no agent weighed it"
+		}
+	}
+	return out
+}
+
+// goneSettings are the settings the role no longer reads, each with why:
+// a project still setting one is told so (principle 12).
+var goneSettings = map[string]string{
+	"subject-max":    "a subject's length is an indicator, subject-chars, which never refuses a commit on its own",
+	"body-max-lines": "a body's length is an indicator, body-lines, which never refuses a commit on its own",
+}
+
+// goneSaid says each setting of the run the role no longer reads.
+func goneSaid(runDir string) []verdict.Finding {
+	m := map[string]any{}
+	data, err := os.ReadFile(filepath.Join(runDir, "in", "settings.json"))
+	if err != nil || json.Unmarshal(data, &m) != nil {
+		return nil
+	}
+	var out []verdict.Finding
+	for _, name := range slices.Sorted(maps.Keys(goneSettings)) {
+		if _, set := m[name]; set {
+			out = append(out, verdict.Finding{Rule: "setting-gone", Level: "warn",
+				Message: name + " is no longer read: " + goneSettings[name] + "; take it off the project's settings"})
+		}
+	}
+	return out
 }
 
 func load(runDir string) (commitmsg.Settings, string, error) {
@@ -331,8 +414,10 @@ func checkRange(runDir, repo, rng string) int {
 		}
 		for _, x := range f {
 			x.Where = "commit " + hash + ", " + x.Where
-			if x.Rule == "possible-internal-code" {
-				x.Level = "warn" // judged when it was committed, by an agent or a person
+			// A possible code was judged when it was committed, by an agent
+			// or a person; a length is an indicator: both said.
+			if x.Rule == "possible-internal-code" || commitmsg.Indicator(x) {
+				x.Level = "warn"
 				advisories = append(advisories, x)
 				continue
 			}
@@ -347,7 +432,7 @@ func checkRange(runDir, repo, rng string) int {
 	if err != nil {
 		return fail(err)
 	}
-	secrets = append(secrets, who...)
+	secrets = append(append(secrets, who...), goneSaid(runDir)...)
 	title, only := squashed(repo, rng, s)
 	v := verdict.Verdict{Status: verdict.Pass, Summary: "every commit message is clear"}
 	if only && len(findings) > 0 {
@@ -433,8 +518,8 @@ func squashed(repo, rng string, s commitmsg.Settings) (found []verdict.Finding, 
 		}
 	}
 	room := s
-	if s.SubjectMax > 0 {
-		room.SubjectMax = s.SubjectMax - utf8.RuneCountInString(how.Suffix)
+	if s.SubjectChars > 0 {
+		room.SubjectChars = s.SubjectChars - utf8.RuneCountInString(how.Suffix)
 	}
 	found, err = commitmsg.Check(subject, room)
 	if err != nil {
@@ -443,8 +528,8 @@ func squashed(repo, rng string, s commitmsg.Settings) (found []verdict.Finding, 
 	for i := range found {
 		found[i].Where = where
 		switch found[i].Rule {
-		case "subject-length":
-			found[i].Message = fmt.Sprintf("the squash lands %q: %d characters, over the limit of %d", subject+how.Suffix, utf8.RuneCountInString(subject+how.Suffix), s.SubjectMax)
+		case "subject-length": // an indicator, said: no agent weighs a title
+			found[i].Message = fmt.Sprintf("the squash lands %q: %d characters, past the indicator of %d (subject-chars); said, not blocked: shorten the title if it reads better", subject+how.Suffix, utf8.RuneCountInString(subject+how.Suffix), s.SubjectChars)
 		case "possible-internal-code":
 			found[i].Level = "warn" // as on commits already made: said
 		}
@@ -453,14 +538,18 @@ func squashed(repo, rng string, s commitmsg.Settings) (found []verdict.Finding, 
 }
 
 // rewriting is what the hook says before the agent rewrites a refused
-// message, while the person waits: which agent, and how long at most.
-// Nothing when no agent is asked.
-func rewriting(ai string, seconds int) string {
+// message, or weighs one past its indicators alone (counted), while the
+// person waits: which agent, and how long at most. Nothing when no agent
+// is asked.
+func rewriting(ai string, seconds int, counted bool) string {
 	if ai == "" || ai == "none" {
 		return ""
 	}
 	name, _, _ := strings.Cut(ai, ":")
 	said := fmt.Sprintf("workline committer: the message is refused; the agent (%s) rewrites it", name)
+	if counted {
+		said = fmt.Sprintf("workline committer: the message is past its indicators; the agent (%s) weighs it", name)
+	}
 	if seconds > 0 {
 		said += fmt.Sprintf(", %d s at most", seconds)
 	}
