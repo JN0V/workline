@@ -276,6 +276,7 @@ bypass-allowed	doctor	internal/machine/doctor/guard.go
 bypass-no-ruleset	doctor	internal/machine/doctor/guard.go
 bypass-unread	doctor	internal/machine/doctor/guard.go
 guarded-list	doctor	internal/machine/doctor/guard.go
+guarded-list-catch-all	doctor	internal/machine/doctor/guard.go
 guarded-list-none	doctor	internal/machine/doctor/guard.go
 guarded-list-read-past	doctor	internal/machine/doctor/guard.go
 no-bypass	doctor	internal/machine/doctor/guard.go
