@@ -149,24 +149,45 @@ scored against, so no judge reading a case sees it:
 
 - a file of the repository names a held-out case, by its id
   (`wl-NNNN`, `dc-NNN`, its file's name up to the number; in capitals
-  too, or after `_`) or its source.
-  Read: every file, code and its comments, tests, conformance cases,
-  prompts, skills, workflows, the config, ADRs and a role's pages.
-  Not read, the whole list (`sealExempt`): `.git` and `.claude` at the
-  root, the set itself, `results.tsv`, `docs/research/` and this page,
-  which records the moves; a replay case (`replay/<role>/`) may name a
-  case held out of another role, never of its own.
+  too, after `_`, or before a mark such as ’ or —) or its source.
+  `<role>/wl-NNNN` names that role's case alone: it is a leak only for
+  a case held out of that role, so a tuned case may be named whole when
+  another role's case of the same item is held out.
+  Read: every file git lists (tracked, or new and not ignored), code
+  and its comments, tests, conformance cases, prompts, skills,
+  workflows, the config, ADRs and a role's pages.
+  Not read, the whole list (`sealExempt`): `.git`, `.claude` and
+  `.heldout-tmp` at the root, the set itself, `results.tsv`,
+  `docs/research/` and this page, which records the moves; a replay
+  case (`replay/<role>/`) may name a case held out of another role,
+  never of its own.
   `TestSealLeaksPlanted` proves it on a planted tree;
-- a file of a role's own names the workline item a case held out of
-  that role comes from, by its number: `#NNNN`, `issues/NNNN`,
-  `pull/NNNN`, not another repository's. A role's own: `roles/<role>/`
-  (its prompts, code, settings and pages), `tests/conformance/cases/<role>/`,
-  `tests/evaluation/cases/<role>/` and `replay/<role>/`. A fix written
-  from a case's point cites its item so, never its id. Not read so: the
-  engine's files and another role's, nor DomoticsCore's numbers. The
-  citations read and ruled harmless are listed in the test
-  (`sealAllowed`, empty today), each with its reason; one that names
-  nothing held out any more fails. `TestSealItemsPlanted` proves it on a planted tree;
+- a file names, by its number (`#NNNN`, `issues/NNNN`, `pull/NNNN`, in
+  any typography: `**#NNNN**`, `PR#NNNN`, a link in any case), the
+  workline item a held-out case comes from:
+  - a file of the role's own: `roles/<role>/` (its prompts, code,
+    settings and pages), `tests/conformance/cases/<role>/`,
+    `tests/evaluation/cases/<role>/` and `replay/<role>/`, for a case
+    held out of that role;
+  - a file of the engine (`internal/`) or a skill (`skills/`), for a
+    case held out of any role.
+  A fix written from a case's point cites its item so, never its id.
+  A number is another repository's only when what stands before it
+  says so: `<owner>/<repo>#N` or a GitHub link to a repository not
+  workline. Not read so: another role's files, the fixtures, nor
+  DomoticsCore's numbers. The citations read and ruled harmless are
+  listed in the test (`sealAllowed`), each with its reason; one that
+  names nothing held out any more fails. `TestSealItemsPlanted` proves
+  it on a planted tree;
+  - the engine's own implementation of four held-out items, written
+    before their cases were frozen, not a fix from the role's graded
+    answer, is allowed (the owner, 2026-12-16: the four cases stay
+    held out): product owner wl-1549, wl-1665 and wl-2572, tester
+    wl-2659, each file listed;
+  - the engine's note on sandbox files at the root cites the item of
+    reviewer wl-2685, from the developer's fix written from that
+    item's developer case (moved to the tune set): allowed until the
+    owner rules on it (2026-12-16);
 - a tuning case of a role (`replay/<role>/`, `cases/<role>/`) comes
   from the same item as a held-out case of that role;
 - the judge's material for a case holds its provenance's comment or its

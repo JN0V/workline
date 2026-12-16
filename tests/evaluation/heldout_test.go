@@ -13,7 +13,6 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
-	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -27,6 +26,7 @@ import (
 	"testing"
 	"time"
 	"unicode"
+	"unicode/utf8"
 
 	"go.yaml.in/yaml/v3"
 
@@ -217,10 +217,11 @@ func TestHeldOutCasesLoad(t *testing.T) {
 }
 
 // TestHeldOutSealed: no file of the repository names a held-out case, by
-// its id (wl-NNNN, dc-NNN) or its source, but those sealExempt lists; no
-// file of a role's own (sealRole) names the item of a case held out of
-// that role by its number (#NNNN, issues/NNNN, pull/NNNN), but those
-// sealAllowed lists; no tuning case of a role comes from the pull request
+// its id (wl-NNNN, dc-NNN; <role>/wl-NNNN only for a role it is held out
+// of) or its source, but those sealExempt lists; no file of a role's own
+// (sealRole) names the item of a case held out of that role by its number
+// (#NNNN, issues/NNNN, pull/NNNN), nor a file of the engine or a skill
+// (sealShared) that of any role's, but those sealAllowed lists; no tuning case of a role comes from the pull request
 // or issue a held-out case of that role comes from; and the judge's
 // material for a case holds neither its provenance nor its reference.
 func TestHeldOutSealed(t *testing.T) {
@@ -243,7 +244,10 @@ func TestHeldOutSealed(t *testing.T) {
 			}
 		}
 	}
-	leaks, unused := sealLeaks("../..", marks, items, sealAllowed)
+	leaks, unused, err := sealLeaks("../..", marks, items, sealAllowed)
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, leak := range leaks {
 		t.Error(leak)
 	}
@@ -286,39 +290,82 @@ func TestHeldOutSealed(t *testing.T) {
 // name, reviewer_wl-1-x); caseIDs checks that no letter follows.
 var heldOutID = regexp.MustCompile(`(?i)(?:^|[^a-z0-9])((?:wl|dc)-[0-9]+)`)
 
-// caseIDs is each case id text names, in lower case.
-func caseIDs(text string) map[string]bool {
-	ids := map[string]bool{}
+// caseIDs is each case id text names, in lower case, with the role each
+// mention qualifies it by: "<role>/wl-N" names that role's case, "" a
+// mention with no role (any role's case). A letter or digit after the id,
+// in any script, makes it no id (wl-10x, wl-1é); a mark (’, —, …, ») does
+// not.
+func caseIDs(text string) map[string][]string {
+	ids := map[string][]string{}
 	for _, m := range heldOutID.FindAllStringSubmatchIndex(text, -1) {
-		if end := m[3]; end < len(text) && unicode.IsLetter(rune(text[end])) {
-			continue // wl-10x: no id
+		if end := m[3]; end < len(text) {
+			if r, _ := utf8.DecodeRuneInString(text[end:]); unicode.IsLetter(r) || unicode.IsDigit(r) {
+				continue // wl-10x: no id
+			}
 		}
-		ids[strings.ToLower(text[m[2]:m[3]])] = true
+		id := strings.ToLower(text[m[2]:m[3]])
+		ids[id] = append(ids[id], idRole(text, m[2]))
 	}
 	return ids
 }
 
-// itemRef is an item of a forge named by its number: #NNNN, issues/NNNN,
-// pull/NNNN, and what stands before it on the same word.
-var itemRef = regexp.MustCompile(`([^\s()\[\]<>"'` + "`" + `]*?)(?:#|\bissues/|\bpull/)([0-9]+)\b`)
+// idRole is the role a mention of an id starting at start qualifies it
+// by, "<role>/wl-N", one of the roles with held-out cases; "" for none.
+func idRole(text string, start int) string {
+	if start == 0 || text[start-1] != '/' {
+		return ""
+	}
+	i := start - 1
+	for i > 0 && (text[i-1] == '-' || text[i-1] >= 'a' && text[i-1] <= 'z' || text[i-1] >= 'A' && text[i-1] <= 'Z') {
+		i--
+	}
+	if role := strings.ToLower(text[i : start-1]); heldOutRoles[role] {
+		return role
+	}
+	return ""
+}
 
-// itemNumbers is each workline item text names by its number: not one of
-// another repository (github.com/JN0V/DomoticsCore/pull/12,
-// DomoticsCore#12).
+// namesHeld: of an id's mentions, one names the case held out of role:
+// it names no role, or that one.
+func namesHeld(mentions []string, role string) bool {
+	return slices.Contains(mentions, "") || slices.Contains(mentions, role)
+}
+
+// itemRef is an item of a forge named by its number: #NNNN, issues/NNNN,
+// pull/NNNN, and what stands before it on the same word; a number a
+// letter or "-" follows is no item (a heading's anchor, x.md#7-y).
+var itemRef = regexp.MustCompile(`([^\s()\[\]<>"'` + "`" + `]*?)(?:#|\bissues/|\bpull/)([0-9]+)(?:[^0-9A-Za-z-]|$)`)
+
+// otherRepo is "<owner>/<repo>" ending what stands before a #NNNN.
+var otherRepo = regexp.MustCompile(`(?:^|[^A-Za-z0-9_.-])[A-Za-z0-9_.-]+/([A-Za-z0-9_.-]+)$`)
+
+// itemNumbers is each workline item text names by its number. A number is
+// skipped only when what stands before it names another repository: a
+// github.com path to a repository not workline (github.com/JN0V/DomoticsCore/pull/12,
+// api.github.com/repos/o/r/issues/12), or "<owner>/<repo>#12" with
+// another repo; in either case. Anything else is workline's: #12, **#12**,
+// PR#12, issue#12, {#12}, workline#12, ../pull/12.
 func itemNumbers(text string) map[string]bool {
 	nums := map[string]bool{}
 	for _, m := range itemRef.FindAllStringSubmatch(text, -1) {
-		before := m[1]
-		if _, path, ok := strings.Cut(before, "github.com/"); ok {
-			if parts := strings.Split(path, "/"); len(parts) < 2 || parts[1] != "workline" {
-				continue
-			}
-		} else if before != "" && !strings.HasSuffix(before, "workline") && !strings.HasSuffix(before, "/") {
-			continue
+		if !otherRepoItem(m[1]) {
+			nums[m[2]] = true
 		}
-		nums[m[2]] = true
 	}
 	return nums
+}
+
+// otherRepoItem: before, what stands before an item's number, names
+// another repository than workline.
+func otherRepoItem(before string) bool {
+	before = strings.TrimLeft(before, "*_:{")
+	lower := strings.ToLower(before)
+	if _, path, ok := strings.Cut(lower, "github.com/"); ok {
+		parts := strings.Split(strings.TrimPrefix(path, "repos/"), "/")
+		return len(parts) >= 2 && parts[1] != "" && parts[1] != "workline"
+	}
+	m := otherRepo.FindStringSubmatch(lower)
+	return m != nil && m[1] != "workline"
 }
 
 // sealRole is the role whose own a file is, "" for none: its folder
@@ -334,67 +381,106 @@ func sealRole(rel string) string {
 	return ""
 }
 
-// sealAllowed: a citation of a held-out item's number in its role's own
-// files, read and ruled harmless, "<file>#<number>": why. A fix written
-// from the case's point is never one: the case moves to the tune set.
-var sealAllowed = map[string]string{}
+// sealShared: a file every role is built from, the engine (internal/) or
+// a skill (skills/): the item of a case held out of any role is read
+// there.
+func sealShared(rel string) bool {
+	return strings.HasPrefix(rel, "internal/") || strings.HasPrefix(rel, "skills/")
+}
 
-// sealLeaks lists each file under root, outside what sealExempt lists,
-// that names a held-out case: one of marks, a case's id or its source,
-// each to the held-out files (heldout/<role>/<name>.yaml) it names; or,
-// in a role's own files, the number of an item one of its held-out cases
-// comes from, items (role, number: files), but those allowed lists. It
-// says too each of allowed that matched nothing.
-func sealLeaks(root string, marks map[string][]string, items map[string]map[string][]string, allowed map[string]string) (leaks, unused []string) {
+// itemOwn is the item's own implementation, written before its case was
+// frozen: the engine's code that the issue asked for, which cites it.
+const itemOwn = "the item's own implementation, written before the case was frozen, not a fix from the role's graded answer"
+
+// sealAllowed: a citation of a held-out item's number in its role's own
+// files or the engine's, read and ruled harmless, "<file>#<number>": why.
+// A fix written from the case's point is never one: the case moves to the
+// tune set.
+var sealAllowed = map[string]string{
+	// the product owner's case of #1549 (the owner, 2026-12-16: kept held out)
+	"internal/line/states/backlog_due.go#1549":      itemOwn,
+	"internal/line/states/backlog_due_test.go#1549": itemOwn,
+	"internal/line/states/ready_below_test.go#1549": itemOwn,
+	"internal/line/states/room.go#1549":             itemOwn,
+	"internal/line/states/routing/timed.go#1549":    itemOwn,
+	// the product owner's case of #1665 (the same)
+	"internal/line/states/tick/tick_test.go#1665": itemOwn,
+	// the product owner's case of #2572 (the same)
+	"internal/forge/describe_test.go#2572":       itemOwn,
+	"internal/forge/forge.go#2572":               itemOwn,
+	"internal/line/issue/devmark/record.go#2572": itemOwn,
+	"internal/runner/apply.go#2572":              itemOwn,
+	"internal/runner/ownbranch.go#2572":          itemOwn,
+	// the tester's case of #2659 (the same)
+	"internal/forge/github_merge.go#2659":      itemOwn,
+	"internal/forge/github_merge_test.go#2659": itemOwn,
+	"internal/forge/merge.go#2659":             itemOwn,
+	"internal/line/landing/merge.go#2659":      itemOwn,
+	// the reviewer's case of #2685: found 2026-12-16, for the owner to rule on.
+	"internal/runner/agent/claude.go#2685": "the developer's fix of sandbox files at the root (#2769), written from the developer's case of this item, since moved to the tune set; it changes no input the reviewer's case replays. Awaits the owner's ruling",
+}
+
+// sealLeaks lists each file of the repository at root (tracked, or
+// untracked and not ignored: git ls-files), outside what sealExempt
+// lists, that names a held-out case: one of marks, a case's id or its
+// source, each to the held-out files (heldout/<role>/<name>.yaml) it
+// names; or, in a role's own files, the number of an item one of its
+// held-out cases comes from, items (role, number: files), in the
+// engine's and the skills' the item of any role's held-out case, but
+// those allowed lists. It says too each of allowed that matched nothing.
+func sealLeaks(root string, marks map[string][]string, items map[string]map[string][]string, allowed map[string]string) (leaks, unused []string, err error) {
+	out, err := exec.Command("git", "-C", root, "ls-files", "-z", "--cached", "--others", "--exclude-standard").Output()
+	if err != nil {
+		return nil, nil, fmt.Errorf("the seal reads the repository's files with git ls-files: %v", err)
+	}
+	shared := map[string][]string{}
+	for _, own := range items {
+		for n, files := range own {
+			shared[n] = append(shared[n], files...)
+		}
+	}
 	used := map[string]bool{}
-	_ = filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
+	seen := map[string]bool{}
+	for _, rel := range strings.Split(string(out), "\x00") {
+		if rel == "" || seen[rel] || sealExempt(rel) {
+			continue
+		}
+		seen[rel] = true // a file in conflict is listed once a stage
+		data, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(rel)))
 		if err != nil {
-			return nil
-		}
-		rel, _ := filepath.Rel(root, path)
-		rel = filepath.ToSlash(rel)
-		if rel != "." && sealExempt(rel, d.IsDir()) {
-			if d.IsDir() {
-				return filepath.SkipDir
-			}
-			return nil
-		}
-		if d.IsDir() {
-			return nil
-		}
-		data, err := os.ReadFile(path)
-		if err != nil {
-			return nil
+			continue // deleted from the tree, not yet from the index
 		}
 		text := string(data)
 		ids := caseIDs(text)
 		for mark, files := range marks {
-			named := ids[mark]
-			if strings.Contains(mark, "/") { // a source, a link
-				named = strings.Contains(text, mark)
-			}
-			if !named {
-				continue
-			}
 			for _, f := range files {
-				if !tuneRecord(rel, filepath.Base(filepath.Dir(f))) {
+				role := filepath.Base(filepath.Dir(f))
+				named := namesHeld(ids[mark], role)
+				if strings.Contains(mark, "/") { // a source, a link
+					named = strings.Contains(text, mark)
+				}
+				if named && !tuneRecord(rel, role) {
 					leaks = append(leaks, fmt.Sprintf("%s names the held-out case %s (%q)", rel, f, mark))
 				}
 			}
 		}
-		if own := items[sealRole(rel)]; own != nil {
-			for n := range itemNumbers(text) {
-				if allowed[rel+"#"+n] != "" {
-					used[rel+"#"+n] = true
-					continue
-				}
-				for _, f := range own[n] {
-					leaks = append(leaks, fmt.Sprintf("%s names the item of its role's held-out case %s (#%s)", rel, f, n))
-				}
+		own, whose := items[sealRole(rel)], "its role's held-out case"
+		if sealShared(rel) {
+			own, whose = shared, "the held-out case"
+		}
+		if own == nil {
+			continue
+		}
+		for n := range itemNumbers(text) {
+			if allowed[rel+"#"+n] != "" {
+				used[rel+"#"+n] = true
+				continue
+			}
+			for _, f := range own[n] {
+				leaks = append(leaks, fmt.Sprintf("%s names the item of %s %s (#%s)", rel, whose, f, n))
 			}
 		}
-		return nil
-	})
+	}
 	for a := range allowed {
 		if !used[a] {
 			unused = append(unused, a)
@@ -402,13 +488,15 @@ func sealLeaks(root string, marks map[string][]string, items map[string]map[stri
 	}
 	sort.Strings(leaks)
 	sort.Strings(unused)
-	return leaks, unused
+	return leaks, unused, nil
 }
 
 // sealExempt: what may name a held-out case, the whole list (rel in
 // slashes, from the repository's root):
 //   - not the repository's files: .git (history), .claude (other
-//     checkouts), at the root;
+//     checkouts), .heldout-tmp (TestHeldOutReachesItsRole's cases, left
+//     when it is stopped), at the root; what git ignores, and is not
+//     tracked (a build, a run's leftovers), is never read;
 //   - the set itself, tests/evaluation/heldout/;
 //   - the scores kept, tests/evaluation/results.tsv;
 //   - the findings, docs/research/;
@@ -417,9 +505,11 @@ func sealLeaks(root string, marks map[string][]string, items map[string]map[stri
 //
 // Every other file is read: code and its comments, tests, prompts,
 // skills, workflows, the config, cases, ADRs and a role's pages.
-func sealExempt(rel string, dir bool) bool {
-	if dir {
-		return slices.Contains([]string{".git", ".claude", "tests/evaluation/heldout", "docs/research"}, rel)
+func sealExempt(rel string) bool {
+	for _, dir := range []string{".git", ".claude", ".heldout-tmp", "tests/evaluation/heldout", "docs/research"} {
+		if strings.HasPrefix(rel, dir+"/") {
+			return true
+		}
 	}
 	return rel == "tests/evaluation/results.tsv" || rel == "docs/spec/conformance/heldout.md"
 }
@@ -549,10 +639,12 @@ func TestReadHeldOutRefusesAGrade(t *testing.T) {
 // TestSealLeaksPlanted: given a held-out reviewer case's id, wl-1,
 // planted in a role's prompt, a skill, a workflow, the config, a code
 // comment, a test, a conformance case, an ADR, a role's README and a
-// reviewer's replay case, in capitals or after "_" too, and its source
-// in an engine file, when the seal reads the tree, then each is a leak;
-// in what sealExempt lists, a developer's replay case, or beside another
-// id (wl-12, wl-10x, owl-1), none is.
+// reviewer's replay case, in capitals or after "_" too, before a mark
+// (’ — … ») or qualified by its own role (reviewer/wl-1-x), and its
+// source in an engine file, when the seal reads the tree, then each is a
+// leak; in what sealExempt lists, a developer's replay case, a file git
+// ignores, a stopped run's leftover, beside another id (wl-12, wl-10x, wl-1é, owl-1), or qualified
+// by a role it is not held out of (developer/wl-1-x), none is.
 func TestSealLeaksPlanted(t *testing.T) {
 	root := t.TempDir()
 	const id, source = "as on wl-1, (wl-1-x)\n", "https://github.com/JN0V/workline/pull/1#issuecomment-9"
@@ -573,7 +665,18 @@ func TestSealLeaksPlanted(t *testing.T) {
 		"roles/reviewer/prompts/upper.md":                   {"WL-1 in capitals\n", true},
 		"docs/adr/0002-x.md":                                {"kept as reviewer_wl-1-x-17.md\n", true},
 		"internal/forge/source.go":                          {"// " + source + "\n", true},
-		"roles/reviewer/prompts/near.md":                    {"wl-12, wl-10x, owl-1, xwl-1\n", false},
+		"roles/reviewer/prompts/near.md":                    {"wl-12, wl-10x, wl-1é, owl-1, xwl-1\n", false},
+		"docs/adr/0003-quote.md":                            {"as wl-1’s point said\n", true},
+		"docs/adr/0004-dash.md":                             {"wl-1—the fix\n", true},
+		"docs/adr/0005-ellipsis.md":                         {"see wl-1…\n", true},
+		"docs/adr/0006-guillemets.md":                       {"«wl-1»\n", true},
+		"docs/adr/0007-own-role.md":                         {"the case reviewer/wl-1-x\n", true},
+		"docs/adr/0008-no-role.md":                          {"the case kept/wl-1-x\n", true},
+		"docs/adr/0009-other-role.md":                       {"the tuned case developer/wl-1-x, replay/developer/wl-1-x.yaml\n", false},
+		"docs/adr/0010-both.md":                             {"developer/wl-1-x, and wl-1 itself\n", true},
+		"dist/notes.md":                                     {id, false},
+		".heldout-tmp/x/roles/reviewer/prompts.md":          {id, false},
+		".gitignore":                                        {"dist/\n", false},
 		"tests/evaluation/replay/developer/wl-1-x.yaml":     {id, false},
 		"tests/evaluation/heldout/reviewer/wl-1-x.yaml":     {id, false},
 		"tests/evaluation/heldout/reference.yaml":           {id, false},
@@ -596,11 +699,13 @@ func TestSealLeaksPlanted(t *testing.T) {
 }
 
 // TestSealItemsPlanted: given a held-out reviewer case of workline's item
-// 7, when its number (#7, issues/7, pull/7, workline#7) is planted in the
-// reviewer's code, prompts, conformance, evaluation and replay cases, then
-// each is a leak; in another role's files or the engine's, another
-// repository's item 7, item 77, or a citation sealAllowed lists, none is,
-// and an allowed citation that matches nothing is said.
+// 7, when its number (#7, issues/7, pull/7, workline#7, **#7**, PR#7,
+// {#7}, a github.com path in any case, the API's) is planted in the
+// reviewer's code, prompts, conformance, evaluation and replay cases, the
+// engine's code or a skill, then each is a leak; in another role's files,
+// a fixture, another repository's item 7 (o/r#7, a github.com path to
+// it), item 77, an anchor (x.md#7-y), or a citation sealAllowed lists,
+// none is, and an allowed citation that matches nothing is said.
 func TestSealItemsPlanted(t *testing.T) {
 	root := t.TempDir()
 	files := map[string]struct {
@@ -613,10 +718,19 @@ func TestSealItemsPlanted(t *testing.T) {
 		"tests/evaluation/cases/reviewer/z.yaml":            {"about: JN0V/workline#7\n", true},
 		"tests/evaluation/replay/reviewer/dc-5-x.yaml":      {"source: ../pull/7/commits/abc\n", true},
 		"roles/reviewer/docs/allowed.md":                    {"#7, read and harmless\n", false},
-		"roles/reviewer/code/other.go":                      {"// DomoticsCore#7, github.com/JN0V/DomoticsCore/pull/7, #77, #7a, x.md#7-y\n", false},
+		"roles/reviewer/code/other.go":                      {"// JN0V/DomoticsCore#7, github.com/JN0V/DomoticsCore/pull/7, api.github.com/repos/o/r/issues/7, #77, #7a, x.md#7-y\n", false},
+		"roles/reviewer/code/bold.go":                       {"// **#7** and *#7*\n", true},
+		"roles/reviewer/code/under.go":                      {"// _#7_\n", true},
+		"roles/reviewer/code/pr.go":                         {"// PR#7\n", true},
+		"roles/reviewer/code/issue.go":                      {"// issue#7\n", true},
+		"roles/reviewer/code/colon.go":                      {"// see:#7\n", true},
+		"roles/reviewer/code/brace.go":                      {"// {#7}\n", true},
+		"roles/reviewer/code/case.go":                       {"// github.com/jn0v/Workline/issues/7\n", true},
+		"roles/reviewer/code/api.go":                        {"// api.github.com/repos/JN0V/workline/issues/7\n", true},
 		"roles/developer/code/x.go":                         {"// #7\n", false},
 		"tests/conformance/cases/developer/y.yaml":          {"about: #7\n", false},
-		"internal/runner/agent/claude.go":                   {"// #7\n", false},
+		"internal/runner/agent/claude.go":                   {"// #7\n", true},
+		"skills/five-whys/SKILL.md":                         {"as in #7\n", true},
 		"tests/conformance/fixtures/agents/reviewer-x.sh":   {"# #7\n", false},
 		".claude/worktrees/other/roles/reviewer/prompts.md": {"#7\n", false},
 	}
@@ -647,6 +761,9 @@ func plantSeal(t *testing.T, root string, files map[string]struct {
 	leak bool
 }, marks map[string][]string, items map[string]map[string][]string, allowed map[string]string, unused ...*[]string) []string {
 	t.Helper()
+	if out, err := exec.Command("git", "-C", root, "init", "-q").CombinedOutput(); err != nil { // the seal reads git's list
+		t.Fatalf("git init: %v\n%s", err, out)
+	}
 	for path, f := range files {
 		full := filepath.Join(root, path)
 		if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
@@ -656,7 +773,10 @@ func plantSeal(t *testing.T, root string, files map[string]struct {
 			t.Fatal(err)
 		}
 	}
-	leaks, notUsed := sealLeaks(root, marks, items, allowed)
+	leaks, notUsed, err := sealLeaks(root, marks, items, allowed)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if len(unused) > 0 {
 		*unused[0] = notUsed
 	}
