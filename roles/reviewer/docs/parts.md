@@ -1,68 +1,74 @@
 ---
-sources: [roles/reviewer/role.yaml, roles/reviewer/code/parts.go, roles/reviewer/code/reviewer.go]
-checked: cf8d4d9f
-verified: human:JN0V
+sources: [roles/reviewer/role.yaml#context, roles/reviewer/role.yaml#settings, roles/reviewer/code/parts.go, roles/reviewer/code/verify.go#askVerifier, internal/runner/parts.go#askParts]
+checked: 6481bd76
+verified: agent:claude-code
 ---
 # Reviewer — a change too large for one call
 
-Part of [a run on code](run.md), step 4. Why, and what it was measured
-on: [ADR-0020's amendment](../../../docs/adr/0020-the-reviewer-finds-the-engine-verifies-the-person-merges.md#amendment-2026-10-17-446-a-change-too-large-read-in-parts).
+Part of [a run on code](run.md). The reader reads every line a change
+adds or removes, whatever its size. A change that fits one call of the
+agent is read in one call; a larger one is read in parts.
 
-A change past one call — the role's context budget (100,000 tokens) or
-`diff-lines-max` (1500 lines of hunks) — is read in parts, as the
-documentalist judges a doc too large
-([ADR-0009](../../../docs/adr/0009-docs-far-behind-are-judged-in-parts.md)).
-A change that fits is asked in one call, as before.
+## When a change is read in parts
+
+- **One call holds** what the role's context budget allows (100,000
+  tokens, `context.budget` in its role.yaml): the reader's instruction,
+  what the author says, the issues the change closes, what people and
+  the other roles said, and the diff.
+- **The whole change fits**: one call.
+- **It does not**: parts, each within that budget, room kept for an
+  answer asked again once.
+- **Never cut for its size**: no count of lines stops the reading, nor
+  holds the merge.
 
 ## What a part reads
 
-- **What every part holds first**: the lenses, what the author says, the
-  issue the change closes, and every file the change touches, by name.
-- **Then a share of the files**, in the order of their paths, whole or
-  by their hunks, as one call reads them
-  ([what the lenses read](run-lenses.md#4-the-lenses)):
-  - packed to fill the budget, room kept for an answer asked again;
-  - a file that fits a part of its own is not cut to fill the one
-    before;
-  - a larger one is cut to fill what is left: between its hunks, or
-    within one by lines, each piece with its file's header and a hunk
-    header of its own. Every line is read once.
-- **Told it is a part**: "part 2 of 2", and not to report as missing
-  what another part may hold — a test, a caller.
+- **What every part holds**: all one call holds but the diff, and the
+  files `ignore` keeps out, by name.
+- **Then its share of the diff**, in git's order:
+  - whole files, while they fit;
+  - a file larger than what is left: cut between its hunks;
+  - a hunk larger than a part: cut between its lines, each piece under
+    its file's header and a hunk header of its own.
+  - Every changed line, added or removed, is in one part.
+- **Told it is a part**: "part 2 of 3", its files and the other parts'
+  named, and to look in the repository before it calls missing what
+  another part may hold.
+- **The repository**: with an agent that reads files (`claude`), each
+  part reads it at the change's head, one copy for the run.
 
 ## What comes of it
 
-- **Each part a call**, named `1-lenses`, `1.2-lenses`; on a merge
-  request, the lens in turn is asked in each part.
-- **The findings of every part** are found again in the whole change,
-  grouped by line and judged as one review's ([the judge](judge.md)).
-- **Said**: `read in 2 parts` in the summary; each part's tokens in
-  `out/review.json`.
-- **A part with no answer**: the lenses failed on its files, said with
-  which part (`lens-failed`); the other parts' findings are shown; the
-  commits are not recorded as reviewed.
-- **The run's tokens**: parts and judges share `ai-max-tokens`; once
-  spent, nothing more is asked, said ([the budget](verdict.md#the-budget)).
+- **Its answers are the reader's**: each part answers as one call does
+  (`BLOCK`, `WARN`, `no blocking defect`); a point two parts both make
+  is said once.
+- **Said**: `the reader, in 3 parts: 1 blocking, 0 warnings` in the
+  summary; each part's tokens in `out/review.json`.
+- **Tokens**: once the first part is asked, every other one is, whatever
+  `ai-max-tokens` has left: a change is never left half read for its
+  cost. The summary says what it spent.
+- **A part with no answer** (the agent out of reach, an answer that does
+  not read, twice): the other parts' points are applied, and
+  `review-not-whole` names that part, its files, its changed lines and
+  why. The commits are not recorded as read: the next run reads them
+  again, and until then the merge waits. A person who read those files
+  may put `workline:accepted-whole`
+  ([merge policy](../../../docs/merge-policy.md#what-it-does)).
+- **No part answered**: the change is not reviewed, as when one call
+  gives no answer.
 
-## Past parts-max
+## Its size, a question
 
-- **`parts-max`**, 2 (from 1 to 8): two parts spend at most two budgets,
-  leaving the judges a third of `ai-max-tokens`
-  ([tokens](../../../docs/research/token-costs-measured.md#reviewer)).
-- **Past it**, no lens is asked and no token spent: `review-not-whole`
-  says how many parts the change would take, and to split it. On a
-  merge request, the summary comment says so too.
-- **Not split**: a person who read it whole puts
-  `workline:accepted-whole`; the merge policy takes their reading for the
-  review ([merge policy](../../../docs/merge-policy.md#what-it-does)).
-- **`1`**: never in parts; a change past one call is not reviewed whole,
-  said.
+- **Past `size-indicator-lines`** (1500 lines added and removed, context
+  aside), the review asks the author whether the change could be split:
+  a move apart from a change of behaviour, one concern a pull request
+  (`change-size`).
+- **A question only**: it holds nothing and asks no label; the change is
+  read whole all the same. `0`: never asked.
 
 ## What a part may miss
 
-- A defect seen only across two files read in different parts, as a
-  claim true only across two sources for the documentalist.
-- Each part knows every file by name; the judge reads the code it needs
-  ([ADR-0045](../../../docs/adr/0045-the-judge-asks-for-the-code-it-needs.md)).
-- The diff-alone facet, off by default, stays one call, cut past
-  `diff-lines-max`.
+- A defect seen only across two files read in different parts. With
+  `claude`, a part reads the other parts' files in the repository; an
+  agent that reads no files cannot, and is told not to call missing what
+  they may hold.

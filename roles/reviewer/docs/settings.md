@@ -19,7 +19,9 @@ Part of [the reviewer](../README.md). Under `roles: {reviewer: {settings: …}}`
 ([ADR-0078](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md)):
 `lenses`, `lenses-per-push`, `commits-per-push`, `parts-max`, `diff-alone`,
 `judge-at-least-by-role`, `verifier`, `comment-block-max`, `story-words`,
-`tests-lines-max`, `issues-max`.
+`tests-lines-max`, `issues-max`. And `diff-lines-max`, the cut the
+reader's change once had: it reads the whole change now
+([in parts](parts.md) past one call).
 A project still setting one is told so (`setting-gone`, a warning); the
 run goes on.
 
@@ -48,7 +50,7 @@ run goes on.
 ## Caps
 
 What a run may read and write, and spend. On the line's run on an
-issue, the issue's size tier multiplies `diff-lines-max`,
+issue, the issue's size tier multiplies `size-indicator-lines`,
 `code-lines-max` and `ai-max-tokens`
 ([size tier](../../../docs/spec/routing.md#once-a-state-the-record)):
 
@@ -56,10 +58,10 @@ issue, the issue's size tier multiplies `diff-lines-max`,
 |---|---|---|
 | `findings-max` | `10` | the reader's findings shown a run, its holds never cut; the rest counted |
 | `questions-max` | `3` | questions put to a person a run; the rest counted |
-| `diff-lines-max` | `1500` | lines of the change the reader's task shows; past them, or past three quarters of what the context budget leaves the task, the files not shown whole named and `review-not-whole` said |
+| `size-indicator-lines` | `1500` | lines a change adds and removes, context aside, past which the review asks its author whether it could be split (`change-size`); a question only: the change is read whole, [in parts](parts.md) past one call, and it holds nothing; `0`: never asked |
 | `code-lines-max` | `600` | lines of changed files a lens is given whole; the others by their hunks |
 | `judge-lines-max` | `200` | lines of code a judge is shown, the rest named; `0`: the 31 lines around the cause |
 | `testimony-lines-max` | `1000` | lines of what the author says: every commit's message, whole, and the merge request; a far guardrail |
 | `issue-lines-max` | `160` | lines of the issues the change closes (Need, Example, Steps, Validation, Verification, Scope); also, for the reader, of the people's comments on them and on the merge request, and of the tester's answers |
-| `ai-max-tokens` | `300000` | tokens a run may spend, all calls; the call crossing it is paid; `0`: no cap |
+| `ai-max-tokens` | `300000` | tokens a run may spend, all calls; the call crossing it is paid, and a change read in parts is read to its last part; `0`: no cap |
 | `spec-lines-max` | `300` | lines of a spec given; the rest cut, said |

@@ -152,6 +152,7 @@ lenses that block, and a warn finding may post after it
   ([caps](docs/settings.md#caps)).
 - **Gone with the lenses**: `lenses`, `lenses-per-push`,
   `commits-per-push`, `parts-max`, `diff-alone`,
-  `judge-at-least-by-role`, `verifier`, `tests-lines-max`, `issues-max`.
+  `judge-at-least-by-role`, `verifier`, `tests-lines-max`, `issues-max`;
+  and `diff-lines-max`: the change is read whole.
   Still set, they are read no more, said in one warning a run.
 - **Every key**, its default and what it does: [settings](docs/settings.md).

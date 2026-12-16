@@ -15,8 +15,10 @@ Part of [troubleshooting](troubleshooting.md).
 - `ai-max-tokens` (documentalist, reviewer): the run spent its cap; the rest
   waits for the next run. The reviewer leaves the commits unrecorded
   (`review-not-whole`, `lens-failed`) and says what each call used. `ai-max-calls`, `parts-max-per-run`, the product owner's
-  `issues-per-run` and `code-lines-max`, the reviewer's `diff-lines-max`
-  and `code-lines-max` size each run (each role's page).
+  `issues-per-run` and `code-lines-max`, the reviewer's `code-lines-max`
+  size each run (each role's page). The reviewer reads a change whole,
+  in parts past one call: its size is a question to the author
+  (`change-size`, [in parts](../roles/reviewer/docs/parts.md)), never a cut.
 - `input-cut` (a warning): the agent read part of what the run gives it;
   the line says what, how much of it, and the setting that raises it.
 ## An issue too big
@@ -53,11 +55,10 @@ Part of [troubleshooting](troubleshooting.md).
 - `personal-setting-ignored`: your own config sets what a role does not
   let a person set; the project's stands
   ([your own config](config.md#your-own-config)).
-- `review-not-whole` (reviewer): the change is cut, past
-  `diff-lines-max` or what the reviewer's context budget leaves its
-  task; the files not shown whole are named to the reader. Split it, or
-  raise what the message names. Read whole
-  by a person, `workline:accepted-whole` lets it merge
+- `review-not-whole` (reviewer): a part of the change no agent read, its
+  files and why named (the agent out of reach, an answer that did not
+  read). The next run reads it again; a size alone never says it. Read
+  whole by a person, `workline:accepted-whole` lets it merge
   ([merge policy](merge-policy.md#what-it-does)).
 - `blocked-external` (exit 3): the agent's quota, a timeout, the forge or a
   repository failed. Never a verdict: run it again later. An agent call

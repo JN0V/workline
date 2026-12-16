@@ -43,9 +43,10 @@ merge: {autonomy: cautious}   # off unless set: no auto-merge is touched
   - the line passed on that head, every step that needs an agent answered
     by one, whole. With no agent, every review falls short: nothing is
     turned on where the reviewer runs.
-  - **Too large for the reviewer** (`review-not-whole`): read it whole,
-    then put `workline:accepted-whole`, a yes that takes that review; a
-    red check still holds
+  - **Not read whole by the reviewer** (`review-not-whole`: a part of the
+    change no agent read, its files named; never for its size alone):
+    read those files, then put `workline:accepted-whole`, a yes that
+    takes that review; a red check still holds
     ([why](adr/0042-the-engine-merges-by-the-projects-policy.md#amendment-2026-11-05-1107-a-person-who-read-it-whole-takes-a-review-not-whole)).
   - **The verdict's run only**: the reviewer's lenses that only warn read
     apart, after or beside it. Their findings, and one of them failing,

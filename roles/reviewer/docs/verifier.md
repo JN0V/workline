@@ -17,7 +17,8 @@ flowchart LR
 - **One agent call**, the task `verify` on the frontier tier (Opus with
   `claude`), 10 minutes at most, never asked again
   ([tasks/verify.md](../prompts/tasks/verify.md)).
-- **Shown**: the change (up to `diff-lines-max` lines), what its author
+- **Shown**: the whole change, [in parts](parts.md) when it does not fit
+  one call, each part a call of its own; what its author
   says, the issues it closes, what the people of the project said in
   comments on those issues and on the merge request (oldest first;
   workline's own and a bot's left out; up to `issue-lines-max` lines),
