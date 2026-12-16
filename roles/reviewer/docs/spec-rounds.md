@@ -18,7 +18,7 @@ sources:
   - internal/line/issue/record/spec.go#TopRevisable
   - internal/line/states/unrefined.go#findingWaits
   - roles/product-owner/code/acts/ready.go#LeftOpen
-checked: cd2e26ebb
+checked: 6048ae72a
 verified: agent:claude-code
 ---
 # Reviewer — a spec's hold and rounds

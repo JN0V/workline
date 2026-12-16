@@ -13,7 +13,7 @@ sources:
   - internal/runner/apply.go#OwnTrailer
   - internal/runner/apply.go#ModelTrailer
   - internal/machine/doctor/doctor.go#hooksPath
-checked: 6deb4bbe5
+checked: 6048ae72a
 -->
 # Committer
 

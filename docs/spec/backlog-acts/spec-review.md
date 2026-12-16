@@ -2,7 +2,7 @@
 type: reference
 sources: [internal/line/states/routing/routing.go#Config.Follows, internal/line/issue/record/spec.go#SpecReviewer, internal/line/issue/record/spec.go#SpecKey, internal/line/issue/record/spec.go#SpecMarker, internal/line/issue/record/spec.go#SpecReview, internal/line/issue/record/spec.go#SpecTop, internal/line/issue/record/spec.go#specRecord, internal/line/issue/record/spec.go#SpecReview.String, internal/line/issue/record/spec.go#SpecRecordUnread, internal/line/issue/record/spec.go#SpecUnread, internal/line/issue/record/spec.go#SpecHold, internal/line/issue/record/spec.go#SpecCleared, roles/product-owner/code/acts/ready.go#LeftOpen, internal/line/issue/record/spec.go#SpecOpen, internal/line/issue/record/spec.go#SpecForTester, internal/line/issue/record/spec.go#Rewritable, internal/line/issue/record/spec.go#Revisable, internal/line/issue/record/spec.go#TopRevisable, internal/line/issue/record/spec.go#Unrevised, roles/product-owner/code/acts/undo.go#DidDays, roles/product-owner/code/productowner.go#bodyMax, roles/product-owner/code/productowner.go#specFindings, roles/product-owner/code/acts/refine.go#refined, internal/line/states/states.go#cleanReview, internal/line/issue/record/ready.go#BodyDigest, roles/product-owner/code/acts/decide.go#Plan.recordDrafted, roles/product-owner/code/backlog.go#keepBody, internal/line/issue/record/opening.go#Openings.finish, roles/product-owner/code/acts/split.go#ChildBody]
 status: draft
-checked: cd2e26ebb
+checked: 6048ae72a
 verified: agent:documentalist
 ---
 # A spec read before ready

@@ -4,7 +4,7 @@ sources:
   - roles/product-owner/code/acts
   - internal/line/issue/record/assume.go
   - internal/base/verdict/cut.go#CutRule
-checked: 10dd995f0
+checked: 6048ae72a
 verified: agent:claude-code
 ---
 # Product owner — settings

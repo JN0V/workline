@@ -12,7 +12,7 @@ sources:
   - roles/developer/role.yaml
   - roles/developer/docs/merge.md#at-enterprising
   - roles/reviewer/role.yaml#settings.ai-findings
-checked: 10dd995f0
+checked: 6048ae72a
 verified: agent:claude-code
 judged-in-parts: eb16524
 ---

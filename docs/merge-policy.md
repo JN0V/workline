@@ -9,7 +9,7 @@ sources:
   - defaults/ci/github/workline-apply.yml#jobs.follow
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:merge
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:follow
-checked: 624716770
+checked: 6048ae72a
 verified: agent:documentalist
 ---
 # The merge policy

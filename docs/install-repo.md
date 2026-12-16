@@ -6,7 +6,7 @@ sources:
   - cmd/workline/hooks.go#prePushLine
   - cmd/workline/review.go#reviewCmd
   - cmd/workline/runrole.go#runRole
-checked: 10dd995f0
+checked: 6048ae72a
 verified: agent:claude-code
 ---
 # Adopt a repository
