@@ -55,6 +55,20 @@ func splitCandidates(problems []Problem) []*splitTask {
 	return out
 }
 
+// weighedKey is the header line recording the body a doc was left whole
+// as (`weighed: <hash>`), written with the agent's reason: the doc is not
+// weighed again until it changes.
+const weighedKey = "weighed"
+
+// leftWhole says whether a doc's header records it was left whole as it
+// is now.
+func leftWhole(content string) bool {
+	return headerRecord(content, weighedKey) == readerHash(content)
+}
+
+// weighedNote is said on the sizes of a doc left whole as it is now.
+const weighedNote = "\n(left whole by the agent as it is now, its reason in the merge request recording it: not weighed again until it changes)"
+
 // tooLargeToRewrite says why a doc was not given to the agent whole, to be
 // split or read: its task would not fit the role's context budget
 // (workline's docs/spec/backlog-acts.md, 58,000 characters, 2026-10-07).

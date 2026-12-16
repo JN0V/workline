@@ -5,6 +5,7 @@ sources:
   - roles/documentalist/code/split.go#writeSplitTask
   - roles/documentalist/code/split.go#judgeSplit
   - roles/documentalist/code/split.go#saidOn
+  - roles/documentalist/code/split.go#leftWhole
   - roles/documentalist/code/split.go#bornHeader
   - roles/documentalist/code/records.go#isHistory
 checked: eccf903f1
@@ -21,8 +22,9 @@ section) asks what its reader needs. The agent answers as a person would,
 with one judgement:
 
 - **Leave it**: it reads best whole, such as a reference read as one
-  block. Nothing changes; the agent says why in one sentence, and the
-  size's finding carries it.
+  block. The agent says why in one sentence; the size's finding and the
+  merge request carry it. Only the doc's header changes: it records the
+  body left whole (`weighed: <hash>`).
 - **Cut**: a part another page already says, as written, gives way to a
   sentence and a link to that page.
 - **Delete**: a part no longer true goes, with a claim saying why: the
@@ -56,8 +58,16 @@ a question the agent weighs.
   still checked ([budgets](checks-docs.md#budgets)).
 - Only when gardening: a merge request or a push never turns into a
   rewrite of the docs.
-- A doc left whole, still past its size, is asked about again at the
-  next gardening.
+- A doc left whole is not weighed again while its body is the one its
+  header records, said on its finding: the next doc past its size goes.
+  - Once its body changes, it is weighed again.
+  - Its merge request closed without merging records nothing: the doc is
+    weighed again.
+  - Left whole with no reason said, it records nothing either, its
+    finding saying so.
+- A doc a cut, delete or regroup leaves past its size is weighed again
+  once that change is merged: its body is a new one. Its finding says so
+  in the run that proposes it.
 - A patch still refused once asked again is said as warnings; at night
   the job stays green, and the next run asks again.
 

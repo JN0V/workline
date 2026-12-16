@@ -1585,6 +1585,14 @@ func (r *preRun) askRewrite() error {
 	}
 	if r.gardening && (r.then == "" || r.then == "budget") {
 		for _, c := range splitCandidates(problems) {
+			if leftWhole(tree.Docs[c.Doc]) { // its reason given once, recorded: the next doc goes
+				for i := range r.findings {
+					if c.resolves(r.findings[i]) && !strings.HasSuffix(r.findings[i].Message, weighedNote) {
+						r.findings[i].Message += weighedNote
+					}
+				}
+				continue
+			}
 			if r.rewriteWaits(c.key(), c.resolves) {
 				continue
 			}
@@ -2044,7 +2052,7 @@ func Post(runDir, repo string) int {
 	}
 	patched, partly := map[string]bool{}, map[string]bool{}
 	resolved := map[string]bool{} // "rule where" of budget problems a split patch resolves
-	var sizeDoc splitTask         // the doc that seems too big, when it is the task
+	var sizeDoc *splitTask        // the doc that seems too big, when it is the task
 	var sizeSaid string           // why the agent left it whole, or changed it, in its notes
 	var sizeLeft []string         // "rule where" of its sizes the patch accepted leaves it past
 	sizePatched := false          // the agent answered its size with a patch
@@ -2076,7 +2084,7 @@ func Post(runDir, repo string) int {
 		for _, k := range c.Keys {
 			resolved[k] = len(refused) == 0 && sizePatched && !slices.Contains(sizeLeft, k)
 		}
-		sizeDoc, sizeSaid = c, notesSaid(intents, fallback, c.Doc)
+		sizeDoc, sizeSaid = &c, notesSaid(intents, fallback, c.Doc)
 	} else if data, err := os.ReadFile(filepath.Join(runDir, "in", "reader.yaml")); err == nil {
 		// The pages read for their reader: what the agent answers never
 		// blocks; what cannot be checked is withheld, said (#256).
@@ -2141,6 +2149,24 @@ func Post(runDir, repo string) int {
 	}
 	if len(refused) == 0 && asPlaced != nil {
 		intents = asPlaced
+		if err := writeIntents(filepath.Join(runDir, "out", "intentions.yaml"), intents); err != nil {
+			return fail(err)
+		}
+	}
+	// A doc left whole, its reason said: its header records the body it
+	// was weighed as, so that the next gardening weighs the next doc, and
+	// this one again once it changes.
+	if len(refused) == 0 && sizeDoc != nil && !sizePatched && sizeSaid != "" {
+		data, err := os.ReadFile(filepath.Join(repo, filepath.FromSlash(sizeDoc.Doc)))
+		if err != nil {
+			return fail(err)
+		}
+		was := string(data)
+		d, err := unifiedDiff(sizeDoc.Doc, was, withHeaderRecord(was, weighedKey, readerHash(was)), 3)
+		if err != nil {
+			return fail(err)
+		}
+		intents = append(intents, intent.Intention{Kind: "patch", Value: d})
 		if err := writeIntents(filepath.Join(runDir, "out", "intentions.yaml"), intents); err != nil {
 			return fail(err)
 		}
@@ -2239,12 +2265,14 @@ func Post(runDir, repo string) int {
 		if judgedFix.countFixed(f) {
 			f.Message += " (fixed in this run)"
 		}
-		if slices.Contains(sizeDoc.Keys, f.Rule+" "+f.Where) {
+		if sizeDoc != nil && slices.Contains(sizeDoc.Keys, f.Rule+" "+f.Where) {
 			switch {
 			case sizePatched:
 				f.Message += "\n(weighed in this run's merge request, which leaves it past this size)"
 			case sizeSaid != "":
 				f.Message += "\nLeft as it is, the agent's judgement: " + sizeSaid
+			case os.Getenv("WORKLINE_AGENT_ANSWERED") == "true":
+				f.Message += "\nLeft as it is: the agent gave no reason, and is asked again at the next gardening"
 			}
 		}
 		switch {
@@ -2280,8 +2308,11 @@ func Post(runDir, repo string) int {
 		if readerOutcome != nil {
 			outcome = readerOutcome
 		}
-		if sizeSaid != "" {
+		switch {
+		case sizeDoc != nil && sizePatched && sizeSaid != "":
 			outcome[sizeDoc.Doc] = sizeSaid
+		case sizeDoc != nil && sizeSaid != "":
+			outcome[sizeDoc.Doc] = "left whole, the agent's judgement: " + sizeSaid
 		}
 		mr := mergeRequest(runDir, judged, inParts, proposedPatch(intents, fallback), withheld, outcome)
 		if list := readerList(readerClaims); list != "" {

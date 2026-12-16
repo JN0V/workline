@@ -188,7 +188,8 @@ its evaluation in
   ([ADR-0051](../../../docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md#cut-1-the-release-weekly)).
 - **Weigh a doc that seems too big, merge a repeated passage**: left
   whole with its reason, cut, deleted from with a claim, regrouped, or
-  split for a reader's reason, no size refusing an answer
+  split for a reader's reason, no size refusing an answer; a doc left
+  whole is not weighed again until it changes
   ([#3007](https://github.com/JN0V/workline/issues/3007)): `size-*`,
   `condense-*`, `split-*`, `dedupe-*`.
 - **Judging in parts**, a partial claim settled by another part:
