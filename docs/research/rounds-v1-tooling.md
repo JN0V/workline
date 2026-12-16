@@ -14,7 +14,7 @@ sources:
   - tests/simulator/check_test.go#seeds
   - tests/evaluation/fingerprint/fingerprint.go#New
   - tests/evaluation/fingerprint/apart_test.go#roundApart
-checked: 6deb4bbe5
+checked: eccf903f1
 verified: agent:claude-code
 ---
 # The tooling of the V1 rounds: seeds, Round L, the chain scorer (2026-12-14)
@@ -161,9 +161,11 @@ round's folder, then the meaning scorer on the reviewer's findings.
   (`tests/evaluation/meaning`) and its points.
 - **The judge**, `--judge`: `claude:<model>@<effort>` or
   `cmd:<command>`, the forms the meaning scorer reads
-  (`claude:opus@medium` is its own default); another is refused at
-  once, exit 3, before a test runs. With none, the default, the points
-  are skipped, said so.
+  (`claude:opus@medium` is its own default), its effort one the engine
+  reads (`none` to `max`). The script asks the scorer's own check
+  (`-check`): another judge, a blank command among them, is refused at
+  once, exit 3, before a test runs, saying why. With none, the
+  default, the points are skipped, said so.
 - **A chain in the place of a replay run**:
   - the run scored, picked by the case's `run`:
     - the reviewer's: its last run on the developer's merge request,

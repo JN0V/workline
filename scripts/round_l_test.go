@@ -273,7 +273,13 @@ func fakeRound(t *testing.T) (round, path, log string) {
 	if err := os.WriteFile(filepath.Join(round, "round.yaml"), []byte("copies: []\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	real, err := exec.LookPath("go")
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The judge's check is the meaning scorer's own: run, not logged.
 	script := `#!/usr/bin/env bash
+if [ "$1 $2 $3" = "run ./tests/evaluation/meaning -check" ]; then exec "` + real + `" "$@"; fi
 echo "$* WORKLINE_JUDGE=$WORKLINE_JUDGE" >> "` + log + `"
 if [ "$1" = test ]; then
   echo '# Round L' > "$WORKLINE_ROUND/score/summary.md"
@@ -313,21 +319,43 @@ func TestRoundLUsageShowsTheJudgesForm(t *testing.T) {
 	}
 }
 
-// Given a judge in another form, When round-l.sh score starts, Then it
-// refuses at once, naming the form, before any test runs.
+// Given a judge in another form, an unknown effort or a blank command,
+// When round-l.sh score starts, Then it refuses at once, naming the form
+// and what is allowed, before any test runs.
 func TestRoundLRefusesAWrongJudgeEarly(t *testing.T) {
 	round, path, log := fakeRound(t)
-	for _, judge := range []string{"claude:opus", "claude", "opus", "claude:@high", "claude:opus@", "cmd:", ""} {
+	for judge, why := range map[string]string{
+		"claude:opus": "", "claude": "", "opus": "", "claude:@high": "", "claude:opus@": "", "cmd:": "", "": "",
+		"claude:opus@hgih": "(known: none, low, medium, high, xhigh, max)", // an unknown effort
+		"cmd: ":            "name the command to run",                      // a blank command
+	} {
 		out, code := roundL(t, path, "score", round, "--judge", judge)
-		if code != 3 || !strings.Contains(out, "refused: --judge "+judge+": "+judgeForm) {
-			t.Errorf("--judge %q: exit %d, want 3 naming the form:\n%s", judge, code, out)
+		if code != 3 || !strings.Contains(out, "refused: --judge "+judge+": "+judgeForm) || !strings.Contains(out, why) || strings.Contains(out, "exit status") {
+			t.Errorf("--judge %q: exit %d, want 3 naming the form and %q:\n%s", judge, code, why, out)
 		}
 	}
 	if c := calls(t, log); c != "" {
-		t.Errorf("a refused judge ran go:\n%s", c)
+		t.Errorf("a refused judge ran a scorer:\n%s", c)
 	}
 	if _, err := os.Stat(filepath.Join(round, "score")); !errors.Is(err, os.ErrNotExist) {
 		t.Errorf("a refused judge made %s/score: %v", round, err)
+	}
+}
+
+// Given a judge with two at signs, When round-l.sh score starts, Then
+// the script and the meaning scorer give the same answer.
+func TestRoundLAnswersAsTheScorer(t *testing.T) {
+	round, path, _ := fakeRound(t)
+	for _, judge := range []string{"claude:@high@x", "claude:opus@high@x"} {
+		out, code := roundL(t, path, "score", round, "--judge", judge)
+		check := exec.Command("go", "run", "./tests/evaluation/meaning", "-check", "-judge", judge)
+		check.Dir = ".."
+		var said strings.Builder
+		check.Stderr = &said
+		err := check.Run()
+		if err == nil || code != 3 || out != "refused: --judge "+judge+": "+strings.TrimSuffix(said.String(), "exit status 1\n") {
+			t.Errorf("--judge %q: the script, exit %d:\n%s\nthe scorer, %v:\n%s", judge, code, out, err, said.String())
+		}
 	}
 }
 
