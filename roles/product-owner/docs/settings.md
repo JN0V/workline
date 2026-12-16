@@ -59,7 +59,8 @@ issue, for a person to accept) or `off` (dropped).
 
 An empty cell is the `normal` value; `cautious`, the default, lays
 its column over it. `ask.rounds` also bounds the
-revisions a person's comments get: the first draft and two more.
+revisions a person's comments get: the first draft and one more at
+`cautious`, two more at the other levels.
 
 ## How long a question waits
 

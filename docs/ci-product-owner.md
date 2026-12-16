@@ -46,8 +46,9 @@ In short:
 - an outsider's issue gets the sections proposed in a comment; the same
   label agrees for the project, and a reply `agreed`, by its reporter or a
   person of the project, has them written; it asks again only after an
-  answer, three times at most; at `normal`, past its wait, it goes on,
-  its assumption written;
+  answer, twice at most, three times past `cautious`
+  ([its settings](../roles/product-owner/docs/settings.md#each-kind-of-act));
+  at `normal`, past its wait, it goes on, its assumption written;
 - an issue form with the sections an issue holds,
   [defaults/ci/github/issue-form-need.yml](../defaults/ci/github/issue-form-need.yml), copied
   to `.github/ISSUE_TEMPLATE/need.yml`, has a person's issue arrive with

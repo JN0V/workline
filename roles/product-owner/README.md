@@ -84,7 +84,8 @@ build, between the need a person states and the result they accept.
 - **A question you leave unanswered** waits for you at `cautious`, the
   default; at `normal`, past 24 h, the role writes its assumption on
   the issue for you to correct ([how long it waits](docs/settings.md#how-long-a-question-waits)).
-- **Three rounds at most** (the draft, two revisions), then one line
+- **Two rounds at most** at `cautious`, the default (the draft, one
+  revision); three at the other levels (two revisions); then one line
   "left to a person" in the summary, and said in its own comment on the
   issue: who wrote, why it stops, what comes next.
 - **Who counts**: the reporter and the project's people; their comment
