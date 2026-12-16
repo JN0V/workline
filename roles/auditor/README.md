@@ -1,5 +1,5 @@
 ---
-sources: [roles/auditor/role.yaml, roles/auditor/prompts, roles/auditor/code/sample.go, roles/auditor/code/count.go, roles/auditor/code/draw.go#reviewerActs, internal/line/issue/docmark/docmark.go]
+sources: [roles/auditor/role.yaml, roles/auditor/prompts, roles/auditor/code/sample.go, roles/auditor/code/count.go, roles/auditor/code/draw.go#reviewerActs, roles/auditor/code/verdict.go#reader.readAct, roles/auditor/code/verdict.go#apart, internal/line/issue/docmark/docmark.go]
 checked: 10dd995f0
 verified: agent:claude-code
 ---
@@ -44,9 +44,10 @@ file. All roles: [docs/roles.md](../../docs/roles.md).
   does, weekly;
 - apply anything: a false `checked` is put back by a merge request a
   person reviews;
-- read on a model that acted: the judge is the best independence
-  available: the judge set, else another model, else the same agent in
-  a context of its own;
+- read on a model that acted: its judge is the one set (`--judge`,
+  `WORKLINE_JUDGE` or `sample.judge`), moved to another Claude model
+  when that one acted; a read by a model that acted, or no judge set,
+  leaves the act to a person;
 - speak for a person: their 👍 or 👎 on the week's comment is theirs.
 
 ## When, what it costs
