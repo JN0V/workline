@@ -318,9 +318,9 @@ owner, 2026-12-10).
     the case, the judge's prompt included; but `round_test.go`, the
     Round L scorer, which reads no held-out case
     ([the V1 rounds' tooling](../../research/rounds-v1-tooling.md)).
-    `TestRoundToolingApart` holds that cut: no `init`, `TestMain` nor
-    package variable there, none of its names used by another harness
-    file;
+    `TestRoundToolingApart` holds that cut: no `init`, `TestMain`,
+    package variable nor method on a harness type there, none of its
+    names used by another harness file;
   - `case`: its file, and its reference's `verdict` and `grade`; not
     `by`, `said` nor `act-not-fault`, which no scorer reads;
   - `settings`: every `WORKLINE_*` variable the measure sets, which the
