@@ -247,7 +247,7 @@ settings:
   # time budget, in seconds: past it, stopped, nothing proposed.
   curator-paths: []
   curator-keep: []
-  curator-removals-max: 5
+  curator-removals: 5
   curator-proof-command: ""
   curator-mutation-command: ""
   curator-mutation-report: mutation.json

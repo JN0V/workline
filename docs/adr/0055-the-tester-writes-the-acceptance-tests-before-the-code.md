@@ -367,8 +367,11 @@ Each step: conformance cases first; a try told under `## Tried` ([ADR-0043]).
   fits `code-lines-max`, not weighed within `curator-window` measures
   (kept in the history) nor held by an open curator pull request.
 - **The judgement**: the agent reads the folder's test files and each
-  test's measures; proposes at most `curator-removals-max` (5) tests
-  removed or merged, a note each naming the test that keeps its check.
+  test's measures; proposes about `curator-removals` (5) tests
+  removed or merged, a note each naming the test that keeps its check;
+  past it, said in the pull request, never refused.
+  Amended 2026-12-16: the owner's decision that a count is an indicator
+  a judgement answers, never a refusal on its own.
 - **The proof, no agent**: one checkout of `HEAD`, the touched folders
   only (`{packages}`), before and after the patches: green both times;
   no covered line lost; no killed mutant lost, the language's tool on

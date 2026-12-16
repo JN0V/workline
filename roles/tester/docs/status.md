@@ -307,7 +307,8 @@ Cases in `tests/conformance/cases/tester/`:
   templates ([the page](curator.md)).
 - **The curator's removals** (step 7): `workline test curate` gives
   the agent one folder of tests and their measures; it proposes a few
-  removed, a reason each, never a test rewritten nor merged
+  removed, a reason each; past `curator-removals`, said in the pull
+  request, never refused (2026-12-16); never a test rewritten nor merged
   (`removal-writes-code`); the engine proves it with no agent,
   the folder's tests before and after: green, no covered line and no
   killed mutant lost (Gremlins pinned on Go); frozen and kept tests

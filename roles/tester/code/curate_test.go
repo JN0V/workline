@@ -1,6 +1,10 @@
 package tester
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/JN0V/workline/internal/base/verdict"
+)
 
 // The mutation testing report schema (Stryker's) reads as Gremlins' JSON
 // does: each mutant's status by file, place and kind.
@@ -78,5 +82,25 @@ func TestInFolder(t *testing.T) {
 		if got := inFolder(c.id, c.dir, c.files, "example.com/m"); got != c.want {
 			t.Errorf("inFolder(%q, %q) = %v, want %v", c.id, c.dir, got, c.want)
 		}
+	}
+}
+
+// Past curator-removals, an indicator, the removal is proven as any:
+// said, each removal's reason the curator's note, never refused.
+func TestJudgePastRemovalsSaid(t *testing.T) {
+	before := side{tests: map[string]timed{}, unit: "lines"}
+	var removed, notes []string
+	for _, n := range []string{"TestA", "TestB", "TestC"} {
+		before.tests["p."+n] = timed{res: passed, name: n}
+		removed = append(removed, "p."+n)
+		notes = append(notes, n+": TestD checks the same")
+	}
+	p := &proof{before: before, after: side{tests: map[string]timed{}, unit: "lines"}, removed: removed}
+	v := p.judge(Settings{Removals: 2}, nil, notes)
+	if v.Status != verdict.Pass || len(v.Findings) != 1 || v.Findings[0].Rule != "many-removed" || v.Findings[0].Level != "warn" {
+		t.Fatalf("past curator-removals: %+v, want a pass with many-removed said", v)
+	}
+	if v := p.judge(Settings{Removals: 3}, nil, notes); v.Status != verdict.Pass || len(v.Findings) != 0 {
+		t.Fatalf("at curator-removals: %+v, want a pass, nothing said", v)
 	}
 }

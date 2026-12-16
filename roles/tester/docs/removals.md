@@ -37,10 +37,10 @@ flowchart LR
   it to the next.
 - **The agent reads** that folder's test files whole, and each test's
   measures: time, runs, red runs, never red.
-- **The agent proposes** at most `curator-removals-max` tests removed:
-  redundant (another checks the same behaviour on the same code), slow
-  and dominated by a faster one, one scenario tested twice. A note a
-  test: the test that keeps its check, and why.
+- **The agent proposes** tests removed, about `curator-removals` a
+  run: redundant (another checks the same behaviour on the same code),
+  slow and dominated by a faster one, one scenario tested twice. A
+  note a test: the test that keeps its check, and why.
 - **Remove only**: never a test rewritten, nor two merged into one. A
   test stays tied to its issue's scenario, and the proof covers a
   removal only. A file that writes anything is refused
@@ -63,10 +63,12 @@ In one checkout of `HEAD`, the touched folders only, within
   folders: its JUnit report and its coverage (`coverage-report`); then
   `curator-mutation-command` on each folder (`{package}`), its report.
 - **After**: the agent's patches laid, the same again.
-- **Holds when**: green before and after; at least one test fewer, no
-  more than `curator-removals-max`; no line covered before and not
-  after; no mutant killed before and not after; each test removed named
-  in a note.
+- **Holds when**: green before and after; at least one test fewer; no
+  line covered before and not after; no mutant killed before and not
+  after; each test removed named in a note.
+- **Past `curator-removals`**: still proposed, never refused on the
+  count. The pull request says so, each removal with its note, for a
+  person or the reviewer to read (`many-removed`, a warning).
 - **The pull request**: branch `workline/tester/curate-<folder>`, not a
   Draft; the tests, their time, coverage and mutants killed, before and
   after; each test removed, and why. The reviewer reads it; the merge
@@ -77,7 +79,7 @@ In one checkout of `HEAD`, the touched folders only, within
 | `coverage-lost` | a line covered before is not after |
 | `mutant-lost` | a mutant killed before is not after |
 | `red-before`, `red-after` | a test of the folders red in a run |
-| `nothing-removed`, `too-many-removed` | no test fewer, or over `curator-removals-max` |
+| `nothing-removed` | no test fewer |
 | `removal-unexplained` | a test removed no note names |
 | `test-frozen` | a test file the tester's open Draft records ([frozen](objections.md)) |
 | `test-kept` | a file or test a `curator-keep` file lists |
@@ -103,7 +105,7 @@ The report read is Gremlins' JSON or the
 |---|---|---|
 | `curator-paths` | `test-paths` | the test files it may change; leave out a test whose coverage the report cannot see (one running a built binary) |
 | `curator-keep` | none | files listing tests never removed, a name a line |
-| `curator-removals-max` | 5 | tests a run removes at most |
+| `curator-removals` | 5 | tests a run removes, an indicator: past it, said in the pull request with each removal's reason, never refused. Below 1, it runs with 1, said (`setting-out-of-range`). The old `curator-removals-max` is read no more, said (`setting-gone`) |
 | `curator-proof-command` | `curator-command`, else `test-command` | the proof's run, `{packages}` the touched folders |
 | `curator-mutation-command` | none | on each touched folder, `{package}`, writing `{report}` |
 | `curator-mutation-report` | `mutation.json` | where it writes |

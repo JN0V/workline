@@ -15,6 +15,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"os"
 	"path"
 	"path/filepath"
@@ -198,7 +199,8 @@ func curateTaskText(repo, dir string, files []string, frozen map[string]int, h H
 	var b strings.Builder
 	fmt.Fprintf(&b, "# Curate the tests of `%s`\n\n", dir)
 	fmt.Fprintf(&b, `You keep the project's test corpus concise. In the test files below, find
-at most %d tests that are redundant, and remove them:
+the tests that are redundant, and remove them: about %d a run; past it, a
+person reads each removal, so go past it only for tests plainly redundant.
 
 - **Redundant**: another test checks the same behaviour on the same code;
   a slow test a faster one dominates; one scenario tested twice.
@@ -220,7 +222,7 @@ at most %d tests that are redundant, and remove them:
 The engine then proves your change, with no agent: the folder's tests
 run before and after, all green; no covered line lost; no killed mutant
 lost. Unproven, nothing is proposed.
-`, max(s.RemovalsMax, 1))
+`, removals(s))
 	if len(frozen) > 0 {
 		var fs []string
 		for f := range frozen {
@@ -356,6 +358,11 @@ func goModule(repo string) string {
 // curatePost holds the agent's removal to what the curator may touch, then
 // proves it; proven, it names the pull request the engine opens.
 func curatePost(runDir, repo string, s Settings) int {
+	said := curateSaid(runDir, s)
+	write := func(runDir string, v verdict.Verdict) int {
+		v.Findings = append(v.Findings, said...)
+		return write(runDir, v)
+	}
 	var t curateTask
 	if data, err := os.ReadFile(filepath.Join(runDir, "in", curateTaskFile)); err != nil {
 		return fail(err)
@@ -664,11 +671,12 @@ func counted(status string) bool {
 	return killed(status)
 }
 
-// judge holds the proof: both runs green, a test removed, no more than
-// curator-removals-max, none kept, each named in a note, no covered line
-// and no killed mutant lost.
+// judge holds the proof: both runs green, a test removed, none kept,
+// each named in a note, no covered line and no killed mutant lost. Past
+// curator-removals, an indicator, it is said, each removal's reason the
+// curator's note: never refused on the count.
 func (p *proof) judge(s Settings, kept []string, notes []string) *verdict.Verdict {
-	var fs []verdict.Finding
+	var fs, warns []verdict.Finding
 	red := func(sd side) []string {
 		var ids []string
 		for id, t := range sd.tests {
@@ -688,9 +696,10 @@ func (p *proof) judge(s Settings, kept []string, notes []string) *verdict.Verdic
 	switch {
 	case len(p.removed) == 0:
 		fs = append(fs, verdict.Finding{Rule: "nothing-removed", Where: strings.Join(p.pkgs, ", "), Message: "the report names no test fewer after the patches"})
-	case len(p.removed) > max(s.RemovalsMax, 1):
-		fs = append(fs, verdict.Finding{Rule: "too-many-removed", Where: sample(p.removed),
-			Message: fmt.Sprintf("%d tests removed, over curator-removals-max (%d): a few a run, each weighed", len(p.removed), max(s.RemovalsMax, 1))})
+	case len(p.removed) > removals(s):
+		warns = append(warns, verdict.Finding{Rule: "many-removed", Level: "warn", Where: sample(p.removed),
+			Message: fmt.Sprintf("%d tests removed, past curator-removals (%d): each one's reason is the curator's note, "+
+				"in the pull request; a person or the reviewer reads them", len(p.removed), removals(s))})
 	}
 	for _, id := range p.removed {
 		full := p.before.tests[id].name
@@ -711,10 +720,39 @@ func (p *proof) judge(s Settings, kept []string, notes []string) *verdict.Verdic
 			Message: fmt.Sprintf("%d mutant%s killed before the removal, not after", len(lost), wording.Plural(len(lost), "", "s"))})
 	}
 	if len(fs) > 0 {
-		return &verdict.Verdict{Status: verdict.Block, Summary: "the removal is not proven", Findings: fs}
+		return &verdict.Verdict{Status: verdict.Block, Summary: "the removal is not proven", Findings: append(fs, warns...)}
 	}
 	return &verdict.Verdict{Status: verdict.Pass, Summary: fmt.Sprintf("%d test%s removed, %d added; no covered line, no killed mutant lost",
-		len(p.removed), wording.Plural(len(p.removed), "", "s"), len(p.added))}
+		len(p.removed), wording.Plural(len(p.removed), "", "s"), len(p.added)), Findings: warns}
+}
+
+// removals is curator-removals as the curator runs with it: at least 1.
+func removals(s Settings) int { return max(s.Removals, 1) }
+
+// goneSettings are the settings the tester no longer reads, each with
+// why: a project still setting one is told so (principle 12).
+var goneSettings = map[string]string{
+	"curator-removals-max": "it is curator-removals now, an indicator: past it the removals are said in the pull request, never refused",
+}
+
+// curateSaid are the curator's settings to say on its verdict: one it
+// no longer reads, and curator-removals out of the range it reads.
+func curateSaid(runDir string, s Settings) []verdict.Finding {
+	var out []verdict.Finding
+	m := map[string]any{}
+	if data, err := os.ReadFile(filepath.Join(runDir, "in", "settings.json")); err == nil && json.Unmarshal(data, &m) == nil {
+		for _, name := range slices.Sorted(maps.Keys(goneSettings)) {
+			if _, set := m[name]; set {
+				out = append(out, verdict.Finding{Rule: "setting-gone", Level: "warn", Where: name,
+					Message: name + " is no longer read: " + goneSettings[name] + "; take it off the project's settings"})
+			}
+		}
+	}
+	if s.Removals < 1 {
+		out = append(out, verdict.Finding{Rule: "setting-out-of-range", Level: "warn", Where: "curator-removals",
+			Message: fmt.Sprintf("curator-removals is %d, and a count of tests is 1 or more: the curator runs with 1", s.Removals)})
+	}
+	return out
 }
 
 // mentions reports whether a note names a test whole: `TestRun` is not
@@ -835,6 +873,10 @@ func (p *proof) body(t curateTask, s Settings, notes []string) string {
 		fmt.Fprintf(&b, "| Mutants killed | %s | %s |\n", mutationScore(p.before), mutationScore(p.after))
 	}
 	fmt.Fprintf(&b, "\n- **Covered %s lost**: none. **Killed mutants lost**: none.\n", p.before.unit)
+	if len(p.removed) > removals(s) {
+		fmt.Fprintf(&b, "- **Past `curator-removals` (%d)**: %d tests removed; each one's reason is below, for a person or the reviewer to read.\n",
+			removals(s), len(p.removed))
+	}
 	fmt.Fprintf(&b, "- **The proof**: %s s, `%s`", num(p.seconds), strings.ReplaceAll(p.command, "`", "'"))
 	if p.mutation != "none" {
 		fmt.Fprintf(&b, ", then `%s` on each folder", strings.ReplaceAll(p.mutation, "`", "'"))

@@ -1,0 +1,25 @@
+case: tester/curate-removals-max-gone-said
+about: >
+  A project still setting curator-removals-max, the count a run removed
+  at most, is told it is read no more: it is curator-removals now, an
+  indicator said past it, never a refusal. The removal is proven and
+  its pull request opened as any.
+given:
+  repo: curated
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}", coverage-report: cover.info, curator-mutation-command: "sh mutate.sh {report} {package}", curator-removals-max: 5}}}
+  forge:
+    merge-requests: []
+run: {test: [curate, --history, curator.json], ai: "fake:tester-curate-duplicate"}
+expect:
+  status: pass
+  agent-calls: 1
+  findings: [{rule: setting-gone, level: warn, where: curator-removals-max, message: "curator-removals now"}]
+  no-findings: [{rule: many-removed}]
+  forge:
+    merge-requests:
+      - id: 1
+        branch: workline/tester/curate-tests
+        draft: false
