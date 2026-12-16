@@ -7,7 +7,8 @@ package states
 // with the acts of a blocked issue read again (record.GuardSaid): on, in
 // its state, whose role runs then in the same step; to refine, another
 // course; or to Blocked, for a person. The product owner's own state,
-// refine, is weighed in its own run, told the same. With no agent, its
+// refine, is weighed in its own run, told the same, its Blocked read
+// back the same (refineJudged). With no agent, its
 // run ended other than pass, or passed with no judgement on the issue,
 // none came: Blocked, for a person, said. Its agent failed or its answer unread: nothing moves,
 // weighed again at the next run.
@@ -99,14 +100,7 @@ func hopsJudged(res *Result, cfg *routing.Config, f forge.Forge, o runner.Option
 		blockAtGuard(res, f, st, why)
 		return false, verdict.Pass
 	}
-	to, said := "", false
-	for _, x := range slices.Backward(res.Findings[before:]) {
-		if x.Where == where && x.Rule == "done" {
-			if to, said = record.GuardRead(x.Message, st.write.Issue); said {
-				break
-			}
-		}
-	}
+	to, said := guardOf(res.Findings[before:], st.write.Issue)
 	switch {
 	case !said:
 		why := fmt.Sprintf("%s; %s's run weighing it gave no judgement on it, none answered or its answer refused: a person does", st.judge, keeper)
@@ -117,14 +111,45 @@ func hopsJudged(res *Result, cfg *routing.Config, f forge.Forge, o runner.Option
 			Message: fmt.Sprintf("%s weighed it and sends it on: the %s runs", keeper, st.role)})
 		return true, status
 	case to == BlockedState:
-		why := fmt.Sprintf("%s; %s weighed it: a person settles it, its comment says why", st.judge, keeper)
-		res.Findings = append(res.Findings, verdict.Finding{Rule: "hops-judged", Level: "info", Where: where,
-			Message: fmt.Sprintf("%s weighed it and moved it to %s, for a person: the %s does not run", keeper, BlockedState, st.role)})
-		st.write.Record = blocking(st.write.Record, st.from.Name, why, commentsOf(f, st.write.Issue), clock())
-		st.write.Blocked = why
+		judgedBlocked(res, f, st, fmt.Sprintf("%s weighed it and moved it to %s, for a person: the %s does not run", keeper, BlockedState, st.role))
 		return false, status
 	}
 	res.Findings = append(res.Findings, verdict.Finding{Rule: "hops-judged", Level: "info", Where: where,
 		Message: fmt.Sprintf("%s weighed it and moved it to %s: the %s does not run", keeper, to, st.role)})
 	return false, status
+}
+
+// guardOf reads, in findings, the product owner's judgement done at the
+// guard on issue id (record.GuardRead): to, the state it moved it to;
+// said false when none.
+func guardOf(findings []verdict.Finding, id int) (to string, said bool) {
+	where := fmt.Sprintf("#%d", id)
+	for _, x := range slices.Backward(findings) {
+		if x.Where == where && x.Rule == "done" {
+			if to, said = record.GuardRead(x.Message, id); said {
+				return to, said
+			}
+		}
+	}
+	return "", false
+}
+
+// judgedBlocked keeps st's issue Blocked, the product owner's judgement
+// at its guard naming a person: the line's record says from where and
+// why, and the person is called. said: what the line says of it.
+func judgedBlocked(res *Result, f forge.Forge, st *stateStep, said string) {
+	why := fmt.Sprintf("%s; the %s weighed it: a person settles it, its comment says why", st.judge, roleSaid(record.Keeper))
+	res.Findings = append(res.Findings, verdict.Finding{Rule: "hops-judged", Level: "info", Where: fmt.Sprintf("#%d", st.write.Issue), Message: said})
+	st.write.Record = blocking(st.write.Record, st.from.Name, why, commentsOf(f, st.write.Issue), clock())
+	st.write.Blocked = why
+}
+
+// refineJudged reads the product owner's judgement in its own run in
+// refine, at its guard (findings, that run's): Blocked for a person, as
+// hopsJudged keeps it; its refine of the issue, or its unblock to
+// refine, the step's own course, kept as its run left it.
+func refineJudged(res *Result, f forge.Forge, st *stateStep, findings []verdict.Finding) {
+	if to, said := guardOf(findings, st.write.Issue); said && to == BlockedState {
+		judgedBlocked(res, f, st, fmt.Sprintf("the %s weighed it in its own run and moved it to %s, for a person", roleSaid(record.Keeper), BlockedState))
+	}
 }

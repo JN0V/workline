@@ -784,7 +784,8 @@ whose result moves the issue to the next. The table is the routing's
   `person: true`, the issue Blocked and a person called. Its reason is in
   its comment (`hops-judged`). The record keeps the hop it was judged at
   (`judged`): the guard comes again `max-hops` hops after. Refine's step
-  is the product owner's own: its run weighs it, told the same. Where no
+  is the product owner's own: its run weighs it, told the same, and its
+  `blocked` is read back the same, Blocked and a person called. Where no
   judgement can come (the product owner not routed on `issue`, no agent,
   its run failed), the issue goes `workline:blocked`, the other states'
   labels off, why said in that comment (`hops-capped`, `hops-blocked`).

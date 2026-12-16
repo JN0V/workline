@@ -3455,6 +3455,6 @@ fact	internal/line/states/judged.go	hopsJudged	"%s; %s's run weighing it gave no
 fact	internal/line/states/judged.go	hopsJudged	"%s weighed it and moved it to %s, for a person: the %s does not run"
 fact	internal/line/states/judged.go	hopsJudged	"%s weighed it and moved it to %s: the %s does not run"
 fact	internal/line/states/judged.go	hopsJudged	"%s weighed it and sends it on: the %s runs"
-fact	internal/line/states/judged.go	hopsJudged	"%s; %s weighed it: a person settles it, its comment says why"
+fact	internal/line/states/judged.go	judgedBlocked	"%s; the %s weighed it: a person settles it, its comment says why"
 fact	internal/line/states/judged.go	hopsJudged	"%s; %s's run weighing it ended %s: a person does"
 fact	internal/line/states/judged.go	hopsJudged	"%s's run weighing it decided nothing (%s): nothing moved, the line weighs it again at its next run"

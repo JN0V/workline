@@ -621,6 +621,9 @@ func runStateStep(res *Result, cfg *routing.Config, f forge.Forge, spec string, 
 		// It had what it needed on its state's input: nothing lacked now.
 		st.write.Record.Last = withLast(w.Last, st.role, nil)
 	}
+	if st.judge != "" && st.role == record.Keeper && status == verdict.Pass && !out.Machine() {
+		refineJudged(res, f, &st, res.Findings[before:]) // its own run weighed it at the guard
+	}
 	if st.role == record.Keeper {
 		// Held for its spec review: said on the issue with the record,
 		// not in the job's log alone (#840).
