@@ -1,0 +1,33 @@
+case: developer/task-names-one-place-for-a-follow-up
+red: "#3026"
+about: >
+  The task agrees with itself on a fix found on the way. It names one
+  place for it, .workline/left.yaml with `to: product-owner`, and says
+  that place keeps nothing open; it no longer sends it to an answer
+  whose last message is `[]` alone.
+given:
+  repo: tested-draft
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-3 && git checkout -q main"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        labels: ["workline:ready"]
+        body: "## Need\n\nI want to multiply.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n"
+    merge-requests:
+      - id: 1
+        branch: workline/tester/issue-3
+        draft: true
+        comments: ["The tests of #3, frozen.\n\n<!-- workline:tester-record {\"issue\":3,\"base\":\"main\",\"files\":{\"tests/test_mul_by_zero.sh\":\"8f123a0bacbd681063880b867df38dd216784b97\",\"tests/test_mul_two_by_three.sh\":\"2dee0641bd7a79057ade7bff5af43b603125f543\"}} -->\n<!-- workline:sticky=tester/tests -->"]
+run: {develop: [], ai: "fake:developer-writes-mul"}
+expect:
+  status: pass
+  run-files:
+    in/task.md:
+      contains:
+        - "Stay on the issue: a fix it does not ask, found on the way, belongs in another issue: list it in `.workline/left.yaml`, `to: product-owner`, nowhere else; it keeps nothing open."
+        - "your last message is `[]` alone"
+      not-contains: ["said in your answer", "this one to change"]
