@@ -58,7 +58,10 @@ moves to the commit the task gave.
   `enforce` lowers it, git failing aside ([levels](checks.md#levels)).
 - **A doc writing names in backticks is suspect only when a line it
   names changes**: a file it names, or a line removed or changed holding
-  a name or a value it writes; a line added alone leaves it.
+  a name or a value it writes; a line added alone leaves it. Names under
+  four characters (`-v`, `id`) are not looked for: where a change to its
+  sources passes for that, the run names those names and the commits to
+  read it against.
 - **A source naming a part of a file** — `f.go#Name`, `f.go#Type.Method`,
   `ci.yml#jobs.test` — makes the doc suspect only when that part changes;
   a task reads that part, not the file.

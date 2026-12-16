@@ -336,7 +336,26 @@ func duplicates(t Tree, d Duplicates) []Problem {
 	if unset := duplicatesUnset(d); unset != nil {
 		return unset
 	}
-	var paras []paragraph
+	paras, _ := paragraphs(t, d)
+	var out []Problem
+	for i := range paras {
+		for j := i + 1; j < len(paras); j++ {
+			a, b := paras[i], paras[j]
+			if sim := jaccard(a.shingles, b.shingles); sim >= d.Similarity {
+				out = append(out, Problem{Rule: "duplicate", Where: a.doc, Other: b.doc,
+					Key: "duplicate " + pairKey(a.text, b.text),
+					Message: fmt.Sprintf("lines %d-%d repeat %s lines %d-%d (%.0f%% alike): keep the passage in the one place it belongs, and link to it",
+						a.from, a.to, b.doc, b.from, b.to, sim*100)})
+			}
+		}
+	}
+	return out
+}
+
+// paragraphs are the docs' paragraphs of min-words or more, archived docs
+// aside, which duplicates compares; short counts those under it, never
+// compared, to say.
+func paragraphs(t Tree, d Duplicates) (paras []paragraph, short int) {
 	docs := make([]string, 0, len(t.Docs))
 	for p := range t.Docs {
 		docs = append(docs, p)
@@ -355,6 +374,8 @@ func duplicates(t Tree, d Duplicates) []Problem {
 				}
 				if ws := normalWords(text.String()); len(ws) >= d.MinWords {
 					paras = append(paras, paragraph{doc: p, from: cur[0].n, to: cur[len(cur)-1].n, shingles: shingles(ws), text: strings.Join(ws, " ")})
+				} else {
+					short++
 				}
 			}
 			cur = nil
@@ -368,19 +389,7 @@ func duplicates(t Tree, d Duplicates) []Problem {
 		}
 		flush()
 	}
-	var out []Problem
-	for i := range paras {
-		for j := i + 1; j < len(paras); j++ {
-			a, b := paras[i], paras[j]
-			if sim := jaccard(a.shingles, b.shingles); sim >= d.Similarity {
-				out = append(out, Problem{Rule: "duplicate", Where: a.doc, Other: b.doc,
-					Key: "duplicate " + pairKey(a.text, b.text),
-					Message: fmt.Sprintf("lines %d-%d repeat %s lines %d-%d (%.0f%% alike): keep the passage in the one place it belongs, and link to it",
-						a.from, a.to, b.doc, b.from, b.to, sim*100)})
-			}
-		}
-	}
-	return out
+	return paras, short
 }
 
 func normalWords(s string) []string {
