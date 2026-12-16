@@ -1,4 +1,23 @@
-# Committer — where it stands (2026-11-12)
+# Committer — where it stands (2026-12-16)
+
+**For rc.1:**
+
+- **Status**: built, not beta, since 2026-10-14 ([below](#the-three-criteria)).
+- **Held-out score**: no held-out score; the held-out set holds no
+  committer case
+  ([the set](../../../docs/spec/conformance/heldout.md#sealed)). Its
+  evaluation's four rewrite cases, on 2026-11-08: 3 of 4 earned every
+  point ([results.tsv](../../../tests/evaluation/results.tsv), rows
+  `6549cdd9`).
+- **Opt-in**: the `pre-push` hook (`workline init` routes it); the
+  author check, `allowed-identities` empty by default. The rewrite is
+  on wherever an agent is set; `rewrite: false` or `ai: none` turns it
+  off.
+- **A run**: a message that passes calls no agent. A refused one: one
+  Haiku call, about 5k tokens in, under 0.002 USD at API prices, 8 to
+  24 s; promoted to Sonnet when refused, about 11k tokens, 0.03 USD, up
+  to 28 s; 30 s at most (`ai-max-seconds`). Rows of 2026-10-18 to
+  2026-11-08.
 
 **In one line:** runs on every commit and push of workline's author, and
 on each merge request in CI; its rewrites tried with Claude on refused
