@@ -88,8 +88,8 @@ pull requests and nightly gardening of workline and of another project;
 | [UX](https://github.com/JN0V/workline/issues/208) | will run accessibility tools as gates, and read the flows and wording they cannot ([ADR-0061](docs/adr/0061-the-ux-role-reads-what-the-accessibility-tools-cannot.md), proposed) | planned |
 | [PM](https://github.com/JN0V/workline/issues/209) | will map the product and suggest functions | planned |
 
-- What each role does and does not, its settings and costs: its page, or
-  [all the roles](docs/overview.md#the-roles).
+- What each role does and does not, its settings and costs: its page
+  ([all the roles](docs/overview.md#the-roles)).
 - The judge is not a role: a service the roles' checks consult for a
   yes-or-no question ([the judge](roles/judge/docs/service.md)).
 - A planned role links to its issue, which holds its design.

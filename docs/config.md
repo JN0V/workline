@@ -67,9 +67,10 @@ variables. The commands and options: [usage.md](usage.md).
 **Which agent answers**, first found wins: `--ai` on the command line;
 `WORKLINE_AI` (the git hooks); the project's `ai`; yours; else `none`.
 **Which forge**: `--forge`, else the project's `forge`, else `none`.
-**A role's settings**: the role's defaults (its `role.yaml`, listed on its
-[page](overview.md#the-roles)), the listed [packs](packs.md), its
-[autonomy](autonomy.md) level, then the project's `settings`.
+**A role's settings**: the role's defaults (its `role.yaml`, listed on
+the role's page ([all the roles](overview.md#the-roles))), the listed
+[packs](packs.md), its [autonomy](autonomy.md) level, then the
+project's `settings`.
 
 ## Keys: agent, roles, gates, merge
 
