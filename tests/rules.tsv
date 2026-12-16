@@ -812,6 +812,7 @@ lines-unread	product-owner	roles/product-owner/code/changes.go
 blocker-not-delivered	product-owner	roles/product-owner/code/productowner.go
 closers-unread	product-owner	roles/product-owner/code/productowner.go
 dependency-cycle	product-owner	roles/product-owner/code/productowner.go
+drafts-wait-judgement	product-owner	roles/product-owner/code/productowner.go
 estimates-stuck	product-owner	roles/product-owner/code/productowner.go
 input-cut	product-owner	roles/product-owner/code/productowner.go
 issues-cut	product-owner	roles/product-owner/code/productowner.go

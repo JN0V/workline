@@ -4,8 +4,8 @@ about: >
   owner proposed on #9, in its state comment, and waits on them. The
   forge gives no time for the label, the issue never had it: the wait
   counts from the product owner's first comment, as the forge dates
-  it. Past 24 h, the reconciler wakes the product owner once, which
-  takes them as written.
+  it. Past 24 h, the reconciler wakes the product owner once, whose
+  agent weighs them (#3015): its `ready` takes them as written.
 given:
   repo: backlog
   config:
@@ -21,12 +21,12 @@ given:
         comments:
           - {body: "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->", created: "2026-10-01T09:00:00Z"}
           - "**workline's line** last woke the product owner on this issue, in its state refine (1 state step so far).\n\n<!-- workline:line-record {\"state\":\"refine\",\"body\":\"1cf7c41e922f\",\"hops\":1} -->\n<!-- workline:sticky=line/state -->"
-run: {route: reconcile, ai: none}
+run: {route: reconcile, ai: fake:ready-nine}
 expect:
   status: pass
-  agent-calls: 0
+  agent-calls: 1
   findings:
-    - {rule: state-timeout, level: info, where: "#9", message: "its drafts got no answer in 24 h (acts.ask.wait): the product owner takes them as written"}
+    - {rule: state-timeout, level: info, where: "#9", message: "its drafts got no answer in 24 h (acts.ask.wait): the product owner weighs them"}
   forge:
     issues:
       - id: 9

@@ -50,6 +50,7 @@ func full() State {
 		Assumed:     2,
 		AssumedAt:   "2026-12-04T10:00:00Z",
 		Told:        2,
+		DraftsTold:  "1cf7c41e922f@2026-10-01T09:00:00Z",
 		Kind:        "bug",
 		Size:        "large",
 		SplitTests:  true,

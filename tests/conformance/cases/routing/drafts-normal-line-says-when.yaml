@@ -2,7 +2,7 @@ case: routing/drafts-normal-line-says-when
 about: >
   At normal, drafts inside the delay wait (ADR-0060): the line's comment
   on the issue says they wait on a person's yes, and the day the product
-  owner takes them as written, never only who it last woke (#1195).
+  owner weighs them, never only who it last woke (#1195).
 given:
   repo: backlog
   config:
@@ -26,4 +26,4 @@ expect:
     issues:
       - id: 9
         labels: [workline:to-refine, workline:draft]
-        comment-contains: "- **Why**: its drafts wait on a person's yes: the product owner takes them as written on 2099-10-02 09:00 UTC (acts.ask.wait: 24 h).\n- **Next**: a person labels it `workline:accepted` to take them, or edits them, which wakes the product owner."
+        comment-contains: "- **Why**: its drafts wait on a person's yes: the product owner weighs them on 2099-10-02 09:00 UTC (acts.ask.wait: 24 h).\n- **Next**: a person labels it `workline:accepted` to take them, or edits them, which wakes the product owner."

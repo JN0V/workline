@@ -3,7 +3,8 @@ package states
 // A question times out (ADR-0060, decision 1): an issue in refine whose
 // question to its reporter got no answer — or whose drafts no person
 // accepted, all it lacks — for the product owner's delay (acts.ask.wait)
-// wakes the product owner once, with no agent, to take its assumption.
+// wakes the product owner once, to take its assumption or weigh its
+// drafts: its agent judges, the delay alone takes nothing.
 // The delay is counted from the question's comment as the forge dates it
 // (created_at), never from the issue's last update; the hourly reconcile
 // tells it passed. A person's answer before it cancels it: the question
@@ -86,10 +87,10 @@ func timedOut(b forge.Backlog, t *tally, is forge.Issue, notes []forge.Note, rec
 		}
 		if at || known && w.Passed(since, now) {
 			key = "drafts=" + bodyHash(is.Body)
-			said = fmt.Sprintf("its drafts got no answer in %s (acts.ask.wait): the %s takes them as written", w.Say(), roleSaid(record.Keeper))
+			said = fmt.Sprintf("its drafts got no answer in %s (acts.ask.wait): the %s weighs them", w.Say(), roleSaid(record.Keeper))
 			if key == rec.Timeout && rec.Body == bodyHash(is.Body) && waits == "" {
-				// Woken for it once, its drafts not taken, the body the
-				// line last read: they wait for a person's yes, as a
+				// Woken for it once, its drafts weighed and not taken, the
+				// body the line last read: they wait for a person's yes, as a
 				// question woken for does, never parked with no status
 				// (#2779). A body changed since is due as before.
 				waits = draftsWait(record.Delay{Never: true}, since, known, is.ID)
@@ -178,7 +179,7 @@ func draftsWait(w record.Delay, since time.Time, known bool, id int) string {
 	case w.Never:
 		return fmt.Sprintf("its drafts, since %s, wait on a person's yes: never taken as written by silence", day(since))
 	}
-	return fmt.Sprintf("its drafts wait on a person's yes: the %s takes them as written on %s (acts.ask.wait: %s)",
+	return fmt.Sprintf("its drafts wait on a person's yes: the %s weighs them on %s (acts.ask.wait: %s)",
 		roleSaid(record.Keeper), day(since.Add(w.D)), w.Say())
 }
 

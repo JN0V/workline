@@ -108,6 +108,10 @@ type State struct {
 	Assumed   int    `yaml:"assumed,omitempty"`
 	AssumedAt string `yaml:"assumed-at,omitempty"`
 	Told      int    `yaml:"told,omitempty"`
+	// DraftsTold is the wait its drafts got no answer for that the agent
+	// was told of, to weigh them (DraftsKey): told once, not again until
+	// its body or the wait changes.
+	DraftsTold string `yaml:"drafts-told,omitempty"`
 	// Kind is the kind label the role set, once (ADR-0039 (c)): another
 	// kind on the issue, or none, is a person's, never set again.
 	Kind string `yaml:"kind,omitempty"`

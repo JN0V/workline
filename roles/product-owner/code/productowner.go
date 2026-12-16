@@ -267,7 +267,8 @@ func Pre(runDir, repo string) int {
 	asked := false                                           // a question for the judge written: the judge first
 	notesOf := map[int][]forge.Note{}                        // each issue's comments, for what waits on a person
 	timedOut := map[int]record.Silence{}                     // a question unanswered past acts.ask.wait, for the role's assumption (ADR-0060)
-	readied := map[int]bool{}                                // moved to ready by the engine, with no agent: drafts accepted, or past acts.ask.wait
+	readied := map[int]bool{}                                // moved to ready by the engine, with no agent: drafts a person accepted
+	draftsPast := map[int]string{}                           // drafts unanswered past acts.ask.wait, for the agent to weigh: the wait's key
 	var waits []acts.Wait                                    // the issues waiting on a person, for the summary (ADR-0031)
 	var kindless []forge.Issue                               // read before, no kind label: their kind read alone (#878)
 	for _, is := range open {
@@ -578,17 +579,25 @@ func Pre(runDir, repo string) int {
 				"issue": is.ID, "answered": answeredBy, "own": true,
 				"why": fmt.Sprintf("@%s wrote after the role's assumptions: their word stands over them.", answeredBy)}})
 		}
+		// Drafts no person answered past the delay wake the agent's
+		// judgement, never a ready by the clock alone: it weighs them,
+		// told once a wait — ready as written, rewritten, or asked again.
+		weigh := false
 		if !aside && !record.Readied(is) && record.OnlyDrafts(is, st) && !record.Marked(is) && (!open || st.Assumed >= silence.Round) {
-			taken, err := draftsDue(b, is, notes, cfg.Wait.For(is), now)
+			due, since, err := draftsDue(b, is, notes, cfg.Wait.For(is), now)
 			if errors.Is(err, forge.ErrUnreachable) {
 				fmt.Fprintln(os.Stderr, err)
 				return exitExternal
 			}
-			if taken {
-				readied[is.ID] = true
-				fallback = append(fallback, intent.Intention{Kind: "ready", Value: map[string]any{
-					"issue": is.ID, "own": true,
-					"why": fmt.Sprintf("its drafts got no answer for %s (acts.ask.wait): taken as written, for a person to correct", cfg.Wait.Say())}})
+			key := record.DraftsKey(is, since)
+			switch {
+			case !due:
+			case os.Getenv("WORKLINE_AI") == "none":
+				findings = append(findings, verdict.Finding{Rule: "drafts-wait-judgement", Level: "info", Where: fmt.Sprintf("#%d", is.ID),
+					Message: fmt.Sprintf("its drafts got no answer for %s (acts.ask.wait): nothing is readied on the delay alone; a run with an agent weighs them", cfg.Wait.For(is).Say())})
+			case st.DraftsTold != key || is.ID == issueEvent():
+				weigh = true
+				draftsPast[is.ID] = key
 			}
 		}
 		switch {
@@ -637,9 +646,10 @@ func Pre(runDir, repo string) int {
 			// them (ADR-0038, amended).
 			heard[is.ID] = fresh[len(fresh)-1]
 			answered = append(answered, d)
-		case silent:
-			// Its question unanswered past the delay: read once, for the
-			// role's assumption (ADR-0060).
+		case silent, weigh:
+			// Its question, or its drafts, unanswered past the delay: read
+			// once, for the agent to weigh — its assumption, its drafts
+			// readied, rewritten or asked again.
 			answered = append(answered, d)
 		case slices.Contains(capped, is.ID):
 			again = append(again, d)
@@ -814,10 +824,11 @@ func Pre(runDir, repo string) int {
 		}
 		rest = slices.DeleteFunc(slices.Concat(toRead, rest), func(d due) bool { return d.is.ID == n })
 		if readied[n] && slices.ContainsFunc(rest0, func(d due) bool { return d.is.ID == n }) {
-			// Woken for its drafts alone, unanswered past acts.ask.wait or
-			// accepted with the label: the engine readies it, with no
-			// agent — an agent's act beside it, a question, would be
-			// applied with nothing left to wait on it (#2780).
+			// Woken for its drafts alone, accepted with the label: the
+			// engine readies it, a person's yes, with no agent — an
+			// agent's act beside it, a question, would be applied with
+			// nothing left to wait on it (#2780). Drafts past
+			// acts.ask.wait are the agent's to weigh: read, never here.
 			rest = append(rest, one...)
 			one = nil
 		}
@@ -961,6 +972,9 @@ func Pre(runDir, repo string) int {
 			if sl, ok := timedOut[d.is.ID]; ok {
 				review += timedOutSaid(sl, cfg.Wait)
 			}
+			if _, ok := draftsPast[d.is.ID]; ok {
+				review += draftsDueSaid(cfg.Wait.For(d.is))
+			}
 			if who := acts.AnsweredAfter(d.is, d.st, d.notes); who != "" && answers[d.is.ID] != nil {
 				review += fmt.Sprintf("@%s wrote after the assumptions you took on it (its %s section, below): their word stands over them. Rewrite what you built on an assumption they answered: your own sections, with `refine`; `unready` if it is ready and no longer holds. Never their %s.\n",
 					who, record.AssumptionsName, worktext.Name(worktext.Need))
@@ -1013,6 +1027,9 @@ func Pre(runDir, repo string) int {
 			}
 			if sl, ok := timedOut[d.is.ID]; ok {
 				read.Told = sl.Round // told once: not read again for it
+			}
+			if key, ok := draftsPast[d.is.ID]; ok {
+				read.DraftsTold = key // its drafts weighed once on this wait
 			}
 			read.Keep(d.is.Body)
 			t.reads = append(t.reads, intent.Intention{Kind: "comment", Value: map[string]any{
@@ -2062,9 +2079,9 @@ func waitSays(w record.Delay) string {
 	case w.Never:
 		return "A question you ask waits for its answer (acts.ask.wait never): write no `assume`.\n\n"
 	case w.D == 0:
-		return fmt.Sprintf("A question you ask does not wait (acts.ask.wait 0): beside each `ask`, give an `assume` for the same issue — your best answer to it, one plain sentence, written on the issue under %s for the person to correct — and go on as if it were the answer: refine, `ready` when evident. Your drafts are taken as written at once. A feature's question is a product choice and waits for its answer, whatever the level (acts.ask.wait never): on a feature, write no `assume`, and no `ready` while it waits.\n\n", record.AssumptionsName)
+		return fmt.Sprintf("A question you ask does not wait (acts.ask.wait 0): beside each `ask`, give an `assume` for the same issue — your best answer to it, one plain sentence, written on the issue under %s for the person to correct — and go on as if it were the answer: refine, `ready` when evident. Your drafts wait for no answer: weigh them at once, `ready` when they hold as written. A feature's question is a product choice and waits for its answer, whatever the level (acts.ask.wait never): on a feature, write no `assume`, and no `ready` while it waits.\n\n", record.AssumptionsName)
 	}
-	return fmt.Sprintf("A question you ask waits %s for its answer (acts.ask.wait): the task says when one got none; then give an `assume`, your best answer, and go on. Drafts with no answer for as long are taken as written by the engine. A feature's question is a product choice and waits for its answer, whatever the level (acts.ask.wait never): on a feature, write no `assume`, and no `ready` while it waits.\n\n", w.Say())
+	return fmt.Sprintf("A question you ask waits %s for its answer (acts.ask.wait): the task says when one got none; then give an `assume`, your best answer, and go on. Drafts with no answer for as long are given back to you to weigh: ready as written, rewritten or asked again, never taken by the engine on the delay. A feature's question is a product choice and waits for its answer, whatever the level (acts.ask.wait never): on a feature, write no `assume`, and no `ready` while it waits.\n\n", w.Say())
 }
 
 // timedOutSaid tells the agent its question got no answer for the delay:
@@ -2075,21 +2092,33 @@ func timedOutSaid(s record.Silence, w record.Delay) string {
 }
 
 // draftsDue says whether an issue's drafts no person accepted got no
-// answer for the delay (ADR-0060): at once with none; otherwise from the
-// forge's time of its workline:draft label, or a person's comment after.
-func draftsDue(b forge.Backlog, is forge.Issue, notes []forge.Note, w record.Delay, now time.Time) (bool, error) {
+// answer for the delay (ADR-0060), and since when they waited: at once
+// with none, since unknown; otherwise from the forge's time of its
+// workline:draft label, or a person's comment after.
+func draftsDue(b forge.Backlog, is forge.Issue, notes []forge.Note, w record.Delay, now time.Time) (bool, time.Time, error) {
 	switch {
 	case w.Never:
-		return false, nil
+		return false, time.Time{}, nil
 	case w.D == 0:
-		return true, nil
+		return true, time.Time{}, nil
 	}
 	t, err := b.Trail(is.ID, record.LabelDraft)
 	if err != nil {
-		return false, err
+		return false, time.Time{}, err
 	}
 	since, known := record.DraftsSince(t.Labeled, notes, is)
-	return known && w.Passed(since, now), nil
+	return known && w.Passed(since, now), since, nil
+}
+
+// draftsDueSaid asks the agent to weigh its drafts no person answered
+// for the delay: nothing is taken by the delay alone.
+func draftsDueSaid(w record.Delay) string {
+	waited := "with no wait (acts.ask.wait 0)"
+	if w.D > 0 {
+		waited = fmt.Sprintf("for %s (acts.ask.wait)", w.Say())
+	}
+	return fmt.Sprintf("Unanswered drafts: no person answered your %s and %s drafts %s. Nothing is taken on the delay alone: weigh them now. `ready` when they hold as written — taken as your assumptions, said under %s for a person to correct; `refine` to rewrite what would not hold; or `ask` again what only the reporter can say. Your `why` says which and why. A product choice left open is never taken: it waits for the person, and your `why` says so. A person is asked only where you judge one must decide.\n",
+		worktext.Name(worktext.Need), worktext.Name(worktext.Validation), waited, record.AssumptionsName)
 }
 
 // levelSays is what each autonomy level means for the agent (ADR-0038).

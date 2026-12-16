@@ -131,8 +131,9 @@ func Describe(c Proposal, verb string) string {
 			tail += fmt.Sprintf(", proved by %s in place of new tests (%s)", c.Proof.Kind, strings.TrimSuffix(strings.TrimSpace(c.Proof.Reason), "."))
 		}
 		if len(c.Assumed) > 0 {
-			// Drafts no person accepted past the delay (ADR-0060).
-			tail += fmt.Sprintf(", its %s taken as written after no answer, said under %s", And(c.Assumed), AssumptionsName)
+			// Drafts no person accepted past the delay, weighed by the
+			// role's agent (ADR-0060, amended).
+			tail += fmt.Sprintf(", its %s taken as written after no answer, on the role's judgement, said under %s", And(c.Assumed), AssumptionsName)
 		}
 		return fmt.Sprintf("%s #%d to ready%s: %s", map[bool]string{true: "Moved", false: "Move"}[done], c.Issue, tail, strings.TrimSpace(c.Why))
 	case "unready":

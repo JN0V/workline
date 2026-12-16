@@ -1,0 +1,32 @@
+case: product-owner/draft-unanswered-no-agent-readies-nothing
+about: >
+  A clock alone acts on nothing (#3015): a Validation draft no person
+  accepted for 24 h, with no agent, is not readied on the delay; the
+  run says it waits for a run with an agent to weigh it, and asks no
+  person: no label, no comment.
+given:
+  repo: backlog
+  forge:
+    issues:
+      - id: 9
+        title: "workline version --verbose=false"
+        author: ann
+        insider: true
+        labels: [workline:to-refine, workline:draft]
+        labeled: {"workline:draft": "2026-10-01T09:00:00Z"}
+        body: "## Need\n\nWhen I run `workline version --verbose=false`, I want the plain line, so my scripts read it.\n\n## Validation\n\n<!-- workline:draft -->\n\n- **Plain line:** Given workline installed, When I run `workline version --verbose=false`, Then it prints one line.\n\n---\n\n## Verification\n\nA test runs the command and reads one line.\n\n## Scope\n\nsrc/export/csv.go"
+        comments:
+          - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"
+run: {role: product-owner, event: schedule, ai: none}
+expect:
+  status: pass
+  agent-calls: 0
+  findings:
+    - {rule: drafts-wait-judgement, level: info, where: "#9", message: "its drafts got no answer for 24 h (acts.ask.wait): nothing is readied on the delay alone; a run with an agent weighs them"}
+  forge:
+    issues:
+      - id: 9
+        labels: [workline:to-refine, workline:draft]
+        body-contains: "<!-- workline:draft -->"
+        body-lacks: "## Assumptions"
+        comments: 1

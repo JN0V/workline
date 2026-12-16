@@ -3,7 +3,7 @@ about: >
   Drafts waiting on a person's yes, within the product owner's delay
   (#1082): the issue was left silent in refine, acted on, its body as
   then. Now the line says they wait on a person, and the day the
-  product owner takes them as written: 24 h after its first comment, as
+  product owner weighs them: 24 h after its first comment, as
   the forge dates it, the issue never labelled workline:draft. Nothing
   runs, nothing is written.
 given:
@@ -26,7 +26,7 @@ expect:
   status: pass
   agent-calls: 0
   findings:
-    - {rule: state-waits, level: info, where: "#9", message: "its drafts wait on a person's yes: the product owner takes them as written on 2099-01-02 09:00 UTC (acts.ask.wait: 24 h)"}
+    - {rule: state-waits, level: info, where: "#9", message: "its drafts wait on a person's yes: the product owner weighs them on 2099-01-02 09:00 UTC (acts.ask.wait: 24 h)"}
   no-findings: [{rule: state-acted}, {rule: state-timeout}, {rule: state-wakes}]
   forge:
     issues:
