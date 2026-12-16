@@ -2521,7 +2521,8 @@ func hasSuspect(f []verdict.Finding, where string) bool {
 
 // Coverage sorts the docs under the docs globs: those declaring their
 // sources, which alone can be found suspect; those declaring none
-// (`sources: []`), which describe no code; and those declaring nothing.
+// (`sources: []`), a decision record or a generated doc; and those declaring
+// nothing.
 func Coverage(repo string, globs []string) (tracked, none, untracked []string, err error) {
 	t, err := loadTree(repo, globs)
 	if err != nil {

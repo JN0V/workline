@@ -79,20 +79,22 @@ func headerForm(content string) string {
 	return "It has no header. Add one at line 1, as a comment, which no rendering shows:\n\n```\n<!-- workline\nsources: [...]\nchecked: %s\n-->\n```"
 }
 
-// sourcesTask asks the agent to name the code each doc describes.
+// sourcesTask asks the agent to name what each doc depends on.
 func sourcesTask(repo string, t Tree, last map[string]string, s Settings) (string, map[string]map[string]string, []string) {
 	var b strings.Builder
 	b.WriteString(`Kind: sources
 
-These docs declare no sources, so nothing tells when the code they describe
-changes. For each, name that code: the files or folders of the repository
-listed below whose change could make the doc wrong, and nothing it only
-mentions in passing. A doc that follows another doc names it, with a heading's
-anchor when it follows one section (docs/tech/auth.md#token-refresh). Answer
-with a patch adding the header shown, with context lines, citing the doc's
-lines by the numbers shown; the body stays as it is. A doc describing no code
-(a decision record, a backlog, a changelog) gets ` + "`sources: []`" + ` and no
-` + "`checked`" + `. If you cannot tell, no patch for that doc: say why in a note.
+These docs declare no sources, so nothing tells when what they depend on
+changes. For each, name a few entries of the repository listed below whose
+change could make the doc wrong, and nothing it only mentions in passing: for
+a doc on code, a few of the files or folders it describes; for a doc that sums
+up others, those docs, with a heading's anchor when it follows one section
+(docs/tech/auth.md#token-refresh); for a doc of rules, the docs whose rules it
+restates or the code that applies them. Answer with a patch adding the header
+shown, with context lines, citing the doc's lines by the numbers shown; the
+body stays as it is. Only a decision record or a generated doc gets
+` + "`sources: []`" + ` and no ` + "`checked`" + `. If you cannot tell, no
+patch for that doc: say why in a note.
 
 `)
 	b.WriteString("The repository's files:\n\n```\n" + listing(t) + "```\n\n")
