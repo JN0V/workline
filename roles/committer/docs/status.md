@@ -3,7 +3,7 @@
 **In one line:** runs on every commit and push of workline's author, and
 on each merge request in CI; its rewrites tried with Claude on refused
 messages of this repository; its hooks tried on a copy of DomoticsCore
-(its [page](../README.md#tried-for-real)). Built: first on 2026-10-09,
+([below](#tried-for-real)). Built: first on 2026-10-09,
 back to beta on 2026-10-13 for a bug of its own,
 [#107](https://github.com/JN0V/workline/issues/107), built again on
 2026-10-14 once it was fixed.
@@ -92,3 +92,19 @@ Nothing to build: criterion 1 still holds on 2026-11-12.
 - **Tries on real use**: a hook that reads `pre-push`'s input after
   workline's line; husky or lefthook (parked,
   [#1380](https://github.com/JN0V/workline/issues/1380)).
+
+## Tried for real
+
+- **The rewrite**, 2026-09-24: four messages of this repository the hook
+  had refused, replayed with their diff and Claude (haiku). Until the
+  instruction asked to keep the author's words, rewrites traded precise
+  words for vague ones ("specify" became "test"); after, twice in a row,
+  each kept the type, the scope and the words, and only cut.
+- **The hooks**, 2026-10-06: a copy of a real repository with its own
+  `core.hooksPath`, no agent. doctor said `hooks-bypassed` and printed the
+  line to add, or the `git config --local --unset core.hooksPath` to run;
+  done, `AC-3 fix the thing` was blocked (`internal-code`, `format`). Not
+  tried: a hook reading `pre-push`'s input after workline's line; husky or
+  lefthook themselves.
+- **Daily use**: up to 2026-10-09, the maintainer ran it on all their
+  commits, and validated the role from that use.
