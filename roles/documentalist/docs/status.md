@@ -190,8 +190,9 @@ its evaluation in
   whole with its reason, cut, deleted from with a claim, regrouped, or
   split for a reader's reason, no size refusing an answer; a doc left
   whole is not weighed again until it changes
-  ([#3007](https://github.com/JN0V/workline/issues/3007)): `size-*`,
-  `condense-*`, `split-*`, `dedupe-*`.
+  ([#3007](https://github.com/JN0V/workline/issues/3007); tried with no
+  agent only, [#3072](https://github.com/JN0V/workline/pull/3072)):
+  `size-*`, `condense-*`, `split-*`, `dedupe-*`.
 - **Judging in parts**, a partial claim settled by another part:
   `judged-in-parts-*`, `parts-*`, `judge-in-parts-off`. On by default
   ([#82](https://github.com/JN0V/workline/issues/82#issuecomment-6163487736),
@@ -326,4 +327,8 @@ its evaluation in
       yes held through the new head's pipeline;
     - the jobs that write from workline-apply.yml, after a pull request's
       run, the App's key in its environment
-      ([#331](https://github.com/JN0V/workline/issues/331)).
+      ([#331](https://github.com/JN0V/workline/issues/331));
+    - a doc past its size weighed by a real agent, on a copy of a
+      project: left for a person, the agent not logged in where it was
+      built ([#3072](https://github.com/JN0V/workline/pull/3072),
+      `## Tried`).
