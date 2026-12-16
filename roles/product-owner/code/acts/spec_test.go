@@ -95,10 +95,14 @@ func TestLeftOpenHoldsTheRolesOwnOpenWork(t *testing.T) {
 
 func TestSectionAt(t *testing.T) {
 	body := "Intro.\n\n## Need\n\nA.\n\n### Verification\n\nB."
-	for line, want := range map[int]string{1: "", 3: "Need", 5: "Need", 7: "Verification", 9: "Verification"} {
+	for line, want := range map[int]string{0: "", 1: record.DescriptionName, 3: "Need", 5: "Need", 7: "Verification", 9: "Verification"} {
 		if got := record.SectionAt(body, line); got != want {
 			t.Errorf("line %d: %q, want %q", line, got, want)
 		}
+	}
+	// No text above the sections, an engine's line alone: none there.
+	if got := record.SectionAt("<!-- workline:opened-by=reviewer -->\n\n## Need\n\nA.", 1); got != "" {
+		t.Errorf("an engine's line on top: %q, want none", got)
 	}
 }
 

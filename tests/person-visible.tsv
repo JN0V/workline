@@ -2843,6 +2843,7 @@ fact	roles/reviewer/code/specforge.go	whoAnswers	"%s, the product owner's: it re
 fact	roles/reviewer/code/specforge.go	whoAnswers	"%s, the tester's: it answers %s as it writes the tests, before ready, and holds nothing back. "
 fact	roles/reviewer/code/specforge.go	whoAnswers	"The product owner answers at its next refine. "
 fact	roles/reviewer/code/specforge.go	whoAnswers	"The reviewer then reads the spec again."
+fact	roles/reviewer/code/specforge.go	whoAnswers	"its text on top"
 fact	roles/reviewer/code/tokens.go	(package)	"the run spent its ai-max-tokens"
 fact	roles/reviewer/code/tokens.go	tokensLine	", no ai-max-tokens"
 fact	roles/reviewer/code/tokens.go	tokensLine	", of %d a run (ai-max-tokens)"

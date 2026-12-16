@@ -251,11 +251,16 @@ func (r SpecReview) Where() string {
 }
 
 // SectionAt is the section of a body a line lies in, by its `## ` (or
-// `### `) heading above it; "" above the first, or in the body's footer.
+// `### `) heading above it; DescriptionName above the first, where the
+// body holds a text there (DescriptionOf); "" in the body's footer, or
+// for no line.
 func SectionAt(body string, line int) string {
 	name := ""
-	if main, _ := worktext.Footer(body); line > strings.Count(main, "\n")+1 {
+	if main, _ := worktext.Footer(body); line < 1 || line > strings.Count(main, "\n")+1 {
 		return ""
+	}
+	if DescriptionOf(body) != "" {
+		name = DescriptionName
 	}
 	for i, l := range strings.Split(body, "\n") {
 		if i+1 > line {
