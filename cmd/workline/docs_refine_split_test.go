@@ -97,6 +97,9 @@ var refineRewritten = map[string]string{
 	// A count is an indicator: past about 5 files, kept and said.
 	"The files, or folders, must be in the commit the run is on (1 to 5;":       "The files, or folders, must be in the commit the run is on, one at least",
 	"`sources-unknown` otherwise). A quote, when given, is found in one of the": "`why`). A quote, when given, is found in one of the",
+	// A refine's sources past about 5 are kept and said, never cut.
+	"  marker alone; the role now writes the marker alone. Scope names every file the change edits; up to 5 of them are its `sources` (1 to 5, in": "  marker alone; the role now writes the marker alone. Scope names every file the change edits; about 5 of them are its `sources` (in",
+	"  the commit, as for naming its sources), which the issue's state gets when":                                                                  "  agent's reason, `sources-unknown`), which the issue's state gets when",
 }
 
 // refineSplitPages lists the refine-*.md pages, from the repository's root.

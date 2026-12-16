@@ -164,6 +164,7 @@ section-kept	product-owner	roles/product-owner/code/acts/refine.go
 set-aside	product-owner	roles/product-owner/code/acts/decide.go
 sources-same	product-owner	roles/product-owner/code/acts/decide.go
 sources-unknown	product-owner	roles/product-owner/code/acts/decide.go
+sources-unknown	product-owner	roles/product-owner/code/acts/refine.go
 sources-unknown	product-owner	roles/product-owner/code/acts/split.go
 sources-unquoted	product-owner	roles/product-owner/code/acts/decide.go
 split-after	product-owner	roles/product-owner/code/acts/split.go
