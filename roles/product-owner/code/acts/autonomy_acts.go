@@ -30,6 +30,13 @@ var GoneSettings = map[string]string{
 	"next-max":             "renamed next-listed: the ready issues the summary lists first, the rest counted",
 }
 
+// ReadRenamed are the renamed settings still read under their new name
+// where a project sets the old one alone, said each run: a project's
+// moved-percent-max was never read before it was renamed, so the value
+// it set takes effect while it is told to rename it. Set beside its new
+// name, the old one is gone.
+var ReadRenamed = map[string]string{"moved-percent-max": "moved-percent-weigh-at"}
+
 // actMaxGone is said of an act's `max` a project still sets: renamed
 // weigh-at, never read.
 const actMaxGone = "renamed weigh-at: past that many acts of the kind in a run, the role weighs which matter most; none is cut"
@@ -89,8 +96,21 @@ func ReadConfig(settings map[string]any) (record.Config, error) {
 	if from, ok := settings[levelFrom].(map[string]any); ok {
 		c.LevelFrom, _ = from["autonomy"].(string)
 	}
+	// What the project set itself, the role's defaults aside, when the
+	// engine says it.
+	set, hasSet := settings[projectSet].(map[string]any)
+	if !hasSet {
+		set = settings
+	}
 	for _, name := range slices.Sorted(maps.Keys(GoneSettings)) {
-		if v, ok := settings[name]; ok && v != nil {
+		v, ok := settings[name]
+		switch to := ReadRenamed[name]; {
+		case !ok || v == nil:
+		case to != "" && set[to] == nil:
+			// Read under its new name, below, and said: never silently
+			// ignored, nor silently read (principle 12).
+			c.Renamed = append(c.Renamed, name)
+		default:
 			// A project still setting one is told, never silently ignored
 			// (principle 12).
 			c.Gone = append(c.Gone, name)
@@ -124,10 +144,16 @@ func ReadConfig(settings map[string]any) (record.Config, error) {
 	}{{"next-listed", 0, NextListedLimit, &c.NextListed}, {"stuck-days", 1, StuckDaysLimit, &c.StuckDays},
 		{"undone-weigh-at", 1, UndoneWeighAtLimit, &c.UndoneWeighAt}, {"proposals-weigh-at", 1, ProposalsWeighAtLimit, &c.ProposalsWeighAt},
 		{"repeated-percent-weigh-at", 1, 100, &c.RepeatedPercent}, {"moved-percent-weigh-at", 1, 100, &c.MovedPercent}} {
-		if v, ok := settings[b.name]; ok && v != nil {
+		name := b.name
+		for _, old := range c.Renamed {
+			if ReadRenamed[old] == b.name {
+				name = old // its value set under its old name alone
+			}
+		}
+		if v, ok := settings[name]; ok && v != nil {
 			n, isNumber := whole(v)
 			if !isNumber || n < b.min || n > b.max {
-				return c, fmt.Errorf("%s: %v is not a number from %d to %d", b.name, v, b.min, b.max)
+				return c, fmt.Errorf("%s: %v is not a number from %d to %d", name, v, b.min, b.max)
 			}
 			*b.to = n
 		}

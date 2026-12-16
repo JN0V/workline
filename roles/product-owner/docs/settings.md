@@ -4,6 +4,7 @@ sources:
   - roles/product-owner/role.yaml#levels
   - roles/product-owner/code/acts/autonomy_acts.go#GoneSettings
   - roles/product-owner/code/acts/autonomy_acts.go#ReadConfig
+  - roles/product-owner/code/acts/autonomy_acts.go#ReadRenamed
   - roles/product-owner/code/acts/ledger.go#UndoneMaxLimit
   - roles/product-owner/code/acts/ledger.go#ProposalsMaxLimit
   - roles/product-owner/code/acts/ledger.go#Plan.labelWithin
@@ -62,6 +63,9 @@ No longer read, each said by the run:
   `moved-percent-weigh-at`, `proposals-weigh-at`, `undone-weigh-at`,
   `repeated-percent-weigh-at`, `next-listed`. A number is where the
   role weighs, never a wall; the old name is not read.
+- `moved-percent-max` set alone, without its new name, is the one still
+  read: its value is used as `moved-percent-weigh-at`, and every run
+  asks to rename it.
 
 A project still setting one is told so in every run.
 

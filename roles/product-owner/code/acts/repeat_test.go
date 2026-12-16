@@ -2,6 +2,7 @@ package acts
 
 import (
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -98,8 +99,20 @@ func TestMovedPercentSetting(t *testing.T) {
 			t.Errorf("%v: read", v)
 		}
 	}
-	if c, _ := ReadConfig(map[string]any{"moved-percent-max": 50.0}); c.MovedPercent != MovedPercent || !slices.Contains(c.Gone, "moved-percent-max") {
-		t.Errorf("the old name: %d, gone %v", c.MovedPercent, c.Gone)
+	if c, err := ReadConfig(map[string]any{"moved-percent-max": 50.0}); err != nil || c.MovedPercent != 50 || !slices.Contains(c.Renamed, "moved-percent-max") || len(c.Gone) > 0 {
+		t.Errorf("the old name alone: %d, renamed %v, gone %v, %v", c.MovedPercent, c.Renamed, c.Gone, err)
+	}
+	if _, err := ReadConfig(map[string]any{"moved-percent-max": 101}); err == nil || !strings.Contains(err.Error(), "moved-percent-max") {
+		t.Errorf("the old name alone, out of range: %v", err)
+	}
+	if c, _ := ReadConfig(map[string]any{"moved-percent-max": 50.0, "moved-percent-weigh-at": 30}); c.MovedPercent != 30 || !slices.Contains(c.Gone, "moved-percent-max") || len(c.Renamed) > 0 {
+		t.Errorf("the old name beside the new: %d, renamed %v, gone %v", c.MovedPercent, c.Renamed, c.Gone)
+	}
+	if c, _ := ReadConfig(map[string]any{"moved-percent-max": 50.0, "moved-percent-weigh-at": 20.0, projectSet: map[string]any{"moved-percent-max": 50.0}}); c.MovedPercent != 50 || !slices.Contains(c.Renamed, "moved-percent-max") {
+		t.Errorf("the old name alone, the role's default beside it: %d, renamed %v, gone %v", c.MovedPercent, c.Renamed, c.Gone)
+	}
+	if c, _ := ReadConfig(map[string]any{"proposals-max": 4}); c.ProposalsWeighAt != ProposalsWeighAt || !slices.Contains(c.Gone, "proposals-max") {
+		t.Errorf("another old name: %d, gone %v", c.ProposalsWeighAt, c.Gone)
 	}
 	if c, _ := ReadConfig(map[string]any{"acts": map[string]any{"ready": map[string]any{"mode": "act", "max": 3.0}}}); !slices.Contains(c.Gone, "acts.ready.max") || c.Acts["ready"].WeighAt != 0 {
 		t.Errorf("an act's max: gone %v, weigh-at %d", c.Gone, c.Acts["ready"].WeighAt)

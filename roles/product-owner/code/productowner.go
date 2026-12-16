@@ -174,6 +174,10 @@ func Pre(runDir, repo string) int {
 		findings = append(findings, verdict.Finding{Rule: "setting-gone", Level: "warn",
 			Message: name + " is no longer read: " + acts.GoneSaid(name) + "; take it off the project's settings"})
 	}
+	for _, name := range cfg.Renamed {
+		findings = append(findings, verdict.Finding{Rule: "setting-renamed", Level: "warn",
+			Message: name + " is read as " + acts.ReadRenamed[name] + ", its new name, its value used: " + acts.GoneSaid(name) + "; rename it in the project's settings"})
+	}
 	// Where the project keeps each axis, when its settings ask (ADR-0040):
 	// read there for the whole run, and said once. A family the setting
 	// names and the project lacks stops the run, said.
