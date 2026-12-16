@@ -61,10 +61,12 @@ agent is read in one call; a larger one is read in parts.
 - **A part with no answer** (the agent out of reach, an answer that does
   not read, twice): the other parts' points are applied, and
   `review-not-whole` names that part, its files, its changed lines and
-  why. The commits are not recorded as read: the next run reads them
-  again, and until then the merge waits. A person who read those files
-  may put `workline:accepted-whole`
-  ([merge policy](../../../docs/merge-policy.md#what-it-does)).
+  why; the summary says `(1 part unread)`. The commits are not recorded
+  as read, and the merge waits. Nothing runs the review again on its
+  own; to go on, either:
+  - re-run the review's check on this head: it reads every part again;
+  - or read those files and put `workline:accepted-whole`
+    ([merge policy](../../../docs/merge-policy.md#what-it-does)).
 - **Out of reach**: a part whose call fails is asked again once, after
   a pause; still failing, the next part is asked all the same. Only two
   parts in a row out of reach stop the reading: the parts after them

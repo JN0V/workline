@@ -2717,7 +2717,7 @@ fact	roles/reviewer/code/lines.go	reviewOf	"**workline reviewer, the lenses that
 fact	roles/reviewer/code/parts.go	partsRead	"a BLOCK line that does not read as `BLOCK <path>:<line> — <why>`: "
 fact	roles/reviewer/code/parts.go	partsRead	"no part of the change got an answer that reads (part %d: %s)"
 fact	roles/reviewer/code/parts.go	partsRead	"refused, in none of its forms: "
-fact	roles/reviewer/code/parts.go	partsUnread	"part %d of %d of the change, %d changed %s in %s, was read by no agent: %s; the commits are read again on the next run, and the merge waits until then"
+fact	roles/reviewer/code/parts.go	partsUnread	"part %d of %d of the change, %d changed %s in %s, was read by no agent: %s. Its commits are not recorded as read, and the merge waits: re-run the review's check on this head, or read those files and put `workline:accepted-whole`"
 question	roles/reviewer/code/parts.go	sizeSaid	"%d lines changed, past the %d at which the reviewer asks: could this change be split, a move apart from a change of behaviour, one concern a pull request? It is read whole all the same; this holds nothing"
 question	roles/reviewer/code/reach.go	reach	"\n## The code it stands on\n"
 question	roles/reviewer/code/reach.go	reach	"\nAs it reads at %s: the function the cause lies in, whole; then the functions the finding names, those the cause's function calls and those calling it, up to %d lines all together (judge-lines-max). Found with no build: a call may be missed, a name taken for another of the same name.\n"

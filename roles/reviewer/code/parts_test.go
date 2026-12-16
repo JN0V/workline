@@ -245,7 +245,9 @@ func TestPartsReadAsOneReader(t *testing.T) {
 		v := readInPartsReview(t, runDir, parts)
 		i := slices.IndexFunc(v.Findings, func(f verdict.Finding) bool { return f.Rule == "review-not-whole" })
 		if i < 0 || v.Complete || len(v.Record.Reviewed) != 0 || v.Status != verdict.Block ||
-			!strings.Contains(v.Findings[i].Message, "part 2 of 3 of the change, 20 changed lines in f2.go, was read by no agent: "+why) {
+			!strings.Contains(v.Findings[i].Message, "part 2 of 3 of the change, 20 changed lines in f2.go, was read by no agent: "+why) ||
+			!strings.HasSuffix(v.Findings[i].Message, "re-run the review's check on this head, or read those files and put `workline:accepted-whole`") ||
+			!strings.Contains(v.Summary, "the reader, in 3 parts (1 part unread): 1 blocking") {
 			t.Errorf("part 2 %q: %+v", why, v)
 		}
 	}

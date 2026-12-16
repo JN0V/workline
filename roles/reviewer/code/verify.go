@@ -201,6 +201,15 @@ func verified(runDir, why string) int {
 	who := "the reader"
 	if n := len(readerParts(runDir)); n > 0 {
 		who = fmt.Sprintf("the reader, in %d parts", n)
+		unread := 0
+		for _, p := range partsAsRead(runDir) {
+			if p.Unread != "" {
+				unread++
+			}
+		}
+		if unread > 0 {
+			who += fmt.Sprintf(" (%d %s unread)", unread, wording.Plural(unread, "part", "parts"))
+		}
 	}
 	line := fmt.Sprintf("%s: %d blocking, %d %s", who, len(vf.Added), len(vf.Warned), wording.Plural(len(vf.Warned), "warning", "warnings"))
 	if s, err := settings(runDir); err == nil && !s.readerBlocks() && len(vf.Added) > 0 {

@@ -12,7 +12,7 @@ run: {role: reviewer, event: merge-request, input: {range: main..HEAD}, target: 
 expect:
   status: pass
   agent-calls: 5  # parts 1, 3 and 4; part 2 asked again once
-  summary: "the reader, in 4 parts"
+  summary: "the reader, in 4 parts (1 part unread): 0 blocking, 0 warnings"
   findings:
     - {rule: agent-asked-again, where: reader-2}
     - {rule: part-unanswered, where: reader-2}

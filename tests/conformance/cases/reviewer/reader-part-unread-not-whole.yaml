@@ -1,5 +1,5 @@
 case: reviewer/reader-part-unread-not-whole
-about: "A change read in parts, one part left unread: the large move of reader-move-past-one-call-read-in-parts, its second part's answer not a list of notes, asked again once, still not. What the first part said is applied; `review-not-whole` names the part no agent read, its files and why, and the commits are not recorded as read, so the merge waits for a run that reads them. A size alone never says it: only a part not read."
+about: "A change read in parts, one part left unread: the large move of reader-move-past-one-call-read-in-parts, its second part's answer not a list of notes, asked again once, still not. What the first part said is applied; `review-not-whole` names the part no agent read, its files and why, and the commits are not recorded as read; the finding says what to do: re-run the review's check on this head, or read those files and put `workline:accepted-whole`. The summary counts the part unread. A size alone never says it: only a part not read."
 given:
   repo: reviewed
   setup:
@@ -12,9 +12,9 @@ run: {role: reviewer, event: merge-request, input: {range: main..HEAD}, target: 
 expect:
   status: pass
   agent-calls: 3  # part 1; part 2, asked again once
-  summary: "the reader, in 2 parts: 0 blocking, 0 warnings"
+  summary: "the reader, in 2 parts (1 part unread): 0 blocking, 0 warnings"
   findings:
     - {rule: part-asked-again, where: reader-2}
     - {rule: review-not-whole, level: warn, message: "part 2 of 2 of the change, "}
     - {rule: review-not-whole, level: warn, message: "was read by no agent: invalid: "}
-    - {rule: review-not-whole, level: warn, message: "the commits are read again on the next run, and the merge waits until then"}
+    - {rule: review-not-whole, level: warn, message: "Its commits are not recorded as read, and the merge waits: re-run the review's check on this head, or read those files and put `workline:accepted-whole`"}

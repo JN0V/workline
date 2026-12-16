@@ -667,8 +667,10 @@ func unreadFiles(runDir string) []string {
 
 // partsUnread says what of the change no part read, the parts read: each
 // part with no answer that reads, its files and why (review-not-whole).
-// The review is not whole: its commits are not recorded as read, so the
-// next run reads them again; until then the merge waits.
+// The review is not whole: its commits are not recorded as read, and the
+// merge waits until a run on the head reads them (the review's check
+// re-run) or a person who read those files puts workline:accepted-whole;
+// nothing starts that run on its own.
 func partsUnread(runDir string, st state, v *Review) {
 	parts := partsAsRead(runDir)
 	for i, p := range parts {
@@ -676,7 +678,7 @@ func partsUnread(runDir string, st state, v *Review) {
 			continue
 		}
 		v.Findings = append(v.Findings, verdict.Finding{Rule: "review-not-whole", Level: "warn",
-			Message: fmt.Sprintf("part %d of %d of the change, %d changed %s in %s, was read by no agent: %s; the commits are read again on the next run, and the merge waits until then",
+			Message: fmt.Sprintf("part %d of %d of the change, %d changed %s in %s, was read by no agent: %s. Its commits are not recorded as read, and the merge waits: re-run the review's check on this head, or read those files and put `workline:accepted-whole`",
 				i+1, len(parts), p.Changed, wording.Plural(p.Changed, "line", "lines"), strings.Join(p.Files, ", "), p.Unread)})
 		v.Complete, v.Record = false, st.Record
 		v.Record.Blocks = st.Standing

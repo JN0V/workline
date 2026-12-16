@@ -57,8 +57,9 @@ Part of [troubleshooting](troubleshooting.md).
   ([your own config](config.md#your-own-config)).
 - `review-not-whole` (reviewer): a part of the change no agent read, its
   files and why named (the agent out of reach, an answer that did not
-  read). The next run reads it again; a size alone never says it. Read
-  whole by a person, `workline:accepted-whole` lets it merge
+  read); a size alone never says it. The merge waits: re-run the
+  review's check on this head, or read those files and put
+  `workline:accepted-whole`
   ([merge policy](merge-policy.md#what-it-does)).
 - `blocked-external` (exit 3): the agent's quota, a timeout, the forge or a
   repository failed. Never a verdict: run it again later. An agent call
