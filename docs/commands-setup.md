@@ -107,12 +107,14 @@ Adopts this repository; run it again to do what is left.
   repository holds (`go.mod`, `settings.gradle.kts`…) as `packs:`,
   unless the project lists some already.
 - `--review` also adds the reviewer to the project's merge-request line
-  ([ADR-0020](adr/0020-the-reviewer-finds-the-engine-verifies-the-person-merges.md)).
+  ([the reviewer](../roles/reviewer/README.md)).
 - Asks whether a person is the project's Product Owner (`--human-po
-  yes|no` answers with no terminal): yes sets the product owner to
-  `autonomy: cautious`
-  ([ADR-0038](adr/0038-the-product-owner-proposes-on-the-issue-a-person-answers-there.md)),
-  unless the project set a level.
+  yes|no` answers with no terminal), unless the project set the role's
+  level ([autonomy](autonomy.md)):
+  - yes writes `autonomy: cautious`: it proposes what sets direction;
+  - no writes `autonomy: normal`: it acts alone, unless the project
+    sets a default level, which it then runs at;
+  - no answer writes nothing: it proposes, its default.
 - `--autonomy cautious|normal|enterprising` writes the project's
   default level, each role's unless it sets its own, unless the project
   set one ([autonomy](autonomy.md)).

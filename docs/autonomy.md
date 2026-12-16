@@ -47,7 +47,8 @@ The first that holds:
 - **An unknown level** is refused: at the top, by every command reading
   the config; in a role's settings, by its run.
 - **Set it**: `workline init --autonomy <level>` writes the project's
-  default; `--human-po yes` writes the product owner's own as `cautious`
+  default; `--human-po yes` writes the product owner's own as `cautious`,
+  `--human-po no` as `normal` when the project sets no default
   ([commands](commands-setup.md)).
 
 ## What each level changes

@@ -24,8 +24,9 @@ workline init      # routes pre-push; proposes each doc's sources, for you to re
 - `--review` puts the reviewer on each merge request too; `workline review`
   reads a branch before you push it.
 - `--human-po yes` says a person is the project's Product Owner: the
-  product owner role then proposes what sets direction rather than doing it
-  ([ADR-0038](adr/0038-the-product-owner-proposes-on-the-issue-a-person-answers-there.md)).
+  product owner role proposes what sets direction, as it does with
+  nothing set. `--human-po no` has it act alone (`autonomy: normal`),
+  unless the project sets a default level ([autonomy](autonomy.md)).
 
 To start the product owner on one open issue:
 `workline run-role product-owner --event issue --target issue:<n> --forge github`
