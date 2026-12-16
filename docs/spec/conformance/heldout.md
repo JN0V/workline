@@ -147,12 +147,26 @@ scored against, so no judge reading a case sees it:
 
 `TestHeldOutSealed`, with no agent, fails when:
 
-- a file of the repository names a held-out case, by its file's name or
-  its source. Read: every file, hidden folders (`.github`, `.workline`)
-  and the prompts a role loads (`roles/<role>/prompts/*.md`,
-  `skills/*/SKILL.md`) included. Not read: `.git`, `.claude`, `docs/`,
-  the set itself, `results.tsv`, this check, and other Markdown pages
-  (a role's README and docs). `TestSealLeaksPlanted` proves it on a planted tree;
+- a file of the repository names a held-out case, by its id
+  (`wl-NNNN`, `dc-NNN`, its file's name up to the number; in capitals
+  too, or after `_`) or its source.
+  Read: every file, code and its comments, tests, conformance cases,
+  prompts, skills, workflows, the config, ADRs and a role's pages.
+  Not read, the whole list (`sealExempt`): `.git` and `.claude` at the
+  root, the set itself, `results.tsv`, `docs/research/` and this page,
+  which records the moves; a replay case (`replay/<role>/`) may name a
+  case held out of another role, never of its own.
+  `TestSealLeaksPlanted` proves it on a planted tree;
+- a file of a role's own names the workline item a case held out of
+  that role comes from, by its number: `#NNNN`, `issues/NNNN`,
+  `pull/NNNN`, not another repository's. A role's own: `roles/<role>/`
+  (its prompts, code, settings and pages), `tests/conformance/cases/<role>/`,
+  `tests/evaluation/cases/<role>/` and `replay/<role>/`. A fix written
+  from a case's point cites its item so, never its id. Not read so: the
+  engine's files and another role's, nor DomoticsCore's numbers. The
+  citations read and ruled harmless are listed in the test
+  (`sealAllowed`), each with its reason; one that names nothing held out
+  any more fails. `TestSealItemsPlanted` proves it on a planted tree;
 - a tuning case of a role (`replay/<role>/`, `cases/<role>/`) comes
   from the same item as a held-out case of that role;
 - the judge's material for a case holds its provenance's comment or its
