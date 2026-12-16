@@ -731,6 +731,16 @@ whose result moves the issue to the next. The table is the routing's
   person of the project —, the product owner's note the reason
   (`state-waits`), said on the issue. A body changed or a comment wakes
   it as for any issue.
+- **A spec finding no read answers**
+  ([#3031](https://github.com/JN0V/workline/issues/3031)): in refine,
+  the product owner's read of this very body left it as it was (`idle`
+  in the record's `last-run`), an important finding of the reviewer
+  open on it (`record.SpecOpen`) — on a person's text, or in no section
+  its record names. Read again it would get the same: it waits for a
+  person, said on the issue (`state-waits`), who edits the issue to
+  answer it or accepts it; never `state-acted` with no word. Not while
+  the product owner is woken once more for a dropped rewrite
+  (`state-dropped`).
 - **Never read, due again**
   ([#1041](https://github.com/JN0V/workline/issues/1041)): in refine,
   woken on this body, the product owner's state shows it never read the
