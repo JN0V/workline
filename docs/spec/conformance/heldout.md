@@ -186,8 +186,8 @@ scored against, so no judge reading a case sees it:
     wl-2659, each file listed;
   - the engine's note on sandbox files at the root cites the item of
     reviewer wl-2685, from the developer's fix written from that
-    item's developer case (moved to the tune set): allowed until the
-    owner rules on it (2026-12-16);
+    item's developer case (moved to the tune set), which changes nothing
+    the reviewer's case replays: kept held out (the owner, 2026-12-16);
 - a tuning case of a role (`replay/<role>/`, `cases/<role>/`) comes
   from the same item as a held-out case of that role;
 - the judge's material for a case holds its provenance's comment or its

@@ -417,7 +417,7 @@ var sealAllowed = map[string]string{
 	"internal/forge/merge.go#2659":             itemOwn,
 	"internal/line/landing/merge.go#2659":      itemOwn,
 	// the reviewer's case of #2685: found 2026-12-16, for the owner to rule on.
-	"internal/runner/agent/claude.go#2685": "the developer's fix of sandbox files at the root (#2769), written from the developer's case of this item, since moved to the tune set; it changes no input the reviewer's case replays. Awaits the owner's ruling",
+	"internal/runner/agent/claude.go#2685": "the developer's fix of sandbox files at the root (#2769), written from the developer's case of this item, since moved to the tune set; it changes no input the reviewer's case replays. Kept held out on the owner's ruling, 2026-12-16",
 }
 
 // sealLeaks lists each file of the repository at root (tracked, or
