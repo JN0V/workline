@@ -82,13 +82,15 @@ const repo = "https://github.com/JN0V/workline/blob/"
 // a module's pseudo-version, a snapshot or a dirty build is none.
 var tag = regexp.MustCompile(`^v\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$`)
 
-// ref is the tag the docs are read at: the binary's release, or main
-// for a build that is none.
-func ref() string {
-	if tag.MatchString(Version) {
-		return Version
+// File is a file of workline's repository, from its root, read at the
+// release a version names: its tag, or main for a build that is none.
+// It is the one rule a link to workline's repository is read by.
+func File(version, path string) string {
+	ref := "main"
+	if tag.MatchString(version) {
+		ref = version
 	}
-	return "main"
+	return repo + ref + "/" + path
 }
 
 // URL is the page a key names, at the binary's release. A key the table
@@ -98,7 +100,7 @@ func URL(k Key) string {
 	if !ok {
 		p = pages[Help]
 	}
-	return repo + ref() + "/" + p
+	return File(Version, p)
 }
 
 // Role is the page of a shipped role, at the binary's release; "" for a
@@ -107,5 +109,5 @@ func Role(name string) string {
 	if !slices.Contains(roles, name) {
 		return ""
 	}
-	return repo + ref() + "/roles/" + name + "/README.md"
+	return File(Version, "roles/"+name+"/README.md")
 }
