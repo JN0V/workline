@@ -218,8 +218,9 @@ trigger: [triggers](triggers.md); the CI jobs: [CI](ci.md#the-jobs).
   its agent once, when the merge request is ready.
 - **A fork's**: judged with no agent; on GitHub a comment, on GitLab
   nothing.
-- **A release tool's** (release-please…): like any other; the docs never hold it, but an
-  issue labelled to hold the release, or a red main, does
+- **A release tool's** (release-please…): like any other; the docs
+  never hold it, but an issue labelled to hold the release, or a red
+  main, does
   ([what holds a release](release-holds.md)).
 - **A role's own**: the tester answers an objection on its Draft; the
   developer fixes the review of its pull request.
