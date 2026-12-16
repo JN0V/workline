@@ -45,7 +45,9 @@ point, a section): split it into linked pages, as a person would.
   uses it.
 - A new page, and the doc left behind, hold at least `page-words` words
   (80): a smaller part is a fragment, and stays with its neighbour.
-- One doc a run: in the same round when it asks nothing else; else in a
+- One doc a run, so each change stays reviewable; each other doc over
+  its budget is said split in a later gardening run. In the same round
+  when it asks nothing else; else in a
   round of its own once the others are done, before the
   [reader's](reader.md) (`in/then`, `budget`). Suspect docs do not
   starve it, but the round is dropped once `ai-max-tokens` is spent, or

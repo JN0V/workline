@@ -1532,10 +1532,20 @@ func (r *preRun) askRewrite() error {
 			if err := os.WriteFile(filepath.Join(runDir, "in", "task-kind"), []byte("duplicates\n"), 0o644); err != nil {
 				return err
 			}
+			r.waitATurn(func(f verdict.Finding) bool {
+				return f.Rule == "duplicate" && !d.resolves(f) && !strings.Contains(f.Message, "waits for review: not asked again")
+			}, dedupeLater)
 		}
 	}
 	if r.gardening && (r.then == "" || r.then == "budget") {
+		var chosen *splitTask
 		for _, c := range splitCandidates(problems) {
+			if chosen != nil {
+				if !r.rewriteWaits(c.key(), c.resolves) {
+					r.waitATurn(c.resolves, splitLater)
+				}
+				continue
+			}
 			if r.rewriteWaits(c.key(), c.resolves) {
 				continue
 			}
@@ -1555,10 +1565,27 @@ func (r *preRun) askRewrite() error {
 			if err := os.WriteFile(filepath.Join(runDir, "in", "task-kind"), []byte("split\n"), 0o644); err != nil {
 				return err
 			}
-			break
+			chosen = c
 		}
 	}
 	return nil
+}
+
+// A gardening run proposes one merge of a repeated passage and one split:
+// a pace of what a person reviews, kept as a guard against a flood of
+// merge requests. Each one it leaves is said beside its findings.
+const (
+	dedupeLater = "\n(merged in a later gardening run: a run proposes one merge of a repeated passage, so each change stays reviewable)"
+	splitLater  = "\n(split in a later gardening run: a run proposes one split, so each change stays reviewable)"
+)
+
+// waitATurn says note beside each finding of, once.
+func (r *preRun) waitATurn(of func(verdict.Finding) bool, note string) {
+	for i := range r.findings {
+		if of(r.findings[i]) && !strings.HasSuffix(r.findings[i].Message, note) {
+			r.findings[i].Message += note
+		}
+	}
 }
 
 // askReader asks, last, the pages the reader checks flagged, read by the
