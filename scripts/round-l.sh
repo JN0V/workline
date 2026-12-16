@@ -19,7 +19,8 @@ usage: round-l.sh prepare <dir> [--candidate <commit>] [--only cpp,kotlin,go,pyt
            `workline follow`, as a schedule would; each kept in <copy>/log/,
            its run folders in <copy>/runs/
            (--ai: none, claude or cmd:<command>; default none; --passes 1;
-           --every 300 seconds between passes)
+           --every 300 seconds between passes). Each pass prints, a line a
+           copy, its issues and merge requests: number, state, labels
   score    each chain against the replay cases its issue came from, and the
            round's bars: <dir>/score/summary.md (--judge: the judge of the
            cases' meaning points, default none: those are skipped, said so)
@@ -65,6 +66,19 @@ trap 'stop $(pgrep -P $$ || true); exit 130' INT
 trap 'stop $(pgrep -P $$ || true); exit 143' TERM
 step() { "$@" & wait $!; }
 stepin() { (cd "$1" && shift && exec "$@") & wait $!; } # step, in a folder
+
+# states: a copy's issues and merge requests, a line: each its number,
+# state and labels, its branch for a merge request; the titles left out,
+# so that a long one hides no other.
+states() {
+  "$wl" issues --repo "$1" 2>/dev/null | awk '{
+    out = $1 " " $2; line = $0; branch = ""
+    if (match(line, /  \([^()]* into [^()]*\)$/)) { branch = substr(line, RSTART + 2); line = substr(line, 1, RSTART - 1) }
+    if (match(line, /  \[[^][]*\]$/)) out = out " " substr(line, RSTART + 2)
+    if (branch != "") out = out " " branch
+    printf "%s%s", (NR > 1 ? "; " : ""), out
+  } END { print "" }'
+}
 
 copies() { # the copies prepared, or those --only names
   sed -n 's/^ *- name: //p' "$dir/round.yaml" | while read -r c; do
@@ -124,7 +138,7 @@ drive)
         mkdir -p "$dir/$c/runs"
         cp -a -u "$runs/." "$dir/$c/runs/" || { echo "$c: its run folders not kept"; failed=$((failed + 1)); }
       fi
-      echo "pass $p, $c: $("$wl" issues --repo "$repo" 2>/dev/null | tr '\n' ' ' | cut -c1-300)"
+      echo "pass $p, $c: $(states "$repo")"
     done
     if [ "$p" -lt "$passes" ]; then step sleep "$every"; fi
   done
