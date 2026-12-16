@@ -54,17 +54,24 @@ const (
 // agent file itself, a page one links to or imports — a folder linked,
 // all of it —, followed through the files they import.
 func Files(repo, tip string) (func(path string) string, error) {
-	if co := CodeownersAt(repo, tip); co != nil {
+	held, _, err := FilesOf(repo, tip)
+	return held, err
+}
+
+// FilesOf is Files with the CODEOWNERS it read, nil when there is none:
+// one read for a caller that needs both.
+func FilesOf(repo, tip string) (func(path string) string, *Codeowners, error) {
+	if co := codeownersAt(repo, tip); co != nil {
 		return func(f string) string {
 			if co.Holds(f) || IsCodeowners(f) {
 				return ListedWhy
 			}
 			return ""
-		}, nil
+		}, co, nil
 	}
 	files, err := gitcmd.Paths(repo, "ls-tree", "-r", "--name-only", tip)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	var queue []string
 	for _, p := range files {
@@ -128,12 +135,12 @@ func Files(repo, tip string) (func(path string) string, error) {
 			}
 		}
 		return ""
-	}, nil
+	}, nil, nil
 }
 
-// CodeownersAt is the project's CODEOWNERS at tip, the first found
+// codeownersAt is the project's CODEOWNERS at tip, the first found
 // where the forge reads it (PlacesOf); nil when there is none.
-func CodeownersAt(repo, tip string) *Codeowners {
+func codeownersAt(repo, tip string) *Codeowners {
 	for _, p := range PlacesOf(repo) {
 		if text, ok := blob(repo, tip, p); ok {
 			return ParseCodeowners(p, []byte(text))

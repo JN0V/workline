@@ -364,13 +364,13 @@ func newCheckerAt(repo string, b Bounds, at string) checker {
 	if tip == "" {
 		tip = "HEAD"
 	}
-	if s, err := steer.Files(repo, tip); err != nil {
+	if s, co, err := steer.FilesOf(repo, tip); err != nil {
 		c.unread = errors.Join(c.unread, fmt.Errorf("the files that steer agents: %w", err))
 	} else {
 		c.steer = func(p string) bool { return s(p) != "" }
-	}
-	if co := steer.CodeownersAt(repo, tip); co != nil {
-		c.catchAll = co.CatchAll()
+		if co != nil {
+			c.catchAll = co.CatchAll()
+		}
 	}
 	return c
 }
