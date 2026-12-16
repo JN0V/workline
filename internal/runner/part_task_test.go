@@ -134,7 +134,8 @@ func readerRole() *role.Role {
 // Given a role's task in three parts, beside a lens's part, and a run
 // whose ai-max-seconds the first part's call passes,
 // When the engine asks the parts,
-// Then the first part is asked within what the run may still wait; the
+// Then the first part, asked while the run may still wait, is begun
+// within its own model.timeout, never cut at what the run has left; the
 // second and third are asked all the same, each within its own
 // model.timeout, so the task is never left half read; their time is the
 // run's; the lens's part, after, is refused for the time spent.
@@ -146,8 +147,8 @@ func TestPartsOfATaskBegunPastTheWait(t *testing.T) {
 	if err := askParts(readerRole(), Options{}, ag, runDir, tasks, res); err != nil {
 		t.Fatal(err)
 	}
-	if len(ag.asked) != 3 || ag.asked[0] == "reader-1 20m" || ag.asked[1] != "reader-2 20m" || ag.asked[2] != "reader-3 20m" {
-		t.Errorf("asked %q: want reader-1 within what the run may wait, then reader-2 and reader-3 within their own 20m", ag.asked)
+	if want := []string{"reader-1 20m", "reader-2 20m", "reader-3 20m"}; !slices.Equal(ag.asked, want) {
+		t.Errorf("asked %q: want %q, each part within its own 20m", ag.asked, want)
 	}
 	for _, name := range []string{"reader-1", "reader-2", "reader-3"} {
 		if _, err := os.Stat(filepath.Join(runDir, "in", "parts", name, "answer.yaml")); err != nil {
@@ -159,6 +160,37 @@ func TestPartsOfATaskBegunPastTheWait(t *testing.T) {
 	}
 	if res.maxSeconds != 1 || res.waited < time.Second {
 		t.Errorf("ai-max-seconds %d, waited %s: want 1 kept, the parts' time counted", res.maxSeconds, res.waited)
+	}
+}
+
+// A task not begun past a cap
+// Given a role's task in two parts, and a run that has already spent its
+// ai-max-tokens, or waited its ai-max-seconds,
+// When the engine asks the parts,
+// Then no part is asked: the first is refused for what was spent, the
+// second not asked; the reading is not begun, never begun and cut.
+func TestPartsOfATaskNotBegunPastACap(t *testing.T) {
+	for _, c := range []struct {
+		cap string
+		res *Result
+	}{
+		{"tokens", &Result{maxTokens: 1000, Calls: []agent.Call{{TokensIn: 5000}}}},
+		{"seconds", &Result{maxSeconds: 1, waited: time.Second}},
+	} {
+		runDir := t.TempDir()
+		tasks := partsOf(t, runDir, "reader-1", "reader-2")
+		ag := &partReader{}
+		if err := askParts(readerRole(), Options{}, ag, runDir, tasks, c.res); err != nil {
+			t.Fatal(err)
+		}
+		if len(ag.asked) != 0 {
+			t.Errorf("%s spent: asked %q, want no part asked", c.cap, ag.asked)
+		}
+		for name, want := range map[string]string{"reader-1": "spent: ", "reader-2": "not asked: "} {
+			if why, err := os.ReadFile(filepath.Join(runDir, "in", "parts", name, "unanswered")); err != nil || !strings.Contains(string(why), want) {
+				t.Errorf("%s spent: %s unanswered %q (%v), want %q", c.cap, name, why, err, want)
+			}
+		}
 	}
 }
 

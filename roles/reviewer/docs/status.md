@@ -232,7 +232,8 @@ its measure in
   ([tried](https://github.com/JN0V/workline/pull/3029)):
   `reader-*-in-parts`, `reader-behaviour-change-past-one-call-says-how-read`,
   `reader-line-longer-than-a-part-read-in-pieces`, `reader-part-*`,
-  `reader-parts-*`, `reader-hold-stands-in-a-part-unread`,
+  `reader-parts-*`, `reader-first-part-past-the-time-cap`,
+  `reader-hold-stands-in-a-part-unread`,
   `reader-change-past-the-size-indicator-*`,
   `reader-many-small-hunks-counted-in-changed-lines`,
   `diff-lines-max-said-gone`.

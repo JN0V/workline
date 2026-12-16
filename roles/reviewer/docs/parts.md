@@ -54,10 +54,11 @@ agent is read in one call; a larger one is read in parts.
   all the same.
 - **Said**: `the reader, in 3 parts: 1 blocking, 0 warnings` in the
   summary; each part's tokens in `out/review.json`.
-- **Spend caps**: once the first part is asked, every other one is,
-  whatever `ai-max-tokens` and `ai-max-seconds` have left, each within
-  its own `model.timeout` (20 minutes): a change is never left half read
-  for its cost or its time. The summary says what it spent.
+- **Spend caps**: the reading begins when the run may still spend and
+  wait; from then on every part is asked, the first included, whatever
+  `ai-max-tokens` and `ai-max-seconds` have left, each within its own
+  `model.timeout` (20 minutes): a change is never left half read for
+  its cost or its time. The summary says what it spent.
 - **A part with no answer** (the agent out of reach, an answer that does
   not read, twice): the other parts' points are applied, and
   `review-not-whole` names that part, its files, its changed lines and

@@ -31,10 +31,12 @@ import (
 // A part beside a task-kind naming one of the role's tasks
 // (in/parts/<name>/task-kind) is a share of that task too large for one
 // call: it is asked as that task is, its instruction, model and
-// intentions. Once its first part is asked, neither the run's
-// ai-max-tokens nor its ai-max-seconds refuses or cuts the others, each
-// asked within its own model.timeout: a spend cap never leaves a task half
-// read, and what each part spent and waited is counted as any call's. Its
+// intentions. Its first part is asked while the run may still spend and
+// wait, else the task is not begun; once begun, neither the run's
+// ai-max-tokens nor its ai-max-seconds refuses or cuts any of its parts,
+// the first included, each asked within its own model.timeout: a spend
+// cap never leaves a task half read, and what each part spent and waited
+// is counted as any call's. Its
 // list followed by prose is read, the prose skipped, said. One
 // part out of reach leaves the next asked, its own retry in; two in a row,
 // the agent is taken as gone, and the parts after them are not asked.
@@ -86,7 +88,9 @@ func askParts(r *role.Role, o Options, ag agent.Agent, runDir string, tasks []st
 		}
 		req := agent.Request{RunDir: dir, Repo: o.Repo, Role: &asked, Tier: asked.Model.Tier}
 		ask := func() error {
-			if whole != "" && begun[whole] { // a task begun is read whole: its spend and wait said, never refused nor cut
+			// A task begun, or begun now while the run may still spend and
+			// wait, is read whole: its spend and wait said, never refused nor cut.
+			if whole != "" && (begun[whole] || (!res.overBudget() && !res.overTime())) {
 				defer func(tokens, seconds, calls int) {
 					res.maxTokens, res.maxSeconds = tokens, seconds
 					for _, c := range res.Calls[calls:] { // its calls' time on the run's clock all the same
