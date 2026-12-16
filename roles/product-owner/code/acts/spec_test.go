@@ -137,6 +137,34 @@ func TestRevisableBuildersPartAlwaysPersonsPartWhenOwn(t *testing.T) {
 	}
 }
 
+// A finding on the text on top (#3031): the role's, it is answered by
+// the Need it is taken into, missing or the role's draft; a person's text
+// there, or a Need a person wrote, gives nothing to rewrite.
+func TestRevisableTextOnTopThroughItsNeed(t *testing.T) {
+	top := "- LO-7: **Mean of none.** NaN since MEM-2."
+	key := "\n\n<!-- workline:import=ROADMAP.md:" + record.DescriptionDigest(top) + " -->\n\n"
+	r := &record.SpecReview{Open: 1, In: []string{record.DescriptionName}}
+	for _, c := range []struct {
+		name, body string
+		want       []string
+	}{
+		{"a draft Need", top + key + "## Need\n\n" + DraftLine("product-owner") + "\n\nA.\n\n## Scope\n\nD.", []string{"Need"}},
+		{"no Need", top + key + "## Scope\n\nD.", []string{"Need"}},
+		{"a person's Need", top + key + "## Need\n\nA.\n\n## Scope\n\nD.", nil},
+		{"a person's text on top", "Edited." + key + "## Need\n\n" + DraftLine("product-owner") + "\n\nA.", nil},
+	} {
+		if got := record.Revisable(forge.Issue{Body: c.body}, &record.State{}, r); !slices.Equal(got, c.want) {
+			t.Errorf("%s: revisable %v, want %v", c.name, got, c.want)
+		}
+	}
+	if got := r.Where(); got != "its text on top" {
+		t.Errorf("where %q, want its text on top", got)
+	}
+	if got := (record.SpecReview{Open: 1}).Where(); got != "no section its record names" {
+		t.Errorf("where, none named: %q", got)
+	}
+}
+
 // Findings in the Verification alone are the tester's (ADR-0066): they
 // hold nothing from ready, and the product owner is not given them.
 func TestVerificationFindingsAreTheTesters(t *testing.T) {

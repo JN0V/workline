@@ -2560,12 +2560,23 @@ func writtenAt(repo string, is forge.Issue, st *record.State, tracked map[string
 // person's Need or Validation asked of its reporter.
 func specFindings(is forge.Issue, st *record.State, comments []string, r *record.SpecReview) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "The reviewer's findings on its spec, round %d: %d important open, in %s. It stays out of ready until none is open. ", r.Round, r.Open, strings.Join(r.In, ", "))
+	fmt.Fprintf(&b, "The reviewer's findings on its spec, round %d: %d important open, in %s. It stays out of ready until none is open. ", r.Round, r.Open, r.Where())
 	mine := record.Revisable(is, st, r)
 	if len(mine) > 0 {
 		fmt.Fprintf(&b, "Answer them with a `refine` giving the whole new text of the sections they lie in that are yours to rewrite: %s. ", strings.Join(mine, ", "))
 	}
-	theirs := slices.DeleteFunc(slices.Clone(r.In), func(n string) bool { return worktext.Has(mine, worktext.MeaningOf(n)) })
+	top := slices.Contains(r.In, record.DescriptionName)
+	if top && record.TopRevisable(is, st) {
+		// The role's text on top, answered by the Need it is taken into
+		// (ADR-0039, amended): never by a description given apart.
+		fmt.Fprintf(&b, "Its text on top is a role's, no person edited it: answer the finding there with the `need` draft, the whole new %s rewritten in plain words from that text and the %[1]s it has; the engine takes the text from the top. ", worktext.Name(worktext.Need))
+	}
+	theirs := slices.DeleteFunc(slices.Clone(r.In), func(n string) bool {
+		return worktext.Has(mine, worktext.MeaningOf(n)) || n == record.DescriptionName && record.TopRevisable(is, st)
+	})
+	if i := slices.Index(theirs, record.DescriptionName); i >= 0 {
+		theirs[i] = "its text on top"
+	}
 	testers := slices.DeleteFunc(slices.Clone(theirs), func(n string) bool { return !worktext.Testers(worktext.MeaningOf(n)) })
 	theirs = slices.DeleteFunc(theirs, func(n string) bool { return worktext.Testers(worktext.MeaningOf(n)) })
 	if len(theirs) > 0 && record.Accepted(is) {

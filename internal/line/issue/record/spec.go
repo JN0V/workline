@@ -7,6 +7,7 @@ package record
 // contract both roles share: the comment's marker and the record it hides.
 
 import (
+	"cmp"
 	"fmt"
 	"net/url"
 	"regexp"
@@ -156,7 +157,7 @@ func SpecHold(is forge.Issue, comments []string) (rule, why string) {
 		// the tester answers them as it writes its tests, in needs-tests.
 		return "", ""
 	case r.Open > 0:
-		return "spec-findings-open", fmt.Sprintf("%s of the reviewer open on its spec (round %d, in %s): the product owner answers at its next refine", Plural(r.Open, "important finding"), r.Round, strings.Join(r.In, ", "))
+		return "spec-findings-open", fmt.Sprintf("%s of the reviewer open on its spec (round %d, in %s): the product owner answers at its next refine", Plural(r.Open, "important finding"), r.Round, r.Where())
 	}
 	return "", ""
 }
@@ -232,6 +233,23 @@ func SpecForTester(comments []string) (string, []string) {
 	return "", nil
 }
 
+// Where names the places a review's findings lie in, as a sentence says
+// them: a section by its heading, the text above the sections as such;
+// none named, a record written when a finding there was named nowhere.
+func (r SpecReview) Where() string {
+	if len(r.In) == 0 {
+		return "no section its record names"
+	}
+	names := make([]string, len(r.In))
+	for i, h := range r.In {
+		names[i] = h
+		if h == DescriptionName {
+			names[i] = "its text on top"
+		}
+	}
+	return strings.Join(names, ", ")
+}
+
 // SectionAt is the section of a body a line lies in, by its `## ` (or
 // `### `) heading above it; "" above the first, or in the body's footer.
 func SectionAt(body string, line int) string {
@@ -303,6 +321,9 @@ func TestersToWrite(body string, po *State) bool {
 // reviewer's findings (#128): those the findings lie in that are
 // Rewritable — the Scope always, the person's part while still the
 // role's own (ADR-0060); never the tester's Verification (ADR-0066).
+// A finding on the text on top, the role's (RolesTop), is answered by
+// the Need that text is taken into (ADR-0039, amended): the Need, while
+// it is missing or the role's own.
 func Revisable(is forge.Issue, st *State, r *SpecReview) []string {
 	if r == nil {
 		return nil
@@ -310,12 +331,27 @@ func Revisable(is forge.Issue, st *State, r *SpecReview) []string {
 	have := worktext.ByMeaning(is.Body)
 	var out []string
 	for _, name := range r.In {
+		if name == DescriptionName {
+			if need := have[worktext.Need]; TopRevisable(is, st) && !worktext.Has(out, worktext.Need) {
+				out = append(out, cmp.Or(need.Heading, worktext.Name(worktext.Need)))
+			}
+			continue
+		}
 		m := worktext.MeaningOf(name)
 		if _, ok := have[m]; ok && (slices.Contains(worktext.Required, m) || worktext.Testers(m)) && !worktext.Has(out, m) && Rewritable(is, st, m) {
 			out = append(out, name)
 		}
 	}
 	return out
+}
+
+// TopRevisable says whether the role may answer a finding on an issue's
+// text on top: the role's (RolesTop), taken into a Need missing or still
+// the role's own to rewrite.
+func TopRevisable(is forge.Issue, st *State) bool {
+	roles, _ := RolesTop(is, st)
+	need := worktext.ByMeaning(is.Body)[worktext.Need]
+	return roles && (strings.TrimSpace(need.Text) == "" || Rewritable(is, st, worktext.Need))
 }
 
 // Unrevised are the sections the role may rewrite now to answer the
