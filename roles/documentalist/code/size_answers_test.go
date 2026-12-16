@@ -57,6 +57,43 @@ func TestCutSaidWhereThePointerLeads(t *testing.T) {
 	}
 }
 
+// Cut of a line negated: Given a page the pointer leads to saying a long
+// line but for one word, "not", When a patch cuts that line, Then it is
+// refused as `rewritten`: a line is said with all its words in a row. A
+// line said on the page with its link's target changed, its words the same,
+// passes.
+func TestCutOfANegatedLineRefused(t *testing.T) {
+	const line = "The cache is flushed to disk when the server stops, so a restart keeps every session a user had open."
+	c := &splitTask{Doc: "docs/a.md", Keys: []string{"doc-too-long docs/a.md"}}
+	cut := "--- a/docs/a.md\n+++ b/docs/a.md\n@@ -3 +3 @@\n-" + line + "\n+How the cache behaves is in [the overview](overview.md).\n"
+	repo := readerRepo(t, map[string]string{
+		"docs/a.md":        "# A\n\n" + line + "\n",
+		"docs/overview.md": "# Overview\n\n" + strings.Replace(line, "is flushed", "is not flushed", 1) + "\n",
+	})
+	found, _, err := judgeSplit(repo, readerSettings(), c, patchOf(cut), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !refusedAs(found, "rewritten", "The cache is flushed to disk") {
+		t.Fatalf("want the negated line refused as rewritten, got %+v", found)
+	}
+
+	const linked = "Sessions are kept as [the API](api.md) says."
+	cut = "--- a/docs/a.md\n+++ b/docs/a.md\n@@ -3 +3 @@\n-" + linked + "\n+How sessions are kept is in [the overview](overview.md).\n"
+	repo = readerRepo(t, map[string]string{
+		"docs/a.md":        "# A\n\n" + linked + "\n",
+		"docs/api.md":      "# API\n\nCalls.\n",
+		"docs/overview.md": "# Overview\n\nSessions are kept as [the API](api.md#calls) says.\n",
+	})
+	found, _, err = judgeSplit(repo, readerSettings(), c, patchOf(cut), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range found {
+		t.Errorf("a line said with its link's target changed must pass, got %s %s: %s", f.Rule, f.Where, f.Message)
+	}
+}
+
 // Unrelated link: Given a doc linking to another page, not to the doc
 // weighed, When a patch only repoints that link at the doc weighed, Then
 // it is refused: a page joined changes only its links to the doc.

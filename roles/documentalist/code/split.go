@@ -499,40 +499,38 @@ func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []inten
 }
 
 // saidOn says whether a line cut from doc is said on a page its pointers
-// link to: found there as a passage — most of its runs of three words, or
-// its words in a row when it has fewer —, not only its words scattered
-// over the page. A line of no words says nothing.
+// link to: found there as a passage — its words in a row, as a reader reads
+// them, a link's target aside —, not only most of its words, nor its words
+// scattered over the page: a word as short as "not" turns a line into its
+// opposite. A line of no words says nothing.
 func saidOn(l string, pages map[string]bool, doc string, docs map[string]string) bool {
-	ws := normalWords(l)
+	ws := readWords(l)
 	if len(ws) == 0 {
 		return true
 	}
 	for p := range pages {
-		if p != doc && docs[p] != "" && passageIn(ws, normalWords(docs[p])) {
+		if p != doc && docs[p] != "" && passageIn(ws, readWords(docs[p])) {
 			return true
 		}
 	}
 	return false
 }
 
-// passageIn says whether the words ws are a passage of the words page.
+// readWords are a text's words as its reader reads them: a link's text
+// kept, its target left out.
+func readWords(s string) []string {
+	return normalWords(linkURL.ReplaceAllString(s, "]"))
+}
+
+// passageIn says whether the words ws are a passage of the words page: all
+// of them, in a row.
 func passageIn(ws, page []string) bool {
-	if len(ws) < 3 {
-		for i := 0; i+len(ws) <= len(page); i++ {
-			if slices.Equal(page[i:i+len(ws)], ws) {
-				return true
-			}
-		}
-		return false
-	}
-	has, want := shingles(page), shingles(ws)
-	found := 0
-	for sh := range want {
-		if has[sh] {
-			found++
+	for i := 0; i+len(ws) <= len(page); i++ {
+		if slices.Equal(page[i:i+len(ws)], ws) {
+			return true
 		}
 	}
-	return found*10 >= len(want)*7
+	return false
 }
 
 // applyDoc applies one file of a patch to an existing doc, as git will: the
