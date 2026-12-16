@@ -26,19 +26,31 @@ import (
 // as one; why is written beside it, in/parts/<name>/unanswered, its first
 // word the kind of failure (unavailable, spent, invalid, refused). Without
 // an agent, no part is asked.
+//
+// A part beside a task-kind naming one of the role's tasks
+// (in/parts/<name>/task-kind) is a share of that task too large for one
+// call: it is asked as that task is, its instruction, model and
+// intentions. Once its first part is asked, the run's ai-max-tokens
+// refuses none of the others: a spend cap never leaves a task half read,
+// and what each part spent is recorded as any call's.
 func askParts(r *role.Role, o Options, ag agent.Agent, runDir string, tasks []string, res *Result) error {
 	if ag == nil {
 		return nil
 	}
 	sort.Strings(tasks)
-	asked := *r // a part's needs, and the intentions it may answer with
-	asked.Model = r.Model.For("part")
-	asked.Intentions = r.PartAnswers()
-	claims := slices.Equal(asked.Intentions, []string{"claim"})
+	asLens := *r // a part's needs, and the intentions it may answer with
+	asLens.Model = r.Model.For("part")
+	asLens.Intentions = r.PartAnswers()
 	gone := "" // the agent could not be reached: the other parts would fail the same
 	goneKind := ""
+	begun := map[string]bool{} // the tasks asked in parts whose first part was asked
 	for _, task := range tasks {
 		name := filepath.Base(filepath.Dir(task))
+		asked, whole := asLens, partTask(r, task)
+		if whole != "" {
+			asked = *r.ForTask(whole).Asked()
+		}
+		claims := slices.Equal(asked.Intentions, []string{"claim"})
 		unanswered := func(kind, why string) {
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "part-unanswered", Where: name, Level: "warn",
 				Message: "this part of the question got no answer that can be read (" + why + "): what it holds was judged by no one"})
@@ -61,8 +73,23 @@ func askParts(r *role.Role, o Options, ag agent.Agent, runDir string, tasks []st
 		if err := os.WriteFile(filepath.Join(dir, "in", "task.md"), data, 0o644); err != nil {
 			return err
 		}
+		if whole != "" {
+			if err := os.WriteFile(filepath.Join(dir, "in", "task-kind"), []byte(whole+"\n"), 0o644); err != nil {
+				return err
+			}
+		}
 		req := agent.Request{RunDir: dir, Repo: o.Repo, Role: &asked, Tier: asked.Model.Tier}
-		err = callAgent(ag, req, "part", runDir, res)
+		ask := func() error {
+			if whole != "" && begun[whole] { // a task begun is read whole: its spend said, never refused
+				defer func(max int) { res.maxTokens = max }(res.maxTokens)
+				res.maxTokens = 0
+			}
+			return callAgent(ag, req, "part", runDir, res)
+		}
+		err = ask()
+		if whole != "" {
+			begun[whole] = true
+		}
 		// An answer that reads not at all is asked for again once, as the
 		// main question's is (#138): a lens's text starting with a backtick
 		// left a merge request not reviewed whole. The call counts as any
@@ -75,7 +102,7 @@ func askParts(r *role.Role, o Options, ag agent.Agent, runDir string, tasks []st
 			}
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "part-asked-again", Where: name, Level: "warn",
 				Message: "the answer to this part did not read (" + why + "): asked for again once, with what the reader said"})
-			err = callAgent(ag, req, "part", runDir, res)
+			err = ask()
 		}
 		invalid := func() string { // an answer unread: both parse errors are said, when asked twice
 			if firstWhy != "" {
@@ -150,6 +177,18 @@ func askParts(r *role.Role, o Options, ag agent.Agent, runDir string, tasks []st
 		}
 	}
 	return nil
+}
+
+// partTask is the role's task a part is a share of, by the task-kind
+// beside it (in/parts/<name>/task-kind); "" for a part of a question, a
+// lens's or a claim's, asked as parts are.
+func partTask(r *role.Role, task string) string {
+	data, _ := os.ReadFile(filepath.Join(filepath.Dir(task), "task-kind"))
+	kind := strings.TrimSpace(string(data))
+	if _, ok := r.Model.Tasks[kind]; !ok {
+		return ""
+	}
+	return kind
 }
 
 // partUnread says why a part's answer reads not at all, or "" when it reads,
