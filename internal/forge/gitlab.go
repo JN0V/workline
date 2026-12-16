@@ -1240,24 +1240,38 @@ func (g *gitlab) Label(t Target, add, remove []string) error {
 	return err
 }
 
-func (g *gitlab) OpenIssue(title, body, marker string) (int, error) {
-	out, err := g.api("projects/:id/issues?state=opened&in=title&per_page=100&search=" + url.QueryEscape(title))
+// titled is the open issue titled title, 0 for none: GitLab's search
+// matches the words of a title, every page of it read for the one whose
+// title is title.
+func (g *gitlab) titled(title string) (int, error) {
+	out, err := g.api("--paginate", "projects/:id/issues?state=opened&in=title&per_page=100&search="+url.QueryEscape(title))
 	if err != nil {
 		return 0, err
 	}
-	var found []struct {
+	found, err := pages[struct {
 		IID   int    `json:"iid"`
 		Title string `json:"title"`
-	}
-	if err := decode(out, &found); err != nil {
+	}](out)
+	if err != nil {
 		return 0, err
 	}
 	for _, f := range found {
 		if f.Title == title {
-			return f.IID, g.Comment(Target{Kind: "issue", ID: f.IID}, body, marker)
+			return f.IID, nil
 		}
 	}
-	out, err = g.api("-X", "POST", "projects/:id/issues", "-f", "title="+title, "-f", "description="+body+"\n\n"+marker)
+	return 0, nil
+}
+
+func (g *gitlab) OpenIssue(title, body, marker string) (int, error) {
+	id, err := g.titled(title)
+	if err != nil {
+		return 0, err
+	}
+	if id != 0 {
+		return id, g.Comment(Target{Kind: "issue", ID: id}, body, marker)
+	}
+	out, err := g.api("-X", "POST", "projects/:id/issues", "-f", "title="+title, "-f", "description="+body+"\n\n"+marker)
 	if err != nil {
 		return 0, err
 	}
@@ -1566,27 +1580,18 @@ func (g *gitlab) isBot(id int) (bool, error) {
 }
 
 func (g *gitlab) KeepIssue(title, body string, create bool) (int, error) {
-	out, err := g.api("projects/:id/issues?state=opened&in=title&per_page=100&search=" + url.QueryEscape(title))
+	id, err := g.titled(title)
 	if err != nil {
 		return 0, err
 	}
-	var found []struct {
-		IID   int    `json:"iid"`
-		Title string `json:"title"`
-	}
-	if err := decode(out, &found); err != nil {
-		return 0, err
-	}
-	for _, f := range found {
-		if f.Title == title {
-			_, err := g.api("-X", "PUT", fmt.Sprintf("projects/:id/issues/%d", f.IID), "-f", "description="+body)
-			return f.IID, err
-		}
+	if id != 0 {
+		_, err := g.api("-X", "PUT", fmt.Sprintf("projects/:id/issues/%d", id), "-f", "description="+body)
+		return id, err
 	}
 	if !create {
 		return 0, nil
 	}
-	out, err = g.api("-X", "POST", "projects/:id/issues", "-f", "title="+title, "-f", "description="+body)
+	out, err := g.api("-X", "POST", "projects/:id/issues", "-f", "title="+title, "-f", "description="+body)
 	if err != nil {
 		return 0, err
 	}

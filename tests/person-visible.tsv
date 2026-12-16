@@ -1070,7 +1070,6 @@ fact	internal/forge/github.go	projectLabels	"repos/{owner}/{repo}/labels?per_pag
 fact	internal/forge/github_merge.go	ownStatus	".[] | select(.context == %q and .creator.login == %q) | {state, description}"
 fact	internal/forge/github_merge.go	ownStatus	"repos/{owner}/{repo}/commits/"
 fact	internal/forge/gitlab.go	CloseMergeRequest	"projects/:id/repository/branches/"
-fact	internal/forge/gitlab.go	OpenIssue	"projects/:id/issues?state=opened&in=title&per_page=100&search="
 fact	internal/forge/gitlab.go	path	"projects/:id/merge_requests/%d"
 fact	internal/forge/gitlab.go	projectLabels	"projects/:id/labels?per_page=100"
 fact	internal/forge/gitlab_guard.go	PipelineGuard	"json:\"code_owner_approval_required\""

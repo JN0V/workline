@@ -1,6 +1,5 @@
 case: forge/gitlab-tracking-issue-kept-past-a-page
 about: "On GitLab, with more open issues whose title holds the tracking issue's than a page of the search holds: gardening finds its tracking issue on the next page, rewrites its body, and opens no other."
-red: "#3013"
 given:
   repo: documented
   setup:

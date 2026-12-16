@@ -478,3 +478,50 @@ func TestGitLabFromRemote(t *testing.T) {
 		}
 	}
 }
+
+// GitLab's search for an issue by its title is read to its last page:
+// with more than a hundred open issues whose title holds it, the one
+// titled so, on the second page, is found, commented or kept, and no
+// second one is opened.
+func TestGitLabTitledPastAPage(t *testing.T) {
+	var wrote []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		p := strings.TrimPrefix(r.URL.EscapedPath(), "/api/v4/projects/group%2Fproj")
+		switch {
+		case r.Method == "GET" && p == "/issues":
+			var page []map[string]any
+			if r.URL.Query().Get("page") == "2" {
+				page = append(page, map[string]any{"iid": 4, "title": "Report"})
+			} else {
+				for i := 1; i <= 100; i++ {
+					page = append(page, map[string]any{"iid": 100 + i, "title": fmt.Sprintf("Report, a note %d", i)})
+				}
+				w.Header().Set("X-Next-Page", "2")
+			}
+			_ = json.NewEncoder(w).Encode(page)
+		case r.Method == "GET":
+			_, _ = w.Write([]byte(`[]`))
+		default:
+			_ = r.ParseForm()
+			wrote = append(wrote, r.Method+" "+p)
+			_, _ = w.Write([]byte(`{"iid": 999, "id": 1}`))
+		}
+	}))
+	defer srv.Close()
+	t.Setenv("CI_API_V4_URL", srv.URL+"/api/v4")
+	t.Setenv("CI_PROJECT_ID", "")
+	t.Setenv("CI_PROJECT_PATH", "group/proj")
+	t.Setenv("GITLAB_TOKEN", "secret")
+	g := &gitlab{repo: t.TempDir()}
+	if id, err := g.KeepIssue("Report", "body", true); err != nil || id != 4 {
+		t.Errorf("KeepIssue = %d, %v, want #4, the one on the second page", id, err)
+	}
+	if id, err := g.OpenIssue("Report", "body", Marker("k")); err != nil || id != 4 {
+		t.Errorf("OpenIssue = %d, %v, want #4, the one on the second page", id, err)
+	}
+	for _, w := range wrote {
+		if w == "POST /issues" {
+			t.Errorf("wrote %q: a second issue opened", wrote)
+		}
+	}
+}
