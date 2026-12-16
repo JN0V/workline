@@ -1,6 +1,10 @@
 case: forge/gitlab-write-refused-for-rate-sent-again
 about: "A GitLab write refused for the rate (429) was not taken: it is sent again once Retry-After has passed, and taken once (#489)."
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   engine-tags: [workline_quick]
   forge:

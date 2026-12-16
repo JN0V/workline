@@ -1,6 +1,10 @@
 case: product-owner/acts-recorded-with-day-and-level
 about: An act the role did alone is kept in its issue's state with its kind, the autonomy level it was done at and the day, for its comment there and the weekly sample to draw (ADR-0038).
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

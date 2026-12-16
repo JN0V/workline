@@ -21,7 +21,7 @@ import (
 // splitConfig is the trial copy's line in round 5: the reviewer reads the
 // spec the product owner refined, and a draft waits 5 min.
 var splitConfig = strings.NewReplacer(
-	"roles:\n", "roles:\n  product-owner:\n    settings:\n      acts: {ask: {wait: 5m}}\n",
+	"      autonomy: normal\n", "      autonomy: normal\n      acts: {ask: {wait: 5m}}\n",
 	"issue: [product-owner, tester, developer]", "issue: [product-owner, reviewer, tester, developer]",
 ).Replace(config)
 

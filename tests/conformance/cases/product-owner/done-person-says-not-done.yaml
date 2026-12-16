@@ -5,6 +5,10 @@ about: >
   proposes ready, Then it moves the issue to ready as it does for any
   issue in refine: the answer keeps nothing back.
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:
