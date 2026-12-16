@@ -930,8 +930,10 @@ inventory](../research/structure-v2-rules-2026-12/inventory.md#tester)):
 **Decision 17. The tester's model.**
 
 - An Opus probe now: the writer on Opus at medium effort, the second
-  reader on Sonnet; cases wl-2491, wl-2645, wl-2556, wl-1692 and
-  wl-2477; 3 runs each; on the maintainer's first subscription.
+  reader on Sonnet; on five held-out tester cases (wl-2645 among
+  them, since moved to the tune set;
+  [the tester on Opus](../research/models-measured.md#the-tester-on-opus-2026-12-14));
+  3 runs each; on the maintainer's first subscription.
 - The full comparison in the "after" measure, once the lot's first
   parts merge (the subtest ids, T3 and T18; the budget and the caps;
   [#2872](https://github.com/JN0V/workline/issues/2872)): Sonnet,
@@ -1200,9 +1202,11 @@ One dated line per gate: measure, value, pass or fail.
   `claude:opus`, at `c7d31ce63` (branch `measure/g2-2026-12-11`:
   `main` with the owner's labelled lot of 12-11, less the data-only
   [#2863](https://github.com/JN0V/workline/pull/2863)): developer 7.64
-  (the 6 cases left scored after the owner's ruling; wl-2714, which
-  [#2829](https://github.com/JN0V/workline/pull/2829) was written
-  from, among them), product owner 7.50, reviewer 7.22, tester 5.32
+  (the 6 cases left scored after the owner's ruling; among them the
+  one [#2829](https://github.com/JN0V/workline/pull/2829) was written
+  from, as [the course
+  re-read](../research/course-to-v1-2026-12/11-re-read-2026-12-09.md)
+  records), product owner 7.50, reviewer 7.22, tester 5.32
   (7.08 on 12-09); 7 asked for each. Runs
   [48727624372](https://github.com/JN0V/workline/actions/runs/48727624372),
   [48727600044](https://github.com/JN0V/workline/actions/runs/48727600044),
