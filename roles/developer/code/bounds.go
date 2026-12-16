@@ -327,8 +327,8 @@ type checker struct {
 	// else the files that steer agents (internal/checks/steer).
 	steer func(string) bool
 	// catchAll names the CODEOWNERS rule that gives every file an owner,
-	// "" when none does (steer.Codeowners.CatchAll): said on each
-	// steering-file refusal, the reason no file is the developer's.
+	// "" when none does (steer.Codeowners.CatchAll): kept on each
+	// steering-file refusal, said once on their list (catchAll).
 	catchAll string
 	// unread is why the gates or the steering files could not be read:
 	// every file is refused then, rather than one let past.
@@ -553,6 +553,33 @@ func readAt(repo, rev, p string) ([]byte, error) {
 	return exec.Command("git", "-C", repo, "show", rev+":"+p).Output()
 }
 
+// catchAll says, once for a list of refusals, the catch-all CODEOWNERS
+// rule that refused its steering files, and what a person can do; ""
+// when none did. Each file keeps its short reason (why).
+func catchAll(refused []devmark.Refusal) string {
+	for _, r := range refused {
+		if r.Rule == "steering-file" && r.Detail != "" {
+			return "the catch-all rule, " + r.Detail + ", gives every file an owner: no file is the developer's, whatever the scope; a person makes the change, or narrows that rule to the files that define oversight and authority, then runs it again"
+		}
+	}
+	return ""
+}
+
+// reasons are the refusals' reasons, in order, for a list with no place
+// above it: the catch-all rule said once, on the first steering file
+// it refused, the short reason on the others.
+func reasons(refused []devmark.Refusal) []string {
+	out := make([]string, len(refused))
+	all := catchAll(refused)
+	for i, r := range refused {
+		out[i] = why(r)
+		if all != "" && r.Rule == "steering-file" {
+			out[i], all = all, ""
+		}
+	}
+	return out
+}
+
 // why is what a refusal says to a person.
 func why(r devmark.Refusal) string {
 	switch r.Rule {
@@ -563,9 +590,6 @@ func why(r devmark.Refusal) string {
 	case "gate-file":
 		return "a gate's definition or the CI's: only a person changes it; a person must do it"
 	case "steering-file":
-		if r.Detail != "" {
-			return r.Detail + ", a catch-all rule, gives every file an owner: no file is the developer's, whatever the scope; a person makes the change, or narrows that rule to the files that define oversight and authority, then runs it again"
-		}
 		return "a file that steers agents, or one CODEOWNERS lists: never the developer's, whatever the scope; a person must do it"
 	case "symlink-out":
 		return "a link leading out of the worktree: nothing outside the repository is the developer's, so refused and reverted"

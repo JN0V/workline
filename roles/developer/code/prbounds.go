@@ -160,9 +160,9 @@ func boundsPre(runDir, repo string, id int) int {
 		v.Status = verdict.Block
 		v.Summary = fmt.Sprintf("the bounds of #%d refuse %d of %d file%s changed", n, len(refused), files, devmark.Plural(files))
 	}
-	for _, r := range refused {
-		v.Findings = append(v.Findings, verdict.Finding{Rule: r.Rule, Where: r.File,
-			Message: "changed on the developer's branch, which its bounds refuse, the agent's commit: " + why(r)})
+	for i, w := range reasons(refused) {
+		v.Findings = append(v.Findings, verdict.Finding{Rule: refused[i].Rule, Where: refused[i].File,
+			Message: "changed on the developer's branch, which its bounds refuse, the agent's commit: " + w})
 	}
 	for _, f := range person {
 		v.Findings = append(v.Findings, verdict.Finding{Rule: "person-guarded-file", Level: "info", Where: f,

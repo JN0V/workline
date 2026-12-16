@@ -3,7 +3,8 @@ about: >
   A CODEOWNERS whose catch-all rule (`* @team`) gives every file an
   owner leaves the developer no file: lib.sh, in the issue's Scope, is
   refused at apply, and the issue is told why — the catch-all rule, its
-  line — and what a person can do: make the change, or narrow the rule.
+  line, said once above the files it refused — and what a person can
+  do: make the change, or narrow the rule.
 given:
   repo: tested
   setup:
@@ -20,4 +21,9 @@ expect:
   forge:
     issues:
       - id: 2
-        comment-contains: ["`lib.sh`: line 1 of CODEOWNERS, `* @team`, a catch-all rule", "narrows that rule", '"rule":"steering-file"']
+        comment-contains:
+          - "The catch-all rule, line 1 of CODEOWNERS, `* @team`, gives every file an owner"
+          - "- `lib.sh`: a file that steers agents"
+          - "`lib.sh`: the catch-all rule, line 1 of CODEOWNERS"
+          - "narrows that rule"
+          - '"rule":"steering-file"'
