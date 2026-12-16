@@ -13,10 +13,12 @@ import (
 	"regexp"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/runner/agent"
@@ -315,9 +317,11 @@ func applyAll(r *role.Role, settings map[string]any, st runState, runDir string,
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "act-not-sampled", Level: "info",
 			Message: "no forge: nothing is recorded of this act, which cannot be sampled"})
 	}
-	if ap.capped > 0 {
+	if n := len(ap.capped); n > 0 {
+		// A guard against a flood of issues: its number kept, said each
+		// time it is reached, each finding left named, never lost.
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "issues-capped", Level: "warn",
-			Message: fmt.Sprintf("%d more issues not opened (issues-max %d): found again, they are opened at a later run", ap.capped, ap.opens.Max)})
+			Message: fmt.Sprintf("%d more issues not opened (issues-max %d, a guard against a flood of issues): %s; found again, they are opened at a later run", n, ap.opens.Max, titlesSaid(ap.capped))})
 	}
 	if plan != nil {
 		links(f, res)
@@ -678,4 +682,14 @@ func recordFailedRound(f forge.Forge, st runState, runDir, rule, message string)
 		line = strings.TrimSpace(m[len(m)-1]) + "\n" + line
 	}
 	_ = forge.KeepOwn(f, *st.Target, strings.TrimSpace(text)+"\n\n"+line, marker, true)
+}
+
+// titlesSaid lists the titles of issues not opened, each quoted on one
+// line.
+func titlesSaid(titles []string) string {
+	q := make([]string, len(titles))
+	for i, t := range titles {
+		q[i] = strconv.Quote(wording.OneLineCut(t, 120))
+	}
+	return strings.Join(q, ", ")
 }
