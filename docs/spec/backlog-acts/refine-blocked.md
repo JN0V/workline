@@ -1,8 +1,8 @@
 ---
 type: reference
-sources: [roles/product-owner/code/acts/blocked.go, internal/line/issue/record/backlog.go]
+sources: [roles/product-owner/code/acts/blocked.go, internal/line/issue/record/backlog.go, internal/line/issue/record/guard.go]
 status: draft
-checked: 2264e21a
+checked: d2a94979c
 verified: agent:claude-code
 ---
 # A blocked issue
@@ -68,3 +68,18 @@ from.
   with no tier yet: `size` with `tier: large`, which doubles the
   backstop too, then `unblock`. A part is never split again; with a
   tier, nothing but a split is open. Else `blocked`, `person: true`.
+
+## An issue at the line's guard
+
+The line wakes the role on an issue past `max-hops`, in its state, not
+blocked ([routing](../routing.md#the-line-of-states),
+[#3017](https://github.com/JN0V/workline/issues/3017)): the task says
+the count and the state (`revisit` and `revisit-from`, as above). The
+same two acts answer it, on that issue alone (`Proposal.Guard`), never
+dropped there as `not-blocked`:
+
+- **`unblock`** `to` its state: on, the state's role run in the same
+  step; `to: refine`: another course. Its comment says "Weighed #12 at
+  its guard and …", which the line reads back (`record.GuardRead`).
+- **`blocked`**, `person: true`: moved to Blocked, for a person.
+- **Nothing on it**: the line goes on, said (`hops-judged`).
