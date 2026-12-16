@@ -29,7 +29,6 @@ const (
 	NoLevels          Key = "no-levels"
 	Packs             Key = "packs"
 	Languages         Key = "languages"
-	Release           Key = "release"
 	GitHubWorkflows   Key = "github-workflows"
 	PublicRepos       Key = "public-repositories"
 	PullRequestTarget Key = "pull-request-target"
@@ -58,7 +57,6 @@ var pages = map[Key]string{
 	NoLevels:          "docs/autonomy.md#roles-with-no-levels",
 	Packs:             "docs/packs.md",
 	Languages:         "docs/languages.md#the-gate-check-to-add",
-	Release:           "docs/release.md",
 	GitHubWorkflows:   "docs/ci-github.md#the-pull-requests-workflows",
 	PublicRepos:       "docs/ci-github.md#public-repositories-and-pull_request_target",
 	PullRequestTarget: "docs/github/pull-request-target.md",
