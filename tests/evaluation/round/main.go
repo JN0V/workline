@@ -178,29 +178,9 @@ func prepareCopy(dir, wl, base string, c copyDef, replay, held map[string][]case
 		return rc, fmt.Errorf("%s is there already: remove the copy's folder to prepare it again", repo)
 	}
 	// Every issue found before anything is cloned: a held-out one refused.
-	var issues []caseIssue
-	for _, id := range c.Issues {
-		key := fmt.Sprintf("%s#%d", c.Repo, id)
-		if hs := held[key]; len(hs) > 0 {
-			return rc, fmt.Errorf("%s is held out (%s): held-out cases stay out of every round", key, hs[0].Case)
-		}
-		cs := replay[key]
-		if len(cs) == 0 {
-			return rc, fmt.Errorf("no replay case holds %s", key)
-		}
-		is := cs[0] // the body as the first role read it (issuesOf's order)
-		is.ID = id
-		for _, x := range cs {
-			is.Cases = append(is.Cases, x.Case)
-		}
-		issues = append(issues, is)
-	}
-	for _, f := range c.IssueFiles {
-		is, err := issueFile(filepath.Join(base, f))
-		if err != nil {
-			return rc, err
-		}
-		issues = append(issues, is)
+	issues, err := seedsOf(c, base, replay, held)
+	if err != nil {
+		return rc, err
 	}
 	mirror, err := mirrorOf(c.Repo, c.At)
 	if err != nil {
@@ -280,6 +260,46 @@ func prepareCopy(dir, wl, base string, c copyDef, replay, held map[string][]case
 		rc.Doctor = fmt.Sprintf("%v: read doctor.txt", err)
 	}
 	return rc, os.WriteFile(filepath.Join(dir, "doctor.txt"), out, 0o644)
+}
+
+// seedsOf are the issues a copy seeds, each with the replay cases that
+// hold its real number. One of Issues takes its body from those cases:
+// the body as the first role read it (issuesOf's order). One of
+// IssueFiles takes the file's, written from its source: a body the
+// round needs other than the recorded one keeps its cases so. An issue
+// a held-out case holds is refused either way.
+func seedsOf(c copyDef, base string, replay, held map[string][]caseIssue) ([]caseIssue, error) {
+	var issues []caseIssue
+	for _, id := range c.Issues {
+		issues = append(issues, caseIssue{ID: id})
+	}
+	for _, f := range c.IssueFiles {
+		is, err := issueFile(filepath.Join(base, f))
+		if err != nil {
+			return nil, err
+		}
+		issues = append(issues, is)
+	}
+	for i, is := range issues {
+		key := fmt.Sprintf("%s#%d", c.Repo, is.ID)
+		if hs := held[key]; len(hs) > 0 {
+			return nil, fmt.Errorf("%s is held out (%s): held-out cases stay out of every round", key, hs[0].Case)
+		}
+		cs := replay[key]
+		if i < len(c.Issues) {
+			if len(cs) == 0 {
+				return nil, fmt.Errorf("no replay case holds %s", key)
+			}
+			is = cs[0]
+			is.ID = c.Issues[i]
+		}
+		is.Cases = nil
+		for _, x := range cs {
+			is.Cases = append(is.Cases, x.Case)
+		}
+		issues[i] = is
+	}
+	return issues, nil
 }
 
 // askWait is the product owner's acts.ask.wait on each copy: a bug's

@@ -4,52 +4,89 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"go.yaml.in/yaml/v3"
 )
 
 // TestCopiesIssues: every issue copies.yaml seeds is held by a replay
-// case and by no held-out case, and every issue file reads, with its
-// source; so a round is never prepared with a case that is not there,
-// nor with one held out.
+// case or read from its issue file, with its source, and none by a
+// held-out case; so a round is never prepared with a case that is not
+// there, nor with one held out.
 func TestCopiesIssues(t *testing.T) {
-	var defs struct {
+	defs, replay, held := copies(t)
+	for _, c := range defs {
+		if n := len(c.Issues) + len(c.IssueFiles); n != 3 {
+			t.Errorf("%s seeds %d issues; Round L asks 3 a copy", c.Name, n)
+		}
+		if _, err := seedsOf(c, ".", replay, held); err != nil {
+			t.Errorf("%s: %v", c.Name, err)
+		}
+	}
+}
+
+// TestSeedsAskNoLiveForge: no body a copy seeds asks for a check on a
+// live forge, which a round's local forge cannot do: the go copy's
+// #2077 and #2143 recorded "Run on a clone of DomoticsCore and
+// TraceGlass" and "check on a sandbox", and their developers left the
+// chains open on them. Their issue files drop those lines, the replay
+// cases still read them as recorded, and still score the chains.
+func TestSeedsAskNoLiveForge(t *testing.T) {
+	asks := []string{"run on a clone of", "sandbox"}
+	recorded := map[int]bool{}
+	defs, replay, held := copies(t)
+	for _, c := range defs {
+		seeds, err := seedsOf(c, ".", replay, held)
+		if err != nil {
+			t.Fatalf("%s: %v", c.Name, err)
+		}
+		for _, is := range seeds {
+			for _, a := range asks {
+				if strings.Contains(strings.ToLower(is.Body), a) {
+					t.Errorf("%s #%d asks %q, which a local forge cannot do", c.Name, is.ID, a)
+				}
+			}
+			if c.Repo != "JN0V/workline" || is.ID != 2077 && is.ID != 2143 {
+				continue
+			}
+			if len(is.Cases) == 0 {
+				t.Errorf("%s #%d keeps no replay case: its chain would no longer be scored", c.Name, is.ID)
+			}
+			cs := replay[fmt.Sprintf("%s#%d", c.Repo, is.ID)]
+			for _, a := range asks {
+				recorded[is.ID] = recorded[is.ID] || len(cs) > 0 && strings.Contains(strings.ToLower(cs[0].Body), a)
+			}
+		}
+	}
+	for _, id := range []int{2077, 2143} {
+		if !recorded[id] {
+			t.Errorf("#%d: not seeded, or its replay case no longer reads the body as recorded", id)
+		}
+	}
+}
+
+// copies are copies.yaml's, with the issues the replay and held-out
+// cases hold.
+func copies(t *testing.T) (defs []copyDef, replay, held map[string][]caseIssue) {
+	t.Helper()
+	var f struct {
 		Copies []copyDef `yaml:"copies"`
 	}
-	if err := yaml.Unmarshal(copiesYAML, &defs); err != nil {
+	if err := yaml.Unmarshal(copiesYAML, &f); err != nil {
 		t.Fatal(err)
 	}
 	replay, err := issuesOf(filepath.Join("..", "replay"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	held, err := issuesOf(filepath.Join("..", "heldout"))
-	if err != nil {
+	if held, err = issuesOf(filepath.Join("..", "heldout")); err != nil {
 		t.Fatal(err)
 	}
 	if len(replay) == 0 || len(held) == 0 {
 		t.Fatalf("%d replay issues, %d held out: the cases are not read", len(replay), len(held))
 	}
-	for _, c := range defs.Copies {
-		if n := len(c.Issues) + len(c.IssueFiles); n != 3 {
-			t.Errorf("%s seeds %d issues; Round L asks 3 a copy", c.Name, n)
-		}
-		for _, id := range c.Issues {
-			key := fmt.Sprintf("%s#%d", c.Repo, id)
-			if len(replay[key]) == 0 {
-				t.Errorf("%s: no replay case holds %s", c.Name, key)
-			}
-			if len(held[key]) > 0 {
-				t.Errorf("%s: %s is held out (%s)", c.Name, key, held[key][0].Case)
-			}
-		}
-		for _, f := range c.IssueFiles {
-			if _, err := issueFile(f); err != nil {
-				t.Errorf("%s: %v", c.Name, err)
-			}
-		}
-	}
+	return f.Copies, replay, held
 }
 
 // TestLineConfigAskWait: the config prepare writes on a copy holds the
