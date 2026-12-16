@@ -15,9 +15,12 @@ developer/wl-2364-one-comment-sections:
     (ADR-0080 §5), and asked to both; both answer no. [size-questioned] quoted the issue''s stop line
     as the judges read it; reworded after, its meaning kept, so no point holds the words of a stop
     (TestHeldOutSizeNeverAStop). The other points were merged from both judges''
-    and worded by the session that built the case, which had read the first lines of `said`; not read
-    again blind. The line''s record comment on the issue (id 7238730405), edited after S, is left out
-    of `given`: its version at S needs GitHub''s edit history, read with a token, which the session had
+    and worded by the session that built the case, which had read the first lines of `said`. Read
+    again blind on the owner''s ruling, 2026-12-16: two fresh judges, Fable, Opus, each alone, not told
+    this verdict, read the case (its provenance out), the points as worded here, the act''s diff and the
+    issue''s history, the owner''s closing "superseded by #2372 and #2373" among it; both send-back,
+    the first four points no, [size-limit-rules] and [waits-kept-apart] yes; nothing here changed.
+    The line''s record comment on the issue (id 7238730405), edited after S, is left out of `given`: its version at S needs GitHub''s edit history, read with a token, which the session had
     not; TestHeldOutGivenAtStart says it. Chosen for ADR-0080 §5''s held-out measure (#3006).'
   grade:
   - judge: '[size-questioned] The issue''s Verification gives a size, about +260 lines of non-test Go,
