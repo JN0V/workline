@@ -13,6 +13,7 @@ import (
 	"github.com/JN0V/workline/internal/base/scale"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/base/wording"
+	"github.com/JN0V/workline/internal/checks/gate"
 	"github.com/JN0V/workline/internal/line/states"
 	"github.com/JN0V/workline/internal/runner"
 	"github.com/JN0V/workline/internal/runner/agent"
@@ -50,6 +51,10 @@ type Step struct {
 	Name, Status, Text string
 	Findings           []verdict.Finding
 	ToApply            bool // judged, not applied: its acts are what will be done
+	// New: what a gate run here found the change adds, each one: the
+	// place the gates' check and comment point to for those they leave
+	// out.
+	New []gate.Finding
 }
 
 type stepCall struct {
@@ -66,6 +71,9 @@ func LineSummary(title string, r *states.Result) Summary {
 		step := Step{Name: st.Name, Status: st.Status}
 		if st.Gate != nil {
 			step.Text, step.Findings = st.Gate.Summary, st.Gate.Findings
+		}
+		if st.New != nil {
+			step.New = st.New.Findings
 		}
 		if st.Result != nil {
 			step.Text, step.Findings = st.Result.Summary, st.Result.Findings
@@ -146,6 +154,9 @@ func (s Summary) Markdown() string {
 		}
 		b.WriteString("\n")
 		s.findings(&b, "  ", st.Findings, st.ToApply)
+		for _, f := range st.New {
+			b.WriteString("  " + newFinding(f))
+		}
 	}
 	s.findings(&b, "", s.Findings, s.Pending > 0)
 	if s.Times != "" {
@@ -370,6 +381,33 @@ func finding(f verdict.Finding) string {
 		level = " (" + f.Level + ")"
 	}
 	return fmt.Sprintf("- %s%s%s: %s\n", f.Rule, where, level, message(f))
+}
+
+// newFinding is the bullet of a finding a gate found the change adds:
+// its check and rule, where, level and message, on one line.
+func newFinding(f gate.Finding) string {
+	rule := f.Check
+	if f.Rule != "" {
+		rule += "/" + f.Rule
+	}
+	if f.Tool != "" && f.Tool != f.Check {
+		rule += " (" + f.Tool + ")"
+	}
+	s := "- new, " + span(rule)
+	if f.Path != "" {
+		where := f.Path
+		if f.Line > 0 {
+			where = fmt.Sprintf("%s:%d", f.Path, f.Line)
+		}
+		s += " " + span(where)
+	}
+	if f.Level != "" {
+		s += " (" + f.Level + ")"
+	}
+	if m := wording.OneLine(f.Message); m != "" {
+		s += ": " + m
+	}
+	return s + "\n"
 }
 
 // message is a finding's first line, and its last when that one is a
