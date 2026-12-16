@@ -146,6 +146,28 @@ func answeredBy(calls []call) (models, efforts, tokensIn, tokensOut, cost string
 	return strings.Join(m, ">"), strings.Join(e, ">"), fmt.Sprint(in), fmt.Sprint(out), fmt.Sprintf("%.4f", total)
 }
 
+// meaningOnly: a case whose every check is a judge question, no plant
+// scored by place: with no judge, its run would score nothing.
+func meaningOnly(c *caseFile) bool {
+	if c.Review != nil || len(c.Grade) == 0 {
+		return false
+	}
+	for _, g := range c.Grade {
+		for kind := range g {
+			if kind != "judge" {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+// noJudge: WORKLINE_JUDGE names no judge, so judge checks are skipped.
+func noJudge() bool {
+	spec := os.Getenv("WORKLINE_JUDGE")
+	return spec == "" || spec == "none"
+}
+
 // split says what an agent that loops used (ADR-0056, step 7): its fresh
 // tokens, what ai-max-tokens holds (input not read from cache, cache
 // writes, output), its cache reads apart, its turns; "" when no call
@@ -236,7 +258,8 @@ func evaluate(t *testing.T, pattern string) {
 	read := readCase
 	out := func(*caseFile) string { return "" }
 	var prints *fingerprint.Set
-	if strings.HasPrefix(pattern, "heldout/") { // its grades are in its reference
+	held := strings.HasPrefix(pattern, "heldout/")
+	if held { // its grades are in its reference
 		if err := heldOutClean("../.."); err != nil { // before any case plays: no token spent
 			t.Fatal(err)
 		}
@@ -273,6 +296,9 @@ func evaluate(t *testing.T, pattern string) {
 			}
 			if n := missing(&c); n != "" {
 				t.Skip("skipped: no toolchain: " + n)
+			}
+			if meaningOnly(&c) && noJudge() { // before it plays: no token spent for 0/0
+				t.Skip("graded by meaning alone, and no WORKLINE_JUDGE: nothing would be scored")
 			}
 			printed := "" // before the case plays: an error spends no token
 			if prints != nil {
@@ -330,8 +356,11 @@ func evaluate(t *testing.T, pattern string) {
 			if r.measure == "" {
 				r.measure = split(r.res.Calls)
 			}
-			if c.Output != nil { // a held-out row, told apart from the tuning set's
+			switch {
+			case held: // a held-out row, told apart from the tuning set's
 				r.measure = strings.TrimSuffix("heldout; "+r.measure, "; ")
+			case c.Run.Role == "reviewer" && c.Review == nil: // a set of its own, not recall
+				r.measure = strings.TrimSuffix("graded; "+r.measure, "; ")
 			}
 			r.runID, r.fingerprint = id, printed
 			if err := appendResult(resultRow(version, os.Getenv("WORKLINE_EVAL"), c.Case, score, r, append(failed, skipped...), start)); err != nil {

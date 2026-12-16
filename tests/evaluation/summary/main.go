@@ -45,6 +45,7 @@ type group struct {
 	tokensIn, tokensOut []float64
 	seconds             []float64
 	calls               []float64
+	graded              bool // a reviewer case judged by its grade, no plants: a set of its own
 }
 
 func main() {
@@ -125,6 +126,9 @@ func main() {
 				}
 			}
 		}
+		if strings.HasPrefix(get("measure"), "graded") {
+			g.graded = true
+		}
 		add(&g.tokensIn, get("tokens in"))
 		add(&g.tokensOut, get("tokens out"))
 		add(&g.seconds, get("seconds"))
@@ -179,23 +183,28 @@ func main() {
 }
 
 // replayCase names a replay case's set: its role, then kept (a catch to
-// keep), clean (a change nobody sent back) or miss; "" for a fixture.
+// keep), clean (a change nobody sent back) or miss; "" for a fixture. A
+// reviewer case moved from the held-out set, judged by its grade (its
+// rows' measure reads graded), is in graded, never in the recall on
+// planted defects that miss is.
 var replayCase = regexp.MustCompile(`^([a-z-]+)/(kept-|clean-)?[a-z]+-[0-9]+-`)
 
-// printSets sums the replay cases by set, workline commit and agent: the
-// cases that earned every point in each of their runs (k of n runs, the
-// worst counted), the runs that did, and the mean of each case's worst
-// run.
-func printSets(groups map[key]*group) {
-	type setKey struct{ set, version, agent string }
-	type setSum struct {
-		cases, allPass, runs, passes int
-		worst                        []float64
-	}
+type setKey struct{ set, version, agent string }
+
+type setSum struct {
+	cases, allPass, runs, passes int
+	worst                        []float64
+}
+
+// replaySets sums the replay cases by set, workline commit and agent.
+func replaySets(groups map[key]*group) map[setKey]*setSum {
 	sets := map[setKey]*setSum{}
 	for k, g := range poolCases(groups) {
 		m := replayCase.FindStringSubmatch(k.kase)
 		kind := map[string]string{"": "miss", "kept-": "kept", "clean-": "clean"}[m[2]]
+		if g.graded {
+			kind = "graded"
+		}
 		sk := setKey{m[1] + "/" + kind, k.version, k.agent}
 		s := sets[sk]
 		if s == nil {
@@ -208,6 +217,15 @@ func printSets(groups map[key]*group) {
 			s.allPass++
 		}
 	}
+	return sets
+}
+
+// printSets prints the replay cases by set, workline commit and agent: the
+// cases that earned every point in each of their runs (k of n runs, the
+// worst counted), the runs that did, and the mean of each case's worst
+// run.
+func printSets(groups map[key]*group) {
+	sets := replaySets(groups)
 	if len(sets) == 0 {
 		return
 	}
@@ -242,6 +260,7 @@ func poolCases(groups map[key]*group) map[key]*group {
 			cases[ck] = &group{}
 		}
 		cases[ck].scores, cases[ck].passes = append(cases[ck].scores, g.scores...), cases[ck].passes+g.passes
+		cases[ck].graded = cases[ck].graded || g.graded
 	}
 	return cases
 }
@@ -283,7 +302,7 @@ func addMeasure(lenses map[lensKey]*lensSum, outside map[lensKey]map[string]int,
 			continue
 		}
 		fields := strings.Fields(part)
-		if len(fields) == 0 || strings.Contains(fields[0], "=") { // a replay's extra=N: no lens
+		if len(fields) == 0 || strings.Contains(fields[0], "=") || part == "graded" { // a replay's extra=N, a graded case's mark: no lens
 			continue
 		}
 		lk := lensKey{fields[0], agent, asked}

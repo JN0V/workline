@@ -33,7 +33,7 @@ so a change to a role is measured on it before and after.
 | Set | Files | Score |
 |---|---|---|
 | Reviewer misses | `reviewer/<repo>-<n>-*` | recall: points found; unplanted Importants as `extra`, not failed |
-| Reviewer, moved from the held-out set | `reviewer/wl-<n>-*` with a `grade` and no `review` ([moved](heldout.md#moved-to-the-tune-set)) | by meaning, its grade's questions: needs `WORKLINE_JUDGE`; with none, each is skipped, the run reads 0/0 and the summary leaves the case out |
+| Reviewer, moved from the held-out set | `reviewer/wl-<n>-*` with a `grade` and no `review` ([moved](heldout.md#moved-to-the-tune-set)) | by meaning, its grade's questions: needs `WORKLINE_JUDGE`; with none, the case is skipped before it plays. Its rows' `measure` reads `graded`: the summary sums them in `reviewer/graded`, apart from the recall of `reviewer/miss` |
 | Reviewer kept catches | `reviewer/kept-*` | a true finding caught then, then fixed: lost cases |
 | Reviewer clean | `reviewer/clean-*` | merged, nobody sent it back: false Importants fail |
 | Documentalist | `documentalist/*` | wrong claims fixed, a true page vouched for; one judge check on false edits |
@@ -165,7 +165,11 @@ go run ./tests/evaluation/summary     # per case and per set, a workline commit 
 - Each run appends a line to `results.tsv`, with its tokens; its
   judge's go apart, in `judge tokens`.
 - `WORKLINE_JUDGE` is needed for the documentalist's judge check and the
-  product owner's questions.
+  product owner's questions. With none, a case whose every check is a
+  judge question is skipped before it plays: its run would score
+  nothing.
+- A case moved from the held-out set keeps its `output`, but its rows
+  are the tune set's: only `TestHeldOut`'s read `heldout` in `measure`.
 - `WORKLINE_EVAL_KEEP=<folder>` keeps what each run left, a folder a
   case and run: the run folders (tasks, answers, calls) and the change
   the role made (`change.diff`): the branches it pushed, then its working
