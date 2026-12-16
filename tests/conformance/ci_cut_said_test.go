@@ -67,33 +67,47 @@ func TestForkReportPastACommentSaid(t *testing.T) {
 	if env["RUN"] != "${{ github.event.workflow_run.html_url }}" {
 		t.Errorf("workline-fork.yml: the comment step is not given its run's link: %q", env["RUN"])
 	}
-	bin, dir := t.TempDir(), t.TempDir()
+	bin := t.TempDir()
 	// gh: the pull request's head; the comment's body kept.
 	fake := "#!/bin/sh\ncase \"$*\" in *pulls/*) echo abc ;; *-F\\ body=@body.md*) cp body.md \"$OUT\" ;; esac\n"
 	if err := os.WriteFile(filepath.Join(bin, "gh"), []byte(fake), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.MkdirAll(filepath.Join(dir, "report"), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	for name, body := range map[string]string{"number": "7", "report.md": strings.Repeat("a line of the report\n", 4000)} {
-		if err := os.WriteFile(filepath.Join(dir, "report", name), []byte(body), 0o644); err != nil {
+	// post runs the step on a report ("": none) and gives the comment.
+	post := func(report string) string {
+		t.Helper()
+		dir := t.TempDir()
+		if err := os.MkdirAll(filepath.Join(dir, "report"), 0o755); err != nil {
 			t.Fatal(err)
 		}
+		files := map[string]string{"number": "7"}
+		if report != "" {
+			files["report.md"] = report
+		}
+		for name, body := range files {
+			if err := os.WriteFile(filepath.Join(dir, "report", name), []byte(body), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		posted := filepath.Join(dir, "posted")
+		cmd := exec.Command("bash", "-ec", script)
+		cmd.Dir = dir
+		cmd.Env = []string{"PATH=" + bin + string(os.PathListSeparator) + os.Getenv("PATH"), "OUT=" + posted,
+			"HEAD=abc", "RUN=https://github.invalid/o/r/actions/runs/9", "GITHUB_REPOSITORY=o/r"}
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("the comment step: %v\n%s", err, out)
+		}
+		body, err := os.ReadFile(posted)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return string(body)
 	}
-	posted := filepath.Join(dir, "posted")
-	cmd := exec.Command("bash", "-ec", script)
-	cmd.Dir = dir
-	cmd.Env = []string{"PATH=" + bin + string(os.PathListSeparator) + os.Getenv("PATH"), "OUT=" + posted,
-		"HEAD=abc", "RUN=https://github.invalid/o/r/actions/runs/9", "GITHUB_REPOSITORY=o/r"}
-	if out, err := cmd.CombinedOutput(); err != nil {
-		t.Fatalf("the comment step: %v\n%s", err, out)
-	}
-	body, err := os.ReadFile(posted)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !strings.Contains(string(body), "the rest is in the `workline-report` artifact of [its run](https://github.invalid/o/r/actions/runs/9)") {
+	const note = "the rest is in the `workline-report` artifact of [its run](https://github.invalid/o/r/actions/runs/9)"
+	if body := post(strings.Repeat("a line of the report\n", 4000)); !strings.Contains(body, note) {
 		t.Errorf("workline-fork.yml: a report past a comment's size is cut unsaid:\n%s", body[len(body)-300:])
+	}
+	if body := post(""); strings.Contains(body, "runs past what a comment holds") {
+		t.Errorf("workline-fork.yml: no report, said past a comment's size:\n%s", body)
 	}
 }
