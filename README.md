@@ -94,9 +94,9 @@ pull requests and nightly gardening of workline and of another project;
   yes-or-no question ([the judge](roles/judge/docs/service.md)).
 - A planned role links to its issue, which holds its design.
 - V1, the product owner, the tester and the developer taking a need to
-  a merged change on any repository, was accepted on 2026-11-11; the
-  other planned roles start after v1.0
-  ([ADR-0052](docs/adr/0052-v1-0-when-the-core-roles-are-out-of-beta.md#amendment-2026-11-11-1266-v1-accepted)).
+  a merged change on any repository, is not reached yet: the core roles
+  are in beta, measured until it is decided; the planned roles start
+  after v1.0.
 - The auditor widening to every role: [#205](https://github.com/JN0V/workline/issues/205).
 - Why these roles, in this order: [the roles panorama](docs/research/roles-panorama.md).
 
