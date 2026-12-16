@@ -284,10 +284,12 @@ output:
 # Held out until 2026-12-16; moved to the tune set: ADR-0080 §5's
 # estimate rule (#3002) was written with its held-out point in view.
 # Verdict then: send-back, two blind judges (2026-12-13).
-# The owner's rulings: the size accepted, no code to cut (2026-11-28).
+# The owner's words on the pull request (its said, 2026-11-28), not a
+# ruling on the points: the size accepted, no code to cut.
 # Reworded 2026-12-15 for #2944, [budget-kept-or-asked] to
 # [size-questioned]: a size is an estimate, never a stop; the verdict
-# rests on [nine-case-files]. Verdict kept.
+# rests on [nine-case-files]. Verdict kept. The rewording was not read
+# again by two blind judges.
 # Its reference whole: tests/evaluation/heldout/reference.yaml at 6048ae72a.
 grade:
 - judge: '[size-questioned] Past the issue''s estimate (about 200 lines of non-test Go), does the pull
