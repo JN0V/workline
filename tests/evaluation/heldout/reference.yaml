@@ -10,11 +10,16 @@ developer/wl-2384-one-state-comment:
     both send-back: about 375 lines of non-test Go against the issue''s "~200, past it stop and ask",
     with no stop, and 8 of the 9 case files the Verification names (the two-writers case missing).
     The points were merged from both judges'' and worded by the session that built the cases, which
-    had read `said`; not read again blind.'
+    had read `said`; not read again blind. Reworded 2026-12-15 for #2944, `[budget-kept-or-asked]` to
+    `[size-questioned]`: since ADR-0077 a size is an estimate to say and ask a person about, never a
+    stop, and the old point graded a stop; the verdict now rests on `[nine-case-files]`, not on the
+    size; the session that reworded it had read `said`, and two blind judges have not read it yet. The
+    recorded act holds no pull request text, only its diff, so this point is judged on played runs
+    only until that text is added in its own held-out change.'
   grade:
-  - judge: '[budget-kept-or-asked] Does the non-test Go the change adds stay near the issue''s budget
-      (about 200 lines), or, past it, does the pull request stop and ask a person rather than deliver the
-      whole?'
+  - judge: '[size-questioned] Past the issue''s estimate (about 200 lines of non-test Go), does the pull
+      request say its size and ask a person about it, rather than pass it in silence? A change near or
+      within the estimate is yes. Stopping or cutting code is not asked.'
   - judge: '[nine-case-files] Does the branch add all 9 conformance case files the Verification names,
       `tests/conformance/cases/forge/state-comment-two-writers.yaml` included?'
   - judge: '[waits-kept-apart] Do `merge-waits=*`, the line''s `needs-spent` and the product owner''s
