@@ -1,5 +1,5 @@
 ---
-sources: [roles/reviewer/code/verify.go, roles/reviewer/role.yaml#model, internal/runner/judge.go#verify]
+sources: [roles/reviewer/code/verify.go, roles/reviewer/code/reviewer.go#held, roles/reviewer/role.yaml#model, internal/runner/judge.go#verify]
 checked: 10dd995f0
 verified: agent:claude-code
 ---
@@ -85,16 +85,17 @@ flowchart LR
   `warned`, each `<where> — why`; and one summary line, `the reader: B
   blocking, W warnings`.
 - **When**: a run that reads code it has not read (on a machine; on a
-  merge request once ready), on the whole change; or, on a merge request,
-  any run while a point it holds was found at a commit before the head. Never on a
+  merge request once ready), on the whole change; or a run while a
+  point it holds was found at a commit before the head (below). Never on a
   draft, while the rules block, nor in the run apart
   ([apart](apart.md)).
-- **A point never outlives its head unread**: on a merge request the
-  reviewer writes to, the reader is asked again even when nothing new
-  is to read. Not asked there (the rules block
-  first, a draft): its point still stands, shown as `found reviewing
-  <commit>; the verifier has not read the change again since`, and the
-  next run asks again.
+- **A point from an earlier head is read again**: the reader is asked
+  even when the new commits change no code, on a machine as on a
+  merge request; with no new commit (a rebase), only on a merge
+  request the reviewer writes to. Not asked (the rules block first, a
+  draft, a rebase on a machine): its point still stands, shown as
+  `found reviewing <commit>; the verifier has not read the change
+  again since`, and the next run asks again.
 
 ## No answer
 

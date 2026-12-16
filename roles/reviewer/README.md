@@ -80,9 +80,10 @@ Step by step, with every rule: [a run on code](docs/run.md).
 3. **The record**: commits already reviewed whole are not asked again,
    rebased or not, nor pushed on before their review was written; a merge
    of the base is read for what it settled. A head with no new code asks
-   nobody; on a merge request, the reader still reads again a point it
-   holds from an earlier head. A change to what its own pipeline runs
-   (`.github/`, `.workline/`) skips none.
+   nobody, but the reader still reads again a point it holds from an
+   earlier head: after new commits wherever it runs; with none (a
+   rebase), on a merge request the reviewer writes to. A change to what
+   its own pipeline runs (`.github/`, `.workline/`) skips none.
 4. **The reader**: one call reads the whole change, what its author
    says, the issues it closes and what people said on them, in the
    repository at the change's head; it answers what holds the merge and

@@ -22,8 +22,10 @@ Part of [the reviewer](../README.md): what a run writes, what it costs, and what
   - on a machine, and on a merge request at each head bringing code it
     has not read: it reads the whole change, and, with `claude`, the
     repository at its head as it needs;
-  - none on a draft, nor on a head with no new code, but on a merge
-    request to read again a point it holds from an earlier head.
+  - none on a draft, nor on a head with no new code, but to read again
+    a point it holds from an earlier head: after new commits wherever
+    it runs; with none (a rebase), on a merge request the reviewer
+    writes to.
 - **A spec**: one call for its lenses, together by default
   (`lenses-together`); a judge's call for each
   important finding ([a spec](spec.md)).
