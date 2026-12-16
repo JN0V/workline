@@ -47,7 +47,7 @@ func TestThreadOutsideReporterIsNoPerson(t *testing.T) {
 // All the comments stay within threadMax: the latest person's whole,
 // the oldest left out and said.
 func TestThreadBound(t *testing.T) {
-	big := func(c string) string { return strings.Repeat(c, personMax-100) }
+	big := func(c string) string { return strings.Repeat(c, threadMax/2-100) }
 	notes := []forge.Note{
 		{Body: big("a"), Author: "alice", Insider: true},
 		{Body: big("b"), Author: "alice", Insider: true},
@@ -65,9 +65,10 @@ func TestThreadBound(t *testing.T) {
 	if !strings.Contains(got, "(2 earlier comments left out past 40000 characters for all the comments, 2 of them a person's of the project)") {
 		t.Errorf("what is left out is not said:\n%.400s", got)
 	}
-	// The latest person's comment alone over the bound is given all the same.
-	got = thread([]forge.Note{{Body: "x", Author: "o"}, {Body: strings.Repeat("e", threadMax+5), Author: "bob", Insider: true}}, forge.Issue{ID: 3}, false, nil)
-	if !strings.Contains(got, strings.Repeat("e", personMax)) {
-		t.Error("the latest person's comment is left out")
+	// The latest person's comment alone over the bound is given all the
+	// same, whole: its every character, as the agent's doc says.
+	got = thread([]forge.Note{{Body: "x", Author: "o"}, {Body: strings.Repeat("e", threadMax+5) + "END", Author: "bob", Insider: true}}, forge.Issue{ID: 3}, false, nil)
+	if !strings.Contains(got, strings.Repeat("e", threadMax+5)+"END") || strings.Contains(got, "cut at") {
+		t.Error("the latest person's comment is not given whole")
 	}
 }

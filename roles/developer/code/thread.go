@@ -19,9 +19,8 @@ import (
 
 const (
 	saidMax   = 3000  // characters of a comment not a person's: a bot's, an outsider's
-	personMax = 20000 // characters of a person's: whole, but for pasted logs
 	othersMax = 5     // comments not a person's given, the last ones
-	threadMax = 40000 // characters of all the comments given together
+	threadMax = 40000 // characters of all the comments given together, the latest person's always in, whole
 )
 
 // aComment is one comment kept for the task, and whether a person of
@@ -159,17 +158,14 @@ func engineRecord(n forge.Note, own *forge.Own) bool {
 }
 
 // said is one comment as the task gives it: who wrote it and when, then
-// its text, a person's quoted, another's fenced and cut at saidMax.
+// its text, a person's quoted whole, another's fenced and cut at saidMax.
 func said(c aComment, is forge.Issue) string {
-	text, max := strings.TrimSpace(c.n.Body), saidMax
-	if c.person {
-		max = personMax
-	}
-	if r := []rune(text); len(r) > max {
-		text = string(r[:max]) + fmt.Sprintf("… (cut at %d characters)", max)
-	}
+	text := strings.TrimSpace(c.n.Body)
 	if c.person {
 		return fmt.Sprintf("Comment%s%s:\n> %s\n\n", writer(c.n, is), when(c.n), strings.ReplaceAll(text, "\n", "\n> "))
+	}
+	if r := []rune(text); len(r) > saidMax {
+		text = string(r[:saidMax]) + fmt.Sprintf("… (cut at %d characters)", saidMax)
 	}
 	return fmt.Sprintf("Comment%s%s, its text in a fence:\n%s\n", writer(c.n, is), when(c.n), fence(text))
 }
