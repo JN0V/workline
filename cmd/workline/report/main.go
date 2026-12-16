@@ -11,6 +11,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/JN0V/workline/internal/base/doclink"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/line/states"
@@ -27,10 +28,6 @@ const mainMarker = "<!-- workline:main-findings "
 
 // mainShown caps the entries each section lists; the rest are counted.
 const mainShown = 100
-
-const mainADR = "https://github.com/JN0V/workline/blob/main/docs/adr/0050-each-act-has-its-moment-and-a-wait-budget.md"
-
-const queueDoc = "https://github.com/JN0V/workline/blob/main/docs/merge-queue.md"
 
 // redWeek is how far back red mains are counted (ADR-0051, cut 2): above
 // one a week, the forge's queue is worth turning on.
@@ -176,7 +173,7 @@ func MainIssue(r *states.Result, now string) (body string, changed, any bool) {
 	} else {
 		fmt.Fprintf(&b, "**Nothing found on the default branch** at %s.\n\n", span(short7(head)))
 	}
-	fmt.Fprintf(&b, "The checks of the whole repository, run once on the default branch after each merge, and what its gates found it gained ([ADR-0050](%s)). Nothing here holds a merge request. workline keeps this issue: it is edited when what it lists changes, never commented on.\n\n", mainADR)
+	fmt.Fprintf(&b, "The checks of the whole repository, run once on the default branch after each merge, and what its gates found it gained ([the default branch's issue](%s)). Nothing here holds a merge request. workline keeps this issue: it is edited when what it lists changes, never commented on.\n\n", doclink.URL(doclink.MainIssue))
 	if len(red) > 0 {
 		fmt.Fprintf(&b, "**The default branch's run is red** at %s: the merges since %s add these findings together, though each merge request was checked alone, against its own base.\n\n", span(short7(head)), span(short7(before)))
 		for _, l := range red {
@@ -191,7 +188,7 @@ func MainIssue(r *states.Result, now string) (body string, changed, any bool) {
 		b.WriteString("\n")
 	}
 	if n := len(state.Reds); n > 0 {
-		fmt.Fprintf(&b, "**Red %d %s in the 7 days to %s**: above once a week, the forge's queue is worth turning on, GitHub's merge queue or GitLab's merge train ([a merge queue or train](%s)).\n\n", n, wording.Plural(n, "time", "times"), day, queueDoc)
+		fmt.Fprintf(&b, "**Red %d %s in the 7 days to %s**: above once a week, the forge's queue is worth turning on, GitHub's merge queue or GitLab's merge train ([a merge queue or train](%s)).\n\n", n, wording.Plural(n, "time", "times"), day, doclink.URL(doclink.MergeQueue))
 	}
 	if len(gates) > 0 {
 		fmt.Fprintf(&b, "<details><summary>Gates: %d %s the default branch gained</summary>\n\n", len(gates), wording.Plural(len(gates), "finding", "findings"))

@@ -382,8 +382,7 @@ var MergeAlone = []string{"reader", "contributor"}
 
 // taskAloneRemoved is why `merge.alone` lists `task` no more: nothing
 // writes the judge's yes a task merged alone on.
-const taskAloneRemoved = "removed on 2026-12-14, nothing writing the judge's yes it merged on " +
-	"(docs/adr/0073-a-task-that-changes-no-behaviour-may-merge-alone.md#amendment-2026-12-14-task-merges-by-the-judge-removed): " +
+const taskAloneRemoved = "removed on 2026-12-14, nothing writing the judge's yes it merged on: " +
 	"a task waits for a person's yes; take task out of merge.alone"
 
 // LoadProjectConfig reads <repo>/.workline/config.yaml. A missing file is an

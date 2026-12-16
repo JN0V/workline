@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/doclink"
 	"github.com/JN0V/workline/internal/checks/linters"
 )
 
@@ -146,7 +147,7 @@ func filesOf(l linters.Language) string {
 // fix is the gate checks to add, the first tool suggested for each kind
 // read by nothing.
 func fix(l linters.Language) string {
-	lines := []string{"add to a gate's checks in .workline/config.yaml (docs/languages.md):"}
+	lines := []string{"add to a gate's checks in .workline/config.yaml (" + doclink.URL(doclink.Languages) + "):"}
 	done := map[string]bool{}
 	for _, kind := range linters.Kinds {
 		s, ok := l.Missing[kind]

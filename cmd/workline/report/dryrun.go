@@ -10,6 +10,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/doclink"
 	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/line/states"
 )
@@ -74,7 +75,7 @@ func dryRunText(d *states.DryRun) string {
 		}
 		b.WriteString("\n")
 	}
-	fmt.Fprintf(&b, "Run each night with no agent, nothing applied: a warning, never a block ([ADR-0050](%s)). workline keeps this text, edited when what it lists changes.\n", mainADR)
+	fmt.Fprintf(&b, "Run each night with no agent, nothing applied: a warning, never a block ([the dry run](%s)). workline keeps this text, edited when what it lists changes.\n", doclink.URL(doclink.DryRun))
 	return b.String()
 }
 
@@ -96,7 +97,7 @@ func WithDryRun(now string, d *states.DryRun) (body string, changed bool) {
 	case len(keys) == 0 && strings.TrimSpace(rest) == "":
 		// The issue held this part alone: it says nothing holds now,
 		// kept as the issue workline keeps.
-		return dryRunStart + "\n\n### The next release\n\nNothing would hold the release now, by the night's dry run ([ADR-0050](" + mainADR + ")).\n\n" + dryRunEndLine(nil), true
+		return dryRunStart + "\n\n### The next release\n\nNothing would hold the release now, by [the night's dry run](" + doclink.URL(doclink.DryRun) + ").\n\n" + dryRunEndLine(nil), true
 	case len(keys) == 0:
 		return strings.TrimRight(rest, "\n") + "\n", true
 	}

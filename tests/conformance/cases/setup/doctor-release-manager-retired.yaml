@@ -7,4 +7,4 @@ given:
 run: {doctor: true}
 expect:
   findings:
-    - {rule: config-invalid, message: "ADR-0017"}
+    - {rule: config-invalid, message: "workline cuts no releases"}

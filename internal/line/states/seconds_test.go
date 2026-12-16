@@ -34,7 +34,7 @@ func TestTimesAndTheBudget(t *testing.T) {
 	}
 	cfg := &routing.Config{Budgets: map[string]float64{"verdict": 180}}
 	Measure(r, cfg, "verdict")
-	want := "the head's verdict took 3 min 20 s, over its budget of 3 min (ADR-0050); the step that took the most: reviewer, 3 min 7 s (lenses 2 min, judges 56 s)"
+	want := "the head's verdict took 3 min 20 s, over its budget of 3 min (routing.budgets); the step that took the most: reviewer, 3 min 7 s (lenses 2 min, judges 56 s)"
 	if got := r.OverBudget(); got != want {
 		t.Errorf("OverBudget() = %q\nwant %q", got, want)
 	}

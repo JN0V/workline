@@ -4,13 +4,14 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/JN0V/workline/internal/base/doclink"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/states/routing"
 	"github.com/JN0V/workline/internal/runner/role"
 )
 
 // hookDoc is where a person reads how GitLab's issue webhook starts the line.
-const hookDoc = "docs/gitlab-trigger.md#a-label-or-a-comment-with-gitlab-alone"
+func hookDoc() string { return doclink.URL(doclink.GitLabHook) }
 
 // IssueHookOf is the forge whose issue webhook starts the line of states
 // (ADR-0059, decision 8): GitLab's, when a role of the line is routed;
@@ -73,7 +74,7 @@ func issueHook(r *Report, o Options, cfg *role.ProjectConfig, line *routing.Conf
 	if h == nil {
 		return
 	}
-	const setup = "workline setup --yes   # with a Maintainer's token: the webhook and its trigger token (" + hookDoc + ")"
+	setup := "workline setup --yes   # with a Maintainer's token: the webhook and its trigger token (" + hookDoc() + ")"
 	s, err := h.IssueHook()
 	switch {
 	case err != nil:
@@ -91,7 +92,7 @@ func issueHook(r *Report, o Options, cfg *role.ProjectConfig, line *routing.Conf
 	case s.Alert == "disabled" || s.Alert == "temporarily_disabled":
 		r.add(Check{Area: "repository", Rule: "issue-hook-disabled", Level: Warn,
 			Message: fmt.Sprintf("GitLab %s the issue webhook after its calls failed: the hourly reconciler alone moves the line", map[bool]string{true: "disabled", false: "paused"}[s.Alert == "disabled"]),
-			Fix:     "Settings → Webhooks: read its recent events, fix the cause, then Enable (" + hookDoc + ")"})
+			Fix:     "Settings → Webhooks: read its recent events, fix the cause, then Enable (" + hookDoc() + ")"})
 	case s.Default == "":
 		r.add(Check{Area: "repository", Rule: "issue-hook-no-branch", Level: Warn,
 			Message: "the project has no default branch yet: the issue webhook starts no pipeline",
@@ -99,7 +100,7 @@ func issueHook(r *Report, o Options, cfg *role.ProjectConfig, line *routing.Conf
 	case s.Ref != s.Default:
 		r.add(Check{Area: "repository", Rule: "issue-hook-ref", Where: s.Ref, Level: Warn,
 			Message: fmt.Sprintf("the issue webhook starts pipelines on %q, not on the default branch %s: the job workline:issue runs on the default branch only", s.Ref, s.Default),
-			Fix:     "Settings → Webhooks: its URL's /ref/<branch>/, the default branch (" + hookDoc + ")"})
+			Fix:     "Settings → Webhooks: its URL's /ref/<branch>/, the default branch (" + hookDoc() + ")"})
 	case !s.NoteEvents && issueNotes(line):
 		r.add(Check{Area: "repository", Rule: "issue-hook-notes-off", Level: Warn,
 			Message: "the issue webhook does not fire on note events: a comment on an issue — the reviewer's on a spec, a person's answer — wakes the product owner only at the hourly reconcile",

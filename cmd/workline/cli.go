@@ -9,6 +9,7 @@ import (
 	"runtime"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/doclink"
 	"github.com/JN0V/workline/internal/base/worktext"
 )
 
@@ -106,7 +107,7 @@ func topHelp(w io.Writer) {
 	_, _ = fmt.Fprintf(w, "\nInternal, run by the installed hooks and the shipped roles: %s.\n", strings.Join(hidden, ", "))
 	_, _ = fmt.Fprintln(w, "\n`workline <command> --help` (or `workline help <command>`) shows its arguments and options.")
 	_, _ = fmt.Fprintln(w, "Exit codes: 0 pass, 1 block or error, 2 human, 3 blocked-external, 64 misuse.")
-	_, _ = fmt.Fprintln(w, "More: https://github.com/JN0V/workline/blob/main/docs/usage.md")
+	_, _ = fmt.Fprintln(w, "More: "+doclink.URL(doclink.Help))
 }
 
 func helpCmd(args []string) int {

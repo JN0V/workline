@@ -291,7 +291,7 @@ func reviewPre(runDir, repo string, s Settings, id int) int {
 		}
 		if r.Nits > 0 && newReview {
 			v.Findings = append(v.Findings, verdict.Finding{Rule: "nits-not-asked", Level: "info", Where: where,
-				Message: fmt.Sprintf("%d nit%s shown by the reviewer, not asked: a nit never holds the merge (ADR-0051)", r.Nits, devmark.Plural(r.Nits))})
+				Message: fmt.Sprintf("%d nit%s shown by the reviewer, not asked: a nit never holds the merge", r.Nits, devmark.Plural(r.Nits))})
 		}
 		return final(runDir, v)
 	}

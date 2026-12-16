@@ -47,3 +47,21 @@ func TestSetIssueHookSaysABrokenHook(t *testing.T) {
 		})
 	}
 }
+
+// A trigger token is workline's by one of the two names it gave one,
+// exactly: a person's token whose name only starts alike is theirs.
+func TestIsTrigger(t *testing.T) {
+	for name, want := range map[string]bool{
+		"workline: the issue webhook":            true,
+		"workline: the issue webhook (ADR-0059)": true,
+		"workline: the issue webhook (staging)":  false,
+		"workline: the issue webhook ":           false,
+		"workline: the issue webhooks":           false,
+		"Workline: the issue webhook":            false,
+		"":                                       false,
+	} {
+		if got := isTrigger(name); got != want {
+			t.Errorf("%q: %v, want %v", name, got, want)
+		}
+	}
+}

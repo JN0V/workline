@@ -6,4 +6,4 @@ given:
 run: {cli: [follow, --base, main]}
 expect:
   exit: 64
-  stderr: [".workline/config.yaml: merge.alone lists task, removed on 2026-12-14", "a task waits for a person's yes", "0073-a-task-that-changes-no-behaviour-may-merge-alone.md#amendment-2026-12-14-task-merges-by-the-judge-removed"]
+  stderr: [".workline/config.yaml: merge.alone lists task, removed on 2026-12-14", "a task waits for a person's yes", "take task out of merge.alone"]

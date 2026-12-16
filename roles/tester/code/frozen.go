@@ -346,7 +346,7 @@ func guard(repo string, r draftRecord, draft int) verdict.Verdict {
 		}
 		findings = append(findings, verdict.Finding{Rule: "tester-test-changed", Where: file,
 			Message: fmt.Sprintf("%s %s this test of the tester's: only the tester changes its tests. Put it back as it was, "+
-				"and object %s, the comment opened by `workline:objection`: the tester answers, kept or rewritten (ADR-0055)", by, what, where)})
+				"and object %s, the comment opened by `workline:objection`: the tester answers, kept or rewritten", by, what, where)})
 	}
 	if len(findings) > 0 {
 		return verdict.Verdict{Status: verdict.Block, Summary: fmt.Sprintf("%d of the tester's tests changed by another", len(findings)), Findings: findings}

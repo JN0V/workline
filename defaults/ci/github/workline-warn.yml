@@ -52,7 +52,7 @@ jobs:
           if ! grep -qswE 'reviewer|inspector' .workline/config.yaml; then
             echo "no reviewer nor inspector in .workline/config.yaml, nothing reads apart"
           elif ! grep -qsE 'workflows: \[.*workline warn' .github/workflows/*.yml; then
-            echo "::warning title=workline::no workflow applies what the lenses that warn propose, so they do not read; copy workline-apply.yml of this release beside workline-warn.yml (docs/ci-github.md)"
+            echo "::warning title=workline::no workflow applies what the lenses that warn propose, so they do not read; copy workline-apply.yml of this release beside workline-warn.yml (https://github.com/JN0V/workline/blob/v0.109.0/docs/ci-github.md#the-pull-requests-workflows)"  # x-release-please-version
           else
             echo "any=true" >> "$GITHUB_OUTPUT"
             ! grep -qsw inspector .workline/config.yaml || echo "triage=true" >> "$GITHUB_OUTPUT"

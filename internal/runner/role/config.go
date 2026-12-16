@@ -77,8 +77,8 @@ var (
 // does not read yet, or no longer reads.
 var hints = map[string]string{
 	"roles.*.from": "a role taken from elsewhere is not built yet; point --roles or WORKLINE_ROLES to a folder of roles instead",
-	"merge.shadow": "merge.shadow was removed on 2026-12-14 with task merges by the judge, nothing asking the judge of a task any more " +
-		"(docs/adr/0073-a-task-that-changes-no-behaviour-may-merge-alone.md#amendment-2026-12-14-task-merges-by-the-judge-removed): take shadow out of merge",
+	"merge.shadow": "merge.shadow was removed on 2026-12-14 with task merges by the judge, nothing asking the judge of a task any more: " +
+		"take shadow out of merge",
 }
 
 // CheckConfig refuses a config holding a key the engine does not know.
@@ -101,8 +101,8 @@ func CheckConfig(data []byte) error {
 
 // Retired says what replaces a role workline no longer ships, by its name.
 var Retired = map[string]string{
-	"release-manager": "the release-manager role is retired: workline cuts no releases, it works with the release tool a project has " +
-		"(docs/adr/0017-the-release-manager.md, ADR-0017). Release with one — release-please, release-plz, releaser-pleaser, " +
+	"release-manager": "the release-manager role is retired: workline cuts no releases, it works with the release tool a project has. " +
+		"Release with one — release-please, release-plz, releaser-pleaser, " +
 		"semantic-release or changesets; GoReleaser to publish — and route the project's release gates on `release` before it, if any",
 }
 

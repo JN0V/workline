@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/doclink"
 	"github.com/JN0V/workline/internal/checks/steer"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/states/routing"
@@ -16,7 +17,7 @@ import (
 )
 
 // boundsDoc is where a person reads how to guard the bounds' job.
-const boundsDoc = "docs/gitlab/bounds.md"
+func boundsDoc() string { return doclink.URL(doclink.GitLabBounds) }
 
 // boundsGuard says, on GitLab, what keeps a developer's merge request
 // from editing out workline:bounds, the job that holds it to its issue's
@@ -48,7 +49,7 @@ func boundsGuard(r *Report, o Options, projectForge string, line *routing.Config
 	if err != nil {
 		r.add(Check{Area: "repository", Rule: "bounds-guard-unread", Level: Warn,
 			Message: "could not read what keeps a developer's merge request from editing out workline:bounds: " + forge.Said(err),
-			Fix:     boundsDoc})
+			Fix:     boundsDoc()})
 		return
 	}
 	ci := ciFiles(o.Repo)
@@ -60,7 +61,7 @@ func boundsGuard(r *Report, o Options, projectForge string, line *routing.Config
 	case g.Plan == "ultimate":
 		r.add(Check{Area: "repository", Rule: "bounds-guard-policy", Level: Note,
 			Message: "GitLab Ultimate: include workline-bounds.gitlab-ci.yml from a pipeline execution policy, which a merge request cannot edit; the doctor does not read policies. Or require a code owner's approval of the CI files",
-			Fix:     boundsDoc})
+			Fix:     boundsDoc()})
 	case g.Plan == "premium":
 		var missing []string
 		if !g.Protected {
@@ -76,21 +77,21 @@ func boundsGuard(r *Report, o Options, projectForge string, line *routing.Config
 		}
 		r.add(Check{Area: "repository", Rule: "bounds-guard-codeowners-missing", Where: strings.Join(bare, ", "), Level: Warn,
 			Message: "GitLab Premium: a developer's merge request runs its own branch's pipeline and can edit out workline:bounds: " + strings.Join(missing, "; "),
-			Fix:     "own the CI files in CODEOWNERS, then Settings → Repository → Protected branches: " + g.Branch + ", Code owner approval (" + boundsDoc + ")"})
+			Fix:     "own the CI files in CODEOWNERS, then Settings → Repository → Protected branches: " + g.Branch + ", Code owner approval (" + boundsDoc() + ")"})
 	case g.Plan == "free":
 		r.add(Check{Area: "repository", Rule: "bounds-guard-free", Level: Warn,
 			Message: "GitLab Free: a developer's merge request runs its own branch's pipeline and can edit out workline:bounds; nothing but the review keeps it: read each change to the CI files. Premium's code owners, or Ultimate's policies, guard it",
-			Fix:     boundsDoc})
+			Fix:     boundsDoc()})
 	default:
 		r.add(Check{Area: "repository", Rule: "bounds-guard-tier-unread", Level: Warn,
 			Message: "GitLab's tier could not be read (" + g.PlanUnread + "), nor a code owner's approval of the CI files found: on Ultimate, include workline-bounds.gitlab-ci.yml from a pipeline execution policy; on Premium, require a code owner's approval; on Free, read each change to the CI files",
-			Fix:     boundsDoc})
+			Fix:     boundsDoc()})
 	}
 }
 
 // noBypassDoc is where a person reads why nobody bypasses the default
 // branch, and the emergency.
-const noBypassDoc = "docs/merge-policy.md#nobody-bypasses-main"
+func noBypassDoc() string { return doclink.URL(doclink.NoBypass) }
 
 // bypassWords says what a token may do past a ruleset, by GitHub's
 // current_user_can_bypass.
@@ -135,7 +136,7 @@ func bypassGuard(r *Report, o Options, projectForge string) {
 		r.add(Check{Area: "repository", Rule: "bypass-allowed", Where: branch, Level: Warn,
 			Message: fmt.Sprintf("this token can bypass %s's ruleset %q %s: a merge can skip its checks, workline/accepted included", branch, s.Name, how),
 			Fix: fmt.Sprintf("empty its bypass list: %s, or `gh api repos/{owner}/{repo}/rulesets/%d` then PUT it back with \"bypass_actors\": []; the emergency: %s",
-				cmp.Or(s.URL, "Settings → Rules → Rulesets"), s.ID, noBypassDoc)})
+				cmp.Or(s.URL, "Settings → Rules → Rulesets"), s.ID, noBypassDoc())})
 	}
 	if err != nil {
 		where := branch
@@ -143,13 +144,13 @@ func bypassGuard(r *Report, o Options, projectForge string) {
 			where = "the default branch"
 		}
 		r.add(Check{Area: "repository", Rule: "bypass-unread", Where: branch, Level: Note,
-			Message: "could not read who may bypass " + where + "'s rulesets: " + forge.Said(err), Fix: noBypassDoc})
+			Message: "could not read who may bypass " + where + "'s rulesets: " + forge.Said(err), Fix: noBypassDoc()})
 		return
 	}
 	if len(sets) == 0 {
 		r.add(Check{Area: "repository", Rule: "bypass-no-ruleset", Where: branch, Level: Note,
 			Message: "no ruleset protects " + cmp.Or(branch, "the default branch") + ": nothing here says who may bypass it, a classic branch protection's bypass is not read",
-			Fix:     noBypassDoc})
+			Fix:     noBypassDoc()})
 		return
 	}
 	if len(held) > 0 && len(held) == len(sets) {
@@ -219,7 +220,7 @@ func ownerless(repo string, files []string) (bare []string, unread string) {
 
 // guardedDoc is where a person reads what never merges by the policy
 // alone, and why CODEOWNERS is its list.
-const guardedDoc = "docs/merge-policy-normal.md#what-never-merges-alone"
+func guardedDoc() string { return doclink.URL(doclink.NeverAlone) }
 
 // guardedList says which list the engine reads as what never merges by
 // the policy alone, nor is the developer's to change (ADR-0068 §4): the
@@ -240,11 +241,11 @@ func guardedList(r *Report, o Options, cfg *role.ProjectConfig, line *routing.Co
 			Message: "what never merges by the policy alone, nor is the developer's to change: the paths " + p + " lists, and it; a person's `workline:accepted` merges them"})
 		if co := steer.ParseCodeowners(p, data); co.Unread != "" {
 			r.add(Check{Area: "repository", Rule: "guarded-list-read-past", Where: p, Level: Note,
-				Message: p + " " + co.Unread + ": the engine holds every path its other rules list all the same, the exclusion unread", Fix: guardedDoc})
+				Message: p + " " + co.Unread + ": the engine holds every path its other rules list all the same, the exclusion unread", Fix: guardedDoc()})
 		}
 		return
 	}
 	r.add(Check{Area: "repository", Rule: "guarded-list-none", Level: Note,
 		Message: "no CODEOWNERS: what never merges by the policy alone is the files that steer agents (AGENTS.md, CLAUDE.md…) and the pages they link; CI and workline's config are held apart",
-		Fix:     "list the files that define oversight and authority in CODEOWNERS (" + guardedDoc + ")"})
+		Fix:     "list the files that define oversight and authority in CODEOWNERS (" + guardedDoc() + ")"})
 }

@@ -57,6 +57,6 @@ func Notice(file string, call Call) string {
 	if !known {
 		return "" // the first model seen is not a change
 	}
-	return fmt.Sprintf("%s %q is now answered by %s, no longer %s (seen since %s): the evaluation's scores were earned by the old one — run it (docs/spec/conformance.md)",
+	return fmt.Sprintf("%s %q is now answered by %s, no longer %s (seen since %s): workline's evaluation scores were earned with the old model; results may differ until workline's evaluation runs again on the new one",
 		call.Agent, call.Asked, call.Model, was.Model, was.Since)
 }
