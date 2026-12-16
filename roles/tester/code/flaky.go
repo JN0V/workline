@@ -16,6 +16,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/mask"
@@ -33,11 +34,13 @@ type flaky struct {
 	Facts    string            `json:"facts"`
 	Verdict  verdict.Verdict   `json:"verdict"`
 	Matched  map[string]string `json:"matched,omitempty"` // as renamed's, when no rename is asked beside
+	Cut      string            `json:"cut,omitempty"`     // the change past what the judge reads, said once it is asked
 }
 
 // flakyFacts is what the judge reads, raw: each flaky test, the run it
 // was red in and what that run said of it, then the change, masked and
-// clipped.
+// clipped; a clip is kept in fl.Cut, said to the person when the judge
+// reads it.
 func flakyFacts(repo, mb string, runs []ran, fl *flaky) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "## The new tests red in one run of %d on the head\n\n"+
@@ -60,7 +63,11 @@ func flakyFacts(repo, mb string, runs []ran, fl *flaky) string {
 	if err != nil {
 		diff = "(the diff could not be read: " + err.Error() + ")"
 	}
-	fmt.Fprintf(&b, "\n## The change, its tests in it\n\n```diff\n%s\n```\n", strings.TrimRight(clipRunes(mask.Mask(diff), renameDiffMax), "\n"))
+	diff = mask.Mask(diff)
+	if n := utf8.RuneCountInString(diff); n > renameDiffMax {
+		fl.Cut = fmt.Sprintf("the change given to the tester's judge weighing a flaky test is cut from %d to %d characters, a cap no setting changes: its cause may lie past the cut", n, renameDiffMax)
+	}
+	fmt.Fprintf(&b, "\n## The change, its tests in it\n\n```diff\n%s\n```\n", strings.TrimRight(clipRunes(diff, renameDiffMax), "\n"))
 	return b.String()
 }
 
@@ -75,6 +82,10 @@ const flakyQuestion = "A test the change brings was red in one run of the head a
 func (fl *flaky) ask(runDir string) error {
 	dir := filepath.Join(runDir, "in", "judge", flakyKey)
 	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
+	}
+	// Said to the person too, not to the judge alone.
+	if err := verdict.SayCut(runDir, fl.Cut); err != nil {
 		return err
 	}
 	data, err := json.Marshal(fl)

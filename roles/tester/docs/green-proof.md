@@ -89,6 +89,9 @@ blocks the merge; the cause is weighed:
   answers whether the cause is the change's own defect (a race, an
   order or a file a run before leaves, a clock) or not (the machine,
   the network, the runner).
+- **A large change is cut**: the judge reads its first 12,000
+  characters. Past that, the run warns (`input-cut`), as the cause may
+  lie past the cut.
 - **The change's**: it blocks, the judge's reason said.
 - **Not the change's**: a warning with the reason; the merge goes on.
 - **Unsure, no answer, or no agent**: a warning; a person reads it.
