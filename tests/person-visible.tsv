@@ -1525,6 +1525,7 @@ fact	roles/auditor/code/apply.go	actsSection	"No act of any role in the window.\
 fact	roles/auditor/code/apply.go	actsSection	"One in ten of a role's acts of each kind, at least one when the kind has any, each re-checked by the auditor against what it was done on (ADR-0046). False only with the material's words, found again; the rest that does not stand is for a person.\n\n"
 fact	roles/auditor/code/apply.go	actsSection	"\n| # | Act | Role, kind | Done | What its record says | Verdict | Judge, independence | Panel |\n|---|---|---|---|---|---|---|---|\n"
 fact	roles/auditor/code/apply.go	actsSection	"| Role | Kind of act | In the window | Drawn |\n|---|---|---|---|\n"
+fact	roles/auditor/code/apply.go	docLines	"- **%s**, said unearned by a sample drawn on an earlier version, on the size of its sources alone: a size no longer says a `checked` was not earned, so nothing is put back; a later sample reads it against its sources\n"
 fact	roles/auditor/code/apply.go	docLines	"- **%s**: said false, not proven, for a person:\n"
 fact	roles/auditor/code/apply.go	panelLine	"no panel: the auditor's reading, for a person"
 fact	roles/auditor/code/apply.go	report	"%s no longer carries that `checked`, or names another repository's: for a person to put back.\n"
