@@ -5,6 +5,14 @@ sources:
   - roles/committer/code/secrets.go
   - roles/committer/code/identity.go
   - internal/checks/commitmsg/commitmsg.go
+  - internal/forge/github.go#github.Squash
+  - internal/forge/gitlab.go#gitlab.Squash
+  - internal/forge/forge.go#TitleMax
+  - cmd/workline/hooks.go#hookCmd
+  - internal/runner/apply.go#runState.trailers
+  - internal/runner/apply.go#OwnTrailer
+  - internal/runner/apply.go#ModelTrailer
+  - internal/machine/doctor/doctor.go#hooksPath
 checked: 6deb4bbe5
 -->
 # Committer
