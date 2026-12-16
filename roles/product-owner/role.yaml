@@ -55,8 +55,9 @@ settings:
   # completes, and moves evident issues to ready alone; enterprising does
   # the same, more a run. `levels`, at the end, what each changes; a kind
   # set here wins over the level, field by field. Unset, the project's
-  # top-level `autonomy`, else normal (ADR-0060).
-  autonomy: normal
+  # top-level `autonomy`, else cautious (ADR-0060, #3024): a team turning
+  # the role on reads its proposals before it acts alone.
+  autonomy: cautious
   # A person undoing an act done alone has that kind proposed on that issue
   # from then on; undone this many times across the issues (1 to 20), the
   # kind is proposed on every issue (ADR-0038, amended).
@@ -131,8 +132,8 @@ settings:
 
 # What each autonomy level lays over the settings above, before the
 # project's own (docs/spec/backlog-acts.md, "Autonomy and caps"). normal is
-# the settings as they are. cautious notes and proposes: the code named,
-# the Scope written, the rest proposed, a question waits for
+# the settings as they are. cautious, the default, notes and proposes: the
+# code named, the Scope written, the rest proposed, a question waits for
 # its answer; enterprising raises the caps, and goes on at once with its
 # assumption.
 levels:

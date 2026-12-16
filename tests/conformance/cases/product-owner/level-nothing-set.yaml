@@ -1,5 +1,4 @@
 case: product-owner/level-nothing-set
-red: "#3024"
 about: "No `autonomy` anywhere (ADR-0060, §3; #3024): the product owner runs at its role's default, cautious, and its task says the level is the role's default, so a team that turns it on reads its proposals before it acts alone. Its Need and Validation drafts and its `ready` are proposed on the issue; it writes only the Scope the code shows, the person's text left as written."
 given:
   repo: backlog
