@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -173,9 +174,25 @@ func TestURL(t *testing.T) {
 	}
 }
 
-// No code but the table's names a page at main: every printed link goes
-// through it, read at the binary's release.
-func TestNoLinkAtMainOutsideTheTable(t *testing.T) {
+// What a string of the code may not hold outside the table, each with
+// what to do instead. Comments are not strings: they may cite anything.
+var outside = []struct {
+	re   *regexp.Regexp
+	says string
+}{
+	{regexp.MustCompile(`JN0V/workline/(?:blob|tree)/`), "a link to workline's repository: go through doclink.URL or doclink.File"},
+	{regexp.MustCompile(`(?:^|[^\w/.])((?:docs|roles/[a-z-]+/docs)/[\w./-]+\.md|roles/[a-z-]+/README\.md)`), "a page's path, which a person's repository does not hold: link it with doclink.URL"},
+	{regexp.MustCompile(`ADR-\d{4}`), "a record's number, which a person cannot open: say the point, or link the user page that says it"},
+}
+
+// examples are paths the code shows an agent as an example, no page of
+// workline's.
+var examples = []string{"docs/ROADMAP.md", "docs/example.md", "docs/guide.md", "docs/tech/auth.md"}
+
+// No string of the code, but the table's, links workline's repository,
+// names one of its pages or cites a record: every link a person reads
+// goes through the table, read at the binary's release.
+func TestEveryLinkGoesThroughTheTable(t *testing.T) {
 	for _, dir := range []string{"cmd", "internal", "roles"} {
 		err := filepath.WalkDir(filepath.Join(root, dir), func(p string, d fs.DirEntry, err error) error {
 			if err != nil {
@@ -187,19 +204,65 @@ func TestNoLinkAtMainOutsideTheTable(t *testing.T) {
 			if d.IsDir() || !strings.HasSuffix(p, ".go") || strings.HasSuffix(p, "_test.go") || filepath.Base(p) == "doclink.go" {
 				return nil
 			}
-			data, err := os.ReadFile(p)
+			fset := token.NewFileSet()
+			f, err := parser.ParseFile(fset, p, nil, 0)
 			if err != nil {
 				return err
 			}
-			for i, l := range strings.Split(string(data), "\n") {
-				if strings.Contains(l, "blob/main/docs") || strings.Contains(l, "blob/main/roles") {
-					t.Errorf("%s:%d names a page at main: go through doclink.URL", p, i+1)
+			ast.Inspect(f, func(n ast.Node) bool {
+				lit, ok := n.(*ast.BasicLit)
+				if !ok || lit.Kind != token.STRING {
+					return true
 				}
-			}
+				for _, m := range said(lit.Value) {
+					t.Errorf("%s: %s", fset.Position(lit.Pos()), m)
+				}
+				return true
+			})
 			return nil
 		})
 		if err != nil {
 			t.Fatal(err)
+		}
+	}
+}
+
+// said is what a string literal holds that only the table may.
+func said(lit string) []string {
+	s, err := strconv.Unquote(lit)
+	if err != nil {
+		s = lit
+	}
+	var out []string
+	for _, o := range outside {
+		for _, m := range o.re.FindAllStringSubmatch(s, -1) {
+			if len(m) > 1 && slices.Contains(examples, m[1]) {
+				continue
+			}
+			out = append(out, strings.TrimSpace(m[0])+": "+o.says)
+		}
+	}
+	return out
+}
+
+// The test catches each spelling a link took before the table.
+func TestSaid(t *testing.T) {
+	for lit, want := range map[string]int{
+		`"see https://github.com/JN0V/workline/blob/main/docs/usage.md"`: 1,
+		`"…/JN0V/workline/tree/"`:                                        1,
+		`"copy it (docs/ci-gitlab.md)"`:                                  1,
+		"`# docs/packs.md`":                                              1,
+		`"docs/packs.md"`:                                                1,
+		`"its settings: roles/tester/README.md"`:                         1,
+		`"roles/developer/docs/bounds.md#a"`:                             1,
+		`"the review is on the pull request (ADR-0011)"`:                 1,
+		`"ADR %s: ` + "`%s`" + `"`:                                       0,
+		`"quote: {path: \"docs/ROADMAP.md\"}"`:                           0,
+		`"../docs/x.md, the project's own"`:                              0,
+		`"task.md"`:                                                      0,
+	} {
+		if got := said(lit); len(got) != want {
+			t.Errorf("%s: %d said, want %d: %v", lit, len(got), want, got)
 		}
 	}
 }
