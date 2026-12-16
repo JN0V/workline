@@ -25,7 +25,10 @@ not *Small* or *Testable* (INVEST, SPIDR).
 ### Split
 
 A split (`split`): an issue too big to be one need — several things,
-each proved by its own Verification — is broken into 2 to 6 children.
+each proved by its own Verification — is broken into 2 children or
+more; past about 6, the split is kept, said with the agent's reason.
+Amended 2026-12-16: the owner's decision that a count is an indicator a
+judgement answers, never a refusal on its own.
 
 - **The parent keeps the need** it was written for: its body is not
   rewritten, nor closed, nor taken out of the order. Its state records its
@@ -58,9 +61,13 @@ each proved by its own Verification — is broken into 2 to 6 children.
 
 ### Rename
 
-A rename (`rename`) sets the title alone, one line, 120 characters at most —
+A rename (`rename`) sets the title alone, one line, about 120 characters —
 Mozilla's rule of thumb: about ten words that tell this issue from any
-other, the problem, not the fix. The body is never touched.
+other, the problem, not the fix. The body is never touched. Past 120, the
+rename is kept, said with the agent's reason; past the 255 a forge takes,
+it is dropped, the agent told to reword it.
+Amended 2026-12-16: the owner's decision that a count is an indicator a
+judgement answers, never a refusal on its own.
 
 - **A person's title is kept**: the state records the title the role set
   (`title`). The title an issue was opened with is its reporter's words

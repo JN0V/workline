@@ -1,0 +1,23 @@
+case: product-owner/depend-past-five-blockers-kept-said
+about: "An issue waiting on 6 issues, past the about 5 one act names: the link is set to all six, said with the agent's reason, never dropped on the count."
+given:
+  repo: backlog
+  config:
+    roles: {product-owner: {settings: {acts: {depend: {mode: act}}}}}
+  forge:
+    dependencies: true
+    issues:
+      - {id: 12, title: "Rewrite the export", body: "The export, rewritten.", author: ann, insider: true, labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {id: 13, title: "Export fix 13", body: "Fix 13 of the export.", author: ann, insider: true, labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {id: 14, title: "Export fix 14", body: "Fix 14 of the export.", author: ann, insider: true, labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {id: 15, title: "Export fix 15", body: "Fix 15 of the export.", author: ann, insider: true, labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {id: 16, title: "Export fix 16", body: "Fix 16 of the export.", author: ann, insider: true, labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {id: 17, title: "Export fix 17", body: "Fix 17 of the export.", author: ann, insider: true, labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {id: 18, title: "Export fix 18", body: "Fix 18 of the export.", author: ann, insider: true, labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+run: {role: product-owner, event: schedule, ai: fake:depend-six}
+expect:
+  findings:
+    - {rule: depend-issue, level: warn, where: "#12", message: "6 blockers, past about 5: kept, the agent's reason: The export's rewrite stands on each"}
+  forge:
+    issues:
+      - {id: 12, blocked-by: [13, 14, 15, 16, 17, 18]}

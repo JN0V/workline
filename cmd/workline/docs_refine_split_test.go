@@ -94,6 +94,9 @@ var refineRewritten = map[string]string{
 	// #2947: `large` doubles the backstop, the product owner asked first.
 	"- **Never the backstop**: the issue's runs in all still stop at 4× its": "- **`large` doubles the backstop too**: the issue's runs in all stop",
 	"  normal, for a person": "  at 8× its normal. At its backstop, the product owner is asked once to",
+	// A count is an indicator: past about 5 files, kept and said.
+	"The files, or folders, must be in the commit the run is on (1 to 5;":       "The files, or folders, must be in the commit the run is on, one at least",
+	"`sources-unknown` otherwise). A quote, when given, is found in one of the": "`why`). A quote, when given, is found in one of the",
 }
 
 // refineSplitPages lists the refine-*.md pages, from the repository's root.

@@ -81,6 +81,9 @@ type Plan struct {
 	drops map[int][]string
 	// asked are the issues whose latest person's comment asks a split.
 	asked map[int]bool
+	// pastSaid are the counts past their indicator on the act being
+	// checked (past): said once it is kept.
+	pastSaid []verdict.Finding
 	// Visit are the open issues with a state, written back at the end of
 	// the run (Persist); SetAside, those a person took workline:proposed
 	// off; Answers, a person's comments read as "revise" on each.

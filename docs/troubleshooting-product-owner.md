@@ -27,6 +27,13 @@ When the product owner pauses, or an issue gets nothing. Part of
 - `setting-out-of-range`: a number is outside the range the role expects
   ([settings](../roles/product-owner/docs/settings.md#the-roles-own)); the
   warning says the value it ran with. Set one in the range.
+- `split-size`, `split-title`, `rename-title`, `open-title`,
+  `milestone-title`, `sources-unknown`, `depend-issue` as warnings: an act
+  past what is usual (about 6 parts, a title of about 120 characters or a
+  milestone's of 60, about 5 files or blockers) was kept, the agent's
+  reason said. Without the warning, the act was dropped: no part, file or
+  blocker named, or a title no forge takes (over 255 characters, or on
+  several lines); the agent rewords it at the next run.
 - `values-where`, blocking: the `priority` or `effort` setting names a
   family of labels the project has none of, or GitLab's weight on GitLab
   Free; name one it has, or `auto`

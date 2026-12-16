@@ -37,7 +37,9 @@ judgement: the product owner reads the file, not a parser (principle 4).
   ```
 
 - The engine opens it only if the quote is in the file as committed, but
-  for spaces (`no-quote`); its body is the file's text at those lines, and
+  for spaces (`no-quote`), its title one line a forge takes, 255
+  characters at most (`open-title`; past about 120, kept, said with the
+  agent's `why`); its body is the file's text at those lines, and
   where it came from — never words of the agent's. An open issue already
   holding the same text is not opened again (`already-open`, a digest of
   the text in a marker), so an import stopped half-way is run again. Each

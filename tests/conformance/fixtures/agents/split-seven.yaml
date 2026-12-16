@@ -1,0 +1,11 @@
+- split:
+    issue: 9
+    into:
+      - {title: "Keep the last row in the CSV export", need: "Every row exported.", verification: "A test exports it.", validation: "The maintainer opens an export.", scope: "WriteRows in src/export/csv.go.", sources: [src/export/csv.go]}
+      - {title: "Quote commas in exported cells", need: "A cell holding a comma stays one cell.", verification: "A test exports it.", validation: "The maintainer opens an export.", scope: "WriteRows in src/export/csv.go.", sources: [src/export/csv.go]}
+      - {title: "Quote line breaks in exported cells", need: "A cell holding a line break stays one cell.", verification: "A test exports it.", validation: "The maintainer opens an export.", scope: "WriteRows in src/export/csv.go.", sources: [src/export/csv.go]}
+      - {title: "Write a header row in the CSV export", need: "A spreadsheet names each column.", verification: "A test exports it.", validation: "The maintainer opens an export.", scope: "WriteRows in src/export/csv.go.", sources: [src/export/csv.go]}
+      - {title: "Export dates in ISO form", need: "A date reads the same in every locale.", verification: "A test exports it.", validation: "The maintainer opens an export.", scope: "WriteRows in src/export/csv.go.", sources: [src/export/csv.go]}
+      - {title: "Export amounts with a dot as decimal mark", need: "An amount reads the same in every locale.", verification: "A test exports it.", validation: "The maintainer opens an export.", scope: "WriteRows in src/export/csv.go.", sources: [src/export/csv.go]}
+      - {title: "Keep every row of the CSV export, the last one included, when a report of a whole day of sales is exported for accountant", need: "The accountant reads a whole day.", verification: "A test exports it.", validation: "The maintainer opens an export.", scope: "WriteRows in src/export/csv.go.", sources: [src/export/csv.go]}
+    why: "Seven needs of the export, each proved by its own test and shipped alone; fewer parts would hold two needs in one."
