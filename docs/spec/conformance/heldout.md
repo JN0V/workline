@@ -430,3 +430,9 @@ owner, 2026-12-10).
   reused. Rows written before the CLI was pinned (2026-12-11) name no
   CLI: they match no checkout that pins one; `-cli none` reads them
   at their own commits.
+- **The re-seal of 2026-12-16**
+  ([#3004](https://github.com/JN0V/workline/pull/3004)) changed the
+  seal and the refusal in `tests/evaluation/*.go`: the `harness` part
+  moved (`b0d4d416` → `f280adc5`), so no held-out row recorded before
+  it is reused. Each role's next measure plays every case again, 3 runs
+  each; at its base no case had 3 runs to reuse either.
