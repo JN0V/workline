@@ -466,7 +466,7 @@ func applyVerifier(runDir, repo string, v *Review) error {
 		changed = true
 	}
 	for _, l := range vf.Left {
-		v.Summary += "; the reader left " + wording.OneLineCut(strings.TrimLeft(l, "—–-: "), 300)
+		v.Summary += "; the reader left " + wording.OneLine(strings.TrimLeft(l, "—–-: ")) // whole: the only trace of what it left
 		changed = true
 	}
 	if changed {

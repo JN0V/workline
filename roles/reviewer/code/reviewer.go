@@ -884,7 +884,7 @@ func lensFindings(repo string, s Settings, st state, ls []string, answers []inte
 		if a.Kind == "note" { // what the lens left, past a number it weighed, and why
 			if said := strings.TrimSpace(fmt.Sprint(a.Value)); said != "" {
 				c.Logged = append(c.Logged, verdict.Finding{Rule: "lens-left", Level: "info",
-					Message: fmt.Sprintf("the %s said what it left: %s", strings.Join(ls, ", "), wording.OneLineCut(said, 400))})
+					Message: fmt.Sprintf("the %s said what it left: %s", strings.Join(ls, ", "), wording.OneLine(said))}) // whole: the only trace of what it left
 			}
 			continue
 		}

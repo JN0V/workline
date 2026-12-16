@@ -685,11 +685,11 @@ func recordFailedRound(f forge.Forge, st runState, runDir, rule, message string)
 }
 
 // titlesSaid lists the titles of issues not opened, each quoted on one
-// line.
+// line, whole: the only trace of what was left.
 func titlesSaid(titles []string) string {
 	q := make([]string, len(titles))
 	for i, t := range titles {
-		q[i] = strconv.Quote(wording.OneLineCut(t, 120))
+		q[i] = strconv.Quote(wording.OneLine(t))
 	}
 	return strings.Join(q, ", ")
 }

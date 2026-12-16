@@ -234,7 +234,7 @@ func answered(runDir, repo string, s Settings) int {
 	for _, a := range answers {
 		if a.Kind == "note" { // what it left past findings-weigh-at, and why
 			if said := strings.TrimSpace(fmt.Sprint(a.Value)); said != "" {
-				run.Said = append(run.Said, "The agent left: "+wording.OneLineCut(said, 400))
+				run.Said = append(run.Said, "The agent left: "+wording.OneLine(said)) // whole: the only trace of what it left
 			}
 			continue
 		}
