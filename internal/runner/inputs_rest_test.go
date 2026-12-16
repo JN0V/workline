@@ -69,3 +69,32 @@ func TestInputsDiffCutPointsToTheRest(t *testing.T) {
 		}
 	}
 }
+
+// A file the range deletes, left out of a cut diff, is listed as deleted:
+// an agent that reads files is not sent to read it in the head's tree.
+func TestInputsDiffCutMarksAFileDeleted(t *testing.T) {
+	env := mergeRequestInputsEnv(t, "")
+	repo, run, write := gitRepo(t)
+	env[0] = "WORKLINE_REPO=" + repo
+	write("gone.txt", "to delete\n")
+	run("add", "gone.txt")
+	run("commit", "-q", "-m", "first")
+	run("checkout", "-q", "-b", "feature")
+	write("big.txt", strings.Repeat("a line of the big file\n", diffCap/20))
+	run("add", "big.txt")
+	run("rm", "-q", "gone.txt")
+	run("commit", "-q", "-m", "feat: add big, delete gone")
+	run("checkout", "-q", "main")
+
+	_, cuts, err := readInputs(&role.Role{Inputs: []string{"target"}}, env)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(cuts) != 1 || strings.Join(cuts[0].files, " ") != "big.txt gone.txt" {
+		t.Fatalf("cuts %q", cuts)
+	}
+	task := leftOut(cuts, "claude")
+	if !strings.Contains(task, "  - `big.txt` (cut)\n") || !strings.Contains(task, "  - `gone.txt` (deleted by the range: not in the head's tree, its diff alone reads it)\n") {
+		t.Errorf("the task does not mark gone.txt deleted: %q", task)
+	}
+}

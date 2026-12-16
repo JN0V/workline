@@ -52,6 +52,7 @@ type cut struct {
 	files  []string
 	partly bool // the first file's diff is given in part
 	head   string
+	gone   map[string]bool // files the range deletes: not in the head's tree
 }
 
 // String is the cut as the run's verdict says it.
@@ -310,7 +311,14 @@ func rangeDiff(repo, rng string, cuts *[]cut) (string, error) {
 			end = at + next + 1
 		}
 		if end > len(kept) {
-			c.files = append(c.files, diffPath(d[at:end]))
+			f := diffPath(d[at:end])
+			c.files = append(c.files, f)
+			if deleted(d[at:end]) {
+				if c.gone == nil {
+					c.gone = map[string]bool{}
+				}
+				c.gone[f] = true
+			}
 		}
 		at = end
 	}
@@ -322,6 +330,20 @@ func rangeDiff(repo, rng string, cuts *[]cut) (string, error) {
 	c.rest = fmt.Sprintf("the diff of %d %s, from %s on; `git diff %s -- <path>` reads a file's diff", len(c.files), wording.Plural(len(c.files), "file", "files"), first, rng)
 	*cuts = append(*cuts, c)
 	return kept + "\n[cut]\n", nil
+}
+
+// deleted says a file's part of a diff deletes it: its header, before
+// its first hunk, says `deleted file mode`.
+func deleted(part string) bool {
+	for _, l := range strings.Split(part, "\n")[1:] {
+		switch {
+		case strings.HasPrefix(l, "deleted file mode "):
+			return true
+		case strings.HasPrefix(l, "--- "), strings.HasPrefix(l, "@@"), strings.HasPrefix(l, "Binary files "):
+			return false
+		}
+	}
+	return false
 }
 
 // diffPath is the path a file's part of a diff is about, as its
@@ -421,9 +443,16 @@ func leftOut(cuts []cut, ai string) string {
 	for _, c := range cuts {
 		fmt.Fprintf(&b, "- %s: %s\n", c.said, c.rest)
 		for i, f := range c.files {
-			mark := ""
+			var marks []string
 			if i == 0 && c.partly {
-				mark = " (cut)"
+				marks = append(marks, "cut")
+			}
+			if c.gone[f] {
+				marks = append(marks, "deleted by the range: not in the head's tree, its diff alone reads it")
+			}
+			mark := ""
+			if len(marks) > 0 {
+				mark = " (" + strings.Join(marks, "; ") + ")"
 			}
 			fmt.Fprintf(&b, "  - `%s`%s\n", f, mark)
 		}
