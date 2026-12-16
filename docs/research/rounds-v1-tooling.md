@@ -10,6 +10,7 @@ sources:
   - tests/evaluation/round_test.go#scoreCase
   - tests/evaluation/round_test.go#chain.runFor
   - tests/evaluation/round_test.go#readChain
+  - tests/evaluation/round_test.go#keptResults
   - tests/evaluation/round_test.go#roundSummary
   - tests/evaluation/meaning/main.go#askerOf
   - tests/simulator/check_test.go#seeds
@@ -164,7 +165,7 @@ round's folder, then the meaning scorer on the reviewer's findings.
 
 - **Borrowed**: the replay harness's `grade`, with its `sh` checks and
   `judge` points, its judge (`WORKLINE_JUDGE`), its rule that a run
-  that never asked its agent is not scored; `readReview` and
+  whose agent never answered is not scored; `readReview` and
   `keepFindings` for the reviewer's findings; the meaning scorer
   (`tests/evaluation/meaning`) and its points.
 - **The judge**, `--judge`: `claude:<model>@<effort>` or
@@ -177,9 +178,18 @@ round's folder, then the meaning scorer on the reviewer's findings.
     - the reviewer's: its last run on the developer's merge request,
       not its review of the issue's spec;
     - a case on the issue (event `issue` or `schedule`: the tester's,
-      the product owner's; or none: the developer's): the role's last
-      run whose target is the issue itself, never one of its runs on a
-      merge request, as the tester's frozen guard is;
+      the product owner's; or none: the developer's): the role's runs
+      whose target is the issue itself, never one of its runs on a
+      merge request, as the tester's frozen guard is. They are read as
+      one, as a replay's single run does all the role does on the
+      issue: the agent's acts in a first run, the role's own by rule in
+      a later one (ready, once the reviewer read the spec). The status
+      is the last run's; the findings, notes, acts and calls are all
+      of theirs;
+    - each run read from the result the drive kept in `<copy>/log`, as
+      the engine printed it: it holds the findings of the acts the run
+      applied, which its `verdict.yaml` does not; a run no drive kept,
+      from its `verdict.yaml`;
     - a case on another event: not scored, said so;
   - the copy's `workline/*` branches in an `origin.git` beside a clone,
     `main` at the chain's start;
@@ -192,8 +202,12 @@ round's folder, then the meaning scorer on the reviewer's findings.
     which of the maintainer's points they state. Its points by place
     are left out: they place the defect in the case's change, not in
     the chain's.
-  - a role that never ran where its case runs, or ran there with no
-    agent call: **not reached**, never 0.
+  - a role that never ran where its case runs, or whose agent was
+    asked there and never answered, or that asked it nothing and did
+    nothing: **not reached**, never 0;
+  - a role that asked its agent nothing there but acted by its rules
+    alone (it readied the issue): its checks are scored, the row says
+    `by rule: no agent call` and the acts.
 - **The bars**, in `score/summary.md`:
   - reviewed and green: the developer's merge request, the line's
     verdict `pass` on its last head (the bar: 11 of 12);
