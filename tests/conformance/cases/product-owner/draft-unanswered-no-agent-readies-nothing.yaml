@@ -6,6 +6,10 @@ about: >
   person: no label, no comment.
 given:
   repo: backlog
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   forge:
     issues:
       - id: 9

@@ -748,8 +748,9 @@ func WriteStates(f forge.Forge, repo string, res *Result) error {
 // its default): why, and what of a person ends it. In this order: what
 // its proposal offers, with its open question if any; its question or drafts, with the day they time
 // out — or none, at cautious; what else keeps a proposed issue from
-// ready, its drafts among them; rec, the step's, tells a question it woke
-// for already. "" when nothing waits on a person, or its comments do not read.
+// ready, its drafts among them; in refine, what it left lacking or the
+// reviewer's finding it left open; rec, the step's, tells a question it
+// woke for already. "" when nothing waits on a person, or its comments do not read.
 func personWaits(f forge.Forge, cfg *routing.Config, is forge.Issue, wait string, rec Record) string {
 	b, ok := f.(forge.Backlog)
 	if !ok {
@@ -799,8 +800,14 @@ func personWaits(f forge.Forge, cfg *routing.Config, is forge.Issue, wait string
 	if s, ok := cfg.StateOf(is.Labels); ok && s.Name == refineState {
 		// Left lacking a section, nothing drafted nor asked, its code the
 		// same: its reporter's to complete, said with the product owner's
-		// note, never left with no word.
-		return unrefinedSaid(is, notes, rec)
+		// note, never left with no word. Complete, the reviewer's finding
+		// left open by its read of this text: a person's to answer.
+		if said := unrefinedSaid(is, notes, rec); said != "" {
+			return said
+		}
+		if why := findingWaits(is, comments, rec); why != "" {
+			return record.Said("workline's line", "waits for a person on this issue", why, findingNext(record.AcceptedLabel(f)))
+		}
 	}
 	return ""
 }

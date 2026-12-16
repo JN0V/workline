@@ -1,6 +1,10 @@
 case: product-owner/description-rewritten-plain
 about: "Each thing said once (ADR-0039, amended): the text above an issue's sections that a role wrote — an item imported from a file, another role's finding — and no person edited becomes the Need draft the agent gives, taken from the top; the engine tells it is the role's from what it recorded — the digest kept at opening, an import's key, an earlier engine's rewrite —, keeps its own lines there — where the issue comes from, its hidden markers —, and says it in one line, also beside a question. A person's text on top — an issue a person opened, an import a person edited — is the Need: a Need draft saying it again is not written, said. A description given apart, as an earlier engine asked, is left out."
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

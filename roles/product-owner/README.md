@@ -1,6 +1,6 @@
 ---
 sources: [roles/product-owner/role.yaml, roles/product-owner/code, roles/product-owner/code/acts, roles/auditor/code/acts.go, defaults/routing.yaml]
-checked: e81df7b34
+checked: 10dd995f0
 verified: agent:claude-code
 ---
 # Product owner
@@ -9,8 +9,8 @@ verified: agent:claude-code
 flowchart LR
   when["<b>When</b><br/>gardening (opt-in)<br/>an issue to refine<br/>importing a file"]
   role(["Product owner"])
-  alone["<b>Alone</b><br/>names the code,<br/>completes, readies<br/>an evident issue"]
-  proposed["<b>Proposed</b><br/>on the issue,<br/>label workline:proposed"]
+  alone["<b>Alone</b><br/>names the code,<br/>writes the Scope,<br/>asks what is missing"]
+  proposed["<b>Proposed</b><br/>drafts, ready, closing,<br/>label workline:proposed"]
   person["<b>You answer there</b><br/>accept, comment,<br/>take the label off, close"]
   when --> role
   role --> alone
@@ -18,14 +18,18 @@ flowchart LR
 ```
 
 For people: what the role does and how to set it. The AI never reads this
-file. All roles: [docs/roles.md](../../docs/roles.md). A run, step by
+file. All roles: [the overview](../../docs/overview.md#the-roles). A run, step by
 step: [docs/run.md](docs/run.md).
 
 **Does**: keeps a project's open issues true to the code and ready to
-build, between the need a person states and the result they accept
-([ADR-0018](../../docs/adr/0018-the-product-owner.md)). What it proposes
-is on each issue; you answer there
-([ADR-0038](../../docs/adr/0038-the-product-owner-proposes-on-the-issue-a-person-answers-there.md)).
+build, between the need a person states and the result they accept.
+
+- **Rewrites each issue into workline's form**: Need, Validation and
+  Scope, in English whatever language the issue is in
+  ([writing an issue](docs/writing.md)).
+- **Proposes first by default** (`autonomy: cautious`): what it would
+  change is on each issue, and you answer there
+  ([alone or proposed](#alone-or-proposed)).
 
 **Does not**:
 
@@ -33,10 +37,8 @@ is on each issue; you answer there
 - write the Need or Validation of a person's issue as final;
 - rewrite a Need, Example or Validation a person wrote or edited, or
   any section they deleted; their Scope it rewrites to answer the
-  reviewer
-  ([ADR-0060](../../docs/adr/0060-the-person-is-on-the-loop.md));
-- write an issue's Verification: the tester writes it from its tests
-  ([ADR-0066](../../docs/adr/0066-a-role-mirrors-a-human-role-ai-first-where-code-is-rigid.md));
+  reviewer;
+- write an issue's Verification: the tester writes it from its tests;
 - move an outsider's issue to `ready`, nor one with a draft left;
 - close as "not planned", or reopen an issue;
 - keep a report issue, or any memory outside the issues.
@@ -46,7 +48,7 @@ is on each issue; you answer there
 | Event | Fired by | Does |
 |---|---|---|
 | `schedule` | CI gardening, with `product-owner` in the `schedule` line | reads `issues-per-run` open issues, completes and proposes |
-| `issue` | its state, `workline:to-refine`, where the project routes the role on `issue` ([the line of states](../../docs/spec/routing.md#the-line-of-states)) | reads that issue alone, at once: completes it, readies it to its tests |
+| `issue` | its state, `workline:to-refine`, where the project routes the role on `issue` ([the line of states](../../docs/spec/routing.md#the-line-of-states)) | reads that issue alone, at once: completes it, readies it to its tests or proposes it |
 | `issue` | a blocked issue with news, or a week on ([blocked, read again](../../docs/spec/routing.md#blocked-read-again)) | sends it back, or says why it stays blocked |
 | `import` | `workline issues import <file>` | opens each item still to do in a file as an issue ([the command](../../docs/commands-work.md#workline-issues-import)) |
 
@@ -82,10 +84,11 @@ is on each issue; you answer there
 - **A number is where it weighs, never a wall**: past an act's number in
   a run, it does what matters most, and leaves the rest for a later run
   or asks you, its reason said.
-- **A question you leave unanswered** does not stop the issue: past a
-  delay, 24 h at `normal`, the role writes its assumption on the issue
-  for you to correct ([how long it waits](docs/settings.md#how-long-a-question-waits)).
-- **Three rounds at most** (the draft, two revisions), then one line
+- **A question you leave unanswered** waits for you at `cautious`, the
+  default; at `normal`, past 24 h, the role writes its assumption on
+  the issue for you to correct ([how long it waits](docs/settings.md#how-long-a-question-waits)).
+- **Two rounds at most** at `cautious`, the default (the draft, one
+  revision); three at the other levels (two revisions); then one line
   "left to a person" in the summary, and said in its own comment on the
   issue: who wrote, why it stops, what comes next.
 - **Who counts**: the reporter and the project's people; their comment
@@ -100,36 +103,45 @@ is on each issue; you answer there
 
 ## Alone or proposed
 
-At `autonomy: normal`, the default:
+At `autonomy: cautious`, the default:
 
-- **Alone**: names an issue's code; completes it — its Scope from the
-  code, Need and Validation as drafts; asks its reporter what is
-  missing; closes an evident duplicate; moves an evident issue to
-  `ready` (Need, Validation, Scope, none a draft); labels an issue with no kind
-  bug, feature or task, once ([the kind](docs/kind.md)).
-- **Out of Blocked, at every level**: a blocked issue the line wakes it
-  on, sent back to the state it came from or to refine; or kept
-  blocked, its reason said afresh; put `workline:blocked` back to undo
-  ([how](../../docs/spec/backlog-acts/refine-blocked.md#a-blocked-issue-read-again)).
-  - The developer's ask for a file outside the Scope, from before the
-    Scope was a hint, wakes it at once: it widens the Scope, or says why
-    not.
-  - So does a run too big for its role: it narrows the Scope, splits
-    it, grants it `workline:size/large` when its need cannot be cut
-    (proposed at `cautious`), or leaves it to a person. At ready, it
-    predicts the size first
-    ([split on size](../../docs/spec/backlog-acts/split.md#split-on-size)).
-- **Back to refine, at every level**: a ready issue that no longer fits,
-  its reason in its comment; put `workline:ready` back to undo
-  ([why](../../docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md#amendment-2026-11-01-back-to-refine-needs-no-yes)).
-- **Proposed** on the issue: past a cap a run; an outsider's issue to
+- **Alone**: names an issue's code; writes its Scope from the code;
+  asks its reporter what is missing, and waits for the answer.
+- **Proposed**, for you to accept: the Need and Validation drafts;
+  moving an evident issue to `ready`; closing an evident duplicate;
+  an issue's kind, bug, feature or task ([the kind](docs/kind.md));
+  granting `workline:size/large`.
+- **The body gets only the Scope** until you accept the rest.
+
+At `autonomy: normal`, set in its settings or for the whole project
+([autonomy](../../docs/autonomy.md)):
+
+- **Alone**: all the above, the drafts written in the body; moves an
+  evident issue to `ready` (Need, Validation, Scope, none a draft);
+  closes an evident duplicate; labels an issue with no kind, once.
+
+At every level:
+
+- **Out of Blocked**: a blocked issue the line wakes it on, sent back
+  to the state it came from or to refine; or kept blocked, its reason
+  said afresh; put `workline:blocked` back to undo. A developer's ask
+  for a file outside the Scope, or a run too big for its role, wakes it
+  at once: it widens or narrows the Scope, splits the issue, grants it
+  `workline:size/large` (proposed at `cautious`), or leaves it to a
+  person
+  ([how](../../docs/spec/backlog-acts/refine-blocked.md#a-blocked-issue-read-again),
+  [split on size](../../docs/spec/backlog-acts/split.md#split-on-size)).
+- **Back to refine**: a ready issue that no longer fits,
+  its reason in its comment; put `workline:ready` back to undo.
+- **Proposed**: past a cap a run; an outsider's issue to
   `ready`; an act whose only evidence is a stranger's comment.
 - **Never invented**: an issue too thin, mixing topics or resting on a
   closed issue gets one plain question; one the code already does is
   said on it for you to close.
 - **Written for a reader**: the person's part on top — a one-line Need,
   a real example, Given / When / Then scenarios —, the builder's below a
-  line; plain words, a link for each decision cited, a closed issue said
+  line; in English whatever language the issue is in; plain words, a
+  link for each decision cited, a closed issue said
   closed ([writing an issue](docs/writing.md),
   [what it writes](docs/outputs.md#on-each-issue)).
 - **Each thing said once**: what an import or another role opened an
@@ -150,7 +162,7 @@ acts: [docs/settings.md](docs/settings.md).
 
 | Key | Default | Says |
 |---|---|---|
-| `autonomy` | the project's `autonomy`, else `normal` | `cautious` notes and proposes; `enterprising` does more a run |
+| `autonomy` | the project's `autonomy`, else `cautious` | `cautious` proposes; `normal` completes and readies alone; `enterprising` does more a run |
 | `issues-per-run` | `8` | issues read a run |
 | `proposals-weigh-at` | `10` | issues waiting on you past which the role weighs each new proposal |
 | `undone-weigh-at` | `3` | acts of a kind undone past which the role weighs each act of it |
@@ -178,5 +190,5 @@ Nothing is judged, but each issue gets its state, accepted proposals and
 an `agreed` reply are still done, labels follow your answers, and the
 summary says what is next and stuck.
 
-**Status**: [beta](../../docs/adr/0036-a-roles-status-is-earned-by-written-criteria.md), nightly on workline's own issues and in the CI of
+**Status**: beta, nightly on workline's own issues and in the CI of
 another project of its author's; [docs/status.md](docs/status.md); each try in its pull request ([before 2026-10-13](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/product-owner/docs/tried.md)).

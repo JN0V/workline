@@ -5,6 +5,10 @@ about: >
   said. The question is posted; nothing is readied on the delay.
 given:
   repo: backlog
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   forge:
     issues:
       - id: 9

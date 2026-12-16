@@ -1,6 +1,10 @@
 case: product-owner/undone-weigh-at-weighs-the-kind
 about: 'A kind of act undone undone-weigh-at times across the issues — three by default, counted from the issues'' states, no record of the backlog anywhere — is said in the summary and to the agent, its mode kept: the role weighs each act of it, moving one where the evidence is plain and putting another to a person with its reason; none is proposed on the count alone (ADR-0038, amended).'
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

@@ -2,6 +2,8 @@ package tester
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -174,5 +176,32 @@ func TestToMendTellsEachTestNotRed(t *testing.T) {
 	}
 	if _, ok := toMend(given[2:]); ok {
 		t.Error("toMend found a test to mend in a build-broken finding alone")
+	}
+}
+
+// The files a Scope names past the picker's bound are said to the
+// person, with no setting to raise: Given a Scope naming 13 files, When
+// the task is written, Then the 13th is said left out.
+func TestWriteCodeSaysTheFilesLeftOut(t *testing.T) {
+	files := map[string]string{}
+	var scope []string
+	for i := 1; i <= 13; i++ {
+		f := fmt.Sprintf("f%02d.go", i)
+		files[f] = "package pkg\n"
+		scope = append(scope, "- `"+f+"`")
+	}
+	repo, _ := gitRepo(t, files)
+	var b strings.Builder
+	cuts, left := writeCode(&b, repo, "", strings.Join(scope, "\n"), nil, nil, Settings{Paths: []string{"**/*_test.go"}})
+	runDir := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(runDir, "in"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := sayCuts(runDir, Settings{CodeLinesMax: 1500}, 1500, cuts, left); err != nil {
+		t.Fatal(err)
+	}
+	want := "the code given to the tester's agent leaves out the files named past the 12 given, none of them shown: `f13.go`"
+	if got := verdict.Cuts(runDir); !slices.Contains(got, want) {
+		t.Errorf("cuts said %q, want %q", got, want)
 	}
 }

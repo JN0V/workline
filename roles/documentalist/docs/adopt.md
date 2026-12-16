@@ -42,8 +42,9 @@ documentalist on `init`.
 - Each doc is listed (`no-sources`) with the commit its `checked` would
   name, and what its `sources` may name, as with an agent.
 - When its name or a folder holding it up to `docs/` is a code folder's or
-  file's, those sources are proposed — the shallowest, tests aside,
-  `docs/cli.md` → `src/cli/` — for the person to review: never written.
+  file's, those sources are proposed — the shallowest, each of them when
+  several are as shallow, tests aside, `docs/cli.md` → `src/cli/` — for
+  the person to review: never written.
 - One finding (`sources-by-name`) says how many docs matched. On six public
   repositories: 0 to 5 of 5 to 30 docs, and 261 of backstage's 452, about
   half of them right (docs named after its plugins and packages; `faq.md`

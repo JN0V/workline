@@ -902,7 +902,10 @@ func Pre(runDir, repo string) int {
 			}
 			t.wasRead[d.is.ID] = true
 			t.ids = append(t.ids, strconv.Itoa(d.is.ID))
-			written, aboutIt := writtenAt(repo, d.is, d.st, tracked, cfg.Archived)
+			written, aboutIt, idsCut := writtenAt(repo, d.is, d.st, tracked, cfg.Archived)
+			if idsCut != "" {
+				t.cuts = append(t.cuts, verdict.Finding{Rule: verdict.CutRule, Level: "warn", Where: fmt.Sprintf("#%d", d.is.ID), Message: idsCut})
+			}
 			share := codeLeft / max(min(n, len(toRead))-i, 1)
 			a := askOf(picker, tests, d.is, d.st, d.notes, forge.WroteOn(b), aboutIt, share)
 			a.Bytes = s.CodeBytesMax // each issue's: the context budget bounds the run
@@ -931,6 +934,10 @@ func Pre(runDir, repo string) int {
 				t.cuts = append(t.cuts, verdict.Finding{Rule: verdict.CutRule, Level: "warn", Where: fmt.Sprintf("#%d", d.is.ID),
 					Message: fmt.Sprintf("the code given to the product owner's agent for it is cut past %s: %s; raise %s",
 						strings.Join(caps, " and "), c, strings.Join(raise, ", or "))})
+			}
+			if l := pick.LeftOut(); l != "" { // fixed bounds, no setting to raise
+				t.cuts = append(t.cuts, verdict.Finding{Rule: verdict.CutRule, Level: "warn", Where: fmt.Sprintf("#%d", d.is.ID),
+					Message: "the code given to the product owner's agent for it leaves out " + l})
 			}
 			files := pick.Named()
 			noCode = noCode || len(files) == 0
@@ -1114,7 +1121,7 @@ func Pre(runDir, repo string) int {
 	// The kind's light read (#878): the issues read before, no kind label,
 	// by title and the start of their body, as many as the kind act's
 	// weigh-at leaves once the n issues read in full are counted.
-	light := lightKinds(kindless, toRead[:n], kindAct, kindMax)
+	light, kindLeft := lightKinds(kindless, toRead[:n], kindAct, kindMax)
 	for n > 0 {
 		var err error
 		if t, err = build(n); errors.Is(err, forge.ErrUnreachable) {
@@ -1123,11 +1130,19 @@ func Pre(runDir, repo string) int {
 		} else if err != nil {
 			return fail(err)
 		}
-		light = lightKinds(kindless, toRead[:n], kindAct, kindMax)
+		light, kindLeft = lightKinds(kindless, toRead[:n], kindAct, kindMax)
 		if room == nil || n == 1 || room(t.text+kindSection(light)) {
 			break
 		}
 		n--
+	}
+	if len(kindLeft) > 0 {
+		var ids []string
+		for _, is := range kindLeft {
+			ids = append(ids, fmt.Sprintf("#%d", is.ID))
+		}
+		findings = append(findings, verdict.Finding{Rule: "kinds-cut", Level: "info",
+			Message: fmt.Sprintf("%d issues with no kind not read for one this run, past acts.kind.weigh-at (%d a run): %s; a later run reads them", len(kindLeft), kindMax, strings.Join(ids, ", "))})
 	}
 	lightText := kindSection(light)
 	t.text += lightText // the kind's light read rides on the full one: one call
@@ -1138,6 +1153,15 @@ func Pre(runDir, repo string) int {
 		}
 		findings = append(findings, verdict.Finding{Rule: "issues-cut", Level: "info",
 			Message: fmt.Sprintf("%d of the issues to read left for the next run, read first then (%s): with them, the task would be over the role's context budget", len(cut), strings.Join(ids, ", "))})
+	}
+	if past := toRead[min(len(toRead), s.IssuesPerRun):]; len(past) > 0 {
+		var ids []string
+		for _, d := range past {
+			ids = append(ids, fmt.Sprintf("#%d", d.is.ID))
+		}
+		findings = append(findings, verdict.Finding{Rule: "issues-cut", Level: "info",
+			Message: fmt.Sprintf("%d of the issues due not read this run, past issues-per-run (%d): %s; a later run reads them; raise %s",
+				len(past), s.IssuesPerRun, strings.Join(ids, ", "), verdict.Setting("product-owner", "issues-per-run"))})
 	}
 	findings = append(findings, t.cuts...)
 	fallback = append(fallback, t.reads...)
@@ -2485,7 +2509,13 @@ func preImport(runDir, repo, role string, b forge.Backlog, open []forge.Issue) i
 		fmt.Fprintf(&t, "%5d  %s\n", i, lines[i-1])
 	}
 	t.WriteString("```\n")
-	t.WriteString(elsewhere(lines, from, to))
+	said, past := elsewhere(lines, from, to)
+	t.WriteString(said)
+	if past > 0 {
+		if err := verdict.SayCut(runDir, fmt.Sprintf("%d ids of lines %d to %d of `%s` not looked for elsewhere in the file, past the %d of a share: the agent is told, and reads the file for them", past, from, to, file, mentionsIDs)); err != nil {
+			return fail(err)
+		}
+	}
 	if err := os.WriteFile(filepath.Join(runDir, "in", "task-kind"), []byte("import\n"), 0o644); err != nil {
 		return fail(err)
 	}
@@ -2507,23 +2537,28 @@ var itemID = regexp.MustCompile(`\b[A-Z][A-Z0-9]*(?:-[A-Z][A-Z0-9]*)*-[0-9]+\b`)
 // holds: a file often says an item is done far from the item itself — a
 // table of what shipped, a summary — and a share alone would open it again.
 // Which line says what is the agent's to read; pre only finds them.
-func elsewhere(lines []string, from, to int) string {
-	said := mentions(lines, from, to, from, to)
+// past are the ids not looked for, past mentionsIDs, said in it.
+func elsewhere(lines []string, from, to int) (said string, past int) {
+	said, past = mentions(lines, from, to, from, to)
 	if said == "" {
-		return ""
+		return "", past
 	}
-	return "\n# What the rest of the file says of this share's items\n\nThe lines outside the share that name an id the share holds. An item they say is done, merged or dropped is not opened.\n\n" + said
+	return "\n# What the rest of the file says of this share's items\n\nThe lines outside the share that name an id the share holds. An item they say is done, merged or dropped is not opened.\n\n" + said, past
 }
 
 // mentions lists, for each id lines from to to hold, the lines of the
 // file outside out to outTo that name it, those of a table or a heading
-// first.
-func mentions(lines []string, from, to, out, outTo int) string {
-	var ids []string
+// first; the ids past mentionsIDs named, and counted in past.
+func mentions(lines []string, from, to, out, outTo int) (string, int) {
+	var ids, rest []string
 	for _, l := range lines[from-1 : to] {
 		for _, id := range itemID.FindAllString(l, -1) {
-			if !slices.Contains(ids, id) && len(ids) < mentionsIDs {
+			switch {
+			case slices.Contains(ids, id) || slices.Contains(rest, id):
+			case len(ids) < mentionsIDs:
 				ids = append(ids, id)
+			default:
+				rest = append(rest, id)
 			}
 		}
 	}
@@ -2558,7 +2593,10 @@ func mentions(lines []string, from, to, out, outTo int) string {
 		}
 		b.WriteString(more)
 	}
-	return b.String()
+	if len(rest) > 0 {
+		fmt.Fprintf(&b, "\n(%d more ids of these lines not looked for here, past %d: %s; search the file for them)\n", len(rest), mentionsIDs, strings.Join(rest, ", "))
+	}
+	return b.String(), len(rest)
 }
 
 const (
@@ -2572,26 +2610,27 @@ const (
 // written, facts to refine from rather than ask its author (#548). The
 // file is never code the issue names (named): a file the commit does not
 // hold, or the project archived, gives nothing; nor do lines gone since.
-// aboutIt is the lines elsewhere that name the item's id.
-func writtenAt(repo string, is forge.Issue, st *record.State, tracked map[string]bool, archived []string) (text, aboutIt string) {
+// aboutIt is the lines elsewhere that name the item's id; cut says, for
+// the person, the ids past mentionsIDs not looked for.
+func writtenAt(repo string, is forge.Issue, st *record.State, tracked map[string]bool, archived []string) (text, aboutIt, cut string) {
 	path, from, to, ok := acts.Imported(is.Body)
 	if !ok || !tracked[path] || pathglob.Any(archived, path) {
-		return "", ""
+		return "", "", ""
 	}
 	data, err := exec.Command("git", "-C", repo, "show", "HEAD:"+path).Output()
 	if err != nil {
-		return "", ""
+		return "", "", ""
 	}
 	if st.Confirmed != "" { // the lines it was opened from, followed to this commit
 		_, now, nfrom, nto, changed, err := acts.LinesChange(repo, path, from, to, st.Confirmed, st.Confirmed, "HEAD")
 		if err != nil || changed && now == "" {
-			return "", ""
+			return "", "", ""
 		}
 		from, to = nfrom, nto
 	}
 	lines := strings.Split(strings.TrimRight(string(data), "\n"), "\n")
 	if from < 1 || to < from || to > len(lines) {
-		return "", ""
+		return "", "", ""
 	}
 	heading := func(i int) bool { return strings.HasPrefix(strings.TrimSpace(lines[i-1]), "#") }
 	start := from
@@ -2612,11 +2651,14 @@ func writtenAt(repo string, is forge.Issue, st *record.State, tracked map[string
 		fmt.Fprintf(&b, "(%d more lines of the item left out)\n", more)
 	}
 	b.WriteString("```\n")
-	aboutIt = mentions(lines, from, to, start, end)
+	aboutIt, past := mentions(lines, from, to, start, end) // its ids past the bound named in it
 	if aboutIt != "" {
 		b.WriteString("\nIts id elsewhere in the file:\n\n" + aboutIt)
 	}
-	return b.String(), aboutIt
+	if past > 0 {
+		cut = fmt.Sprintf("%d ids of lines %d to %d of `%s`, the item it was imported from, not looked for elsewhere in the file, past the %d of a share: the agent is told, and reads the file for them", past, from, to, path, mentionsIDs)
+	}
+	return b.String(), aboutIt, cut
 }
 
 // specFindings tells the agent the reviewer's findings open on an issue's
@@ -2625,12 +2667,23 @@ func writtenAt(repo string, is forge.Issue, st *record.State, tracked map[string
 // person's Need or Validation asked of its reporter.
 func specFindings(is forge.Issue, st *record.State, comments []string, r *record.SpecReview) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "The reviewer's findings on its spec, round %d: %d important open, in %s. It stays out of ready until none is open. ", r.Round, r.Open, strings.Join(r.In, ", "))
+	fmt.Fprintf(&b, "The reviewer's findings on its spec, round %d: %d important open, in %s. It stays out of ready until none is open. ", r.Round, r.Open, r.Where())
 	mine := record.Revisable(is, st, r)
 	if len(mine) > 0 {
 		fmt.Fprintf(&b, "Answer them with a `refine` giving the whole new text of the sections they lie in that are yours to rewrite: %s. ", strings.Join(mine, ", "))
 	}
-	theirs := slices.DeleteFunc(slices.Clone(r.In), func(n string) bool { return worktext.Has(mine, worktext.MeaningOf(n)) })
+	top := slices.Contains(r.In, record.SpecTop)
+	if top && record.TopRevisable(is, st) {
+		// The role's text on top, answered by the Need it is taken into
+		// (ADR-0039, amended): never by a description given apart.
+		fmt.Fprintf(&b, "Its text on top is a role's, no person edited it: answer the finding there with the `need` draft, the whole new %s rewritten in plain words from that text and the %[1]s it has; the engine takes the text from the top. ", worktext.Name(worktext.Need))
+	}
+	theirs := slices.DeleteFunc(slices.Clone(r.In), func(n string) bool {
+		return worktext.Has(mine, worktext.MeaningOf(n)) || n == record.SpecTop && record.TopRevisable(is, st)
+	})
+	if i := slices.Index(theirs, record.SpecTop); i >= 0 {
+		theirs[i] = "its text on top"
+	}
 	testers := slices.DeleteFunc(slices.Clone(theirs), func(n string) bool { return !worktext.Testers(worktext.MeaningOf(n)) })
 	theirs = slices.DeleteFunc(theirs, func(n string) bool { return worktext.Testers(worktext.MeaningOf(n)) })
 	if len(theirs) > 0 && record.Accepted(is) {

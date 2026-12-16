@@ -36,7 +36,7 @@ it runs, and its locks.
   reads every lens once, on the whole change
   ([more](../../roles/reviewer/docs/ready.md)). An edit runs nothing: after
   fixing a refused title, re-run `propose` or push
-  ([the squash title](../../roles/committer/docs/squash-title.md)).
+  ([the squash title](../../roles/committer/README.md#the-squash-title)).
 - `propose` reads and keeps the tests' ids the tester's guard reads, so it
   does not run the base again, in the Actions cache: its pull request's
   own, else the default branch's, which `workline-develop.yml` writes

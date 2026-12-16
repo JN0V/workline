@@ -63,11 +63,12 @@ func Tracked(repo string) []string {
 }
 
 // PathsIn are the files and folders a text names that the commit holds,
-// in the order named, at most maxSources.
+// in the order named, each one: a refine keeping the first maxSources
+// says the others.
 func PathsIn(repo, text string) []string {
 	var out []string
 	for _, m := range record.PathLike.FindAllString(text, -1) {
-		if p := record.RepoPath(m); strings.Contains(p, "/") && !slices.Contains(out, p) && len(out) < maxSources && InCommit(repo, p) {
+		if p := record.RepoPath(m); strings.Contains(p, "/") && !slices.Contains(out, p) && InCommit(repo, p) {
 			out = append(out, p)
 		}
 	}

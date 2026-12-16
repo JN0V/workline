@@ -226,7 +226,8 @@ func guardedDoc() string { return doclink.URL(doclink.NeverAlone) }
 // the policy alone, nor is the developer's to change (ADR-0068 §4): the
 // project's CODEOWNERS, the first found where the forges read it, else
 // the files that steer agents. Where the policy merges, or the
-// developer runs.
+// developer runs. A catch-all rule, holding every file, is warned with
+// its line: the developer then changes nothing.
 func guardedList(r *Report, o Options, cfg *role.ProjectConfig, line *routing.Config) {
 	byPolicy := cfg.Merge != nil && (cfg.Merge.Autonomy == "normal" || cfg.Merge.Autonomy == "enterprising")
 	if !byPolicy && !routesRole(line, "developer") {
@@ -239,9 +240,22 @@ func guardedList(r *Report, o Options, cfg *role.ProjectConfig, line *routing.Co
 		}
 		r.add(Check{Area: "repository", Rule: "guarded-list", Where: p, Level: OK,
 			Message: "what never merges by the policy alone, nor is the developer's to change: the paths " + p + " lists, and it; a person's `workline:accepted` merges them"})
-		if co := steer.ParseCodeowners(p, data); co.Unread != "" {
+		co := steer.ParseCodeowners(p, data)
+		if co.Unread != "" {
 			r.add(Check{Area: "repository", Rule: "guarded-list-read-past", Where: p, Level: Note,
 				Message: p + " " + co.Unread + ": the engine holds every path its other rules list all the same, the exclusion unread", Fix: guardedDoc()})
+		}
+		if all := co.CatchAll(); all != "" {
+			var none []string
+			if routesRole(line, "developer") {
+				none = append(none, "the developer can change no file, every patch of every run refused")
+			}
+			if byPolicy {
+				none = append(none, "nothing merges by the policy alone")
+			}
+			r.add(Check{Area: "repository", Rule: "guarded-list-catch-all", Where: p, Level: Warn,
+				Message: all + ", a catch-all rule, gives every file an owner: " + strings.Join(none, "; "),
+				Fix:     "narrow that rule to the files that define oversight and authority, `/.github/ @team` say, or keep it: a person makes every change (" + guardedDoc() + ")"})
 		}
 		return
 	}

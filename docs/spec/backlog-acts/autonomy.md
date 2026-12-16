@@ -2,7 +2,7 @@
 type: reference
 sources: [internal/line/issue/record/autonomy.go, roles/product-owner/role.yaml, internal/line/issue/record/backlog.go, roles/product-owner/code/productowner.go]
 status: draft
-checked: 8538d558
+checked: 10dd995f0
 verified: agent:claude-code
 ---
 # Autonomy and the numbers it weighs at
@@ -10,11 +10,14 @@ verified: agent:claude-code
 Part of [Acts on the backlog](../backlog-acts.md): how far the role goes alone: its level, each kind's mode and the number past which it weighs.
 
 How far the role goes is one setting, `autonomy` (ADR-0038, replacing
-ADR-0026's table): `cautious`, `normal` (the default) or `enterprising`,
-a preset of each kind's mode and number. `normal` is the role's defaults:
+ADR-0026's table): `cautious` (the default,
+[#3024](https://github.com/JN0V/workline/issues/3024)), `normal` or
+`enterprising`, a preset of each kind's mode and number. The settings
+below are `normal`'s, which lays nothing over them; `cautious` lays its
+own:
 
 ```yaml
-autonomy: normal
+autonomy: cautious
 issues-per-run: 8
 proposals-weigh-at: 10                      # issues waiting on a person, then each new proposal weighed; 1 to 100
 undone-weigh-at: 3                          # acts of a kind undone across the issues, then each act of it weighed; 1 to 20
@@ -99,7 +102,7 @@ accepted by the label, or proposed to an outsider in a comment.
 what is read, not how much is read.
 
 **Which level**: the role's own `autonomy`, else the project's top-level
-`autonomy`, else `normal` ([ADR-0060](../../adr/0060-the-person-is-on-the-loop.md#3-autonomy-is-a-level-per-role));
+`autonomy`, else `cautious` ([ADR-0060](../../adr/0060-the-person-is-on-the-loop.md#3-autonomy-is-a-level-per-role));
 the task says which, `role setting`, `project default` or `role default`.
 
 **Precedence**: the level, then a kind the project sets, field by field

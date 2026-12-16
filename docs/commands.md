@@ -45,7 +45,7 @@ verified: agent:claude-code
 # The commands, in detail
 
 Each command of [usage](usage.md#commands), with every option and case.
-What a role does is on its page ([roles](roles.md)).
+What a role does is on its page ([the roles](overview.md#the-roles)).
 
 ## Running roles
 

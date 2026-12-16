@@ -1,6 +1,10 @@
 case: product-owner/ask-left-for-later-asked-at-the-next-run
 about: "Four questions in a run with ask weighed past 3 a run: the role asks three and leaves the fourth for a later run, its why said — never a proposal to a person: no label, nothing proposed on the issue, not among those waiting on a person —; its issue is read again first at the next run, told what it left, and the question is asked then (#430)."
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

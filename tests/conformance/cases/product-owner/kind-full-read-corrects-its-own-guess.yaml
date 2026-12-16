@@ -10,6 +10,10 @@ about: >
   `task`: only a `task` guess is corrected, so a feature never turns
   into a bug that merges with no person's yes.
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

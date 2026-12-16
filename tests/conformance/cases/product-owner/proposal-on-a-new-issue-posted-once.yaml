@@ -1,6 +1,10 @@
 case: product-owner/proposal-on-a-new-issue-posted-once
 about: "A person's new issue, its first comment of the role's written in the run that proposes on it, gets one comment posted — that one, mailed once — never a second one renewing it in the same run (#426)."
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

@@ -7,6 +7,10 @@ about: >
   proposing a kind on #10 all the same is refused (`kind-once`): the
   label is never put back.
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

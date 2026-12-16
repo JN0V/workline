@@ -1,6 +1,10 @@
 case: product-owner/proposal-mail-holds-no-record
 about: A proposal's comment shows a person only what the role tells them; its record (YAML) sits in an HTML comment, which no forge shows nor mails, and is read back from there (#548).
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

@@ -5,7 +5,7 @@ given:
   config:
     roles:
       product-owner:
-        settings: {repeated-percent-weigh-at: 40}
+        settings: {autonomy: normal, repeated-percent-weigh-at: 40}
   forge:
     issues:
       - {id: 103, title: "Install lychee on Linux without brew or cargo", author: JN0V, insider: true, labels: [], body: "- **Installing lychee on Linux without brew or cargo.** `setup` then only\n  names the page; its release binaries could be fetched, pinned.\n\nOpened from `docs/BACKLOG.md`, lines 157 to 158 by the product-owner role.\n\n<!-- workline:import=docs/BACKLOG.md:128a7b71d461 -->", comments: ["```yaml\nsources: []\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}

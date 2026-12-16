@@ -7,6 +7,10 @@ about: >
   are weighed by the agent (#3015), its `ready` takes them as written;
   one proposed inside the delay waits.
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

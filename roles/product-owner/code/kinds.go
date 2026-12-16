@@ -48,27 +48,28 @@ func kindMode(cfg record.Config) (mode string, max int) {
 // merge first, then in the backlog's order, as many as the kind act's
 // weigh-at leaves once the issues read in full with no kind are counted:
 // what one run's task holds; the others are read at the next runs. None
-// when the act is off.
-func lightKinds(candidates []forge.Issue, full []due, mode string, max int) []forge.Issue {
+// when the act is off. left are those past the weigh-at, to say.
+func lightKinds(candidates []forge.Issue, full []due, mode string, limit int) (light, left []forge.Issue) {
 	if mode == record.Off {
-		return nil
+		return nil, nil
 	}
 	read := map[int]bool{}
 	for _, d := range full {
 		read[d.is.ID] = true
 		if unkinded(d.is, d.st) {
-			max-- // the full read proposes its kind: the same cap
+			limit-- // the full read proposes its kind: the same cap
 		}
 	}
 	list := slices.DeleteFunc(slices.Clone(candidates), func(is forge.Issue) bool { return read[is.ID] })
-	if max <= 0 || len(list) == 0 {
-		return nil
+	if len(list) == 0 {
+		return nil, nil
 	}
 	record.Order(list)
 	// A merge waits on the kind (ADR-0060, decision 4): the issues a
 	// developer is on first, then those ready, then the rest.
 	slices.SortStableFunc(list, func(a, b forge.Issue) int { return nearMerge(b) - nearMerge(a) })
-	return list[:min(max, len(list))]
+	n := min(max(limit, 0), len(list))
+	return list[:n], list[n:]
 }
 
 // nearMerge says how near an issue is to a merge that waits on its kind:

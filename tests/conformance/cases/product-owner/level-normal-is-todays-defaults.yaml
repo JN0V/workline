@@ -1,11 +1,11 @@
 case: product-owner/level-normal-is-todays-defaults
-about: "At autonomy normal, the default, the role completes and closes an evident duplicate alone; the kinds off by default — rename, order, split — are dropped, not proposed (ADR-0038); the task says each kind's mode, from the level."
+about: "At autonomy normal, set by the project — the role file's settings as written —, the role completes and closes an evident duplicate alone; the kinds off by default — rename, order, split — are dropped, not proposed (ADR-0038); the task says each kind's mode, from the level."
 given:
   repo: backlog
   config:
     roles:
       product-owner:
-        settings: {moved-percent-weigh-at: 100}
+        settings: {autonomy: normal, moved-percent-weigh-at: 100}
   forge:
     issues:
       - {id: 7, title: "Export drops the last row", body: "Every CSV file: the export drops the last row.", author: ann, insider: true, labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}

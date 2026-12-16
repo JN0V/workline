@@ -352,6 +352,9 @@ func decide(res *Result, f stepFacts) (*stateStep, *StateWrite, error) {
 		// complete with nothing to add. Never Blocked.
 		if _, on := lastOn(rec, name, rec, talkHash(comments), given); on {
 			waits := unrefinedWaits(is, notes)
+			if why := findingWaits(is, comments, rec); waits == "" && why != "" {
+				waits = "waits for a person: " + why
+			}
 			if waits == "" {
 				waits = idleWaits(is)
 			}

@@ -210,7 +210,7 @@ By upkeep removed per unit of work:
     rules on the subject a squash lands, ` (#N)` left room, when the
     forge's settings allow a squash; a refused title says to edit it, then
     re-run the job or push. The AI rewrite is not built: a person edits the title
-    ([the squash title](../../roles/committer/docs/squash-title.md)).
+    ([the squash title](../../roles/committer/README.md#the-squash-title)).
 
 ## Consequences
 

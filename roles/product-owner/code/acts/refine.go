@@ -130,6 +130,15 @@ func (p *Plan) checkRefining(f forge.Backlog, repo, role string, c *record.Propo
 			} else {
 				delete(p.widenDropped, c.Issue) // a later widening kept: the unblock stands
 			}
+			if st := p.ledger.States[c.Issue]; len(c.Sources) > maxSources && (st == nil || len(st.Sources) == 0) {
+				// Kept as its sources, its state naming none: said where the
+				// person reads the refine, the files left out never read
+				// again for it, by this role nor the next.
+				p.Findings = append(p.Findings, verdict.Finding{Rule: "sources-cut", Level: "warn", Where: c.Where(),
+					Message: fmt.Sprintf("its %s names %d files; the first %d are kept as the code its runs read: %s; left out: %s",
+						worktext.Name(worktext.Scope), len(c.Sources), maxSources, strings.Join(c.Sources[:maxSources], ", "), strings.Join(c.Sources[maxSources:], ", "))})
+				c.SourcesLeft = slices.Clone(c.Sources[maxSources:])
+			}
 			c.Sources = c.Sources[:min(len(c.Sources), maxSources)]
 		}
 		unread := p.scopeUnread(repo, *c)
@@ -632,6 +641,10 @@ func refined(c record.Proposal) string {
 	said = append(said, record.NotWritten(c)...)
 	for _, d := range c.ScopeDropped {
 		said = append(said, fmt.Sprintf("Dropped: the %s line naming `%s`, not in the repository.", worktext.Name(worktext.Scope), d))
+	}
+	if len(c.SourcesLeft) > 0 {
+		said = append(said, fmt.Sprintf("Not read for it again: `%s`, past the first %d files its %s names, kept as the code its runs read.",
+			strings.Join(c.SourcesLeft, "`, `"), maxSources, worktext.Name(worktext.Scope)))
 	}
 	if c.CloseDropped {
 		said = append(said, "Not proposed: a close of it as done, "+closeBesideRefine+".")
