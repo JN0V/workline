@@ -267,12 +267,14 @@ func foundCode(f forge.Forge, repo string, mr int, file string, s Settings) (cod
 		if err != nil {
 			continue
 		}
-		limit := s.CodeLinesMax
+		// Below 1, code-lines-max reads as the tester's default, as the
+		// reviewer reads its own: said where it cuts.
+		limit, read := s.CodeLinesMax, ""
 		if limit <= 0 {
-			limit = 1500
+			limit, read = 1500, fmt.Sprintf(", %d set read as the tester's default", s.CodeLinesMax)
 		}
 		if lines := strings.Split(strings.TrimRight(text, "\n"), "\n"); len(lines) > limit {
-			text = strings.Join(lines[:limit], "\n") + fmt.Sprintf("\n… cut: %d lines past code-lines-max (%d)", len(lines)-limit, limit)
+			text = strings.Join(lines[:limit], "\n") + fmt.Sprintf("\n… cut: %d lines past code-lines-max (%d%s)", len(lines)-limit, limit, read)
 		}
 		return strings.TrimRight(text, "\n"), ""
 	}
