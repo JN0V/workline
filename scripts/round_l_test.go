@@ -12,8 +12,9 @@ import (
 
 // fakeEngine is a round's engine for the drive: `route reconcile` says
 // `nothing due` but on the passes moves names for its copy (a pass a
-// reconcile call, counted in the copy's folder), `follow` says nothing,
-// `issues` prints list as the engine does.
+// reconcile call, counted in the copy's folder), its summary followed on
+// a pass by what the copy's extra holds for it (`<pass>|<text>` a line),
+// `follow` says nothing, `issues` prints list as the engine does.
 const fakeEngine = `#!/usr/bin/env bash
 for a; do [ "$prev" = --repo ] && copy=$(dirname "$a"); prev=$a; done
 case "$1 $2" in
@@ -21,6 +22,7 @@ case "$1 $2" in
     n=$(( $(cat "$copy/n" 2>/dev/null || echo 0) + 1 )); echo "$n" > "$copy/n"
     if [[ " $(cat "$copy/moves") " == *" $n "* ]]; then said="reconcile: 1 issue due, its step run (pass)"
     else said="reconcile: nothing due (3 issues on the line acted on already)"; fi
+    said=$said$(sed -n "s/^$n|//p" "$copy/extra" 2>/dev/null)
     printf '{\n  "event": "reconcile",\n  "status": "pass",\n  "summary": "%s"\n}\n' "$said" ;;
   "follow --repo") echo '{}' ;;
   "issues --repo") cat "$copy/list" ;;
@@ -129,6 +131,32 @@ func TestRoundDriveStopsIdleWithStopIdle(t *testing.T) {
 	}
 	if strings.Contains(out, "pass 4, cpp") {
 		t.Errorf("the drive ran on past its idle passes:\n%s", out)
+	}
+}
+
+// Given a reconcile that says nothing due and, after it, moved a stale
+// issue back to refine or brought a head up to date, When the drive
+// counts its idle passes, Then that pass moved; a late notice alone, which
+// moves nothing, leaves it idle.
+func TestRoundDriveCountsAnActAfterNothingDueAsAMove(t *testing.T) {
+	for _, tc := range []struct {
+		extra string
+		stop  int
+	}{
+		{"; 1 stale issue back to refine", 4},
+		{"; 2 stale issues back to refine", 4},
+		{"; 1 merge-request head with no checks brought up to date with its base", 4},
+		{"; late: 5 h 00 min since the last reconcile (2026-12-16T08:00:00Z), over 2 h: a step an event missed waited that long", 2},
+	} {
+		dir := round(t, map[string]string{"cpp": ""}, item("#", 1, "open", "t", "bug", ""))
+		write(t, filepath.Join(dir, "cpp", "extra"), "2|"+tc.extra+"\n")
+		out, code := drive(t, dir, "--passes", "5", "--idle", "2", "--stop-idle")
+		if code != 0 {
+			t.Fatalf("%q: exit %d, want 0:\n%s", tc.extra, code, out)
+		}
+		if want := fmt.Sprintf("pass %d: 2 passes in a row", tc.stop); !strings.Contains(out, want) {
+			t.Errorf("%q at pass 2: no %q in the drive's log:\n%s", tc.extra, want, out)
+		}
 	}
 }
 

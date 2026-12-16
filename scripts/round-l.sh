@@ -130,8 +130,11 @@ drive)
   [ -x "$wl" ] && [ -f "$dir/round.yaml" ] || { echo "refused: prepare $dir first" >&2; exit 3; }
   # Each run's result kept whole; a step that fails is said, the drive goes
   # on to the next copy and pass, and exits 1 at its end.
-  # An idle pass: every copy's reconcile said `nothing due`. After --idle
-  # of them in a row, said once until one moves; --stop-idle ends there.
+  # An idle pass: every copy's reconcile said `nothing due`, and moved no
+  # stale issue back to refine nor brought a head up to date, the two acts
+  # it adds with no step (its notices, late or stalled, move nothing).
+  # After --idle of them in a row, said once until one moves; --stop-idle
+  # ends there.
   failed=0 idles=0
   for ((p = 1; p <= passes; p++)); do
     moved=0
@@ -146,7 +149,10 @@ drive)
       fi
       rm -f "$log/$at-checkout.err"
       if step "$wl" route reconcile --repo "$repo" --ai "$ai" --json >"$log/$at-reconcile.json" 2>"$log/$at-reconcile.err"; then
-        grep -q '^  "summary": "reconcile: nothing due' "$log/$at-reconcile.json" || moved=1
+        f=$log/$at-reconcile.json
+        grep -q '^  "summary": "reconcile: nothing due' "$f" &&
+          ! grep -qE '^  "summary": .*; [0-9]+ (stale issues? back to refine|merge-request heads? with no checks brought up to date)' "$f" ||
+          moved=1
       else
         echo "$c: reconcile exited $? (read $log/$at-reconcile.err)"; failed=$((failed + 1)) moved=1
       fi
