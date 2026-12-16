@@ -671,6 +671,10 @@ func (r readScope) String() string {
 	return "read: " + read + "; not read: " + strings.Join(r.NotRead, ", ")
 }
 
+// readInParts is said of a doc whose sources were given whole in a task
+// the engine read in parts: never "nothing found wrong" of the whole.
+const readInParts = "read: its sources, in a task read in parts past the role's context budget; not read: the doc against all its sources in one call"
+
 // readUnrecorded is said of a doc not given whole when the run did not
 // record what it gave: never "nothing found wrong" of the rest.
 const readUnrecorded = "read: only part of its sources, not recorded by this run; not read: the rest"
@@ -707,8 +711,9 @@ func (sd *suspectDoc) evidenceFor(dir, checked, rev, path, anchor string) string
 // readingChars is what one reading holds within the role's context budget
 // (48000 tokens, about 57000 characters at agent.Tokens' ratio, facets
 // included). It sizes a reading — a part of a doc judged in parts, a doc
-// read where it lies — and never cuts a task: a task past the budget holds
-// all that is due, and the engine reads it in parts.
+// read where it lies, the docs one task puts together — and refuses no
+// doc: one alone past it is given all the same, the engine reading its
+// task in parts.
 const readingChars = 40000
 
 // Pre finds suspect and pending docs, runs the hygiene checks, and writes the
@@ -1658,7 +1663,7 @@ func (r *preRun) leaveForNextRound() error {
 		}
 		said.decide(f.Where)
 		if asked {
-			f.Message += "\n(not put before the agent in this round: past ai-max-calls, or the round judges docs in parts or writes records)"
+			f.Message += "\n(not put before the agent in this round: over ai-max-calls or the task's size, or the round judges docs in parts or writes records)"
 			fmt.Fprintf(&left, "%s %s\n", f.Rule, f.Where)
 		}
 	}
@@ -1888,8 +1893,13 @@ func docTask(header string, suspects map[string]*suspectDoc, s Settings, pl *pla
 			}
 			entry.WriteString("```\n\n")
 		}
-		// However large, the doc is put before the agent: a task past the
-		// role's context budget is read in parts by the engine.
+		// One reading a task (ADR-0014): a doc that would take the task past
+		// what a reading holds waits for the next round, never cut from its
+		// sources by the engine's parts. A doc alone past it is given still:
+		// the engine reads it in parts, and Post then moves no `checked`.
+		if len(judged) > 0 && b.Len()+entry.Len() > taskChars(s) {
+			break
+		}
 		b.WriteString(entry.String())
 		judged[p] = want
 	}
@@ -1932,6 +1942,17 @@ func Post(runDir, repo string) int {
 			whole[p] = true
 		}
 	}
+	// The engine read the task in parts, past the role's context budget:
+	// no one call read a doc against all its sources, so `checked` moves
+	// for none (ADR-0014). Such a doc stays in whole, false: its sources
+	// were given whole, in a task read in parts.
+	_, err = os.Stat(filepath.Join(runDir, "out", "task-in-parts.md"))
+	taskInParts := err == nil
+	if taskInParts {
+		for p := range whole {
+			whole[p] = false
+		}
+	}
 	// What the others were given, and not given: "nothing found wrong" is
 	// said of what was read, never of the rest (#120).
 	notWhole := map[string]readScope{}
@@ -1941,8 +1962,10 @@ func Post(runDir, repo string) int {
 		}
 	}
 	readOf := func(p string) string {
-		if whole[p] {
+		if given, ok := whole[p]; given {
 			return ""
+		} else if ok {
+			return readInParts
 		}
 		if r, ok := notWhole[p]; ok {
 			return r.String()

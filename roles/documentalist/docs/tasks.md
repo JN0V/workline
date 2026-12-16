@@ -58,10 +58,12 @@ pages the reader checks flag: [gardening](gardening.md). Part of [the documental
 
 ### How many
 
-- At most `ai-max-calls` docs per call, whatever their size: a task past
-  the role's context budget is never refused, the engine reads it in
-  parts, then the agent answers once on the whole.
-- Docs past `ai-max-calls` are taken in the run's next round, once the first ones are
+- At most `ai-max-calls` docs per call, and no more than one reading
+  holds, so that each doc is read whole beside its sources.
+- A doc alone past one reading is given all the same, never refused: the
+  engine reads its task in parts, then the agent answers once on the
+  whole; `checked` cannot move then.
+- Docs left out are taken in the run's next round, once the first ones are
   applied ([role contract](../../../docs/spec/role-contract.md#one-run),
   "Again"); past the last round,
   they stay suspect for a person or a later run.
@@ -78,8 +80,10 @@ pages the reader checks flag: [gardening](gardening.md). Part of [the documental
   text file under a source path, the section of a source doc, the part of
   a file a source names (`f.go#Name`) — up to the
   project's `whole-chars` together (20,000 characters by default; the
-  task grows by as much as it is raised, and is read in parts past the
-  role's context budget).
+  task grows by as much as it is raised), in a task one call read whole.
+- **A task read in parts**: past the role's context budget, no one call
+  read a doc against all its sources, so `checked` moves for none of its
+  docs; the judge refuses a move (`checked-unread`) and sets `judged`.
 - **Otherwise**: a doc judged on diffs alone, or beside a doc of the same
   task it follows, is told that `checked` cannot move. Its fix leaves it
   and sets `judged`, the judge refusing a move (`checked-unread`), and the

@@ -1,5 +1,5 @@
 case: documentalist/suspect-doc-too-large-read-in-parts
-about: "A suspect doc too long to share one reading with its sources is put before the agent all the same, beside the others: the engine reads the task in parts, and the agent answers once on the whole. It is never left to a person for its length, and the run never fails on it."
+about: "A suspect doc too long to share one reading with its sources is put before the agent all the same, alone: the engine reads the task in parts, and the agent answers once on the whole. It is never left to a person for its length, and the run never fails on it. The other suspect doc waits for the next round, never cut from its sources by the parts."
 given:
   repo: documented
   setup:
@@ -10,10 +10,12 @@ run: {role: documentalist, event: merge-request, ai: "cmd:sh $FIXTURES/agents/re
 expect:
   status: pass
   agent-calls: 3   # its other parts, then the answer on the whole
-  findings: [{rule: read-in-parts, level: info}]
+  findings:
+    - {rule: read-in-parts, level: info}
+    - {rule: suspect, where: docs/tech/auth.md, message: "not put before the agent in this round"}
   no-findings:
     - {rule: engine-error}
     - {rule: suspect, where: docs/tech/a-big.md, message: "a person judges it"}
   notes: ["read in parts: one answer on the whole task"]
   run-files:
-    in/task.md: {contains: ["## docs/tech/a-big.md", "## docs/tech/auth.md"]}
+    in/task.md: {contains: "## docs/tech/a-big.md", not-contains: "## docs/tech/auth.md"}
