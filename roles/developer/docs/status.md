@@ -1,4 +1,27 @@
-# Developer — where it stands (2026-11-12)
+# Developer — where it stands (2026-12-16)
+
+**For rc.1:**
+
+- **Status**: beta ([below](#to-leave-beta)).
+- **Held-out score**: 7.15 ±1 of 10 (the scorer's known error), on 12
+  cases, 3 runs, Opus at medium, measured by 2026-12-14
+  ([the measure](https://github.com/JN0V/workline/blob/ba43eb64ecdf4591e2ca3e0a5605463984e1f4e6/docs/research/models-measured.md#the-developer-at-high-effort-2026-12-14));
+  its rows are not in results.tsv. Before it, 7.64 ±1 on 6 cases, 3
+  runs, on 2026-12-11
+  ([results.tsv](../../../tests/evaluation/results.tsv), rows
+  `c7d31ce6`, run `48727624372`). V1 signs a role at 8
+  ([the bar](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#the-bars-kept-and-set)).
+  The set was re-sealed on 2026-12-16; its next measure plays the new
+  set ([the set](../../../docs/spec/conformance/heldout.md#sealed)).
+- **Opt-in**: its routing, on `issue` (an issue labelled ready) and
+  `schedule`, and its bounds on `merge-request`; a feature's or a
+  task's pull request merging with no person's yes, at the merge
+  policy's `enterprising`. `workline develop` runs by hand.
+- **A run**: one Opus call writing the code, then the project's
+  tests: on the 6 held-out cases of 2026-12-11, 17 to 77 minutes, 52
+  on average, about 90k fresh tokens and 1.41 USD at API prices; capped
+  at 500000 fresh tokens and 60 minutes of agent (`ai-max-tokens`,
+  `ai-max-seconds`).
 
 **In one line:** `workline develop` picks the first ready issue nobody
 took and, with an agent set, claims it with a label and a comment
@@ -124,11 +147,10 @@ hold:
   acceptance tests shown to the agent; to the default branch; its code
   and tests in commits apart; `## Changes`, `## Left out`,
   `## Verification`, `## Tried`; its record hidden in workline's own
-  comment on it; no forge token in the agent's environment; the
-  reviewer's floor at `model` on its commits
+  comment on it; no forge token in the agent's environment
   ([the pull request](pull-request.md)). Cases `developer/pr-closes-issue`,
-  `pr-closes-issue-on-gitlab`, `pr-splits-code-tests`, `agent-env-has-no-token`,
-  `pr-judged-at-model`.
+  `pr-closes-issue-on-gitlab`, `pr-splits-code-tests`,
+  `agent-env-has-no-token`.
 - **Its notes on its own issue**
   ([#694](https://github.com/JN0V/workline/issues/694)): what the agent
   left out, joined in one comment on its issue, inert, cut at a line
@@ -188,8 +210,7 @@ hold:
   starts from; its diff, one patch a file, held to the bounds, a link
   out refused, the rest reverted
   ([the bounds](bounds.md#a-worktree-its-diff-is-the-code)). Cases
-  `developer/worktree-diff-is-the-code`,
-  `worktree-reverts-out-of-scope`, `worktree-reverts-frozen-test`,
+  `developer/worktree-diff-is-the-code`, `worktree-reverts-frozen-test`,
   `worktree-reverts-frozen-test-deleted`,
   `worktree-reverts-steering-file`, `worktree-refuses-symlink-out`,
   `worktree-ignores-agent-commits`.
@@ -259,13 +280,13 @@ hold:
   person's comment on its pull request, reading its record, not a
   memory; what blocks and what is Important asked, nits shown optional;
   its fix bounded, proven and pushed on its branch; the five whys at
-  round three, warned, never a reason to drop the fix; a person past
-  round five; the GitHub jobs and the GitLab
+  round three, warned, never a reason to drop the fix; past round five,
+  its issue blocked for a person; the GitHub jobs and the GitLab
   ones ([the review loop](review-loop.md)). Cases
   `developer/fixes-blocking-finding`, `skips-nits`,
   `reads-trace-not-memory`, `round-three-five-whys`,
   `round-three-six-whys-kept`, `round-silent-on-a-red-check-asked-again`,
-  `round-five-hands-to-person`, `person-comment-is-a-round`,
+  `round-five-blocks-the-issue`, `person-comment-is-a-round`,
   `round-applied-from-the-default-branch`.
 - **A gate red is a round** ([#891](https://github.com/JN0V/workline/issues/891)):
   the gates' new findings at its head asked once a report, the
