@@ -20,7 +20,8 @@ reach a person. Each task says when it comes. Part of
 [the documentalist](../README.md).
 
 - [Splitting](gardening-split.md): a doc over its budget, split into
-  linked pages.
+  linked pages; planned before 1.0, a size task with five answers
+  replaces it.
 - [Its merge requests](gardening-merge-requests.md): the records kept on
   merged merge requests, one merge request per task, and when the base
   moves.

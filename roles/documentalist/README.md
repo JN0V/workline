@@ -60,7 +60,8 @@ file. All roles: [docs/roles.md](../../docs/roles.md).
 - With an agent: reads each suspect doc against its sources, and fixes it
   or vouches for it by moving `checked`; when gardening, it also reads
   stale docs again, merges repeated passages, splits a doc over budget
-  into linked pages, and reads the pages the reader checks flag
+  into linked pages (planned before 1.0: a size task with five answers
+  instead), and reads the pages the reader checks flag
   ([gardening](docs/gardening.md)).
 
 **Does not**: write code (its patches touch only `docs`), rewrite a doc the

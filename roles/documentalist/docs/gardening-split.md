@@ -67,6 +67,11 @@ point, a section): split it into linked pages, as a person would.
 
 ### What the judge refuses
 
+Today a split is the only answer gardening gives to a size. Planned
+before 1.0: a size task with five answers (leave it, cut, delete,
+regroup, or split for a reader's reason) replaces the split and these
+refusals.
+
 The judge refuses a split patch when:
 
 - it touches an existing doc other than the doc and those linking to its
