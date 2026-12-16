@@ -20,7 +20,8 @@ copies:
     language: Kotlin
     repo: JN0V/TraceGlass
     at: 8d3965c825d4145df335cec4fd738f3445ef9180
-    needs: [$ANDROID_HOME]
+    # Gradle builds with a JDK: a Java runtime alone cannot compile.
+    needs: [$ANDROID_HOME, javac]
     issues: [4, 5, 6]
   - name: go
     language: Go

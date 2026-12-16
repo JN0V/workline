@@ -13,7 +13,7 @@ sources:
   - tests/simulator/check_test.go#seeds
   - tests/evaluation/fingerprint/fingerprint.go#New
   - tests/evaluation/fingerprint/apart_test.go#roundApart
-checked: cd2e26ebb
+checked: 10dd995f0
 verified: agent:claude-code
 ---
 # The tooling of the V1 rounds: seeds, Round L, the chain scorer (2026-12-14)
@@ -88,7 +88,7 @@ scripts/round-l.sh score ~/round-l --judge claude:opus@medium
     numbers, so the cases' checks and the roles' branches name them
     alike;
   - `workline doctor` kept in `doctor.txt`; what the copy's suite needs
-    and the machine lacks said (`pio`, `$ANDROID_HOME`).
+    and the machine lacks said (`pio`, `$ANDROID_HOME`, `javac`).
   - One candidate a round folder: a folder prepared on another is
     refused before anything is built, its engine left as it was.
 - **drive**: each pass, on each copy, `workline route reconcile` then

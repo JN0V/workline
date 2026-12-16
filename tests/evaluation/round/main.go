@@ -258,11 +258,7 @@ func prepareCopy(dir, wl, base string, c copyDef, replay, held map[string][]case
 		return rc, err
 	}
 	rc.Main = strings.TrimSpace(string(head))
-	for _, n := range c.Needs {
-		if v, ok := strings.CutPrefix(n, "$"); ok && os.Getenv(v) == "" || !ok && !onPath(n) {
-			rc.Missing = append(rc.Missing, n)
-		}
-	}
+	rc.Missing = missing(c.Needs)
 	local := &forge.Local{Repo: repo}
 	for _, is := range issues {
 		id, err := local.Open(is.Title, is.Body, []string{is.Kind, "workline:to-refine"})
@@ -280,6 +276,18 @@ func prepareCopy(dir, wl, base string, c copyDef, replay, held map[string][]case
 		rc.Doctor = fmt.Sprintf("%v: read doctor.txt", err)
 	}
 	return rc, os.WriteFile(filepath.Join(dir, "doctor.txt"), out, 0o644)
+}
+
+// missing are the needs this machine lacks: a $VARIABLE unset, a
+// command not on the PATH.
+func missing(needs []string) []string {
+	var out []string
+	for _, n := range needs {
+		if v, ok := strings.CutPrefix(n, "$"); ok && os.Getenv(v) == "" || !ok && !onPath(n) {
+			out = append(out, n)
+		}
+	}
+	return out
 }
 
 // lineConfig sets the project's line on the local forge, merging by

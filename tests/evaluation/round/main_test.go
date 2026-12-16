@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"path/filepath"
+	"slices"
 	"testing"
 
 	"go.yaml.in/yaml/v3"
@@ -48,5 +49,26 @@ func TestCopiesIssues(t *testing.T) {
 				t.Errorf("%s: %v", c.Name, err)
 			}
 		}
+	}
+}
+
+// TestKotlinNeedsCompiler: Given the kotlin copy on a machine with no
+// Java compiler, When prepare reads its needs, Then javac is missing on
+// this machine.
+func TestKotlinNeedsCompiler(t *testing.T) {
+	var defs struct {
+		Copies []copyDef `yaml:"copies"`
+	}
+	if err := yaml.Unmarshal(copiesYAML, &defs); err != nil {
+		t.Fatal(err)
+	}
+	i := slices.IndexFunc(defs.Copies, func(c copyDef) bool { return c.Name == "kotlin" })
+	if i < 0 {
+		t.Fatal("copies.yaml holds no kotlin copy")
+	}
+	t.Setenv("PATH", t.TempDir())
+	t.Setenv("ANDROID_HOME", t.TempDir())
+	if got := missing(defs.Copies[i].Needs); !slices.Contains(got, "javac") {
+		t.Errorf("missing on a machine with no Java compiler: %v, want javac", got)
 	}
 }
