@@ -24,7 +24,7 @@ verified: agent:claude-code
 # Using workline
 
 The commands, their options and exit codes.
-What a role does is on its page ([roles.md](roles.md)); the files, the
+What a role does is on its page ([the roles](overview.md#the-roles)); the files, the
 settings and the variables, in [config.md](config.md).
 
 ## Help

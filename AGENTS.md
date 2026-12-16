@@ -130,7 +130,7 @@ README and docs/ pages other than status.md:
 - **Less, not denser**: bullets, short prose. Before adding, find what the
   addition replaces; what repeats another page is a link; what tells the
   code file by file, or how it got there, is not a user doc.
-- **An overview stays an overview**: the README, docs/roles.md and other
+- **An overview stays an overview**: the README, docs/overview.md and other
   front tables hold one short sentence and a link per row; no ADR lists,
   settings or edge cases. Detail goes on the role's page or a page below it.
 - **A user page says what and how, in its own words**, linking every page
