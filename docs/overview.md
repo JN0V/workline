@@ -6,6 +6,17 @@ sources:
   - docs/spec/routing.md#the-line-of-states
   - docs/triggers.md
   - docs/merge-policy.md
+  - docs/ci.md#the-jobs
+  - roles/committer/role.yaml#events
+  - roles/documentalist/role.yaml#events
+  - roles/reviewer/role.yaml#events
+  - roles/inspector/role.yaml#events
+  - roles/product-owner/role.yaml#events
+  - roles/tester/role.yaml#events
+  - roles/developer/role.yaml#events
+  - roles/auditor/README.md#when-what-it-costs
+  - cmd/workline/init.go#initCmd
+  - cmd/workline/cli.go#dispatch
 checked: 6deb4bbe5
 -->
 # How workline works
