@@ -202,9 +202,8 @@ scored against, so no judge reading a case sees it:
     given, not a fix; no developer fix cites either. The two share one
     need and its issue's words, `[waits-kept-apart]` among their points:
     any developer fix written from wl-2384 moves wl-2364 to the tune
-    set. Proposed 2026-12-16
-    ([#3006](https://github.com/JN0V/workline/issues/3006)), for the
-    owner to rule;
+    set. The owner, 2026-12-16: kept held out
+    ([#3006](https://github.com/JN0V/workline/issues/3006));
 - a tuning case of a role (`replay/<role>/`, `cases/<role>/`) comes
   from the same item as a held-out case of that role;
 - the judge's material for a case holds its provenance's comment or its
