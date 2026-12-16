@@ -33,6 +33,7 @@ import (
 // branch (HEAD), as GitLab computes it; a discussion on a line it does not
 // show, or a kept line without its old one, is taken on no line, as
 // gitlab.com does (#277).
+// Its lists are paged as GitLab pages them (page).
 // Its `faults` fail calls for a moment (gitlabFault); a fault no call
 // met fails the case, which would prove nothing (unmet).
 type gitlabMock struct {
@@ -158,8 +159,35 @@ func (m *gitlabMock) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if f != nil && f.RetryAfter > 0 {
 		w.Header().Set("Retry-After", strconv.Itoa(f.RetryAfter))
 	}
+	if r.Method == "GET" && status < 300 {
+		answer = page(w.Header(), answer, r.URL.Query())
+	}
 	w.WriteHeader(status)
 	json.NewEncoder(w).Encode(answer)
+}
+
+// page cuts a list as GitLab pages it: per_page items, 20 when not
+// asked, 100 at most, from page; a page that follows is named in
+// X-Next-Page. Any other answer is given whole.
+func page(h http.Header, answer any, q url.Values) any {
+	data, err := json.Marshal(answer)
+	var all []json.RawMessage
+	if err != nil || json.Unmarshal(data, &all) != nil {
+		return answer
+	}
+	size, _ := strconv.Atoi(q.Get("per_page"))
+	if size <= 0 {
+		size = 20
+	}
+	size = min(size, 100)
+	n, _ := strconv.Atoi(q.Get("page"))
+	n = max(n, 1)
+	from := min((n-1)*size, len(all))
+	to := min(from+size, len(all))
+	if to < len(all) {
+		h.Set("X-Next-Page", strconv.Itoa(n+1))
+	}
+	return all[from:to]
 }
 
 // answer answers a call over the forge file, or the fault it meets: a
