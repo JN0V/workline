@@ -9,6 +9,7 @@ import (
 	"slices"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
@@ -30,9 +31,10 @@ import (
 // A part beside a task-kind naming one of the role's tasks
 // (in/parts/<name>/task-kind) is a share of that task too large for one
 // call: it is asked as that task is, its instruction, model and
-// intentions. Once its first part is asked, the run's ai-max-tokens
-// refuses none of the others: a spend cap never leaves a task half read,
-// and what each part spent is recorded as any call's.
+// intentions. Once its first part is asked, neither the run's
+// ai-max-tokens nor its ai-max-seconds refuses or cuts the others, each
+// asked within its own model.timeout: a spend cap never leaves a task half
+// read, and what each part spent and waited is counted as any call's.
 func askParts(r *role.Role, o Options, ag agent.Agent, runDir string, tasks []string, res *Result) error {
 	if ag == nil {
 		return nil
@@ -80,14 +82,20 @@ func askParts(r *role.Role, o Options, ag agent.Agent, runDir string, tasks []st
 		}
 		req := agent.Request{RunDir: dir, Repo: o.Repo, Role: &asked, Tier: asked.Model.Tier}
 		ask := func() error {
-			if whole != "" && begun[whole] { // a task begun is read whole: its spend said, never refused
-				defer func(max int) { res.maxTokens = max }(res.maxTokens)
-				res.maxTokens = 0
+			if whole != "" && begun[whole] { // a task begun is read whole: its spend and wait said, never refused nor cut
+				defer func(tokens, seconds, calls int) {
+					res.maxTokens, res.maxSeconds = tokens, seconds
+					for _, c := range res.Calls[calls:] { // its calls' time on the run's clock all the same
+						res.waited += time.Duration(c.Seconds * float64(time.Second))
+					}
+				}(res.maxTokens, res.maxSeconds, len(res.Calls))
+				res.maxTokens, res.maxSeconds = 0, 0
 			}
 			return callAgent(ag, req, "part", runDir, res)
 		}
+		calls := res.AgentCalls
 		err = ask()
-		if whole != "" {
+		if whole != "" && res.AgentCalls > calls {
 			begun[whole] = true
 		}
 		// An answer that reads not at all is asked for again once, as the
@@ -116,11 +124,12 @@ func askParts(r *role.Role, o Options, ag agent.Agent, runDir string, tasks []st
 			unanswered("over-budget", err.Error())
 			continue
 		case errors.Is(err, agent.ErrUnavailable), errors.Is(err, errTokensSpent), errors.Is(err, errTimeSpent):
-			gone, goneKind = err.Error(), "unavailable"
+			kind := "unavailable"
 			if errors.Is(err, errTokensSpent) || errors.Is(err, errTimeSpent) {
-				goneKind = "spent"
+				kind = "spent"
 			}
-			unanswered(goneKind, gone)
+			gone, goneKind = err.Error(), kind
+			unanswered(kind, gone)
 			continue
 		case errors.Is(err, agent.ErrInvalidOutput) && claims:
 			// One item written wrong spoils the whole list for a YAML

@@ -1,0 +1,19 @@
+case: reviewer/reader-parts-past-the-time-cap
+about: "A wait cap never leaves a change half read: the blob of reader-line-longer-than-a-part-read-in-pieces, read in 4 parts, the project's ai-max-seconds 2. The second part takes 3 s to answer: it is not cut at what the run had left, but waited for within its own `model.timeout`; the third and fourth parts are asked though the run's wait is passed. Every part answers: no `review-not-whole`."
+given:
+  repo: reviewed
+  setup:
+    - "(echo 'package calc'; echo; printf 'var blob = \"%s\"\\n' \"$(head -c 300000 /dev/zero | tr '\\0' 'a')\") > calc/blob.go && git add calc && git commit -qm 'feat: an embedded blob'"
+  env: {READER_PARTS_SLOW: "2:3"}
+  config: {roles: {reviewer: {settings: {ai-max-seconds: 2}}}}
+  forge:
+    issues: []
+    merge-requests: [{id: 5, labels: [], comments: []}]
+run: {role: reviewer, event: merge-request, input: {range: main..HEAD}, target: {merge-request: 5}, ai: "cmd:sh $FIXTURES/agents/reader-in-parts.sh"}
+expect:
+  status: pass
+  agent-calls: 4
+  summary: "the reader, in 4 parts: 0 blocking, 0 warnings"
+  no-findings:
+    - {rule: review-not-whole}
+    - {rule: part-unanswered}
