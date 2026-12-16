@@ -799,6 +799,7 @@ gates-not-given	inspector	roles/inspector/code/inspector.go
 gates-unread	inspector	roles/inspector/code/inspector.go
 not-triaged	inspector	roles/inspector/code/inspector.go
 record-unread	inspector	roles/inspector/code/inspector.go
+setting-out-of-range	inspector	roles/inspector/code/inspector.go
 triage	inspector	roles/inspector/code/inspector.go
 triage-failed	inspector	roles/inspector/code/inspector.go
 triage-refused	inspector	roles/inspector/code/inspector.go

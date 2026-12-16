@@ -1,0 +1,29 @@
+case: inspector/lines-around-out-of-range-said-and-run
+about: >
+  A project sets `lines-around: 80`, past the 0 to 50 the inspector
+  expects. The run is not stopped: it says the value is out of range,
+  and triages with 80 lines around each finding, as set.
+given:
+  repo: linted
+  setup:
+    - git checkout -q -b change
+    - |
+      sed -i 's|^\tos.Remove("c.tmp")$|&\n\tos.Remove("d.tmp")|' clean.go && git commit -qam "feat: clean d too"
+  env: {PATH: "$FIXTURES/bin:$PATH"}
+  config:
+    routing: {events: {merge-request: [committer, "gate:merge", inspector]}}
+    gates: {merge: {checks: [{id: lint, run: "golangci-lint run --output.sarif.path={out}/lint.sarif", output: sarif, max: {error: 5}}]}}
+    roles: {inspector: {settings: {lines-around: 80}}}
+run:
+  route: merge-request
+  input: {range: main..change}
+  ai: "cmd:sh $FIXTURES/agents/triage.sh"
+expect:
+  status: pass
+  agent-calls: 1
+  findings:
+    - {rule: setting-out-of-range, level: warn, message: "lines-around: 80 is past the 0 to 50 expected: the triage runs with 80, as set"}
+    - {rule: triage, level: warn, where: "clean.go:10", message: "fix 1 of 1, errcheck (golangci-lint)"}
+  run-files:
+    in/parts/triage/task.md:
+      contains: [">   10  \tos.Remove(\"d.tmp\")", "    1  package main"]
