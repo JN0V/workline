@@ -1,0 +1,365 @@
+case: product-owner/wl-1654-role-folder-whole
+about: 'JN0V/workline issue #1654, a task: the repository moved to its 1.0 layout, one move a pull request.
+  Its Done scenario says every role "lives whole" in `roles/<name>/` and no file under `internal/` imports
+  `roles/`. The product owner asked what "whole" means; the reporter''s next comment rules on another point,
+  the docs threshold. The product owner reads it again.'
+given:
+  clone:
+    repo: JN0V/workline
+    head: 4aa56fa9be59a3e14ac7263887c1b86650bc6978
+  forge:
+    issues:
+    - id: 1654
+      title: Move the repository to its 1.0 layout, one move a pull request
+      author: JN0V
+      insider: true
+      labels:
+      - task
+      - workline:priority/1
+      - workline:to-refine
+      body: |-
+        ## Need
+
+        The maintainer needs the repository moved to [its 1.0 layout](https://github.com/JN0V/workline/blob/main/docs/spec/layout.md) in small, checked steps, so nothing the line is building breaks during a move.
+
+        ## Example
+
+        Today a role is spread over `roles/`, `internal/` and `tests/`. The core imports six roles' code: 12 files in `internal/engine`, 10 in `internal/line`, 7 in `internal/sample`, 2 in `internal/doctor`. The binary embeds `all:roles`, docs included.
+
+        ## Validation
+
+        - **One move at a time:** Given the line's open pull requests drained and its pickups paused, When the person merges one move's pull request, Then build, full tests, conformance and `workline doctor` are green on `main`.
+        - **The line resumes:** Given a move merged, When pickups resume, Then the next ready issue is taken and runs as before the move.
+        - **Guarded stays guarded:** Given a move that moves a guarded file, When its pull request is opened, Then its `CODEOWNERS` line moves in the same pull request.
+        - **Done:** Given moves a to e merged, When the tree is compared with the layout, Then every role lives whole in `roles/<name>/` and no file under `internal/` imports `roles/`.
+
+        ---
+
+        ## Scope
+
+        - `roles/**`: the shims, `kinds/`, prompts and cases move (moves a, b, c).
+        - `roles.go`: renamed `workline.go`, embeds by name (move c).
+        - `internal/sample/verdict.go`: the `kinds/` fallback is deleted (move a).
+        - `internal/kit/**`: shared role helpers land here (move e).
+        - `internal/engine/**`: the core stops importing role code (move e).
+        - `tests/conformance/**`: the runner finds each role's `cases/` (move c).
+        - `docs/adr/0052-v1-0-when-the-core-roles-are-out-of-beta.md`: the header run-on is fixed (move a).
+        - Moves that touch a guarded file also move its CODEOWNERS line in the same pull request.
+        - Move d is done and merged ([#1661](https://github.com/JN0V/workline/pull/1661)). `defaults/routing.yaml`, `defaults/ci/` and `tests/roles_test.go` are already in place, so nothing is left to move there.
+        - Each remaining move is the owner's own pull request, one per move, by the route the owner decided. Nothing here is made ready, and the developer does not pick it.
+        - New: `internal/contract/registry.go`: the registry each role joins (move e, #1652 (closed)).
+
+        ## Who builds it
+
+        - **The person, with their own assistant**, as the person's own pull requests: one move per pull request, smallest first, at a quiet moment ([AGENTS.md, through the line](https://github.com/JN0V/workline/blob/main/AGENTS.md#through-the-line-never-around)).
+        - **Assigned to the person, so the developer never picks it**: an assignee is a person's claim ([the pick](https://github.com/JN0V/workline/blob/main/roles/developer/docs/pick.md#which-issue)). It is never made ready.
+        - Decided in [ADR-0070 §6](https://github.com/JN0V/workline/blob/main/docs/adr/0070-a-new-role-runs-from-its-files-on-a-shared-pre-and-post.md#6-the-layout-reached-before-10), slices of [#1630](https://github.com/JN0V/workline/issues/1630). The 1.0 bar needs all five moves ([ADR-0052](https://github.com/JN0V/workline/blob/main/docs/adr/0052-v1-0-when-the-core-roles-are-out-of-beta.md)).
+        - The judgement parts are the line's, as issues [#1641](https://github.com/JN0V/workline/issues/1641) to [#1653](https://github.com/JN0V/workline/issues/1653). Each move below names the ones it waits for.
+
+        ## Each move, the same steps
+
+        1. **Drain**: `gh pr list --author app/workline-jn0v` empty, or only pull requests the person chooses to rebase after; no issue labelled `workline:developing`.
+        2. **Pause pickups**: `gh workflow disable workline-develop.yml` and `gh workflow disable workline-gardening.yml`. `workline.yml` stays on: it checks the move's own pull request.
+        3. **The move**: one branch, pushed, its pull request opened; workline's local hooks run on its commits.
+        4. **The check**, before the label:
+           - `go build -o ~/.local/bin/workline ./cmd/workline`
+           - `go test -count=1 ./...` (conformance included), `golangci-lint run --new-from-merge-base=origin/main ./...`
+           - `workline doctor` on this repository: nothing new
+           - a real run on a clone of the trial copy: `workline run-role <a moved role> --ai none`, and one commit through the hook
+        5. **The person labels** `workline:accepted` on the pull request.
+        6. **Resume**: `gh workflow enable` both workflows, then `gh workflow run workline-develop.yml` once.
+
+        ## Move a: shims out, kinds into criteria
+
+        - Delete the 14 shim files `roles/*/pre`, `roles/*/post`.
+        - Move `roles/auditor/kinds/<kind>.md` to `roles/auditor/criteria/<role>/<kind>.md`, each under the role that does it.
+        - Add the auditor's generic question, for a kind with no criteria: `roles/auditor/criteria/generic.md`.
+        - Delete the `kinds/` fallback #1649 leaves in `internal/sample/verdict.go`.
+        - **Guarded paths**: `CODEOWNERS` (`/roles/auditor/kinds/` to `/roles/auditor/criteria/`, `/roles/reviewer/kinds/` to `/roles/reviewer/criteria/`), `roles/auditor/kinds/`, `roles/auditor/criteria/`; `roles/auditor/instruction.md` if it names `kinds/`.
+        - **Waits for**: [#1641](https://github.com/JN0V/workline/issues/1641), [#1642](https://github.com/JN0V/workline/issues/1642), [#1649](https://github.com/JN0V/workline/issues/1649).
+        - **Also**: fix the run-on in [ADR-0052](https://github.com/JN0V/workline/blob/main/docs/adr/0052-v1-0-when-the-core-roles-are-out-of-beta.md)'s header. In "Amended by", the line ending `([amendment](#amendment-2026-11-15-v10-is-the-v1-accepted))` runs straight into `[ADR-0070] (2026-11-16): ...`. End the first with a full stop, or make each amender its own sub-bullet.
+        - **Proof**: an auditor sample on the clone judges a drawn act against its moved criteria.
+
+        ## Move b: prompts into prompts/
+
+        - One role per pull request: `instruction.md`, `persona.md`, `policy.md`, `knowledge/`, `lenses/`, `tasks/` into `roles/<name>/prompts/`.
+        - Order, smallest first: judge, committer, inspector, developer, tester, product owner, documentalist; then the guarded two, reviewer, auditor.
+        - This repository's own overrides, if any, move to `.workline/roles/<role>/prompts/`.
+        - **Guarded paths**: for reviewer and auditor, `instruction.md`, `persona.md`, `policy.md`, `lenses/`, and their `CODEOWNERS` lines to the `prompts/` paths. None for the other roles.
+        - **Waits for**: [#1650](https://github.com/JN0V/workline/issues/1650), [#1651](https://github.com/JN0V/workline/issues/1651).
+        - **Proof**: the moved role runs on the clone with `--ai none`, then once with `claude`; a flat override left there stops it, and `workline doctor` names it.
+
+        ## Move c: cases into roles/<name>/cases/
+
+        - `tests/conformance/cases/<role>/` to `roles/<role>/cases/`; engine-wide folders stay. One `pending.txt`.
+        - The runner finds each role's `cases/`.
+        - `roles.go` renamed `workline.go`: embeds `role.yaml`, `prompts/`, `criteria/` by name, not `all:roles`.
+        - A check in `tests/` fails if a case is embedded.
+        - **Guarded paths**: none. `tests/conformance/cases/engine/wake-*.yaml` stays where it is.
+        - **Waits for**: move b done for every role.
+        - **Proof**: the binary's size drops by about the cases' 3 MB; the case count is unchanged.
+
+        ## Move d: defaults/, root tests into tests/
+
+        - `routing.default.yaml` to `defaults/routing.yaml`; `ci/` to `defaults/ci/`.
+        - `agents_rules_test.go`, `roles_test.go` to `tests/`.
+        - Tests reading `../../ci/github/...` follow (`tests/conformance/chain_test.go`).
+        - **Guarded paths**: `.github/workflows/*.yml`, whose headers name `ci/github/...`.
+        - **Waits for**: move c.
+        - **Proof**: `workline init` on a fresh clone writes the CI files from `defaults/ci/`.
+
+        ## Move e: role code into roles/<name>/code/
+
+        One pull request each, in this order:
+
+        1. `internal/kit/`: `internal/testdef`, `internal/codepick`, the committer's message checks, the verdict reading others share.
+        2. [#1652](https://github.com/JN0V/workline/issues/1652), the contract registry, and [#1653](https://github.com/JN0V/workline/issues/1653), the import check: the line's.
+        3. Then by size: judge, committer, inspector, product owner, developer, reviewer, tester, documentalist; `roles/builtin.go` lists each as it lands.
+        4. Last, `internal/sample`'s per-role draws, replaced by [#1648](https://github.com/JN0V/workline/issues/1648)'s.
+
+        - **Guarded paths**: none expected; `internal/wake/` imports no role code today. Recheck before each one.
+        - **Waits for**: move d, then #1652 and #1653 before the first role.
+        - **Proof**: the import check green; each moved role runs on the clone.
+
+        ## Not here
+
+        - External roles (`from`, `ref`, `roles.lock`, `trust`): after 1.0.
+        - Routing a fixture role in this repository's CI touches `.workline/config.yaml`, guarded: the person's, when [#1630](https://github.com/JN0V/workline/issues/1630)'s try in CI needs it.
+      comments:
+      - body: 'Move d: pull request opened, [#1661](https://github.com/JN0V/workline/pull/1661): `routing.default.yaml`
+          → `defaults/routing.yaml`, `ci/` → `defaults/ci/`, the root tests → `tests/`. Build, full tests,
+          lint green locally. Waits for the person''s label. Note: move c is not done yet; this move does not
+          depend on it in the code.'
+        author: JN0V
+        insider: true
+        created: '2026-11-16T09:33:53Z'
+        id: '6912690234'
+      - body: |-
+          **The product owner**, on 2026-11-19:
+
+          - Added: —. Changed: Scope. See the issue's edit history.
+          - Asked the reporter again, after their answer, in the comment below.
+
+          <!-- What workline knows of this issue, edited by the engine, not by hand.
+          ```yaml
+          sources: [docs/spec/layout.md, roles.go, internal/sample/verdict.go, tests/conformance/chain_test.go]
+          confirmed: 54cb048d
+          judged: 3c78663d
+          body: c10164ac6456
+          sections:
+              Need: The maintainer needs the repository moved to [its 1.0 layout](https://github.com/JN0V/workline/blob/main/docs/spec/layout.md) in small, checked steps, so nothing the line is building breaks during a move.
+              Scope: |-
+                  - `roles/**`: the shims, `kinds/`, prompts and cases move (moves a, b, c).
+                  - `roles.go`: renamed `workline.go`, embeds by name (move c).
+                  - `internal/sample/verdict.go`: the `kinds/` fallback is deleted (move a).
+                  - `internal/kit/**`: shared role helpers land here (move e).
+                  - `internal/engine/**`: the core stops importing role code (move e).
+                  - `tests/conformance/**`: the runner finds each role's `cases/` (move c).
+                  - `docs/adr/0052-v1-0-when-the-core-roles-are-out-of-beta.md`: the header run-on is fixed (move a).
+                  - Moves that touch a guarded file also move its CODEOWNERS line in the same pull request.
+                  - Move d is done and merged ([#1661](https://github.com/JN0V/workline/pull/1661)). `defaults/routing.yaml`, `defaults/ci/` and `tests/roles_test.go` are already in place, so nothing is left to move there.
+                  - Each remaining move is the owner's own pull request, one per move, by the route the owner decided. Nothing here is made ready, and the developer does not pick it.
+                  - New: `internal/contract/registry.go`: the registry each role joins (move e, #1652 (closed)).
+          wrote:
+              Scope: c2af8a200c98
+          answered: c10164ac6456
+          revised: [Scope]
+          did:
+              - act: refine
+                level: normal
+                day: "2026-11-18"
+                at: 786d3049
+                model: claude:claude-sonnet-5-5
+                body: 4fd5c60ac8ff
+                line: 'Added: Scope. Changed: —. See the issue''s edit history.'
+              - act: ask
+                level: normal
+                day: "2026-11-18"
+                at: cf592ac0
+                model: claude:claude-sonnet-5-5
+                body: d59a607611df
+                line: Asked the reporter a question, in the comment below.
+              - act: refine
+                level: normal
+                day: "2026-11-19"
+                at: d1591760
+                model: claude:claude-sonnet-5-5
+                body: d59a607611df
+                line: 'Added: —. Changed: Scope. See the issue''s edit history.'
+              - act: ask
+                level: normal
+                day: "2026-11-19"
+                at: 3c78663d
+                model: claude:claude-sonnet-5-5
+                body: c10164ac6456
+                line: Asked the reporter again, after their answer, in the comment below.
+          heard: 4
+          heard-last: "7001871572"
+          rules: 2
+          ```
+          -->
+
+          <!-- workline:sticky=product-owner/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-16T10:12:08Z'
+        id: '6913514788'
+        app: '5138140'
+      - body: 'Raised to `workline:priority/1` (was `workline:priority/2`): the owner keeps every ADR-0070
+          layout move in the 1.0 bar (D1), [the decision](https://github.com/JN0V/workline/issues/1266#issuecomment-6958764564).'
+        author: JN0V
+        insider: true
+        created: '2026-11-17T19:37:07Z'
+        id: '6958800200'
+      - body: |-
+          **Route decided: the mixed route.** The owner (@JN0V) decided it on 2026-11-18 around 14:00, in a Claude Code session, on an independent analysis of the routes (a run that wrote neither this issue nor its moves, not briefed with a conclusion).
+
+          - **The owner's own pull requests, by a contributor**: the mechanical moves of this issue. One scripted move per pull request (`git mv` and import rewrites), the full existing test suite and conformance as the net, an independent review, the owner's label on each.
+          - **The line**: every behaviour change, each with its red cases first.
+
+          ## Per move
+
+          | Move | Route |
+          |---|---|
+          | [#1641](https://github.com/JN0V/workline/issues/1641) shared pre and post | line, done ([#1700](https://github.com/JN0V/workline/pull/1700)) |
+          | [#1642](https://github.com/JN0V/workline/issues/1642), [#1647](https://github.com/JN0V/workline/issues/1647), [#1648](https://github.com/JN0V/workline/issues/1648), [#1649](https://github.com/JN0V/workline/issues/1649), [#1650](https://github.com/JN0V/workline/issues/1650), [#1651](https://github.com/JN0V/workline/issues/1651) | line |
+          | [#1653](https://github.com/JN0V/workline/issues/1653) the import check | line |
+          | a: shims out, kinds into criteria | owner, 1 PR, after #1642 and #1649 |
+          | b: prompts into `prompts/` | owner, **2 PRs**: the 7 unguarded roles, then reviewer and auditor; after #1650 and #1651 |
+          | c: cases into `roles/<name>/cases/` | owner, 1 PR, after b |
+          | d: `defaults/`, root tests | owner, done ([#1661](https://github.com/JN0V/workline/pull/1661)) |
+          | e1: `internal/kit/` | owner, the first move started now |
+          | [#1652](https://github.com/JN0V/workline/issues/1652) the registry | owner, with e1: assigned to the owner, so the developer does not pick it |
+          | e2 to e9: role code, by size | owner, 8 PRs, after #1652 and #1653 |
+          | e10: `internal/sample`'s per-role draws | owner, 1 PR, after #1648 and all of e |
+
+          ## Overlap closed
+
+          - [#1664](https://github.com/JN0V/workline/pull/1664) and [#1663](https://github.com/JN0V/workline/pull/1663), [#1630](https://github.com/JN0V/workline/issues/1630) built whole, overlap the slices' files: closed without merging, branches kept. [#1630](https://github.com/JN0V/workline/issues/1630) is parked, so the line does not build it whole again. Reversible: reopen them, remove the label.
+
+          ## Estimate
+
+          - **8 to 10 working days** for all moves, if each refine question is answered the same day and the owner labels about 3 times a day. Not 11-19.
+          - Before each owner move is merged: drain and pause pickups (steps 1 and 2 above), 1 to 3 hours a move.
+        author: JN0V
+        insider: true
+        created: '2026-11-18T13:04:30Z'
+        id: '6979380337'
+      - body: |-
+          **workline reviewer**, its spec — 4 findings on the spec, 1 question for a person; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 68295 in, 6327 out (9 calls), of 450000 a run (ai-max-tokens).
+
+          **Holds it from ready**: 2 important findings open, round 2 of 5. Scope, the product owner's: it rewrites it at its next refine. Validation, a person's: the product owner never rewrites it and asks its reporter; a person answers, editing it, or accepts the issue as it reads with `workline:accepted`. The reviewer then reads the spec again.
+
+          | | | Where | Finding |
+          |---|---|---|---|
+          | warns | input-cut | `#1654` | the code the spec names given to the reviewer's agent is cut past code-lines-max (600 lines): 453 of the 31843 lines of the files named given (`roles.go` 19 of 22 lines, `internal/sample/verdict.go` 158 of 739 lines, `docs/adr/0052-v1-0-when-the-core-roles-are-out-of-beta.md` 19 of 200 lines, `defaults/routing.yaml` 7 of 81 lines, `tests/roles_test.go` 25 of 89 lines, and 41 more files); raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+          | warns | out-of-scope | `#1654:24` | Important: Scope omits files the moves touch — Move a asks to change CODEOWNERS and roles/auditor/instruction.md; move c asks for a check in tests/; move b asks for overrides under .workline/roles/. Move e touches the roles' code under internal/builtin, internal/tester and internal/developer. The Scope names none of them, and the 'roles/<name>/code/' target is not in it. Fix: Add CODEOWNERS, .workline/roles/, tests/ checks, internal/builtin/**, internal/developer/**, internal/tester/** to the Scope. (verified, independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | unverifiable | `#1654:14` | Important: Done criterion checks too little — 'every role lives whole' has no test; 'no file under internal/ imports roles/' depends on #1653's check, not built yet, and the Verification does not name it. Fix: Name the command or test that proves both and a list of what whole means. (verified, independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | out-of-scope | `#1654:30` | Nit: Scope names the new registry, which move e says the line builds — The Scope lists internal/contract/registry.go as new, but move e says #1652 (the registry) is the line's, not this spec's. Fix: Remove it from the Scope or say who builds it. |
+          | warns | ambiguous | `#1654:66` | Nit: Vague 'smallest first' and 'quiet moment' — 'smallest' is by what measure? and 'quiet moment' has no definition; builders may order differently. Fix: State the order only, drop the adjective, and define quiet as the drain step. |
+          | warns | findings-capped |  | 2 more findings on the change were not checked nor shown (findings-max 10): fix these, and review again |
+          | warns | finding-judged-no |  | dropped, from the contradicted lens: "Move d said done, but also listed as remaining" at #1654:28 — the judge: the finding is about the spec contradicting itself ('Move d is done and merged' against the 'Move d' section), not about the code, and the TestRoleTopLevelHoldsOnlyWhatTheEngineLoads shown in tests/roles_test.go agrees with the Scope's claim that tests/roles_test.go is already in place. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the contradicted lens: "Move c waits for move d in Move c? Order contradiction" at #1654:88 — the judge: the finding is an inconsistency inside the spec (move d 'Waits for: move c' while Scope says move d is merged), not a contradiction by the code, and the quoted line `fs.ReadDir(workline.Roles, "roles")` in tests/roles_test.go says nothing about move order. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the contradicted lens: "Embed claim: roles.go embeds all:roles" at #1654:76 — the judge: roles.go's '//go:embed all:roles' matches the spec's own Example ('The binary embeds `all:roles`, docs included'), and 'embeds `role.yaml`, `prompts/`, `criteria/` by name' is move c's work still to be built, not a claim about the code today. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the contradicted lens: "Auditor kinds fallback described differently from the code" at #1654:57 — the judge: the spec asks to delete 'the `kinds/` fallback #1649 leaves', a fallback that comes from #1649, a step this move waits for and has not built yet; until then facet()'s read of 'kinds/<kind>.md' at line 118 is the lookup that fallback would be, so the code does not contradict the spec. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the ambiguous lens: "Move b guarded paths and lens override moves unclear" at #1654:67 — the judge: the line 'This repository's own overrides, if any, move to `.workline/roles/<role>/prompts/`' has one reading, and the rest of the spec settles both doubts the finding raises: 'a flat override left there stops it, and `workline doctor` names it' means old flat paths do not keep working, and the 'build, full tests ... green' check plus the 'Waits for #1650, #1651' line mean the code that reads lenses must follow the move. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the unverifiable lens: "Proof thresholds vague" at #1654:80 — the judge: the quoted 'the binary's size drops by about the cases' 3 MB' would fail if the cases were still embedded, and the same Proof's 'the case count is unchanged' is a precise count, so the finding's 'no threshold' only guesses. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+
+          **Questions for a person**
+
+          Not defects, not judged: choices the spec leaves to a person; a reply here is enough, they hold nothing.
+
+          - `#1654:60` (ambiguous): Which fix for the ADR-0052 header: a full stop, or sub-bullets? On: “End the first with a full stop, or make each amender its own sub-bullet.”
+
+          The reviewer never edits the issue nor moves it: the product owner answers, a person decides.
+
+          <!-- workline:spec-review body=c10164ac6456 round=2 open=2 in=Scope,Validation -->
+
+          <!-- workline:sticky=reviewer/spec -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-18T14:21:43Z'
+        id: '6981306474'
+        app: '5138140'
+      - body: |-
+          **workline's line** waits for a person on this issue.
+
+          - **Why**: its question of 2026-11-19 06:53 UTC waits on its reporter: the product owner takes its assumption on 2026-11-20 06:53 UTC (acts.ask.wait: 24 h).
+          - **Next**: its reporter's answer in a comment wakes the product owner.
+
+          **workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). 238.3k fresh tokens spent on it so far. Edited by the engine, not by hand.
+
+          <!-- workline:line-record {"state":"refine","body":"c10164ac6456","labeled":"2026-11-18T14:13:56Z","hops":1,"reached":"refine","spec":"f74e75314f3b","asked":"c10164ac6456","revise":"f74e75314f3b","last-run":{"product-owner":{"state":"refine","body":"c10164ac6456","labels":"-","spec":"f74e75314f3b","given":"docs/spec/layout.md\ninternal/sample/verdict.go\nroles.go\ntests/conformance/chain_test.go","talk":"af9f824f6f71"}},"v":1,"given":"docs/spec/layout.md\ninternal/sample/verdict.go\nroles.go\ntests/conformance/chain_test.go","ran":"2026-11-19T06:51:23Z","spent":{"product-owner":[18730,21365,30904,19901,24052],"reviewer":[49829,73490]},"labels":"-","heard":4,"heard-last":"7001871572"} -->
+
+          <!-- workline:sticky=line/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-18T14:21:45Z'
+        id: '6981307407'
+        app: '5138140'
+      - body: |-
+          @JN0V, to refine this issue: Move d is merged ([#1661](https://github.com/JN0V/workline/pull/1661)). It also lists work already in the tree: `defaults/routing.yaml`, `defaults/ci/` and `tests/roles_test.go` exist, and `tests/conformance/chain_test.go` reads `defaults/ci/`.
+          Could you edit Move d to say what is left, or mark it done?
+          Or accept the issue as it reads with `workline:accepted`.
+
+          <!-- workline:product-owner/ask -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-18T14:23:51Z'
+        id: '6981361174'
+        app: '5138140'
+      - body: 'The step is done: it is all on main (merged in #1661). Answered on the owner''s explicit instruction
+          in a session (2026-11-19 morning CET).'
+        author: JN0V
+        insider: true
+        created: '2026-11-19T06:42:18Z'
+        id: '7001871572'
+      - body: |-
+          @JN0V, thank you; to refine this issue, still: The Done scenario says every role "lives whole" in `roles/<name>/` and no file under `internal/` imports `roles/`. Could you edit it to say what "whole" means for a role, as a list of what it holds? Could you also name the test or command that proves each part? That could be #1653's import check, once built. Or accept the issue as it reads with `workline:accepted`.
+
+          <!-- workline:product-owner/ask=2 -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-19T06:53:02Z'
+        id: '7002056204'
+        app: '5138140'
+      - body: 'Decided by the owner in a session (2026-11-19 morning CET), on an independent analysis: the
+          1.0 threshold "0 suspect docs" applies to user docs, verified before 1.0 after this move of the roles''
+          code, since it changes their source paths (#1873). The specification docs under `docs/spec/` are
+          verified right after 1.0 (#1874).'
+        author: JN0V
+        insider: true
+        created: '2026-11-19T07:46:52Z'
+        id: '7003044053'
+run:
+  role: product-owner
+  event: issue
+  target: issue:1654
+provenance:
+  source: https://github.com/JN0V/workline/issues/1654#issuecomment-7003085464
+  at: '2026-11-19T07:49:07Z'
+  start: '2026-11-19T07:46:53Z'
+output:
+  text: |
+    Labels as the role left them: task, workline:priority/1, workline:to-refine
+
+    ## Its comment
+
+    **The product owner**, on 2026-11-19:
+
+    - Added: —. Changed: Scope. See the issue's edit history.
+    - Asked the reporter again, after their answer, in the comment below.
+    - Asked the reporter again, after their answer, in the comment below.
+
+    ## Its comment
+
+    **workline's line** waits for a person on this issue.
+
+    - **Why**: its question of 2026-11-19 07:49 UTC waits on its reporter: the product owner takes its assumption on 2026-11-20 07:49 UTC (acts.ask.wait: 24 h).
+    - **Next**: its reporter's answer in a comment wakes the product owner.
+
+    **workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). 262.1k fresh tokens spent on it so far. Edited by the engine, not by hand.
+
+    ## Its comment
+
+    @JN0V, thank you; to refine this issue, still: @JN0V, could you edit the Done scenario? Say what "whole" means for a role as a list: `role.yaml`, `prompts/`, `criteria/`, `cases/`, `code/`. Name the test that proves "no file under `internal/` imports `roles/`": #1653's import check. Or accept the issue as it reads with `workline:accepted`.

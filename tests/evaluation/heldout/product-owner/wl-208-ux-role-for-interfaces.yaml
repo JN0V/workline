@@ -1,0 +1,221 @@
+case: product-owner/wl-208-ux-role-for-interfaces
+about: 'JN0V/workline issue #208, a UX role: accessibility gate recipes for three tools, a way for a project
+  to declare its interface, an agent reading screens and flows, an ADR. Its reporter asked the product owner
+  to re-check issues made ready before the line of states. Its question of the day before went unanswered and
+  was taken as an assumption; the spec reviewer then read the spec again, no important finding open. The product
+  owner reads it again.'
+given:
+  clone:
+    repo: JN0V/workline
+    head: 5892e73a9d27b9e13f586510b861ef2cca65fa0c
+  forge:
+    issues:
+    - id: 208
+      title: A UX role for projects with a user interface
+      author: JN0V
+      insider: true
+      labels:
+      - workline:to-refine
+      body: |-
+        workline serves every kind of project, and many have a user interface: a web app, a mobile app, a desktop tool. Nothing on the line looks at it. Accessibility is checked well by tools — axe-core, pa11y, Lighthouse CI, whose `lhci assert` exits non-zero on a failed assertion — but no gate recipe uses them, and what tools cannot judge (a flow against the need, consistency between screens, wording) has no reader. docs/research/roles-panorama.md ("UX and accessibility").
+
+        ### Need
+        For projects with a user interface, a **UX** role: accessibility tools as gate checks (axe-core, pa11y, Lighthouse CI), and, with an agent, a reading of a change's screens and flows against the issue's Need — what a user would miss, where screens disagree, unclear words — as findings that never override the tools' verdict. A project without a user interface does not run it.
+
+        ### Verification
+
+        Conformance cases:
+        - **Declaration:** a project whose `.workline/config.yaml` declares no user interface does not run the UX role, and a project that declares one does.
+        - **Lighthouse CI:** a sample gate with Lighthouse CI blocks a planted page whose accessibility score is under its threshold, and passes a page above it.
+        - **axe-core:** a sample gate with axe-core fails on a planted page with a known violation, such as an image with no text alternative, and passes a clean page.
+        - **pa11y:** a sample gate with pa11y fails on the same planted violation, and passes the clean page.
+        - **Tool not run:** a tool that did not run is an error, never a pass.
+        - **Quotes:** each finding from the agent's reading quotes the screen's text or markup and the issue's Need.
+        - **Disagreeing screens:** on a planted pair of screens that name the same action differently, the agent flags the disagreement.
+        - **Unclear wording:** on a planted screen with an unclear message, the agent flags the wording.
+        - **Tools decide:** with the tools passing, findings from the agent's reading leave the gate's verdict unchanged. With the tools failing, the verdict stays failed whatever the agent finds.
+
+        ### Validation
+        The maintainer runs it on a copy of a real project with a web interface and agrees with its findings.
+
+        ### Scope
+        A new role (roles/ux), gate recipes for accessibility tools, how a project declares its interface and how its screens are reached (a preview URL, a build); an ADR. Roadmap: eighth.
+
+        ## Assumptions
+
+        - Assumption taken on 2026-11-02, the question of 2026-11-01 unanswered after 24 h: A project declares its user interface in `.workline/config.yaml`, and when nothing is declared the UX role is skipped. All three tools get a gate recipe, each proved by a planted violation. The agent's reading only adds findings and never changes the tools' verdict. The roadmap line is dropped.
+
+        🤖 Generated with [Claude Code](https://claude.com/claude-code)
+      comments:
+      - body: |-
+          **The developer** takes this issue: the first ready one nobody took, in the backlog's order. `workline:developing` says so; a person who takes it back removes the label, or assigns themselves.
+
+          - **Why no pull request**: its agent wrote no code within its bounds.
+          - **Next**: the claim is let go 24 hours after it was taken, said here; then the developer may take it again, or a person assigns themselves.
+
+          <!-- workline:developer-act {"act":"pick","at":"b3b9aad761d45128dd92892f8b03c13b33fc9ea7","issue":208,"no-code":true} -->
+
+
+          <!-- workline:sticky=developer/claim -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-10-31T23:46:22Z'
+        id: '6550745689'
+        app: '5138140'
+      - body: |-
+          **workline's line** last woke the product-owner on this issue, in its state refine (2 state steps so far). Edited by the engine, not by hand.
+
+          <!-- workline:line-record {"state":"refine","body":"ef5f9a54f636","labeled":"2026-11-01T07:43:38Z","hops":2,"spec":"5eca7b176107","asked":"ef5f9a54f636","revise":"5eca7b176107"} -->
+
+          <!-- workline:sticky=line/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-10-31T23:46:23Z'
+        id: '6550745810'
+        app: '5138140'
+      - body: |-
+          Product owner: please re-check this issue once, as [#757](https://github.com/JN0V/workline/issues/757) asks. It was made ready before the line of states ([ADR-0059](https://github.com/JN0V/workline/blob/main/docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md)), when ready meant refined, not buildable.
+
+          Read it against today's code, then do one of these:
+
+          - **Stale**: a file, function or need it names is gone or changed, or the code already does it. Propose `unready`, the reason in its `why`.
+          - **Not one developer run's work**: a whole role, several needs, or a try only a person can make. Propose `unready` with why, or `split` it.
+          - **Still current, one run's work**: say so in a `note`, one line. It then goes to its tests (`workline:needs-tests`).
+        author: JN0V
+        insider: true
+        created: '2026-11-01T02:52:28Z'
+        id: '6552548495'
+      - body: |-
+          **The product owner**, on 2026-11-02:
+
+          - Added: —. Changed: Verification. See the issue's edit history.
+          - Assumption taken on #208: A project declares its user interface in `.workline/config.yaml`, and when nothing is declared the UX role is skipped. All three tools get a gate recipe, each proved by a planted violation. The agent's reading onl…
+
+          <!-- What workline knows of this issue, edited by the engine, not by hand.
+          ```yaml
+          sources: [docs/research/roles-panorama.md, docs/adr]
+          confirmed: f506053
+          judged: 5892e73a
+          body: ef5f9a54f636
+          sections:
+              Need: 'For projects with a user interface, a **UX** role: accessibility tools as gate checks (axe-core, pa11y, Lighthouse CI), and, with an agent, a reading of a change''s screens and flows against the issue''s Need — what a user would miss, where screens disagree, unclear words — as findings that never override the tools'' verdict. A project without a user interface does not run it.'
+              Scope: 'A new role (roles/ux), gate recipes for accessibility tools, how a project declares its interface and how its screens are reached (a preview URL, a build); an ADR. Roadmap: eighth.'
+          wrote:
+              Verification: a4a24c82e535
+          answered: 7b6554425a68
+          revised: [Verification]
+          done:
+              - act: unready
+                level: normal
+          did:
+              - act: ready
+                level: normal
+                day: "2026-10-09"
+                line: 'Moved #208 to ready: Its four sections are there: Need, Verification, Validation and Scope. The role is new, so the scope names no existing code. The engine checks it.'
+              - act: unready
+                level: normal
+                day: "2026-11-01"
+                at: e8eeb5d2
+                body: 7b6554425a68
+                line: 'Moved #208 back to refine (workline:ready off, workline:to-refine on; put workline:ready back to undo): This asks for a whole new role (roles/ux), gate recipes for accessibility tools, a way for a project to declare its interface, and an A…'
+              - act: ask
+                level: normal
+                day: "2026-11-01"
+                at: aac27740
+                model: claude:claude-sonnet-5-5
+                body: 7b6554425a68
+                line: Asked the reporter a question, [in this comment](https://github.com/JN0V/workline/issues/208#issuecomment-6555457954).
+              - act: refine
+                level: normal
+                day: "2026-11-02"
+                at: 5892e73a
+                model: claude:claude-sonnet-5-5
+                body: 7b6554425a68
+                line: 'Added: —. Changed: Verification. See the issue''s edit history.'
+              - act: assume
+                level: normal
+                day: "2026-11-02"
+                at: 5892e73a
+                model: claude:claude-sonnet-5-5
+                body: 7b6554425a68
+                line: 'Assumption taken on #208: A project declares its user interface in `.workline/config.yaml`, and when nothing is declared the UX role is skipped. All three tools get a gate recipe, each proved by a planted violation. The agent''s reading onl…'
+          heard: 1
+          rules: 2
+          assumed: 1
+          assumed-at: "2026-11-02T09:23:18Z"
+          told: 1
+          ```
+          -->
+
+          <!-- workline:sticky=product-owner/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-01T03:32:31Z'
+        id: '6552912504'
+        app: '5138140'
+      - body: |-
+          **workline reviewer**, its spec — 1 findings on the spec, 2 questions for a person; lenses: ambiguous, unverifiable, out-of-scope; not asked: contradicted (the spec names no code the repository holds); tokens: 9647 in, 2852 out (4 calls), of 300000 a run (ai-max-tokens).
+
+          No important finding open: the product owner may move it to ready.
+
+          | | | Where | Finding |
+          |---|---|---|---|
+          | warns | unverifiable | `#208:4` | Nit: No case that UX role is skipped without tools or that agent is optional — The Need says 'with an agent' the reading is added, but no case verifies that without an agent the tools still gate alone. Fix: Add a case running the role with no agent and expecting tool verdicts only. |
+          | warns | finding-judged-no |  | dropped, from the ambiguous lens: "Accessibility thresholds and pass criteria undefined" at #208:10 — the judge: 'blocks a planted page whose accessibility score is under its threshold, and passes a page above it' is a test relative to whatever threshold the gate is configured with, so any chosen value builds and tests the same blocking behaviour; the axe-core and pa11y severity question is not in the quoted words, and their cases ('a known violation' versus 'a clean page') pass under any severity policy. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the unverifiable lens: "Agent reading checks are non-deterministic and incomplete" at #208:16 — the judge: the quoted case 'on a planted screen with an unclear message, the agent flags the wording' is a planted-fixture check that would fail if the agent did not read wording, so it can catch the 'unclear words' part of the Need going unmet; the finding's points about model non-determinism and no matching rule are guesses about reliability, not proof that the check cannot tell. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the out-of-scope lens: "Scope omits the files the Verification needs" at #208:23 — the judge: the Scope names 'gate recipes for accessibility tools' and 'how a project declares its interface', which cover the sample gates and the config declaration; the finding also argues from the Verification rather than the Need, and only guesses that tests, docs and gate-runner changes fall outside the Scope. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+
+          **Questions for a person**
+
+          Not defects, not judged: choices the spec leaves to a person; a reply here is enough, they hold nothing.
+
+          - `#208:23` (ambiguous): What exactly does the config declare: a flag, a list of URLs, a build command, or both URL and build? On: “how a project declares its interface and how its screens are reached (a preview URL, a build)”
+          - `#208:23` (out-of-scope): Should the roadmap be changed for this role, or is the line dropped? On: “Roadmap: eighth.”
+
+          The reviewer never edits the issue nor moves it: the product owner answers, a person decides.
+
+          <!-- workline:spec-review body=ef5f9a54f636 round=2 open=0 in= -->
+
+          <!-- workline:sticky=reviewer/spec -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-01T09:17:55Z'
+        id: '6555436939'
+        app: '5138140'
+      - body: |-
+          @JN0V, to refine this issue: The reviewer found three open points in the Need and the Verification. Please answer them:
+          1. How does a project declare that it has a user interface? Name the key in `.workline/config.yaml`. When nothing is declared, is the role skipped (my suggestion) or run?
+          2. The Need names three tools: axe-core, pa11y and Lighthouse CI. The Verification proves only Lighthouse CI. Should each of the other two also have a case where a planted violation fails the gate?
+          3. How do we prove that the agent's reading is useful, not only quoted? For example: a planted page where two screens disagree, a planted unclear wording that must be flagged, and a case where the tools' verdict stays unchanged by the findings.
+          4. The Scope says "Roadmap: eighth". Which file is edited, and how? The Need does not ask for it, so drop it if it is not wanted.
+          5. This covers a whole new role, the gate recipes and an ADR. Should it be split in two: first the accessibility gate recipes with the interface declaration, then the agent's reading of screens and flows?
+
+          <!-- workline:product-owner/ask -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-01T09:20:04Z'
+        id: '6555457954'
+        app: '5138140'
+run:
+  role: product-owner
+  event: issue
+  target: issue:208
+provenance:
+  source: https://github.com/JN0V/workline/issues/208#issuecomment-6552912504
+  at: '2026-11-02T09:26:15Z'
+  start: '2026-11-02T09:25:04Z'
+output:
+  text: |
+    Labels as the role left them: workline:ready
+
+    ## Its comment
+
+    **The product owner**, on 2026-11-02:
+
+    - Added: —. Changed: Verification. See the issue's edit history.
+    - Assumption taken on #208: A project declares its user interface in `.workline/config.yaml`, and when nothing is declared the UX role is skipped. All three tools get a gate recipe, each proved by a planted violation. The agent's reading onl…
+    - Moved #208 to ready: the reviewer read its spec (round 2): no important finding open
+
+    ## Its comment
+
+    **workline's line** last woke the product-owner on this issue, in its state refine (2 state steps so far). Edited by the engine, not by hand.
