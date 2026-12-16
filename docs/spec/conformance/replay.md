@@ -1,5 +1,5 @@
 ---
-sources: [tests/evaluation/replay_test.go, tests/evaluation/free_reviewer_test.go, tests/evaluation/review_test.go#matchDefects, tests/evaluation/summary/main.go#printSets, tests/evaluation/eval_test.go#TestReplay, tests/evaluation/eval_test.go#onDemand, tests/evaluation/eval_test.go#cloneAt, tests/evaluation/eval_test.go#overlay, tests/evaluation/eval_test.go#withProofBudget, tests/evaluation/eval_test.go#issuesAfter, tests/evaluation/eval_test.go#judgeName, tests/evaluation/eval_test.go#keepJudged, tests/evaluation/eval_test.go#keepRun, tests/evaluation/eval_test.go#runChange, tests/evaluation/meaning/main.go, tests/evaluation/findings_test.go, .github/workflows/eval-replay.yml]
+sources: [tests/evaluation/replay_test.go, tests/evaluation/free_reviewer_test.go, tests/evaluation/review_test.go#matchDefects, tests/evaluation/summary/main.go#printSets, tests/evaluation/summary/main.go#replaySets, tests/evaluation/eval_test.go#meaningOnly, tests/evaluation/eval_test.go#TestReplay, tests/evaluation/eval_test.go#onDemand, tests/evaluation/eval_test.go#cloneAt, tests/evaluation/eval_test.go#overlay, tests/evaluation/eval_test.go#withProofBudget, tests/evaluation/eval_test.go#issuesAfter, tests/evaluation/eval_test.go#judgeName, tests/evaluation/eval_test.go#keepJudged, tests/evaluation/eval_test.go#keepRun, tests/evaluation/eval_test.go#runChange, tests/evaluation/meaning/main.go, tests/evaluation/findings_test.go, .github/workflows/eval-replay.yml]
 checked: d8a9bc1c1
 ---
 # Replay set — real misses, played again
@@ -33,6 +33,7 @@ so a change to a role is measured on it before and after.
 | Set | Files | Score |
 |---|---|---|
 | Reviewer misses | `reviewer/<repo>-<n>-*` | recall: points found; unplanted Importants as `extra`, not failed |
+| Reviewer, moved from the held-out set | `reviewer/wl-<n>-*` with a `grade` and no `review` ([moved](heldout.md#moved-to-the-tune-set)) | by meaning, its grade's questions: needs `WORKLINE_JUDGE`; with none, the case is skipped before it plays. Its rows' `measure` reads `graded`: the summary sums them in `reviewer/graded`, apart from the recall of `reviewer/miss` |
 | Reviewer kept catches | `reviewer/kept-*` | a true finding caught then, then fixed: lost cases |
 | Reviewer clean | `reviewer/clean-*` | merged, nobody sent it back: false Importants fail |
 | Documentalist | `documentalist/*` | wrong claims fixed, a true page vouched for; one judge check on false edits |
@@ -164,7 +165,11 @@ go run ./tests/evaluation/summary     # per case and per set, a workline commit 
 - Each run appends a line to `results.tsv`, with its tokens; its
   judge's go apart, in `judge tokens`.
 - `WORKLINE_JUDGE` is needed for the documentalist's judge check and the
-  product owner's questions.
+  product owner's questions. With none, a case whose every check is a
+  judge question is skipped before it plays: its run would score
+  nothing.
+- A case moved from the held-out set keeps its `output`, but its rows
+  are the tune set's: only `TestHeldOut`'s read `heldout` in `measure`.
 - `WORKLINE_EVAL_KEEP=<folder>` keeps what each run left, a folder a
   case and run: the run folders (tasks, answers, calls) and the change
   the role made (`change.diff`): the branches it pushed, then its working
@@ -222,6 +227,11 @@ gh workflow run eval-replay.yml -f ref=<branch|refs/pull/<n>/head|sha> \
   spaces or `;`.
 - `run` names cases as `go test -run` does, in `TestEvaluation`,
   `TestReplay` or `TestHeldOut`; `runs` times each, at most 256 jobs.
+  A case is named by its `case:` line, as its subtest is, not by its
+  file: a case moved from the held-out set may be named apart from its
+  file, when another role's held-out case keeps that name.
+  `TestReplayCasesLoad` checks the plan reads each replay case's name as
+  its subtest's.
   A `|` goes inside one element, as `TestReplay/(developer|reviewer)/`;
   outside parentheses it is refused.
 - A job whose case did not run, pass, fail or skip itself fails: no
@@ -230,6 +240,9 @@ gh workflow run eval-replay.yml -f ref=<branch|refs/pull/<n>/head|sha> \
   holding several hit its 4-hour limit on 2026-12-06, losing the cases
   still running.
 - `parallel` caps the jobs at once, 10 by default.
+- Every job checks out one commit, the one the ref named when the plan
+  ran: a commit landing on a branch during a dispatch, which runs for
+  hours, is not measured, and splits no run.
 - Each job's artifact holds its `results.tsv` lines and its log; the
   runs kept too when the branch reads `WORKLINE_EVAL_KEEP`,
   `WORKLINE_EVAL_FINDINGS` or `WORKLINE_FREE_TRANSCRIPTS`.

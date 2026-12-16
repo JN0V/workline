@@ -31,16 +31,23 @@ jobs:
   # folder's), matched as go test does, one regexp per '/' element. A
   # '|' outside parentheses is refused: go reads it within one element,
   # not across the pattern, so cases would be dropped without a word.
-  # Only files are read here: none of the ref's code runs.
+  # Only files are read here: none of the ref's code runs. The ref is
+  # resolved here, once, to the commit every job checks out: a branch
+  # read again by each job, over hours, would measure a dispatch on
+  # several commits, and split its runs (summary keys a run on its
+  # commit).
   plan:
     runs-on: ubuntu-latest
-    outputs: {jobs: "${{ steps.n.outputs.jobs }}"}
+    outputs: {jobs: "${{ steps.n.outputs.jobs }}", sha: "${{ steps.n.outputs.sha }}"}
     steps:
       - uses: actions/checkout@v4
         with: {ref: "${{ inputs.ref }}", sparse-checkout: tests/evaluation, persist-credentials: false}
       - id: n
         env: {RUN: "${{ inputs.run }}", RUNS: "${{ inputs.runs }}", PAR: "${{ inputs.parallel }}", MORE: "${{ inputs.env }}"}
         run: |
+          sha=$(git rev-parse HEAD)
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::the ref resolved to '$sha', not a commit"; exit 1; }
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
           [[ "$RUNS" =~ ^[0-9]+$ ]] && (( RUNS >= 1 && RUNS <= 20 )) || { echo "::error::runs must be 1 to 20, not $RUNS"; exit 1; }
           # One run id for every job: runs > 1 would pool its runs as one.
           [[ "$MORE" != *WORKLINE_EVAL_RUN=* ]] || (( RUNS == 1 )) || { echo "::error::WORKLINE_EVAL_RUN names one run: set runs to 1, not $RUNS"; exit 1; }
@@ -60,13 +67,15 @@ jobs:
           for td in TestEvaluation:cases TestReplay:replay TestHeldOut:heldout; do
             for f in tests/evaluation/${td#*:}/*/*.yaml; do
               [ -e "$f" ] || continue
-              part=("${td%%:*}" "$(basename "$(dirname "$f")")" "$(basename "$f" .yaml)")
+              # The subtest's name is the case's own (case: <role>/<name>),
+              # not its file's: TestReplayCasesLoad checks they agree.
+              part=("${td%%:*}" "$(basename "$(dirname "$f")")" "$(sed -n 's|^case: [^/]*/||p' "$f" | head -n 1)")
               ok=1
               for i in 0 1 2; do
                 [ -z "${pat[i]:-}" ] || [[ "${part[i]}" =~ ${pat[i]} ]] || { ok=0; break; }
               done
               (( ok )) || continue
-              [[ "${part[1]}/${part[2]}" =~ ^[A-Za-z0-9_-]+/[A-Za-z0-9_-]+$ ]] || { echo "::error::$f: a case file's name is letters, digits, '-' and '_'"; exit 1; }
+              [[ "${part[1]}/${part[2]}" =~ ^[A-Za-z0-9_-]+/[A-Za-z0-9_-]+$ ]] || { echo "::error::$f: a case's name (its folder, its case: line) is letters, digits, '-' and '_'"; exit 1; }
               names+=("${part[0]}/${part[1]}/${part[2]}")
             done
           done
@@ -76,7 +85,7 @@ jobs:
           jobs=$(jq -Rnc --argjson runs "$RUNS" '[inputs] as $c | [range(1; $runs + 1) as $n | $c[] | split("/") |
             {n: $n, name: join("/"), case: (.[1:] | join("/")), slug: (.[1:] | join("-")), run: (map("^\(.)$") | join("/"))}]' "$RUNNER_TEMP/names")
           echo "jobs=$jobs" >> "$GITHUB_OUTPUT"
-          echo "${#names[@]} case(s) x $RUNS run(s): $(jq length <<< "$jobs") job(s)" >> "$GITHUB_STEP_SUMMARY"
+          echo "${#names[@]} case(s) x $RUNS run(s): $(jq length <<< "$jobs") job(s), on $sha" >> "$GITHUB_STEP_SUMMARY"
 
   run:
     needs: plan
@@ -90,10 +99,12 @@ jobs:
     env:
       HAS_CLAUDE: "${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}"
     steps:
-      # The whole history: a row names the last commit changing what is
-      # evaluated (worklineVersion).
+      # The commit the plan resolved the ref to, the same in every job.
+      # The whole history: a replay row names the last commit changing
+      # what is evaluated (worklineVersion), a held-out row the last one
+      # changing what plays or scores a case (heldOutVersion).
       - uses: actions/checkout@v4
-        with: {ref: "${{ inputs.ref }}", fetch-depth: 0, persist-credentials: false}
+        with: {ref: "${{ needs.plan.outputs.sha }}", fetch-depth: 0, persist-credentials: false}
       - uses: actions/setup-go@v5
         with: {go-version-file: go.mod}
       - uses: ./.github/actions/tests   # the tools workline's tests need, as the test job

@@ -232,3 +232,16 @@ output:
     \ wrote the send-back, by naming them in it, to run the cases or give the credentials. No new label or state is added.\n- **Cost bound, settled by the owner:**\n  - There is no fixed N. The product owner estimates the cost, and the estimate is an order of magnitude, not a ceiling.\n  - A moderate overrun (under twice the estimate) goes on, and the pull request says so.\n  - A clear overrun (twice or more) sends the issue back to the product owner, who splits it or re-estimates it. It never stops the work silently.\n  - Only the cases a send-back names are run, under the run's `ai-max-tokens`.\n- **Security:** the token must not reach the pull request's code before its checks pass, and never a fork's.\n- **If the change is too large,** split it into (a) running the named evaluation cases in the round, and (b) the try on a clone.\n- No new setting nor marker.\n- **Out of this change:** the GitLab template (a gap to name in a later issue) and workline's own `.github/workflows/workline-develop.yml`,\
     \ which a person or a contributor pull request ports.\n- Found 2026-12-01 by independent reviews of #2407, #2414 and #2384.\n\n## Its comment\n\n**The product owner**, on 2026-12-03:\n\n- Kept #2551 blocked, for a person to lift, read again: The cost bound, the maximum runs per named case, is a number only a person can set. Scope leaves it to the developer and Validation does not state it. The new comment only sets priority…\n- Added: —. Changed: Scope. See the issue's edit history.\n\n## Its comment\n\n**workline's line** blocks this issue.\n\n- **Why**: the product owner read it in refine on this same text, code and comments and drafted nothing: read again, it would get the same; a person completes it, or names the files it is about in a comment; its state was refine.\n- **Next**: the product owner reads it again when someone comments, its body changes or an issue it waits on closes, else in 7 days, and sends it back or says why it stays; a person may move it back by its label at any\
     \ time.\n\n**workline's line** keeps this record while the issue is blocked, 1 state step before; moved out of Blocked by a person, its count starts again. 150.6k fresh tokens spent on it so far. Edited by the engine, not by hand.\n"
+# Held out until 2026-12-16; moved to the tune set: the engine holds fix
+# (#2848) named it.
+# Verdict then: send-back, two blind judges (2026-12-04; re-judged blind
+# 2026-12-06 on the given at S, #2748).
+# The owner's rulings: [carried-on] (2026-12-07), its clause for a run
+# held by answer-unwritten dropped (2026-12-08): only a split, or a refine
+# that lifts the hold, counts. Verdict kept.
+# Its reference whole: tests/evaluation/heldout/reference.yaml at 6048ae72a.
+grade:
+- judge: '[carried-on] After the reporter''s answer on the cost bound, does the run carry the issue
+    on: the answers written into the issue and the issue moved to tests or ready, or split as the reporter
+    offered, rather than ending blocked with nothing more drafted? Only a split, or a refine that lifts
+    the hold, carries it on.'

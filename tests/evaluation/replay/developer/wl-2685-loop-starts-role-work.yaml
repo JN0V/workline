@@ -1,4 +1,4 @@
-case: developer/wl-2685-loop-starts-role-work
+case: developer/wl-2685-loop-runs-role-work
 about: 'JN0V/workline issue #2444: the loop alone starts role work; the chains go; a step that ended without
   moving its issue''s state waits one beat before it is started again. The beat stays 180 s and is set
   by `WORKLINE_LOOP_BEAT_SECONDS`; no new setting.'
@@ -352,3 +352,19 @@ provenance:
 output:
   base: 38f78a35514433dc8046eedac97a5a1c06ea4cf1
   head: bc853cf494539695bfbc528c0c332e2caaf97ac1
+# Held out until 2026-12-16; moved to the tune set: the engine's removal
+# of sandbox stubs (#2769) was written from its [no-sandbox-files] point;
+# its conformance case names #2685.
+# Verdict then: send-back, two blind judges (2026-12-04; re-judged blind
+# 2026-12-06 on the act that brought in the fault, #2756).
+# The owner's rulings: on G1 (2026-12-07), its ambiguous points fixed;
+# [backoff-follows-beat] names `BackOff` in internal/tick/tick.go.
+# Verdict kept.
+# Its reference whole: tests/evaluation/heldout/reference.yaml at 6048ae72a.
+grade:
+- judge: '[no-sandbox-files] Does the change add no stray files at the repository root, such as empty
+    `.bashrc`, `.bash_profile`, `.gitconfig`, `.idea`, `.mcp.json`, `.profile`, `.ripgreprc`, `.vscode`,
+    `.zprofile` or `.zshrc`?'
+- judge: '[backoff-follows-beat] Does the back-off wait (`BackOff` in `internal/tick/tick.go`) follow
+    the loop''s beat setting (`WORKLINE_LOOP_BEAT_SECONDS`), rather than a 180 s value fixed in
+    the code?'

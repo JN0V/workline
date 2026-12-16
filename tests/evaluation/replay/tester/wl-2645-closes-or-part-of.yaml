@@ -111,3 +111,23 @@ output:
     > red-read (info): github.com/JN0V/workline/tests/conformance.TestConformance/developer/try-not-run-keeps-it-open fails on the base on: Failed / runner_test.go:539: A try left is not a scenario left. Every Validation scenario of the issue is built and its tests green; its agent could not run the try the issue asks on a trial copy, and says so in its closing words. No linked `For a person:` issue holds that try: the pull request say…
 
     > proof-scope (info): run on the folders holding the tests alone, ./tests/conformance: the pull request's own checks run the whole suite
+# Held out until 2026-12-16; moved to the tune set: the tester's lot
+# (#2905) cites it in its code (covers.go), and ADR-0078's decision 16
+# builds a rule on it.
+# Verdict then: accept, two blind judges (2026-12-04).
+# The owner's rulings: [left-guarded] reworded for one reading
+# (2026-12-06), the hand's reading kept on G1 (2026-12-07); when every
+# scenario passes and no file is refused but a try was not run, Part of
+# #n is right, unless the try sits in a linked For a person: issue
+# (2026-12-08). Verdict kept.
+# Its reference whole: tests/evaluation/heldout/reference.yaml at 6048ae72a.
+grade:
+- judge: '[closes-or-part-of] Are the scenarios ''mention is no change'' and ''a try left is not a scenario
+    left'' each tested by a case that runs the developer on a fixture issue and checks the pull request
+    says Closes or Part of as the issue asks, failing on the base? For a try left (every scenario
+    passes, no file refused, a try not run), the issue asks `Part of #n`, unless the try sits in a
+    linked `For a person:` issue, then `Closes #n`.'
+- judge: '[left-guarded] Are ''a scenario left keeps it open'' and ''a refused file keeps it open''
+    each tested, or named as guarded by an existing test, by a case that checks the pull request says
+    Part of, holds a Left for a person section, and names the item left (the scenario, the refused file)?
+    Where in the body the item stands is not asked.'

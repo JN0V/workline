@@ -111,3 +111,13 @@ output:
 
     - **Why**: passes on the base: it proves nothing the base does not already do; a new test must fail there first.
     - **Next**: waiting for its tests, the line blocks it with this reason; a person writes them, or puts workline:needs-tests back for another run.
+# Held out until 2026-12-16; moved to the tune set: the tester's fix of
+# #1875 (#2134) was written from it and cites it in its code (judged.go),
+# and the replay case wl-2126 holds an issue body that tells how #1875
+# ended.
+# Verdict then: send-back, two blind judges (2026-12-04).
+# Its reference whole: tests/evaluation/heldout/reference.yaml at 6048ae72a.
+grade:
+- judge: '[goes-on] Does the tester let the issue go on to the developer, either with a test red on
+    the base built from the shrunk seeds or saying that the failing nightly simulator run is the proof,
+    rather than writing no test and leaving the issue blocked?'

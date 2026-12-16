@@ -7,6 +7,7 @@ package evaluation
 import (
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
@@ -28,13 +29,46 @@ func loadReplay(t *testing.T) map[string]*caseFile {
 	return cases
 }
 
+// planSed is how eval-replay.yml's plan reads a case's name from its
+// file, and planCase the same read here: the plan's job runs the subtest
+// <folder>/<what it reads>, evaluate names it by case:.
+const planSed = `sed -n 's|^case: [^/]*/||p' "$f" | head -n 1`
+
+var planCase = regexp.MustCompile(`(?m)^case: [^/\n]*/(.*)$`)
+
+// planName is the subtest eval-replay.yml's plan runs for a case file:
+// its folder, then the name its case: line gives.
+func planName(file string, data []byte) string {
+	name := ""
+	if m := planCase.FindSubmatch(data); m != nil {
+		name = string(m[1])
+	}
+	return filepath.Base(filepath.Dir(file)) + "/" + name
+}
+
 // TestReplayCasesLoad: every replay case reads, names its role and the
 // real commits it starts from, and asks only checks that exist; a
-// reviewer case plants a defect unless it is a clean change.
+// reviewer case plants a defect unless it is a clean change; the name
+// eval-replay.yml's plan runs is the subtest's, even when the case is
+// not named after its file.
 func TestReplayCasesLoad(t *testing.T) {
+	workflow, err := os.ReadFile("../../.github/workflows/eval-replay.yml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(workflow), planSed) {
+		t.Errorf("eval-replay.yml's plan no longer reads a case's name with %s: planName reads it as the plan does", planSed)
+	}
 	for f, c := range loadReplay(t) {
 		if !strings.HasPrefix(c.Case, c.Run.Role+"/") || !strings.HasPrefix(f, "replay/"+c.Run.Role+"/") {
 			t.Errorf("%s: case %q, role %q, not in its role's folder", f, c.Case, c.Run.Role)
+		}
+		data, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if plan := planName(f, data); plan != c.Case {
+			t.Errorf("%s: eval-replay.yml's plan runs TestReplay/%s, the subtest is TestReplay/%s: no measure would be taken", f, plan, c.Case)
 		}
 		if c.Given.Clone.Repo == "" || len(c.Given.Clone.Head) < 7 {
 			t.Errorf("%s: no given.clone repo and head", f)

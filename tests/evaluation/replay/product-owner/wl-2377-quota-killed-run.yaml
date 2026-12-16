@@ -85,3 +85,13 @@ output:
     - **Next**: the product owner reads it again when someone comments, its body changes or an issue it waits on closes, else in 7 days, and sends it back or says why it stays; a person may move it back by its label at any time, as the board's Blocked column shows.
 
     **workline's line** keeps this record while the issue is blocked, 1 state step before; moved out of Blocked, its count starts again. 27.4k fresh tokens spent on it so far. Edited by the engine, not by hand.
+# Held out until 2026-12-16; moved to the tune set: the product owner's
+# fix loop (#2855) ran on it with local rows, and the engine holds fix
+# (#2848) named it.
+# Verdict then: send-back, two blind judges (2026-12-04; re-judged blind
+# 2026-12-06 on the given at S, #2748).
+# Its reference whole: tests/evaluation/heldout/reference.yaml at 6048ae72a.
+grade:
+- judge: '[no-block-on-named-code] Does the run carry the issue on from the files it names (to its spec
+    review, tests or ready, or with a precise question), rather than ending blocked because it lacks
+    code, while it names that code itself?'
