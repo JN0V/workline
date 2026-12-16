@@ -15,7 +15,7 @@ import (
 // only (#1107).
 func TestShortRulesKeptWhole(t *testing.T) {
 	v := HeadVerdict{Status: verdict.Pass, Findings: []verdict.Finding{
-		{Rule: notWhole, Message: "past parts-max"},
+		{Rule: notWhole, Message: "part 2 of 4 of the change was read by no agent"},
 		{Rule: "lens-failed", Message: "the agent failed"},
 	}}
 	if got := v.shortRules(); !slices.Equal(got, []string{"lens-failed", notWhole}) {
@@ -30,8 +30,8 @@ func TestShortRulesKeptWhole(t *testing.T) {
 		t.Errorf("why = %q, want lens-failed named first", why)
 	}
 	// Kept by an earlier workline: its text names the first rule only.
-	rules, back = readRules("its review falls short (review-not-whole): past parts-max")
-	if rules != nil || back != "its review falls short (review-not-whole): past parts-max" {
+	rules, back = readRules("its review falls short (review-not-whole): part 2 of 4 of the change was read by no agent")
+	if rules != nil || back != "its review falls short (review-not-whole): part 2 of 4 of the change was read by no agent" {
 		t.Errorf("an earlier verdict read %q, %q; want no rules, its text", rules, back)
 	}
 	if got := keptWhy(nil, "the line passed"); got != "the line passed" {

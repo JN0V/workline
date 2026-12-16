@@ -965,7 +965,7 @@ fact	internal/line/landing/merge.go	weigh	"from a fork: the line kept no verdict
 fact	internal/line/landing/merge.go	weigh	"its comments could not be read, so a person's may wait: nothing merges, auto-merge stays off: "
 fact	internal/line/landing/merge.go	weigh	"its head's checks could not be read, only the line's verdict counts: "
 fact	internal/line/landing/merge.go	weigh	"its head's verdict passed"
-judgement	internal/line/landing/merge.go	weigh	"its review is not whole, the change too large for the reviewer's parts or its tokens; `%s`: %s, whose reading stands for the reviewer's"
+judgement	internal/line/landing/merge.go	weigh	"its review is not whole, a part of the change no agent read; `%s`: %s, whose reading stands for the reviewer's"
 fact	internal/line/landing/merge.go	weigh	"its state could not be read, left as it is: "
 fact	internal/line/landing/merge.go	weigh	"labelled `%s` by %s, who may not push nor merge here: no reading, only %s's yes counts"
 fact	internal/line/landing/merge.go	weigh	"labelled `%s` by %s, who may not push nor merge here: no yes, nothing turned on"
