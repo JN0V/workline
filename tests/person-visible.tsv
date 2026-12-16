@@ -140,7 +140,7 @@ question	internal/runner/agent/prompt.go	Prompt	"`[]` when you propose nothing b
 question	internal/runner/agent/prompt.go	refusedAnswerMax	"The answer that was refused, as you gave it:\n\n"
 question	internal/runner/agent/prompt.go	refusedAnswerMax	"[cut here: too long to give back whole]"
 question	internal/runner/agent/prompt.go	refusedAnswerMax	"\n[cut here: too long to give back whole]"
-fact	internal/runner/agent/seen.go	Notice	"%s %q is now answered by %s, no longer %s (seen since %s): the evaluation's scores were earned by the old one — run it"
+fact	internal/runner/agent/seen.go	Notice	"%s %q is now answered by %s, no longer %s (seen since %s): workline's evaluation scores were earned with the old model; results may differ until workline's evaluation runs again on the new one"
 fact	internal/line/issue/record/assume.go	Say	"until it is answered"
 fact	roles/product-owner/code/acts/assume.go	WithAnswered	"%s%s on %s: their answer stands over it."
 fact	roles/product-owner/code/acts/assume.go	assumable	"; its drafts are taken as assumptions from %s, with no answer (acts.ask.wait %s)"
