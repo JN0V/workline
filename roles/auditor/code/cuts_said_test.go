@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/JN0V/workline/internal/base/intent"
 )
 
 // Files past the share are named, their quotes still found: Given two
@@ -42,5 +44,51 @@ func TestCutDiffSaysItsCut(t *testing.T) {
 	long := strings.Repeat("+x\n", diffChars)
 	if got := cutDiff(long); !strings.Contains(got, "(cut: the diff takes more than") || len(got) > diffChars+100 {
 		t.Errorf("cut diff of %d characters", len(got))
+	}
+}
+
+// A quote past the diff's cut is found, whatever the act: Given a
+// curator's removal whose diff is longer than its judge reads, When the
+// judge quotes a line past the cut, Then the quote is found and the act
+// is false.
+func TestQuotePastTheDiffCutFound(t *testing.T) {
+	repo := t.TempDir()
+	run := func(args ...string) string {
+		t.Helper()
+		cmd := exec.Command("git", append([]string{"-C", repo, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "core.hooksPath=/dev/null"}, args...)...)
+		cmd.Env = append(os.Environ(), "GIT_CONFIG_GLOBAL=/dev/null", "GIT_CONFIG_NOSYSTEM=1")
+		out, err := cmd.CombinedOutput()
+		if err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, out)
+		}
+		return strings.TrimSpace(string(out))
+	}
+	write := func(text string) {
+		t.Helper()
+		if err := os.WriteFile(filepath.Join(repo, "a_test.go"), []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	run("init", "-q")
+	write("package a\n")
+	run("add", ".")
+	run("commit", "-qm", "base")
+	write("package a\n" + strings.Repeat("// filler line of the test file\n", diffChars/20) + "// the last test kept\n")
+	run("commit", "-qam", "test: curate")
+	rd := &reader{o: Options{Repo: repo}}
+	m := &material{holds: "true"}
+	if said := rd.testerMaterial(&Act{Kind: "removal", Ref: "!7", Commit: run("rev-parse", "HEAD"), tester: &testerAct{body: "proof"}}, m); said != "" {
+		t.Fatal(said)
+	}
+	if d := m.find("diff"); d == nil || strings.Contains(d.text, "the last test kept") || !strings.Contains(d.full, "the last test kept") {
+		t.Fatalf("the diff item: %+v", d)
+	}
+	a := &Act{}
+	settle(a, m, []intent.Intention{
+		{Kind: "claim", Value: map[string]any{"source": map[string]any{"path": "diff", "quote": "the last test kept"}}},
+		{Kind: "note", Value: "false: it keeps one"},
+	})
+	if a.Verdict != "false" {
+		t.Errorf("a quote past the cut: %s %q, unproven %+v", a.Verdict, a.Why, a.Unproven)
 	}
 }

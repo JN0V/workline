@@ -462,11 +462,16 @@ func (rd *reader) rewrite(a *Act, m *material) string {
 		return fmt.Sprintf("the diff of %s cannot be read", a.Ref)
 	}
 	text := strings.TrimSpace(strings.Join(keep, "\n"))
-	// The judge reads the diff cut; a quote is looked for in it whole.
-	m.items = append(m.items, item{name: "message", text: text, full: text}, item{name: "diff", text: cutDiff(diff), full: diff})
+	m.items = append(m.items, item{name: "message", text: text, full: text}, diffItem(diff))
 	m.act = fmt.Sprintf("The message of commit %s, which the committer rewrote.", a.Ref)
 	m.author, m.acted = actedBy(a.By)
 	return ""
+}
+
+// diffItem is an act's diff: cut as its judge reads it, a quote looked
+// for in it whole.
+func diffItem(diff string) item {
+	return item{name: "diff", text: cutDiff(diff), full: diff}
 }
 
 // cutDiff is a diff as its judge reads it: at most diffChars characters.
