@@ -10,7 +10,9 @@ import (
 type Refusal struct {
 	File string `json:"file"`
 	Rule string `json:"rule"`
-	// Detail is why the bounds could not be read, for bounds-unread.
+	// Detail is why the bounds could not be read, for bounds-unread;
+	// for steering-file, the CODEOWNERS rule that gives every file an
+	// owner, "" when none does.
 	Detail string `json:"detail,omitempty"`
 	// Diff is the refused change as its agent wrote it, a file only a
 	// person changes: posted for them inert, never applied, never kept

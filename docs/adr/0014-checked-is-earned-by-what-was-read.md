@@ -15,7 +15,7 @@
 ## Context
 
 The documentalist's fixes, reviewed against the code
-([documentalist-fixes-reviewed.md](../research/documentalist-fixes-reviewed.md)),
+([documentalist-fixes-reviewed.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/documentalist-fixes-reviewed.md)),
 fail in two distinct ways:
 
 - **An unearned `checked`.** Five DomoticsCore docs (six when accepted:
@@ -143,7 +143,7 @@ d890be5, five runs on Sonnet over the held-out set: nothing false
 vouched for, nothing true removed, every count off reported, the right
 fixes made, +5.7% tokens a judged doc on the first night. Steps 0 to 2
 are accepted; the weekly sample starts with the release
-(roles/documentalist/docs/tried.md, 2026-10-02).
+([roles/documentalist/docs/tried.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/documentalist/docs/tried.md), 2026-10-02).
 
 ## Amendment (2026-10-01)
 
@@ -163,7 +163,7 @@ are accepted; the weekly sample starts with the release
   correction; none needed the person. d38a0e4 was wrong in fact, but
   nothing in its tree contradicted it: a race between branches, not a
   misreading, and not an evaluation case
-  (docs/research/documentalist-fixes-reviewed.md).
+  ([docs/research/documentalist-fixes-reviewed.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/documentalist-fixes-reviewed.md)).
 
 ## Amendment (2026-10-02)
 
@@ -180,7 +180,7 @@ are accepted; the weekly sample starts with the release
 ## Amendment (2026-10-15): what step 3 left
 
 Decided on [#106](https://github.com/JN0V/workline/issues/106), for the gaps
-[step 3](../research/documentalist-fixes-reviewed.md#replayed-with-a-real-agent-adr-0014-step-3) left:
+[step 3](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/documentalist-fixes-reviewed.md#replayed-with-a-real-agent-adr-0014-step-3) left:
 
 - **Built**: a part's support quoted from a comment only is no support
   (step 2's rule, in parts): it neither settles nor disputes another
@@ -285,7 +285,7 @@ header ([gardening](../../roles/documentalist/docs/gardening-split.md)).
 ## Not decided here
 
 New code no doc describes (today silently ignored unless `documented` is
-set) is its own decision, in docs/BACKLOG.md: deriving `documented` from the
+set) is its own decision, in [docs/BACKLOG.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/BACKLOG.md): deriving `documented` from the
 declared sources is circular, and it costs an agent call per file added; it
 starts without AI, by folder.
 

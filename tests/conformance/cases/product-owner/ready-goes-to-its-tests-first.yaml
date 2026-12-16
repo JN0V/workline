@@ -8,6 +8,9 @@ about: >
 given:
   repo: backlog
   config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
     routing: {events: {schedule: [product-owner], issue: [tester, developer]}}
   forge:
     issues:

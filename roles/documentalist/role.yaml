@@ -71,12 +71,20 @@ settings:
   propagation:
     - {from: code, to: "docs/tech/**", when: now}
     - {from: "docs/tech/**", to: "docs/product/**", when: schedule}
+  # Sizes are indicators, not limits; the key keeps its name, `budgets`,
+  # which a project's config sets. Past one, the page or the set is asked
+  # what its reader needs, and the answer is a judgement: leave it (say
+  # why), cut, delete, regroup, or split for a reader's reason. Today the
+  # finding asks the question, but gardening proposes a split only, and
+  # refuses one that leaves the page past its size or a part under
+  # `page-words`: planned before 1.0, a size task with the five answers
+  # replaces the split and its refusals.
   budgets:
-    doc-lines: 200                   # above it: split into linked pages, don't compress
-    section-words: 400
-    page-words: 80                   # the fewest a page a split creates holds: smaller is fragmentation
-    folder-lines: 2000
-    root-agent-file-lines: 200       # AGENTS.md / CLAUDE.md: a routing file, not a dump
+    doc-lines: 200                   # a page seems too big
+    section-words: 400               # a section seems too big
+    page-words: 80                   # a page seems too small; today a split leaving a part under it is refused
+    folder-lines: 2000               # a folder's pages seem too many together
+    root-agent-file-lines: 200       # AGENTS.md / CLAUDE.md seem to hold what they could route to
   freshness:                         # on schedule: a doc confirmed longer ago is stale
     stale-after-days: 180
   # Whether the user pages serve their reader, beside whether they are true
@@ -89,8 +97,10 @@ settings:
     navigation: ["README.md"]        # where a reader starts; every user page is reached from one
     flow: []                          # pages explaining a flow, which need a diagram
     flow-headings: ["how it works"]   # a heading holding one, as words, any case, explains a flow too; in the docs' language
-    paragraph-words: 80               # a paragraph, or a list item, over it is a wall of prose
-    cell-words: 30                    # a table cell holds one short sentence and a link
+    # Indicators, like the sizes above: past one, the finding asks whether
+    # its reader takes it in; the answer is a judgement.
+    paragraph-words: 80               # a paragraph, or a list item, seems too long to read at once
+    cell-words: 30                    # a table cell seems too long to read across
     # What counts as a decision or issue named in prose, in the project's own
     # naming, as regular expressions (docs/checks-docs.md, "Docs for their
     # reader"). Empty: ADR-<n> and #<n>. Set, they replace both, e.g. on
@@ -152,7 +162,7 @@ settings:
   # (about four a token; characters, as the engine measures a task before the
   # call). Higher, more docs can be vouched for, and each costs more tokens,
   # every night when gardening: on the six public repositories probed, 0 to
-  # 33% of docs fit 20,000 (docs/research/documentalist-genericity.md). The
+  # 33% of docs fit 20,000 (https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/documentalist-genericity.md). The
   # task grows by as much as the setting does; past the context budget, the
   # engine reads it in parts. Past it, a doc is judged in parts (below).
   whole-chars: 20000

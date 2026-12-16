@@ -16,6 +16,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/doclink"
 	"github.com/JN0V/workline/internal/base/tools"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/machine/hooks"
@@ -188,10 +189,10 @@ func Run(a Answers, m Machine) error {
 		_, _ = fmt.Fprintln(m.Out, "  "+d)
 	}
 	if err != nil && forge.Forbidden(err) {
-		return fmt.Errorf("GitLab's issue webhook: %s; creating it needs a Maintainer's token (docs/gitlab-trigger.md)", forge.Said(err))
+		return fmt.Errorf("GitLab's issue webhook: %s; creating it needs a Maintainer's token (%s)", forge.Said(err), doclink.URL(doclink.GitLabHook))
 	}
 	if err != nil {
-		return fmt.Errorf("GitLab's issue webhook: %s (docs/gitlab-trigger.md)", forge.Said(err))
+		return fmt.Errorf("GitLab's issue webhook: %s (%s)", forge.Said(err), doclink.URL(doclink.GitLabHook))
 	}
 	if len(did) == 0 {
 		_, _ = fmt.Fprintln(m.Out, "  GitLab's issue webhook is already set up")

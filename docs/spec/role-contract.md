@@ -30,7 +30,7 @@ roles/<name>/
   criteria/*.md     optional: what a well-done act of each kind is; the auditor's criteria/<role>/*.md win
   tasks/*.md        optional: a kind of task's own instruction (model.tasks)
   skills/<n>/SKILL.md  optional: the role's own copy of a shared skill (see "Shared skills")
-  docs/             about the role, never loaded: reference pages, status.md, tried.md (archived)
+  docs/             about the role, never loaded: reference pages, status.md
 ```
 
 - The top level holds README.md and what the engine loads, nothing else.
@@ -462,7 +462,7 @@ token), **apply** (trusted, no AI key).
    whose commands all fail ([#900](https://github.com/JN0V/workline/issues/900),
    [#906](https://github.com/JN0V/workline/issues/906)).
    It runs apart from a Claude Code session it may be started from: that session's variables are dropped
-   ([measured](../research/claude-session-env.md)). A `cmd:` agent is not
+   ([measured](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/claude-session-env.md)). A `cmd:` agent is not
    sandboxed, so read-only is its command's promise, not the engine's.*
 4. **Check — `post`.** Reads `in/` and, if present, `out/intentions.yaml`.
    Writes `out/verdict.yaml`. It guards what the AI must not decide (for

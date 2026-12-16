@@ -13,7 +13,7 @@ import (
 // `docs/`, is a code folder's or file's. A proposal for a person, never
 // written: on six public repositories it matched 335 of backstage's 524
 // docs (named after its plugins), and 0 to 6 elsewhere
-// (docs/research/documentalist-genericity.md).
+// (https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/documentalist-genericity.md).
 
 // vagueStems say nothing of what a doc describes: its folder does.
 var vagueStems = map[string]bool{"index": true, "readme": true, "overview": true, "intro": true,
@@ -82,7 +82,8 @@ func hidden(f string) bool {
 
 // byName proposes a doc's sources: its stem, then each folder holding it
 // up to a `docs` or `doc` folder, matched to the code of that name, the
-// shallowest; nil when none matches, or more than three are as shallow.
+// shallowest, each of them however many are as shallow: a proposal a
+// person reviews; nil when none matches.
 func byName(doc string, code map[string][]string) []string {
 	var names []string
 	stem := strings.TrimSuffix(path.Base(doc), path.Ext(doc))
@@ -110,9 +111,6 @@ func byName(doc string, code map[string][]string) []string {
 			case d == best:
 				out = append(out, c)
 			}
-		}
-		if len(out) > 3 {
-			return nil
 		}
 		sort.Strings(out)
 		return out

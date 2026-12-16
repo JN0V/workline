@@ -1,6 +1,10 @@
 case: product-owner/capped-ask-asked-at-the-next-run
 about: "Four questions decided in a run with ask at most 3 a run: three are asked; the fourth is the role's to ask later, never a proposal to a person — no label, nothing proposed on the issue, not among those waiting on a person —, and its issue is read again first at the next run, which asks it (#430)."
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

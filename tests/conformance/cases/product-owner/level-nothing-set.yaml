@@ -1,11 +1,17 @@
 case: product-owner/level-nothing-set
-about: "No `autonomy` anywhere (ADR-0060, §3): the product owner runs at its role's default, normal, as before, and its task says the level is the role's default."
+about: "No `autonomy` anywhere (ADR-0060, §3; #3024): the product owner runs at its role's default, cautious, and its task says the level is the role's default, so a team that turns it on reads its proposals before it acts alone. Its Need and Validation drafts and its `ready` are proposed on the issue; it writes only the Scope the code shows, the person's text left as written."
 given:
   repo: backlog
   forge:
     issues:
-      - {id: 7, title: "Export drops the last row", body: "Every CSV file: the export drops the last row.", labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: 0000000\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
-run: {role: product-owner, event: schedule, ai: fake:proposes-nothing}
+      - {id: 9, title: "Rows lost", body: "Some rows are lost.", author: ann, insider: true, labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {id: 10, title: "Rows lost again", body: "## Need\n\nThe monthly report counts every sale.\n\n## Verification\n\nA test writes three rows.\n\n## Validation\n\nAnn opens a known day.\n\n## Scope\n\nsrc/export/csv.go", author: ann, insider: true, labels: [workline:to-refine], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+run: {role: product-owner, event: schedule, ai: fake:refine-nine-ready-ten}
 expect:
   run-files:
-    in/task.md: {contains: ["Autonomy: normal (role default) — ", "- close-duplicate: act, 3 a run (level)", "- ready: act, 5 a run (level)"]}
+    in/task.md: {contains: ["Autonomy: cautious (role default) — ", "- refine: act, 5 a run, Need and Validation drafts proposed (level)", "- ready: propose (level)"]}
+  findings: [{rule: drafts-proposed, where: "#9"}, {rule: done, where: "#9", message: "Refined #9: Scope."}]
+  forge:
+    issues:
+      - {id: 9, body-contains: "Some rows are lost.\n\n## Scope\n\nWriteRows in src/export/csv.go.", body-lacks: "## Need", labels: [workline:to-refine, workline:proposed], comment-contains: "**Need**\n\nEvery row exported, so a report counts what was sold."}
+      - {id: 10, body-contains: "## Need\n\nThe monthly report counts every sale.", labels: [workline:to-refine, workline:proposed], comment-contains: "**Proposes**: Label it `workline:ready`: offered to whoever builds next."}

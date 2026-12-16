@@ -12,7 +12,7 @@ import (
 // A role's call started from a Claude Code session ran as its child: the
 // editor's entrypoint made Claude Code add to the prompt and have a small
 // model read the whole question again, twice the tokens in
-// (docs/research/claude-session-env.md). claude drops the session's
+// (https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/claude-session-env.md). claude drops the session's
 // variables and keeps the login a CI job needs and the person's settings;
 // a cmd: agent, the person's own command, gets their environment as it is.
 func TestClaudeCallLeavesTheSessionBehind(t *testing.T) {

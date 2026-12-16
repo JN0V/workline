@@ -27,19 +27,19 @@ When it was counted a role, built on 2026-10-15, by the maintainer, against the 
    validated the role on 2026-10-15 from its real use:
    - its verdicts on workline's pull requests measured: 40 of 229 read
      again in the code, its "yes" right 19 of 20, its "no" 12 of 20
-     ([the judge, measured](../../../docs/research/judge-measured.md));
+     ([the judge, measured](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/judge-measured.md));
    - the judge that reads the code it needs replayed on the same 40
-     ([replayed](../../../docs/research/judge-measured.md#replayed-2026-10-14)),
+     ([replayed](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/judge-measured.md#replayed-2026-10-14)),
      on by default since
      ([ADR-0045, amended](../../../docs/adr/0045-the-judge-asks-for-the-code-it-needs.md#amendment-2026-10-14-on-by-default)).
 3. **AI verdicts measured**: met on real use, 2026-10-14.
    - 40 of its 229 verdicts on workline's pull requests read again in
      the code, its "yes" right 19 of 20, its "no" 12 of 20
-     ([the judge, measured](../../../docs/research/judge-measured.md)).
+     ([the judge, measured](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/judge-measured.md)).
    - Measured again on the same 40, 2026-10-14, the judge that reads
      against today's: it keeps 6 of the 8 true findings dropped and lets
      2 of 12 false ones through, shown not verified
-     ([replayed](../../../docs/research/judge-measured.md#replayed-2026-10-14));
+     ([replayed](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/judge-measured.md#replayed-2026-10-14));
      on by default since
      ([ADR-0045, amended](../../../docs/adr/0045-the-judge-asks-for-the-code-it-needs.md#amendment-2026-10-14-on-by-default)).
    - Also inside the other roles' measures: the documentalist's

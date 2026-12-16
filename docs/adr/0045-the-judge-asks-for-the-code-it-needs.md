@@ -9,7 +9,7 @@
   (independence), [ADR-0020](0020-the-reviewer-finds-the-engine-verifies-the-person-merges.md)
   (the judge's material, `ai-max-tokens`); principles 5, 6, 7, 10, 11, 12
 - **Research:** [a judge that reads the code](../research/judge-reads-code.md),
-  [the judge, measured](../research/judge-measured.md)
+  [the judge, measured](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/judge-measured.md)
 
 ## Context
 
@@ -33,7 +33,7 @@
   way, prompt in, answer out. With no agent, no judge.
 - **A judge call** took 3.9k to 7.0k tokens in on
   [#280](https://github.com/JN0V/workline/pull/280)'s run; 3.4k to 8.4k on
-  [the reviewer's tries](../../roles/reviewer/docs/tried.md).
+  [the reviewer's tries](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/reviewer/docs/tried.md).
 
 ## Options
 
@@ -204,7 +204,7 @@
 
 - **Decided by** the maintainer, 2026-10-14, from the replay of the 40
   measured questions, both arms on `claude:opus`
-  ([replayed](../research/judge-measured.md#replayed-2026-10-14)).
+  ([replayed](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/judge-measured.md#replayed-2026-10-14)).
 - **The bar held on two of its three points**, against today's judge:
   - fewer of the 8 true findings dropped: 8, then 2;
   - its yes right: 22 of 22 (today's judge, 17 of 18).

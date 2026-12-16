@@ -1,0 +1,36 @@
+case: routing/tests-command-fails-spent
+about: >
+  The test command still cannot run on the base at each retry (#3030):
+  #3's record holds two such errors, the last 15 minutes ago. The
+  reconcile runs the tester again, its last try, which fails the same:
+  its comment says the tries are spent. The next reconcile does not run
+  it a fourth time: it moves #3 to workline:blocked, the command's error
+  said on it for a person. No agent asked.
+given:
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  env: {WORKLINE_CLOCK: "2026-11-05T08:00:00Z"}
+  config:
+    roles: {tester: {settings: {test-command: "echo 'SDK location not found' >&2; exit 1"}}}
+    routing: {events: {issue: [tester, developer]}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        labels: ["workline:needs-tests"]
+        body: "## Need\n\nWhen I total an order, I want to multiply a price by a count, so I need not add it up by hand.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n- **By zero:** Given the library, When I multiply 5 by 0, Then I get 0.\n\n---\n\n## Verification\n\nA test a scenario, in tests/.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n"
+        comments: ["<!-- workline:line-record {\"state\":\"tests\",\"body\":\"e9e6f16a35f8\",\"hops\":1,\"reached\":\"tests\",\"errors\":{\"by\":{\"setup\":2},\"first\":{\"setup\":\"2026-11-05T07:30:00Z\"},\"last\":\"2026-11-05T07:45:00Z\",\"kind\":\"setup\",\"said\":\"the test command cannot run on the base: SDK location not found\"},\"v\":1,\"ran\":\"2026-11-05T07:45:00Z\",\"labels\":\"-\"} -->\n<!-- workline:sticky=line/state -->"]
+run: {route: reconcile, open-merge-request: true, ai: "fake:tester-two-scenarios", then: again}
+expect:
+  agent-calls: 0
+  findings:
+    - {rule: state-retry, level: info, where: "#3", message: "the tester's last run on it failed (setup): run again, try 2 of 2"}
+    - {rule: test-command-fails, message: "SDK location not found"}
+    - {rule: machine-error-spent, level: warn, where: "#3", message: "its run failed 3 times (setup): the test command cannot run on the base"}
+  not-pushed: [workline/tester/issue-3]
+  forge:
+    issues:
+      - id: 3
+        labels: ["workline:blocked"]
+        comment-contains: ["**workline's line** blocks this issue.", "the test command cannot run on the base", "SDK location not found"]

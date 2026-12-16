@@ -50,7 +50,7 @@ func whatFor(issues []ClosedIssue, beyond string) string {
 		b.WriteString(is.Text + "\n")
 	}
 	if beyond != "" {
-		fmt.Fprintf(&b, "\n### %s, as the author lists them\n\nThe %s is the product owner's hint, not a fence (ADR-0065): each file below was changed beyond it, its reason the author's. Judge each against the issue.\n\n%s", beyondHeading, worktext.Name(worktext.Scope), beyond)
+		fmt.Fprintf(&b, "\n### %s, as the author lists them\n\nThe %s is the product owner's hint, not a fence: each file below was changed beyond it, its reason the author's. Judge each against the issue.\n\n%s", beyondHeading, worktext.Name(worktext.Scope), beyond)
 	}
 	return b.String()
 }
@@ -163,6 +163,53 @@ func readIssues(repo string, ids []int, limit int) ([]ClosedIssue, []verdict.Fin
 	return out, said
 }
 
+// readIntent reads what the change is for and what is said of it, as
+// the reader is given them: the issues it closes, what the people of the
+// project said, what the line's other roles answered, the author's
+// testimony. unread are the issues it could not read; cuts, each part
+// cut past its setting, said to the person as the reader is told of it,
+// on a run of the whole change and on the verifier's read again alike.
+func (st *state) readIntent(repo, mr, msgs string, s Settings) (unread, cuts []verdict.Finding, err error) {
+	var read []verdict.Finding
+	if st.Issues, read = readIssues(repo, closes(mr, msgs), s.IssueLinesMax); len(st.Issues) > 0 {
+		st.Beyond = beyondListed(mr, msgs)
+	}
+	for _, f := range read {
+		if f.Rule == verdict.CutRule {
+			cuts = append(cuts, f)
+		} else {
+			unread = append(unread, f)
+		}
+	}
+	var n int
+	if st.People, n = peopleSaid(repo, st.Issues, s.IssueLinesMax); n > 0 {
+		cuts = append(cuts, cutSaid("", "what the people of the project said in comments on the issues it closes and on the merge request", n, s.IssueLinesMax, "issue-lines-max"))
+	}
+	if st.Roles, n = rolesSaid(repo, s.IssueLinesMax); n > 0 {
+		cuts = append(cuts, cutSaid("", "what the line's other roles answered on the merge request", n, s.IssueLinesMax, "issue-lines-max"))
+	}
+	if st.Testimony, n, err = testimony(repo, *st, mr, s.TestimonyLines); err != nil {
+		return unread, cuts, err
+	}
+	if n > 0 {
+		cuts = append(cuts, cutSaid("", "what the author says (the commit messages, the merge request)", n, s.TestimonyLines, "testimony-lines-max"))
+	}
+	return unread, cuts, nil
+}
+
+// advise adds findings to what the review says beside its own, each
+// once: the verifier's read again and a run of the whole change may say
+// the same cut in one run.
+func (st *state) advise(fs ...verdict.Finding) {
+	for _, f := range fs {
+		if !slices.ContainsFunc(st.Advisories, func(g verdict.Finding) bool {
+			return g.Rule == f.Rule && g.Where == f.Where && g.Message == f.Message
+		}) {
+			st.Advisories = append(st.Advisories, f)
+		}
+	}
+}
+
 // mergeRequestText is the title and body of the merge request the run is
 // on: what its author says of it, and the issues it closes. "" on a machine.
 func mergeRequestText(repo string) (string, error) {
@@ -190,16 +237,17 @@ const peopleHead = "## What the people of the project said\n\nTheir comments on 
 // the verifier reads beside the issue's body, so a later ask holds the
 // merge and a waiver stands. Workline's own comments and a bot's are left
 // out; comments that could not be read, or whose authors could not be
-// told apart, are said, none shown. Capped at limit lines. "" when there
-// is no forge, or no comment of a person.
-func peopleSaid(repo string, issues []ClosedIssue, limit int) string {
+// told apart, are said, none shown. Capped at limit lines, with the lines
+// it held when cut (cutLines). "" when there is no forge, or no comment
+// of a person.
+func peopleSaid(repo string, issues []ClosedIssue, limit int) (string, int) {
 	if os.Getenv("WORKLINE_FORGE") == "" {
-		return ""
+		return "", 0
 	}
 	f, err := forge.Open(os.Getenv("WORKLINE_FORGE"), repo)
 	b, ok := f.(forge.Backlog)
 	if err != nil || !ok {
-		return ""
+		return "", 0
 	}
 	var targets []forge.Target
 	for _, is := range issues {
@@ -258,9 +306,9 @@ func peopleSaid(repo string, issues []ClosedIssue, limit int) string {
 		}
 	}
 	if out.Len() == 0 {
-		return ""
+		return "", 0
 	}
-	return capLines(peopleHead+out.String(), limit, "the comments are cut here, past issue-lines-max")
+	return cutLines(peopleHead+out.String(), limit, "the comments are cut here, past issue-lines-max")
 }
 
 // rolesHead opens what the line's roles answered, for the reader: a
@@ -275,20 +323,21 @@ var marker = regexp.MustCompile(`<!-- workline:[^>]*-->`)
 // then the developer's last round, its answer to each finding asked, a
 // warning's included (owed an answer, the maintainer, 2026-12-10): for
 // the reader to weigh as a role's word. Other roles' comments, and the
-// developer's record, stay hidden. Capped at limit lines; "" when there is no merge request, no
+// developer's record, stay hidden. Capped at limit lines, with the lines
+// it held when cut (cutLines); "" when there is no merge request, no
 // forge, or no such answer; one that could not be read is said.
-func rolesSaid(repo string, limit int) string {
+func rolesSaid(repo string, limit int) (string, int) {
 	t := mergeRequest()
 	if t == nil || os.Getenv("WORKLINE_FORGE") == "" {
-		return ""
+		return "", 0
 	}
 	f, err := forge.Open(os.Getenv("WORKLINE_FORGE"), repo)
 	if _, ok := f.(forge.Backlog); err != nil || !ok {
-		return ""
+		return "", 0
 	}
 	kept, err := forge.ReadKept(f, *t)
 	if err != nil {
-		return rolesHead + "Its answers could not be read (" + wording.OneLineCut(err.Error(), 200) + "): none is shown.\n"
+		return rolesHead + "Its answers could not be read (" + wording.OneLineCut(err.Error(), 200) + "): none is shown.\n", 0
 	}
 	var b strings.Builder
 	said := kept.Each("<!-- workline:sticky=tester/" + testmark.TesterAnswerKey)
@@ -301,9 +350,9 @@ func rolesSaid(repo string, limit int) string {
 		}
 	}
 	if b.Len() == 0 {
-		return ""
+		return "", 0
 	}
-	return capLines(rolesHead+b.String(), limit, "the roles' answers are cut here, past issue-lines-max")
+	return cutLines(rolesHead+b.String(), limit, "the roles' answers are cut here, past issue-lines-max")
 }
 
 // trailer is a commit message's trailer line, as indented in the log:

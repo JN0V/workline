@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"encoding/json"
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 	"strings"
@@ -39,7 +40,7 @@ func spent(runDir string, st state, c candidates) []Spent {
 	}
 	var out []Spent
 	sc := bufio.NewScanner(f)
-	sc.Buffer(make([]byte, 0, 64*1024), 1<<20)
+	sc.Buffer(nil, math.MaxInt) // a call's line of any length: memory its only bound
 	for sc.Scan() {
 		var call struct {
 			For       string `json:"for"`

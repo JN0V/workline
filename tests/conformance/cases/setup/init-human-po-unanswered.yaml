@@ -1,0 +1,9 @@
+case: setup/init-human-po-unanswered
+about: Adopting a repository with no terminal and no --human-po, `workline init` writes no level, so the product owner proposes first, its default.
+given:
+  repo: basic
+run: {init: true, ai: none}
+expect:
+  status: pass
+  files:
+    .workline/config.yaml: {lacks: "autonomy"}

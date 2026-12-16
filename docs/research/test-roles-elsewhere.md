@@ -2,7 +2,7 @@
 
 **Question.** The tester's Drafts are sent back for tests that find a
 word or an identifier where the scenario asks a behaviour
-([why roles judge badly](course-to-v1-2026-12/10-why-roles-judge-badly.md)).
+([why roles judge badly](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/course-to-v1-2026-12/10-why-roles-judge-badly.md)).
 The BMAD Method ships test roles for coding agents. How do they turn
 acceptance criteria into tests, decide depth, trace and review them,
 and what fits a tester that writes red-first from an issue's

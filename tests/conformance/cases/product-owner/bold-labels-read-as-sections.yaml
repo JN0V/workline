@@ -5,6 +5,10 @@ about: >
   product owner reads them as those sections: nothing is said missing, no
   second Validation nor Scope is written, and its ready is taken.
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

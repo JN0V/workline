@@ -71,5 +71,5 @@ func EnsureTierLabel(f forge.Backlog, tier string) error {
 
 // TierSays is a tier label's description in the forge's list.
 func TierSays(tier string) string {
-	return fmt.Sprintf("Every size target of the runs on this issue ×%d (ADR-0064); take it off to undo", TierFactor(tier))
+	return fmt.Sprintf("Every size target of the runs on this issue ×%d; take it off to undo", TierFactor(tier))
 }

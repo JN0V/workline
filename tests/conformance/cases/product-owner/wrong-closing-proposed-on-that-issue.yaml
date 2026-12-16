@@ -1,6 +1,10 @@
 case: product-owner/wrong-closing-proposed-on-that-issue
 about: An issue the role closed, open again, was a wrong closing (its state keeps the kind it was closed with); that kind of act is proposed on that issue from then on, another issue's closing still done alone — the kind is proposed everywhere only once undone undone-max times (ADR-0038, amended).
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

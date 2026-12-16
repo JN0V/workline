@@ -63,3 +63,30 @@ func (p Pick) CutBy() []string {
 	}
 	return out
 }
+
+// LeftOut says, for the person, what the pick's own bounds left out
+// whatever the budget: the files named past namedMax, the functions
+// called past callsMax, none of them shown; "" when none. No setting
+// raises those bounds, so it is said apart from Cut.
+func (p Pick) LeftOut() string {
+	var out []string
+	if len(p.Unnamed) > 0 {
+		out = append(out, fmt.Sprintf("the files named past the %d given, none of them shown: %s", namedMax, listed(p.Unnamed, "`%s`")))
+	}
+	if len(p.Uncalled) > 0 {
+		out = append(out, fmt.Sprintf("the functions a definition given calls past the %d of each given, not shown: %s", callsMax, listed(p.Uncalled, "%s")))
+	}
+	return strings.Join(out, "; ")
+}
+
+// listed names the first cutListed items, the others counted.
+func listed(items []string, format string) string {
+	var out []string
+	for _, it := range items[:min(len(items), cutListed)] {
+		out = append(out, fmt.Sprintf(format, it))
+	}
+	if more := len(items) - cutListed; more > 0 {
+		out = append(out, fmt.Sprintf("and %d more", more))
+	}
+	return strings.Join(out, ", ")
+}

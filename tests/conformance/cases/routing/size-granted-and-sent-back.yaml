@@ -12,7 +12,9 @@ given:
     - "mkdir -p src && echo '# a wide file' > src/wide.sh && git add src && git commit -qm 'src' && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
   env: {WORKLINE_CLOCK: "2026-11-05T08:00:00Z"}
   config:
-    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}", ai-max-tokens: 1000}}}
+    roles:
+      tester: {settings: {test-command: "sh run-tests.sh {report}", ai-max-tokens: 1000}}
+      product-owner: {settings: {autonomy: normal}}
     routing: {events: {issue: [product-owner, tester]}}
   forge:
     issues:

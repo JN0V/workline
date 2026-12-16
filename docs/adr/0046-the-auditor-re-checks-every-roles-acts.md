@@ -406,6 +406,6 @@ Built with [ADR-0054]'s first step, the pick, before any code:
 [ADR-0054]: 0054-the-developer-takes-a-ready-issue-to-a-pull-request.md
 [ADR-0055]: 0055-the-tester-writes-the-acceptance-tests-before-the-code.md
 [research]: ../research/auditing-agent-acts.md
-[judge-measured]: ../research/judge-measured.md
+[judge-measured]: https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/judge-measured.md
 [panorama]: ../research/roles-panorama.md
 [status]: ../../roles/auditor/docs/status.md

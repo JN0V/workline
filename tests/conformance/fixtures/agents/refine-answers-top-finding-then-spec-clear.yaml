@@ -1,0 +1,10 @@
+# The product owner answers the reviewer's finding on #9's text on top
+# with its Need draft and Scope; then each spec lens finds nothing.
+calls:
+  - - refine:
+        issue: 9
+        need: "Exporting a big day is slow: each row costs three times what it should."
+        scope: "- `src/export/csv.go`: `WriteRows`.\n- `WriteRows` opens the file once, flushes once, and formats each value once."
+        sources: [src/export/csv.go]
+        why: "The reviewer found the text on top in code words."
+  - []

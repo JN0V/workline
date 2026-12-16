@@ -1,5 +1,5 @@
 case: documentalist/count-off-not-in-history-by-convention
-about: "History docs are recognised by the names other projects give them — a changelog named anyhow (`v1.2.0-changelog.md`, `CHANGELOG_breaking_changes.md`), a `releases` folder, `RELEASE_NOTES` — and by the project's `history` globs, added to those: no line count is reported in them (docs/research/documentalist-genericity.md)."
+about: "History docs are recognised by the names other projects give them — a changelog named anyhow (`v1.2.0-changelog.md`, `CHANGELOG_breaking_changes.md`), a `releases` folder, `RELEASE_NOTES` — and by the project's `history` globs, added to those: no line count is reported in them (https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/documentalist-genericity.md)."
 given:
   repo: drifted
   config: {roles: {documentalist: {settings: {history: ["docs/journal/**"]}}}}

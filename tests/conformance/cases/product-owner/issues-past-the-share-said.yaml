@@ -1,0 +1,19 @@
+case: product-owner/issues-past-the-share-said
+about: "Three issues due and issues-per-run at 2: the run reads two, and says which it did not read, the setting that raises it, and that a later run reads them; never a silent share."
+given:
+  repo: backlog
+  config:
+    roles:
+      product-owner:
+        settings: {issues-per-run: 2}
+  forge:
+    issues:
+      - {id: 9, title: "First of three", body: "Rows lost in `src/export/csv.go`.", labels: [], comments: ["```yaml\nsources: []\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {id: 10, title: "Second of three", body: "Rows lost in `src/export/csv.go`.", labels: [], comments: ["```yaml\nsources: []\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {id: 11, title: "Third of three", body: "Rows lost in `src/export/csv.go`.", labels: [], comments: ["```yaml\nsources: []\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+run: {role: product-owner, event: schedule, ai: "cmd:cat > /dev/null; echo '[]'"}
+expect:
+  status: pass
+  agent-calls: 1
+  findings:
+    - {rule: issues-cut, message: "1 of the issues due not read this run, past issues-per-run (2): #9; a later run reads them; raise roles.product-owner.settings.issues-per-run"}

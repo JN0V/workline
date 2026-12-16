@@ -33,8 +33,8 @@ const StepZeroLabel = "documentalist-step-0"
 
 const issueIntro = `Each week, one in ten of the docs the documentalist vouched for — whose
 ` + "`checked`" + ` it moved — is read whole against its sources, at the commit
-` + "`checked`" + ` names, by a judge standing apart from the model that vouched
-(ADR-0014, step 4; ADR-0005). The engine checks every quote the judge gives:
+` + "`checked`" + ` names, by a judge standing apart from the model that vouched.
+The engine checks every quote the judge gives:
 a passage is false only when a source's code, not a comment, says otherwise.
 
 A comment a week, below. One false ` + "`checked`" + ` sets the documentalist back to
@@ -42,7 +42,7 @@ step 0 (label ` + "`" + StepZeroLabel + "`" + `, which a person takes off), and 
 request puts that doc's ` + "`checked`" + ` back, for a person to review. What the
 judge says false and cannot prove is for a person.
 
-The other roles' acts are drawn too, one in ten per kind of act (ADR-0046):
+The other roles' acts are drawn too, one in ten per kind of act:
 the product owner's acts done alone, the findings the reviewer's judge
 kept or dropped, the commits the committer rewrote. The auditor re-checks
 each against what it was done on, on another model than those that
@@ -50,8 +50,8 @@ acted; one said wrong is false only with the material's words, found
 again, and three judges settle the dispute. A true finding the judge
 dropped, still in the code, is opened as an issue (three a week at most).
 A product owner's act you find wrong: undo it on its issue, and the role
-proposes that kind there from its next run (ADR-0038); the level its acts
-done alone suggest is said, never set (ADR-0033).
+proposes that kind there from its next run; the level its acts
+done alone suggest is said, never set.
 
 Each week's comment numbers its acts. Agree with the week: 👍 on it.
 Contest rows: 👎, and a reply naming them (` + "`not 3, 7`" + `). One comment, the count,
@@ -252,7 +252,7 @@ func resetBody(res *Result, docs []Read) string {
 	for _, r := range docs {
 		b.WriteString(docLines(r))
 	}
-	b.WriteString("\nMerge it, or close it if the doc is right. ADR-0014, step 4; the tracking issue: \"" + IssueTitle + "\".\n")
+	b.WriteString("\nMerge it, or close it if the doc is right. The tracking issue: \"" + IssueTitle + "\".\n")
 	return b.String()
 }
 
@@ -283,7 +283,7 @@ func report(res *Result, falseOnes, moved []Read, mr int) string {
 		}
 	}
 	if len(falseOnes) > 0 {
-		b.WriteString("\n**The documentalist is set back to step 0** (ADR-0014): a false `checked` was found. Label `" + StepZeroLabel + "`; a person takes it off once step 0 is passed again.\n")
+		b.WriteString("\n**The documentalist is set back to step 0**: a false `checked` was found. Label `" + StepZeroLabel + "`; a person takes it off once step 0 is passed again.\n")
 		if mr > 0 {
 			fmt.Fprintf(&b, "Merge request #%d puts the `checked` back, for a person to review.\n", mr)
 		}
@@ -412,7 +412,7 @@ func tokensSection(res *Result) string {
 func actsSection(res *Result) string {
 	var b strings.Builder
 	b.WriteString("\n#### Every role's acts\n\n")
-	b.WriteString("One in ten of a role's acts of each kind, at least one when the kind has any, each re-checked by the auditor against what it was done on (ADR-0046). False only with the material's words, found again; the rest that does not stand is for a person.\n\n")
+	b.WriteString("One in ten of a role's acts of each kind, at least one when the kind has any, each re-checked by the auditor against what it was done on. False only with the material's words, found again; the rest that does not stand is for a person.\n\n")
 	if len(res.Counts) == 0 {
 		b.WriteString("No act of any role in the window.\n")
 	} else {

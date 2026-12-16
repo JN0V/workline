@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
 	"strings"
@@ -79,7 +80,7 @@ func tallyOf(dir string) (RunTally, error) {
 	}
 	defer func() { _ = file.Close() }()
 	sc := bufio.NewScanner(file)
-	sc.Buffer(make([]byte, 1<<20), 1<<24)
+	sc.Buffer(nil, math.MaxInt) // a line of any length: memory its only bound
 	unread := 0
 	for sc.Scan() {
 		var c agent.Call
@@ -161,7 +162,7 @@ func Tallies(base string) ([]RunTally, error) {
 	seen := map[string]bool{}
 	if f, err := os.Open(filepath.Join(base, TallyFile)); err == nil {
 		sc := bufio.NewScanner(f)
-		sc.Buffer(make([]byte, 1<<20), 1<<24)
+		sc.Buffer(nil, math.MaxInt) // a line of any length: memory its only bound
 		for sc.Scan() {
 			var t RunTally
 			if json.Unmarshal(sc.Bytes(), &t) == nil && t.Run != "" && !seen[t.Run] {
@@ -210,7 +211,7 @@ func WriteTally(base, file string) (int, error) {
 	n := 0
 	if f, err := os.Open(filepath.Join(base, TallyFile)); err == nil {
 		sc := bufio.NewScanner(f)
-		sc.Buffer(make([]byte, 1<<20), 1<<24)
+		sc.Buffer(nil, math.MaxInt) // a line of any length: memory its only bound
 		for sc.Scan() {
 			var t RunTally
 			if json.Unmarshal(sc.Bytes(), &t) == nil && t.Own && t.Calls > 0 {
@@ -218,7 +219,11 @@ func WriteTally(base, file string) (int, error) {
 				n++
 			}
 		}
+		err := sc.Err()
 		_ = f.Close()
+		if err != nil { // a tally read in part is never written as whole
+			return 0, fmt.Errorf("%s: %w", TallyFile, err)
+		}
 	}
 	for _, e := range entries {
 		if !e.IsDir() {

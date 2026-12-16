@@ -11,7 +11,7 @@ given:
   config:
     roles:
       product-owner:
-        settings: {untestable-label: needs-hardware}
+        settings: {autonomy: normal, untestable-label: needs-hardware}
   forge:
     issues:
       - {id: 9, title: "Relay clicks twice", body: "Some rows are lost.\n\n## Need\n\nThe relay switches once per command.\n\n## Verification\n\nA test writes three rows.\n\n## Validation\n\nAnn opens a known day.\n\n## Scope\n\nsrc/export/csv.go", author: ann, insider: true, labels: [needs-hardware, workline:to-refine], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}

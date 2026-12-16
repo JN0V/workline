@@ -148,7 +148,7 @@ func machine(r *Report, o Options) {
 
 	if o.NoPushApproval {
 		r.add(Check{Area: "machine", Rule: "push-approval-off", Level: Note,
-			Message: "pushes leave without a person approving them: the review is on the pull request (ADR-0011); `approve-push: true` in your config asks at each push"})
+			Message: "pushes leave without a person approving them: the review is on the pull request; `approve-push: true` in your config asks at each push"})
 	} else {
 		r.add(Check{Area: "machine", Rule: "push-approval", Level: OK,
 			Message: "a person approves every push: on the terminal, else in the editor window, else in a dialog"})

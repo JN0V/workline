@@ -72,13 +72,19 @@ type waiting struct {
 // accepted, or a text as it wrote it. The others are a person's: the
 // product owner asks its reporter, never rewrites them. Its state not
 // read, it wrote nothing the reviewer can tell: drafts by their marker.
+// Its text on top, the role's, is among them (record.SpecTop):
+// rewritten through the Need it is taken into.
 func revisable(is forge.Issue, st *record.State) []string {
 	var all []string
 	for _, s := range worktext.ByMeaning(is.Body) {
 		all = append(all, s.Heading)
 	}
 	slices.Sort(all)
-	return record.Revisable(is, st, &record.SpecReview{In: all})
+	mine := record.Revisable(is, st, &record.SpecReview{In: all})
+	if record.TopRevisable(is, st) {
+		mine = append(mine, record.SpecTop)
+	}
+	return mine
 }
 
 // keepersOrder reads the backlog's order as the product owner does
@@ -500,10 +506,18 @@ func specComment(v Review, r record.SpecReview, rounds int, mine []string) strin
 func whoAnswers(in, mine []string) string {
 	var own, theirs, testers []string
 	for _, n := range in {
+		named := n
+		if n == record.SpecTop {
+			named = "its text on top"
+		}
 		switch {
+		case n == record.SpecTop && slices.Contains(mine, n):
+			own = append(own, named)
+		case n == record.SpecTop:
+			theirs = append(theirs, named)
 		case worktext.Testers(worktext.MeaningOf(n)):
 			testers = append(testers, n)
-		case slices.ContainsFunc(mine, func(m string) bool { return worktext.MeaningOf(m) == worktext.MeaningOf(n) }):
+		case worktext.MeaningOf(n) != "" && slices.ContainsFunc(mine, func(m string) bool { return worktext.MeaningOf(m) == worktext.MeaningOf(n) }):
 			own = append(own, n)
 		default:
 			theirs = append(theirs, n)
@@ -512,6 +526,13 @@ func whoAnswers(in, mine []string) string {
 	var b strings.Builder
 	if len(in) == 0 {
 		b.WriteString("The product owner answers at its next refine. ")
+	}
+	for _, names := range [][]string{own, theirs} {
+		// A sentence opens on them: the engine's words capitalized, a
+		// heading kept as the person wrote it.
+		if len(names) > 0 && names[0] == "its text on top" {
+			names[0] = "Its text on top"
+		}
 	}
 	if len(own) > 0 {
 		fmt.Fprintf(&b, "%s, the product owner's: it rewrites %s at its next refine. ", strings.Join(own, ", "), wording.Plural(len(own), "it", "them"))

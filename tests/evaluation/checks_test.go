@@ -761,7 +761,7 @@ func TestReviewerWithFakeAgent(t *testing.T) {
 // TestJudgeReplaySet reads the judge's replay set with no agent: each of
 // the 40 verdicts measured holds its question, its answer then and its
 // truth, and scoring what the judge said then gives back the measure's
-// numbers (docs/research/judge-measured.md).
+// numbers (https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/judge-measured.md).
 func TestJudgeReplaySet(t *testing.T) {
 	items, err := readReplay(replayDir)
 	if err != nil {

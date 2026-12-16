@@ -17,7 +17,7 @@
   [2026-11-03 amendment], a fix outside the Scope asks the product
   owner, reversed: no scope-ask on a file); [ADR-0060] §2 (the
   developer asks to widen the Scope: no longer)
-- **Research:** [round6-root-causes.md](../research/round6-root-causes.md)
+- **Research:** [round6-root-causes.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/round6-root-causes.md)
 - **Amended:** 2026-11-09, [change 2](#2-scope-as-paths-a-hint-not-a-fence):
   the Scope a hint, not the developer's fence
 
@@ -265,7 +265,7 @@ miss is the scope-ask".
   its test ids or a written reason none can check it.
 - **A report**: each id is found in the JUnit report, red on the base.
 - **A broken build writes no report** (Gradle stops at
-  `compileTestKotlin`, [round 6](../research/round6-root-causes.md)):
+  `compileTestKotlin`, [round 6](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/round6-root-causes.md)):
   each declared test is checked against the test files the change
   adds, by file name or the pack's `test-name`. Under the `generic`
   pack, with no `test-name`, that proves only that the file exists;

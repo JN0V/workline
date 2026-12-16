@@ -60,7 +60,7 @@ jobs:
           echo "$bin" >> "$GITHUB_PATH"
           "$bin/workline" version
       # The tools your gates run: install them here, pinned, their checksums
-      # verified, with `get` as above (docs/ci-github.md#gates).
+      # verified, with `get` as above (docs/gates-in-ci.md).
       # The findings main kept at the commit compared with: a pull request's
       # merge base, a group's base, main's tip before the merge. Kept by
       # main's runs only: a pull request's cache is its own.
@@ -148,7 +148,7 @@ jobs:
     steps:
       - name: The App's key, out of a pull request's reach
         if: env.APP_KEY_IN_REACH == 'true'
-        run: echo "::warning title=workline::the GitHub App's key is a repository secret, which any branch's workflow can read; move it to the environment workline-app, which only the default branch may use (docs/ci-github.md)"
+        run: echo "::warning title=workline::the GitHub App's key is a repository secret, which any branch's workflow can read; move it to the environment workline-app, which only the default branch may use (https://github.com/JN0V/workline/blob/v0.109.0/docs/ci-github.md#set-up)"  # x-release-please-version
       # The branch's head, not the merge GitHub builds for a pull request: a
       # doc checked here names a commit the branch holds.
       - uses: actions/checkout@v4
@@ -273,7 +273,7 @@ jobs:
         if: (steps.line.outputs.proposed == 'true' || steps.line.outputs.found == 'true') && github.event.pull_request.head.repo.full_name == github.repository
         run: |
           grep -qsE 'workflows: \[workline[],]' .github/workflows/*.yml ||
-            echo "::warning title=workline::no workflow applies what this run proposed, nor shows the docs' findings on their lines; copy workline-apply.yml beside workline.yml (docs/ci-github.md)"
+            echo "::warning title=workline::no workflow applies what this run proposed, nor shows the docs' findings on their lines; copy workline-apply.yml beside workline.yml (https://github.com/JN0V/workline/blob/v0.109.0/docs/ci-github.md#the-pull-requests-workflows)"  # x-release-please-version
       # The reviewer's lenses that only warn and the inspector's triage,
       # left to workline-warn.yml:
       # said when no workflow reads them.
@@ -281,7 +281,7 @@ jobs:
         if: steps.line.outputs.reviewed == 'true' && github.event.pull_request.head.repo.full_name == github.repository
         run: |
           grep -qs -e '--warn-onl[y]' .github/workflows/*.yml ||
-            echo "::warning title=workline::no workflow reads what this run left apart, the reviewer's lenses that warn or the inspector's triage; copy workline-warn.yml beside workline.yml (docs/ci-github.md)"
+            echo "::warning title=workline::no workflow reads what this run left apart, the reviewer's lenses that warn or the inspector's triage; copy workline-warn.yml beside workline.yml (https://github.com/JN0V/workline/blob/v0.109.0/docs/ci-github.md#the-pull-requests-workflows)"  # x-release-please-version
 
       # From a fork, this job has no right to comment: the report goes to
       # workline-fork.yml, which comments it from the repository's side.

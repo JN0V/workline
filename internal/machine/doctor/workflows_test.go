@@ -55,8 +55,11 @@ func TestWorkflowsOutdatedOrMissing(t *testing.T) {
 	if !ok || !strings.Contains(miss.Fix, "blob/v0.71.0/defaults/ci/github/workline-develop.yml") || len(got) != 2 {
 		t.Errorf("issue routed, not run: %+v; want workline-develop.yml to copy, and nothing else", got)
 	}
-	if got := run("(devel)"); len(got) != 1 {
-		t.Errorf("a build that is no release compares no pin: %+v", got)
+	if got := run("(devel)"); len(got) != 1 || !strings.Contains(got["workflow-missing .github/workflows/workline-develop.yml"].Fix, "blob/main/defaults/ci/github/workline-develop.yml") {
+		t.Errorf("a build that is no release compares no pin, reads main's template: %+v", got)
+	}
+	if got := run("v0.72.0-rc.1"); !strings.Contains(got["workflow-missing .github/workflows/workline-develop.yml"].Fix, "blob/v0.72.0-rc.1/defaults/ci/github/workline-develop.yml") {
+		t.Errorf("a pre-release reads its own template, as its doc links: %+v", got)
 	}
 
 	write("workline.yml", "v0.71.0", "merge-request main")

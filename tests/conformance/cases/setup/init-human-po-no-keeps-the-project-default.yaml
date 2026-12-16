@@ -1,0 +1,9 @@
+case: setup/init-human-po-no-keeps-the-project-default
+about: With --human-po no and --autonomy enterprising, `workline init` writes the project's default and nothing for the product owner, which runs at enterprising, not held back to normal.
+given:
+  repo: basic
+run: {init: true, init-options: [--autonomy, enterprising, --human-po, "no"], ai: none}
+expect:
+  status: pass
+  files:
+    .workline/config.yaml: {contains: "\nautonomy: enterprising\n", lacks: "product-owner"}

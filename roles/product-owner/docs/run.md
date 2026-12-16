@@ -32,7 +32,9 @@ waits for a run on the whole backlog.
 - **An act undone**: a title, a priority, a milestone put back,
   `workline:ready` taken off, or put back after the role moved the issue
   back to refine, a split's part closed as not planned, a closing
-  reopened. That kind is proposed on that issue from then on.
+  reopened. That kind is proposed on that issue from then on. Only
+  the newest acts are watched, a fixed bound for now; an older one
+  dropped from the watch is said in the summary, its issue named.
 - **Parked**: an open issue labelled `workline:parked` is not read nor
   offered next, until a person takes the label off
   ([#1752](https://github.com/JN0V/workline/issues/1752)).
@@ -61,7 +63,7 @@ Else a share of the open issues (`issues-per-run`), in this order:
 Past `proposals-max` issues waiting on you, only those you commented on
 are read. No issue is left out for the role's context budget: past it,
 the task is read in parts, one answer on the whole, and the summary says
-so.
+so. The issues due past `issues-per-run` are said there too, by number.
 
 - A night whose agent was not reached, or whose answer was not read,
   says so, and takes no issue as read.
@@ -91,7 +93,8 @@ Each issue comes with:
   else the repository's folders, to name the code to read from;
 - for an issue imported from a file: that file's lines around its item,
   and its other lines naming the item's id — facts to refine from, not
-  to ask you.
+  to ask you. Past a fixed bound of ids in a share, the others are
+  named for the agent to search, and said in the summary.
 
 ## 3. What it proposes, what the engine checks
 

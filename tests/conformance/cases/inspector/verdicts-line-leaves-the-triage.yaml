@@ -23,4 +23,4 @@ expect:
   status: pass
   steps: [committer, "gate:merge", inspector]
   agent-calls: 0
-  summary-file: ["the triage reads apart from the verdict, which never waits for it (ADR-0050): nothing asked in this run"]
+  summary-file: ["the triage reads apart from the verdict, which never waits for it: nothing asked in this run"]

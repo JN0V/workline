@@ -15,7 +15,7 @@
   `workline:accepted-whole` (what `review-not-whole` means),
   [ADR-0076](0076-one-state-comment-a-new-one-only-when-a-person-must-act.md)'s
   last budget bullet
-- **Research:** [line limits as indicators](../research/line-limits-2026-12.md)
+- **Research:** [line limits as indicators](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/line-limits-2026-12.md)
 
 ## Context
 
@@ -34,7 +34,7 @@
   lines, [#2962](https://github.com/JN0V/workline/pull/2962) 1,483:
   both under 1,500. Their bytes, about 119k and 172k tokens by the
   engine's estimate, are past the reviewer's 100k budget as well
-  ([research](../research/line-limits-2026-12.md#findings-in-short)).
+  ([research](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/line-limits-2026-12.md#findings-in-short)).
 - **What the reader can do past it**: it reads the repository at the
   head and is told to read each file not shown. The engine logs what
   it read (`Call.Reads`). Nothing checks one against the other, and it

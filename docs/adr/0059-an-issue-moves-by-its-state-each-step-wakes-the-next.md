@@ -4,7 +4,7 @@
 - **Date:** 2026-10-31
 - **Decided by:** the maintainer, on 2026-10-31: a line of states, after
   a six-persona panel critiqued their own proposal; the panel's
-  recommendations followed ([research](../research/line-of-states.md))
+  recommendations followed ([research](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/line-of-states.md))
 - **Settles:** [#752](https://github.com/JN0V/workline/issues/752)
 - **Builds on:** [ADR-0018], [ADR-0042], [ADR-0050], [ADR-0054],
   [ADR-0055], [ADR-0057]; principles 1, 4, 5, 10, 12, 13, 14
@@ -37,7 +37,7 @@
 
 ## Context
 
-The evidence in full: [research](../research/line-of-states.md#the-evidence-2026-10-31).
+The evidence in full: [research](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/line-of-states.md#the-evidence-2026-10-31).
 
 - **Nothing end to end** since about 2026-10-29: one red developer pull
   request ([#699](https://github.com/JN0V/workline/pull/699)), two
@@ -166,7 +166,7 @@ minutes.
   and `workflow_dispatch`; on GitLab one job set, started by a project
   webhook on issue and note events pointed at the project's own
   trigger URL, nothing outside GitLab, any tier
-  ([tried](../research/line-of-states.md#tried-after-the-review-gitlab-alone-starts-a-pipeline-on-a-label)).
+  ([tried](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/line-of-states.md#tried-after-the-review-gitlab-alone-starts-a-pipeline-on-a-label)).
   The engine reads the event from `$TRIGGER_PAYLOAD`; `workline setup`
   and `doctor` create the hook and its trigger token (both to build).
 - **A reconciler**, `workline route reconcile`: walks every open issue
@@ -267,7 +267,7 @@ ADRs above.
 
 ## Not chosen
 
-Each persona's case: [research](../research/line-of-states.md#each-personas-answer).
+Each persona's case: [research](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/line-of-states.md#each-personas-answer).
 
 - **Today's line**: the evidence above, nothing end to end.
 - **The maintainer's six states** (to-refine, needs-tests, tests-ready,

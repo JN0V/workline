@@ -12,9 +12,9 @@ standing check: every week, one in ten of the docs vouched for since is read
 against the code by a model of another provider or a person, "written to the
 measures"; one false `checked` sets the documentalist back to step 0. The
 measures so far are files committed to this repository
-(tests/evaluation/results.tsv, roles/documentalist/docs/tried.md). A weekly result
+(tests/evaluation/results.tsv, [roles/documentalist/docs/tried.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/documentalist/docs/tried.md)). A weekly result
 committed that way would be a commit a week carrying only work state — what
-docs/BACKLOG.md ("Work state lives in the forge's issues, not in commits")
+[docs/BACKLOG.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/BACKLOG.md) ("Work state lives in the forge's issues, not in commits")
 asks to stop — and it would need a write to `main`, which takes pull
 requests only (ADR-0011).
 

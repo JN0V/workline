@@ -9,7 +9,7 @@
 - **Decided by:** the maintainer, on 2026-10-26
 - **Builds on:** [ADR-0036] (a role's status is earned by written
   criteria), [ADR-0051] (a check sits where its catch is worth its cost)
-- **Research:** [catch-and-cost.md](../research/catch-and-cost.md)
+- **Research:** [catch-and-cost.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/catch-and-cost.md)
 - **Tracked by:** the GitHub milestone
   [v1.0](https://github.com/JN0V/workline/milestone/1)
 - **Amended by:** [ADR-0068](0068-the-line-steps-back-on-its-own-drift.md#9-the-old-brakes-hold-until-replaced)
@@ -25,7 +25,7 @@
   still beta by their own criteria ([ADR-0036]).
 - **Upkeep ate the work**: 42% of merged PRs in W43, from 9% in W40;
   escapes stayed flat as checks came in
-  ([catch-and-cost.md](../research/catch-and-cost.md)).
+  ([catch-and-cost.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/catch-and-cost.md)).
   [ADR-0051] cut checks to bring it down; the weekly measure of [#610]
   tells whether it did.
 - **No version said "done"**: each release added, none closed a stage.

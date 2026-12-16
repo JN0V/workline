@@ -1,6 +1,10 @@
 case: product-owner/edited-draft-is-the-persons
 about: A draft's mark is a line a reader does not see, so a person makes a draft theirs by editing it — its text no longer the one the role wrote (the state's `wrote`) — or by `workline:accepted`; an edited draft is not said a draft to the agent, and an issue whose drafts were all edited is ready once its Need, Validation and Scope are there; a draft no person touched, or one an earlier engine wrote with no digest kept, still holds ready back.
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

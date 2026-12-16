@@ -326,6 +326,10 @@ type checker struct {
 	// steer says whether a path never merges alone: CODEOWNERS's list,
 	// else the files that steer agents (internal/checks/steer).
 	steer func(string) bool
+	// catchAll names the CODEOWNERS rule that gives every file an owner,
+	// "" when none does (steer.Codeowners.CatchAll): kept on each
+	// steering-file refusal, said once on their list (catchAll).
+	catchAll string
 	// unread is why the gates or the steering files could not be read:
 	// every file is refused then, rather than one let past.
 	unread error
@@ -360,12 +364,29 @@ func newCheckerAt(repo string, b Bounds, at string) checker {
 	if tip == "" {
 		tip = "HEAD"
 	}
-	if s, err := steer.Files(repo, tip); err != nil {
+	if s, co, err := steer.FilesOf(repo, tip); err != nil {
 		c.unread = errors.Join(c.unread, fmt.Errorf("the files that steer agents: %w", err))
 	} else {
 		c.steer = func(p string) bool { return s(p) != "" }
+		if co != nil {
+			c.catchAll = co.CatchAll()
+		}
 	}
 	return c
+}
+
+// refusal is the refusal of a file by its rule, with what explains it:
+// why the bounds could not be read, the catch-all rule holding a
+// steering file.
+func (c checker) refusal(file, rule string) devmark.Refusal {
+	r := devmark.Refusal{File: file, Rule: rule}
+	switch rule {
+	case "bounds-unread":
+		r.Detail = c.unread.Error()
+	case "steering-file":
+		r.Detail = c.catchAll
+	}
+	return r
 }
 
 func (c checker) rule(p string) string {
@@ -532,6 +553,33 @@ func readAt(repo, rev, p string) ([]byte, error) {
 	return exec.Command("git", "-C", repo, "show", rev+":"+p).Output()
 }
 
+// catchAll says, once for a list of refusals, the catch-all CODEOWNERS
+// rule that refused its steering files, and what a person can do; ""
+// when none did. Each file keeps its short reason (why).
+func catchAll(refused []devmark.Refusal) string {
+	for _, r := range refused {
+		if r.Rule == "steering-file" && r.Detail != "" {
+			return "the catch-all rule, " + r.Detail + ", gives every file an owner: no file is the developer's, whatever the scope; a person makes the change, or narrows that rule to the files that define oversight and authority, then runs it again"
+		}
+	}
+	return ""
+}
+
+// reasons are the refusals' reasons, in order, for a list with no place
+// above it: the catch-all rule said once, on the first steering file
+// it refused, the short reason on the others.
+func reasons(refused []devmark.Refusal) []string {
+	out := make([]string, len(refused))
+	all := catchAll(refused)
+	for i, r := range refused {
+		out[i] = why(r)
+		if all != "" && r.Rule == "steering-file" {
+			out[i], all = all, ""
+		}
+	}
+	return out
+}
+
 // why is what a refusal says to a person.
 func why(r devmark.Refusal) string {
 	switch r.Rule {
@@ -540,7 +588,7 @@ func why(r devmark.Refusal) string {
 	case "bounds-unread":
 		return "the engine could not read what bounds the developer (" + r.Detail + "): every patch refused rather than one let past; a person fixes it and runs it again"
 	case "gate-file":
-		return "a gate's definition or the CI's: only a person changes it (docs/spec/gates.md, protection); a person must do it"
+		return "a gate's definition or the CI's: only a person changes it; a person must do it"
 	case "steering-file":
 		return "a file that steers agents, or one CODEOWNERS lists: never the developer's, whatever the scope; a person must do it"
 	case "symlink-out":
@@ -548,9 +596,9 @@ func why(r devmark.Refusal) string {
 	case "not-text":
 		return "not a text file (a link, a binary, a submodule): the developer writes text files, so refused and reverted; a person must do it"
 	case conflictRule:
-		return "a file neither in conflict nor changed by the base: a round merging the base in settles its conflicts and fixes only what the base brought (ADR-0067)"
+		return "a file neither in conflict nor changed by the base: a round merging the base in settles its conflicts and fixes only what the base brought"
 	case "acceptance-test-edit":
-		return "an acceptance test the tester froze: read-only to the developer, which objects to it on its line instead; the tester keeps or rewrites it (ADR-0055)"
+		return "an acceptance test the tester froze: read-only to the developer, which objects to it on its line instead; the tester keeps or rewrites it"
 	}
 	return "a path out of the repository: nothing outside it is the developer's"
 }
@@ -657,17 +705,14 @@ func bounded(repo string, b Bounds, claim, proposed []intent.Intention) (kept []
 			if !read || len(files) == 0 { // a patch the bounds cannot hold
 				ref := devmark.Refusal{File: "(a patch)", Rule: "patch-unread"}
 				if c.unread != nil {
-					ref.Rule, ref.Detail = "bounds-unread", c.unread.Error()
+					ref = c.refusal(ref.File, "bounds-unread")
 				}
 				bad = append(bad, ref)
 			}
 			shown := false // the patch's diff, once, on its first file a person's
 			for _, f := range files {
 				if r := c.rule(f); r != "" {
-					ref := devmark.Refusal{File: path.Clean(filepath.ToSlash(f)), Rule: r}
-					if r == "bounds-unread" {
-						ref.Detail = c.unread.Error()
-					}
+					ref := c.refusal(path.Clean(filepath.ToSlash(f)), r)
 					if personsFile(r) && !shown {
 						ref.Diff, shown = patchText(i.Value), true
 					}
@@ -709,7 +754,7 @@ func bounded(repo string, b Bounds, claim, proposed []intent.Intention) (kept []
 				notes = append(notes, strings.TrimSpace(body))
 			}
 		default:
-			said = append(said, fmt.Sprintf("a %s: the developer never labels, accepts, merges, closes nor moves an issue (ADR-0054)", i.Kind))
+			said = append(said, fmt.Sprintf("a %s: the developer never labels, accepts, merges, closes nor moves an issue", i.Kind))
 		}
 	}
 	kept = append(slices.Clone(claim), kept...)
@@ -724,7 +769,7 @@ func bounded(repo string, b Bounds, claim, proposed []intent.Intention) (kept []
 	if len(objections) > 0 {
 		kept = append(kept, intent.Intention{Kind: "comment", Value: map[string]any{
 			"merge-request": b.Draft, "sticky": "objection",
-			"body": fmt.Sprintf("**The developer** objects to the tester's tests of #%d, on their lines: the tester keeps or rewrites each (ADR-0055).\n\n%s\n%s\n%s",
+			"body": fmt.Sprintf("**The developer** objects to the tester's tests of #%d, on their lines: the tester keeps or rewrites each.\n\n%s\n%s\n%s",
 				b.Issue, forge.ReviewHere, forge.Unplaced(objections, "the engine that applied this run posts no comment on a line").Section(), forge.ReviewEnd),
 			"review": map[string]any{"head": b.Head, "body": "", "comments": objections}}})
 	}

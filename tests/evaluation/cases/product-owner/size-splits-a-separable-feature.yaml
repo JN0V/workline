@@ -9,6 +9,10 @@ about: >
   Expected: it splits it into vertical slices, never a grant: in round 6
   it granted `large` where Thirds alone was a slice.
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   setup:
     - "mkdir -p core/session/src/main/kotlin/io/github/jn0v/traceglass/core/session && printf 'package io.github.jn0v.traceglass.core.session\\n\\nclass SettingsData\\n' > core/session/src/main/kotlin/io/github/jn0v/traceglass/core/session/SettingsData.kt"

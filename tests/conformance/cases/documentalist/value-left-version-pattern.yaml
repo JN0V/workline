@@ -1,5 +1,5 @@
 case: documentalist/value-left-version-pattern
-about: "A project writing its versions otherwise than in three parts says how, `versions.pattern`: a calendar version (pip's `26.2`) a fix replaces is then reported where it is left, as a three-part one is; unsaid, it went unseen (docs/research/documentalist-genericity.md)."
+about: "A project writing its versions otherwise than in three parts says how, `versions.pattern`: a calendar version (pip's `26.2`) a fix replaces is then reported where it is left, as a three-part one is; unsaid, it went unseen (https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/documentalist-genericity.md)."
 given:
   repo: drifted
   config: {roles: {documentalist: {settings: {versions: {pattern: '\d{2}\.\d+'}}}}}

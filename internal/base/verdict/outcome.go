@@ -72,6 +72,7 @@ var machineKinds = map[string]string{
 	"tests-lint":           "lint",   // the tester's tests fail the project's lint: the tester's to mend, run again (#1738)
 	"no-new-test":          "report", // the test report names none of the tests written
 	"report-missing":       "report", // the test command wrote no report: its errors said (#1192)
+	"test-command-fails":   "setup",  // the test command cannot run on the base, before the agent: the project's to mend (#3030)
 	"proof-over-time":      "time",   // a test command stopped at its time: a hang, retried (#1197); the curator's too, run on no issue
 }
 

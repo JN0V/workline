@@ -39,7 +39,9 @@ real cases, and costs tokens, so it runs only when asked:
   [GitHub's issues](https://github.com/JN0V/workline/issues), kept in order
   by the product owner role.
 - **Borrow before building**: look for what exists, in the ecosystem's
-  words ([docs/research/](docs/research/)), before designing something new.
+  words, before designing something new (what was found is in
+  [docs/research/](docs/research/README.md); new research goes in the
+  issue, the record keeps what was borrowed and from whom).
 - **A behaviour starts as a conformance case** in
   `tests/conformance/cases/`; one the engine does not pass yet names its
   open issue (`red: "#n"`), and is skipped while it fails: it never lies.
@@ -50,12 +52,20 @@ real cases, and costs tokens, so it runs only when asked:
   building; a subject of 72 characters at most, with no internal code in it
   (`Refs:` in a trailer). With workline's hooks installed, the committer
   checks them as you write.
-- **Docs follow the code**: a doc that describes code names it in
-  `sources`, with the commit it was `checked` against. A push says which
+- **Docs follow the code, in a chain**: each hand-kept page names a short
+  `sources`, with the commit it was `checked` against: a few code files or
+  folders for a page that describes code; for a page that sums up others
+  (an overview, the engine page, an index), those pages or their sections
+  (`path.md#anchor`), so a change below makes it suspect in turn; for a
+  page of rules, the pages whose rules it restates or the code that
+  applies them. Decision records and generated pages name none; a list too wide to judge asks to
+  be narrowed. A push says which
   docs your commits made suspect: fix the prose your change made wrong. A
   pull request need not reach 0 suspect
   ([ADR-0051](docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md#cut-3-no-docs-obligation-per-pr)).
-- **Decisions** go in [docs/adr/](docs/adr/), findings in docs/research/.
+- **Decisions** go in [docs/adr/](docs/adr/) ([what a record
+  holds](docs/adr/README.md)); a finding, a measure or a try stays in its
+  issue or pull request.
 - **Pull requests** only reach `main`, the checks green; a person accepts
   yours with a label, and the forge merges it
   ([the merge policy](docs/merge-policy.md)). The CI runs the committer, the documentalist, golangci-lint
@@ -75,4 +85,4 @@ real cases, and costs tokens, so it runs only when asked:
 - **The line takes a release once tried** on a copy, then pinned in its
   own pull request
   ([ADR-0071](docs/adr/0071-the-line-runs-a-pinned-release-tried-on-a-copy.md)).
-- **1.0, step by step**: [releasing workline 1.0](docs/release-1-0.md).
+- **1.0, step by step**: [releasing workline 1.0](https://github.com/JN0V/workline/issues/3010).

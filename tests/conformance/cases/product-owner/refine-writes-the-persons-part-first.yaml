@@ -1,6 +1,10 @@
 case: product-owner/refine-writes-the-persons-part-first
 about: "Refining, the role writes an issue's sections in the reader's order — the person's part, Need, an example or a bug's steps to reproduce, Validation, above a thematic break; the builder's part, the Scope, below it — inserting a section it adds among those there, never moving a person's; the example and the steps are drafts, never required; a Need draft saying again the reporter's text on top is not written, that text being the Need (ADR-0039); its comment on the issue says in one line what it added and changed, and where the text before is."
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

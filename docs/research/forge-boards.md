@@ -150,7 +150,7 @@ Blocked columns, and a limit per state
 |---|---|---|---|
 | GitHub Projects | *Column limit* | a soft limit: the count is highlighted past it; "does not restrict anyone from adding cards", nor automations | [board layout](https://docs.github.com/en/issues/planning-and-tracking-with-projects/customizing-views-in-your-project/customizing-the-board-layout) |
 | GitLab issue boards | *Work in progress limits*, Premium | per list, by items or by weight; shown, a line under the cards within it, not enforced | [issue boards](https://docs.gitlab.com/user/project/issue_board/) |
-| Kanban, generally | WIP limit | pull: a step starts when the next has room | the flow coach's review in [line of states](line-of-states.md#flow-coach) |
+| Kanban, generally | WIP limit | pull: a step starts when the next has room | the flow coach's review in [line of states](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/line-of-states.md#flow-coach) |
 
 - **Neither forge enforces a limit**: both show it to a person. A step
   that waits for room is workline's to build: `routing: wip:`, per

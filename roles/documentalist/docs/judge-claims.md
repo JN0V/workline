@@ -9,7 +9,7 @@ Part of [the check](judge.md): what backs a word taken out of a doc. The
 steps cited are those of
 [ADR-0014](../../../docs/adr/0014-checked-is-earned-by-what-was-read.md);
 "That C++ project" below is the one the role ran on in CI
-([tried for real](tried.md)).
+([tried for real](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/documentalist/docs/tried.md)).
 
 ## Removed words need a claim
 

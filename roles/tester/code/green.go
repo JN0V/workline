@@ -269,7 +269,7 @@ func missingFinding(t string, runs int, why string) verdict.Finding {
 		msg = "a test the tester froze is not in the head's reports, and the judge says it was dropped, not run under another name: " + why
 	}
 	return verdict.Finding{Rule: "frozen-test-missing", Where: t,
-		Message: msg + ". Run it again as the tester wrote it; a test that does not fit, object on its line, the comment opened by `workline:objection` (ADR-0055)"}
+		Message: msg + ". Run it again as the tester wrote it; a test that does not fit, object on its line, the comment opened by `workline:objection`"}
 }
 
 // named says whether t is a test the red proof named from its file
@@ -509,7 +509,7 @@ func judge(id string, runs []ran, skippedOnBase bool) *verdict.Finding {
 	}
 	return &verdict.Finding{Rule: "test-flaky", Where: id,
 		Message: fmt.Sprintf("passed %d of %d runs, red in run %s: a flaky test, not run again until green. "+
-			"Find the cause (shared state, order, time, the network) in the code or the test: a test of the tester's, object on its line (ADR-0055)",
+			"Find the cause (shared state, order, time, the network) in the code or the test: a test of the tester's, object on its line",
 			len(runs)-len(red), len(runs), strings.Join(red, ", "))}
 }
 

@@ -338,7 +338,9 @@ func versionsOnly(dir, commit, path string) (bool, []string) {
 // lowercased, leading dashes cut, four characters or more; and the values
 // it states anywhere, numbers of two characters or more (3600, 1.4.1). A
 // doc writing no name in backticks gets nil: any change to a source makes
-// it suspect, as always.
+// it suspect, as always. The shorter names it writes are not looked for
+// (`if`, `id` are on every line), and are said where that leaves a change
+// unread (shortNames).
 func docNames(text string) map[string]bool {
 	names := map[string]bool{}
 	for _, m := range backticked.FindAllStringSubmatch(text, -1) {
@@ -362,6 +364,38 @@ var (
 	nameWord   = regexp.MustCompile(`-*[A-Za-z_][A-Za-z0-9_.-]*`)
 	valueWord  = regexp.MustCompile(`\b[0-9][0-9.]*[0-9]\b`)
 )
+
+// shortNames are the names a doc writes in backticks that docNames does
+// not look for, under four characters, in the order written.
+func shortNames(text string) []string {
+	var out []string
+	for _, m := range backticked.FindAllStringSubmatch(text, -1) {
+		for _, n := range nameWord.FindAllString(m[1], -1) {
+			if k := strings.ToLower(strings.TrimLeft(n, "-")); k != "" && len(k) < 4 && !slices.Contains(out, n) {
+				out = append(out, n)
+			}
+		}
+	}
+	return out
+}
+
+// passedByNames are the commits since checked that changed path, a code
+// source, touching none of the names a doc writes: the doc is not made
+// suspect for them ("%h %s" lines).
+func passedByNames(dir, checked, rev, path string, names map[string]bool) []string {
+	out, err := gitcmd.Trimmed(dir, "log", "--format=%H %h %s", checked+".."+rev, "--", path)
+	if err != nil || out == "" || names == nil {
+		return nil
+	}
+	var passed []string
+	for _, l := range strings.Split(out, "\n") {
+		full, rest, _ := strings.Cut(l, " ")
+		if !headersOnly(dir, full, path) && !touchesNames(dir, full, path, names) {
+			passed = append(passed, rest)
+		}
+	}
+	return passed
+}
 
 // touchesNames says whether a commit's change to path touches what its doc
 // names (ADR-0014, amended 2026-10-21): a file the doc names, changed at
@@ -971,7 +1005,17 @@ func (r *preRun) findSuspects() error {
 			} else if err == nil && unanchored {
 				commits = fmt.Sprintf("(`checked` names %s, which %s does not hold, and no commit brought it there)", checked, where.rev)
 			} else if err == nil {
-				commits, err = changed(where.dir, checked, where.rev, path, anchor, docNames(tree.Docs[d.Path]))
+				names := docNames(tree.Docs[d.Path])
+				commits, err = changed(where.dir, checked, where.rev, path, anchor, names)
+				if short := shortNames(tree.Docs[d.Path]); err == nil && commits == "" && len(short) > 0 && !isPart(path, anchor) && !strings.HasSuffix(path, ".md") {
+					// A pass on the names a doc writes is a guess: said where
+					// a shorter name it writes was not looked for.
+					if passed := passedByNames(where.dir, checked, where.rev, path, names); len(passed) > 0 {
+						r.findings = append(r.findings, verdict.Finding{Rule: "names-unread", Level: "info", Where: d.Path,
+							Message: fmt.Sprintf("%s changed since it was checked, touching none of the names of four characters or more it writes, so it is not suspect; its shorter names, `%s`, were not looked for: read it against\n%s",
+								src, strings.Join(short, "`, `"), strings.Join(passed, "\n"))})
+					}
+				}
 				if err == nil && name == "" {
 					marked := !isPart(path, anchor) && os.Getenv("WORKLINE_RELEASE_BRANCH") == ""
 					commits = dropBumps(where.dir, commits, path, tree.Docs[d.Path], marked)
@@ -1214,6 +1258,11 @@ func (r *preRun) checkHygiene() error {
 		r.stale = staleForAgent(r.findings, r.byPath, r.pl, s)
 		// Whether the user pages serve their reader (#193): no agent.
 		r.problems = append(r.problems, ReaderChecks(tree, s.Reader)...)
+		// What the duplicates check leaves out, said once a night.
+		if _, short := paragraphs(tree, s.Duplicates); short > 0 && duplicatesUnset(s.Duplicates) == nil {
+			r.findings = append(r.findings, verdict.Finding{Rule: "duplicates-unread", Level: "info",
+				Message: fmt.Sprintf("%d paragraphs under duplicates.min-words (%d words) were not compared for a passage written twice; lower it to compare them", short, s.Duplicates.MinWords)})
+		}
 	}
 	// Line counts off: counted by the engine, never vouched for (ADR-0014).
 	counted := docs
@@ -1235,7 +1284,7 @@ func (r *preRun) checkHygiene() error {
 			f.Level = "block" // a check that could not run is not a pass
 		}
 		if doc, _, _ := strings.Cut(p.Where, "#"); (p.Rule == "doc-too-long" || p.Rule == "section-too-long") && os.Getenv("WORKLINE_EVENT") == "merge-request" && slices.Contains(pages, doc) && takenOver(r.repo, rangeOf(r.runDir), doc, tree.Docs[doc], p.Key, s.Budgets) {
-			f.Level, f.Message = "warn", f.Message+"; "+docmark.TakenOver
+			f.Level, f.Message = "warn", f.Message+" "+docmark.TakenOver
 		}
 		r.findings = append(r.findings, f)
 	}
@@ -2567,7 +2616,8 @@ func hasSuspect(f []verdict.Finding, where string) bool {
 
 // Coverage sorts the docs under the docs globs: those declaring their
 // sources, which alone can be found suspect; those declaring none
-// (`sources: []`), which describe no code; and those declaring nothing.
+// (`sources: []`), a decision record or a generated doc; and those declaring
+// nothing.
 func Coverage(repo string, globs []string) (tracked, none, untracked []string, err error) {
 	t, err := loadTree(repo, globs)
 	if err != nil {

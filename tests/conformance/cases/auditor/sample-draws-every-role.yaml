@@ -49,7 +49,7 @@ expect:
     - {rule: sample-acts, message: "1 act, finding kept, by the reviewer on the merge requests merged in the commits"}
     - {rule: sample-acts, message: "1 act, finding dropped, by the reviewer"}
     - {rule: sample-acts, message: "1 act, message rewritten, by the committer"}
-    - {rule: sample-not-read, where: "#23", message: "the product owner's `rename` on #23, 2026-01-09, at normal: Did rename on #23; ADR-0046 asks no question of a `rename`: for a person"}
+    - {rule: sample-not-read, where: "#23", message: "the product owner's `rename` on #23, 2026-01-09, at normal: Did rename on #23; the weekly sample asks no question of a `rename`: for a person"}
     - {rule: sample-not-read, where: "#30 src/notes/extra.go:3", message: "a finding the reviewer's judge kept on #30"}
     - {rule: sample-not-read, where: "#30 src/notes/extra.go:3", message: "a finding the reviewer's judge dropped on #30"}
     - {rule: sample-not-read, message: "a commit the committer rewrote"}

@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/doclink"
 	"github.com/JN0V/workline/internal/line/states/routing"
 	"go.yaml.in/yaml/v3"
 )
@@ -166,7 +167,7 @@ func value(m *yaml.Node, key string) *yaml.Node {
 // in force afterwards, and whether the file changed.
 func SetAutonomy(repo, level string) (string, bool, error) {
 	return setLevel(repo, []string{"roles", "product-owner", "settings"}, level,
-		"How far the product owner goes alone (ADR-0026): cautious, normal or enterprising.")
+		"How far the product owner goes alone: cautious, normal or enterprising; "+doclink.URL(doclink.Autonomy))
 }
 
 // SetProjectAutonomy sets the project's default level, the top-level
@@ -174,7 +175,35 @@ func SetAutonomy(repo, level string) (string, bool, error) {
 // SetAutonomy.
 func SetProjectAutonomy(repo, level string) (string, bool, error) {
 	return setLevel(repo, nil, level,
-		"Each role's autonomy unless it sets its own (ADR-0060): cautious, normal or enterprising. The merge keeps merge: {autonomy: …}.")
+		"Each role's autonomy unless it sets its own: cautious, normal or enterprising; the merge keeps merge: {autonomy: …}. "+doclink.URL(doclink.Autonomy))
+}
+
+// ProjectAutonomy is the project's default level, the top-level
+// `autonomy` of its .workline/config.yaml: "" when none is set.
+func ProjectAutonomy(repo string) (string, error) {
+	return levelAt(repo)
+}
+
+// Autonomy is the product owner's own level, its
+// `roles.product-owner.settings.autonomy`: "" when none is set.
+func Autonomy(repo string) (string, error) {
+	return levelAt(repo, "roles", "product-owner", "settings")
+}
+
+// levelAt reads `autonomy` under the keys named: "" when it is not set.
+func levelAt(repo string, under ...string) (string, error) {
+	c, err := readConfig(repo)
+	if err != nil {
+		return "", err
+	}
+	m := c.doc.Content[0]
+	for _, key := range under {
+		m = value(m, key)
+	}
+	if v := value(m, "autonomy"); v != nil && v.Kind == yaml.ScalarNode && v.Tag != "!!null" {
+		return v.Value, nil
+	}
+	return "", nil
 }
 
 // setLevel sets `autonomy` under the keys named, made when missing.
@@ -263,7 +292,7 @@ func SetPacks(repo string, names []string) ([]string, bool, error) {
 		*v = *list // `packs:` or `packs: ~`, nothing written
 	} else {
 		top.Content = append(top.Content, &yaml.Node{Kind: yaml.ScalarNode, Value: "packs",
-			HeadComment: "The language packs every role reads (ADR-0065), detected by `workline init`: docs/packs.md."}, list)
+			HeadComment: "The language packs every role reads, detected by `workline init`: " + doclink.URL(doclink.Packs)}, list)
 	}
 	if err := c.write(); err != nil {
 		return nil, false, err

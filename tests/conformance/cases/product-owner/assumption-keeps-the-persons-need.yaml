@@ -4,6 +4,10 @@ about: >
   Need. Taking an assumption never rewrites it: it reads word for word
   as they wrote it, the assumption beside it, under Assumptions.
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

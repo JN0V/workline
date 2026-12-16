@@ -31,6 +31,7 @@ func TestOutcomeOf(t *testing.T) {
 		{"passed, its input cut", Pass, []Finding{{Rule: CutRule, Level: "warn"}}, "progress"},
 		{"a machine error, its input cut", Block, []Finding{{Rule: CutRule, Level: "warn"}, {Rule: "build-broken"}}, "machine-error(build)"},
 		{"no report, its input cut (#1192)", Block, []Finding{{Rule: CutRule, Level: "warn"}, {Rule: "report-missing", Message: "e: …"}}, "machine-error(report)"},
+		{"the test command cannot run on the base (#3030)", Block, []Finding{{Rule: "test-command-fails", Message: "SDK location not found"}}, "machine-error(setup)"},
 		{"the code named, its input cut", Block, []Finding{{Rule: CutRule, Level: "warn"}, {Rule: NeedsCode}}, "needs-input(engine)"},
 	}
 	for _, c := range cases {

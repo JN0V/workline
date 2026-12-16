@@ -13,7 +13,7 @@ import (
 // known by the names the usual tools give them, and by the project's
 // `history` and `decisions` globs, added to those. Our own names alone
 // missed backstage's 296 `docs/releases/v1.x.0-changelog.md` and its
-// `architecture-decisions/adr001-…` (docs/research/documentalist-genericity.md).
+// `architecture-decisions/adr001-…` (https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/documentalist-genericity.md).
 
 // recordGlobs are the project's own: history docs, and decision records.
 // Set once a run, from the settings (useRecords).

@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/JN0V/workline/internal/base/doclink"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/line/states"
 	"github.com/JN0V/workline/internal/runner"
@@ -28,7 +29,7 @@ func TestLineSummaryPutsFindingsUnderTheirStep(t *testing.T) {
 		"- **documentalist**: pass — 1 doc suspect\n  - suspect docs/a.md: src/a.go changed (fix: run workline docs)\n" +
 		"- routing-error documentalist: more than 3 handoffs\n" +
 		"- **seconds**: 2.4 s in all — gate:secrets 0.4 s, documentalist 1.9 s\n" +
-		"- **over its budget**: the push took 2.4 s, over its budget of 1 s ([ADR-0050](" + budgets + ")); the step that took the most: documentalist, 1.9 s\n\n"
+		"- **over its budget**: the push took 2.4 s, over its budget of 1 s ([routing.budgets](" + doclink.URL(doclink.WaitBudgets) + ")); the step that took the most: documentalist, 1.9 s\n\n"
 	if got != want {
 		t.Errorf("got:\n%s\nwant:\n%s", got, want)
 	}

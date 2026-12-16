@@ -60,7 +60,7 @@ Real teams add the roles below. "Here" is what workline does with each.
 | Legal, licences | licence compliance | gates (go-licenses, licensee, Trivy's licence scan) |
 | Platform, IaC | infrastructure code | gates (Checkov, Trivy config, hadolint) |
 | Quality auditor | re-checks that the work was done as claimed | **auditor**, widened to every role |
-| Industrial / process engineer | studies the line, proposes changes | **process engineer** (ADR-0019, #89); its method: [diagnosing-a-role.md](diagnosing-a-role.md) |
+| Industrial / process engineer | studies the line, proposes changes | **process engineer** (ADR-0019, #89); its method: [diagnosing-a-role.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/diagnosing-a-role.md) |
 
 ## Auditor and process engineer: two roles
 

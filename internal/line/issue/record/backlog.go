@@ -467,6 +467,10 @@ type Proposal struct {
 	// ScopeDropped, the engine's: the paths the Scope drafted named and
 	// the repository lacks; their lines are left out, said on the issue.
 	ScopeDropped []string `yaml:"scope-dropped,omitempty"`
+	// SourcesLeft, the engine's: the files the Scope names past the
+	// sources a refine keeps, never read for it by a later run; said on
+	// the issue.
+	SourcesLeft []string `yaml:"sources-left,omitempty"`
 	// CloseDropped, the engine's: a close of the same issue as done, in
 	// the same run, was dropped beside this refine (#2646); said on the
 	// issue.

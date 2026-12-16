@@ -8,8 +8,8 @@ against it. Then only what the task needs:
 | a role's behaviour | `roles/<name>/` (README for humans, facets for the AI, docs/ about the role) and docs/spec/role-contract.md |
 | where a role stands | `roles/<name>/docs/status.md`: its criteria to leave beta, what is built, what is missing, each a link ([ADR-0043](docs/adr/0043-a-try-is-told-in-its-pull-request.md)) |
 | the engine | docs/spec/ (role contract, routing, gates, model grid, conformance, multi-repo) and docs/adr/ |
-| what exists elsewhere | docs/research/ — its README says how to search |
-| what comes next | the GitHub issues (`gh issue list`); docs/BACKLOG.md is archived |
+| what exists elsewhere | docs/research/README.md: what was found; new research goes in its issue |
+| what comes next | the GitHub issues (`gh issue list`) |
 
 ## Through the line, never around
 
@@ -61,21 +61,30 @@ Whatever the agent, a person's assistant works the way the line does
 
 ## How we work
 
-- **Borrow before building**: research what exists, in the ecosystem's words
-  (docs/research/README.md), before designing anything new.
-- **Write it down in the repository**: decisions in docs/adr/, findings in
-  docs/research/, work to do or parked as a GitHub issue (ADR-0018: the
-  product owner keeps them). Not in chat, not in memory, not in a file.
-- **Docs follow the code**: a doc that describes code names it in `sources`,
-  with the commit it was `checked` against. When the documentalist reports it
-  `suspect`, fix the prose your change made wrong, and move `checked` of the
-  docs you read against it. A pull request need not reach 0 suspect, but the
-  night moves `checked` only for docs whose sources fit a task whole: few of
-  workline's do
+- **Borrow before building**: research what exists, in the ecosystem's words,
+  before designing anything new (what was found is in
+  docs/research/README.md; new research goes in the issue, the record
+  keeps what was borrowed and from whom).
+- **Write down what decides, once**: a decision in docs/adr/ ([what a
+  record holds](docs/adr/README.md)); work to do or parked as a GitHub
+  issue ([ADR-0018](docs/adr/0018-the-product-owner.md)). A finding, a
+  measure, a plan or a try stays in the issue or pull request that used it,
+  which the record links. No working paper in the tree; nothing in chat,
+  memory or a local file.
+- **Docs follow the code, in a chain**: each hand-kept page names a short
+  `sources`, with the commit it was `checked` against: a few code files or
+  folders for a page that describes code; for one that sums up others (an
+  overview, the engine page, an index), those pages or their sections
+  (`path.md#anchor`), so a change below makes it suspect in turn; for a
+  page of rules, the pages whose rules it restates or the code that
+  applies them. ADRs and generated pages name none; a list too wide to
+  judge asks to be narrowed.
+  Where the documentalist says `suspect`, fix the prose your change made
+  wrong and move `checked` of the pages you read; 0 suspect is not required
   ([ADR-0051](docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md#cut-3-no-docs-obligation-per-pr)).
   The tests that read the docs as they stand skip on a pull request
-  (`WORKLINE_DOCS_TESTS=1` runs them); the weekly docs run reports them
-  ([ADR-0051 amendment](docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md#amendment-2026-11-23-the-tests-that-read-the-docs-run-weekly)).
+  (`WORKLINE_DOCS_TESTS=1` runs them); their weekly run is off until V1
+  ([ADR-0078 §6](docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#6-the-line-stops-working-on-workline-until-v1)).
 - **Each decision where it can be proven**
   ([ADR-0077](docs/adr/0077-each-decision-where-it-can-be-proven.md)):
   mechanics in tested code, judgement in the prompt; no line count.
@@ -86,8 +95,8 @@ Whatever the agent, a person's assistant works the way the line does
   it on `main` after the merge (ADR-0027).
 - **Try it for real** before calling it done (a copy of a real repository, a real
   agent call). Tell what was tried, and what was not, under `## Tried` in the
-  pull request's description; status.md links to it. tried.md is an archive:
-  never append to it ([ADR-0043](docs/adr/0043-a-try-is-told-in-its-pull-request.md)).
+  pull request's description; status.md links to it
+  ([ADR-0043](docs/adr/0043-a-try-is-told-in-its-pull-request.md)).
   - **A fix runs the roles it touches for real**, once, on a clone of the
     current trial copy, with a fake forge or local pushes: a fix's run
     never changes the copy itself, only a pin's try does
@@ -108,28 +117,38 @@ Whatever the agent, a person's assistant works the way the line does
 ## Writing user docs
 
 For README.md, docs/ outside spec/, adr/ and research/, and each role's
-README and docs/ pages other than status.md and the archived tried.md:
+README and docs/ pages other than status.md:
 
-- **Bullets over paragraphs**: short prose is fine, not a novel. A paragraph
-  over ~80 words is a defect; a section over 400 words is too long; a doc
-  over 200 lines is split into pages linked from it (the documentalist's
-  budgets check the last two).
-- **An overview stays an overview**: the README, docs/roles.md and other
+- **Three kinds, for a human**: how the whole works (one page), the engine
+  (one page, with its parts below: install and CI per forge,
+  troubleshooting, the role contract, a generated reference), each role
+  (its README); a page below one of them for a part a person reads alone.
+- **A size is a question, never an order**: a page that seems too big or
+  too small, a set that seems too big, asks what its reader needs. The
+  answer is a judgement: leave it and say why, cut, delete, regroup, or
+  split for a reader's reason; never split nor squeeze to pass a count.
+- **Less, not denser**: bullets, short prose. Before adding, find what the
+  addition replaces; what repeats another page is a link; what tells the
+  code file by file, or how it got there, is not a user doc.
+- **An overview stays an overview**: the README, docs/overview.md and other
   front tables hold one short sentence and a link per row; no ADR lists,
   settings or edge cases. Detail goes on the role's page or a page below it.
-- **Every ADR, doc or issue cited is a link**: never a bare `ADR-0026`,
-  `docs/x.md` or `#128`.
+- **A user page says what and how, in its own words**, linking every page
+  it names; it cites no ADR nor issue: the why is the record's, the history
+  the issue's. A page written before is brought to it as a change touches
+  it. Contributor pages (this one, CONTRIBUTING.md, docs/spec/, docs/adr/)
+  link what they cite.
 - **Diagrams readable at a glance**: macro blocks first, a few words each;
   detail goes in the text below. Each role's README opens with one.
-- **Install covers a person's machine and CI**; the README links to the docs
-  early.
+- **Install covers a person's machine and CI per forge**; the README
+  links to the docs early.
 - **The agent is a choice, never imposed**: none, `claude`, `cmd:<any
   command>`. An example naming one agent says the others exist.
 - **No unexplained internals**: no sandbox issue numbers, token histories
   ("430k before #147"), other projects by name, internal words ("vouched",
-  verdict codes) left unexplained to a newcomer. A measure that decides
-  something goes in an ADR or docs/research/, a try's numbers in its pull
-  request; a user doc links to them.
+  verdict codes) left unexplained to a newcomer. A measure or a try's
+  numbers stay in its issue or pull request; a user doc says what its
+  reader needs from them (a typical cost) in its own words.
 
 ## Writing issues
 

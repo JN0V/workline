@@ -110,7 +110,7 @@ func wakeCmd(args []string) int {
 	}
 	// What it keeps on the forge is said on stderr; a write that fails is
 	// said, never a red run: the wake holds nothing (principle 15).
-	if err := b.EnsureLabel(wake.Label, "d93f0b", "anyone's cord: step back and look at where the line drifts (ADR-0068)"); err != nil {
+	if err := b.EnsureLabel(wake.Label, "d93f0b", "anyone's cord: step back and look at where the line drifts"); err != nil {
 		fmt.Fprintln(os.Stderr, "workline: the label "+wake.Label+" not created:", forge.Said(err))
 	}
 	switch {

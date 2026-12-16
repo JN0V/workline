@@ -87,4 +87,4 @@ flowchart LR
 - [Not repeated, found again](lines-again.md): a comment's hidden key,
   and the conversations the reviewer resolves once the code answers.
 
-Tried live on both forges: [tried.md](tried.md#2026-10-12--each-finding-on-its-line-277-live).
+Tried live on both forges: [tried.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/reviewer/docs/tried.md#2026-10-12--each-finding-on-its-line-277-live).

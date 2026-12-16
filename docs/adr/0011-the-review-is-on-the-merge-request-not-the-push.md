@@ -38,7 +38,7 @@ people to look. It is where the person wants to be made to look.
 - A push asks nothing; it takes seconds.
 - An agent could still merge with the person's forge token: the rule is a
   wish until the forge tells an agent from a person — a bot account or a
-  GitHub App for agents, with no right to merge. Listed in docs/BACKLOG.md.
+  GitHub App for agents, with no right to merge. Listed in [docs/BACKLOG.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/BACKLOG.md).
 - Where no merge request is required, nothing reviews an agent's push:
   such a project turns `approve-push` on, or protects its branch.
 

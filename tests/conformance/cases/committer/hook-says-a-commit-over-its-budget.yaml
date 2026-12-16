@@ -11,7 +11,7 @@ expect:
   exit: 0
   stderr:
     - "workline: over its budget: the commit, with the agent's rewrite, took "
-    - ", over its budget of 1 s (ADR-0050); the step that took the most: committer, "
+    - ", over its budget of 1 s (routing.budgets); the step that took the most: committer, "
     - " s (rewrite "
   files:
     .git/COMMIT_EDITMSG: {contains: "fix(parser): stop crashing on an empty input file"}

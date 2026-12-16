@@ -18,7 +18,7 @@
 
 ## Context
 
-Work state belongs in the forge's issues, not in files (docs/BACKLOG.md).
+Work state belongs in the forge's issues, not in files ([docs/BACKLOG.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/BACKLOG.md)).
 DomoticsCore shows the alternative: a roadmap file of 7,570 lines, 190
 entries, its state split between a table and the headings, written by every
 session. The person asked for a role that does a Product Owner's work on
