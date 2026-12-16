@@ -973,7 +973,7 @@ func Pre(runDir, repo string) int {
 				review += timedOutSaid(sl, cfg.Wait)
 			}
 			if _, ok := draftsPast[d.is.ID]; ok {
-				review += draftsDueSaid(cfg.Wait.For(d.is))
+				review += draftsDueSaid(cfg.Wait.For(d.is), acts.DraftNames(d.is, d.st))
 			}
 			if who := acts.AnsweredAfter(d.is, d.st, d.notes); who != "" && answers[d.is.ID] != nil {
 				review += fmt.Sprintf("@%s wrote after the assumptions you took on it (its %s section, below): their word stands over them. Rewrite what you built on an assumption they answered: your own sections, with `refine`; `unready` if it is ready and no longer holds. Never their %s.\n",
@@ -2112,13 +2112,17 @@ func draftsDue(b forge.Backlog, is forge.Issue, notes []forge.Note, w record.Del
 
 // draftsDueSaid asks the agent to weigh its drafts no person answered
 // for the delay: nothing is taken by the delay alone.
-func draftsDueSaid(w record.Delay) string {
+func draftsDueSaid(w record.Delay, names []string) string {
 	waited := "with no wait (acts.ask.wait 0)"
 	if w.D > 0 {
 		waited = fmt.Sprintf("for %s (acts.ask.wait)", w.Say())
 	}
-	return fmt.Sprintf("Unanswered drafts: no person answered your %s and %s drafts %s. Nothing is taken on the delay alone: weigh them now. `ready` when they hold as written — taken as your assumptions, said under %s for a person to correct; `refine` to rewrite what would not hold; or `ask` again what only the reporter can say. Your `why` says which and why. A product choice left open is never taken: it waits for the person, and your `why` says so. A person is asked only where you judge one must decide.\n",
-		worktext.Name(worktext.Need), worktext.Name(worktext.Validation), waited, record.AssumptionsName)
+	drafts := "draft"
+	if len(names) > 1 {
+		drafts = "drafts"
+	}
+	return fmt.Sprintf("Unanswered drafts: no person answered your %s %s %s. Nothing is taken on the delay alone: weigh them now. `ready` when they hold as written — taken as your assumptions, said under %s for a person to correct; `refine` to rewrite what would not hold; or `ask` again what only the reporter can say. Your `why` says which and why. A product choice left open is never taken: it waits for the person, and your `why` says so. A person is asked only where you judge one must decide.\n",
+		record.And(names), drafts, waited, record.AssumptionsName)
 }
 
 // levelSays is what each autonomy level means for the agent (ADR-0038).

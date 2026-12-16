@@ -27,7 +27,7 @@ expect:
   agent-calls: 1
   run-files:
     in/task.md:
-      contains: ["Unanswered drafts: no person answered your Need and Validation drafts with no wait (acts.ask.wait 0). Nothing is taken on the delay alone: weigh them now."]
+      contains: ["Unanswered drafts: no person answered your Validation draft with no wait (acts.ask.wait 0). Nothing is taken on the delay alone: weigh them now."]
   forge:
     issues:
       - id: 9
