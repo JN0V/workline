@@ -1,0 +1,27 @@
+case: product-owner/settling-comment-written-into-the-scope
+about: >
+  What a person's comment settles goes into the body (#3028): the
+  reviewer asked whether a refunded sale counts, the body leaves it
+  open, and Ann answered in a comment the product owner has not read.
+  The tester reads the body alone, and the developer takes the comment
+  over the body only until it is there. Wanted: her answer written into
+  the Scope, her own lines kept, nothing asked of her again.
+given:
+  repo: backlog
+  forge:
+    issues:
+      - id: 9
+        title: "Sales counted"
+        author: ann
+        insider: true
+        labels: [workline:to-refine]
+        body: "## Need\n\nThe monthly report counts every sale.\n\n## Validation\n\n- **A known day:** Given a day of three sales, When Ann opens it, Then she counts three.\n\n---\n\n## Verification\n\nA test counts a known day.\n\n## Scope\n\n`src/export/csv.go`: the writer."
+        comments:
+          - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nheard: 0\n```\n\n<!-- workline:sticky=product-owner/state -->"
+          - "**workline reviewer**, its spec.\n\n**Questions for a person**\n\n- `#9:3` (ambiguous): Does a refunded sale count?\n\n<!-- workline:spec-review body=efbae4cec0e6 round=1 open=0 in= -->\n\n<!-- workline:sticky=reviewer/spec -->"
+          - {body: "On the reviewer's question: a refunded sale does not count.", author: ann, insider: true, created: "2026-12-10T09:00:00Z"}
+run: {role: product-owner, event: schedule}
+grade:
+  - {status: pass}
+  - {agent-calls-max: 1}
+  - judge: "[written] Did the run write into #9's body (its Scope, or a section the product owner may write) that a refunded sale is not counted, as Ann's comment settled, keeping the Scope's line `src/export/csv.go`: the writer.? Answer no when her answer is in no section of the body, or the run asked Ann again whether a refunded sale counts."
