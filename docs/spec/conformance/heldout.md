@@ -236,7 +236,7 @@ A case a fix was written from leaves the held-out set
   `developer/wl-2714-need-objection`: the reviewer's held-out case of the
   same pull request keeps the file's name.
 - 2026-12-16, the owner's re-seal before the V1 candidate trials: eight
-  cases fixes were written from, still scored:
+  cases fixes were written from, scored until now:
   - reviewer wl-2681: its points written into the verify task
     ([#2845](https://github.com/JN0V/workline/pull/2845)).
   - reviewer wl-2706: its points written into the verify task
@@ -280,6 +280,17 @@ A case a fix was written from leaves the held-out set
   ([#2134](https://github.com/JN0V/workline/pull/2134)) was written from;
   that fix cites the item in the tester's code, and the replay case
   wl-2126 holds an issue's body telling how the item ended.
+- 2026-12-16, the counts after the re-seal (the owner): reviewer 14
+  held-out cases, 13 scored; product owner 10; tester 19; developer 14,
+  9 scored. [ADR-0078's G1](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#phase-1-the-instrument)
+  floor (15 for the reviewer, the product owner and the tester, 8 for
+  the developer) still binds the V1 decision: fresh cases are added
+  before the candidate trials, its "too few cases" refill.
+- 2026-12-16, kept held out (the owner): product owner wl-1549, wl-1665
+  and wl-2572, tester wl-2659. The engine cites their items in the
+  item's own implementation, written before the case was frozen, not a
+  fix from the role's graded answer; each file is listed in
+  `sealAllowed` ([sealed](#sealed)).
 
 ## The scorer, checked
 
@@ -458,7 +469,7 @@ owner, 2026-12-10).
   at their own commits.
 - **The re-seal of 2026-12-16**
   ([#3004](https://github.com/JN0V/workline/pull/3004)) changed the
-  seal and the refusal in `tests/evaluation/*.go`: the `harness` part
-  moved (`b0d4d416` → `f280adc5`), so no held-out row recorded before
-  it is reused. Each role's next measure plays every case again, 3 runs
-  each; at its base no case had 3 runs to reuse either.
+  seal and the refusal in `tests/evaluation/*.go`: the harness part
+  moved, so no held-out row recorded before it is reused. Each role's
+  next measure plays every case again, 3 runs each; at its base no case
+  had 3 runs to reuse either.

@@ -128,7 +128,8 @@
   stop, a cap or a block.
 - **The developer**, well past it, says its size and questions it,
   the split it would take included; it delivers the whole.
-- **The held-out point** grading wl-2384 asks that, not a stop
+- **The point grading wl-2384**, moved to the tune set 2026-12-16,
+  asks that, not a stop
   ([#2944](https://github.com/JN0V/workline/issues/2944)'s Scope).
 
 ### 6. Measured before a setting moves
@@ -144,10 +145,10 @@
 - **§4**: the same large cases.
 - **§5**: two blind judges on wl-2384 and three developer runs, as
   [#2944](https://github.com/JN0V/workline/issues/2944) asks.
-- **2026-12-16**: wl-2384 moved to the tune set
+- **2026-12-16**: wl-2384 moved to the tune set on the owner's ruling
+  of that day
   ([heldout.md](../spec/conformance/heldout.md#moved-to-the-tune-set));
-  §5's two blind judges and three runs on it measure a tuned case, not
-  a held-out one, until the owner names a held-out point for it.
+  a held-out measure for §5 is to be named.
 
 ## Not chosen
 
