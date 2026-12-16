@@ -92,13 +92,19 @@ func initCmd(args []string) int {
 		poLevel = "cautious"
 	case "no", "n", "false":
 		// Nobody sets it: the role acts alone, unless the project's
-		// default says how far (#3024).
+		// default says how far (#3024). A level of the role's own wins
+		// over that default: SetAutonomy keeps it and says so.
 		project, err := adopt.ProjectAutonomy(root)
 		if err != nil {
 			fmt.Fprintln(os.Stderr, "workline:", err)
 			return 1
 		}
-		if project != "" {
+		own, err := adopt.Autonomy(root)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "workline:", err)
+			return 1
+		}
+		if project != "" && own == "" {
 			config += "; the product owner runs at the project's autonomy, " + project
 		} else {
 			poLevel = "normal"
