@@ -180,12 +180,11 @@ It answers with its edits; its diff is its code
   person may do, a try it could not run that no linked issue holds)
   is an item of `.workline/left.yaml` in its worktree, `- what is
   left: why`. The engine reads the file and takes it out of the diff;
-  it reads no prose for it
-  ([ADR-0078 §2](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only)).
-- **What it cannot do goes to who can**
-  ([#2573](https://github.com/JN0V/workline/issues/2573)): an item's
-  `to` field names who does it, `product-owner` (an issue to open, or
-  this one to change) or `person`, the default.
+  it reads no prose for it.
+- **What it cannot do goes to who can**: an item's `to` field names
+  who does it, `person`, the default: the part keeps the issue open.
+  - `product-owner`: a follow-up, an issue to open, the one place for
+    a fix found on the way; it keeps nothing open.
   - Each item new since the last list is posted once, in one new
     comment on the issue, which the forge mails, under its owner.
   - The engine routes by the field, never by the item's words.
@@ -202,8 +201,8 @@ It answers with its edits; its diff is its code
     lost; with no pull request, in its claim on the issue.
   - Words keep nothing open: a note goes under "Noted by its agent",
     closing words that did not read under "Its agent's words, unread".
-    Only an item of `.workline/left.yaml`, or a file refused as a
-    person's, makes the pull request `Part of #n`
+    Only an item of `.workline/left.yaml` for a person, or a file
+    refused as a person's, makes the pull request `Part of #n`
     ([its body](pull-request.md#its-body)). A list that does not read
     as YAML keeps the issue open too, shown as it came.
   - A closing word in them (`Closes #12`) is broken: a merge closes no

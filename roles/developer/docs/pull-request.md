@@ -107,12 +107,13 @@ flowchart LR
 
 | Section | What it says |
 |---|---|
-| first line | `Closes #<n>`; `Part of #<n>` only when a part is left for a person: merged, the issue stays open. A path the issue's Scope names that only a person changes, untouched and not refused, is a mention: it leaves nothing ([#2645](https://github.com/JN0V/workline/issues/2645)) |
-| `## Left for a person` | on top, only when a part is left: each file refused as only a person's to change (a gate's, the CI's, a steering file, not text); each item its agent lists in `.workline/left.yaml`, as it wrote it, led by the owner its `to` field names ([the agent](agent.md)). The engine reads no prose for it ([the agent](agent.md)) |
+| first line | `Closes #<n>`; `Part of #<n>` only when a part is left for a person: merged, the issue stays open. A follow-up for the product owner keeps nothing open. A path the issue's Scope names that only a person changes, untouched and not refused, is a mention: it leaves nothing |
+| `## Left for a person` | on top, only when a part is left: each file refused as only a person's to change (a gate's, the CI's, a steering file, not text); each item its agent lists in `.workline/left.yaml` for a person, as it wrote it ([the agent](agent.md)). The engine reads no prose for it |
 | its one line | "proven on the project's tests" only when nothing is left and no scenario is unproven; else the tests green, and what they do not prove |
 | `## Changes` | its code, its tests, the tester's acceptance tests it starts from |
 | `## Unproven` | each scenario the tester said no test proves, with its reason, for [the reviewer's tests lens](../../reviewer/docs/run-lenses.md#4-the-lenses); only when one is |
 | `## Beyond the Scope` | each file changed beyond the issue's Scope, its agent's reason; only when one was ([the bounds](bounds.md#beyond-the-scope)) |
+| `## For the product owner` | each follow-up its agent lists in `.workline/left.yaml` for the product owner, an issue to open, such as a fix found on the way: posted on the issue, it keeps nothing open; only when one is |
 | `## Left out` | each other file refused at apply (a frozen test, a path out of the worktree), and why; only when one was |
 | `## Noted by its agent` | its agent's note, as it wrote it: shown, it keeps the issue open not; only when one is, at its opening |
 | `## Verification` | with whose rights its agent ran; what ran and its result, each cap reached ([the proof](proof.md)) |
@@ -127,9 +128,8 @@ its opening ([#2572](https://github.com/JN0V/workline/issues/2572)):
 - **Each review round** writes it again at the round's end, a new head
   pushed or not: its first line (`Closes`, or `Part of` and what is
   left, by the rule above), its proof, its Draft state, its tries. A
-  round's `.workline/left.yaml` replaces its agent's earlier list under
-  `## Left for a person`, an empty one clears it; a round with none
-  keeps it.
+  round's `.workline/left.yaml` replaces its agent's earlier list, an
+  empty one clears it; a round with none keeps it.
 - **Marked ready** once every project check at its head is green, its
   Draft state and its checks are said again there.
 - **The engine's last description is kept in its record**, whole up to

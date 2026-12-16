@@ -141,9 +141,10 @@ hold:
   `developer/left-for-a-person-said-on-top`; tried in its pull request.
 - **Part of, never Closes, over a part left**: a file the change
   needed and had refused, or an item its agent lists in
-  `.workline/left.yaml`, make it `Part of #n`, never "proven"; its
-  words, a note or closing words, do not, nor a Scope path only a
-  person changes, mentioned and untouched
+  `.workline/left.yaml` for a person, make it `Part of #n`, never
+  "proven"; its words, a note or closing words, do not, nor a
+  follow-up for the product owner, nor a Scope path only a person
+  changes, mentioned and untouched
   ([#2645](https://github.com/JN0V/workline/issues/2645),
   [ADR-0078 §2](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only)).
   Cases
@@ -151,7 +152,9 @@ hold:
   `scope-person-only-mention-closes`, `scenario-left-part-of`,
   `try-not-run-keeps-it-open`, `skips-issue-part-of-an-open-pr`,
   `claude-not-done-note-posted`, `claude-not-done-list-posted`,
-  `note-on-its-own-issue`.
+  `note-on-its-own-issue`, `follow-up-for-the-product-owner-closes`,
+  `part-left-with-a-follow-up-stays-open`,
+  `task-names-one-place-for-a-follow-up`.
 - **The triggers** (step 5): the `issue` line on an issue labelled
   ready, the `schedule` line on the first ready issue nobody took; the
   GitHub workflow and the GitLab jobs; a line with no pull request to
