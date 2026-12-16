@@ -443,7 +443,8 @@ type Proposal struct {
 	// Guard, the engine's: the state of an issue not blocked the line
 	// woke the role on at its guard (max-hops), the unblock or blocked
 	// answering it: on in that state, to refine, or to Blocked for a
-	// person (GuardSaid); "" for a block read again.
+	// person, a blocked naming none on (GuardSaid); "" for a block read
+	// again.
 	Guard string `yaml:"guard,omitempty"`
 	Quote  *Quote `yaml:"quote"`
 	Why    string `yaml:"why"`

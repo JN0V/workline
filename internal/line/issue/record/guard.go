@@ -14,13 +14,17 @@ import (
 )
 
 // GuardSaid says c, an unblock or blocked answering a guard; done: it
-// was done, not proposed.
+// was done, not proposed. A blocked naming no person (`person: true`)
+// asks none and blocks nothing: the issue goes on in its state, its
+// reason said.
 func GuardSaid(c Proposal, done bool) string {
 	why := strings.TrimSpace(c.Why)
 	verb := map[bool]string{true: "Weighed", false: "Weigh"}[done]
 	switch {
-	case c.Do == "blocked":
+	case c.Do == "blocked" && c.Person:
 		return fmt.Sprintf("%s #%d at its guard and blocked it, for a person to lift: %s", verb, c.Issue, why)
+	case c.Do == "blocked":
+		return fmt.Sprintf("%s #%d at its guard and sent it on, in %s, naming no person: %s", verb, c.Issue, c.Guard, why)
 	case c.To == c.Guard:
 		return fmt.Sprintf("%s #%d at its guard and sent it on, in %s: %s", verb, c.Issue, c.To, why)
 	}

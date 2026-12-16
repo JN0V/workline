@@ -1193,8 +1193,10 @@ func (a *acting) act(kind string, d *acts.Decision) error {
 		}
 		return a.forge.Label(forge.Target{Kind: "issue", ID: d.Act.Issue}, add, remove)
 	case "blocked":
-		if d == nil || d.Mode != record.Act || d.Act.Guard == "" {
-			return nil // kept blocked: said in the role's one comment, nothing moved
+		if d == nil || d.Mode != record.Act || d.Act.Guard == "" || !d.Act.Person {
+			// Kept blocked, or at the line's guard naming no person, on
+			// in its state: said in the role's one comment, nothing moved.
+			return nil
 		}
 		// Weighed at the line's guard, for a person: to Blocked, every
 		// other state's label off, why in the role's one comment.
