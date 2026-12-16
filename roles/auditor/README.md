@@ -1,7 +1,7 @@
 ---
-sources: [roles/auditor/role.yaml, roles/auditor/prompts, roles/auditor/code/sample.go, roles/auditor/code/count.go, internal/line/issue/docmark/docmark.go]
-checked: 90c564b2f
-verified: agent:documentalist
+sources: [roles/auditor/role.yaml, roles/auditor/prompts, roles/auditor/code/sample.go, roles/auditor/code/count.go, roles/auditor/code/draw.go#reviewerActs, internal/line/issue/docmark/docmark.go]
+checked: 10dd995f0
+verified: agent:claude-code
 ---
 # Auditor
 
@@ -24,9 +24,12 @@ file. All roles: [docs/roles.md](../../docs/roles.md).
 **Does**:
 
 - draws, each week, one in ten of every role's acts done alone, per kind:
-  the docs whose `checked` the documentalist moved, the product owner's acts, the
-  reviewer's judged findings, the committer's rewrites, the tester's
-  acts, the developer's code;
+  the docs whose `checked` the documentalist moved, the product owner's
+  acts, the committer's rewrites, the tester's acts, the developer's
+  code;
+- of the reviewer, draws only the findings a judge kept or dropped on a
+  review from before its one reader: what the reader says of a change
+  is not drawn;
 - asks a judge, one call an act, whether the act holds against what it
   was done on; its question is a file per kind of act, its criteria;
 - calls an act false only with a quote of the material that the engine
