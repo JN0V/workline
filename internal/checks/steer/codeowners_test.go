@@ -46,3 +46,23 @@ func TestCodeownersMatch(t *testing.T) {
 		}
 	}
 }
+
+// The rule that gives every file an owner, named by its line: a pattern
+// taking every file that names an owner, its own or its section's, no
+// later rule of its section naming none.
+func TestCatchAll(t *testing.T) {
+	for _, c := range []struct{ text, want string }{
+		{"* @team\n", "line 1 of CODEOWNERS, `* @team`"},
+		{"# owners\n\n/** @a @b # all\n", "line 3 of CODEOWNERS, `/** @a @b`"},
+		{"[Docs] @writer\n**\n", "line 2 of CODEOWNERS, `**`"},
+		{"/.github/ @team\n*.go @dev\n", ""},
+		{"* @team\n/src/\n", ""},                                     // src unowned again
+		{"* @team\n/src/ @dev\n", "line 1 of CODEOWNERS, `* @team`"}, // src owned all the same
+		{"*\n", ""},
+		{"* @team\n/src/\n[Ops]\n* @ops\n", "line 4 of CODEOWNERS, `* @ops`"},
+	} {
+		if got := ParseCodeowners("CODEOWNERS", []byte(c.text)).CatchAll(); got != c.want {
+			t.Errorf("CatchAll(%q) = %q, want %q", c.text, got, c.want)
+		}
+	}
+}
