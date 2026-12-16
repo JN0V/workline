@@ -85,8 +85,10 @@ var everyFile = []string{"*", "**", "/**"}
 
 // probes are paths nobody writes, at the root and below it, a dot file
 // among them: a pattern that holds them all holds every file
-// (CatchAll), `/*` and `**/*` as well as `*`.
-var probes = []string{"zz-probe", ".zz-probe", "zz-probe/zz-probe.x", "zz-probe/.zz-probe/zz-probe"}
+// (CatchAll), `/*` and `**/*` as well as `*`. Two names share no
+// character, so a pattern on a part of one name (`*-*`, `*e`) misses
+// the other.
+var probes = []string{"zz-probe", ".zz-probe", "zz-probe/zz-probe.x", "zz-probe/.zz-probe/zz-probe", "0", ".0", "0/0"}
 
 var sectionHeader = regexp.MustCompile(`^\^?\[[^\]]*\](\[\d+\])?\s*(.*)$`)
 

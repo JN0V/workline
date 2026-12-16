@@ -65,6 +65,9 @@ func TestCatchAll(t *testing.T) {
 		{"**/* @team\n", "line 1 of CODEOWNERS, `**/* @team`"},
 		{"/**/* @team\n", "line 1 of CODEOWNERS, `/**/* @team`"},
 		{"*/ @team\n", "line 1 of CODEOWNERS, `*/ @team`"},
+		{"*-* @team\n", ""},     // a part of a probe's name, not every file
+		{"*e @team\n", ""},      // idem
+		{"*[a-z]* @team\n", ""}, // a file named 0 is not held
 		{"*.go @dev\n.* @ops\n", ""},
 		{"/src/** @dev\n*/* @team\n*.* @team\n", ""}, // a root file without a dot held by none
 	} {
