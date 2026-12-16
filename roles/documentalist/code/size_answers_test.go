@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
 )
 
@@ -73,6 +74,20 @@ func TestUnrelatedLinkRepointedRefused(t *testing.T) {
 	}
 	if !refusedAs(found, "rewritten", "a link to another doc stays as it is") {
 		t.Fatalf("want the repointed link refused, got %+v", found)
+	}
+}
+
+// Notes about the doc: a note naming another doc only is not the reason
+// given for this one; a note naming it, by its path's end, or naming none,
+// is.
+func TestNotesSaidOfTheDocOnly(t *testing.T) {
+	intents := []intent.Intention{
+		{Kind: "note", Value: map[string]any{"doc": "docs/b.md", "text": "about b"}},
+		{Kind: "note", Value: map[string]any{"doc": "a.md", "text": "about a"}},
+		{Kind: "note", Value: "about nothing named"},
+	}
+	if got := notesSaid(intents, nil, "docs/a.md"); got != "about a about nothing named" {
+		t.Fatalf("notes said of docs/a.md: %q", got)
 	}
 }
 

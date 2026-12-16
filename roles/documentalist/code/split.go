@@ -280,7 +280,7 @@ func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []inten
 	}
 	// A split says why a reader reads its parts apart: the person merging
 	// reads it, and a page split for a count alone is not one.
-	if len(created) > 0 && notesSaid(intents, fallback) == "" {
+	if len(created) > 0 && notesSaid(intents, fallback, c.Doc) == "" {
 		refuse("reason-unsaid", c.Doc, "a split names its reader's reason: give a `note` naming the doc, one sentence saying who reads its parts apart, and why")
 	}
 	hb, _ := docmark.Header(tree.Docs[c.Doc])
@@ -672,12 +672,17 @@ func linksFrom(doc, content string) map[string]bool {
 	return out
 }
 
-// notesSaid is what the agent's notes say, one after the other, or "":
-// why a doc that seems too big is left whole, or split.
-func notesSaid(intents, fallback []intent.Intention) string {
+// notesSaid is what the agent's notes about doc say, one after the other,
+// or "": why a doc that seems too big is left whole, or split. A note
+// naming other docs only is not about it.
+func notesSaid(intents, fallback []intent.Intention, doc string) string {
 	var said []string
 	for _, in := range intents {
-		if text, _, ok := noteOf(in.Value); in.Kind == "note" && !isFallback(in, fallback) && ok && text != "" {
+		text, docs, ok := noteOf(in.Value)
+		if in.Kind != "note" || isFallback(in, fallback) || !ok || text == "" {
+			continue
+		}
+		if docs == nil || slices.ContainsFunc(docs, func(d string) bool { return d == doc || strings.HasSuffix(doc, "/"+d) }) {
 			said = append(said, text)
 		}
 	}

@@ -2073,7 +2073,7 @@ func Post(runDir, repo string) int {
 		for _, k := range c.Keys {
 			resolved[k] = len(refused) == 0 && proposedPatch(intents, fallback)
 		}
-		sizeDoc, sizeSaid = c, notesSaid(intents, fallback)
+		sizeDoc, sizeSaid = c, notesSaid(intents, fallback, c.Doc)
 	} else if data, err := os.ReadFile(filepath.Join(runDir, "in", "reader.yaml")); err == nil {
 		// The pages read for their reader: what the agent answers never
 		// blocks; what cannot be checked is withheld, said (#256).
