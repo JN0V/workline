@@ -2460,7 +2460,7 @@ fact	roles/documentalist/code/split.go	bornHeader	"the new page's `checked` must
 fact	roles/documentalist/code/split.go	bornHeader	"the new page's header holds `"
 fact	roles/documentalist/code/split.go	judgeSplit	"%q is written anew: an answer to a doc's size adds only a pointer, at most %d words linking to a page of the docs, and no MUST or SHOULD"
 fact	roles/documentalist/code/split.go	judgeSplit	"%q left %s: a page a part joins keeps every line it had, changed only where its links point"
-fact	roles/documentalist/code/split.go	judgeSplit	"%q left the doc and joined no page: a line that leaves joins a page as it is, is said on a page the doc links to, or is no longer true, cited by a claim; %s"
+fact	roles/documentalist/code/split.go	judgeSplit	"%q left the doc and joined no page: a line that leaves joins a page as it is, is said as written on the page the sentence left in its place links to, or is no longer true, cited by a claim; %s"
 fact	roles/documentalist/code/split.go	judgeSplit	"%q: a link moved points where it did, at the doc, or at a page a part joined"
 fact	roles/documentalist/code/split.go	judgeSplit	"%q: a new heading is made of the words of the doc's headings"
 fact	roles/documentalist/code/split.go	judgeSplit	"%s does not link to %s; leave a sentence and a link where the part was"

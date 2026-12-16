@@ -109,7 +109,7 @@ answer with one judgement:
   looked up in one place). Patch nothing; give a ` + "`note`" + ` naming the doc
   (` + "`- note: {doc: <path>, text: \"…\"}`" + `), one sentence saying why.
 - Cut: a part another page already says. Replace it with a sentence and a
-  link to that page; what goes is found there.
+  link to that page; what goes is found there, as written.
 - Delete: a part no longer true. Take it out, with a ` + "`claim`" + ` beside
   the patch for each place: the doc's lines, and a source's words, quoted
   exactly from the code (` + "`status: contradicted`, `source: {path, quote}`" + `),
@@ -335,7 +335,8 @@ func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []inten
 		}
 	}
 	var gained []string
-	kept := map[string]bool{} // a page and a definition's label
+	pointed := map[string]bool{} // the pages the pointers written in the doc link to: where a part cut is said
+	kept := map[string]bool{}    // a page and a definition's label
 	pages := append(append([]string{c.Doc}, created...), joined...)
 	for _, p := range pages {
 		var para []string
@@ -350,6 +351,11 @@ func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []inten
 			}
 			if len(para) > 0 && !ok {
 				refuse("written-anew", p, fmt.Sprintf("%q is written anew: an answer to a doc's size adds only a pointer, at most %d words linking to a page of the docs, and no MUST or SHOULD", strings.TrimSpace(text), pointerWords))
+			}
+			for _, t := range targets {
+				if file, _ := resolve(p, t); len(para) > 0 && ok && p == c.Doc {
+					pointed[file] = true
+				}
 			}
 			para = nil
 		}
@@ -388,8 +394,9 @@ func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []inten
 		}
 		pointer()
 	}
-	// A line that left the doc and joined no page is cut, said on a page
-	// the doc links to, or deleted, cited by a claim as no longer true.
+	// A line that left the doc and joined no page is cut, said as a passage
+	// on a page a pointer the answer wrote in the doc links to, or deleted,
+	// cited by a claim as no longer true.
 	var gone []string
 	for _, l := range scan(tree.Docs[c.Doc]) {
 		if n := normal(l.text); n != "" && len(pool[n]) > 0 && !editedInPlace(n, gained) {
@@ -397,8 +404,7 @@ func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []inten
 			gone = append(gone, l.text)
 		}
 	}
-	linked := linksFrom(c.Doc, after[c.Doc])
-	gone = slices.DeleteFunc(gone, func(l string) bool { return saidOn(l, linked, c.Doc, after) })
+	gone = slices.DeleteFunc(gone, func(l string) bool { return saidOn(l, pointed, c.Doc, after) })
 	if len(gone) > 0 {
 		cc, err := newCiteContext(repo, tree.Files)
 		if err != nil {
@@ -423,7 +429,7 @@ func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []inten
 				if rule == "removal-uncited" {
 					rule = "rewritten" // moved, cut or deleted: none of the three
 				}
-				refuse(rule, c.Doc, fmt.Sprintf("%q left the doc and joined no page: a line that leaves joins a page as it is, is said on a page the doc links to, or is no longer true, cited by a claim; %s", strings.TrimSpace(l), places[i].why))
+				refuse(rule, c.Doc, fmt.Sprintf("%q left the doc and joined no page: a line that leaves joins a page as it is, is said as written on the page the sentence left in its place links to, or is no longer true, cited by a claim; %s", strings.TrimSpace(l), places[i].why))
 			}
 		}
 	}
@@ -439,6 +445,7 @@ func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []inten
 		refuse("rule-lost", c.Doc, fmt.Sprintf("the doc held %d MUST or SHOULD, and %d remain", before, now))
 	}
 	// Each page a part joins is reached from the doc.
+	linked := linksFrom(c.Doc, after[c.Doc])
 	for _, p := range append(slices.Clone(created), joined...) {
 		if !linked[p] && (gainedAt[p] == nil || len(gainedAt[p]) > 0) {
 			refuse("not-linked", p, fmt.Sprintf("%s does not link to %s; leave a sentence and a link where the part was", c.Doc, p))
@@ -473,33 +480,41 @@ func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []inten
 	return refused, nil
 }
 
-// saidOn says whether a line cut from doc is said on a page it links to:
-// most of its words found there, as a repeated passage merged is. A line
-// of no words says nothing.
-func saidOn(l string, linked map[string]bool, doc string, docs map[string]string) bool {
+// saidOn says whether a line cut from doc is said on a page its pointers
+// link to: found there as a passage — most of its runs of three words, or
+// its words in a row when it has fewer —, not only its words scattered
+// over the page. A line of no words says nothing.
+func saidOn(l string, pages map[string]bool, doc string, docs map[string]string) bool {
 	ws := normalWords(l)
 	if len(ws) == 0 {
 		return true
 	}
-	for p := range linked {
-		if p == doc || docs[p] == "" {
-			continue
-		}
-		has := map[string]bool{}
-		for _, w := range normalWords(docs[p]) {
-			has[w] = true
-		}
-		found := 0
-		for _, w := range ws {
-			if has[w] {
-				found++
-			}
-		}
-		if found*10 >= len(ws)*7 {
+	for p := range pages {
+		if p != doc && docs[p] != "" && passageIn(ws, normalWords(docs[p])) {
 			return true
 		}
 	}
 	return false
+}
+
+// passageIn says whether the words ws are a passage of the words page.
+func passageIn(ws, page []string) bool {
+	if len(ws) < 3 {
+		for i := 0; i+len(ws) <= len(page); i++ {
+			if slices.Equal(page[i:i+len(ws)], ws) {
+				return true
+			}
+		}
+		return false
+	}
+	has, want := shingles(page), shingles(ws)
+	found := 0
+	for sh := range want {
+		if has[sh] {
+			found++
+		}
+	}
+	return found*10 >= len(want)*7
 }
 
 // applyDoc applies one file of a patch to an existing doc, as git will: the

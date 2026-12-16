@@ -23,8 +23,8 @@ with one judgement:
 - **Leave it**: it reads best whole, such as a reference read as one
   block. Nothing changes; the agent says why in one sentence, and the
   size's finding carries it.
-- **Cut**: a part another page already says gives way to a sentence and
-  a link to that page.
+- **Cut**: a part another page already says, as written, gives way to a
+  sentence and a link to that page.
 - **Delete**: a part no longer true goes, with a claim saying why: the
   code's words, quoted, or a name the code no longer has
   ([claims](judge-claims.md#removed-words-need-a-claim)).
@@ -87,10 +87,12 @@ The judge refuses an answer's patch when:
 - a page a part joins, or a doc linking to a part, loses a line or
   changes more than where its links point (`rewritten`);
 - a line leaves the doc and is found on no page, unchanged but for a
-  heading's level or where its links point, nor said on a page the doc
-  links to, nor cited by a claim that holds (`rewritten`, or the claim's
-  own refusal); a reference updated in place, keeping most of its words,
-  is fine;
+  heading's level or where its links point, nor said as written on a page
+  a pointer left in the doc links to, nor cited by a claim that holds
+  (`rewritten`, or the claim's own refusal). A line is said as written
+  when most of its runs of three words are on that page; its words
+  scattered over the page are not enough. A reference updated in place,
+  keeping most of its words, is fine;
 - a link moved points elsewhere than where it did, the doc or a page a
   part joined; a link to another site moves unchanged (`link-retargeted`);
 - a line is written anew: only pointers and headings of the doc's
