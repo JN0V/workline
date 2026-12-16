@@ -1367,7 +1367,7 @@ func commented(n forge.Note, is forge.Issue, st *record.State, notes []forge.Not
 		}
 		var b strings.Builder
 		fmt.Fprintf(&b, "A person commented since you last read it%s: read their word first — what it says decides. "+
-			"What it settles that the body leaves open — a value, a bound, a choice, an answer to the reviewer's question — goes into the %s with a `refine`, its whole new text: the tester and the developer build from the body, never from its comments. Not read before:\n",
+			"What it settles that the body leaves open — a value, a bound, a choice, an answer to the reviewer's question — goes into the %s with a `refine`, its whole new text. The tester reads the body alone; until it is there, the developer takes the comment over the body. Not read before:\n",
 			by, worktext.Name(worktext.Scope))
 		for i, f := range fresh {
 			if len(fresh) > 1 && i == len(fresh)-1 {
@@ -2696,7 +2696,7 @@ func specFindings(is forge.Issue, st *record.State, comments []string, r *record
 		// check is the tester's, the person's own Example restated goes
 		// in the Scope, and only a contradicted fact or an untestable
 		// Validation is a correction.
-		fmt.Fprintf(&b, "%s: a person's, never written over. A choice the reporter could reasonably answer otherwise: `ask` it, or propose it only saying the choice is open and giving the alternative. Of the other findings, one asking only for the check of a stated fact (a figure, an output) is the tester's, answered as it writes the tests: correct nothing. One asking the section to restate what the person's own Example states is answered in the Scope: no `correct`. Only a fact the repository contradicts, or a Validation with no scenario a test can name, gets its corrected text proposed — a `refine` giving it whole, with `correct` naming it — for their yes; `ask` its reporter what neither the issue, its comments nor the repository settles. ", strings.Join(theirs, ", "))
+		fmt.Fprintf(&b, "%s: a person's, never written over. A choice the reporter could reasonably answer otherwise: `ask` it, or propose it only saying the choice is open and giving the alternative. Of the other findings, one asking only for the check of a stated fact (a figure, an output) is the tester's, answered as it writes the tests: correct nothing. One asking the section to restate what the person's own Example states is answered in the Scope: no `correct`. Only a fact the repository contradicts, or a Validation nothing in it a test can check, gets its corrected text proposed — a `refine` giving it whole, with `correct` naming it — for their yes; a Validation in prose stays as they wrote it, the tester naming its scenarios: no rewrite only to name them; `ask` its reporter what neither the issue, its comments nor the repository settles. ", strings.Join(theirs, ", "))
 	}
 	if len(testers) > 0 {
 		// The tester writes the test plan (ADR-0066): its finding is the
