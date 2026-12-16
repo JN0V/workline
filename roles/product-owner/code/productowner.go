@@ -881,7 +881,10 @@ func Pre(runDir, repo string) int {
 			}
 			t.wasRead[d.is.ID] = true
 			t.ids = append(t.ids, strconv.Itoa(d.is.ID))
-			written, aboutIt := writtenAt(repo, d.is, d.st, tracked, cfg.Archived)
+			written, aboutIt, idsCut := writtenAt(repo, d.is, d.st, tracked, cfg.Archived)
+			if idsCut != "" {
+				t.cuts = append(t.cuts, verdict.Finding{Rule: verdict.CutRule, Level: "warn", Where: fmt.Sprintf("#%d", d.is.ID), Message: idsCut})
+			}
 			share := codeLeft / max(min(n, len(toRead))-i, 1)
 			a := askOf(picker, tests, d.is, d.st, d.notes, forge.WroteOn(b), aboutIt, share)
 			a.Bytes = s.CodeBytesMax // each issue's: the context budget bounds the run
@@ -2542,26 +2545,27 @@ const (
 // written, facts to refine from rather than ask its author (#548). The
 // file is never code the issue names (named): a file the commit does not
 // hold, or the project archived, gives nothing; nor do lines gone since.
-// aboutIt is the lines elsewhere that name the item's id.
-func writtenAt(repo string, is forge.Issue, st *record.State, tracked map[string]bool, archived []string) (text, aboutIt string) {
+// aboutIt is the lines elsewhere that name the item's id; cut says, for
+// the person, the ids past mentionsIDs not looked for.
+func writtenAt(repo string, is forge.Issue, st *record.State, tracked map[string]bool, archived []string) (text, aboutIt, cut string) {
 	path, from, to, ok := acts.Imported(is.Body)
 	if !ok || !tracked[path] || pathglob.Any(archived, path) {
-		return "", ""
+		return "", "", ""
 	}
 	data, err := exec.Command("git", "-C", repo, "show", "HEAD:"+path).Output()
 	if err != nil {
-		return "", ""
+		return "", "", ""
 	}
 	if st.Confirmed != "" { // the lines it was opened from, followed to this commit
 		_, now, nfrom, nto, changed, err := acts.LinesChange(repo, path, from, to, st.Confirmed, st.Confirmed, "HEAD")
 		if err != nil || changed && now == "" {
-			return "", ""
+			return "", "", ""
 		}
 		from, to = nfrom, nto
 	}
 	lines := strings.Split(strings.TrimRight(string(data), "\n"), "\n")
 	if from < 1 || to < from || to > len(lines) {
-		return "", ""
+		return "", "", ""
 	}
 	heading := func(i int) bool { return strings.HasPrefix(strings.TrimSpace(lines[i-1]), "#") }
 	start := from
@@ -2582,11 +2586,14 @@ func writtenAt(repo string, is forge.Issue, st *record.State, tracked map[string
 		fmt.Fprintf(&b, "(%d more lines of the item left out)\n", more)
 	}
 	b.WriteString("```\n")
-	aboutIt, _ = mentions(lines, from, to, start, end) // its ids past the bound named in it
+	aboutIt, past := mentions(lines, from, to, start, end) // its ids past the bound named in it
 	if aboutIt != "" {
 		b.WriteString("\nIts id elsewhere in the file:\n\n" + aboutIt)
 	}
-	return b.String(), aboutIt
+	if past > 0 {
+		cut = fmt.Sprintf("%d ids of lines %d to %d of `%s`, the item it was imported from, not looked for elsewhere in the file, past the %d of a share: the agent is told, and reads the file for them", past, from, to, path, mentionsIDs)
+	}
+	return b.String(), aboutIt, cut
 }
 
 // specFindings tells the agent the reviewer's findings open on an issue's
