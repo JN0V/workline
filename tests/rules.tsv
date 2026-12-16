@@ -749,7 +749,6 @@ judged-not-set	documentalist	roles/documentalist/code/judge.go
 misquoted	documentalist	roles/documentalist/code/judge.go
 patch-ambiguous	documentalist	roles/documentalist/code/judge.go
 patch-does-not-apply	documentalist	roles/documentalist/code/judge.go
-patch-grows	documentalist	roles/documentalist/code/judge.go
 patch-introduces	documentalist	roles/documentalist/code/judge.go
 patch-not-diff	documentalist	roles/documentalist/code/judge.go
 patch-off-task	documentalist	roles/documentalist/code/judge.go
@@ -793,6 +792,8 @@ sources-not-carried	documentalist	roles/documentalist/code/split.go
 still-over-budget	documentalist	roles/documentalist/code/split.go
 written-anew	documentalist	roles/documentalist/code/split.go
 value-left	documentalist	roles/documentalist/code/values.go
+patch-grows	documentalist	roles/documentalist/code/weigh.go
+patch-introduces	documentalist	roles/documentalist/code/weigh.go
 findings-max	inspector	roles/inspector/code/inspector.go
 gates-not-given	inspector	roles/inspector/code/inspector.go
 gates-unread	inspector	roles/inspector/code/inspector.go

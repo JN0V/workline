@@ -97,9 +97,14 @@ its evaluation in
   fix it cannot vouch for kept, `checked` left:
   `sources-whole-beside-the-diff`, `suspect-doc-fixed`,
   `stale-doc-confirmed`, `fix-kept-without-vouching`.
-- **A fix grows a doc by a tenth at most**; a refused doc left out:
-  `fix-may-grow-a-doc-a-little`, `patch-must-not-grow`,
-  `refused-doc-left-out-others-applied`.
+- **A fix grown past a tenth of its doc is weighed, never refused on the
+  share**: a judge reads its added lines against the sources, a line
+  untrue refused for that fact; a size crossed, a pointer long, a dedupe
+  line reworded, a budget unset, each said; a refused doc left out:
+  `fix-may-grow-a-doc-a-little`, `patch-grown-past-a-tenth-weighed`,
+  `patch-grown-untrue-refused`, `patch-grown-no-judge-said`,
+  `fix-crossing-a-budget-said`, `split-a-page-long-pointer-weighed`,
+  `budget-unset-said`, `refused-doc-left-out-others-applied`.
 - **`checked` after a squash or a rebase**:
   `doc-fixed-in-a-squashed-merge-request`,
   `doc-fixed-in-a-rebased-merge-request`,

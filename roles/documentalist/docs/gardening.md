@@ -47,11 +47,15 @@ With no suspect or stale doc, the first passage written in two docs: keep
 it in the doc it belongs to, and in the other a sentence and a link to it.
 It comes before splitting: two copies drift apart. The judge checks that:
 
-- what leaves a doc is found in the other;
+- what leaves a doc is found in the other: a line keeping fewer than
+  seven in ten of its words there is said (`rewritten`, a warning) and
+  put to a judge, whose no refuses the patch; with no judge, it stays
+  said;
 - it links to the one keeping it;
 - no MUST or SHOULD is lost;
 - the passage is no longer repeated;
-- no reader problem is added (`patch-introduces`).
+- no reader problem is added (`patch-introduces`); a size crossed — a
+  paragraph or a cell past its words — is said, not refused.
 
 Then comes [splitting a doc over its budget](gardening-split.md).
 

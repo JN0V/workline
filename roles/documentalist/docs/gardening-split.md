@@ -39,8 +39,9 @@ point, a section): split it into linked pages, as a person would.
   moved being the lines it vouched for, and those of its `sources` the
   page speaks of; nothing else.
 - Nothing is written anew but pointers (a paragraph, list item or table
-  row of at most 30 words linking to a new page, or back to the doc) and
-  headings made of the doc's headings' words. A reference definition the
+  row linking to a new page, or back to the doc, of about 30 words) and
+  headings made of the doc's headings' words. A longer pointer is said
+  (`written-anew`, a warning) and put to a judge: does it only point? A reference definition the
   doc holds may be repeated, word for word and once, on a new page that
   uses it.
 - A new page, and the doc left behind, hold at least `page-words` words
@@ -84,7 +85,8 @@ The judge refuses a split patch when:
 - a link moved points elsewhere than where it did, the doc or a new page;
   a link to another site moves unchanged (`link-retargeted`);
 - a line is written anew, whatever the folder's size: only pointers and
-  headings of the doc's headings' words are (`written-anew`);
+  headings of the doc's headings' words are (`written-anew`); a pointer
+  longer than 30 words is weighed, not refused;
 - a new page's `checked` is not the doc's (`checked-unread`), or it names
   a source the doc does not, or none when the doc names some
   (`sources-not-carried`), or its header holds another key, such as
@@ -95,13 +97,14 @@ The judge refuses a split patch when:
 - a MUST or SHOULD is lost;
 - a new page is not linked from the doc (`not-linked`);
 - the budget problem it was for remains (`still-over-budget`);
-- it brings a budget problem the docs did not have, or makes one bigger
-  (`patch-introduces`) — a part over its budget already, moved whole into
-  a new page, its text word for word, is the same problem moved, not a
-  new one; so does a reader problem the doc and its new pages bring
-  (`patch-introduces`, [reader checks](checks-docs.md#docs-for-their-reader)),
-  counted together: a line moved takes its problem with it; or a link
-  left pointing at a part that moved (`dead-link`).
+- it brings a problem the docs did not have, or makes one bigger
+  (`patch-introduces`): a reader problem the doc and its new pages bring
+  ([reader checks](checks-docs.md#docs-for-their-reader)), counted
+  together, a line moved taking its problem with it; or a link left
+  pointing at a part that moved (`dead-link`). A size crossed — a budget,
+  a paragraph or a cell past its words — is said, not refused; a part
+  over its budget already, moved whole into a new page, its text word
+  for word, is the same problem moved, not a new one.
 
 A split or dedupe hunk quoting a doc wrong is placed as for a
 suspect doc ([hunks](judge-hunks.md#hunks-that-misquote-the-doc)); one

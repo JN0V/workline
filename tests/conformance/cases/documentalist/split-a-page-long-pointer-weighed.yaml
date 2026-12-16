@@ -1,0 +1,18 @@
+case: documentalist/split-a-page-long-pointer-weighed
+about: "A pointer a split leaves longer than the task's 30 words is weighed, never refused on its length: a judge reads whether it only points; it says yes, the split is applied, the pointer's length said."
+given:
+  repo: untidy
+  # as split-a-page-and-its-links
+  setup:
+    - "printf '      freshness: {stale-after-days: 3650}\\n' >> .workline/config.yaml && git add .workline && git rm -q docs/faq.md && sed -i \"s|^they had not saved.*|& See [the spec](https://example.com/token).|\" docs/sessions.md && git commit -qam 'docs: drop the faq; ten years fresh'"
+    - "C=$(git rev-parse --short HEAD) && printf -- '---\\nsources: [src/token.go]\\nchecked: %s\\n---\\n' $C | cat - docs/sessions.md > x && mv x docs/sessions.md && git add docs/sessions.md && git commit -qm 'docs: track the sessions doc'"
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-pointer-yes.yaml"}
+run: {role: documentalist, event: schedule, ai: "fake:split-a-page-long-pointer"}
+expect:
+  status: pass
+  applied: [patch]
+  findings:
+    - {rule: written-anew, where: docs/sessions.md, level: warn, message: "past the 30 the task says"}
+    - {rule: judged, level: warn, message: "yes: the paragraph names what the moved part says"}
+  files:
+    docs/sessions.md: {contains: "is on [its own page](sessions-length.md).", lacks: "A session lasts"}

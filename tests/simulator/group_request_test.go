@@ -250,16 +250,17 @@ func vouched(t *testing.T, comments, head string) {
 }
 
 // TestGroupRequestOffAnswersInform: the same pull request, two answers
-// slightly off. The documentalist's fix grows the page with a sentence
-// the change did not call for; the reviewer warns, an Important it does
-// not block on, as DomoticsCore #262's first round did. On a pull
-// request neither holds the merge: the grown patch is a warning, nothing
-// of it applied, the documentalist not asked again, the page left to the
-// weekly docs run; the reviewer's warning reaches the pull request. The
-// head passes.
+// slightly off. The documentalist's fix grows the page past a tenth with a
+// sentence the change did not call for, which its judge finds in no
+// source; the reviewer warns, an Important it does not block on, as
+// DomoticsCore #262's first round did. On a pull request neither holds the
+// merge: the judge's no is a warning, nothing of the patch applied, the
+// documentalist not asked again, the page left to the weekly docs run; the
+// reviewer's warning reaches the pull request. The head passes.
 func TestGroupRequestOffAnswersInform(t *testing.T) {
 	p, mr := personRequest(t, map[string][]string{
 		"documentalist": {"documentalist-eventbus-grows.yaml"},
+		"judge":         {"judge-eventbus-grows-no.yaml"},
 		"reviewer":      {"reviewer-warns-unbounded-loop.yaml"},
 	}, "fix(core): skip live numbers when the event bus counter wraps")
 	v, ok := p.review()[mr.ID]
@@ -269,8 +270,8 @@ func TestGroupRequestOffAnswersInform(t *testing.T) {
 	if v.Status != verdict.Pass {
 		t.Errorf("the head's verdict: %s %+v, want pass: neither a warning nor a grown page holds it", v.Status, v.Findings)
 	}
-	if !slices.ContainsFunc(v.Findings, func(f verdict.Finding) bool { return f.Rule == "patch-grows" && f.Level == "warn" }) {
-		t.Errorf("the head's findings: %+v, want the grown patch refused as a warning (patch-grows)", v.Findings)
+	if !slices.ContainsFunc(v.Findings, func(f verdict.Finding) bool { return f.Rule == "judged-no" && f.Level == "warn" }) {
+		t.Errorf("the head's findings: %+v, want the grown patch refused by its judge, as a warning (judged-no)", v.Findings)
 	}
 	if got := p.chain(); !slices.Equal(got, []string{"documentalist", "reviewer"}) {
 		t.Errorf("agents asked %v, want the documentalist once then the reviewer", got)

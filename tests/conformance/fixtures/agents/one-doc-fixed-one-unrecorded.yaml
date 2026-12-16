@@ -1,5 +1,5 @@
 # Two docs judged in one answer: the first fixed as it should be, the second
-# padded far past what a fix may add.
+# fixed with `checked` left and `judged` not set, which is refused.
 - patch: |
     --- a/docs/tech/auth.md
     +++ b/docs/tech/auth.md
@@ -15,20 +15,11 @@
     +Access tokens last two hours.
     --- a/docs/tech/tokens.md
     +++ b/docs/tech/tokens.md
-    @@ -2,6 +2,11 @@
-     sources: [src/auth/token.go]
-    -checked: 5d033b4
-    +checked: b185787
-     ---
+    @@ -5,3 +5,3 @@
      # Tokens
      
     -A token lasts one hour.
     +A token lasts two hours.
-    +
-    +Longer sessions mean fewer sign-ins.
-    +Users will appreciate it.
-    +It is a great improvement.
-    +Everyone agrees.
 - claim:
     doc: docs/tech/auth.md
     lines: "10"

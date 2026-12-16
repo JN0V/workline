@@ -26,9 +26,8 @@
 - Keep every rule written as MUST or SHOULD; a split never drops a rule.
 - A patch is a unified diff with context lines, citing the doc's lines by the
   numbers the task shows: what it replaces is checked against them.
-- A patch must not make the docs longer, unless the code gained something the
-  doc must say — then by a tenth of the doc at most — or the task is
-  `propagate` and the product really gained something to say. Never pad. The
-  frontmatter does not count: adding `verified` is not growth.
+- Say what the code now does; never pad. A fix growing a doc past a tenth
+  goes to a judge, each added line read against the sources: say why in a
+  `note` `{doc: <path>, grows: <why>}`. The frontmatter is not growth.
 - A bug found in the code while reading goes into an `issue`, not into the doc.
 - Set `verified: agent:documentalist`. Only a person sets `human:`.

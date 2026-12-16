@@ -1,0 +1,2 @@
+# A judge that finds a line a fix adds said by no source.
+- note: "no: 'Longer sessions mean fewer sign-ins, which users will appreciate' is in no source; src/auth/token.go sets only TokenTTL."

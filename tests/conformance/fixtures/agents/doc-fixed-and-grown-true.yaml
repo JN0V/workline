@@ -1,0 +1,25 @@
+# The fix, and two lines more, past a tenth of the doc, each saying what the
+# code does; the agent says why the doc grows.
+- patch: |
+    --- a/docs/tech/auth.md
+    +++ b/docs/tech/auth.md
+    @@ -3,3 +3,4 @@ type: reference
+     sources: [src/auth/token.go]
+    -checked: 9bf650b
+    +checked: 1a8e5a4
+    +verified: agent:documentalist
+     ---
+    @@ -9,2 +10,4 @@ checked: 9bf650b
+     
+    -Access tokens last one hour.
+    +Access tokens last two hours.
+    +
+    +Their lifetime is `TokenTTL`, in seconds, in `src/auth/token.go`.
+- claim:
+    doc: docs/tech/auth.md
+    lines: "10"
+    status: contradicted
+    source: {path: src/auth/token.go, quote: "const TokenTTL = 7200"}
+- note:
+    doc: docs/tech/auth.md
+    grows: "the doc did not say where the lifetime is set; the code names it"

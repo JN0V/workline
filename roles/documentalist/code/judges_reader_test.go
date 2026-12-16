@@ -60,7 +60,7 @@ func TestCondenseNewPageWhereDocLives(t *testing.T) {
 		"--- /dev/null\n+++ b/docs/dev/a/moved.md\n@@ -0,0 +1,3 @@\n+## Moved\n+\n+" + twentyWords + "\n"
 	c := &splitTask{Doc: "docs/dev/a.md", Keys: []string{"doc-too-long docs/dev/a.md"}}
 	repo := readerRepo(t, map[string]string{"docs/dev/a.md": doc})
-	found, err := judgeSplit(repo, readerSettings(), c, patchOf(diff), nil)
+	found, _, err := judgeSplit(repo, readerSettings(), c, patchOf(diff), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -82,7 +82,7 @@ func TestCondenseLeavesUserPagesAlone(t *testing.T) {
 		"diff --git a/docs/dev/a/moved.md b/docs/dev/a/moved.md\nnew file mode 100644\n" +
 		"--- /dev/null\n+++ b/docs/dev/a/moved.md\n@@ -0,0 +1,3 @@\n+## Moved\n+\n+Moved text here.\n"
 	c := &splitTask{Doc: "docs/dev/a.md", Keys: []string{"doc-too-long docs/dev/a.md"}}
-	found, err := judgeSplit(repo, readerSettings(), c, patchOf(diff), nil)
+	found, _, err := judgeSplit(repo, readerSettings(), c, patchOf(diff), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -92,8 +92,8 @@ func TestCondenseLeavesUserPagesAlone(t *testing.T) {
 }
 
 // Dedupe: the doc giving the passage up is a user page; the link left in its
-// place is a paragraph over the budget.
-func TestDedupeRefusesReaderProblemOnUserPage(t *testing.T) {
+// place is a paragraph over the budget: said, the patch kept.
+func TestDedupeSaysReaderSizeOnUserPage(t *testing.T) {
 	files := map[string]string{
 		"docs/user/a.md": "# A\n\nShared passage here.\n",
 		"docs/dev/b.md":  "# B\n\nShared passage here.\n",
@@ -104,20 +104,23 @@ func TestDedupeRefusesReaderProblemOnUserPage(t *testing.T) {
 			"--- a/docs/user/a.md\n+++ b/docs/user/a.md\n@@ -3,1 +3,1 @@\n-Shared passage here.\n+" + repl + "\n"
 	}
 	repo := readerRepo(t, files)
-	found, err := judgeDedupe(repo, readerSettings(), d, patchOf(diff("Kept in [b](../dev/b.md). "+twentyWords)), nil)
+	found, w, err := judgeDedupe(repo, readerSettings(), d, patchOf(diff("Kept in [b](../dev/b.md). "+twentyWords)), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
+	if len(found) > 0 {
+		t.Fatalf("a size crossed refuses nothing, got %+v", found)
+	}
 	named := false
-	for _, f := range found {
-		if f.Rule == "patch-introduces" && f.Where == "docs/user/a.md" && strings.Contains(f.Message, "paragraph-too-long") {
+	for _, f := range w.said {
+		if f.Rule == "patch-introduces" && f.Where == "docs/user/a.md" && f.Level == "warn" && strings.Contains(f.Message, "paragraph-too-long") {
 			named = true
 		}
 	}
 	if !named {
-		t.Fatalf("want patch-introduces naming paragraph-too-long on docs/user/a.md, got %+v", found)
+		t.Fatalf("want patch-introduces naming paragraph-too-long on docs/user/a.md, said, got %+v", w.said)
 	}
-	found, err = judgeDedupe(repo, readerSettings(), d, patchOf(diff("Kept in [b](../dev/b.md).")), nil)
+	found, _, err = judgeDedupe(repo, readerSettings(), d, patchOf(diff("Kept in [b](../dev/b.md).")), nil)
 	if err != nil {
 		t.Fatal(err)
 	}

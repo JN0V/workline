@@ -77,7 +77,9 @@ settings:
   # finding asks the question, but gardening proposes a split only, and
   # refuses one that leaves the page past its size or a part under
   # `page-words`: planned before 1.0, a size task with the five answers
-  # replaces the split and its refusals.
+  # replaces the split and its refusals. A fix or a dedupe that makes a
+  # page cross one is said, never refused; one set to 0 is said, a warning,
+  # never a block: there is no size to weigh.
   budgets:
     doc-lines: 200                   # a page seems too big
     section-words: 400               # a section seems too big
