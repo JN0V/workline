@@ -23,8 +23,9 @@ stands today is told by the docs and the code; a record says why it is so.
   one, is a new record that supersedes it: it says so, and the older
   one's Status line names it.
 - **A later record that changes part of an older one** says so as
-  `partly superseded by`; the older records' `Amends:` and `Amended by:`
-  lines are read that way until a change touches them.
+  `partly superseded by`. The documentalist takes that Status as
+  superseded: a page citing the older record without its successor gets
+  `cites-superseded`. It does not read `Amends:` nor `Amended by:`.
 - **An amendment adjusts the same choice**, and holds only that: it
   rewrites the Decision and Consequences in place to say what now holds;
   its Context says in a line what forced the change, linking its pull
