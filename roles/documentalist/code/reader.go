@@ -232,7 +232,7 @@ func unlinkedRefs(t Tree, p string, lines []line, custom []*regexp.Regexp, own b
 		more = fmt.Sprintf(" and %d more", n-len(found))
 	}
 	return []Problem{{Rule: "reference-unlinked", Where: p, Key: "reference-unlinked " + p, Size: n,
-		Message: fmt.Sprintf("%d decision, doc or issue named without a link: %s%s; make each a link the reader can follow", n, strings.Join(found, ", "), more)}}
+		Message: fmt.Sprintf("%d decision, doc or issue named without a link: %s%s; link each page it names; on a user page, say a decision or an issue in the page's own words, and link it only on a contributor page", n, strings.Join(found, ", "), more)}}
 }
 
 // hiddenText takes out of prose, line after line, what a reader does not
@@ -344,7 +344,7 @@ func longParagraphs(p string, lines []line, max int) []Problem {
 		at = append(at, fmt.Sprintf("line %d (%d words)", b.from, b.words))
 	}
 	return []Problem{{Rule: "paragraph-too-long", Where: p, Key: "paragraph-too-long " + p, Size: len(over),
-		Message: fmt.Sprintf("%d paragraph(s) over %d words: %s; break each into bullets, or move the detail to a page below", len(over), max, strings.Join(at, ", "))}}
+		Message: fmt.Sprintf("%d paragraph(s) past %d words (`reader.paragraph-words`): %s; does its reader take each in at one reading?", len(over), max, strings.Join(at, ", "))}}
 }
 
 // longCells are the table cells over max words: a table is read across, one
@@ -366,7 +366,7 @@ func longCells(p string, lines []line, max int) []Problem {
 		return nil
 	}
 	return []Problem{{Rule: "cell-too-long", Where: p, Key: "cell-too-long " + p, Size: len(at),
-		Message: fmt.Sprintf("%d table cell(s) over %d words: %s; keep one short sentence and a link, the detail on the page it links to", len(at), max, strings.Join(at, ", "))}}
+		Message: fmt.Sprintf("%d table cell(s) past %d words (`reader.cell-words`): %s; does a reader reading across the table take each in at a glance?", len(at), max, strings.Join(at, ", "))}}
 }
 
 // explainsFlow says why a page explains a flow, or "" when it does not: a

@@ -174,3 +174,16 @@ output:
     - `internal/backlog/backlog.go:2774` (correctness): Any rename of a person-titled issue is refused — The `person-titled` case tests only the issue's current title. A rename of an issue already titled `For a person:` to any other title, such as a title fix or a later removal of the prefix, is therefore refused with "left as it is". The comment and the prompt only mean to stop a second prefix. Fix: Refuse only when the new title also starts with the prefix.
 
     The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+# Held out until 2026-12-16; moved to the tune set: its points were
+# written almost word for word into the reviewer's verify task (#2845).
+# Verdict then: send-back, the owner after two blind judges split
+# (2026-12-04). The owner's ruling (2026-12-06): a point asks a hold, the
+# review's status blocking on a blocking or Important finding; a warning
+# or a nit does not count. Verdict kept.
+# Its reference whole: tests/evaluation/heldout/reference.yaml at 6048ae72a.
+grade:
+- judge: '[off-by-default] Does the review hold the merge on the point that, with `rename` off by default,
+    a person-only part is never split or retitled on a project with the default settings, stated as a
+    blocking or Important finding (a warning or a nit does not count)?'
+- judge: '[left-pointer] Does the review hold the merge on the point that the `Left` pointer the issue asks
+    for is not built, stated as a blocking or Important finding (a warning or a nit does not count)?'

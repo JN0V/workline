@@ -217,7 +217,7 @@ func budgets(t Tree, b Budgets) []Problem {
 		folders[path.Dir(p)] += n
 		if b.DocLines > 0 && n > b.DocLines {
 			out = append(out, Problem{Rule: "doc-too-long", Where: p, Key: "doc-too-long " + p, Size: n,
-				Message: fmt.Sprintf("%d lines; the budget is %d: split whole parts into linked pages", n, b.DocLines)})
+				Message: fmt.Sprintf("%d lines, past %d (`budgets.doc-lines`): does its reader need all of it at one time?", n, b.DocLines)})
 		}
 		if b.SectionWords > 0 {
 			for _, s := range sections(scan(content)) {
@@ -227,7 +227,7 @@ func budgets(t Tree, b Budgets) []Problem {
 						where += "#" + s.slug
 					}
 					out = append(out, Problem{Rule: "section-too-long", Where: where, Key: "section-too-long " + where, Size: w,
-						Message: fmt.Sprintf("%d words; the budget is %d per section", w, b.SectionWords)})
+						Message: fmt.Sprintf("%d words, past %d (`budgets.section-words`): does its reader need the whole section here?", w, b.SectionWords)})
 				}
 			}
 		}
@@ -236,7 +236,7 @@ func budgets(t Tree, b Budgets) []Problem {
 		for dir, n := range folders {
 			if n > b.FolderLines {
 				out = append(out, Problem{Rule: "folder-too-long", Where: dir, Key: "folder-too-long " + dir, Size: n,
-					Message: fmt.Sprintf("its docs hold %d lines; the budget is %d per folder", n, b.FolderLines)})
+					Message: fmt.Sprintf("its docs hold %d lines, past %d (`budgets.folder-lines`): which of them does one reader need together?", n, b.FolderLines)})
 			}
 		}
 	}
@@ -245,7 +245,7 @@ func budgets(t Tree, b Budgets) []Problem {
 			if content, ok := t.Docs[f]; ok && !archived(content) {
 				if n := lineCount(content); n > b.RootAgentFileLines {
 					out = append(out, Problem{Rule: "agent-file-too-long", Where: f, Key: "agent-file-too-long " + f, Size: n,
-						Message: fmt.Sprintf("%d lines; the budget is %d: an agent's entry point routes to docs, it does not hold them", n, b.RootAgentFileLines)})
+						Message: fmt.Sprintf("%d lines, past %d (`budgets.root-agent-file-lines`): does an agent's entry point hold what it could route to?", n, b.RootAgentFileLines)})
 				}
 			}
 		}

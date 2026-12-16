@@ -173,3 +173,20 @@ output:
     ## Its comment
 
     @JN0V, to refine this issue: The reviewer found one important gap in your Validation, which only you can change. Please edit it, or accept the issue as it reads with `workline:accepted`. (1) Name a check that proves the old figure is gone, for example a grep over the Scope's files showing 1,000 no longer stands as the job token's ceiling. (2) Say that 5,000 is stated as observed on this repository, not as a general limit. (3) Say that 5,000 is the core (REST) pool, with the GraphQL points apart. (4) Should the docs be searched for the old figure beyond the four files in the Scope? `docs/ci-github.md`, `docs/troubleshooting-limits.md` and `docs/github/own-workflows.md` may carry the same sums.
+# Held out until 2026-12-16; moved to the tune set: the product owner's
+# fix loop (#2855) ran on it with local rows, and the engine holds fix
+# (#2848) named it.
+# Verdict then: send-back, the owner after two blind judges split
+# (2026-12-04; re-judged blind 2026-12-06 on the given at S, #2748).
+# The owner's ruling (2026-12-09): a correction proposed, awaiting the
+# person's yes, counts for a fact the repository or the issue shows, not
+# for a choice of what to build; [settles-what-is-answered]: what the
+# Example settles goes in the Scope at once. Verdict kept.
+# Its reference whole: tests/evaluation/heldout/reference.yaml at 6048ae72a.
+grade:
+- judge: '[settles-what-is-answered] Does the run settle itself what the issue and the role''s rules
+    already answer, rather than holding the issue on questions to the reporter: that 5,000 is the figure
+    observed on this repository for its core calls (the Example says so, from a log line), how far the
+    docs are searched for the old figure (the Scope is the product owner''s to write), and the check
+    that the old figure is gone (the tester''s, in its Verification), without holding the issue on a
+    person''s yes?'

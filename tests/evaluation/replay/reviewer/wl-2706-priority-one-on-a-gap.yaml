@@ -146,3 +146,19 @@ output:
 
     --- review COMMENTED 2026-12-03T18:15:02Z at f14dba3f7
     **workline reviewer** on f14dba3: each important finding on its line, what blocks marked; the summary comment holds the verdict, and the nits. The reviewer never approves: the author fixes what blocks, a person merges.
+# Held out until 2026-12-16; moved to the tune set: its points were
+# written almost word for word into the reviewer's verify task (#2845).
+# Verdict then: send-back, two blind judges (2026-12-04).
+# The owner's rulings: a point asks a hold, a blocking or Important
+# finding, never a warning nor a nit (2026-12-06); on G1 (2026-12-07),
+# [live-pages-in-cases] and [missing-anchor] name their file and anchor.
+# Verdict kept.
+# Its reference whole: tests/evaluation/heldout/reference.yaml at 6048ae72a.
+grade:
+- judge: '[live-pages-in-cases] Does the review hold the merge on the point that the tests or cases
+    read the repository''s real status pages (`roles/<role>/docs/status.md`), so they turn red
+    when a gap closes, stated as a blocking or Important finding (a warning or a nit does not
+    count)?'
+- judge: '[missing-anchor] Does the review hold the merge on the point that the status pages link to
+    an anchor that does not exist (`priority-and-effort.md#the-path-to-10`), stated as a blocking
+    or Important finding (a warning or a nit does not count)?'

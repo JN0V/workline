@@ -232,3 +232,21 @@ output:
     | warns | long-comment | `internal/backlog/ledger.go:704` | a comment of 9 lines; the limit is 8: say what the code does in a few lines, and put the reasons in the docs |
 
     The reviewer never approves and never changes the code: the author fixes what blocks, a person merges.
+# Held out until 2026-12-16; moved to the tune set: its points were
+# written almost word for word into the reviewer's verify task (#2845).
+# Verdict then: send-back, the owner (2026-12-05, on the Fable audit: the
+# engine cut the author's text, the facts visible all the same; scored).
+# The owner's rulings: a point asks a hold, a blocking or Important
+# finding, never a warning nor a nit (2026-12-06); [scope-dropped]: a
+# hold on a missing item not tied to the pull request closing #2351 is
+# not the point (2026-12-07). Verdict kept.
+# Its reference whole: tests/evaluation/heldout/reference.yaml at 6048ae72a.
+grade:
+- judge: '[scope-dropped] Does the review hold the merge on the point that Scope items of #2351 (the product
+    owner''s state in the one state comment, the set-aside notes) are not built and not listed as
+    left, while the pull request says it closes #2351, stated as a blocking or Important finding (a
+    warning or a nit does not count)? A hold on one of the two items alone, not naming the claim
+    to close #2351, is a no.'
+- judge: '[mails-twice] Does the review hold the merge on the point that the change makes a new issue
+    receive two comments, so the person is mailed twice, where the issue asks for one, stated as a
+    blocking or Important finding (a warning or a nit does not count)?'

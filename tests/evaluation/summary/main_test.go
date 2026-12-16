@@ -21,3 +21,34 @@ func TestPoolCasesCountsACaseOnce(t *testing.T) {
 		t.Fatalf("the case at %s: %+v, want its 3 runs pooled, 1 full", version, g)
 	}
 }
+
+// A replay case judged by its grade, played with no judge: its rows read
+// 0/0, no run scored. It is left out of its set, never counted as a case
+// whose every run was full.
+func TestPoolCasesLeavesOutAnUnscoredCase(t *testing.T) {
+	const version, agent = "2d69e7231", "claude"
+	groups := map[key]*group{
+		{"reviewer/wl-2726-job-token-quota-docs", version, agent, "claude-opus-5-5", "medium", ""}: {},
+		{"reviewer/wl-1-a-miss", version, agent, "claude-opus-5-5", "medium", ""}:                  {scores: []float64{1}, passes: 1},
+	}
+	cases := poolCases(groups)
+	if len(cases) != 1 || cases[key{kase: "reviewer/wl-1-a-miss", version: version, agent: agent}] == nil {
+		t.Fatalf("pooled %v, want the scored case alone", cases)
+	}
+}
+
+// A reviewer case judged by its grade, its rows marked graded: it is
+// summed in reviewer/graded, apart from the recall on planted defects
+// (reviewer/miss).
+func TestReplaySetsKeepGradedApart(t *testing.T) {
+	const version, agent = "2d69e7231", "claude"
+	groups := map[key]*group{
+		{"reviewer/wl-2726-job-token-quota-docs", version, agent, "claude-opus-5-5", "medium", "claude-opus-5-5"}: {scores: []float64{0.5}, graded: true},
+		{"reviewer/wl-1-a-miss", version, agent, "claude-opus-5-5", "medium", ""}:                                 {scores: []float64{1}, passes: 1},
+	}
+	sets := replaySets(groups)
+	graded, miss := sets[setKey{"reviewer/graded", version, agent}], sets[setKey{"reviewer/miss", version, agent}]
+	if len(sets) != 2 || graded == nil || graded.cases != 1 || miss == nil || miss.cases != 1 {
+		t.Fatalf("sets %v, want reviewer/graded and reviewer/miss, a case each", sets)
+	}
+}

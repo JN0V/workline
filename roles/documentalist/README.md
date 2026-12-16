@@ -48,8 +48,7 @@ file. All roles: [docs/roles.md](../../docs/roles.md).
     base holds, a squash merge dropping the branch's commits: any other
     blocks a push, and is said on a pull request (`checked-not-ancestor`).
 - On a pull request, it informs: it lists what it finds, the docs it
-  suspects first, and never blocks on them
-  ([ADR-0078, decision 13](../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation)).
+  suspects first, and never blocks on them.
   A docs check that could not run blocks it, its summary naming the check
   (git's own text when git failed); a project's `enforce` lowers it,
   git failing aside ([checks](docs/checks.md#levels)).
@@ -60,7 +59,8 @@ file. All roles: [docs/roles.md](../../docs/roles.md).
 - With an agent: reads each suspect doc against its sources, and fixes it
   or vouches for it by moving `checked`; when gardening, it also reads
   stale docs again, merges repeated passages, splits a doc over budget
-  into linked pages, and reads the pages the reader checks flag
+  into linked pages (planned before 1.0: a size task with five answers
+  instead), and reads the pages the reader checks flag
   ([gardening](docs/gardening.md)).
 
 **Does not**: write code (its patches touch only `docs`), rewrite a doc the

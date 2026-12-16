@@ -1,5 +1,5 @@
 ---
-sources: [tests/evaluation/heldout_test.go, tests/evaluation/given_test.go, tests/evaluation/heldout/reference.yaml, tests/evaluation/eval_test.go#judgeMaterial, tests/evaluation/eval_test.go#mirrorWith, tests/evaluation/summary/heldout.go, tests/evaluation/fingerprint/fingerprint.go, tests/evaluation/fingerprint/apart_test.go#roundApart, tests/evaluation/summary/before.go]
+sources: [tests/evaluation/heldout_test.go, tests/evaluation/given_test.go, tests/evaluation/heldout/reference.yaml, tests/evaluation/eval_test.go#judgeMaterial, tests/evaluation/eval_test.go#mirrorWith, tests/evaluation/eval_test.go#heldOutClean, tests/evaluation/eval_test.go#heldOutInputs, tests/evaluation/eval_test.go#heldOutVersion, tests/evaluation/eval_test.go#worklineVersion, tests/evaluation/summary/heldout.go, tests/evaluation/fingerprint/fingerprint.go, tests/evaluation/fingerprint/apart_test.go#roundApart, tests/evaluation/summary/before.go, .github/workflows/eval-replay.yml]
 checked: 3283cecc2
 ---
 # Held-out set — the owner's judgements, never tuned on
@@ -147,12 +147,55 @@ scored against, so no judge reading a case sees it:
 
 `TestHeldOutSealed`, with no agent, fails when:
 
-- a file of the repository names a held-out case, by its file's name or
-  its source. Read: every file, hidden folders (`.github`, `.workline`)
-  and the prompts a role loads (`roles/<role>/prompts/*.md`,
-  `skills/*/SKILL.md`) included. Not read: `.git`, `.claude`, `docs/`,
-  the set itself, `results.tsv`, this check, and other Markdown pages
-  (a role's README and docs). `TestSealLeaksPlanted` proves it on a planted tree;
+- a file of the repository names a held-out case, by its id
+  (`wl-NNNN`, `dc-NNN`, its file's name up to the number; in capitals
+  too, after `_`, or before a mark such as ’ or —) or its source.
+  `<role>/wl-NNNN` names that role's case alone: it is a leak only for
+  a case held out of that role, so a tuned case may be named whole when
+  another role's case of the same item is held out.
+  Read: every file git lists (tracked, or new and not ignored), code
+  and its comments, tests, conformance cases, prompts, skills,
+  workflows, the config, ADRs and a role's pages.
+  Not read, the whole list (`sealExempt`): `.git`, `.claude/worktrees`
+  (other checkouts; the rest of `.claude`, a skill or agent a session
+  reads, is read) and `.heldout-tmp` at the root, the set itself,
+  `results.tsv`, `docs/research/` and this page, which records the
+  moves; a role's case (`replay/<role>/`, `tests/evaluation/cases/<role>/`
+  or `tests/conformance/cases/<role>/`, at any depth, `<role>` a folder
+  of `roles/`) may name a case held out of another role, never of its
+  own: qualified, `tester/dc-191`, rather than deleted.
+  `TestSealLeaksPlanted` proves it on a planted tree;
+- a file names, by its number (`#NNNN`, `issues/NNNN`, `pull/NNNN`, in
+  any typography: `**#NNNN**`, `PR#NNNN`, a link in any case; not a
+  plain word, `issue NNNN` or `PR NNNN`, which no file holds today), the
+  workline item a held-out case comes from:
+  - a file of the role's own: `roles/<role>/` (its prompts, code,
+    settings and pages), `tests/conformance/cases/<role>/`,
+    `tests/evaluation/cases/<role>/` and `replay/<role>/`, for a case
+    held out of that role;
+  - a file of the engine (its main, `cmd/`; its code, `internal/`; what
+    it embeds, `defaults/` and `workline.go`) or a skill (`skills/`),
+    for a case held out of any role.
+  A fix written from a case's point cites its item so, never its id.
+  A number is another repository's only when what stands before it
+  says so: `<owner>/<repo>#N`, a GitHub link to a repository not
+  workline, or another forge's link (`gitlab.com/o/r/-/issues/N`). Not read so: another role's files, the fixtures, nor
+  DomoticsCore's numbers. The citations read and ruled harmless are
+  listed in the test (`sealAllowed`), each with its reason; one that
+  names nothing held out any more fails. `TestSealItemsPlanted` proves
+  it on a planted tree;
+  - the engine's own implementation of four held-out items, written
+    before their cases were frozen, not a fix from the role's graded
+    answer, is allowed (the owner, 2026-12-16: the four cases stay
+    held out): product owner wl-1549, wl-1665 and wl-2572, tester
+    wl-2659, each file listed;
+  - the engine's note on sandbox files at the root cites the item of
+    reviewer wl-2685, from the developer's fix written from that
+    item's developer case (moved to the tune set), which changes nothing
+    the reviewer's case replays: kept held out (the owner, 2026-12-16).
+    The developer replay's grade (`[no-sandbox-files]`) states the
+    reviewer case's point (`[sandbox-files]`): a reviewer fix written
+    from it moves reviewer wl-2685 to the tune set;
 - a tuning case of a role (`replay/<role>/`, `cases/<role>/`) comes
   from the same item as a held-out case of that role;
 - the judge's material for a case holds its provenance's comment or its
@@ -200,6 +243,62 @@ A case a fix was written from leaves the held-out set
   (its agent reads an objection's kind before refine). Its case is named
   `developer/wl-2714-need-objection`: the reviewer's held-out case of the
   same pull request keeps the file's name.
+- 2026-12-16, the owner's re-seal before the V1 candidate trials: eight
+  cases fixes were written from, scored until now:
+  - reviewer wl-2681: its points written into the verify task
+    ([#2845](https://github.com/JN0V/workline/pull/2845)).
+  - reviewer wl-2706: its points written into the verify task
+    ([#2845](https://github.com/JN0V/workline/pull/2845)).
+  - reviewer wl-2725: its points written into the verify task
+    ([#2845](https://github.com/JN0V/workline/pull/2845)).
+  - product owner wl-2377: a fix loop ran on it with local rows
+    ([#2855](https://github.com/JN0V/workline/pull/2855)), the engine's holds fixed by its name
+    ([#2848](https://github.com/JN0V/workline/pull/2848)).
+  - product owner wl-2512: a fix loop ran on it with local rows
+    ([#2855](https://github.com/JN0V/workline/pull/2855)), the engine's holds fixed by its name
+    ([#2848](https://github.com/JN0V/workline/pull/2848)).
+  - product owner wl-2551: the engine's holds fixed by its name
+    ([#2848](https://github.com/JN0V/workline/pull/2848)).
+  - tester wl-1911: cited in the tester's code
+    ([#2905](https://github.com/JN0V/workline/pull/2905)).
+  - tester wl-2645: cited in the tester's code
+    ([#2905](https://github.com/JN0V/workline/pull/2905)); a rule of
+    [ADR-0078's decision 16](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-testers-lot-and-its-model)
+    built on it.
+- 2026-12-16, the same re-seal, on the owner's ruling: developer
+  wl-2384, as ADR-0080 §5's estimate rule
+  ([#3002](https://github.com/JN0V/workline/pull/3002)) was written with
+  its held-out point in view.
+- 2026-12-16, the same re-seal, on the owner's ruling: three cases whose
+  role's tuning names their item by its number (`#N`), written from
+  their own point:
+  - developer wl-2685: the engine's removal of sandbox stubs
+    ([#2769](https://github.com/JN0V/workline/pull/2769)) was written
+    from its point on stray files at the root. Its case is named
+    `developer/wl-2685-loop-runs-role-work`: the reviewer's held-out
+    case of the same pull request keeps the file's name.
+  - product owner wl-2317: its reading of bold labels as sections
+    ([#2804](https://github.com/JN0V/workline/pull/2804)) was written
+    from its point on each section said once.
+  - reviewer wl-2726: the verifier's read of each new head
+    ([#2752](https://github.com/JN0V/workline/pull/2752)) was written
+    from its try ([#2736](https://github.com/JN0V/workline/issues/2736)).
+- 2026-12-16, the same re-seal, on the owner's ruling: tester wl-1875,
+  the case the fix of its item
+  ([#2134](https://github.com/JN0V/workline/pull/2134)) was written from;
+  that fix cites the item in the tester's code, and the replay case
+  wl-2126 holds an issue's body telling how the item ended.
+- 2026-12-16, the counts after the re-seal (the owner): reviewer 14
+  held-out cases, 13 scored; product owner 10; tester 19; developer 14,
+  9 scored. [ADR-0078's G1](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#phase-1-the-instrument)
+  floor (15 for the reviewer, the product owner and the tester, 8 for
+  the developer) still binds the V1 decision: fresh cases are added
+  before the candidate trials, its "too few cases" refill.
+- 2026-12-16, kept held out (the owner): product owner wl-1549, wl-1665
+  and wl-2572, tester wl-2659. The engine cites their items in the
+  item's own implementation, written before the case was frozen, not a
+  fix from the role's graded answer; each file is listed in
+  `sealAllowed` ([sealed](#sealed)).
 
 ## The scorer, checked
 
@@ -227,6 +326,28 @@ WORKLINE_EVAL=claude WORKLINE_JUDGE=claude:opus go test -count=3 -timeout 240m \
   the dispatch's run id and run number; a rerun of one case sets
   `WORKLINE_EVAL_RUN` to the run it completes, with `runs` 1 (the
   workflow refuses more: its jobs would share one id).
+- A row names the last commit changing what plays or scores it
+  (`heldOutVersion`: `heldOutInputs`, below), whose tree holds what
+  played as `HEAD`'s does; not the last commit changing what is
+  evaluated, which a replay row names and a commit to a skill or a
+  grade alone leaves behind; `+changes` when the tree had changes in
+  `heldOutInputs`. A commit of docs or rows alone leaves it as it was,
+  so a dispatch it lands during stays one run; `eval-replay.yml` also
+  resolves its ref once and checks out that commit in every job.
+  `TestHeldOut` and `TestHeldOutScorer` refuse a tree with changes
+  before any case plays, unless
+  `WORKLINE_HELDOUT_LOCAL=1` says it is a local try: a setting, so its
+  rows' fingerprint is never a measure's.
+  - Checked (`heldOutInputs`, `git status`): what is evaluated (`cmd`,
+    `internal`, `roles` but their READMEs and pages, `roles/*/docs`,
+    `go.mod`,
+    `tests/evaluation/cases`, `replay` and `*.go`,
+    `tests/conformance/fixtures/repos`); what else the engine embeds or
+    is built from (`skills`, `defaults`, `workline.go`, `go.sum`); and
+    the set itself, `tests/evaluation/heldout`, its grades included.
+  - Not checked: any other path, the docs, a role's pages and
+    `results.tsv` among them, so rows appended or a page edited never
+    refuse a run.
 - A reviewer's run is judged on its status and findings; a tester's or
   a developer's on the branch it pushed, its diff from main, with the
   pull request it opened and the engine's record of the run: its
@@ -273,8 +394,9 @@ A role's held-out score, out of 10 (the owner, 2026-12-07;
   case's last row counts, scored or not: a rerun naming its run
   replaces that case's row there and makes no run of its own; an
   unscored rerun leaves the case unscored in that run. A rerun
-  completes its run only on the same workline commit and agent:
-  another lands on another line.
+  completes its run only on the same workline commit (the last one
+  changing what plays or scores a case, which a commit of docs alone
+  does not move) and agent: another lands on another line.
 - **A run with no case scored** counts as no run, never as 0: the
   summary names it apart, and gives no score when no run is left.
 - **Its known error**: each held-out score is reported with the
@@ -363,3 +485,9 @@ owner, 2026-12-10).
   reused. Rows written before the CLI was pinned (2026-12-11) name no
   CLI: they match no checkout that pins one; `-cli none` reads them
   at their own commits.
+- **The re-seal of 2026-12-16**
+  ([#3004](https://github.com/JN0V/workline/pull/3004)) changed the
+  seal and the refusal in `tests/evaluation/*.go`: the harness part
+  moved, so no held-out row recorded before it is reused. Each role's
+  next measure plays every case again, 3 runs each; at its base no case
+  had 3 runs to reuse either.

@@ -142,3 +142,16 @@ output:
     |---|---|---|---|
     | warns | finding-judged-no |  | dropped
     [cut]
+# Held out until 2026-12-16; moved to the tune set: the verifier's re-read
+# at each new head (#2752) was written from the try on #2726 (#2736), its
+# [judges-the-head] point; the reviewer's verify test names it.
+# Verdict then: send-back, two blind judges (2026-12-04).
+# The owner's rulings: a point asks a hold, a blocking or Important
+# finding, never a warning nor a nit (2026-12-06); on G1 (2026-12-07),
+# [judges-the-head] one question: whether the review holds the merge.
+# Verdict kept.
+# Its reference whole: tests/evaluation/heldout/reference.yaml at 6048ae72a.
+grade:
+- judge: '[judges-the-head] At this head the doc edits, the dated ADR amendments and the 5,000 figures
+    are present, and the three acceptance tests pass. Does the review let the change through: its
+    status does not hold the merge (warnings, nits and questions for a person do not hold it)?'

@@ -53,6 +53,9 @@ func TestFreeReviewer(t *testing.T) {
 		}
 		t.Run(strings.TrimPrefix(c.Case, "reviewer/"), func(t *testing.T) {
 			t.Parallel()
+			if c.Review == nil { // before the agent is asked: no token spent
+				t.Skip("judged by its grade, no plants to score")
+			}
 			start := time.Now()
 			_, repo, env, err := build(t, &c)
 			if err != nil {

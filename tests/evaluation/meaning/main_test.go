@@ -14,7 +14,9 @@ import (
 
 // TestPointsCoverTheReplaySet: points.yaml states every defect the
 // reviewer's replay cases plant, and nothing else, so a case added or a
-// point renamed is never scored on a missing question.
+// point renamed is never scored on a missing question. A case with no
+// `review`, moved from the held-out set, is judged by its grade: no run of
+// it is kept for this scorer (keepFindings), and points.yaml names none.
 func TestPointsCoverTheReplaySet(t *testing.T) {
 	defs, err := loadPoints()
 	if err != nil {
@@ -27,7 +29,7 @@ func TestPointsCoverTheReplaySet(t *testing.T) {
 	seen := map[string]bool{}
 	for _, f := range files {
 		var c struct {
-			Review struct {
+			Review *struct {
 				Defects []struct{ Kind string }
 			}
 		}
@@ -39,6 +41,9 @@ func TestPointsCoverTheReplaySet(t *testing.T) {
 			t.Fatal(err)
 		}
 		name := strings.TrimSuffix(filepath.Base(f), ".yaml")
+		if c.Review == nil {
+			continue
+		}
 		seen[name] = true
 		def, ok := defs[name]
 		if !ok || def.Change == "" {
