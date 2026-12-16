@@ -533,7 +533,7 @@ func whoAnswers(in, mine []string) string {
 			theirs = append(theirs, named)
 		case worktext.Testers(worktext.MeaningOf(n)):
 			testers = append(testers, n)
-		case slices.ContainsFunc(mine, func(m string) bool { return worktext.MeaningOf(m) == worktext.MeaningOf(n) }):
+		case worktext.MeaningOf(n) != "" && slices.ContainsFunc(mine, func(m string) bool { return worktext.MeaningOf(m) == worktext.MeaningOf(n) }):
 			own = append(own, n)
 		default:
 			theirs = append(theirs, n)

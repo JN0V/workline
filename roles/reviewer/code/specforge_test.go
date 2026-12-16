@@ -64,3 +64,13 @@ func TestSpecCommentOwnersSectionIsRewritten(t *testing.T) {
 		t.Errorf("comment holds it, or says a person answers the tester's section:\n%s", c)
 	}
 }
+
+// A section the table gives no meaning, its text on top the product
+// owner's: the section is a person's, never matched to the text on top
+// by their both having no meaning (#3031).
+func TestWhoAnswersAnUnknownSectionIsTheirs(t *testing.T) {
+	got := whoAnswers([]string{"Context"}, []string{record.SpecTop})
+	if !strings.HasPrefix(got, "Context, a person's:") {
+		t.Errorf("an unknown section: %q, want a person's", got)
+	}
+}
