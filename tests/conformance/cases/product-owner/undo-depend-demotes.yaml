@@ -15,7 +15,7 @@ run: {role: product-owner, event: schedule, ai: none}
 expect:
   agent-calls: 0
   findings: [{rule: undone, where: "#12", message: "#12 no longer waits on #13: a person took off the link the role set"}]
-  no-findings: [{rule: demoted, where: ""}]
+  no-findings: [{rule: undone-past, where: ""}]
   forge:
     issues:
       - {id: 12, comment-contains: ["undone:", "act: depend"], comment-lacks: "\ndone:"}

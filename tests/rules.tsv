@@ -89,7 +89,7 @@ assume-undated	product-owner	roles/product-owner/code/acts/assume.go
 assume-waits	product-owner	roles/product-owner/code/acts/assume.go
 assumed-already	product-owner	roles/product-owner/code/acts/assume.go
 no-state	product-owner	roles/product-owner/code/acts/assume.go
-act-cap	product-owner	roles/product-owner/code/acts/decide.go
+act-past	product-owner	roles/product-owner/code/acts/decide.go
 already-asked	product-owner	roles/product-owner/code/acts/ask.go
 already-open	product-owner	roles/product-owner/code/acts/decide.go
 already-proposed	product-owner	roles/product-owner/code/acts/ask.go
@@ -102,7 +102,7 @@ bug-tests-first	product-owner	roles/product-owner/code/acts/split.go
 bug-tests-unread	product-owner	roles/product-owner/code/acts/split.go
 close-beside-refine	product-owner	roles/product-owner/code/acts/decide.go
 close-reason	product-owner	roles/product-owner/code/acts/decide.go
-demoted	product-owner	roles/product-owner/code/acts/decide.go
+left-for-later	product-owner	roles/product-owner/code/acts/decide.go
 description-kept	product-owner	roles/product-owner/code/acts/decide.go
 developing	product-owner	roles/product-owner/code/acts/refine.go
 done	product-owner	roles/product-owner/code/acts/decide.go
@@ -116,7 +116,7 @@ effort-unread	product-owner	roles/product-owner/code/acts/decide.go
 exempt	product-owner	roles/product-owner/code/acts/obsolete.go
 kind-missing	product-owner	roles/product-owner/code/acts/decide.go
 milestone-title	product-owner	roles/product-owner/code/acts/decide.go
-moved-cap	product-owner	roles/product-owner/code/acts/decide.go
+moved-past	product-owner	roles/product-owner/code/acts/decide.go
 need-changed	product-owner	roles/product-owner/code/acts/decide.go
 needs-code	product-owner	roles/product-owner/code/acts/decide.go
 no-issue	product-owner	roles/product-owner/code/acts/decide.go
@@ -175,11 +175,13 @@ split-size	product-owner	roles/product-owner/code/acts/split.go
 split-title	product-owner	roles/product-owner/code/acts/split.go
 state-broken	product-owner	roles/product-owner/code/acts/decide.go
 title-kept	product-owner	roles/product-owner/code/acts/decide.go
+to-person	product-owner	roles/product-owner/code/acts/decide.go
 title-same	product-owner	roles/product-owner/code/acts/split.go
 too-big-ready-dropped	product-owner	roles/product-owner/code/acts/refine.go
 too-big-unasked	product-owner	roles/product-owner/code/acts/split.go
 undone	product-owner	roles/product-owner/code/acts/decide.go
 undone-here	product-owner	roles/product-owner/code/acts/decide.go
+undone-past	product-owner	roles/product-owner/code/acts/decide.go
 unready-not-ready	product-owner	roles/product-owner/code/acts/decide.go
 urgent-set	product-owner	roles/product-owner/code/acts/decide.go
 workline-issue	product-owner	roles/product-owner/code/acts/decide.go
@@ -211,6 +213,7 @@ kind-unknown	product-owner	roles/product-owner/code/acts/kind.go
 no-state	product-owner	roles/product-owner/code/acts/kind.go
 answer-unwritten	product-owner	roles/product-owner/code/acts/ledger.go
 proposal-held	product-owner	roles/product-owner/code/acts/ledger.go
+proposal-past	product-owner	roles/product-owner/code/acts/ledger.go
 proposed	product-owner	roles/product-owner/code/acts/ledger.go
 level-unknown	product-owner	internal/line/issue/record/order.go
 values-where	product-owner	internal/line/issue/record/order.go
@@ -820,6 +823,7 @@ issues-cut	product-owner	roles/product-owner/code/productowner.go
 judge-unavailable	product-owner	roles/product-owner/code/productowner.go
 left-to-a-person	product-owner	roles/product-owner/code/productowner.go
 need-changed	product-owner	roles/product-owner/code/productowner.go
+next-more	product-owner	roles/product-owner/code/productowner.go
 next-ready	product-owner	roles/product-owner/code/productowner.go
 next-unestimated	product-owner	roles/product-owner/code/productowner.go
 no-forge	product-owner	roles/product-owner/code/productowner.go

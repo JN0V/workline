@@ -1,13 +1,14 @@
-case: product-owner/issue-event-proposals-max-from-the-labels
+case: product-owner/issue-event-proposals-weigh-at-from-the-labels
 about: >
   Woken for one issue, the product owner reads no other issue's comments
-  (#804), yet proposals-max still holds: the issues already waiting on a
-  person are counted from the label the listing shows. One waits, the
-  most allowed: the woken issue's draft is kept, not labelled yet.
+  (#804), yet proposals-weigh-at still counts: the issues already waiting
+  on a person are counted from the label the listing shows. One waits, at
+  the number: the woken issue's draft, which no agent weighed in this run,
+  is kept, not labelled yet — a guard against a flood of mails.
 given:
   repo: backlog
   config:
-    roles: {product-owner: {settings: {proposals-max: 1}}}
+    roles: {product-owner: {settings: {proposals-weigh-at: 1}}}
   forge:
     issues:
       - {id: 1, title: "Draft 1", body: "## Need\n\n<!-- workline:draft -->\n\nA need of 1.", author: ann, insider: true, labels: [workline:draft, workline:proposed], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\nlabel: workline:proposed\n```\n\n<!-- workline:sticky=product-owner/state -->"]}

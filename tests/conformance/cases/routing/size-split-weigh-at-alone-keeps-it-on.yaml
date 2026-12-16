@@ -1,7 +1,7 @@
-case: routing/size-split-max-alone-keeps-it-on
+case: routing/size-split-weigh-at-alone-keeps-it-on
 about: >
-  A project that wrote only how many splits a run may make, `split:
-  {max: 3}`, never turned `split` off itself (ADR-0064, §3; #1174): its
+  A project that wrote only where the role weighs its splits, `split:
+  {weigh-at: 3}`, never turned `split` off itself (ADR-0064, §3; #1174): its
   mode is the role's default, off, which an issue's size turns on. The
   tester's prompt on #3 is over its context budget; asked on its size,
   the product owner is told it may split it, and splits it into #4 and
@@ -14,7 +14,7 @@ given:
   config:
     roles:
       tester: {settings: {test-command: "sh run-tests.sh {report}"}}
-      product-owner: {settings: {acts: {split: {max: 3}}}}
+      product-owner: {settings: {acts: {split: {weigh-at: 3}}}}
     routing: {events: {issue: [product-owner, tester]}}
   forge:
     issues:

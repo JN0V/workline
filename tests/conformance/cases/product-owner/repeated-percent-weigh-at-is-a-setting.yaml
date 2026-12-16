@@ -1,0 +1,23 @@
+case: product-owner/repeated-percent-weigh-at-is-a-setting
+about: "How much of a draft may be said above it already before the role weighs it again is the project's setting, repeated-percent-weigh-at (1 to 100, 90 by default: a near copy; ADR-0039, amended): a project stricter than the default, at 40, has #103's Example, 47% said in the Need its text on top became, not written in the run that drafted it, said; the issue is read again first at the next run, the role told the measure, and the Example it gives again then is written as it weighed — never left out on the share alone."
+given:
+  repo: backlog
+  config:
+    roles:
+      product-owner:
+        settings: {repeated-percent-weigh-at: 40}
+  forge:
+    issues:
+      - {id: 103, title: "Install lychee on Linux without brew or cargo", author: JN0V, insider: true, labels: [], body: "- **Installing lychee on Linux without brew or cargo.** `setup` then only\n  names the page; its release binaries could be fetched, pinned.\n\nOpened from `docs/BACKLOG.md`, lines 157 to 158 by the product-owner role.\n\n<!-- workline:import=docs/BACKLOG.md:128a7b71d461 -->", comments: ["```yaml\nsources: []\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+run: {role: product-owner, event: schedule, ai: fake:said-once-setting, then: again}
+expect:
+  findings:
+    - {rule: repeated, where: "#103", message: "its Example draft was not written now: 47% of its words are said above it already, past 40 (repeated-percent-weigh-at)"}
+    - {rule: done, where: "#103", message: "Refined #103: Need (draft, from the text on top)."}
+  again-findings:
+    - {rule: done, where: "#103", message: "Example (draft)"}
+  run-files:
+    in/task.md: {contains: "Left for this run: `refine` — its Example draft repeated 47% of the words above it, past 40 (repeated-percent-weigh-at): write it again only if it says what is above does not. Weigh it again now"}
+  forge:
+    issues:
+      - {id: 103, body-contains: ["so link checks work without manual steps.", "## Example"]}

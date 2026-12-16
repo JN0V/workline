@@ -1,5 +1,5 @@
-case: product-owner/obsolete-capped
-about: Announcements and closings as obsolete share one cap a run, the engine's closings first — past it, an announcement is proposed on its issue; an issue announced already is not announced again (ADR-0024).
+case: product-owner/obsolete-past-its-number
+about: Announcements and closings as obsolete share one number a run, the engine's closings first — past it, the role's announcement is done as it weighed, said, never proposed on the count alone; an issue announced already is not announced again (ADR-0024).
 given:
   repo: backlog
   env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-yes.yaml"}
@@ -7,7 +7,7 @@ given:
     roles:
       product-owner:
         settings:
-          acts: {close-obsolete: {mode: act, max: 1}}
+          acts: {close-obsolete: {mode: act, weigh-at: 1}}
   forge:
     issues:
       - id: 7
@@ -21,8 +21,9 @@ given:
       - {id: 9, title: "Last row missing", body: "The last row is missing.", labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
 run: {role: product-owner, event: schedule, ai: fake:close-obsolete-nine-and-seven}
 expect:
-  findings: [{rule: act-cap, where: "#9"}, {rule: announced, where: "#7"}]
+  findings: [{rule: act-past, where: "#9", message: "close-obsolete: past 1 this run (acts.close-obsolete.weigh-at): done as the role weighed it"}, {rule: announced, where: "#7"}]
+  no-findings: [{rule: proposed, where: "#9"}]
   forge:
     issues:
       - {id: 7, closed: true}
-      - {id: 9, closed: false, labels: [workline:proposed], comments: 1, comment-contains: "**Proposes**: Announce it obsolete, on the issue"}
+      - {id: 9, closed: false, labels: [workline:obsolete], comment-contains: "this issue looks obsolete"}

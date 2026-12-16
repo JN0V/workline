@@ -8,4 +8,4 @@ given:
 run: {role: product-owner, event: schedule, ai: fake:proposes-nothing}
 expect:
   run-files:
-    in/task.md: {contains: ["Autonomy: normal (role default) — ", "- close-duplicate: act, 3 a run (level)", "- ready: act, 5 a run (level)"]}
+    in/task.md: {contains: ["Autonomy: normal (role default) — ", "- close-duplicate: act, weigh-at 3 a run (level)", "- ready: act, weigh-at 5 a run (level)"]}

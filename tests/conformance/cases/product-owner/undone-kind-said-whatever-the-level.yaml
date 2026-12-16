@@ -1,11 +1,11 @@
-case: product-owner/demoted-kind-survives-level-change
-about: "A kind undone undone-max times across the issues stays proposed when the project changes its level — even to enterprising — until fewer undone acts are held (ADR-0038, amended); the task says it is demoted."
+case: product-owner/undone-kind-said-whatever-the-level
+about: "A kind undone undone-weigh-at times across the issues is said to the role whatever the project's level — even enterprising — until fewer undone acts are held (ADR-0038, amended): its mode kept, the role told to weigh each act of it; on the issue a person undid it on, it stays proposed."
 given:
   repo: backlog
   config:
     roles:
       product-owner:
-        settings: {autonomy: enterprising, undone-max: 1, acts: {rename: {mode: act}, order: {mode: act}}}
+        settings: {autonomy: enterprising, undone-weigh-at: 1, acts: {rename: {mode: act}, order: {mode: act}}}
   forge:
     issues:
       - {id: 7, title: "Export drops the last row", body: "Every CSV file: the export drops the last row.", author: ann, insider: true, labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
@@ -17,8 +17,8 @@ run: {role: product-owner, event: schedule, ai: fake:level-acts}
 expect:
   status: pass
   run-files:
-    in/task.md: {contains: "- rename: propose (demoted)"}
-  findings: [{rule: demoted, message: "rename: undone 1 times or more"}, {rule: proposed, where: "#9", message: "Rename it to \"The CSV export drops the last row\""}]
+    in/task.md: {contains: "- rename: act, weigh-at 5 a run (setting); people undid it often across the issues (undone-weigh-at): weigh each"}
+  findings: [{rule: undone-past, message: "rename: undone 1 times or more"}, {rule: undone-here, where: "#9"}, {rule: proposed, where: "#9", message: "Rename it to \"The CSV export drops the last row\""}]
   forge:
     issues:
       - {id: 9, title: "bug", labels: [workline:priority/1, workline:proposed]}

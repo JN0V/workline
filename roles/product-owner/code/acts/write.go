@@ -231,9 +231,10 @@ func IssueStates(ids []int, open map[int]bool, closed map[int]string) string {
 // out. A restated problem is a paraphrase, not a copy: one word, not runs
 // of words.
 
-// RepeatedPercentMax is the share of a draft's words already said above it
-// past which it is not written, by default (`repeated-percent-max`).
-const RepeatedPercentMax = 90
+// RepeatedPercentWeighAt is the share of a draft's words already said above it
+// past which the role weighs it again, by default
+// (`repeated-percent-weigh-at`).
+const RepeatedPercentWeighAt = 90
 
 // commonWords are left out of the measure: words any sentence holds, which
 // say nothing of what it is about.

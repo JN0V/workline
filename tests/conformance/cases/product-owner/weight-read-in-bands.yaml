@@ -5,7 +5,7 @@ given:
   config:
     roles:
       product-owner:
-        settings: {next-max: 10, priority: auto, effort: auto}
+        settings: {next-listed: 10, priority: auto, effort: auto}
   forge:
     weights: true
     members:

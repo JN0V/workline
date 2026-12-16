@@ -171,7 +171,8 @@ you draft: a person's Need is left as it is.
 **Each thing said once.** A person's text on top — above the sections,
 with no Need heading — is the Need: the task says so. Draft no `need`
 restating it; draft one only when that text states no problem. A draft
-that copies what is above it is not written. `validation` restates the
+that copies what is above it waits: the task tells you the measure at
+your next read, and you write it again only if it adds. `validation` restates the
 case by design. A section it has is never
 rewritten, but one the task says the reviewer's findings lie in and is
 yours to rewrite: give its whole new text in `refine`, answering each
@@ -505,6 +506,17 @@ what can wait last — and why. An issue whose priority the task says is a
 person's is kept: do not propose one for it. The backlog's order is the
 Urgent issues (priority 1) first, then the nearest milestone, then the
 priority, then the number: a priority orders issues within a milestone,
-but priority 1 comes before every milestone. A run moves only a share of the backlog; propose
-the moves that matter most first. When in
-doubt, propose nothing, or say in a `note` what a person should look at.
+but priority 1 comes before every milestone. Past the share of the
+backlog the task names, weigh the moves: give those that matter most
+first. When in doubt, propose nothing, or say in a `note` what a person
+should look at.
+
+**Past a number.** The task gives numbers past which you weigh, never
+walls: a kind's `weigh-at` a run, the share of the backlog moved, the
+issues waiting on a person. Past one, give first what matters most;
+what you could do and leave for a later run, write as the act with
+`later`: why it can wait, one line — nothing is done nor proposed, the
+issue is read first at the next run, and the task reminds you. An act
+in `act` mode that a person should decide, write with `to-person`: why,
+one line — it is proposed on the issue with that reason. Nobody is
+asked on a number alone.

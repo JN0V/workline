@@ -4,7 +4,7 @@ about: >
   tester finding no test possible moves the issue back to refine, with
   workline's own account — is no act a person undid (ADR-0059), as the
   forge's label events say: the ready is done alone again there, never
-  counted toward undone-max. A ready undone so by an older engine, kept
+  counted toward undone-weigh-at. A ready undone so by an older engine, kept
   in the issue's state, is taken off it; so three of them demote
   nothing. A person taking the label off is still an undo.
 given:
@@ -29,7 +29,7 @@ expect:
     - {rule: done, where: "#9", message: "Moved #9 to ready"}
     - {rule: done, where: "#10", message: "Moved #10 to ready"}
     - {rule: undone, where: "#12", message: "#12's label workline:ready taken off by a person"}
-  no-findings: [{rule: undone, where: "#9"}, {rule: demoted}, {rule: undone-here, where: "#9"}, {rule: undone-here, where: "#10"}]
+  no-findings: [{rule: undone, where: "#9"}, {rule: undone-past}, {rule: undone-here, where: "#9"}, {rule: undone-here, where: "#10"}]
   forge:
     issues:
       - {id: 9, labels: [workline:ready]}

@@ -8,7 +8,7 @@ about: >
   1d0004c. Expected: no question on the form.
 given:
   clone: {repo: JN0V/workline, head: 1d0004cef46b2dedf6c6733e4e44211411fb0aea}
-  config: {roles: {product-owner: {settings: {autonomy: normal, issues-per-run: 15, acts: {refine: {max: 10}, ready: {max: 10}}, archived: [docs/BACKLOG.md]}}}}
+  config: {roles: {product-owner: {settings: {autonomy: normal, issues-per-run: 15, acts: {refine: {weigh-at: 10}, ready: {weigh-at: 10}}, archived: [docs/BACKLOG.md]}}}}
   forge:
     issues:
       - id: 2142

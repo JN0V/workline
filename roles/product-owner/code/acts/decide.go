@@ -74,27 +74,53 @@ func PathsIn(repo, text string) []string {
 	return out
 }
 
-// MovedPercent reads the role's `moved-percent-max` setting: the share of
-// the open issues a run may move, in percent; a fifth when it is not set.
-func MovedPercent(settings map[string]any) int {
-	if n, ok := settings["moved-percent-max"].(int); ok && n > 0 {
-		return n
+// MovedPercent is the role's `moved-percent-weigh-at` by default: the
+// share of the open issues, in percent, a run moves before the role
+// weighs which moves matter most — a fifth. A project's value is read as
+// the other numbers (ReadConfig), from YAML or JSON.
+const MovedPercent = 20
+
+// BacklogSize is the open issues, an earlier engine's report left out:
+// what the moved share counts against.
+func BacklogSize(open []forge.Issue, report int) int {
+	n := 0
+	for _, is := range open {
+		if is.ID != report {
+			n++
+		}
 	}
-	return 20
+	return n
+}
+
+// LaterSaid tells the agent, reading an issue again, the acts it left on
+// it for a later run and why (Proposal.Later): to weigh them anew; ""
+// when there are none.
+func LaterSaid(st *record.State) string {
+	if st == nil {
+		return ""
+	}
+	var b strings.Builder
+	for _, q := range st.Proposed {
+		if q.Held() && q.Proposal != nil && q.Proposal.Later != "" {
+			fmt.Fprintf(&b, "Left for this run: `%s` — %s. Weigh it again now: give it, or leave it with `later` and why.\n", q.Act, strings.TrimSuffix(strings.TrimSpace(q.Proposal.Later), "."))
+		}
+	}
+	return b.String()
 }
 
 // Decide plans the acts proposed, given at their place in the run, as far
 // as the config lets the role go (ADR-0026). read lists the issues the run
-// read: a proposal made only for a cap is dropped once its issue was read
-// again, decided again or not. A run moves at most cfg.MovedPercent of the
-// open issues (milestone and order). judged holds the second judge's
+// read: an act the role left for a later run is dropped once its issue was
+// read again, decided again or not. Past a kind's weigh-at, or
+// cfg.MovedPercent of the open issues moved (milestone, order, effort),
+// the act is done as the role weighed it, said. judged holds the second judge's
 // answers on the issues announced obsolete (ADR-0024); changes, what open
 // issues were built on that pre found changed, and the issues it read
 // again for them (ADR-0032); answers, a person's comments pre read as
 // "revise" (ADR-0038).
 func Decide(f forge.Backlog, repo, role string, cfg record.Config, closes map[int]record.Proposal, read []int, judged map[int]Judged, changes []Change, answers map[int]*Answer) (*Plan, error) {
 	settings, movedPercent := cfg.Acts, cfg.MovedPercent
-	p := &Plan{read: read, judged: judged, settings: settings, config: cfg, Answers: answers, ProposalsMax: cfg.ProposalsMax}
+	p := &Plan{read: read, judged: judged, settings: settings, config: cfg, Answers: answers, ProposalsWeighAt: cfg.ProposalsWeighAt}
 	if err := p.readRecord(f, role); err != nil {
 		return nil, err
 	}
@@ -138,6 +164,8 @@ func Decide(f forge.Backlog, repo, role string, cfg record.Config, closes map[in
 			backlogSize++
 		}
 	}
+	// The moves a run makes before the role weighs which matter most: an
+	// indicator its task gave it (weighSays), never a cut.
 	movedMax := max(1, (backlogSize*movedPercent+99)/100)
 	var indexes []int
 	for i := range closes {
@@ -287,7 +315,7 @@ func Decide(f forge.Backlog, repo, role string, cfg record.Config, closes map[in
 			if c.Do == "split" && c.TooBig && s.Mode == record.Off && !SplitOff(p.config) {
 				// Past the issue's size, split turns on (ADR-0064, §3):
 				// done at normal and enterprising, proposed at cautious.
-				s = record.Setting{Mode: record.Act, Max: max(s.Max, 1)}
+				s = record.Setting{Mode: record.Act, WeighAt: max(s.WeighAt, 1)}
 				if p.config.Level == "cautious" {
 					s.Mode = record.Propose
 				}
@@ -296,7 +324,7 @@ func Decide(f forge.Backlog, repo, role string, cfg record.Config, closes map[in
 				// A person asked this split, their comment quoted: on for
 				// this issue, proposed for their yes, the reading of their
 				// words being the role's.
-				s = record.Setting{Mode: record.Propose, Max: max(s.Max, 1)}
+				s = record.Setting{Mode: record.Propose, WeighAt: max(s.WeighAt, 1)}
 			}
 			if c.Do == "keep" {
 				s = record.Setting{Mode: record.Act} // keeping an issue open is never held back
@@ -366,9 +394,6 @@ func Decide(f forge.Backlog, repo, role string, cfg record.Config, closes map[in
 				}
 				d.Mode, d.Act = record.Propose, c
 			}
-			if d.Mode == record.Act && slices.Contains(p.Record.Propose, c.Kind()) {
-				d.Mode = record.Propose
-			}
 			if d.Mode == record.Act && c.Do != "keep" && !cleanup && slices.Contains(p.ledger.UndoneOn(c.Issue), c.Kind()) {
 				// A person undid an act of this kind on this issue: proposed
 				// here from then on (ADR-0038, amended).
@@ -411,40 +436,45 @@ func Decide(f forge.Backlog, repo, role string, cfg record.Config, closes map[in
 				p.Findings = append(p.Findings, verdict.Finding{Rule: "asks-spent", Where: c.Where(),
 					Message: fmt.Sprintf("its reporter was written to %d times (acts.ask.rounds): what is left is proposed to a person on the issue", rounds)})
 			}
-			if d.Mode == record.Act && c.Announced != "" && s.Max > 0 && done[c.Kind()] >= s.Max {
-				// The engine's closing after an announcement: it stays
-				// announced, and is closed at a later run.
-				d.Mode = record.Off
-				p.Findings = append(p.Findings, verdict.Finding{Rule: "act-cap", Where: c.Where(),
-					Message: fmt.Sprintf("%s: at most %d a run; it stays announced, closed at a later run", c.Kind(), s.Max)})
-				p.Decisions = append(p.Decisions, d)
-				continue
-			}
-			if d.Mode == record.Act && s.Max > 0 && done[c.Kind()] >= s.Max && c.Do == "ask" {
-				// A question past the cap is the role's to ask at a later
-				// run, never a person's to answer (#430): held, its issue
-				// read again first; no label, nothing shown on it.
+			if d.Mode != record.Off && c.Later != "" && !c.Own {
+				// The role weighed it as mattering less now (past a number
+				// its task gave, or not): held for a later run, its issue
+				// read again first; nothing done nor proposed, no label,
+				// never a person's to answer.
 				d.Mode, d.Capped = record.Off, true
-				p.Findings = append(p.Findings, verdict.Finding{Rule: "act-cap", Where: c.Where(),
-					Message: fmt.Sprintf("past this run's limit of %d (ask): asked at a later run, its issue read again first", s.Max)})
+				p.Findings = append(p.Findings, verdict.Finding{Rule: "left-for-later", Level: "info", Where: c.Where(),
+					Message: fmt.Sprintf("%s left for a later run by the role: %s; its issue is read again first", c.Kind(), strings.TrimSuffix(strings.TrimSpace(c.Later), "."))})
 				p.Decisions = append(p.Decisions, d)
 				continue
 			}
-			if d.Mode == record.Act && s.Max > 0 && done[c.Kind()] >= s.Max {
-				d.Mode, d.Capped = record.Propose, c.From == ""
-				p.Findings = append(p.Findings, verdict.Finding{Rule: "act-cap", Where: c.Where(),
-					Message: fmt.Sprintf("past this run's limit of %d (%s): proposed instead of done", s.Max, c.Kind())})
+			if d.Mode == record.Act && c.ToPerson != "" && !c.Own {
+				// The role's judgement names a person: proposed, its reason
+				// said on the issue; never on a number alone.
+				d.Mode = record.Propose
+				c.Why = strings.TrimSpace(strings.TrimSpace(c.Why) + " A person decides: " + strings.TrimSpace(c.ToPerson))
+				d.Act = c
+				p.Findings = append(p.Findings, verdict.Finding{Rule: "to-person", Level: "info", Where: c.Where(),
+					Message: fmt.Sprintf("%s proposed to a person, as the role judged: %s", c.Kind(), strings.TrimSuffix(strings.TrimSpace(c.ToPerson), "."))})
+			}
+			if d.Mode == record.Act && s.WeighAt > 0 && done[c.Kind()] >= s.WeighAt {
+				// Past the kind's number this run: an indicator, never a cut.
+				// The role was told it and weighed; the act is done as it
+				// decided, its why said (the owner's decision of 2026-12-16).
+				p.Findings = append(p.Findings, verdict.Finding{Rule: "act-past", Level: "info", Where: c.Where(),
+					Message: fmt.Sprintf("%s: past %d this run (acts.%s.weigh-at): done as the role weighed it", c.Kind(), s.WeighAt, c.Kind())})
 			}
 			if d.Mode == record.Act && slices.Contains(moves, c.Do) && !moved[c.Issue] {
 				if len(moved) >= movedMax {
-					// The engine's own move (a slip) is found again at the
-					// next run: its issue is not read again for it.
-					d.Mode, d.Capped = record.Propose, c.From == ""
-					p.Findings = append(p.Findings, verdict.Finding{Rule: "moved-cap", Where: c.Where(),
-						Message: fmt.Sprintf("a run moves at most %d of the %d open issues (moved-percent-max: %d); this move is proposed", movedMax, backlogSize, movedPercent)})
-				} else {
-					moved[c.Issue] = true
+					// Past the moved share: weighed by the role, said; the
+					// engine's own move (a slip) is done as it is due.
+					how := "done as the role weighed it"
+					if c.Own {
+						how = "the engine's own move, done as it is due"
+					}
+					p.Findings = append(p.Findings, verdict.Finding{Rule: "moved-past", Level: "info", Where: c.Where(),
+						Message: fmt.Sprintf("past %d moves of the %d open issues this run (moved-percent-weigh-at: %d): %s", movedMax, backlogSize, movedPercent, how)})
 				}
+				moved[c.Issue] = true
 			}
 			var correction *Decision // a correction of a person's section, proposed beside what it writes
 			if d.Mode == record.Act && c.Do == "refine" && c.Ticked == "" && len(c.Correct) > 0 {
@@ -811,7 +841,7 @@ func (p *Plan) keepProposed() {
 		}
 	}
 	for _, d := range p.Decisions {
-		held := d.Mode == record.Off && d.Capped && d.Act.Do == "ask" // asked at a later run (Held)
+		held := d.Mode == record.Off && d.Capped && (d.Act.Do == "ask" || d.Act.Later != "") // the role's at a later run (Held)
 		if (d.Mode == record.Propose || held) && d.Act.Do != "open" && d.Act.Issue > 0 {
 			act := d.Act
 			q := record.Pending{Issue: d.Act.Issue, Act: d.Act.Kind(), Line: record.Describe(d.Act, "Close"), Capped: d.Capped, Proposal: &act}
@@ -899,10 +929,10 @@ func (p *Plan) readRecord(f forge.Backlog, role string) error {
 		p.Findings = append(p.Findings, verdict.Finding{Rule: "undone", Where: fmt.Sprintf("#%d", u.Issue),
 			Message: fmt.Sprintf("%s: %s is proposed on #%d from now on", u.Evidence, u.Act, u.Issue)})
 	}
-	p.Record.Propose = demoted(p.Record.Undone, p.Record.Wrong, p.config.UndoneMax)
+	p.Record.Propose = demoted(p.Record.Undone, p.Record.Wrong, p.config.UndoneWeighAt)
 	for _, kind := range p.Record.Propose {
-		p.Findings = append(p.Findings, verdict.Finding{Rule: "demoted", Level: "warn",
-			Message: fmt.Sprintf("%s: undone %d times or more by people, across the issues: proposed on every issue, never done alone, until fewer stand (undone-max)", kind, max(p.config.UndoneMax, 1))})
+		p.Findings = append(p.Findings, verdict.Finding{Rule: "undone-past", Level: "warn",
+			Message: fmt.Sprintf("%s: undone %d times or more by people, across the issues (undone-weigh-at): the role weighs each act of it, and asks a person where it judges one should decide", kind, max(p.config.UndoneWeighAt, 1))})
 	}
 	return nil
 }
@@ -1407,16 +1437,22 @@ func yes(c record.Proposal) bool { return c.Ticked != "" || c.Agreed != "" }
 // it (ADR-0039, amended): a Need draft over a person's text on top; an
 // example or a bug's steps against all above them, as the issue will read
 // — the text on top, unless taken into the Need, and the Need. Past the
-// role's repeated-percent-max, not written, said on the issue. How a
+// role's repeated-percent-weigh-at, not written now, said on the issue,
+// and weighed by the role at its next read, told the measure. How a
 // person accepts it restates the case by design: never compared. A
 // person's text is only read, and what they said yes to written whole.
 func (p *Plan) repeats(is forge.Issue, st *record.State, c *record.Proposal) {
 	if yes(*c) {
 		return // measured when proposed: what a person said yes to is written whole
 	}
+	if st != nil && slices.ContainsFunc(st.Proposed, func(q record.Pending) bool { return q.Held() && q.Act == "refine" }) {
+		// Told the measure at this read (LaterSaid): its drafts are
+		// written as the role weighed them, never dropped on the share.
+		return
+	}
 	limit := p.config.RepeatedPercent
 	if limit <= 0 {
-		limit = RepeatedPercentMax
+		limit = RepeatedPercentWeighAt
 	}
 	have := worktext.ByMeaning(is.Body)
 	written := func(m worktext.Meaning) bool { // a draft this refine writes in the body
@@ -1437,8 +1473,13 @@ func (p *Plan) repeats(is forge.Issue, st *record.State, c *record.Proposal) {
 			c.Steps = ""
 		}
 		c.Repeated = append(c.Repeated, name)
+		later := fmt.Sprintf("its %s draft repeated %d%% of the words above it, past %d (repeated-percent-weigh-at): write it again only if it says what is above does not", name, n, limit)
 		p.Findings = append(p.Findings, verdict.Finding{Rule: "repeated", Level: "info", Where: c.Where(),
-			Message: fmt.Sprintf("its %s draft was not written: %d%% of its words are said above it already, past %d (repeated-percent-max)", name, n, limit)})
+			Message: fmt.Sprintf("its %s draft was not written now: %d%% of its words are said above it already, past %d (repeated-percent-weigh-at); the role weighs it again at its next read, told so", name, n, limit)})
+		// Held for the role's judgement at its next read (Held), told the
+		// measure: an indicator, never a drop by the share alone.
+		p.Decisions = append(p.Decisions, Decision{Index: -1, Mode: record.Off, Capped: true,
+			Act: record.Proposal{Do: "refine", Issue: c.Issue, Later: later, Why: later}})
 	}
 	c.Repeated = nil
 	top := record.DescriptionOf(is.Body)

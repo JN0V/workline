@@ -5,10 +5,11 @@ import (
 )
 
 // How far the role goes (ADR-0026): one setting, `autonomy`, a preset of
-// the acts' modes and caps the role ships (role.yaml, `levels`); a kind the
-// project sets wins over it, field by field; a kind a person undid on an
-// issue is proposed there from then on, and everywhere once undone
-// undone-max times (ADR-0038, amended).
+// the acts' modes and the numbers past which the role weighs (role.yaml,
+// `levels`); a kind the project sets wins over it, field by field; a kind
+// a person undid on an issue is proposed there from then on, and weighed
+// by the role on every issue once undone undone-weigh-at times (ADR-0038,
+// amended).
 
 // The autonomy levels, from the least to the most the role does alone.
 const (
@@ -21,7 +22,6 @@ const (
 const (
 	FromLevel   = "level"   // the autonomy level's preset
 	FromSetting = "setting" // the project set this kind itself
-	FromDemoted = "demoted" // undone undone-max times across the issues: proposed everywhere
 )
 
 // Config is how far the role goes in a run, read from its settings.
@@ -30,18 +30,18 @@ type Config struct {
 	LevelFrom    string             // where Level comes from (ADR-0060, §3): role setting, project default, role default; "" unknown
 	Acts         map[string]Setting // each kind's mode and cap, the project's laid over the level's
 	Origins      map[string]string  // each kind's: level or setting
-	MovedPercent int                // the share of the open issues a run moves
-	NextMax      int                // the ready issues the job's summary lists first; 0 none (ADR-0031)
+	MovedPercent int                // the share of the open issues a run moves before the role weighs which moves matter most
+	NextListed   int                // the ready issues the job's summary lists first; 0 none (ADR-0031)
 	StuckDays    int                // the days an issue waits on a person before the summary says it stuck
 	// RepeatedPercent: the share of a draft's words already said above it
-	// past which it is not written (ADR-0039, amended).
+	// past which the role weighs it again (ADR-0039, amended).
 	RepeatedPercent int
-	// UndoneMax: the acts of a kind a person undoes, across the issues,
-	// before that kind is proposed everywhere; ProposalsMax, the issues
-	// waiting on a person before the role reads only those answered
-	// (ADR-0038).
-	UndoneMax    int
-	ProposalsMax int
+	// UndoneWeighAt: the acts of a kind people undo, across the issues,
+	// before the role weighs each act of that kind; ProposalsWeighAt, the
+	// issues waiting on a person before it weighs each new proposal
+	// (ADR-0038). Indicators, never cuts.
+	UndoneWeighAt    int
+	ProposalsWeighAt int
 	// ChangedNeeds: a person's change to a Need or a Scope, or to an
 	// imported file's lines, flags the issues built on it (ADR-0032); off
 	// unless set (ADR-0038).

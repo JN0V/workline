@@ -23,7 +23,7 @@ import (
 type Record struct {
 	Closed  []Closing `yaml:"closed,omitempty"`
 	Wrong   []Closing `yaml:"wrong,omitempty"`        // closings found wrong: their issue open again
-	Propose []string  `yaml:"propose,flow,omitempty"` // kinds of act proposed on every issue: undone too often (UndoneMax)
+	Propose []string  `yaml:"propose,flow,omitempty"` // kinds of act undone by people past undone-weigh-at: each act of them weighed by the role
 	// Done are the role's own acts a person may undo, other than closings:
 	// a rename, a priority, a milestone, ready, a split (ADR-0026); Undone,
 	// those a person undid, with what shows it.
@@ -47,7 +47,7 @@ type Decision struct {
 	Index  int             `yaml:"index"` // the intention's place in the run
 	Mode   string          `yaml:"mode"`  // act, propose, or off (dropped)
 	Act    record.Proposal `yaml:"act"`
-	Capped bool            `yaml:"capped,omitempty"` // proposed only for the cap
+	Capped bool            `yaml:"capped,omitempty"` // held for a later run, its issue read again first
 }
 
 // Plan is what a run does with its acts, decided once, so a resumed run
@@ -87,9 +87,9 @@ type Plan struct {
 	Visit    []int           `yaml:"visit,flow,omitempty"`
 	SetAside map[int]bool    `yaml:"set-aside,omitempty"`
 	Answers  map[int]*Answer `yaml:"answers,omitempty"`
-	// ProposalsMax is how many issues may bear the role's label at once:
-	// one more waits for room (#428).
-	ProposalsMax int `yaml:"proposals-max,omitempty"`
+	// ProposalsWeighAt is how many issues may bear the role's label
+	// before each new one is said past it: the role weighed it (#428).
+	ProposalsWeighAt int `yaml:"proposals-weigh-at,omitempty"`
 	// Silent are the issues read and left with nothing though they lack
 	// a section, each with why: said on the issue (ADR-0059, decision 1).
 	Silent map[int]string `yaml:"silent,omitempty"`
@@ -156,8 +156,8 @@ var Kinds = []string{"open", "close", "keep", "sources", "milestone", "order", "
 // theirs (ADR-0018).
 var theirs = map[string]string{"ready": "moving it to ready", "split": "splitting it", "rename": "renaming it"}
 
-// moves are the acts that move an issue in the backlog's order: capped
-// together, at a share of the open issues a run (ADR-0018).
+// moves are the acts that move an issue in the backlog's order: weighed
+// together, past a share of the open issues a run (ADR-0018).
 var moves = []string{"milestone", "order", "effort"}
 
 // bookkeeping are the acts that file an issue without refining it: one
@@ -174,8 +174,8 @@ func Settings(settings map[string]any) map[string]record.Setting {
 		if mode, ok := m["mode"].(string); ok {
 			s.Mode = mode
 		}
-		if n, ok := number(m["max"]); ok {
-			s.Max = n
+		if n, ok := number(m["weigh-at"]); ok {
+			s.WeighAt = n
 		}
 		if n, ok := number(m["rounds"]); ok {
 			s.Rounds = n

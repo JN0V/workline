@@ -8,6 +8,7 @@
 - open:
     title: "Sort the columns"
     quote: {path: ROADMAP.md, text: "3. **Sort the columns.** By name, then by type."}
+    later: "past one opened this run; sorting can wait for the next import"
 - skip: {lines: "12", reason: not-item, why: "a heading"}
 - skip: {lines: "14", reason: held, issue: 3}
 - skip: {lines: "15", reason: held, issue: 9}

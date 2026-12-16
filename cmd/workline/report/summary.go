@@ -212,19 +212,20 @@ var groups = []group{
 	{[]string{"set-aside"}, "set aside by a person", "set aside by a person", false},
 	{[]string{"next-ready"}, "next to build", "next to build", false},
 	{[]string{"stuck"}, "stuck", "stuck", false},
+	{[]string{"left-for-later"}, "left for a later run by the role, read again first", "to leave for a later run, read again first", false},
 	{heldBack, "held back by the engine, nothing for you to do", "held back by the engine, nothing for you to do", false},
 }
 
 // plain are a backlog's findings on no one issue, said without their
 // rule's name: the message says it all.
-var plain = []string{"proposals-waiting", "demoted", "setting-gone", "plan-unread", "report-closed", "values-where", "level-unknown", "next-unestimated", "estimates-stuck", "values-hidden"}
+var plain = []string{"proposals-waiting", "undone-past", "next-more", "setting-gone", "plan-unread", "report-closed", "values-where", "level-unknown", "next-unestimated", "estimates-stuck", "values-hidden"}
 
 // heldBack are the reasons the engine did not do, or only proposed, an act
 // the product owner's agent wrote (roles/product-owner/code/acts): said in
 // plain words, one line an issue, no rule's name.
 var heldBack = []string{"no-quote", "nothing-to-refine", "section-kept", "not-ready", "ask-empty", "already-asked",
-	"already-proposed", "asked-before", "question-left-out", "sources-unquoted", "not-agreed", "not-accepted", "close-reason", "already-open", "once-a-run", "act-cap",
-	"moved-cap", "drafts-proposed", "undone-here", "outsider-evidence", "reporter-outside",
+	"already-proposed", "asked-before", "question-left-out", "sources-unquoted", "not-agreed", "not-accepted", "close-reason", "already-open", "once-a-run",
+	"drafts-proposed", "undone-here", "outsider-evidence", "reporter-outside",
 	"spec-not-reviewed", "spec-over-budget", "spec-findings-open", "priority-level", "priority-kept", "priority-same", "priority-elsewhere", "priority-no-label", "priority-once", "priority-changed",
 	"effort-level", "effort-nowhere", "effort-unread", "effort-elsewhere", "effort-no-label", "effort-kept", "effort-once", "effort-changed", "effort-parent", "priority-blind", "effort-blind", "priority-hidden", "effort-hidden", "title-kept",
 	"title-same", "rename-title", "split-size", "split-title", "split-sections", "split-after", "already-split",

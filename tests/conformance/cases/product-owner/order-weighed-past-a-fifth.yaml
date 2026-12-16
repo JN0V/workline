@@ -1,5 +1,5 @@
-case: product-owner/order-capped-to-a-fifth
-about: With milestone and order turned on, a run moves at most a fifth of the open issues — put in a milestone or ordered, counted together, an issue moved twice counted once; past it, the moves are proposed on their issue. Milestones are applied before priorities.
+case: product-owner/order-weighed-past-a-fifth
+about: With milestone and order turned on, past a fifth of the open issues moved in a run — put in a milestone or ordered, counted together, an issue moved twice counted once — the role weighs which moves matter most, told the number; each move past it is done as it weighed, said, none proposed on the count alone. Milestones are applied before priorities.
 given:
   repo: backlog
   config:
@@ -18,10 +18,15 @@ given:
       - {id: 10, title: "Issue 10", body: "Something 10.", labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
 run: {role: product-owner, event: schedule, ai: fake:order-past-a-fifth}
 expect:
-  findings: [{rule: moved-cap, where: "#2"}, {rule: moved-cap, where: "#3"}]
+  findings:
+    - {rule: moved-past, where: "#2", message: "past 2 moves of the 10 open issues this run (moved-percent-weigh-at: 20): done as the role weighed it"}
+    - {rule: moved-past, where: "#3"}
+  no-findings: [{rule: proposed, where: "#2"}, {rule: proposed, where: "#3"}, {rule: moved-past, where: "#4"}]
+  run-files:
+    in/task.md: {contains: "past 2 of the 10 open issues (moved-percent-weigh-at: 20%)"}
   forge:
     issues:
       - {id: 1, milestone: v1.1.0, labels: [workline:priority/2]}
-      - {id: 2, labels: [workline:proposed], comment-contains: "**Proposes**: Set its priority to 1"}
-      - {id: 3, labels: [workline:proposed], comment-contains: "**Proposes**: Set its priority to 3"}
+      - {id: 2, labels: [workline:priority/1]}
+      - {id: 3, labels: [workline:priority/3]}
       - {id: 4, milestone: v1.1.0}

@@ -378,8 +378,8 @@ type Pending struct {
 	Act   string `yaml:"act"`
 	Line  string `yaml:"line"`
 	Key   string `yaml:"key,omitempty"` // an issue to open: the text it would be opened from (ImportKey)
-	// Capped: proposed only because the run's cap was reached, not left to
-	// a person by its mode: its issue is read again at the next run.
+	// Capped: held for a later run, not left to a person by its mode: its
+	// issue is read again at the next run.
 	Capped bool `yaml:"capped,omitempty"`
 	// Proposal is what the engine would do, as decided: done as it says
 	// when a person of the project labels the issue workline:accepted
@@ -390,11 +390,14 @@ type Pending struct {
 	Since string `yaml:"since,omitempty"`
 }
 
-// Held says whether a pending act is a question past a run's cap: the
-// role's to ask at a later run, its issue read again first, never a
-// person's to answer (#430). It adds no label, is not shown on the issue,
-// and waits on no one.
-func (q Pending) Held() bool { return q.Capped && q.Act == "ask" }
+// Held says whether a pending act is the role's own for a later run: a
+// question held past a run's number (#430), or any act the role left for
+// later (Proposal.Later), its issue read again first, never a person's to
+// answer. It adds no label, is not shown on the issue, and waits on no
+// one.
+func (q Pending) Held() bool {
+	return q.Capped && (q.Act == "ask" || q.Proposal != nil && q.Proposal.Later != "")
+}
 
 // ForPerson are the acts proposed on an issue that wait on a person: those
 // held for a later run left out.
@@ -447,8 +450,17 @@ type Proposal struct {
 	// Go, on a weigh: the line's question answered yes — what crossed
 	// goes on; false, it waits; Person true over both, a person decides.
 	Go bool `yaml:"go,omitempty"`
-	Quote  *Quote `yaml:"quote"`
-	Why    string `yaml:"why"`
+	// Later, the agent's, on any act: left for a later run, and why — past
+	// a number its task gives it (a kind's weigh-at, the moved share, the
+	// proposals waiting), what it weighed as mattering less. Nothing done
+	// nor proposed, no label; its issue read again first at the next run.
+	Later string `yaml:"later,omitempty"`
+	// ToPerson, the agent's, on any act: a person decides it, and why. The
+	// act is proposed on its issue, that reason said; a person is never
+	// asked on a number alone.
+	ToPerson string `yaml:"to-person,omitempty"`
+	Quote    *Quote `yaml:"quote"`
+	Why      string `yaml:"why"`
 	// Refining: the sections written, Need and Validation as drafts, with
 	// a real example of the need or a bug's steps to reproduce, drafts too,
 	// never required; Added, the engine's, says which the body did not have
@@ -627,14 +639,16 @@ func (c Proposal) Key() string {
 	return fmt.Sprintf("%d/%s", c.Issue, c.Kind())
 }
 
-// Setting is a kind of act's mode and cap.
+// Setting is a kind of act's mode, and the number of its acts a run past
+// which the role weighs which matter most (weigh-at): an indicator, never
+// a cut.
 type Setting struct {
-	Mode   string
-	Max    int
-	Rounds int      // asking: the times an issue's reporter is written to, then a person (ask only)
-	Days   *int     // close-obsolete: the days an announcement waits; ObsoleteDays when nil
-	Exempt []string // close-obsolete: labels that keep an issue from it; DefaultExempt when nil
-	Drafts string   // refine: propose has Need and Validation drafts proposed, Scope and Verification written (ADR-0026)
+	Mode    string
+	WeighAt int
+	Rounds  int      // asking: the times an issue's reporter is written to, then a person (ask only)
+	Days    *int     // close-obsolete: the days an announcement waits; ObsoleteDays when nil
+	Exempt  []string // close-obsolete: labels that keep an issue from it; DefaultExempt when nil
+	Drafts  string   // refine: propose has Need and Validation drafts proposed, Scope and Verification written (ADR-0026)
 }
 
 // Weighed is a `weigh` act's answer to the line's question: "person"

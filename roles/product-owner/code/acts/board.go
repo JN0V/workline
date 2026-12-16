@@ -17,12 +17,12 @@ import (
 // a number of days, with since when — rebuilt at every run from the forge,
 // nothing of it stored but the day a proposal was first made.
 
-// The defaults and bounds of `next-max` and `stuck-days`.
+// The defaults and bounds of `next-listed` and `stuck-days`.
 const (
-	NextMax        = 5
-	NextMaxLimit   = 20
-	StuckDays      = 14
-	StuckDaysLimit = 365
+	NextListed      = 5
+	NextListedLimit = 20
+	StuckDays       = 14
+	StuckDaysLimit  = 365
 )
 
 // What a stuck issue waits on, in the order an issue is said for the
@@ -141,7 +141,7 @@ func MakeBoard(open []forge.Issue, report int, waits []Wait, proposed []record.P
 	for _, is := range open {
 		b.titles[is.ID], isOpen[is.ID] = is.Title, is.ID != report
 	}
-	b.Next = Next(open, report, cfg.NextMax)
+	b.Next = Next(open, report, cfg.NextListed)
 	seen := map[int]bool{}
 	for _, is := range b.Next {
 		seen[is.ID] = true

@@ -31,6 +31,7 @@ import (
 	"github.com/JN0V/workline/internal/base/pathglob"
 	"github.com/JN0V/workline/internal/base/scale"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/checks/codepick"
 	"github.com/JN0V/workline/internal/checks/testdef"
@@ -171,7 +172,7 @@ func Pre(runDir, repo string) int {
 	var findings []verdict.Finding
 	for _, name := range cfg.Gone {
 		findings = append(findings, verdict.Finding{Rule: "setting-gone", Level: "warn",
-			Message: name + " is no longer read: " + acts.GoneSettings[name] + "; take it off the project's settings"})
+			Message: name + " is no longer read: " + acts.GoneSaid(name) + "; take it off the project's settings"})
 	}
 	// Where the project keeps each axis, when its settings ask (ADR-0040):
 	// read there for the whole run, and said once. A family the setting
@@ -707,10 +708,17 @@ func Pre(runDir, repo string) int {
 			Message: fmt.Sprintf("waits on %s, open: ordered after it, never offered first", issueRefs(bl.Waiting[id]))})
 	}
 	first := map[int]bool{}
-	for _, is := range acts.Next(held, report, cfg.NextMax) {
+	ready := acts.Next(held, report, len(held))
+	for _, is := range ready[:min(cfg.NextListed, len(ready))] {
 		first[is.ID] = true
 		findings = append(findings, verdict.Finding{Rule: "next-ready", Level: "info", Where: fmt.Sprintf("#%d", is.ID),
 			Message: is.Title + placed(is)})
+	}
+	if more := len(ready) - cfg.NextListed; more > 0 {
+		// A display list, never a cut: the ready issues not listed are
+		// counted (next-listed).
+		findings = append(findings, verdict.Finding{Rule: "next-more", Level: "info",
+			Message: fmt.Sprintf("%d more %s ready to build after these, in the backlog's order (next-listed: %d)", more, wording.Plural(more, "issue", "issues"), cfg.NextListed)})
 	}
 	if scale.Used.Detected {
 		// The ready issues missing a value, counted; the role's values
@@ -807,9 +815,8 @@ func Pre(runDir, repo string) int {
 	// changed since it was read, one left with nothing under an older way
 	// of reading, then the catch-up. An issue whose code did not change is
 	// not read again (ADR-0018). Without an agent, nothing is read, and no
-	// issue is said to be. Past proposals-max issues waiting on a person,
-	// only those a person commented on are read: the role slows down
-	// rather than piling up proposals (ADR-0038).
+	// issue is said to be. Past proposals-weigh-at issues waiting on a
+	// person, the role is told, and weighs each new proposal (ADR-0038).
 	toRead := slices.Concat(answered, ahead, again, never, changed, behind, catchUp)
 	if n := issueEvent(); n != 0 {
 		// One issue's state woke the role (ADR-0059): that issue alone is
@@ -833,13 +840,12 @@ func Pre(runDir, repo string) int {
 			one = nil
 		}
 		toRead = one
-	} else if waiting := ledger.Waiting(open); waiting >= cfg.ProposalsMax {
-		findings = append(findings, verdict.Finding{Rule: "proposals-waiting", Level: "warn",
-			Message: fmt.Sprintf("%d issues wait on your answer, the most allowed (proposals-max: %d): the role reads only those you answered until fewer wait", waiting, cfg.ProposalsMax)})
-		for _, d := range toRead[len(answered):] {
-			rest = append(rest, d)
-		}
-		toRead = answered
+	} else if waiting := ledger.Waiting(open); waiting >= cfg.ProposalsWeighAt {
+		// Past proposals-weigh-at, every issue is still read: the role is
+		// told how many wait on a person, and weighs each new proposal
+		// (proposalsSaid); it never stops on the count alone.
+		findings = append(findings, verdict.Finding{Rule: "proposals-waiting", Level: "info",
+			Message: fmt.Sprintf("%d issues wait on your answer, at or past %d (proposals-weigh-at): the role weighs each new proposal, and leaves for a later run what can wait", waiting, cfg.ProposalsWeighAt)})
 	}
 	if os.Getenv("WORKLINE_AI") == "none" {
 		toRead = nil
@@ -867,7 +873,7 @@ func Pre(runDir, repo string) int {
 	// others in the backlog's order, given whole when on the same code, by
 	// title otherwise; the code they name; nothing is written yet. Each
 	// issue no kind tells is asked its kind by name (#895).
-	kindAct, kindMax := kindMode(cfg, ledger.Demoted(cfg.UndoneMax))
+	kindAct, kindMax := kindMode(cfg)
 	build := func(n int) (taskBuilt, error) {
 		t := taskBuilt{wasRead: map[int]bool{}}
 		var task strings.Builder
@@ -937,6 +943,7 @@ func Pre(runDir, repo string) int {
 				review += acts.ScenariosUnreadTask(own)
 			}
 			review += markedSaid(d.is)
+			review += acts.LaterSaid(d.st)
 			if d.is.ID == issueEvent() && slices.Contains(d.is.Labels, record.LabelToRefine) {
 				// The line's refine step on it: its size predicted at
 				// ready (ADR-0064, §2), no call of its own.
@@ -1038,7 +1045,7 @@ func Pre(runDir, repo string) int {
 		if said == "" {
 			said = releases(repo, b)
 		}
-		intro := fmt.Sprintf("The run is on commit %s. %d open issues to read against the code.\n\n%s\n%s", commit, len(t.ids), said, modes(cfg, ledger.Demoted(cfg.UndoneMax))+estimates(cfg))
+		intro := fmt.Sprintf("The run is on commit %s. %d open issues to read against the code.\n\n%s\n%s", commit, len(t.ids), said, modes(cfg, ledger.Demoted(cfg.UndoneWeighAt), acts.BacklogSize(open, ledger.Report), ledger.Waiting(open))+estimates(cfg))
 		if pages := forge.FilePages(f); pages != "" {
 			// What it writes cites a decision or a doc as a link a reader
 			// follows (AGENTS.md, "Writing user docs").
@@ -1101,10 +1108,9 @@ func Pre(runDir, repo string) int {
 	room := fits(runDir, repo, role)
 	var t taskBuilt
 	// The kind's light read (#878): the issues read before, no kind label,
-	// by title and the start of their body, within what the kind act's
-	// cap leaves once the n issues read in full are counted.
-	waiting := ledger.Waiting(open) >= cfg.ProposalsMax
-	light := lightKinds(kindless, toRead[:n], kindAct, kindMax, waiting)
+	// by title and the start of their body, as many as the kind act's
+	// weigh-at leaves once the n issues read in full are counted.
+	light := lightKinds(kindless, toRead[:n], kindAct, kindMax)
 	for n > 0 {
 		var err error
 		if t, err = build(n); errors.Is(err, forge.ErrUnreachable) {
@@ -1113,7 +1119,7 @@ func Pre(runDir, repo string) int {
 		} else if err != nil {
 			return fail(err)
 		}
-		light = lightKinds(kindless, toRead[:n], kindAct, kindMax, waiting)
+		light = lightKinds(kindless, toRead[:n], kindAct, kindMax)
 		if room == nil || n == 1 || room(t.text+kindSection(light)) {
 			break
 		}
@@ -2053,22 +2059,37 @@ func writeCode(b *strings.Builder, repo string, picks []codepick.Pick, ids []int
 }
 
 // modes tells the agent how far the role goes in this run (ADR-0026): each
-// kind of act's mode, and where it comes from — the level, the project's
-// setting, or a person's undoing — so it writes nothing that is dropped.
-func modes(cfg record.Config, demoted []string) string {
+// kind of act's mode, and where it comes from — the level or the project's
+// setting —, so it writes nothing that is dropped; and the numbers past
+// which it weighs (weighSays).
+func modes(cfg record.Config, undone []string, backlog, waiting int) string {
 	var b strings.Builder
 	level := cfg.Level
 	if cfg.LevelFrom != "" {
 		level += " (" + cfg.LevelFrom + ")" // ADR-0060, §3: the role's own, the project's default, the role's
 	}
-	fmt.Fprintf(&b, "# What you may do in this run\n\nAutonomy: %s — %s. Each kind of act, its mode and where it comes from (level; setting: the project's; demoted: a person undid one of its acts):\n\n", level, levelSays[cfg.Level])
-	for _, m := range acts.Modes(cfg, demoted) {
+	fmt.Fprintf(&b, "# What you may do in this run\n\nAutonomy: %s — %s. Each kind of act, its mode and where it comes from (level; setting: the project's):\n\n", level, levelSays[cfg.Level])
+	for _, m := range acts.Modes(cfg, undone) {
 		fmt.Fprintf(&b, "- %s: %s\n", m.Kind, m.Say())
 	}
 	b.WriteString("\n`act`: done by the engine once checked. `propose`: proposed on the issue for a person to accept, never done by the role — propose only what you would do. `off`: dropped — do not write it.\n\n")
+	b.WriteString(weighSays(cfg, backlog, waiting))
 	b.WriteString("Whose each section is: the task marks a draft of yours `(draft)`; a section not marked a draft is a person's — they wrote it or made it theirs. Never hold an act back for not knowing who wrote a section.\n\n")
 	b.WriteString(waitSays(cfg.Wait))
 	return b.String()
+}
+
+// weighSays tells the agent the numbers past which it weighs, never a
+// cut (the owner's decision of 2026-12-16): a kind's weigh-at, the moved
+// share of the backlog, the issues waiting on a person; and how it says
+// what it leaves (`later`) or puts to a person (`to-person`).
+func weighSays(cfg record.Config, backlog, waiting int) string {
+	moves := max(1, (backlog*cfg.MovedPercent+99)/100)
+	s := fmt.Sprintf("A number beside a kind (weigh-at) is where you weigh, not a wall: past it in this run, give first the acts that matter most. The moves (milestone, order, effort) weigh the same past %d of the %d open issues (moved-percent-weigh-at: %d%%). ", moves, backlog, cfg.MovedPercent)
+	if waiting >= cfg.ProposalsWeighAt {
+		s += fmt.Sprintf("%d issues wait on a person's answer already (proposals-weigh-at: %d): propose only what a person must decide now. ", waiting, cfg.ProposalsWeighAt)
+	}
+	return s + "An act you leave for a later run: write it with `later`, why it can wait, in one line — nothing is done nor proposed, its issue is read first at the next run. An act in `act` mode a person should decide: write it with `to-person`, why, in one line — proposed on its issue with that reason. Nobody is asked on a number alone.\n\n"
 }
 
 // waitSays tells the agent how long a question waits for its answer

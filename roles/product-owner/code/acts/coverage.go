@@ -23,7 +23,7 @@ const (
 	ItemWouldOpen   = "would-open"   // without --apply: would be opened
 	ItemAlreadyOpen = "already-open" // an open issue held it before the import
 	ItemClosed      = "closed"       // a closed issue holds it: not opened again
-	ItemPastCap     = "past-cap"     // not opened, past the cap of open; the import run again opens it
+	ItemLater       = "later"        // not opened, left by the role for a later run; the import run again opens it
 	ItemDone        = "done"         // judged done, the words that say so quoted
 	ItemNotItem     = "not-item"     // not a requirement: an introduction, a history, a heading
 )
@@ -44,7 +44,7 @@ type Skip struct {
 type ImportOpen struct {
 	Title   string
 	Quote   record.Quote
-	Capped  bool // not opened, past the cap of open
+	Capped  bool // not opened, left by the role for a later run
 	Dropped bool // refused by the engine, a finding saying why
 	// Opening is what opening it did, as the run recorded it: the issue
 	// that holds it, and whether it was opened then.
@@ -127,8 +127,8 @@ func ImportAnswer(runDir string) ImportShare {
 		o := ImportOpen{Title: c.Title, Quote: *c.Quote}
 		if planned {
 			d := plan.Decision(i)
-			o.Dropped = d == nil || d.Mode == record.Off
-			o.Capped = d != nil && d.Mode == record.Propose
+			o.Dropped = d == nil || d.Mode == record.Off && !d.Capped
+			o.Capped = d != nil && d.Capped
 		}
 		if r, ok := recorded[i]; ok {
 			o.Opening = &r
@@ -239,7 +239,7 @@ func Cover(repo, file string, lines []string, shares []ImportShare, before, afte
 			case o.Dropped:
 				continue // refused, a finding saying why: not covered
 			case o.Capped:
-				m.State, m.Why = ItemPastCap, "past the cap of a run: the import run again opens it"
+				m.State, m.Why = ItemLater, "the role left it for a later run: the import run again opens it"
 			case !applied:
 				m.State = ItemWouldOpen
 			default:
@@ -311,7 +311,7 @@ func Cover(repo, file string, lines []string, shares []ImportShare, before, afte
 	}
 	// One entry an item: read in two shares, the issue's word kept over a
 	// reason, the first answer over a later one.
-	rank := map[string]int{ItemOpened: 0, ItemAlreadyOpen: 0, ItemClosed: 0, ItemPastCap: 1, ItemWouldOpen: 1, ItemDone: 2, ItemNotItem: 3}
+	rank := map[string]int{ItemOpened: 0, ItemAlreadyOpen: 0, ItemClosed: 0, ItemLater: 1, ItemWouldOpen: 1, ItemDone: 2, ItemNotItem: 3}
 	covered := make([]bool, len(lines)+1)
 	best := map[[2]int]int{}
 	for _, m := range items {
@@ -438,8 +438,8 @@ func (m Mapped) say() string {
 		return fmt.Sprintf("#%d, closed", m.Issue)
 	case ItemWouldOpen:
 		return "would be opened"
-	case ItemPastCap:
-		return "past the cap: " + m.Why
+	case ItemLater:
+		return "left for later: " + m.Why
 	case ItemDone:
 		return "done: \"" + m.Why + "\""
 	case ItemNotItem:

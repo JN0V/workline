@@ -1,5 +1,5 @@
 case: product-owner/undone-proposed-on-that-issue-only
-about: 'A person undoing an act the role did alone — workline:ready taken off — sets that kind back to a proposal on that issue only (ADR-0038, amended): found at the next run, kept in its state; another issue''s ready is still done alone. Undone undone-max times across the issues, the kind is proposed everywhere.'
+about: 'A person undoing an act the role did alone — workline:ready taken off — sets that kind back to a proposal on that issue only (ADR-0038, amended): found at the next run, kept in its state; another issue''s ready is still done alone. Undone undone-weigh-at times across the issues, the kind is proposed everywhere.'
 given:
   repo: backlog
   forge:
@@ -13,7 +13,7 @@ expect:
     - {rule: undone-here, where: "#9"}
     - {rule: proposed, where: "#9", message: "Label it `workline:ready`"}
     - {rule: done, where: "#10", message: "Moved #10 to ready"}
-  no-findings: [{rule: demoted, where: ""}]
+  no-findings: [{rule: undone-past, where: ""}]
   forge:
     issues:
       - {id: 9, labels: [workline:proposed], comment-contains: ["undone:", "act: ready", "**Proposes**: Label it `workline:ready`"]}

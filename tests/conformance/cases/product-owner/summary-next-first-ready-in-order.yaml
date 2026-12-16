@@ -1,11 +1,11 @@
 case: product-owner/summary-next-first-ready-in-order
-about: "The summary says what is next: the first next-max ready issues in the backlog's order, each with its milestone and priority; an issue waiting on an open one is left out, as one past next-max — with no agent (ADR-0031)."
+about: "The summary says what is next: the first next-listed ready issues in the backlog's order, each with its milestone and priority; an issue waiting on an open one is left out, as one past next-listed — with no agent (ADR-0031)."
 given:
   repo: backlog
   config:
     roles:
       product-owner:
-        settings: {next-max: 2}
+        settings: {next-listed: 2}
   forge:
     milestones: [v1.0]
     issues:

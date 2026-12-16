@@ -1,0 +1,32 @@
+case: product-owner/act-past-weighs-what-matters-most
+about: "A cap on acts, now a number to weigh at: past close-duplicate's 3 in a run, the role weighs which closings matter most — the plainest closed all the same, said past its number; one left for a later run, its why said, its issue read again first: nothing proposed, no label, no person asked."
+given:
+  repo: backlog
+  config:
+    roles:
+      product-owner:
+        settings:
+          acts: {close-duplicate: {mode: act, weigh-at: 3}}
+  forge:
+    issues:
+      - {id: 7, title: "Export drops the last row", body: "Every CSV file: the export drops the last row.", labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: 0000000\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {id: 8, title: "Row lost", body: "a row", labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: 0000000\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {id: 9, title: "Row lost", body: "a row", labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: 0000000\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {id: 10, title: "Row lost", body: "a row", labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: 0000000\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {id: 11, title: "Row lost", body: "a row", labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: 0000000\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {id: 12, title: "Row lost", body: "a row", labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: 0000000\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+run: {role: product-owner, event: schedule, ai: fake:close-five-weighed}
+expect:
+  findings:
+    - {rule: act-past, where: "#11", message: "close-duplicate: past 3 this run (acts.close-duplicate.weigh-at): done as the role weighed it"}
+    - {rule: left-for-later, where: "#12", message: "close-duplicate left for a later run by the role: its reporter may mean another export; a duplicate left open a run more costs nothing; its issue is read again first"}
+  no-findings: [{rule: proposed, where: "#12"}, {rule: act-past, where: "#12"}]
+  run-files:
+    in/task.md: {contains: ["- close-duplicate: act, weigh-at 3 a run (level)", "past it in this run, give first the acts that matter most", "write it with `later`"]}
+  forge:
+    issues:
+      - {id: 8, closed: true}
+      - {id: 9, closed: true}
+      - {id: 10, closed: true}
+      - {id: 11, closed: true}
+      - {id: 12, closed: false, labels: [], comment-lacks: ["**Proposes**", "label: workline:proposed"]}
