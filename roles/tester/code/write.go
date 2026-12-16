@@ -208,9 +208,12 @@ func Pre(runDir, repo string) int {
 	// The test command run on the base first, a minute at most: one that
 	// cannot run there proves nothing after the agent either, its tokens
 	// spent for nothing (#1333). The project's to mend, not the issue's.
+	// A machine error on the line: said on the issue, run again after its
+	// back-off, blocked once its tries are spent (#3030).
 	if f := Runs(repo, strings.TrimSpace(head), s, RunsWithin); f != nil {
-		f.Message += "; the agent is not asked: mend what the command needs (a tool, an SDK, a variable) or the test-command setting, then run again"
-		return final(runDir, verdict.Verdict{Status: verdict.Block, Summary: "the test command cannot run on the base", Findings: []verdict.Finding{*f}})
+		const cannot = "the test command cannot run on the base"
+		f.Message = cannot + ": " + f.Message + "; the agent is not asked: mend what the command needs (a tool, an SDK, a variable) or the test-command setting"
+		return final(runDir, verdict.Verdict{Status: verdict.Block, Summary: cannot, Findings: []verdict.Finding{*f}})
 	}
 	t := task{Issue: id, Title: is.Title, Base: strings.TrimSpace(head), Scenarios: scenarios, Labels: is.Labels, Body: record.BodyDigest(is.Body), Author: is.Author,
 		Text: is.Title + "\n" + is.Body, Retried: record.Retested(comments, "product-owner")}

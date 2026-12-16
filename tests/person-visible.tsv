@@ -3277,7 +3277,7 @@ fact	roles/tester/code/write.go	Post	"writing a scenario's test is judgement: wi
 fact	roles/tester/code/write.go	Pre	" says nothing: the tests check what it says a person accepts"
 fact	roles/tester/code/write.go	Pre	"## The scenarios, one test each\n\n"
 fact	roles/tester/code/write.go	Pre	"): its scenarios are a person's, accepted"
-fact	roles/tester/code/write.go	Pre	"; the agent is not asked: mend what the command needs (a tool, an SDK, a variable) or the test-command setting, then run again"
+fact	roles/tester/code/write.go	Pre	"; the agent is not asked: mend what the command needs (a tool, an SDK, a variable) or the test-command setting"
 fact	roles/tester/code/write.go	Pre	"; the tester writes its tests at a run after that"
 fact	roles/tester/code/write.go	Pre	"\n## The project's tests\n\n- Run by: `%s`\n- Test files are those matching: %s\n"
 fact	roles/tester/code/write.go	Pre	"\n## The reviewer's findings on its %s\n\nThey lie in %s, yours: answer them in your tests, so each scenario is proved; the engine writes the issue's %[1]s from your tests, a person's kept.\n\n> %[3]s\n"
