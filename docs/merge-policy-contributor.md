@@ -5,6 +5,7 @@ sources:
   - internal/line/landing/routine.go#admit
   - internal/line/issue/devmark/merge.go#ReadReview
   - roles/reviewer/role.yaml#settings.ai-findings
+  - roles/reviewer/docs/apart-ci.md
 checked: 10dd995f0
 verified: agent:claude-code
 ---
