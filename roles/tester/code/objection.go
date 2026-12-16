@@ -210,6 +210,9 @@ type answer struct {
 	// Called: Decided is a person's word after the line's call on a
 	// silent objection (#2590), not after a block.
 	Called bool `json:"called,omitempty"`
+	// whysPast: what its five whys have past the skill's indicators,
+	// read as written and said.
+	whysPast []string
 	// Scenarios, a test missing's: the issue's, the test may be any's;
 	// From, the pull request whose review found it, where the answer is
 	// said too (#1265).
@@ -844,6 +847,7 @@ func judgeAnswer(runDir, repo string, a answer, s Settings) int {
 	for _, n := range analyses {
 		if w, err := whys.Parse(n); err == nil && why == "" {
 			why = "\n\n" + w.Markdown()
+			a.whysPast = w.Past // read as written, said in the summary too
 		} else {
 			why += "\n\n" + strings.TrimSpace(n)
 		}
@@ -1267,6 +1271,9 @@ func unprovenSaid(proof verdict.Verdict) string {
 func whysSaid(a answer) string {
 	if !a.FiveWhys {
 		return ""
+	}
+	if len(a.whysPast) > 0 {
+		return ", the five whys with it (" + strings.Join(a.whysPast, "; ") + ")"
 	}
 	return ", the five whys with it"
 }

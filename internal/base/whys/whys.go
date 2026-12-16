@@ -12,13 +12,19 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 )
 
 // Skill is the shared skill's name, as a role's pre names it in in/skills.
 const Skill = "five-whys"
 
-// MaxChars bounds an analysis, all lines together, as the skill says.
-const MaxChars = 1500
+// Chars and Whys are the skill's indicators: about that many characters,
+// all lines together, and whys. Past them an analysis is read all the
+// same, and what is past is said (Past), never refused.
+const (
+	Chars = 1500
+	Whys  = 5
+)
 
 // Kinds are the actions an analysis may propose.
 var Kinds = []string{"issue", "test", "doc", "code", "decision"}
@@ -31,6 +37,9 @@ type Analysis struct {
 	Also    string   `json:"also,omitempty"`
 	Kind    string   `json:"kind"`
 	Action  string   `json:"action"`
+	// Past is what the analysis has past the skill's indicators, one
+	// line each, for its caller to say: read and kept all the same.
+	Past []string `json:"past,omitempty"`
 }
 
 var (
@@ -46,14 +55,12 @@ func Is(note string) bool {
 }
 
 // Parse reads an analysis; its error says what the skill's form lacks.
+// Its size is no form: past the indicators it is read, said in Past.
 func Parse(note string) (Analysis, error) {
 	var a Analysis
 	text := strings.TrimSpace(note)
 	if !Is(text) {
 		return a, errors.New("an analysis opens with the line `Five whys`")
-	}
-	if n := len(text); n > MaxChars {
-		return a, fmt.Errorf("%d characters, over the skill's %d: shorter lines", n, MaxChars)
 	}
 	_, rest, _ := strings.Cut(text, "\n")
 	var last *string // the item a line that opens none continues
@@ -100,10 +107,14 @@ func Parse(note string) (Analysis, error) {
 		return a, fmt.Errorf("it lacks %s", strings.Join(missing, ", "))
 	case len(a.Whys) == 0:
 		return a, errors.New("it asks no why: `1. Why …? Because …`")
-	case len(a.Whys) > 5:
-		return a, fmt.Errorf("%d whys, five at most: stop at the first cause the project can change", len(a.Whys))
 	case !slices.Contains(Kinds, a.Kind):
 		return a, fmt.Errorf("the action's kind %q is none of %s", a.Kind, strings.Join(Kinds, ", "))
+	}
+	if n := len(a.Whys); n > Whys {
+		a.Past = append(a.Past, fmt.Sprintf("%d whys, past the skill's about %d", n, Whys))
+	}
+	if n := utf8.RuneCountInString(text); n > Chars {
+		a.Past = append(a.Past, fmt.Sprintf("%d characters, past the skill's about %d", n, Chars))
 	}
 	return a, nil
 }
@@ -120,5 +131,8 @@ func (a Analysis) Markdown() string {
 		fmt.Fprintf(&b, "- **Also:** %s\n", a.Also)
 	}
 	fmt.Fprintf(&b, "- **Action** (%s): %s\n", a.Kind, a.Action)
+	if len(a.Past) > 0 {
+		fmt.Fprintf(&b, "- **Read as written**, past the skill's indicators: %s\n", strings.Join(a.Past, "; "))
+	}
 	return b.String()
 }

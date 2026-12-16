@@ -409,10 +409,12 @@ Each step: conformance cases first; a try told under `## Tried` ([ADR-0043]).
 - **Not the agent's choice**: the role's code says when it is due; the
   body is given whole after the task, not picked from a description.
 - **Its form, checked**: one `note` opening with `Five whys`; the
-  problem, the whys numbered (five at most, each quoting the material),
+  problem, the whys numbered (about five, each quoting the material),
   the root cause, an optional second (`Also:`), one action of a kind
-  (`issue`, `test`, `doc`, `code`, `decision`); 1,500 characters at
-  most. Read by the engine's `whys` package.
+  (`issue`, `test`, `doc`, `code`, `decision`); about 1,500 characters,
+  past them read and said, never refused. Read by the engine's `whys`
+  package. Amended 2026-12-16: the owner's decision that a count is an
+  indicator a judgement answers, never a refusal on its own.
 - **The tester, its first user**: the third answer to a thread loads it;
   the analysis is posted under its answer, kept or rewritten, for the
   builder's next turn or the person. Missing (`five-whys-missing`) or

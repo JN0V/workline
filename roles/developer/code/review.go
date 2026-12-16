@@ -1462,6 +1462,9 @@ func fiveWhysPosted(due bool, analyses []string) (string, []whySaid) {
 		w, err := whys.Parse(t)
 		if err == nil {
 			out = append(out, w.Markdown())
+			for _, p := range w.Past { // a size is no form: read, posted, said
+				said = append(said, whySaid{"five-whys-long", "its five whys read as written and posted, its fix kept: " + p})
+			}
 			continue
 		}
 		said = append(said, whySaid{"five-whys-unreadable", "its five whys do not follow the skill's form (" + err.Error() + "): posted as they came, its fix kept"})

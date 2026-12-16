@@ -50,9 +50,10 @@ One `note`, apart from your other proposals, that opens with the line
     Action (doc): add to the scenario "Then it prints 6 and a newline", for the product owner to confirm.
 ```
 
-- `Problem:`, then the whys numbered from 1, at most 5, then
+- `Problem:`, then the whys numbered from 1, about five, then
   `Root cause:`, an optional `Also:`, then `Action (<kind>):`.
-- 1,500 characters at most, all lines together: short lines, no prose
-  around them.
+- About 1,500 characters, all lines together: short lines, no prose
+  around them. Past five whys or that size, the analysis is read as
+  written and posted, the size said beside it: never refused.
 - The analysis is read by the next person or role in the thread: write
   it so they can check each step against the material.

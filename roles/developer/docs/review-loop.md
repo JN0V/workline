@@ -145,9 +145,10 @@ failed — is marked ready for review once its rounds make it green
 - **`review-rounds`** (5): the rounds that dispute a blocking finding; its autonomy level sets 3 at `cautious`, 8 at `enterprising`, unless set here ([autonomy](../../../docs/autonomy.md)).
 - **At round three**, a finding still there loads the shared
   [five whys skill](../../../skills/five-whys/SKILL.md): the analysis
-  goes in the round's comment, the fix aims at its root cause. Missing,
-  or off the skill's form, it is warned and posted as it came: the fix
-  is never dropped for it
+  goes in the round's comment, the fix aims at its root cause. Past
+  about five whys or 1,500 characters, it is read and posted, the size
+  warned. Missing, or off the skill's form, it is warned and posted as it
+  came: the fix is never dropped for it
   ([the audit](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/hard-rules-audit-2026-12/developer-rules.md)).
 - **Past the last round**, no agent: the reviewer and the developer do
   not agree on the findings left. Its issue goes `workline:blocked`, the reason on it and on
