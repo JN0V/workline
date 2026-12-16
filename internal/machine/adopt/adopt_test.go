@@ -177,3 +177,28 @@ func TestSetProjectAutonomy(t *testing.T) {
 		t.Errorf("a default set already: got %q %v %v", level, changed, err)
 	}
 }
+
+// The project's default is read from the top-level key alone: a role's
+// own level is not the project's.
+func TestProjectAutonomy(t *testing.T) {
+	for before, want := range map[string]string{
+		"":                         "",
+		"autonomy:\n":              "",
+		"autonomy: enterprising\n": "enterprising",
+		"roles:\n  product-owner:\n    settings: {autonomy: normal}\n": "",
+	} {
+		repo := t.TempDir()
+		if before != "" {
+			file := filepath.Join(repo, ".workline", "config.yaml")
+			if err := os.MkdirAll(filepath.Dir(file), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(file, []byte(before), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if got, err := ProjectAutonomy(repo); err != nil || got != want {
+			t.Errorf("%q: got %q %v, want %q", before, got, err, want)
+		}
+	}
+}
