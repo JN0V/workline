@@ -11,6 +11,9 @@ about: >
 given:
   repo: backlog
   config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
     routing: {events: {issue: [product-owner]}}
   forge:
     issues:

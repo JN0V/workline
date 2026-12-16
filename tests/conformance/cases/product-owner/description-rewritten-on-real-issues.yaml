@@ -1,6 +1,10 @@
 case: product-owner/description-rewritten-on-real-issues
 about: "Two of workline's own issues as they were opened, before the engine kept a digest of their text: a reviewer's finding (#160), opened by a bot and unchanged since the role last read it, and an item imported from the old backlog file (#92), whose key holds its text's digest. Both are told the role's: each text becomes the Need draft the agent gives, taken from the top (ADR-0039, amended), the engine's line saying where each comes from and its markers kept; #92's question asked once, linked from the role's comment."
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

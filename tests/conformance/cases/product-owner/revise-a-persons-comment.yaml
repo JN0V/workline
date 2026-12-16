@@ -1,6 +1,10 @@
 case: product-owner/revise-a-persons-comment
 about: 'A comment of a person of the project on an issue waiting on them is "revise" (ADR-0038): the issue is read first, the agent told so; the role rewrites its own drafts in place, and the builder''s part, a person''s Scope too (ADR-0060), never the Verification, the tester''s (ADR-0066) — never a Need or Validation a person made theirs —, puts 👀 on the comment, replies in one line, and counts the revision; the label stays on.'
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

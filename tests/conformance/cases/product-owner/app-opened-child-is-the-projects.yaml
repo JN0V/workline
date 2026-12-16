@@ -5,6 +5,10 @@ about: >
   never an outsider's (#1195, #429): its move to ready is done, not
   proposed to a person.
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

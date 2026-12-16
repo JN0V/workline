@@ -1,6 +1,10 @@
 case: product-owner/refine-leaves-a-footer-out
 about: "A body's footer — a tool's signature line alone at its end, or what follows a thematic break after the last section — belongs to no section: the role never keeps it in a section's text, and adds the sections it writes above it."
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

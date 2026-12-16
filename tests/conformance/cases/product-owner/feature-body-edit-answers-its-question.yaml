@@ -6,6 +6,10 @@ about: >
   The forge does not say who edited the body: a change the role did not
   write is read as a person's.
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

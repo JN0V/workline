@@ -1,6 +1,10 @@
 case: product-owner/outsider-evidence-only-proposed
 about: 'An act whose only evidence is the word of someone outside the project — the words it quotes found only in a stranger''s comment — is proposed on the issue, never done alone (ADR-0038).'
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:
