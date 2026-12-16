@@ -5,7 +5,7 @@ needs — a context fixed by the tool, or the model reading and searching
 the repository itself — with what caps, through which agent features,
 at what cost? For the reviewer's judge, which drops true findings for
 want of the proof
-([measured](judge-measured.md), [#362](https://github.com/JN0V/workline/issues/362)).
+([measured](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/judge-measured.md), [#362](https://github.com/JN0V/workline/issues/362)).
 
 **Verdict.** Code review products and research judges moved from a fixed
 context to a model that locates, reads and searches, and measured gains
@@ -124,7 +124,7 @@ comment and its edit history, the code read at the commit reviewed.
 - Copilot code review: about $0.05 to $5 a review by its mode (its docs,
   read in a summary).
 - workline's judge today: 3.4k to 8.4k tokens in a call on the tries
-  ([reviewer's tries](../../roles/reviewer/docs/tried.md)); 3.9k to 7.0k
+  ([reviewer's tries](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/reviewer/docs/tried.md)); 3.9k to 7.0k
   on the run above.
 
 ## What workline takes, and what it refuses

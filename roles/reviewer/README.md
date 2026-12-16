@@ -64,7 +64,7 @@ file. All roles: [docs/roles.md](../../docs/roles.md).
 - **Without AI**: the rules alone; the change is left for a person
   (`not-reviewed`, [more](docs/verdict.md#8-the-verdict-and-what-goes-wrong)).
 - **Status**: [beta](../../docs/adr/0036-a-roles-status-is-earned-by-written-criteria.md), released in v0.9.0; [where it stands](docs/status.md); each try in its pull request
-  ([before 2026-10-13](docs/tried.md)).
+  ([before 2026-10-13](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/reviewer/docs/tried.md)).
 
 ## A run, in short
 

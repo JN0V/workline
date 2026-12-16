@@ -186,10 +186,10 @@ A case a fix was written from leaves the held-out set
   replay case, a run that never reaches the role's agent failed.
 - 2026-12-08: four tester cases, read by the audit of the tester's
   rules to write its fix
-  ([the audit](../../research/hard-rules-audit-2026-12/tester.md)).
+  ([the audit](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/hard-rules-audit-2026-12/tester.md)).
 - 2026-12-10: developer wl-2642, the case the merge round's fix
   ([#2849](https://github.com/JN0V/workline/pull/2849)) was written from
-  ([the developer's cases](../../research/developer-act-not-fault-2026-12.md#2026-12-10-wl-2642-tuned-wl-2620-and-wl-2690-out)).
+  ([the developer's cases](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/developer-act-not-fault-2026-12.md#2026-12-10-wl-2642-tuned-wl-2620-and-wl-2690-out)).
 - 2026-12-10: product owner wl-2444, the case the fix that keeps a
   person's line theirs after a role's write
   ([#2857](https://github.com/JN0V/workline/pull/2857)) was written from.

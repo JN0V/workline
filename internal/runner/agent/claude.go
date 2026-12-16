@@ -551,7 +551,7 @@ func exitedItself(err error) bool {
 
 // claudeSession are the variables a Claude Code session exports to every
 // process it starts. Passed on, they made a role's call that session's
-// child, at twice the tokens in (docs/research/claude-session-env.md).
+// child, at twice the tokens in (https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/claude-session-env.md).
 // They are dropped, even one a person set: a call with no tools needs
 // none, and its effort is the role's. The login (CLAUDE_CODE_OAUTH_TOKEN,
 // ANTHROPIC_API_KEY, ANTHROPIC_BASE_URL…) and other settings pass.

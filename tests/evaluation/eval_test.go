@@ -842,7 +842,7 @@ func withMeasured(cfg map[string]any, c *caseFile) map[string]any {
 // developer's proof-seconds (roles/developer/code/proof.go, sortReds).
 // The role's 900 s held the change's run of workline's suite alone, so
 // the base did not run in 16 of 27 runs of 2026-12-08 and their reds were
-// unsorted (docs/research/developer-act-not-fault-2026-12.md). Two of
+// unsorted (https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/developer-act-not-fault-2026-12.md). Two of
 // the tester's runs, each up to its suite-max-seconds (the project's,
 // else the role's), unless the project sets proof-seconds itself:
 // workline's own config sets 3000 since 2026-12-09, but a case replays

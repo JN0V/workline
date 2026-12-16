@@ -23,7 +23,7 @@
   release), [ADR-0034] (removed with the release's docs), [ADR-0042]
   (up to date, one at a time)
 - **Builds on:** [ADR-0011], [ADR-0043]; principles 4, 5, 7, 9, 12, 13
-- **Research:** [catch-and-cost.md](../research/catch-and-cost.md)
+- **Research:** [catch-and-cost.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/catch-and-cost.md)
 
 ## Context
 

@@ -47,7 +47,6 @@ stars and dates were checked against the GitHub API that day.
 | [root-cause.md](root-cause.md) | Five whys, its limits and alternatives, and how agent frameworks ship a method as a shared skill |
 | [inspector-coverage.md](inspector-coverage.md) | Which linter fits each language, how it is suggested and installed pinned, the licences that limit it, AI in its place |
 | [forge-boards.md](forge-boards.md) | What GitHub Projects and GitLab boards move on their own, what an App may write, what agents and trackers do when work starts |
-| [line-of-states.md](line-of-states.md) | Whether a line of states, each waking the next role, unblocks the line: six personas |
 | [person-on-the-loop.md](person-on-the-loop.md) | How questions time out (lazy consensus), an agent writes its assumptions, features ride a release candidate, a bug not reproduced is told |
 | [reliable-schedule.md](reliable-schedule.md) | How a periodic job runs on time on GitHub Actions with nothing outside the forge and no runner held |
 | [qa-campaigns.md](qa-campaigns.md) | How test campaigns are planned and played on a release candidate: test runs, simulated inputs, hardware-in-the-loop, AI explorers |
@@ -60,38 +59,14 @@ stars and dates were checked against the GitHub API that day.
 
 ### Measured
 
+The dated working papers (measures, diagnoses and audits of workline) left the
+tree on 2026-12-16; read them, and their index, at
+[commit 6048ae72](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/README.md#measured).
+
 | Card | Question it answers |
 |---|---|
-| [documentalist-genericity.md](documentalist-genericity.md) | Whether ADR-0014's checks hold beyond our three repositories: six public ones, no agent |
-| [documentalist-fixes-reviewed.md](documentalist-fixes-reviewed.md) | Whether the documentalist's fixes were right, read against the code |
-| [judge-measured.md](judge-measured.md) | Whether the reviewer's judge is right when it drops or shows a finding |
-| [documentalist-measured.md](documentalist-measured.md) | Whether every documentalist case earns every point over five runs on one engine, and what a run costs |
-| [reviewer-measured.md](reviewer-measured.md) | What each reviewer lens finds and gets wrong over five runs, whether correctness should block, and a cheaper push |
-| [claude-session-env.md](claude-session-env.md) | Why a call started from a Claude Code session cost twice the tokens, and which variable did it |
 | [moments.md](moments.md) | How long a developer waits at each moment, the budgets others keep, where a check is skipped |
-| [catch-and-cost.md](catch-and-cost.md) | What each check of workline's own line catches and costs a product pull request, per period, and the circles that recur |
-| [round6-root-causes.md](round6-root-causes.md) | Why the tester and the line kept taking fixes: six root causes behind round 6's defects, the changes each calls for, and the panel's decision |
-| [stepping-back.md](stepping-back.md) | Whether workline's growth ran away and who drove it, whether AI judges catch a maintainer's unease, and how other fields keep a builder from drifting |
-| [nobody-bypasses.md](nobody-bypasses.md) | What `main`'s bypass list served (96% a missing label), what an empty one breaks, and the GitLab Premium equivalent |
-| [token-costs-measured.md](token-costs-measured.md) | What a call of each role spent in tokens on real repositories, so a cap can be sized |
-| [code-or-prompt-measured.md](code-or-prompt-measured.md) | Whether engine code or prompts give better results, and what the code budget did |
-| [models-measured.md](models-measured.md) | Which Claude model and effort gets the developer, the tester, the judge and a review right, at what tokens; whether Sonnet is cheaper |
-| [diagnosing-a-role.md](diagnosing-a-role.md) | How to find why a role misses: replay every real miss, classify its cause, score by meaning, enough runs; the lessons of 2026-11-26/27. Overview, pitfalls and strategies: [diagnosing-a-role-findings.md](diagnosing-a-role-findings.md) |
-| [diagnosing-the-reviewer.md](diagnosing-the-reviewer.md) | Which reviewer structure states more of a maintainer's send-back points: lenses, reading, a free agent, a verifier, the model, the judge |
-| [diagnosing-the-developer.md](diagnosing-the-developer.md) | Why developer pull requests are sent back, and what Opus and a checklist change, at what tokens |
 | [test-roles-elsewhere.md](test-roles-elsewhere.md) | How an agent method's test architect designs, traces and reviews tests, and what the tester takes from it |
-| [diagnosing-the-tester.md](diagnosing-the-tester.md) | What the tester still misses at v0.91.0, and which of six arms proves more scenarios |
-| [diagnosing-the-product-owner.md](diagnosing-the-product-owner.md) | What the product owner still misses at v0.91.0, and what 25 lines of instruction move, clause by clause |
-| [diagnosing-the-documentalist.md](diagnosing-the-documentalist.md) | Why the documentalist leaves false claims, and what reading the repository and citing an absence fix on held-out pages |
-| [course-to-v1-2026-12.md](course-to-v1-2026-12.md) | Why V1 was slow on 2026-12-04, which principles still hold, and the course to V1: ten analyses kept whole, in the order they were made, and a re-read on 2026-12-09 |
-| [hard-rules-audit-2026-12/](hard-rules-audit-2026-12/README.md) | Which hard-coded rules on the four V1 roles make them rigid, and whether to keep, loosen or delete each: one audit a role, read at `d6ed7459e` |
-| [phase2-measures-2026-12.md](phase2-measures-2026-12.md) | What the reviewer's and the product owner's phase 2 arms scored on held-out cases on 2026-12-07/08, at what tokens, what they let through, and what was decided |
-| [developer-act-not-fault-2026-12.md](developer-act-not-fault-2026-12.md) | Why the developer scores ~1.9 on its send-back cases: which replayed acts are not the fault's, its score with and without them, the proof's budget, and what was decided |
-| [live-and-heldout-2026-12.md](live-and-heldout-2026-12.md) | Each role's live share of items sent back, 11-20 to 12-04, read with no agent, combined with its held-out scores on accepted and sent-back cases into one estimated score, with its assumptions and limits |
-| [structure-v2-rules-2026-12/](structure-v2-rules-2026-12/README.md) | Which coded rules each role carries and whether to keep, unblock, prompt or delete each, and the order of the moves to structure v2: read at `6855d082f` |
-| [chain-pairs-2026-12/](chain-pairs-2026-12/README.md) | How the chain is simulated pair by pair: the maintainer's decisions of 2026-12-13, and what each batch of pairs covers |
-| [course-v1-gates-2026-12/](course-v1-gates-2026-12/README.md) | How short the gates before V1 can be and still mean something, which real projects carry the live part in one day, the simulator for the clocks, and the dated plan of 2026-12-13 |
-| [line-limits-2026-12.md](line-limits-2026-12.md) | Every line, token and count limit of the roles and the engine, what each does past it; how others review large changes (stacked, by commit, moves, AI reviewers' caps); options to make a count an indicator, and their measures |
 | [rounds-v1-tooling.md](rounds-v1-tooling.md) | How the candidate's 3,000 seeds, Round L's four local copies and the scoring of its chains against the maintainer's recorded judgements are run, and what each borrows |
 
 ## Method

@@ -13,7 +13,7 @@ import (
 // `docs/`, is a code folder's or file's. A proposal for a person, never
 // written: on six public repositories it matched 335 of backstage's 524
 // docs (named after its plugins), and 0 to 6 elsewhere
-// (docs/research/documentalist-genericity.md).
+// (https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/documentalist-genericity.md).
 
 // vagueStems say nothing of what a doc describes: its folder does.
 var vagueStems = map[string]bool{"index": true, "readme": true, "overview": true, "intro": true,

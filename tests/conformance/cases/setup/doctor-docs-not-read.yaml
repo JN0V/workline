@@ -1,5 +1,5 @@
 case: setup/doctor-docs-not-read
-about: "The doctor says how many files read as docs that the documentalist does not read (`.rst`, `.mdx`, a package's README outside the docs globs), and how to include those it can read (docs/research/documentalist-genericity.md)."
+about: "The doctor says how many files read as docs that the documentalist does not read (`.rst`, `.mdx`, a package's README outside the docs globs), and how to include those it can read (https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/documentalist-genericity.md)."
 given:
   repo: documented
   setup:

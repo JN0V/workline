@@ -166,7 +166,7 @@ Under the same key:
 ## Cost
 
 - What a doc judged whole, in parts, or a sample read spent:
-  [measured](../../docs/research/token-costs-measured.md#documentalist).
+  [measured](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/token-costs-measured.md#documentalist).
 - A doc too large is judged in parts, when gardening, never on a merge
   request
   ([#458](https://github.com/JN0V/workline/issues/458)); so is a doc a
@@ -208,4 +208,4 @@ written then. Gardening only regenerates derived blocks.
 - [At the push and the adoption](docs/push.md).
 
 **Status**: [beta](../../docs/adr/0036-a-roles-status-is-earned-by-written-criteria.md), used on workline and on a C++ project in CI;
-[docs/status.md](docs/status.md); each try in its pull request ([before 2026-10-13](docs/tried.md)).
+[docs/status.md](docs/status.md); each try in its pull request ([before 2026-10-13](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/documentalist/docs/tried.md)).

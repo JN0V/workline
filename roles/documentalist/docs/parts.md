@@ -39,7 +39,7 @@ sends it to a person; `parts-max-per-run` (16) caps the parts a run asks.
   gardening, which judges it in parts, and its finding says so.
 - **Why**: judged on each merge request touching its sources, one doc
   cost 6 or 7 calls a merge
-  request ([tokens](../../../docs/research/token-costs-measured.md#documentalist));
+  request ([tokens](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/token-costs-measured.md#documentalist));
   the gardening judges it once.
 - **A doc judged on its change alone**
   ([#462](https://github.com/JN0V/workline/issues/462)): its sources do

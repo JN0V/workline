@@ -38,7 +38,7 @@ requires: [git]
 # effort, the writer and its second reader: the owner chose Opus on
 # 2026-12-14, 6.17 against Sonnet high's 5.67 on five held-out cases, the
 # same fresh tokens, under the +1 bar ADR-0078 decision 17 set
-# (docs/research/models-measured.md#the-tester-on-opus-2026-12-14).
+# (https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/models-measured.md#the-tester-on-opus-2026-12-14).
 # Going back: `tier: standard`, `effort: high`.
 model:
   tier: frontier

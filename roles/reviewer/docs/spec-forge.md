@@ -70,7 +70,7 @@ routing:
   nothing, that question included; said, it waits for the next run.
 - **Its cost**: judges included, five specs a night
   stay within `ai-max-tokens`
-  ([measured](../../../docs/research/token-costs-measured.md#reviewer)).
+  ([measured](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/token-costs-measured.md#reviewer)).
 
 ## A record that does not read
 

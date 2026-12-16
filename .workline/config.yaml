@@ -124,7 +124,7 @@ roles:
       # Two of the tester's runs (suite-max-seconds 1500): the change's,
       # then the base's that sorts its reds. The role's 900 s left the base
       # unrun, its reds unsorted (the owner, 2026-12-09;
-      # docs/research/developer-act-not-fault-2026-12.md).
+      # https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/developer-act-not-fault-2026-12.md).
       proof-seconds: 3000
   reviewer:
     settings:

@@ -51,4 +51,4 @@ rounds and lines.
 - **The reads are still served** to the tester's judge
   ([its build judge](../../tester/docs/build-judge.md)), and in the
   evaluation's replay of measured judges
-  ([research](../../../docs/research/judge-measured.md#replayed-2026-10-14)).
+  ([research](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/judge-measured.md#replayed-2026-10-14)).

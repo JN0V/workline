@@ -1,5 +1,5 @@
 case: documentalist/value-left-version-file
-about: "The files the project names in `versions.files` say its version: a doc still saying the version a fix replaces is reported when one of them says the new one, whatever its own sources — docs naming folders, as most do, never shared a file (docs/research/documentalist-genericity.md)."
+about: "The files the project names in `versions.files` say its version: a doc still saying the version a fix replaces is reported when one of them says the new one, whatever its own sources — docs naming folders, as most do, never shared a file (https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/documentalist-genericity.md)."
 given:
   repo: drifted
   config: {roles: {documentalist: {settings: {versions: {files: [Clock/library.json]}}}}}

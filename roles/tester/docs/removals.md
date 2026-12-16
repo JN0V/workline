@@ -130,10 +130,10 @@ pull request [status](status.md) links):
 - **Its own tests, three folders** (`internal/engine`, `internal/scale`,
   `internal/agent`): nothing redundant, each said with its reason;
   7 to 10 s a run
-  ([tokens](../../../docs/research/token-costs-measured.md#tester)).
+  ([tokens](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/token-costs-measured.md#tester)).
 - **A duplicate planted** in `internal/scale` (a test whose check
   another already makes): found and removed
-  ([tokens](../../../docs/research/token-costs-measured.md#tester)). The
+  ([tokens](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/token-costs-measured.md#tester)). The
   proof: 32 s; 20 tests to 19, coverage 94.7 % of 339
   statements both times, 141 of 173 mutants killed both times.
 - **A folder over the context budget** (`internal/forge`, 2,669 lines,

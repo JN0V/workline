@@ -58,13 +58,13 @@ auditor widened to every role's acts
   its sample and its method is read as noise.
 - **Precision and recall, not accuracy**, when errors are rare (Wei et
   al., above): the population is lopsided (the judge's 173 refusals to 56
-  shows, [the judge, measured](judge-measured.md)).
+  shows, [the judge, measured](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/judge-measured.md)).
 - **An interval for a small sample**: Wilson's, as the judge's measure
   gave (8 of 20: a fifth to three fifths).
 
 ## Already measured on workline
 
-[The judge, measured](judge-measured.md) ran that design by hand on
+[The judge, measured](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/judge-measured.md) ran that design by hand on
 2026-10-14: four raters on a third model, blind to the judge's verdict;
 9 disagreements of 40 to a panel of three agents, each given both
 readings as "a" and "b"; unanimous on truth for all 9. The auditor

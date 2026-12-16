@@ -161,7 +161,7 @@ roles:
 ## Cost
 
 - **One call a run** (standard tier, context budget 120k tokens,
-  estimated; [what it cost](../../docs/research/token-costs-measured.md#product-owner)):
+  estimated; [what it cost](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/token-costs-measured.md#product-owner)):
   `issues-per-run`, `code-lines-max` and
   `code-bytes-max` size it,
   and a run reads only the issues that fit the budget, the rest first at
@@ -175,4 +175,4 @@ an `agreed` reply are still done, labels follow your answers, and the
 summary says what is next and stuck.
 
 **Status**: [beta](../../docs/adr/0036-a-roles-status-is-earned-by-written-criteria.md), nightly on workline's own issues and in the CI of
-another project of its author's; [docs/status.md](docs/status.md); each try in its pull request ([before 2026-10-13](docs/tried.md)).
+another project of its author's; [docs/status.md](docs/status.md); each try in its pull request ([before 2026-10-13](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/product-owner/docs/tried.md)).

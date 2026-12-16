@@ -188,7 +188,7 @@ var (
 // "default changed from `avoid` to `always` in", Sphinx's `versionadded::`
 // and MyST's `{versionadded}`, a name between or not ("prior to pip 18.0")
 // — history, not the version now: 39 of the 43 lines reported on prettier
-// (docs/research/documentalist-genericity.md). The release a feature came
+// (https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/documentalist-genericity.md). The release a feature came
 // in, "from v0.38.0", "the first release after v0.37.0", "fixed in", and
 // a minimum, "at least", are history too (#346): true at every later
 // release; these, right before the version, "version" alone between

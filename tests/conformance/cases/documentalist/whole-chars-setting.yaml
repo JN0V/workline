@@ -1,5 +1,5 @@
 case: documentalist/whole-chars-setting
-about: "How much of a doc's sources may go whole into a task is the project's `whole-chars` (20,000 characters by default): raised, a doc whose sources hold over 20,000 characters is judged against them whole, a line far from the change included; the task grows with it (docs/research/documentalist-genericity.md)."
+about: "How much of a doc's sources may go whole into a task is the project's `whole-chars` (20,000 characters by default): raised, a doc whose sources hold over 20,000 characters is judged against them whole, a line far from the change included; the task grows with it (https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/documentalist-genericity.md)."
 given:
   repo: documented
   config: {roles: {documentalist: {settings: {whole-chars: 25000}}}}

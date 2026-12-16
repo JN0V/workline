@@ -64,5 +64,5 @@ checks), three runs each, after this decision:
 The bound named `staleSourceChars` above is now the documentalist's setting
 `whole-chars` (`wholeChars` in internal/builtin/documentalist/freshness.go),
 20,000 characters by default, still shared by suspect and stale docs: a
-project whose sources are larger raises it (docs/research/documentalist-genericity.md,
+project whose sources are larger raises it ([docs/research/documentalist-genericity.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/documentalist-genericity.md),
 fixes 4 to 8). The decision is unchanged.

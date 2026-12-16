@@ -15,7 +15,7 @@ Codeberg, Bitbucket — could not take those writes, and a project with no
 forge at all (`forge: none`, the default) had them refused, but for one: an
 issue a role opened went to `.workline/issues/` in the working tree, where
 the next `git add` would commit it — work state in the history, which
-docs/BACKLOG.md asks to stop.
+[docs/BACKLOG.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/BACKLOG.md) asks to stop.
 
 The person's rule: on GitHub into GitHub, on GitLab into GitLab, on another
 forge into that forge, and with no forge, purely local.
@@ -73,7 +73,7 @@ in a repository's refs — more than workline needs, and a tool to install.
 - `local` in CI is caught by the variables CI sets; a CI that sets none of
   them is not.
 - Native Gitea and Forgejo support, and the GitLab side of the sample, are
-  not built or not tried (docs/BACKLOG.md).
+  not built or not tried ([docs/BACKLOG.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/BACKLOG.md)).
 
 ## Amendment (2026-10-03)
 

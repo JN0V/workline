@@ -449,7 +449,7 @@ hold:
 Sonnet with it; 2.5 times production's fresh tokens; a guard on the
 first 10 pull requests
 ([the model](agent.md#the-model),
-[the bench](../../../docs/research/diagnosing-a-role-findings.md#developer)).
+[the bench](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/diagnosing-a-role-findings.md#developer)).
 
 Step 8 (2026-10-29): four planted issues in
 `tests/evaluation/cases/developer/`, scored with a real agent
