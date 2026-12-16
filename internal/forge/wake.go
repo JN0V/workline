@@ -36,9 +36,42 @@ var (
 // closesChunk is how many pull requests one GraphQL call asks of.
 const closesChunk = 50
 
+// closingFields asks of a pull request's closing references what Closes
+// keeps, each issue with its first labels.
+const closingFields = `pageInfo { hasNextPage endCursor } nodes { number state repository { nameWithOwner } labels(first: %d) { pageInfo { hasNextPage } nodes { name } } }`
+
+// closingQuery asks one pull request's closing references, a hundred a
+// page after $endCursor, gh following the pages, each issue with its
+// first hundred labels.
+var closingQuery = `query($owner: String!, $name: String!, $number: Int!, $endCursor: String) { repository(owner: $owner, name: $name) { pullRequest(number: $number) { closingIssuesReferences(first: 100, after: $endCursor) { ` + fmt.Sprintf(closingFields, 100) + ` } } } }`
+
+// closingPage is a page of a pull request's closing references.
+type closingPage struct {
+	Page struct {
+		Next bool `json:"hasNextPage"`
+	} `json:"pageInfo"`
+	Nodes []struct {
+		Number     int    `json:"number"`
+		State      string `json:"state"`
+		Repository struct {
+			Name string `json:"nameWithOwner"`
+		} `json:"repository"`
+		Labels struct {
+			Page struct {
+				Next bool `json:"hasNextPage"`
+			} `json:"pageInfo"`
+			Nodes []struct {
+				Name string `json:"name"`
+			} `json:"nodes"`
+		} `json:"labels"`
+	} `json:"nodes"`
+}
+
 // Closes asks GitHub each pull request's closing references, 50 a call:
 // the issues it closes as GitHub links them, from its description's
-// keywords or by hand; another repository's left out.
+// keywords or by hand; another repository's left out. A pull request
+// closing more than that call's page has them all read on its own, and
+// an issue with more labels than a page its labels: every page.
 func (g *github) Closes(mrs []int) (map[int][]Issue, error) {
 	out := map[int][]Issue{}
 	for start := 0; start < len(mrs); start += closesChunk {
@@ -46,24 +79,14 @@ func (g *github) Closes(mrs []int) (map[int][]Issue, error) {
 		var q strings.Builder
 		q.WriteString(`query($owner: String!, $name: String!) { repository(owner: $owner, name: $name) { nameWithOwner `)
 		for _, id := range chunk {
-			fmt.Fprintf(&q, `p%d: pullRequest(number: %d) { closingIssuesReferences(first: 20) { nodes { number state repository { nameWithOwner } labels(first: 30) { nodes { name } } } } } `, id, id)
+			// 20 and 30 a page: 50 pull requests' stay within the
+			// nodes GitHub lets one call ask.
+			fmt.Fprintf(&q, `p%d: pullRequest(number: %d) { closingIssuesReferences(first: 20) { %s } } `, id, id, fmt.Sprintf(closingFields, 30))
 		}
 		q.WriteString(`} }`)
 		data, err := g.api("graphql", "-f", "query="+q.String(), "-F", "owner={owner}", "-F", "name={repo}")
 		if err != nil {
 			return out, err
-		}
-		type node struct {
-			Number     int    `json:"number"`
-			State      string `json:"state"`
-			Repository struct {
-				Name string `json:"nameWithOwner"`
-			} `json:"repository"`
-			Labels struct {
-				Nodes []struct {
-					Name string `json:"name"`
-				} `json:"nodes"`
-			} `json:"labels"`
 		}
 		var v struct {
 			Data struct {
@@ -78,27 +101,81 @@ func (g *github) Closes(mrs []int) (map[int][]Issue, error) {
 		for _, id := range chunk {
 			raw := v.Data.Repository[fmt.Sprintf("p%d", id)]
 			var pr struct {
-				Refs struct {
-					Nodes []node `json:"nodes"`
-				} `json:"closingIssuesReferences"`
+				Refs closingPage `json:"closingIssuesReferences"`
 			}
 			if raw == nil || string(raw) == "null" || decode(raw, &pr) != nil {
 				// A merge unread is never taken for one closing nothing.
 				return out, fmt.Errorf("%w: GitHub gave no closing links for #%d", ErrUnreachable, id)
 			}
-			for _, n := range pr.Refs.Nodes {
-				if here != "" && n.Repository.Name != "" && n.Repository.Name != here {
-					continue
+			refs := []closingPage{pr.Refs}
+			if pr.Refs.Page.Next {
+				if refs, err = g.closingRefs(id); err != nil {
+					return out, err
 				}
-				is := Issue{ID: n.Number, Closed: n.State == "CLOSED", Labels: []string{}}
-				for _, l := range n.Labels.Nodes {
-					is.Labels = append(is.Labels, l.Name)
+			}
+			for _, page := range refs {
+				for _, n := range page.Nodes {
+					if here != "" && n.Repository.Name != "" && n.Repository.Name != here {
+						continue
+					}
+					is := Issue{ID: n.Number, Closed: n.State == "CLOSED", Labels: []string{}}
+					for _, l := range n.Labels.Nodes {
+						is.Labels = append(is.Labels, l.Name)
+					}
+					if n.Labels.Page.Next {
+						if is.Labels, err = g.labelsOf(n.Number); err != nil {
+							return out, err
+						}
+					}
+					out[id] = append(out[id], is)
 				}
-				out[id] = append(out[id], is)
 			}
 		}
 	}
 	return out, nil
+}
+
+// closingRefs reads every page of pull request id's closing references.
+func (g *github) closingRefs(id int) ([]closingPage, error) {
+	data, err := g.api("graphql", "--paginate", "-f", "query="+closingQuery, "-F", "owner={owner}", "-F", "name={repo}", "-F", fmt.Sprintf("number=%d", id))
+	if err != nil {
+		return nil, err
+	}
+	answers, err := lines[struct {
+		Data struct {
+			Repository struct {
+				PullRequest *struct {
+					Refs closingPage `json:"closingIssuesReferences"`
+				} `json:"pullRequest"`
+			} `json:"repository"`
+		} `json:"data"`
+	}](data)
+	if err != nil {
+		return nil, err
+	}
+	var all []closingPage
+	for _, a := range answers {
+		if a.Data.Repository.PullRequest == nil {
+			return nil, fmt.Errorf("%w: GitHub gave no closing links for #%d", ErrUnreachable, id)
+		}
+		all = append(all, a.Data.Repository.PullRequest.Refs)
+	}
+	return all, nil
+}
+
+// labelsOf reads every page of issue id's labels.
+func (g *github) labelsOf(id int) ([]string, error) {
+	out, err := g.api("--paginate", fmt.Sprintf("repos/{owner}/{repo}/issues/%d/labels?per_page=100", id), "--jq", ".[].name")
+	if err != nil {
+		return nil, err
+	}
+	all := []string{}
+	for _, l := range strings.Split(strings.TrimSpace(string(out)), "\n") {
+		if l != "" {
+			all = append(all, l)
+		}
+	}
+	return all, nil
 }
 
 // Labelled lists GitHub's open issues and pull requests bearing label:
