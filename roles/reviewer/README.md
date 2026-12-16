@@ -28,7 +28,7 @@ file. All roles: [docs/roles.md](../../docs/roles.md).
   breaks, what the issue it closes asks and it leaves out, and what its
   author claims and it contradicts;
 - on a change, has one reader read it whole, with the repository at its
-  head, and say what holds the merge and what only warns
+  head (with `claude`), and say what holds the merge and what only warns
   ([the reader](docs/verifier.md));
 - rules on the comments the change adds (an internal code), no agent;
   whatever else a comment says, the reader judges
@@ -59,8 +59,9 @@ file. All roles: [docs/roles.md](../../docs/roles.md).
 | `issue` | the line of states, opt-in: `reviewer` in the `issue` line, after the product owner woke on an issue to refine | that issue's spec, at once ([line of states](../../docs/spec/routing.md#the-line-of-states)) |
 
 - **Outputs and cost**: the findings and `out/review.json` on a machine;
-  on a merge request, a comment on each important finding's line and one
-  summary; a change, one call of the reader; a spec, one call for its
+  on a merge request, one summary comment holding the reader's points,
+  and the rules' findings each on its line; a change, one call of the
+  reader; a spec, one call for its
   lenses and a judge's call for each important finding; capped at 300000
   tokens a run ([all of it](docs/cost.md)).
 - **Without AI**: the rules alone; the change is left for a person
@@ -79,8 +80,9 @@ Step by step, with every rule: [a run on code](docs/run.md).
 3. **The record**: commits already reviewed whole are not asked again,
    rebased or not, nor pushed on before their review was written; a merge
    of the base is read for what it settled. A head with no new code asks
-   nobody, but the reader on a point it holds from an earlier head. A change to what its own pipeline runs (`.github/`,
-   `.workline/`) skips none.
+   nobody; on a merge request, the reader still reads again a point it
+   holds from an earlier head. A change to what its own pipeline runs
+   (`.github/`, `.workline/`) skips none.
 4. **The reader**: one call reads the whole change, what its author
    says, the issues it closes and what people said on them, in the
    repository at the change's head; it answers what holds the merge and
@@ -90,8 +92,8 @@ Step by step, with every rule: [a run on code](docs/run.md).
    again, no longer holds it
    ([more](docs/verdict.md#a-block-stands-until-a-commit-answers-it)). No
    answer: the change is not reviewed, and the next run asks again. On a
-   merge request, each important finding on its line and one summary
-   comment.
+   merge request, one summary comment; the rules' findings each on its
+   line.
 
 A spec is read through lenses instead: each finding quoted, found again,
 and checked by a judge ([a spec](docs/spec.md)).
@@ -114,16 +116,17 @@ gives them to your agent ([more](docs/run.md#on-a-machine)).
 `workline init --review` adds the reviewer to the project's merge-request
 line. On GitHub the proposing job needs a read token (`GH_TOKEN`,
 `pull-requests: read`), which the [template](../../defaults/ci/github/workline.yml)
-gives it ([more](docs/run.md#on-a-merge-request)). Each important finding is a comment on its line; one still
-open is not posted again ([more](docs/lines.md)). A blocked merge request
-still gets its comments ([more](docs/run.md#on-a-merge-request)).
+gives it ([more](docs/run.md#on-a-merge-request)). The reader's points
+are in the summary comment; the rules' findings are each a comment on
+its line, one still open not posted again ([more](docs/lines.md)). A
+blocked merge request still gets its comments.
 
 - **What it asks**: what blocks, a commit that fixes it; what warns,
   an answer before the merge, never necessarily a fix
-  ([more](docs/lines.md#what-it-asks)). A nit is on no line, listed
-  last in the summary comment, worth no round of fixes.
-- **To hold the merge on important findings**: the forge's own
-  "conversations resolved" rule ([how](docs/lines.md#what-it-asks)).
+  ([more](docs/lines.md#what-it-asks)).
+- **To hold the merge**: under `ai-findings: block`, the reader's holds
+  fail the verdict; the forge's own "conversations resolved" rule holds
+  the rules' line comments ([how](docs/lines.md#what-it-asks)).
 - **What the merge policy reads**: the head its summary comment names,
   and its record for a head rebased since. The developer's fix merges
   alone only once the review covers its head

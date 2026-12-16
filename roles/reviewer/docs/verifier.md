@@ -85,12 +85,13 @@ flowchart LR
   `warned`, each `<where> — why`; and one summary line, `the reader: B
   blocking, W warnings`.
 - **When**: a run that reads code it has not read (on a machine; on a
-  merge request once ready), on the whole change; or any run while a
-  point it holds was found at a commit before the head. Never on a
+  merge request once ready), on the whole change; or, on a merge request,
+  any run while a point it holds was found at a commit before the head. Never on a
   draft, while the rules block, nor in the run apart
   ([apart](apart.md)).
-- **A point never outlives its head unread**: the reader is asked again
-  even when nothing new is to read. Not asked there (the rules block
+- **A point never outlives its head unread**: on a merge request the
+  reviewer writes to, the reader is asked again even when nothing new
+  is to read. Not asked there (the rules block
   first, a draft): its point still stands, shown as `found reviewing
   <commit>; the verifier has not read the change again since`, and the
   next run asks again.
