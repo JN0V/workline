@@ -412,7 +412,7 @@ whose result moves the issue to the next. The table is the routing's
   `issue` with no issue named, it reads none. Only that issue's comments
   and label events are listed, when it judges and when its acts are
   decided and written; the open issues' listing stays, for the order
-  and `proposals-max` ([#804](https://github.com/JN0V/workline/issues/804)). The developer on `issue` likewise reads
+  and `proposals-weigh-at` ([#804](https://github.com/JN0V/workline/issues/804)). The developer on `issue` likewise reads
   the tester's recorded proof on that issue alone.
 - **The API budget first**: on a forge that says it at no cost
   (GitHub's `rate_limit`), the issue line and the reconciler read what

@@ -30,9 +30,11 @@ forge, the evidence in the finding `undone`:
 
 An act undone is kept in its issue's state (`undone`): that kind is
 proposed on that issue from then on ([`undone-here`](autonomy.md#the-levels), ADR-0038, amended).
-Undone `undone-max` times (3) across the open issues' states, closings
-reopened included, the kind is proposed on every issue (`demoted`) until
-fewer are. A title, a milestone or — without the role's `priority` or `effort`
+Undone `undone-weigh-at` times (3) across the open issues' states,
+closings reopened included, the kind keeps its mode, said
+(`undone-past`): the agent, told so, weighs each act of it — done where
+the evidence is plain, put to a person with `to-person` where it judges
+one should decide — until fewer are. A title, a milestone or — without the role's `priority` or `effort`
 — a priority a person set to a third value
 is theirs: the act is no longer watched. An act whose issue is closed is
 no longer watched; a split, once each child is closed or gone from the

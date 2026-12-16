@@ -94,10 +94,11 @@ in [tests/evaluation/cases/product-owner](../../../tests/evaluation/cases/produc
 - **What the trial's first week showed**: a proposal mails once,
   `proposal-on-a-*-posted-*`, `proposal-update-posts-nothing`; a run
   reads what fits its budget, `reads-what-fits-the-budget`,
-  `over-budget-*`; no more labelled than `proposals-max`,
+  `over-budget-*`; drafts from an earlier run labelled a few at a time,
   `proposals-labelled-within-the-cap`, `proposals-held-labelled-later`;
-  a question past the night's limit asked the night after,
-  `capped-ask-*`; workline's own issues and bots left unasked,
+  a question left for a later run asked the night after,
+  `ask-left-for-later-*`, `capped-ask-*`; past an act's number, the
+  role weighs, `act-past-*`, `split-left-for-later`; workline's own issues and bots left unasked,
   `workline-issues-left-alone`, `bot-reporter-asked-nothing`.
 - **A person's word first**: `set-aside-*`, `brought-back-*`,
   `left-with-nothing-read-again-once`, `task-says-whose-sections`.
@@ -112,7 +113,7 @@ in [tests/evaluation/cases/product-owner](../../../tests/evaluation/cases/produc
   ([ADR-0039](../../../docs/adr/0039-issue-sections-are-read-by-meaning-the-kind-is-the-forges.md),
   amended): a role's text on top taken into the Need draft,
   `description-*`; a draft repeating what is above it left out,
-  `each-thing-said-once`, `repeated-percent-max-is-a-setting`; a
+  `each-thing-said-once`, `repeated-percent-weigh-at-is-a-setting`; a
   person's text on top read as the Need,
   `ready-reads-a-persons-text-on-top`.
 - **Refining, the reporter asked**: `refine-*`, `answer-read-*`,
@@ -143,9 +144,9 @@ in [tests/evaluation/cases/product-owner](../../../tests/evaluation/cases/produc
   `role-finding-read-as-draft`.
 - **Splitting and renaming**: `split-*`, `rename-*`.
 - **GitLab as GitHub**: forge's `gitlab-*`, `comment-author-read`.
-- **Autonomy levels**, an act undone demoting its kind: `level-*`,
-  `undo-*`, `undone-max-demotes-the-kind`,
-  `demoted-kind-survives-level-change`,
+- **Autonomy levels**, an act undone weighed: `level-*`,
+  `undo-*`, `undone-weigh-at-weighs-the-kind`,
+  `undone-kind-said-whatever-the-level`,
   `explicit-act-setting-overrides-level`.
 - **A parent and its parts**, a test named as proof read from the code:
   `parent-*`, forge's `gitlab-parent-closers`.

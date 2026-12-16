@@ -40,7 +40,7 @@ changed need are off by default, their code kept.
 | [What an issue waits on](backlog-acts/depend.md) | `depend` and `undepend`: the issues an issue waits on. |
 | [The order, and what is next](backlog-acts/next.md) | [The order, and what waits](backlog-acts/next.md#the-order-and-what-waits); [what is next, what is stuck](backlog-acts/next.md#what-is-next-what-is-stuck). |
 | [The conversation with the reporter](backlog-acts/conversation.md) | The rounds written to a reporter, and their agreement. |
-| [Autonomy and caps](backlog-acts/autonomy.md) | Each kind's mode and cap, and [the levels](backlog-acts/autonomy.md#the-levels). |
+| [Autonomy and the numbers it weighs at](backlog-acts/autonomy.md) | Each kind's mode and number, and [the levels](backlog-acts/autonomy.md#the-levels). |
 | [On the issue](backlog-acts/on-the-issue.md) | What each issue and the job's summary show. |
 | [A person's answers](backlog-acts/answers.md) | A person's gestures on an issue, and what the engine does. |
 | [Trust](backlog-acts/trust.md) | The acts a person undoes, and [the weekly sample](backlog-acts/trust.md#the-weekly-sample-of-its-acts) of those done alone. |

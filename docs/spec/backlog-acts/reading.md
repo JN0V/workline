@@ -55,10 +55,10 @@ nothing waiting on anyone), read again once, newest first — one past
 `issues-per-run` at a later run —, so a fix of the engine reaches the
 issues it failed on; last, the catch-up of an
 import's, a finding's or a bot's issues never read, oldest first. From
-`proposals-max` issues waiting on a person, only those a person
-commented on are read. A run woken for one issue's state (the `issue`
+`proposals-weigh-at` issues waiting on a person, every issue is still
+read, the agent told how many wait. A run woken for one issue's state (the `issue`
 event, [ADR-0059](../../adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md))
-reads that issue alone, whatever changed, `proposals-max` aside — an
+reads that issue alone, whatever changed, `proposals-weigh-at` aside — an
 import's or a bot's never read too, not left for the catch-up; one
 woken only for its drafts past `acts.ask.wait` is read for its agent to
 weigh them, told once a wait (`drafts-told`); with no agent, nothing is

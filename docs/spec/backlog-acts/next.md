@@ -39,8 +39,9 @@ first ready issue offered** is the first in the order bearing
 ([ADR-0059](../../adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md)),
 that waits on no open issue and has no parts
 (`record.Offered`, `acts.Next`) — to whoever builds next, person
-or developer role (#117); the job's summary lists the first `next-max`
-of them ("What is next, what is stuck", below).
+or developer role (#117); the job's summary lists the first
+`next-listed` of them ("What is next, what is stuck", below), the rest
+counted.
 
 Every run, with or without an agent, says it in its findings:
 `next-ready` (info) the issues offered first, `waiting` (info) each issue
@@ -53,7 +54,7 @@ The job's summary says two lists (ADR-0031, ADR-0038), computed by `pre` at ever
 run, with or without an agent, from the forge as it is — nothing of them
 stored:
 
-- **Next** (`next-ready`): the first `next-max` (5) issues of the order
+- **Next** (`next-ready`): the first `next-listed` (5) issues of the order
   (`record.Order`): bearing `workline:ready`, not blocked nor parked (nor carrying the `untestable-label`), waiting on no open issue,
   no parts; each with its milestone and priority. At 0, none. With the
   role's `priority` or `effort` set, each with its cell of the grid

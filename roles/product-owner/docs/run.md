@@ -17,8 +17,8 @@ From each open issue's own state
 On `issue`, from that issue's alone: the other issues' comments are not
 read, so a step of the line costs a few API calls, not one per open issue
 ([#804](https://github.com/JN0V/workline/issues/804)). Of what counts
-across the issues, `proposals-max` is read from the labels; `undone-max`
-waits for a run on the whole backlog.
+across the issues, `proposals-weigh-at` is read from the labels;
+`undone-weigh-at` waits for a run on the whole backlog.
 
 - **A yes**: `workline:accepted` on an issue waiting on you. What its
   state proposes is done as recorded, its drafts made yours, the issue
@@ -58,8 +58,9 @@ Else a share of the open issues (`issues-per-run`), in this order:
 5. one read and left with nothing by an older engine, read again once;
 6. the catch-up: an import's or a bot's issue never read, oldest first.
 
-Past `proposals-max` issues waiting on you, only those you commented on
-are read. The share stops where the prompt would pass the role's context
+Past `proposals-weigh-at` issues waiting on you, every issue is still
+read: the role is told how many wait, and proposes only what it judges
+you must decide now. The share stops where the prompt would pass the role's context
 budget: the issues left out are said in the summary and read first at
 the next run.
 

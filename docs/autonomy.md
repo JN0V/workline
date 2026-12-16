@@ -10,7 +10,7 @@ sources:
   - internal/machine/adopt/adopt.go#SetProjectAutonomy
   - roles/product-owner/role.yaml#levels
   - roles/product-owner/role.yaml#settings.acts
-  - roles/product-owner/role.yaml#settings.undone-max
+  - roles/product-owner/role.yaml#settings.undone-weigh-at
   - roles/developer/role.yaml#levels
   - roles/developer/role.yaml#settings.review-rounds
   - roles/developer/role.yaml#settings.autonomy
@@ -66,7 +66,7 @@ The first that holds:
 
 | Role | `cautious` | `normal` | `enterprising` |
 |---|---|---|---|
-| Product owner | proposes what sets direction; a question waits for its answer | completes issues, moves an evident one to ready; a question waits 24 h, then an assumption | the same, higher caps; the assumption written at once |
+| Product owner | proposes what sets direction; a question waits for its answer | completes issues, moves an evident one to ready; a question waits 24 h, then an assumption | the same, higher numbers to weigh at; the assumption written at once |
 | Developer | 3 review rounds disputing a blocking finding (6 of any kind but a clean merge of `main`), then its issue is blocked for a person | 5 rounds (10) | 8 rounds (16) |
 | Merge (its own key) | a person's yes on each pull request | workline's routine work merges alone, the developer's fixes too | features too; a person's yes on the milestone's [release candidate](release-candidate.md) |
 
