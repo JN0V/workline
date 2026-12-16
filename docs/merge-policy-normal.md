@@ -42,9 +42,9 @@ merge: {autonomy: normal}   # a project's choice, never a default
   in the order the forge documents, chosen from the forge the engine runs on —
   GitHub: `.github/`, the root, `docs/`; GitLab: the root, `docs/`, `.gitlab/`; on the base, never the
   pull request's own copy.
-- **A catch-all rule** (`* @team`, `**`, `/**`) gives every file an
-  owner: nothing merges alone, and the developer changes no file.
-  `workline doctor` warns of it and names the line to narrow.
+- **A catch-all rule**, one that gives every file an owner (`* @team`
+  or `/* @team`, say): nothing merges alone, and the developer changes
+  no file. `workline doctor` warns of it and names the line to narrow.
 - **Other role prompts take the normal path**: the reviewer reads them,
   the auditor samples the acts.
 - **With no `CODEOWNERS`**: the files that steer agents —

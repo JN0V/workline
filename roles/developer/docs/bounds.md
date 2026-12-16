@@ -43,7 +43,7 @@ first rule that matches refuses the whole patch, whatever the Scope:
 |---|---|
 | `outside-repo` | a path out of the repository (`../x`, `/etc/x`) |
 | `gate-file` | under `.workline/`, `.github/workflows/`, `.github/actions/`, `.gitlab/ci/`, or `.gitlab-ci.yml`; a script a gate's check runs; a check's `config` |
-| `steering-file` | a path the project's `CODEOWNERS` lists, the files that define oversight ([what never merges alone](../../../docs/merge-policy-normal.md#what-never-merges-alone)); an agent file (AGENTS.md, CLAUDE.md…); with no `CODEOWNERS`, a page an agent file links to or imports. A catch-all rule (`* @team`) lists every file: the developer changes none, the refusal names that line, and `workline doctor` warns of it |
+| `steering-file` | a path the project's `CODEOWNERS` lists, the files that define oversight ([what never merges alone](../../../docs/merge-policy-normal.md#what-never-merges-alone)); an agent file (AGENTS.md, CLAUDE.md…); with no `CODEOWNERS`, a page an agent file links to or imports. A catch-all rule, one that lists every file (`* @team`, say): the developer changes none, the refusal names that line, and `workline doctor` warns of it |
 | `acceptance-test-edit` | a test the tester froze on its open Draft ([the hand-over](../../tester/docs/hand-over.md)) |
 
 Another role's prompt, a role's folder, a file named a prompt are
