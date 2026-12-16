@@ -2,6 +2,7 @@ package forge
 
 import (
 	"encoding/json"
+	"fmt"
 	"sort"
 	"strings"
 	"time"
@@ -91,56 +92,86 @@ func touched(since time.Time, at ...string) bool {
 }
 
 // changesQuery reads 50 pull requests a page, the last updated first,
-// each with its last 100 comments and 100 commits: a commit's date
-// stands for its push, GitHub keeping no push time a token reads.
+// each with its last 100 comments and 100 commits, and whether earlier
+// ones are left: a commit's date stands for its push, GitHub keeping no
+// push time a token reads.
 const changesQuery = `query($owner: String!, $name: String!, $after: String) { repository(owner: $owner, name: $name) {
   pullRequests(first: 50, after: $after, orderBy: {field: UPDATED_AT, direction: DESC}) {
     pageInfo { hasNextPage endCursor }
     nodes { number headRefName baseRefName isCrossRepository title body createdAt closedAt mergedAt merged updatedAt
       author { __typename login }
-      comments(last: 100) { nodes { createdAt author { __typename login } } }
-      commits(last: 100) { nodes { commit { oid committedDate } } } } } } }`
+      comments(last: 100) { pageInfo { hasPreviousPage } nodes { createdAt author { __typename login } } }
+      commits(last: 100) { pageInfo { hasPreviousPage } nodes { commit { oid committedDate } } } } } } }`
+
+// changeNotesQuery and changeCommitsQuery read every comment, every
+// commit, of a pull request with more than changesQuery's, a hundred a
+// page, gh following the pages.
+const (
+	changeNotesQuery   = `query($owner: String!, $name: String!, $number: Int!, $endCursor: String) { repository(owner: $owner, name: $name) { pullRequest(number: $number) { comments(first: 100, after: $endCursor) { pageInfo { hasNextPage endCursor } nodes { createdAt author { __typename login } } } } } }`
+	changeCommitsQuery = `query($owner: String!, $name: String!, $number: Int!, $endCursor: String) { repository(owner: $owner, name: $name) { pullRequest(number: $number) { commits(first: 100, after: $endCursor) { pageInfo { hasNextPage endCursor } nodes { commit { oid committedDate } } } } } }`
+)
+
+// changesPages guards Changes against a runaway read: 2,000 pull
+// requests updated since. Past it, the read stops and says so (ErrCut).
+const changesPages = 40
+
+// changeAuthor is who wrote a pull request or a comment, as GraphQL says.
+type changeAuthor struct {
+	Type  string `json:"__typename"`
+	Login string `json:"login"`
+}
+
+// changeNotes is a page of a pull request's comments.
+type changeNotes struct {
+	Page struct {
+		Earlier bool `json:"hasPreviousPage"`
+	} `json:"pageInfo"`
+	Nodes []struct {
+		Created string        `json:"createdAt"`
+		Author  *changeAuthor `json:"author"`
+	} `json:"nodes"`
+}
+
+// changeCommits is a page of a pull request's commits.
+type changeCommits struct {
+	Page struct {
+		Earlier bool `json:"hasPreviousPage"`
+	} `json:"pageInfo"`
+	Nodes []struct {
+		Commit struct {
+			Oid  string `json:"oid"`
+			Date string `json:"committedDate"`
+		} `json:"commit"`
+	} `json:"nodes"`
+}
 
 // Changes reads the pull requests updated at since or after, in any
-// state, and keeps those opened or closed then.
+// state, and keeps those opened or closed then, each with every comment
+// and commit. Past changesPages, it stops and says so, with what it read.
 func (g *github) Changes(since time.Time) ([]Change, error) {
-	type author struct {
-		Type  string `json:"__typename"`
-		Login string `json:"login"`
-	}
+	type author = changeAuthor
 	type pull struct {
-		Number  int     `json:"number"`
-		Branch  string  `json:"headRefName"`
-		Base    string  `json:"baseRefName"`
-		Fork    bool    `json:"isCrossRepository"`
-		Title   string  `json:"title"`
-		Body    string  `json:"body"`
-		Created string  `json:"createdAt"`
-		Closed  *string `json:"closedAt"`
-		Merged  bool    `json:"merged"`
-		Updated string  `json:"updatedAt"`
-		Author  *author `json:"author"`
-		Notes   struct {
-			Nodes []struct {
-				Created string  `json:"createdAt"`
-				Author  *author `json:"author"`
-			} `json:"nodes"`
-		} `json:"comments"`
-		Commits struct {
-			Nodes []struct {
-				Commit struct {
-					Oid  string `json:"oid"`
-					Date string `json:"committedDate"`
-				} `json:"commit"`
-			} `json:"nodes"`
-		} `json:"commits"`
+		Number  int           `json:"number"`
+		Branch  string        `json:"headRefName"`
+		Base    string        `json:"baseRefName"`
+		Fork    bool          `json:"isCrossRepository"`
+		Title   string        `json:"title"`
+		Body    string        `json:"body"`
+		Created string        `json:"createdAt"`
+		Closed  *string       `json:"closedAt"`
+		Merged  bool          `json:"merged"`
+		Updated string        `json:"updatedAt"`
+		Author  *author       `json:"author"`
+		Notes   changeNotes   `json:"comments"`
+		Commits changeCommits `json:"commits"`
 	}
 	bot := func(a *author) bool {
 		return a == nil || a.Type == "Bot" || strings.HasSuffix(a.Login, "[bot]")
 	}
 	var out []Change
 	after := ""
-	for range 40 { // 2,000 pull requests at most
+	read := 0
+	for range changesPages {
 		args := []string{"graphql", "-f", "query=" + changesQuery, "-F", "owner={owner}", "-F", "name={repo}"}
 		if after != "" {
 			args = append(args, "-f", "after="+after)
@@ -167,6 +198,7 @@ func (g *github) Changes(since time.Time) ([]Change, error) {
 		}
 		older := false
 		for _, raw := range v.Data.Repository.Pulls.Nodes {
+			read++
 			var p pull
 			if json.Unmarshal(raw, &p) != nil {
 				continue
@@ -186,24 +218,68 @@ func (g *github) Changes(since time.Time) ([]Change, error) {
 			if !touched(since, c.Created, c.Closed) {
 				continue
 			}
-			for _, n := range p.Notes.Nodes {
-				note := Note{Created: n.Created, Bot: bot(n.Author)}
-				if n.Author != nil {
-					note.Author = n.Author.Login
+			notes, commits := []changeNotes{p.Notes}, []changeCommits{p.Commits}
+			if p.Notes.Page.Earlier {
+				if notes, err = changePages[changeNotes](g, changeNotesQuery, p.Number, "comments"); err != nil {
+					return out, err
 				}
-				c.Comments = append(c.Comments, note)
 			}
-			for _, h := range p.Commits.Nodes {
-				c.Pushes = append(c.Pushes, Push{Head: h.Commit.Oid, At: h.Commit.Date})
+			if p.Commits.Page.Earlier {
+				if commits, err = changePages[changeCommits](g, changeCommitsQuery, p.Number, "commits"); err != nil {
+					return out, err
+				}
+			}
+			for _, page := range notes {
+				for _, n := range page.Nodes {
+					note := Note{Created: n.Created, Bot: bot(n.Author)}
+					if n.Author != nil {
+						note.Author = n.Author.Login
+					}
+					c.Comments = append(c.Comments, note)
+				}
+			}
+			for _, page := range commits {
+				for _, h := range page.Nodes {
+					c.Pushes = append(c.Pushes, Push{Head: h.Commit.Oid, At: h.Commit.Date})
+				}
 			}
 			out = append(out, c)
 		}
 		page := v.Data.Repository.Pulls.Page
 		if older || !page.Next {
-			break
+			sort.Slice(out, func(i, j int) bool { return out[i].ID < out[j].ID })
+			return out, nil
 		}
 		after = page.Cursor
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].ID < out[j].ID })
-	return out, nil
+	return out, cut(read, "pull requests updated since "+since.UTC().Format(time.RFC3339))
+}
+
+// changePages reads every page of pull request number's connection
+// field (comments or commits) with query, oldest first.
+func changePages[T any](g *github, query string, number int, field string) ([]T, error) {
+	data, err := g.api("graphql", "--paginate", "-f", "query="+query, "-F", "owner={owner}", "-F", "name={repo}", "-F", fmt.Sprintf("number=%d", number))
+	if err != nil {
+		return nil, err
+	}
+	answers, err := lines[struct {
+		Data struct {
+			Repository struct {
+				PullRequest map[string]json.RawMessage `json:"pullRequest"`
+			} `json:"repository"`
+		} `json:"data"`
+	}](data)
+	if err != nil {
+		return nil, err
+	}
+	var all []T
+	for _, a := range answers {
+		var page T
+		if err := decode(a.Data.Repository.PullRequest[field], &page); err != nil {
+			return nil, err
+		}
+		all = append(all, page)
+	}
+	return all, nil
 }

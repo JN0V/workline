@@ -1,8 +1,10 @@
 package forge
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -52,5 +54,37 @@ func TestPartOf(t *testing.T) {
 		if got := PartOf(text); got != want {
 			t.Errorf("PartOf(%q) = %v, want %v", text, got, want)
 		}
+	}
+}
+
+// A pull request with more comments or commits than the page asks has
+// every one read, gh following the pages: none older lost to the counts.
+func TestGitHubChangesReadsEveryCommentAndCommit(t *testing.T) {
+	answer := `{"data":{"repository":{"pullRequests":{"pageInfo":{"hasNextPage":false},"nodes":[` +
+		`{"number":7,"headRefName":"workline/developer/7","createdAt":"2026-01-02T08:00:00Z","closedAt":null,"merged":false,"updatedAt":"2026-01-02T10:00:00Z",` +
+		`"author":{"__typename":"Bot","login":"workline-x"},"comments":{"pageInfo":{"hasPreviousPage":true},"nodes":[{"createdAt":"2026-01-02T09:30:00Z","author":{"__typename":"User","login":"bob"}}]},` +
+		`"commits":{"pageInfo":{"hasPreviousPage":true},"nodes":[{"commit":{"oid":"c2","committedDate":"2026-01-02T10:00:00Z"}}]}}]}}}}`
+	notes := `{"data":{"repository":{"pullRequest":{"comments":{"pageInfo":{"hasNextPage":true,"endCursor":"n"},"nodes":[{"createdAt":"2026-01-02T09:00:00Z","author":{"__typename":"User","login":"ann"}}]}}}}}` + "\n" +
+		`{"data":{"repository":{"pullRequest":{"comments":{"pageInfo":{"hasNextPage":false},"nodes":[{"createdAt":"2026-01-02T09:30:00Z","author":{"__typename":"User","login":"bob"}}]}}}}}`
+	commits := `{"data":{"repository":{"pullRequest":{"commits":{"pageInfo":{"hasNextPage":true,"endCursor":"m"},"nodes":[{"commit":{"oid":"c1","committedDate":"2026-01-02T09:00:00Z"}}]}}}}}` + "\n" +
+		`{"data":{"repository":{"pullRequest":{"commits":{"pageInfo":{"hasNextPage":false},"nodes":[{"commit":{"oid":"c2","committedDate":"2026-01-02T10:00:00Z"}}]}}}}}`
+	log := ghStub(t, "*--paginate*comments*) echo '"+notes+"' ;;\n*--paginate*commits*) echo '"+commits+"' ;;\n*graphql*) echo '"+answer+"' ;;\n")
+	got, err := (&github{repo: t.TempDir()}).Changes(countedSince)
+	calls, _ := os.ReadFile(log)
+	if err != nil || len(got) != 1 || len(got[0].Comments) != 2 || got[0].Comments[0].Author != "ann" || len(got[0].Pushes) != 2 || got[0].Pushes[0].Head != "c1" {
+		t.Errorf("%+v, %v: want #7's 2 comments and 2 commits, the oldest first; calls:\n%s", got, err, calls)
+	}
+}
+
+// A guard stops a runaway read: past its pages, Changes says how many
+// pull requests it read and that the rest was not, with what it read.
+func TestGitHubChangesCutSaid(t *testing.T) {
+	answer := `{"data":{"repository":{"pullRequests":{"pageInfo":{"hasNextPage":true,"endCursor":"c"},"nodes":[` +
+		`{"number":7,"headRefName":"x","createdAt":"2026-01-02T08:00:00Z","closedAt":null,"merged":false,"updatedAt":"2026-01-02T10:00:00Z","comments":{"nodes":[]},"commits":{"nodes":[]}}]}}}}`
+	ghStub(t, "*graphql*) echo '"+answer+"' ;;\n")
+	got, err := (&github{repo: t.TempDir()}).Changes(countedSince)
+	if !errors.Is(err, ErrCut) || !strings.Contains(err.Error(), "40 pull requests updated since 2026-01-01T00:00:00Z read") ||
+		!strings.Contains(err.Error(), "the rest was not read") || len(got) != 40 {
+		t.Errorf("%d changes, %v: want the 40 read, and the cut said", len(got), err)
 	}
 }

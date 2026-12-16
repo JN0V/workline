@@ -1059,11 +1059,16 @@ func (g *github) ListMergeRequests() ([]MergeRequest, error) {
 	return all, nil
 }
 
+// mergedPages guards MergedSince against a runaway read: 10,000 pull
+// requests closed. Past it, the read stops and says so (ErrCut).
+const mergedPages = 100
+
 // MergedSince reads the closed pull requests, the last updated first, page
 // by page until one was last updated before since: one merged since was
 // updated since. Each merged one is kept with merge_commit_sha, the commit
 // it became on its base, and its head under refs/pull/<n>/head, which
-// GitHub keeps after a squash.
+// GitHub keeps after a squash. Past mergedPages, it stops and says so,
+// with what it read.
 func (g *github) MergedSince(since time.Time) ([]MergeRequest, error) {
 	type pull struct {
 		ID      int      `json:"id"`
@@ -1080,7 +1085,12 @@ func (g *github) MergedSince(since time.Time) ([]MergeRequest, error) {
 		Labels  []string `json:"labels"`
 	}
 	var all []MergeRequest
-	for page := 1; page <= 100; page++ {
+	var stopped error
+	for page := 1; ; page++ {
+		if page > mergedPages {
+			stopped = cut(100*mergedPages, "closed pull requests updated since "+since.UTC().Format(time.RFC3339))
+			break
+		}
 		out, err := g.api(fmt.Sprintf("repos/{owner}/{repo}/pulls?state=closed&sort=updated&direction=desc&per_page=100&page=%d", page), "--jq",
 			`.[] | {id: .number, merged: (.merged_at // ""), as: (.merge_commit_sha // ""), updated: .updated_at, branch: .head.ref, base: .base.ref, here: ((.head.repo.full_name // "") == .base.repo.full_name), title: .title, author: .user.login, bot: (.user.type == "Bot"), head: (.head.sha // ""), labels: [.labels[].name]}`)
 		if err != nil {
@@ -1104,7 +1114,7 @@ func (g *github) MergedSince(since time.Time) ([]MergeRequest, error) {
 		}
 	}
 	sort.Slice(all, func(i, j int) bool { return all[i].ID < all[j].ID })
-	return all, nil
+	return all, stopped
 }
 
 func (g *github) KeepIssue(title, body string, create bool) (int, error) {

@@ -2,6 +2,7 @@ package forge
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -52,6 +53,28 @@ esac
 	calls, _ := os.ReadFile(log)
 	if n := strings.Count(string(calls), "pulls?state=closed&sort=updated&direction=desc"); n != 2 {
 		t.Errorf("pages asked: %d, want 2 (the second ends before since):\n%s", n, calls)
+	}
+}
+
+// A guard stops a runaway read: past its pages of pull requests all
+// updated since, MergedSince says how many it read and that the rest was
+// not, with what it read.
+func TestGitHubMergedSinceCutSaid(t *testing.T) {
+	bin := t.TempDir()
+	var b strings.Builder
+	for i := 0; i < 100; i++ {
+		fmt.Fprintf(&b, `{"id":%d,"merged":"2026-10-06T10:00:00Z","as":"abc","updated":"2026-10-07T00:00:00Z","branch":"b","base":"main","here":true,"title":"t","author":"a","bot":false}`+"\n", i+1)
+	}
+	if err := os.WriteFile(filepath.Join(bin, "page"), []byte(b.String()), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(bin, "gh"), []byte("#!/bin/sh\ncat "+filepath.Join(bin, "page")+"\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
+	got, err := (&github{repo: t.TempDir()}).MergedSince(time.Date(2026, 10, 5, 0, 0, 0, 0, time.UTC))
+	if !errors.Is(err, ErrCut) || !strings.Contains(err.Error(), "10000 closed pull requests updated since 2026-10-05T00:00:00Z read") || len(got) != 10000 {
+		t.Errorf("%d merged, %v: want the 10000 read, and the cut said", len(got), err)
 	}
 }
 
