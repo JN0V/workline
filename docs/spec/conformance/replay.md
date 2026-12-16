@@ -240,6 +240,9 @@ gh workflow run eval-replay.yml -f ref=<branch|refs/pull/<n>/head|sha> \
   holding several hit its 4-hour limit on 2026-12-06, losing the cases
   still running.
 - `parallel` caps the jobs at once, 10 by default.
+- Every job checks out one commit, the one the ref named when the plan
+  ran: a commit landing on a branch during a dispatch, which runs for
+  hours, is not measured, and splits no run.
 - Each job's artifact holds its `results.tsv` lines and its log; the
   runs kept too when the branch reads `WORKLINE_EVAL_KEEP`,
   `WORKLINE_EVAL_FINDINGS` or `WORKLINE_FREE_TRANSCRIPTS`.

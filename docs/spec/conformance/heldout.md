@@ -1,5 +1,5 @@
 ---
-sources: [tests/evaluation/heldout_test.go, tests/evaluation/given_test.go, tests/evaluation/heldout/reference.yaml, tests/evaluation/eval_test.go#judgeMaterial, tests/evaluation/eval_test.go#mirrorWith, tests/evaluation/eval_test.go#heldOutClean, tests/evaluation/eval_test.go#heldOutInputs, tests/evaluation/eval_test.go#heldOutVersion, tests/evaluation/eval_test.go#worklineVersion, tests/evaluation/summary/heldout.go, tests/evaluation/fingerprint/fingerprint.go, tests/evaluation/fingerprint/apart_test.go#roundApart, tests/evaluation/summary/before.go]
+sources: [tests/evaluation/heldout_test.go, tests/evaluation/given_test.go, tests/evaluation/heldout/reference.yaml, tests/evaluation/eval_test.go#judgeMaterial, tests/evaluation/eval_test.go#mirrorWith, tests/evaluation/eval_test.go#heldOutClean, tests/evaluation/eval_test.go#heldOutInputs, tests/evaluation/eval_test.go#heldOutVersion, tests/evaluation/eval_test.go#worklineVersion, tests/evaluation/summary/heldout.go, tests/evaluation/fingerprint/fingerprint.go, tests/evaluation/fingerprint/apart_test.go#roundApart, tests/evaluation/summary/before.go, .github/workflows/eval-replay.yml]
 checked: 3283cecc2
 ---
 # Held-out set — the owner's judgements, never tuned on
@@ -332,7 +332,8 @@ WORKLINE_EVAL=claude WORKLINE_JUDGE=claude:opus go test -count=3 -timeout 240m \
   evaluated, which a replay row names and a commit to a skill or a
   grade alone leaves behind; `+changes` when the tree had changes in
   `heldOutInputs`. A commit of docs or rows alone leaves it as it was,
-  so a dispatch it lands during stays one run.
+  so a dispatch it lands during stays one run; `eval-replay.yml` also
+  resolves its ref once and checks out that commit in every job.
   `TestHeldOut` and `TestHeldOutScorer` refuse a tree with changes
   before any case plays, unless
   `WORKLINE_HELDOUT_LOCAL=1` says it is a local try: a setting, so its
