@@ -173,6 +173,40 @@ func TestRoundDriveReadsALeadingZeroInBaseTen(t *testing.T) {
 	}
 }
 
+// Given a copy whose issues cannot be read, or that has none, When a
+// pass ends, Then its line says so, never an empty line.
+func TestRoundDriveSaysAListNotReadOrEmpty(t *testing.T) {
+	dir := round(t, map[string]string{"cpp": "", "go": ""}, "")
+	engine := filepath.Join(dir, "bin", "workline")
+	b, err := os.ReadFile(engine)
+	if err != nil {
+		t.Fatal(err)
+	}
+	failing := `"issues --repo") [ "$(basename "$copy")" = go ] && { echo "workline: the forge is broken" >&2; exit 1; }; cat "$copy/list" ;;`
+	write(t, engine, strings.Replace(string(b), `"issues --repo") cat "$copy/list" ;;`, failing, 1))
+	out, code := drive(t, dir)
+	if code != 0 {
+		t.Fatalf("exit %d, want 0:\n%s", code, out)
+	}
+	if !strings.Contains(out, "pass 1, cpp: no issue nor merge request\n") {
+		t.Errorf("an empty list is not said:\n%s", out)
+	}
+	read := "pass 1, go: its issues not read, exit 1 (read " + filepath.Join(dir, "go", "log")
+	if !strings.Contains(out, read) {
+		t.Fatalf("a list not read is not said, with its error's file:\n%s", out)
+	}
+	errs, _ := filepath.Glob(filepath.Join(dir, "go", "log", "*-issues.err"))
+	if len(errs) != 1 {
+		t.Fatalf("the error kept in %d files, want 1: %v", len(errs), errs)
+	}
+	if e, err := os.ReadFile(errs[0]); err != nil || !strings.Contains(string(e), "the forge is broken") {
+		t.Errorf("the error's file holds %q (%v), want the engine's error", e, err)
+	}
+	if kept, _ := filepath.Glob(filepath.Join(dir, "cpp", "log", "*-issues.err")); len(kept) != 0 {
+		t.Errorf("a list read kept its error's file: %v", kept)
+	}
+}
+
 // Given a reconcile that says nothing due and, after it, moved a stale
 // issue back to refine or brought a head up to date, When the drive
 // counts its idle passes, Then that pass moved; a late notice alone, which

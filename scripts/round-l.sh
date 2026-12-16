@@ -86,9 +86,15 @@ stepin() { (cd "$1" && shift && exec "$@") & wait $!; } # step, in a folder
 
 # states: a copy's issues and merge requests, a line: each its number,
 # state and labels, its branch for a merge request; the titles left out,
-# so that a long one hides no other.
+# so that a long one hides no other. A list not read is said, its error
+# kept in the file $2; an empty one is said too.
 states() {
-  "$wl" issues --repo "$1" 2>/dev/null | awk '{
+  local list code=0
+  list=$("$wl" issues --repo "$1" 2>"$2") || code=$?
+  if [ "$code" -ne 0 ]; then echo "its issues not read, exit $code (read $2)"; return; fi
+  rm -f "$2"
+  if [ -z "$list" ]; then echo "no issue nor merge request"; return; fi
+  printf '%s\n' "$list" | awk '{
     out = $1 " " $2; line = $0; branch = ""
     if (match(line, /  \([^()]* into [^()]*\)$/)) { branch = substr(line, RSTART + 2); line = substr(line, 1, RSTART - 1) }
     if (match(line, /  \[[^][]*\]$/)) out = out " " substr(line, RSTART + 2)
@@ -167,7 +173,7 @@ drive)
         mkdir -p "$dir/$c/runs"
         cp -a -u "$runs/." "$dir/$c/runs/" || { echo "$c: its run folders not kept"; failed=$((failed + 1)); }
       fi
-      echo "pass $p, $c: $(states "$repo")"
+      echo "pass $p, $c: $(states "$repo" "$log/$at-issues.err")"
     done
     if [ "$moved" -eq 1 ]; then idles=0; else idles=$((idles + 1)); fi
     if [ "$idles" -eq "$idle" ] && [ "$idle" -gt 0 ] && [ "$p" -lt "$passes" ]; then
