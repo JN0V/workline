@@ -85,7 +85,7 @@ The judge refuses an answer's patch when:
   and those linking to its parts, or a record or an archived doc gains a
   part (`patch-off-task`);
 - a page a part joins, or a doc linking to a part, loses a line or
-  changes more than where its links point (`rewritten`);
+  changes more than where its links to the doc point (`rewritten`);
 - a line leaves the doc and is found on no page, unchanged but for a
   heading's level or where its links point, nor said as written on a page
   a pointer left in the doc links to, nor cited by a claim that holds

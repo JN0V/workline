@@ -56,6 +56,26 @@ func TestCutSaidWhereThePointerLeads(t *testing.T) {
 	}
 }
 
+// Unrelated link: Given a doc linking to another page, not to the doc
+// weighed, When a patch only repoints that link at the doc weighed, Then
+// it is refused: a page joined changes only its links to the doc.
+func TestUnrelatedLinkRepointedRefused(t *testing.T) {
+	repo := readerRepo(t, map[string]string{
+		"docs/a.md":   "# A\n\nOne.\n",
+		"docs/api.md": "# API\n\nTwo.\n",
+		"docs/b.md":   "# B\n\nSee [the API](api.md).\n",
+	})
+	diff := "--- a/docs/b.md\n+++ b/docs/b.md\n@@ -3 +3 @@\n-See [the API](api.md).\n+See [the API](a.md).\n"
+	c := &splitTask{Doc: "docs/a.md", Keys: []string{"doc-too-long docs/a.md"}}
+	found, err := judgeSplit(repo, readerSettings(), c, patchOf(diff), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !refusedAs(found, "rewritten", "a link to another doc stays as it is") {
+		t.Fatalf("want the repointed link refused, got %+v", found)
+	}
+}
+
 // refusedAs says whether found holds a refusal of that rule whose message
 // holds the words.
 func refusedAs(found []verdict.Finding, rule, words string) bool {

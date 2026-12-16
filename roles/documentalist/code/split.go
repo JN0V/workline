@@ -288,7 +288,8 @@ func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []inten
 		refuse("rewritten", c.Doc, "an answer to a doc's size leaves the doc's header as it is")
 	}
 	// A page a part joins keeps every line it had, changed only where its
-	// links point; the lines it gains are checked as a new page's are.
+	// links to the doc point; the lines it gains are checked as a new
+	// page's are.
 	gainedAt := map[string]map[int]bool{} // a page a part joins -> the lines the answer gives it
 	for _, p := range joined {
 		had := map[string][]string{}
@@ -305,15 +306,15 @@ func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []inten
 				continue
 			}
 			i := max(0, slices.Index(raws, l.text))
-			relinked = relinked && retargeted(p, raws[i], p, l.text, ours)
+			relinked = relinked && retargeted(p, raws[i], p, l.text, func(was, is string) bool { return was == c.Doc && ours(is) })
 			had[n] = slices.Delete(raws, i, i+1)
 		}
 		if !relinked {
-			refuse("rewritten", p, "a doc linking to a part that moves changes where those links point, to the page the part joins, nothing else")
+			refuse("rewritten", p, "a doc linking to a part that moves changes where those links point, to the page the part joins, nothing else; a link to another doc stays as it is")
 		}
 		for _, l := range scan(tree.Docs[p]) {
 			if n := normal(l.text); n != "" && len(had[n]) > 0 {
-				refuse("rewritten", p, fmt.Sprintf("%q left %s: a page a part joins keeps every line it had, changed only where its links point", strings.TrimSpace(l.text), p))
+				refuse("rewritten", p, fmt.Sprintf("%q left %s: a page a part joins keeps every line it had, changed only where its links to the doc point", strings.TrimSpace(l.text), p))
 				break
 			}
 		}
@@ -370,7 +371,7 @@ func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []inten
 				pointer()
 			case len(raws) > 0:
 				i := max(0, slices.Index(raws, l.text))
-				if !retargeted(c.Doc, raws[i], p, l.text, ours) {
+				if !retargeted(c.Doc, raws[i], p, l.text, func(_, is string) bool { return ours(is) }) {
 					refuse("link-retargeted", p, fmt.Sprintf("%q: a link moved points where it did, at the doc, or at a page a part joined", strings.TrimSpace(l.text)))
 				}
 				pool[n] = slices.Delete(raws, i, i+1)
@@ -582,8 +583,8 @@ func bornHeader(doc, page string) (rule, why string) {
 
 // retargeted says whether the links of a line, moved from one doc to
 // another, point where they did — the same file and anchor, a link to
-// another site unchanged — or at a file ok allows.
-func retargeted(from, old, to, now string, ok func(file string) bool) bool {
+// another site unchanged — or from a file to another ok allows.
+func retargeted(from, old, to, now string, ok func(was, is string) bool) bool {
 	was, is := linkTargets(old), linkTargets(now)
 	for i := range min(len(was), len(is)) {
 		fw, aw := resolve(from, was[i])
@@ -594,7 +595,7 @@ func retargeted(from, old, to, now string, ok func(file string) bool) bool {
 				return false
 			}
 		case fw != fi || aw != ai:
-			if !ok(fi) {
+			if !ok(fw, fi) {
 				return false
 			}
 		}
