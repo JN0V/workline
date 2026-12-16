@@ -6,6 +6,9 @@
 # of a held-out case is refused. A copy with no replay case takes its
 # issue-files, issues/<file>.md, written from the real issue or pull
 # request each names: its chain is scored on the round's bars alone.
+# An issue whose recorded body asks for what a local forge cannot do
+# takes an issue file too: the replay cases holding its number still
+# score its chain, their bodies left as recorded.
 # {copy} in setup and config is the copy's folder (its repo, origin.git
 # and venv beside it). docs/research/rounds-v1-tooling.md says how each
 # was chosen.
@@ -27,7 +30,8 @@ copies:
     repo: JN0V/workline
     at: dccd37b89ed989cbfc1beef71996dc10c29c0f6e
     needs: [go]
-    issues: [2077, 2085, 2143]
+    issues: [2085]
+    issue-files: [issues/workline-2077.md, issues/workline-2143.md]
   - name: python
     language: Python
     repo: encode/httpx

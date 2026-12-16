@@ -1,8 +1,10 @@
 package main
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"go.yaml.in/yaml/v3"
@@ -20,6 +22,46 @@ func TestCopiesIssues(t *testing.T) {
 		}
 		if _, err := seedsOf(c, ".", replay, held); err != nil {
 			t.Errorf("%s: %v", c.Name, err)
+		}
+	}
+}
+
+// TestSeedsAskNoLiveForge: no body a copy seeds asks for a check on a
+// live forge, which a round's local forge cannot do: the go copy's
+// #2077 and #2143 recorded "Run on a clone of DomoticsCore and
+// TraceGlass" and "check on a sandbox", and their developers left the
+// chains open on them. Their issue files drop those lines, the replay
+// cases still read them as recorded, and still score the chains.
+func TestSeedsAskNoLiveForge(t *testing.T) {
+	asks := []string{"run on a clone of", "sandbox"}
+	recorded := map[int]bool{}
+	defs, replay, held := copies(t)
+	for _, c := range defs {
+		seeds, err := seedsOf(c, ".", replay, held)
+		if err != nil {
+			t.Fatalf("%s: %v", c.Name, err)
+		}
+		for _, is := range seeds {
+			for _, a := range asks {
+				if strings.Contains(strings.ToLower(is.Body), a) {
+					t.Errorf("%s #%d asks %q, which a local forge cannot do", c.Name, is.ID, a)
+				}
+			}
+			if c.Repo != "JN0V/workline" || is.ID != 2077 && is.ID != 2143 {
+				continue
+			}
+			if len(is.Cases) == 0 {
+				t.Errorf("%s #%d keeps no replay case: its chain would no longer be scored", c.Name, is.ID)
+			}
+			cs := replay[fmt.Sprintf("%s#%d", c.Repo, is.ID)]
+			for _, a := range asks {
+				recorded[is.ID] = recorded[is.ID] || len(cs) > 0 && strings.Contains(strings.ToLower(cs[0].Body), a)
+			}
+		}
+	}
+	for _, id := range []int{2077, 2143} {
+		if !recorded[id] {
+			t.Errorf("#%d: not seeded, or its replay case no longer reads the body as recorded", id)
 		}
 	}
 }

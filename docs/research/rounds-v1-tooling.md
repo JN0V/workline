@@ -3,6 +3,7 @@ sources:
   - scripts/seeds.sh
   - scripts/round-l.sh
   - tests/evaluation/round/main.go#prepareCopy
+  - tests/evaluation/round/main.go#seedsOf
   - tests/evaluation/round/main.go#lineConfig
   - tests/evaluation/round/copies.yaml
   - tests/evaluation/round_test.go#TestRoundChains
@@ -14,7 +15,7 @@ sources:
   - tests/simulator/check_test.go#seeds
   - tests/evaluation/fingerprint/fingerprint.go#New
   - tests/evaluation/fingerprint/apart_test.go#roundApart
-checked: 6deb4bbe5
+checked: eccf903f1
 verified: agent:claude-code
 ---
 # The tooling of the V1 rounds: seeds, Round L, the chain scorer (2026-12-14)
@@ -139,6 +140,13 @@ scripts/round-l.sh score ~/round-l --judge claude:opus@medium
 - **An issue's body** is the one the first role read: the product
   owner's case when there is one, as the person opened it; else the
   tester's or the developer's, refined.
+- **A body that asks for a live forge**: Go's 2077 and 2143 asked for
+  a run on clones of DomoticsCore and TraceGlass, and a check on a
+  sandbox. A developer on a copy cannot do either and leaves the chain
+  open for a person. Their bodies are issue files
+  (`tests/evaluation/round/issues/`), the recorded ones less those
+  lines; their replay cases still score the chains, and read their
+  own bodies as recorded.
 - **Python**: no replay case is Python. httpx is the Python project
   [the documentalist's study](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/documentalist-genericity.md) read, at
   0.28's time. Its three issues are written from a real issue and two
