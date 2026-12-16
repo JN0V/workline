@@ -499,9 +499,10 @@ func sealLeaks(root string, marks map[string][]string, items map[string]map[stri
 
 // sealExempt: what may name a held-out case, the whole list (rel in
 // slashes, from the repository's root):
-//   - not the repository's files: .git (history), .claude (other
-//     checkouts), .heldout-tmp (TestHeldOutReachesItsRole's cases, left
-//     when it is stopped), at the root; what git ignores, and is not
+//   - not the repository's files: .git (history), .claude/worktrees
+//     (other checkouts; the rest of .claude, a skill or an agent a
+//     session reads, is read), .heldout-tmp (TestHeldOutReachesItsRole's
+//     cases, left when it is stopped), at the root; what git ignores, and is not
 //     tracked (a build, a run's leftovers), is never read;
 //   - the set itself, tests/evaluation/heldout/;
 //   - the scores kept, tests/evaluation/results.tsv;
@@ -512,7 +513,7 @@ func sealLeaks(root string, marks map[string][]string, items map[string]map[stri
 // Every other file is read: code and its comments, tests, prompts,
 // skills, workflows, the config, cases, ADRs and a role's pages.
 func sealExempt(rel string) bool {
-	for _, dir := range []string{".git", ".claude", ".heldout-tmp", "tests/evaluation/heldout", "docs/research"} {
+	for _, dir := range []string{".git", ".claude/worktrees", ".heldout-tmp", "tests/evaluation/heldout", "docs/research"} {
 		if strings.HasPrefix(rel, dir+"/") {
 			return true
 		}
@@ -647,10 +648,12 @@ func TestReadHeldOutRefusesAGrade(t *testing.T) {
 // comment, a test, a conformance case, an ADR, a role's README and a
 // reviewer's replay case, in capitals or after "_" too, before a mark
 // (’ — … ») or qualified by its own role (reviewer/wl-1-x), and its
-// source in an engine file, when the seal reads the tree, then each is a
-// leak; in what sealExempt lists, a developer's replay case, a file git
-// ignores, a stopped run's leftover, beside another id (wl-12, wl-10x, wl-1é, owl-1), or qualified
-// by a role it is not held out of (developer/wl-1-x), none is.
+// source in an engine file or a project skill (.claude/skills/), when the
+// seal reads the tree, then each is a leak; in what sealExempt lists
+// (another checkout, .claude/worktrees/), a developer's replay case, a
+// file git ignores, a stopped run's leftover, beside another id (wl-12,
+// wl-10x, wl-1é, owl-1), or qualified by a role it is not held out of
+// (developer/wl-1-x), none is.
 func TestSealLeaksPlanted(t *testing.T) {
 	root := t.TempDir()
 	const id, source = "as on wl-1, (wl-1-x)\n", "https://github.com/JN0V/workline/pull/1#issuecomment-9"
@@ -690,6 +693,7 @@ func TestSealLeaksPlanted(t *testing.T) {
 		"docs/research/scores.md":                           {id, false},
 		"docs/spec/conformance/heldout.md":                  {id, false},
 		".claude/worktrees/other/roles/reviewer/prompts.md": {id, false},
+		".claude/skills/x/SKILL.md":                         {id, true},
 	}
 	got := plantSeal(t, root, files, map[string][]string{"wl-1": {"heldout/reviewer/wl-1-x.yaml"}, source: {"heldout/reviewer/wl-1-x.yaml"}}, nil, nil)
 	var want []string

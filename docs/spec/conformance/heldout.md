@@ -156,11 +156,12 @@ scored against, so no judge reading a case sees it:
   Read: every file git lists (tracked, or new and not ignored), code
   and its comments, tests, conformance cases, prompts, skills,
   workflows, the config, ADRs and a role's pages.
-  Not read, the whole list (`sealExempt`): `.git`, `.claude` and
-  `.heldout-tmp` at the root, the set itself, `results.tsv`,
-  `docs/research/` and this page, which records the moves; a replay
-  case (`replay/<role>/`) may name a case held out of another role,
-  never of its own.
+  Not read, the whole list (`sealExempt`): `.git`, `.claude/worktrees`
+  (other checkouts; the rest of `.claude`, a skill or agent a session
+  reads, is read) and `.heldout-tmp` at the root, the set itself,
+  `results.tsv`, `docs/research/` and this page, which records the
+  moves; a replay case (`replay/<role>/`) may name a case held out of
+  another role, never of its own.
   `TestSealLeaksPlanted` proves it on a planted tree;
 - a file names, by its number (`#NNNN`, `issues/NNNN`, `pull/NNNN`, in
   any typography: `**#NNNN**`, `PR#NNNN`, a link in any case), the
