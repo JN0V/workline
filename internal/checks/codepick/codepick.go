@@ -146,7 +146,7 @@ type Pick struct {
 	Kept     int      // the lines kept for the test, the code filling the budget
 	Unshown  []string // names whose other places were past usesMax or the budget: "`f` (4 more places)"
 	Unnamed  []string // files the text names past namedMax, none of them given
-	Uncalled []string // functions a definition given calls, past callsMax: "`g`, called by `f`"
+	Uncalled []string // functions a definition given calls, past callsMax, none of their lines given: "`g`, called by `f`"
 	Short    bool     // something named was cut or left out, past the budget
 
 	byLines, byBytes bool // which bound cut it: Ask.Budget's lines, Ask.Bytes
@@ -455,7 +455,6 @@ func (p *Picker) Pick(a Ask) Pick {
 	}
 	skip := func(f string) bool { return slices.Contains(a.Skip, f) }
 	named, pastNamed := p.namedFiles(a)
-	pk.Unnamed = pastNamed
 	for _, f := range named {
 		file(f).Named = true
 	}
@@ -474,6 +473,7 @@ func (p *Picker) Pick(a Ask) Pick {
 		cut      bool // may be given in part
 	}
 	calls := map[string][]string{} // a definition's, by its file:line: the names it calls
+	var uncalled []want            // the callees past callsMax, said when none of them is given
 	var wants []want
 	// 1. The lines named after a file.
 	spans := map[string][][2]int{}
@@ -740,9 +740,7 @@ func (p *Picker) Pick(a Ask) Pick {
 				wants = append(wants, want{w.file, g.From, g.To, fmt.Sprintf("`%s`, called by `%s`", g.Name, n), false})
 			}
 			for _, g := range callees[min(len(callees), callsMax):] {
-				if c := fmt.Sprintf("`%s`, called by `%s`", g.Name, n); !slices.Contains(pk.Uncalled, c) {
-					pk.Uncalled = append(pk.Uncalled, c)
-				}
+				uncalled = append(uncalled, want{w.file, g.From, g.To, fmt.Sprintf("`%s`, called by `%s`", g.Name, n), false})
 			}
 		}
 	}
@@ -987,6 +985,19 @@ func (p *Picker) Pick(a Ask) Pick {
 	if tf != nil {
 		pk.Files = append(pk.Files, *tf)
 	}
+	// What a bound left out, said only when no other path gave it: a file
+	// named past namedMax may be given by a line it names, a callee past
+	// callsMax by its file given whole.
+	for _, f := range pastNamed {
+		if g := byPath[f]; len(p.given[f]) == 0 && (g == nil || len(g.Decls) == 0) {
+			pk.Unnamed = append(pk.Unnamed, f)
+		}
+	}
+	for _, w := range uncalled {
+		if !touched(p.given[w.file], w.from, w.to) && !slices.Contains(pk.Uncalled, w.why) {
+			pk.Uncalled = append(pk.Uncalled, w.why)
+		}
+	}
 	pk.Linked = p.linked(pk, a.Tests.Patterns())
 	pk.Left, pk.Short, pk.byLines, pk.byBytes = left, short, byLines, byBytes
 	return pk
@@ -1064,6 +1075,11 @@ func covered(ps []Piece, from, to int) bool {
 		}
 	}
 	return false
+}
+
+// touched says whether pieces hold a line from to.
+func touched(ps []Piece, from, to int) bool {
+	return slices.ContainsFunc(ps, func(p Piece) bool { return p.From <= to && p.To >= from })
 }
 
 // merge adds a piece to sorted pieces, joining those that touch or lie a
