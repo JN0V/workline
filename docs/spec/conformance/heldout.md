@@ -1,5 +1,5 @@
 ---
-sources: [tests/evaluation/heldout_test.go, tests/evaluation/given_test.go, tests/evaluation/heldout/reference.yaml, tests/evaluation/eval_test.go#judgeMaterial, tests/evaluation/eval_test.go#mirrorWith, tests/evaluation/summary/heldout.go, tests/evaluation/fingerprint/fingerprint.go, tests/evaluation/fingerprint/apart_test.go#roundApart, tests/evaluation/summary/before.go]
+sources: [tests/evaluation/heldout_test.go, tests/evaluation/given_test.go, tests/evaluation/heldout/reference.yaml, tests/evaluation/eval_test.go#judgeMaterial, tests/evaluation/eval_test.go#mirrorWith, tests/evaluation/eval_test.go#heldOutClean, tests/evaluation/eval_test.go#heldOutInputs, tests/evaluation/eval_test.go#heldOutVersion, tests/evaluation/eval_test.go#worklineVersion, tests/evaluation/summary/heldout.go, tests/evaluation/fingerprint/fingerprint.go, tests/evaluation/fingerprint/apart_test.go#roundApart, tests/evaluation/summary/before.go]
 checked: 3283cecc2
 ---
 # Held-out set — the owner's judgements, never tuned on
@@ -166,7 +166,8 @@ scored against, so no judge reading a case sees it:
   own: qualified, `tester/dc-191`, rather than deleted.
   `TestSealLeaksPlanted` proves it on a planted tree;
 - a file names, by its number (`#NNNN`, `issues/NNNN`, `pull/NNNN`, in
-  any typography: `**#NNNN**`, `PR#NNNN`, a link in any case), the
+  any typography: `**#NNNN**`, `PR#NNNN`, a link in any case; not a
+  plain word, `issue NNNN` or `PR NNNN`, which no file holds today), the
   workline item a held-out case comes from:
   - a file of the role's own: `roles/<role>/` (its prompts, code,
     settings and pages), `tests/conformance/cases/<role>/`,
