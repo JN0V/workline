@@ -62,6 +62,10 @@ agent is read in one call; a larger one is read in parts.
   again, and until then the merge waits. A person who read those files
   may put `workline:accepted-whole`
   ([merge policy](../../../docs/merge-policy.md#what-it-does)).
+- **Out of reach**: a part whose call fails is asked again once, after
+  a pause; still failing, the next part is asked all the same. Only two
+  parts in a row out of reach stop the reading: the parts after them
+  are not asked, each said.
 - **No part answered**: the change is not reviewed, as when one call
   gives no answer.
 

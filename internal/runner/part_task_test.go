@@ -160,3 +160,47 @@ func TestPartsOfATaskBegunPastTheWait(t *testing.T) {
 		t.Errorf("ai-max-seconds %d, waited %s: want 1 kept, the parts' time counted", res.maxSeconds, res.waited)
 	}
 }
+
+// A part out of reach
+// Given a role's task in four parts, its agent out of reach for one part,
+// When the engine asks the parts,
+// Then that part is said unanswered, and the others are asked and answer;
+// out of reach for two parts in a row, the parts after them are not asked.
+func TestPartOutOfReachAsksTheNext(t *testing.T) {
+	t.Setenv("WORKLINE_RETRY_PAUSE", "0")
+	for _, c := range []struct {
+		down     []string
+		asked    int
+		answered []string
+		notAsked []string
+	}{
+		{[]string{"reader-2"}, 4, []string{"reader-1", "reader-3", "reader-4"}, nil},
+		{[]string{"reader-2", "reader-3"}, 3, []string{"reader-1"}, []string{"reader-4"}},
+		{[]string{"reader-1", "reader-3"}, 4, []string{"reader-2", "reader-4"}, nil},
+	} {
+		runDir := t.TempDir()
+		tasks := partsOf(t, runDir, "reader-1", "reader-2", "reader-3", "reader-4")
+		ag := &partReader{down: c.down}
+		if err := askParts(readerRole(), Options{}, ag, runDir, tasks, &Result{}); err != nil {
+			t.Fatal(err)
+		}
+		if len(ag.asked) != c.asked {
+			t.Errorf("down %q: asked %q, want %d calls", c.down, ag.asked, c.asked)
+		}
+		for _, name := range c.answered {
+			if _, err := os.Stat(filepath.Join(runDir, "in", "parts", name, "answer.yaml")); err != nil {
+				t.Errorf("down %q: %s %v, want its answer", c.down, name, err)
+			}
+		}
+		for _, name := range c.down {
+			if why, err := os.ReadFile(filepath.Join(runDir, "in", "parts", name, "unanswered")); err != nil || !strings.HasPrefix(string(why), "unavailable: ") || strings.Contains(string(why), "not asked") {
+				t.Errorf("down %q: %s unanswered %q (%v), want it asked and out of reach", c.down, name, why, err)
+			}
+		}
+		for _, name := range c.notAsked {
+			if why, err := os.ReadFile(filepath.Join(runDir, "in", "parts", name, "unanswered")); err != nil || !strings.Contains(string(why), "not asked: ") {
+				t.Errorf("down %q: %s unanswered %q (%v), want it not asked", c.down, name, why, err)
+			}
+		}
+	}
+}

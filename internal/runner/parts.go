@@ -34,7 +34,9 @@ import (
 // intentions. Once its first part is asked, neither the run's
 // ai-max-tokens nor its ai-max-seconds refuses or cuts the others, each
 // asked within its own model.timeout: a spend cap never leaves a task half
-// read, and what each part spent and waited is counted as any call's.
+// read, and what each part spent and waited is counted as any call's. One
+// part out of reach leaves the next asked, its own retry in; two in a row,
+// the agent is taken as gone, and the parts after them are not asked.
 func askParts(r *role.Role, o Options, ag agent.Agent, runDir string, tasks []string, res *Result) error {
 	if ag == nil {
 		return nil
@@ -45,7 +47,8 @@ func askParts(r *role.Role, o Options, ag agent.Agent, runDir string, tasks []st
 	asLens.Intentions = r.PartAnswers()
 	gone := "" // the agent could not be reached: the other parts would fail the same
 	goneKind := ""
-	begun := map[string]bool{} // the tasks asked in parts whose first part was asked
+	begun := map[string]bool{}   // the tasks asked in parts whose first part was asked
+	outInRow := map[string]int{} // a task's parts in a row its agent was out of reach for
 	for _, task := range tasks {
 		name := filepath.Base(filepath.Dir(task))
 		asked, whole := asLens, partTask(r, task)
@@ -112,6 +115,9 @@ func askParts(r *role.Role, o Options, ag agent.Agent, runDir string, tasks []st
 				Message: "the answer to this part did not read (" + why + "): asked for again once, with what the reader said"})
 			err = ask()
 		}
+		if err == nil || errors.Is(err, agent.ErrInvalidOutput) {
+			outInRow[whole] = 0 // the agent answered
+		}
 		invalid := func() string { // an answer unread: both parse errors are said, when asked twice
 			if firstWhy != "" {
 				return err.Error() + " (first answer: " + firstWhy + ")"
@@ -128,8 +134,11 @@ func askParts(r *role.Role, o Options, ag agent.Agent, runDir string, tasks []st
 			if errors.Is(err, errTokensSpent) || errors.Is(err, errTimeSpent) {
 				kind = "spent"
 			}
+			unanswered(kind, err.Error())
+			if outInRow[whole]++; whole != "" && begun[whole] && outInRow[whole] < 2 {
+				continue // a passing failure, this part's alone: the next is asked
+			}
 			gone, goneKind = err.Error(), kind
-			unanswered(kind, gone)
 			continue
 		case errors.Is(err, agent.ErrInvalidOutput) && claims:
 			// One item written wrong spoils the whole list for a YAML
