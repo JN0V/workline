@@ -139,13 +139,15 @@ func (f File) givenPieces() int {
 
 // Pick is what a role is given.
 type Pick struct {
-	Files   []File   // the code, then the test, in order
-	Many    []string // names with more definitions than given: "`f` (9 definitions, 2 given)"
-	Linked  []string // one step away, as paths: "`a.h` (included)"
-	Left    int      // the budget left
-	Kept    int      // the lines kept for the test, the code filling the budget
-	Unshown []string // names whose other places were past usesMax or the budget: "`f` (4 more places)"
-	Short   bool     // something named was cut or left out, past the budget
+	Files    []File   // the code, then the test, in order
+	Many     []string // names with more definitions than given: "`f` (9 definitions, 2 given)"
+	Linked   []string // one step away, as paths: "`a.h` (included)"
+	Left     int      // the budget left
+	Kept     int      // the lines kept for the test, the code filling the budget
+	Unshown  []string // names whose other places were past usesMax or the budget: "`f` (4 more places)"
+	Unnamed  []string // files the text names past namedMax, none of them given
+	Uncalled []string // functions a definition given calls, past callsMax: "`g`, called by `f`"
+	Short    bool     // something named was cut or left out, past the budget
 
 	byLines, byBytes bool // which bound cut it: Ask.Budget's lines, Ask.Bytes
 	Ask              Ask
@@ -335,12 +337,17 @@ func clean(a Ask) Ask {
 func (p *Picker) Tracked(f string) bool { return p.tracked[f] }
 
 // namedFiles are the files an ask names: outright, then in its text, a
-// file named alone (`csv.go`) when one file of the commit has that name.
-func (p *Picker) namedFiles(a Ask) []string {
-	var named []string
+// file named alone (`csv.go`) when one file of the commit has that name;
+// past namedMax, the others named in past, none given.
+func (p *Picker) namedFiles(a Ask) (named, past []string) {
 	add := func(f string) {
-		if f != "" && !slices.Contains(a.Skip, f) && !slices.Contains(named, f) && len(named) < namedMax && p.tracked[f] && len(p.Lines(f)) > 0 {
+		if f == "" || slices.Contains(a.Skip, f) || slices.Contains(named, f) || slices.Contains(past, f) || !p.tracked[f] || len(p.Lines(f)) == 0 {
+			return
+		}
+		if len(named) < namedMax {
 			named = append(named, f)
+		} else {
+			past = append(past, f)
 		}
 	}
 	// Each word's files in turn: two folders named share the bound, the
@@ -358,7 +365,7 @@ func (p *Picker) namedFiles(a Ask) []string {
 			add(f)
 		}
 	}
-	return named
+	return named, past
 }
 
 // inTurn are lists' items taken in turn, each list's first, then each
@@ -412,7 +419,7 @@ func (p *Picker) defines(h hit, name string, pats map[*codenav.Language]*regexp.
 // no line planned.
 func (p *Picker) Where(a Ask) []string {
 	a = clean(a)
-	out := p.namedFiles(a)
+	out, _ := p.namedFiles(a) // what it is about: the files past namedMax not looked at
 	names := p.codeNames(a.Text)
 	hits := p.grep(names)
 	for _, n := range names {
@@ -447,7 +454,8 @@ func (p *Picker) Pick(a Ask) Pick {
 		return byPath[f]
 	}
 	skip := func(f string) bool { return slices.Contains(a.Skip, f) }
-	named := p.namedFiles(a)
+	named, pastNamed := p.namedFiles(a)
+	pk.Unnamed = pastNamed
 	for _, f := range named {
 		file(f).Named = true
 	}
@@ -730,6 +738,11 @@ func (p *Picker) Pick(a Ask) Pick {
 			slices.SortStableFunc(callees, func(x, y codenav.Func) int { return (y.To - y.From) - (x.To - x.From) })
 			for _, g := range callees[:min(len(callees), callsMax)] {
 				wants = append(wants, want{w.file, g.From, g.To, fmt.Sprintf("`%s`, called by `%s`", g.Name, n), false})
+			}
+			for _, g := range callees[min(len(callees), callsMax):] {
+				if c := fmt.Sprintf("`%s`, called by `%s`", g.Name, n); !slices.Contains(pk.Uncalled, c) {
+					pk.Uncalled = append(pk.Uncalled, c)
+				}
 			}
 		}
 	}

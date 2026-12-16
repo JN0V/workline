@@ -150,6 +150,9 @@ A binary file gives nothing: no line, and `logo.png` names neither
   is named past the budget; files named with nothing given, by size.
 - **Counted, not shown**: definitions past the caps, other places
   naming a name.
+- **Named, not shown**: the files the text names past the twelve it
+  gives, and the functions a definition calls past the three given of
+  each, by name.
 - **One step away, as paths**: the files the code, the declarations
   and the test given include or import, not given (the table of
   [imports.go](../../internal/checks/codepick/imports.go): C and C++, Python,
