@@ -110,8 +110,9 @@ in [tests/evaluation/cases/product-owner](../../../tests/evaluation/cases/produc
   `summary-in-plain-words`.
 - **What the trial's first week showed**: a proposal mails once,
   `proposal-on-a-*-posted-*`, `proposal-update-posts-nothing`; a run
-  reads what fits its budget, `reads-what-fits-the-budget`,
-  `over-budget-*`; drafts from an earlier run labelled a few at a time,
+  past its budget reads all its issues in parts,
+  `reads-all-its-issues-in-parts`, `over-budget-read-in-parts-not-applied`,
+  `over-budget-applied-records-the-issue-read`; drafts from an earlier run labelled a few at a time,
   `proposals-labelled-within-the-cap`, `proposals-held-labelled-later`;
   a question left for a later run asked the night after,
   `ask-left-for-later-*`, `capped-ask-*`; past an act's number, the

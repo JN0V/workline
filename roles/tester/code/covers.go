@@ -248,7 +248,8 @@ var answerMends = map[string]bool{"scenario-without-test": true, "covers-unreada
 // on which test covers which scenario: asked again once, then never a
 // block (principle 15, a guess may only pass; ADR-0078's 2026-12-13
 // amendment, decision 16): the Draft opens, each such scenario listed as
-// not declared, for the reviewer's tests lens.
+// not declared, for the person who accepts the pull request that builds
+// it.
 var coversRules = map[string]bool{"scenario-without-test": true, "covers-unreadable": true, "covers-unknown-scenario": true, "covers-empty": true,
 	"declared-test-missing": true, "declared-test-ambiguous": true}
 

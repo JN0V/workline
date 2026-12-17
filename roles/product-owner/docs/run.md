@@ -65,13 +65,13 @@ Else a share of the open issues (`issues-per-run`), in this order:
 
 Past `proposals-weigh-at` issues waiting on you, every issue is still
 read: the role is told how many wait, and proposes only what it judges
-you must decide now. The share stops where the prompt would pass the role's context
-budget: the issues left out are said in the summary and read first at
-the next run. The issues due past `issues-per-run` are said there too,
-by number.
+you must decide now. No issue is left out for the role's context budget:
+past it, the task is read in parts, one answer on the whole, and the
+summary says so. The issues due past `issues-per-run` are said there
+too, by number.
 
-- A night whose agent was not asked says so, and takes no issue as read
-  ([#427](https://github.com/JN0V/workline/issues/427)).
+- A night whose agent was not reached, or whose answer was not read,
+  says so, and takes no issue as read.
 - The role's own comment is told by its hidden mark, never by who posted
   it: it may run with your token.
 - One whose hidden record does not read holds its issue, a warning each

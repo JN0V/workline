@@ -9,10 +9,10 @@ about: >
 given:
   repo: tested
   setup:
-    - "mkdir -p src && awk 'BEGIN { printf \"# \"; for (i = 1; i <= 2000; i++) printf \"%050d\", i; printf \"\\n\" }' > src/wide.sh && git add src && git commit -qm 'src' && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+    - "mkdir -p src && echo '# a wide file' > src/wide.sh && git add src && git commit -qm 'src' && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
   env: {WORKLINE_CLOCK: "2026-11-05T08:00:00Z"}
   config:
-    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}", ai-max-tokens: 1000}}}
     routing: {events: {issue: [product-owner, tester]}}
   forge:
     issues:
@@ -22,7 +22,7 @@ given:
         author: ann
         insider: true
         body: "## Need\n\nI want to multiply.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n\n---\n\n## Scope\n\n- `src/wide.sh`\n"
-run: {route: reconcile, open-merge-request: true, ai: "cmd:sh $FIXTURES/agents/size-narrowed.sh missing.sh", then: again}
+run: {route: reconcile, open-merge-request: true, ai: "cmd:sh $FIXTURES/agents/past-its-cap.sh tester size-narrowed.sh missing.sh", then: again}
 expect:
   findings:
     - {rule: state-revisit, level: info, where: "#3", message: "the tester's run on it crossed its size"}

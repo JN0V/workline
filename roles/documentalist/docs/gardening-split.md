@@ -5,7 +5,6 @@ sources:
   - roles/documentalist/code/split.go#splitCandidates
   - roles/documentalist/code/records.go#isHistory
   - roles/documentalist/code/records.go#historyStems
-  - roles/documentalist/code/split.go#tooLargeToRewrite
   - roles/documentalist/code/split.go#inbound
   - roles/documentalist/code/split.go#writeSplitTask
   - roles/documentalist/code/split.go#judgeSplit
@@ -52,9 +51,9 @@ point, a section): split it into linked pages, as a person would.
   [reader's](reader.md) (`in/then`, `budget`). Suspect docs do not
   starve it, but the round is dropped once `ai-max-tokens` is spent, or
   while `max-open-merge-requests` of its merge requests wait.
-- A doc whose task would not fit the role's context budget is not given
-  to the agent (`too-large-to-split`): a person moves its parts out, and
-  the next doc over its budget is split.
+- A doc is given to the agent however large: a task past the role's
+  context budget is read in parts by the engine, then the agent answers
+  once on the whole.
 - A history doc — a changelog, a decision record, a tried or research
   record — is never the task: moving its parts away rewrites the record;
   its budget stays reported, for a person.
@@ -96,7 +95,6 @@ The judge refuses a split patch when:
   the next night, a stub left each time;
 - a MUST or SHOULD is lost;
 - a new page is not linked from the doc (`not-linked`);
-- the budget problem it was for remains (`still-over-budget`);
 - it brings a budget problem the docs did not have, or makes one bigger
   (`patch-introduces`) — a part over its budget already, moved whole into
   a new page, its text word for word, is the same problem moved, not a
@@ -104,6 +102,11 @@ The judge refuses a split patch when:
   (`patch-introduces`, [reader checks](checks-docs.md#docs-for-their-reader)),
   counted together: a line moved takes its problem with it; or a link
   left pointing at a part that moved (`dead-link`).
+
+A split leaving the doc still over the budget it was for is not refused
+for that: what to move is the agent's judgement. It is applied, the
+problem stays reported with its size once split, and the next gardening
+asks again.
 
 A split or dedupe hunk quoting a doc wrong is placed as for a
 suspect doc ([hunks](judge-hunks.md#hunks-that-misquote-the-doc)); one

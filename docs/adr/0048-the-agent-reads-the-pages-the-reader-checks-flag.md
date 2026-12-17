@@ -34,9 +34,11 @@
   The project's `schedule` sets how often.
 - **What it holds**: only pages the reader checks flagged — a page only
   out of reach is fixed on another page, and is not read for that —, at
-  most `reader.agent-pages` (4) a run within one task's characters
-  (40,000). The rest wait for a later run, said on their findings; a page
-  too large alone for a task is said (`too-large-to-read`).
+  most `reader.agent-pages` (4) a run, whatever their size: a task past
+  the role's context budget is read in parts. The rest wait for a later
+  run, said on their findings.
+  *Amended 2026-12-16: the owner's decision that a size never refuses
+  nor blocks on its own; a task past the budget is read in parts.*
 - **What the agent answers**: per page, a `claim` for each passage a
   reader would miss or skip, quoting it, and one `patch`.
 - **How it lands**: a merge request of its own, `reader-<first page>`,

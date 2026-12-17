@@ -143,13 +143,6 @@ func draftsHeld(is forge.Issue, labeled string, comments []string, notes []forge
 	if _, cleared := record.SpecCleared(is, comments); cleared {
 		return true, false
 	}
-	if rule, _ := record.SpecHold(is, comments); rule == record.SpecOverBudget {
-		// Its review could not be asked on this body, over the reviewer's
-		// budget (#2296): no review comes on it, the product owner has
-		// nothing to read; held as drafts the review cleared, never woken
-		// again and again with no agent call.
-		return true, false
-	}
 	return false, specWaits(is, comments)
 }
 

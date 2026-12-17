@@ -1,0 +1,19 @@
+case: documentalist/condense-still-over-its-budget-applied
+about: "A split that leaves the doc still over the budget it was for is not refused for that: what to move is the agent's judgement. It is applied, and the budget problem stays reported, with its size once split, for the next gardening to ask again."
+given:
+  repo: untidy
+  # no repeated passage: merging one would come before condensing
+  setup: ["git rm -q docs/faq.md && git commit -qm 'docs: drop the faq'"]
+  # the fixture's budgets, its doc lines one under what the split leaves
+  config: {roles: {documentalist: {settings: {budgets: {doc-lines: 8, section-words: 30, page-words: 3, folder-lines: 30, root-agent-file-lines: 5}}}}}
+run: {role: documentalist, event: schedule, ai: "fake:condense-moves-a-part"}
+expect:
+  status: pass
+  agent-calls: 1
+  calls: [{task: split}]
+  applied: [patch]
+  findings: [{rule: doc-too-long, where: docs/sessions.md, message: "split in this run, as the agent judged it; once applied, still:"}]
+  no-findings: [{rule: still-over-budget}]
+  files:
+    docs/cards/signing-out.md: {contains: "Signing out ends the session."}
+    docs/sessions.md: {contains: "(cards/signing-out.md)"}

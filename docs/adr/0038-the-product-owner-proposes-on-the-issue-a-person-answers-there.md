@@ -415,10 +415,12 @@ person, none answered.
 - **A run reads what fits** ([#427](https://github.com/JN0V/workline/issues/427)).
   Fifteen issues a night made a task over the role's context budget:
   four nights, no agent asked, the summary saying the issues were read.
-  Now the task holds as many issues as its prompt fits, the others read
-  first the night after; a night whose agent was not asked takes no
-  issue as read and says so. The budget and `issues-per-run` are
-  unchanged.
+  Now the task holds its `issues-per-run` issues, read in parts past
+  the budget, one answer on the whole; a night whose agent's answer was
+  not read takes no issue as read and says so. The budget and
+  `issues-per-run` are unchanged.
+  *Amended 2026-12-16: the owner's decision that a size never refuses
+  nor blocks on its own; a task past the budget is read in parts.*
 - **The cap holds the label too** ([#428](https://github.com/JN0V/workline/issues/428)).
   Upgrading from the report, one night labelled 15 issues, past
   `proposals-weigh-at` (10), its summary counting 1; the role then read
