@@ -48,10 +48,8 @@ const SpecTop = " top"
 // state does, read by meaning (ADR-0039). Each heading is escaped as a
 // URL's query escapes a value: words, spaces, a comma or a "-->" read back
 // whole, and a heading of letters only is written as it always was, so a
-// record written before reads the same. An `over=` a record once held (a
-// body whose review was not asked, over the reviewer's context budget)
-// is read and dropped: such a spec is read in parts now, asked again.
-var specRecord = regexp.MustCompile(`<!-- workline:spec-review body=([0-9a-f]*) round=(\d+) open=(\d+) in=([A-Za-z0-9%+._~,-]*)( over=[0-9a-f]+)?( stopped)? -->`)
+// record written before reads the same.
+var specRecord = regexp.MustCompile(`<!-- workline:spec-review body=([0-9a-f]*) round=(\d+) open=(\d+) in=([A-Za-z0-9%+._~,-]*)( stopped)? -->`)
 
 // String is the record as the comment hides it.
 func (r SpecReview) String() string {
@@ -80,7 +78,7 @@ func ReadSpecReview(comments []string) (*SpecReview, error) {
 		if m == nil {
 			return nil, UnreadRecord(comments[i], specOpening)
 		}
-		r := &SpecReview{Body: m[1], Stopped: m[6] != ""}
+		r := &SpecReview{Body: m[1], Stopped: m[5] != ""}
 		r.Round, _ = strconv.Atoi(m[2])
 		r.Open, _ = strconv.Atoi(m[3])
 		for _, h := range strings.Split(m[4], ",") {
