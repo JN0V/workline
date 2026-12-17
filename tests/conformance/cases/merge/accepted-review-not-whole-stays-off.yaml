@@ -1,5 +1,5 @@
 case: merge/accepted-review-not-whole-stays-off
-about: "A plain yes is no reading (#1107): a pull request past the reviewer's `parts-max`, labelled `workline:accepted` only — as a saved filter puts it in bulk. Its review is not whole, and the label does not say a person read it whole: the head is marked not accepted, auto-merge stays off, and the summary names `review-not-whole` and the label that takes it (ADR-0042)."
+about: "A plain yes is no reading (#1107): a pull request whose review is not whole (a part of the change no agent read), labelled `workline:accepted` only — as a saved filter puts it in bulk. Its review is not whole, and the label does not say a person read it whole: the head is marked not accepted, auto-merge stays off, and the summary names `review-not-whole` and the label that takes it (ADR-0042)."
 given:
   repo: documented
   config: {merge: {autonomy: cautious}}
@@ -8,7 +8,7 @@ given:
     - "git checkout -qb feat/sessions && sed -i 's/3600/7200/' src/auth/token.go && git commit -qam 'feat(auth): keep users signed in for two hours' && git push -q origin feat/sessions && git checkout -q main"
   forge:
     statuses:
-      - {commit: "feat/sessions", name: workline/verdict, state: failure, description: "short: [review-not-whole] its review falls short (review-not-whole): the change would take 4 parts, each within the role's context budget and diff-lines-max, past parts-max (2)", by: workline-bot}
+      - {commit: "feat/sessions", name: workline/verdict, state: failure, description: "short: [review-not-whole] its review falls short (review-not-whole): part 2 of 4 of the change was read by no agent", by: workline-bot}
     merge-requests:
       - id: 7
         branch: feat/sessions

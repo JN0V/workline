@@ -1,0 +1,29 @@
+case: reviewer/reader-hold-stands-in-a-part-unread
+about: "A hold in a part no agent read stands (the reader's findings block, `ai-findings: block`): the large move of reader-move-past-one-call-read-in-parts, read in two parts, the second holding `calc/table_c.go`. The first run's reader holds on `calc/table_c.go:3`. A commit is pushed; on the second run the second part gets no answer that reads, asked again once. The hold is not read again, so it stands: the verdict blocks on it, beside `review-not-whole`."
+given:
+  repo: reviewed
+  setup:
+    - "git checkout -q main && (echo 'package calc'; echo; for i in $(seq 1 2000); do printf 'var table%04d = \"a value kept in the table, moved\"\\n' $i; done) > calc/table.go && git add calc && git commit -qm 'feat: a table' && git checkout -q feature && git merge -q main"
+    - "for p in a:3:669 b:670:1336 c:1337:2002; do n=${p%%:*}; r=${p#*:}; (echo 'package calc'; echo; sed -n \"${r%:*},${r#*:}p\" calc/table.go) > calc/table_$n.go; done && git rm -q calc/table.go && git add calc && git commit -qm 'refactor: split the table in three files'"
+  config: {roles: {reviewer: {settings: {ai-findings: block}}}}
+  forge:
+    issues: []
+    merge-requests: [{id: 5, labels: [], comments: []}]
+run:
+  role: reviewer
+  event: merge-request
+  input: {range: main..HEAD}
+  target: {merge-request: 5}
+  ai: "fake:reader-blocks-on-the-second-part"
+  then: again
+  again-after: ["echo '// Package calc computes.' >> calc/calc.go && git commit -qam 'docs: say what calc is'"]
+  again-ai: "fake:reader-second-part-unread"
+expect:
+  status: block
+  again-status: block
+  findings:
+    - {rule: verifier, where: "calc/table_c.go:3"}
+  again-findings:
+    - {rule: verifier, where: "calc/table_c.go:3"}
+    - {rule: review-not-whole, level: warn, message: "part 2 of 2 of the change, "}
+    - {rule: review-not-whole, level: warn, message: "calc/table_c.go"}

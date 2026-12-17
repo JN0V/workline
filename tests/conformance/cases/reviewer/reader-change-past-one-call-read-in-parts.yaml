@@ -1,0 +1,23 @@
+case: reviewer/reader-change-past-one-call-read-in-parts
+about: "A change under size-indicator-lines (1,500 lines) but past what one call of the reviewer's agent holds: one new file of 1,400 lines of 120 characters. Nothing is said of its size; the reader reads it in two parts, the file cut between its lines, each piece under its own hunk header, every line read: no `review-not-whole`, never a run that asks nobody (#2805)."
+given:
+  repo: reviewed
+  setup:
+    - "(echo 'package calc'; echo; for i in $(seq 1 1398); do printf 'var v%04d = \"%0108d\"\\n' $i $i; done) > calc/wide.go && git add calc && git commit -qm 'feat: a wide table'"
+  forge:
+    issues: []
+    merge-requests: [{id: 5, labels: [], comments: []}]
+run: {role: reviewer, event: merge-request, input: {range: main..HEAD}, target: {merge-request: 5}, ai: "fake:reader-blocks-nothing"}
+expect:
+  status: pass
+  agent-calls: 2
+  summary: "the reader, in 2 parts: 0 blocking, 0 warnings"
+  no-findings:
+    - {rule: change-size}
+    - {rule: review-not-whole}
+  run-files:
+    in/parts/reader-1/task.md:
+      contains: ["This is part 1 of 2", "@@ -0,0 +1,", "+var v0001 = "]
+      not-contains: ["The other parts' files:"]
+    in/parts/reader-2/task.md:
+      contains: ["This is part 2 of 2", "+var v1398 = "]

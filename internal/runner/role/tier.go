@@ -18,8 +18,9 @@ import (
 const SizeFactorEnv = "WORKLINE_SIZE_FACTOR"
 
 // TieredSettings are the settings a size tier multiplies: what a run may
-// spend, and how much code or change it is given at once.
-var TieredSettings = []string{"ai-max-tokens", "code-lines-max", "code-bytes-max", "diff-lines-max"}
+// spend, how much code it is given at once, and the size past which a
+// change's size is questioned.
+var TieredSettings = []string{"ai-max-tokens", "code-lines-max", "code-bytes-max", "size-indicator-lines"}
 
 // SizeFactor is the factor the engine gave this process's run: 1 when
 // none, or one that does not read.

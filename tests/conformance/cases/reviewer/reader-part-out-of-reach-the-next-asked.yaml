@@ -1,0 +1,25 @@
+case: reviewer/reader-part-out-of-reach-the-next-asked
+about: "One part out of reach leaves the others read: the blob of reader-line-longer-than-a-part-read-in-pieces, read in 4 parts, the agent's provider overloaded on every call of the second part. That part is asked again once, after the pause, then said unread; the third and fourth are asked all the same and answer. `review-not-whole` names the second part alone; only two parts in a row out of reach stop the reading."
+given:
+  repo: reviewed
+  setup:
+    - "(echo 'package calc'; echo; printf 'var blob = \"%s\"\\n' \"$(head -c 300000 /dev/zero | tr '\\0' 'a')\") > calc/blob.go && git add calc && git commit -qm 'feat: an embedded blob'"
+  env: {READER_PARTS_DOWN: "2", WORKLINE_RETRY_PAUSE: "0"}
+  forge:
+    issues: []
+    merge-requests: [{id: 5, labels: [], comments: []}]
+run: {role: reviewer, event: merge-request, input: {range: main..HEAD}, target: {merge-request: 5}, ai: "cmd:sh $FIXTURES/agents/reader-in-parts.sh"}
+expect:
+  status: pass
+  agent-calls: 5  # parts 1, 3 and 4; part 2 asked again once
+  summary: "the reader, in 4 parts (1 part unread): 0 blocking, 0 warnings"
+  findings:
+    - {rule: agent-asked-again, where: reader-2}
+    - {rule: part-unanswered, where: reader-2}
+    - {rule: review-not-whole, level: warn, message: "part 2 of 4 of the change, 1 changed line in calc/blob.go, was read by no agent: unavailable: "}
+  no-findings:
+    - {rule: part-unanswered, where: reader-1}
+    - {rule: part-unanswered, where: reader-3}
+    - {rule: part-unanswered, where: reader-4}
+    - {rule: review-not-whole, message: "part 3 of 4"}
+    - {rule: review-not-whole, message: "part 4 of 4"}

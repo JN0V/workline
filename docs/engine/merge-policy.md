@@ -50,9 +50,11 @@ merge: {autonomy: cautious}   # off unless set: no auto-merge is touched
   - the line passed on that head, every step that needs an agent answered
     by one, whole. With no agent, every review falls short: nothing is
     turned on where the reviewer runs.
-  - **Too large for the reviewer** (`review-not-whole`): read it whole,
-    then put `workline:accepted-whole`, a yes that takes that review; a
-    red check still holds.
+  - **Not read whole by the reviewer** (`review-not-whole`: a part of the
+    change no agent read, its files named; never for its size alone):
+    re-run the review's check on the head, or read those files, then
+    put `workline:accepted-whole`, a yes that
+    takes that review; a red check still holds.
   - **The verdict's run only**: the reviewer's lenses that only warn read
     apart, after or beside it. Their findings, and one of them failing,
     may post after the verdict, and after the merge: read their comment

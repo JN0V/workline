@@ -39,7 +39,7 @@ Part of [a run on code](run.md): step 4, what each lens reads and answers.
     the lines the change removes aside ([#2491](https://github.com/JN0V/workline/issues/2491)); the others by the change's hunks, each
     widened to the block around it, found by indentation, up to a quarter
     of `code-lines-max` ([#1334](https://github.com/JN0V/workline/issues/1334)). A change
-    past one call (the budget, `diff-lines-max`): [in parts](parts.md).
+    past one call (the budget): [in parts](parts.md).
   - each cut past one of these settings is said in the run, with the
     setting that raises it (`input-cut`).
 
@@ -108,7 +108,7 @@ Part of [a run on code](run.md): step 4, what each lens reads and answers.
   never an item of its own.
 - **The diff alone** (`diff-alone`, off,
   [#126](https://github.com/JN0V/workline/issues/126)): a call of its own,
-  given the change only (`git diff -U3`, up to `diff-lines-max`), not the
+  given the change only (`git diff -U3`), not the
   files, the messages nor the issue: what the change says by itself.
   - Its findings are quoted, judged and routed as a lens's.
   - `--lenses diff-alone` asks it alone, whatever the setting.

@@ -30,14 +30,13 @@ flowchart LR
 - **One agent call**, the task `verify` on the frontier tier (Opus with
   `claude`), 20 minutes at most, never asked twice in a run
   ([tasks/verify.md](../prompts/tasks/verify.md)).
-- **Shown**: the change (up to `diff-lines-max` lines, and what the
-  context budget leaves; past that, the files not shown are named and
-  the review says it may not be whole), what its author says, the issues
-  it closes, what the people of the project said on those issues and on
-  the merge request (the latest marked; workline's own and a bot's left
-  out), and the other roles' answers, each a role's word, never a
-  person's. The files `ignore` keeps out of the diff are named, not
-  shown.
+- **Shown**: the whole change, [in parts](parts.md) when it does not fit
+  one call, each part a call of its own; what its author says, the
+  issues it closes, what the people of the project said on those issues
+  and on the merge request (the latest marked; workline's own and a
+  bot's left out), and the other roles' answers, each a role's word,
+  never a person's. The files `ignore` keeps out of the diff are named,
+  not shown.
 - **What is cut is said to you too**: past `issue-lines-max` or
   `testimony-lines-max`, the review says what was cut, from how many
   lines to how many, and the setting that raises it; the whole is on

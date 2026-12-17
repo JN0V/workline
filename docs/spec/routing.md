@@ -555,7 +555,7 @@ whose result moves the issue to the next. The table is the routing's
   `workline:size/x-large` (×4), a person's label only. Every step on the
   issue is given it (input `size-tier`, `size-tier` said), and every size
   target of its run multiplied: `context.budget`, `ai-max-tokens`,
-  `code-lines-max`, `code-bytes-max`, `diff-lines-max`; `workline size`
+  `code-lines-max`, `code-bytes-max`, `size-indicator-lines`; `workline size`
   measures the issue against its normal times the tier.
 - **The per-issue backstop**
   ([ADR-0064, §5](../adr/0064-size-is-a-target-not-a-wall.md#5-the-hard-backstop);

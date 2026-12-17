@@ -1,0 +1,25 @@
+case: reviewer/reader-move-past-one-call-read-in-parts
+about: "A large refactor that only moves code: a file of 2,000 lines split in three, 4,000 lines changed, past what one call of the reviewer's agent holds. The reader reads it whole, in parts, each its share of the diff and every file named; the review says it was read in parts and asks, holding nothing, whether the change could be split. No `review-not-whole`: nobody is asked to read it by hand."
+given:
+  repo: reviewed
+  setup:
+    - "git checkout -q main && (echo 'package calc'; echo; for i in $(seq 1 2000); do printf 'var table%04d = \"a value kept in the table, moved\"\\n' $i; done) > calc/table.go && git add calc && git commit -qm 'feat: a table' && git checkout -q feature && git merge -q main"
+    - "for p in a:3:669 b:670:1336 c:1337:2002; do n=${p%%:*}; r=${p#*:}; (echo 'package calc'; echo; sed -n \"${r%:*},${r#*:}p\" calc/table.go) > calc/table_$n.go; done && git rm -q calc/table.go && git add calc && git commit -qm 'refactor: split the table in three files'"
+  forge:
+    issues: []
+    merge-requests: [{id: 5, labels: [], comments: []}]
+run: {role: reviewer, event: merge-request, input: {range: main..HEAD}, target: {merge-request: 5}, ai: "fake:reader-blocks-nothing"}
+expect:
+  status: pass
+  agent-calls: 2
+  summary: "the reader, in 2 parts: 0 blocking, 0 warnings"
+  findings:
+    - {rule: change-size, level: info, message: "lines changed, past the 1500 at which the reviewer asks: could this change be split"}
+  no-findings:
+    - {rule: review-not-whole}
+    - {rule: part-unanswered}
+  run-files:
+    in/parts/reader-1/task.md:
+      contains: ["This is part 1 of 2", "-var table0001 = ", "The other parts' files:"]
+    in/parts/reader-2/task.md:
+      contains: ["This is part 2 of 2", "+var table2000 = "]

@@ -18,9 +18,10 @@ const tokensSpent = "the run spent its ai-max-tokens"
 
 // spent is what each call of the run used, as the engine kept it
 // (out/calls.jsonl): a lens's part, or a judge's question, each told by the
-// lenses it was for (#147); the one reader's, by its task (#2894). One spec
-// of several a run reads: its own calls only, its parts by their names, its
-// judges by their questions (#433).
+// lenses it was for (#147); the one reader's, by its task (#2894), each of
+// its parts by its name (reader-1). One spec of several a run reads: its
+// own calls only, its parts by their names, its judges by their questions
+// (#433).
 func spent(runDir string, st state, c candidates) []Spent {
 	f, err := os.Open(filepath.Join(runDir, "out", "calls.jsonl"))
 	if err != nil {
@@ -54,6 +55,10 @@ func spent(runDir string, st state, c candidates) []Spent {
 		}
 		if call.For == "" { // the one reader, asked after the review settled
 			out = append(out, Spent{For: "reader", Lenses: verifierLens, Model: call.Model, TokensIn: call.TokensIn, TokensOut: call.TokensOut})
+			continue
+		}
+		if strings.HasPrefix(call.For, "reader-") { // a part of the reader's, the change read in parts
+			out = append(out, Spent{For: call.For, Lenses: verifierLens, Model: call.Model, TokensIn: call.TokensIn, TokensOut: call.TokensOut})
 			continue
 		}
 		s := Spent{For: call.For, Model: call.Model, TokensIn: call.TokensIn, TokensOut: call.TokensOut}

@@ -1,5 +1,5 @@
 case: merge/accepted-whole-keeps-an-agent-due
-about: "A reading is not an agent (#1107): `workline:accepted-whole` takes a review too large for the reviewer's parts, not one no agent made. A pull request whose line passed with no agent (`not-reviewed`) stays off, labelled so: where the project sets an agent, one must answer (ADR-0042)."
+about: "A reading is not an agent (#1107): `workline:accepted-whole` takes a review with a part no agent read, not one no agent made at all. A pull request whose line passed with no agent (`not-reviewed`) stays off, labelled so: where the project sets an agent, one must answer (ADR-0042)."
 given:
   repo: documented
   config: {merge: {autonomy: cautious}}

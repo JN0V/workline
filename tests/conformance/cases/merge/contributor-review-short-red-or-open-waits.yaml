@@ -11,7 +11,7 @@ given:
   forge:
     statuses:
       - {commit: "main", name: workline/merge-read, state: success, description: "reverts read; held:", by: workline-bot}
-      - {commit: "feat/short", name: workline/verdict, state: failure, description: "short: [review-not-whole] its review falls short (review-not-whole): the change is too large for the reviewer's parts", by: workline-bot}
+      - {commit: "feat/short", name: workline/verdict, state: failure, description: "short: [review-not-whole] its review falls short (review-not-whole): part 2 of 4 of the change was read by no agent", by: workline-bot}
       - {commit: "feat/red", name: workline/verdict, state: failure, description: "red: [correctness] the line's verdict on its head is block (reviewer block): correctness", by: workline-bot}
       - {commit: "feat/open", name: workline/verdict, state: success, description: "pass: the line passed, every agent's review whole", by: workline-bot}
     merge-requests:

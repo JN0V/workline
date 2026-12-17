@@ -116,9 +116,10 @@ comment hides a line for each.
   200000 so a large review is judged whole when its judges read
   ([ADR-0045](../../../docs/adr/0045-the-judge-asks-for-the-code-it-needs.md#the-token-budget));
   a run spends what it uses.
-- **Not whole**: a lens not asked, a finding not judged, or a change
-  past `parts-max` (`review-not-whole`), leaves the commits unrecorded,
-  reviewed again next run. Several specs a run: those after the cap are not read, each said
+- **Not whole**: a lens not asked, a finding not judged, or a part of
+  the change no agent read (`review-not-whole`), leaves the commits
+  unrecorded, reviewed again next run. A change's size alone never
+  does: it is read [in parts](parts.md). Several specs a run: those after the cap are not read, each said
   ([a spec on the forge](spec-forge.md)).
 - **Said**: the summary gives the tokens used against the cap; each
   call's, by lens, by judged finding, and the reader's, is in
@@ -126,9 +127,11 @@ comment hides a line for each.
 - **A call**: `context.budget`, 100000 tokens, estimated 711 + 0.82 a
   character before the call
   ([#235](https://github.com/JN0V/workline/issues/235)). A change past it
-  is read in parts, each within it ([in parts](parts.md)); a lens's
-  prompt still larger is read in parts by the engine, one answer on the
-  whole
+  is read in parts, each within it ([in parts](parts.md)): a line
+  longer than a part goes in marked pieces, and what every part holds
+  shrinks first, said (`input-cut`). A size never leaves a part unread.
+  A lens's prompt still larger is read in parts by the engine, one
+  answer on the whole
   ([past the context budget](../../../docs/spec/role-contract.md#past-the-context-budget)).
 
 What a run cost when measured: [research](../../../docs/research/code-review.md#the-reviewers-cost-measured).

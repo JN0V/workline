@@ -761,6 +761,38 @@ func afterProse(lines, kinds []string) ([]byte, []string, bool) {
 	return out, append([]string{fmt.Sprintf("prose before the list, %d line(s), skipped: %q", first, said)}, mended...), true
 }
 
+// BeforeProse reads an answer whose list is followed by prose: the list
+// from its first line, an item of a kind the role writes (`- note:`), to
+// its last line, such an item, a line indented under one, or an empty
+// one; the prose after it said as skipped, and given back, for the role
+// to read what it may hold. Never when the prose holds a key of a kind:
+// it may be a proposal, and is never cut (#1148).
+func BeforeProse(answer string, kinds []string) (list []byte, prose string, mended []string, ok bool) {
+	lines := strings.Split(strings.TrimSpace(strings.ReplaceAll(answer, "\r\n", "\n")), "\n")
+	isKind := func(l string) bool {
+		l = strings.TrimPrefix(strings.TrimSpace(l), "- ")
+		return slices.ContainsFunc(kinds, func(k string) bool { return strings.HasPrefix(l, k+":") })
+	}
+	if len(kinds) == 0 || !strings.HasPrefix(lines[0], "- ") || !isKind(lines[0]) {
+		return nil, "", nil, false
+	}
+	end := 1
+	for end < len(lines) && (strings.TrimSpace(lines[end]) == "" || strings.HasPrefix(lines[end], " ") || strings.HasPrefix(lines[end], "\t") || strings.HasPrefix(lines[end], "- ") && isKind(lines[end])) {
+		end++
+	}
+	after := lines[end:]
+	if len(after) == 0 || slices.ContainsFunc(after, isKind) {
+		return nil, "", nil, false
+	}
+	out, mended, err := proposalsFrom(strings.Join(lines[:end], "\n"), kinds...)
+	if err != nil {
+		return nil, "", nil, false
+	}
+	prose = strings.Join(after, "\n")
+	said := Clip(strings.Join(strings.Fields(prose), " "), 200)
+	return out, prose, append([]string{fmt.Sprintf("prose after the list, %d line(s), skipped: %q", len(after), said)}, mended...), true
+}
+
 // topLevelCovers rewrites each `covers:` block written at the top level of
 // an answer, a mapping or a list of them under it, as the `- covers:`
 // item(s) it means, one an entry, in its place: the answer's other items
