@@ -69,21 +69,3 @@ func TestBodyPartOfWhenAPartIsLeft(t *testing.T) {
 		t.Errorf("other words: %s", b)
 	}
 }
-
-// The estimate is read as the product owner writes a size
-// Given Scopes saying a size "about N lines", a few words between, or none,
-// When the developer reads the estimate,
-// Then it reads N, commas aside; none is 0, nothing measured.
-func TestEstimateInAScope(t *testing.T) {
-	for scope, want := range map[string]int{
-		"- `lib.sh`: about 200 lines of non-test Go.":     200,
-		"About 1,200 new lines, in `core/`.":              1200,
-		"- `a.go`, about 50 lines; `b.go`, about 9 lines": 50,
-		"- `lib.sh`: a `mul` function.":                   0,
-		"about two hundred lines":                         0,
-	} {
-		if got := estimateIn(scope); got != want {
-			t.Errorf("estimateIn(%q) = %d, want %d", scope, got, want)
-		}
-	}
-}

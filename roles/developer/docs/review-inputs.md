@@ -36,6 +36,9 @@ comment.
     before has none to compare: nothing asked.
   - **A person's change only**: the engine's own `Blocked by` line,
     added or rewritten, starts no round.
+  - **An estimate re-planned only**: the number of an "about N lines"
+    rewritten, the product owner asked on a change far past it, starts
+    no round: the pull request goes on as it is.
   - **No event wakes it**: the hourly reconciler starts it, the issue
     saying so.
 - **The reviewer's rules alone** ([#1040](https://github.com/JN0V/workline/issues/1040)):

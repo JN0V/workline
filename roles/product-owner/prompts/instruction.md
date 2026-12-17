@@ -456,8 +456,10 @@ in the same run:
 - **A target misread**: `refine` its Scope to the target meant, named;
   `weigh` with `go: false`: the developer's next round brings the
   change to it.
-- **An estimate wrong**: `refine` its Scope with the new estimate, or
-  `split` it; `weigh` with `go: true`.
+- **An estimate wrong**: `refine` its Scope with the new estimate,
+  its number alone: its pull request goes on as it is, where any other
+  word changed is a change the developer's next round brings to the
+  code. Or `split` it. Then `weigh` with `go: true`.
 - **A person**: `person: true` when your answer would change its Need
   or its Validation, or the role's guess and yours still disagree.
 

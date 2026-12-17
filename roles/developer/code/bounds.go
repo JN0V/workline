@@ -80,7 +80,7 @@ type Bounds struct {
 	// sources for it.
 	Scope []string `json:"scope"`
 	// Estimate: the lines of code, tests apart, its Scope estimates, as
-	// the product owner writes a size (estimateIn); 0 for none.
+	// the product owner writes a size (worktext.Estimate); 0 for none.
 	Estimate int `json:"estimate,omitempty"`
 	// Kind: the issue's kind, as its labels say it; its commits' type.
 	Kind string `json:"kind,omitempty"`
@@ -144,7 +144,7 @@ func readBounds(f forge.Forge, bl forge.Backlog, repo string, is forge.Issue) (B
 	// The Scope's paths and globs, nothing guessed from a name (ADR-0065,
 	// change 2): a hint, a file beyond it listed on the pull request.
 	b := Bounds{Issue: is.ID, Scope: inRepo(scopePaths(is.Body, files), files), Frozen: map[string]int{}, Blobs: map[string]string{},
-		Estimate: estimateIn(worktext.ByMeaning(is.Body)[worktext.Scope].Text)}
+		Estimate: worktext.Estimate(worktext.ByMeaning(is.Body)[worktext.Scope].Text)}
 	for _, sc := range worktext.Scenarios(worktext.ByMeaning(is.Body)[worktext.Validation].Text) {
 		b.Scenarios = append(b.Scenarios, sc.Name)
 	}

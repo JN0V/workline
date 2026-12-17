@@ -307,7 +307,9 @@ whose value is no setting names who sets it (`set-by`)
     `go: false`, said the same way; the developer's next round brings
     the change to it;
   - **re-plan**, a count wrong: `refine` the Scope with a new
-    estimate, or `split`, then `go`;
+    estimate, its number alone, or `split`, then `go`; the developer's
+    mark of the body leaves an estimate's number out
+    (`devmark.BodyMark`), so its pull request goes on with no round;
   - **a person**, an answer that would change the Need or the
     Validation, or two roles still apart: the issue blocked for a
     person, both reasons said.

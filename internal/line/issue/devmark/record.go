@@ -10,6 +10,7 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/record"
 )
@@ -206,11 +207,19 @@ func (a Act) Line() string {
 // it (Act.Body): the line and the developer read a change by it. The
 // engine's own "Blocked by" line (record.BlockedByMarker) is left out:
 // the engine recording what an issue waits on is no change of a
-// person's, and starts no round (#1271).
+// person's, and starts no round (#1271). So are the numbers of its
+// estimates, "about N lines" (worktext.WithoutEstimates): an estimate
+// the product owner re-planned, asked on a count far past, asks no
+// change of the code, and its pull request goes on.
 func BodyMark(body string) string {
+	return Digest(worktext.WithoutEstimates(unblocked(body)))
+}
+
+// unblocked is body without the engine's "Blocked by" line.
+func unblocked(body string) string {
 	lines := strings.Split(body, "\n")
 	lines = slices.DeleteFunc(lines, func(l string) bool { return strings.Contains(l, record.BlockedByMarker) })
-	return Digest(strings.Join(lines, "\n"))
+	return strings.Join(lines, "\n")
 }
 
 // Digest is the short digest of a text, its spaces around trimmed.
@@ -221,9 +230,10 @@ func Digest(text string) string {
 
 // BodyChanged says whether body is not the one mark, a record's
 // BodyMark, was kept of. A record from before the engine's line was left
-// out kept the whole body's digest: read as the same body too.
+// out kept the whole body's digest, and one from before its estimates
+// were, its digest with them: either read as the same body too.
 func BodyChanged(mark, body string) bool {
-	return mark != BodyMark(body) && mark != Digest(body)
+	return mark != BodyMark(body) && mark != Digest(unblocked(body)) && mark != Digest(body)
 }
 
 // ReadAct reads a pick's record from a comment of the developer's.

@@ -11,7 +11,6 @@ import (
 	"fmt"
 	"path"
 	"path/filepath"
-	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -499,22 +498,6 @@ func described(runDir, repo string, b Bounds, r round, a devmark.Act, n int, pus
 	desc := withPerson(describe(a, isReady(a), Subjects{Note: sub.Note}, h, a.Left), a, r.Description)
 	mr["body"], mr["describe"] = desc, true
 	return a.Written(desc)
-}
-
-// estimateWords is a size as the product owner writes it in a Scope,
-// "about N lines", a few words between allowed ("about 200 lines of
-// non-test Go", "about 50 new lines").
-var estimateWords = regexp.MustCompile(`(?i)\babout\s+([0-9][0-9,]*)\s+(?:[a-z-]+\s+){0,2}?lines\b`)
-
-// estimateIn is the lines of code, tests apart, a Scope estimates: the
-// first size it gives (estimateWords); 0 for none, nothing measured.
-func estimateIn(scope string) int {
-	m := estimateWords.FindStringSubmatch(scope)
-	if m == nil {
-		return 0
-	}
-	n, _ := strconv.Atoi(strings.ReplaceAll(m[1], ",", ""))
-	return n
 }
 
 // patchStats is git's count of the lines a patch adds and removes, by

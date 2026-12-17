@@ -84,7 +84,7 @@ func overrunStep(res *Result, cfg *routing.Config, rec Record, had bool, s routi
 	scope := worktext.Name(worktext.Scope)
 	question := fmt.Sprintf("The line asks you on #%d: %s. Whoever set the count is asked: was the target misread, or the count wrong? "+
 		"Read the issue, its pull request and the agent's guess. A target misread: `refine` its %s to the target, named; "+
-		"a wrong estimate: `refine` its %[3]s with the new one, or `split` it. "+
+		"a wrong estimate: `refine` its %[3]s with the new one, its number alone, so that its pull request goes on as it is, or `split` it. "+
 		"An answer that would change its %s or its %s, or two roles that still disagree, is a person's. ",
 		is.ID, crossed, scope, worktext.Name(worktext.Need), worktext.Name(worktext.Validation)) +
 		weighAsk("the size fits, or the estimate was wrong and you wrote the new one or the split: your reason is said on the issue and on its pull request, and nothing waits on it",

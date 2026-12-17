@@ -3592,7 +3592,7 @@ fact	internal/line/states/judged.go	judgedBlocked	"%s; the %s weighed it: a pers
 fact	internal/line/states/judged.go	hopsJudged	"%s; %s's run weighing it ended %s: a person does"
 fact	internal/line/states/judged.go	hopsJudged	"%s's run weighing it decided nothing (%s): nothing moved, the line weighs it again at its next run"
 question	internal/line/states/overrun.go	overrunStep	"the target was misread and you narrowed its "
-question	internal/line/states/overrun.go	overrunStep	"a wrong estimate: `refine` its %[3]s with the new one, or `split` it. "
+question	internal/line/states/overrun.go	overrunStep	"a wrong estimate: `refine` its %[3]s with the new one, its number alone, so that its pull request goes on as it is, or `split` it. "
 question	internal/line/states/overrun.go	overrunStep	"Read the issue, its pull request and the agent's guess. A target misread: `refine` its %s to the target, named; "
 question	internal/line/states/overrun.go	overrunStep	"An answer that would change its %s or its %s, or two roles that still disagree, is a person's. "
 question	internal/line/states/overrun.go	overrunStep	": the developer's next round brings the change to it"
