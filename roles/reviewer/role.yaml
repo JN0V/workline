@@ -104,10 +104,9 @@ settings:
   internal-code: warn
   # What the reader of a change blocks on (docs/adr/0078 §2): warn, the
   # default, shows it as an Important that holds nothing; it holds the
-  # merge under block, or a map setting one of a change's former lenses
-  # to block ({correctness: block}). For a spec, an important finding the
-  # judge verified: one value for every spec lens, or by lens, a lens not
-  # named warning.
+  # merge under block, or {verifier: block}. For a spec, an important
+  # finding the judge verified: one value for every spec lens, or by lens,
+  # a lens not named warning.
   ai-findings: warn
   # The independence a verification needs (ADR-0005): context (the same
   # model, apart), model, provider.
