@@ -174,7 +174,11 @@ func ResumeFrom(listed string, from FromMergeRequest) *Result {
 			defer back()
 		}
 		res.Status = verdict.Pass
-		if err := applyAll(r, r.MergedSettings(cfg), st, runDir, intents, res); err != nil {
+		_, settings, err := runWith(r, r.MergedSettings(cfg), 1)
+		if err != nil {
+			return err
+		}
+		if err := applyAll(r, settings, st, runDir, intents, res); err != nil {
 			return err
 		}
 		for _, h := range res.Handoffs {

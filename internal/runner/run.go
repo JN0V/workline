@@ -221,11 +221,10 @@ func run(o Options, res *Result) error {
 	}
 	// Its counts: one out of its range said and run with, written so in
 	// in/settings.json; one that is no whole number stops the run.
-	counts, err := count.Load(countsOf(r, settings), settings, 1, record.TierFactor(tier))
+	counts, settings, err := runWith(r, settings, record.TierFactor(tier))
 	if err != nil {
-		return fmt.Errorf("role %q: settings: %w", r.Name, err)
+		return err
 	}
-	settings = counts.Into(settings)
 	res.Findings = append(res.Findings, counts.Said()...)
 	if err := writeInputs(runDir, o.Inputs, settings); err != nil {
 		return err
@@ -672,6 +671,18 @@ var caps = map[string]count.Decl{
 	"ai-max-tokens":  {Kind: count.Guard, Unit: "tokens", Tier: true, Past: "nothing more is asked, said"},
 	"ai-max-seconds": {Kind: count.Guard, Unit: "seconds", Past: "nothing more is asked, said"},
 	"ai-max-turns":   {Kind: count.Guard, Unit: "turns", Past: "the agent's call stops there"},
+}
+
+// runWith reads r's counts in settings, a size tier of tiered already
+// in them: their Set, and settings with each count at the value the run
+// runs with. A run reads them so, and so does applying a run apart
+// (Resume, ResumeFrom): its plan weighs with the values its pre said.
+func runWith(r *role.Role, settings map[string]any, tiered int) (count.Set, map[string]any, error) {
+	counts, err := count.Load(countsOf(r, settings), settings, 1, tiered)
+	if err != nil {
+		return count.Set{}, nil, fmt.Errorf("role %q: settings: %w", r.Name, err)
+	}
+	return counts, counts.Into(settings), nil
 }
 
 // countsOf are the counts a run of r reads, each one its settings hold:

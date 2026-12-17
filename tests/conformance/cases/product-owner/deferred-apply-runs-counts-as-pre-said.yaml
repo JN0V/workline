@@ -1,0 +1,26 @@
+case: product-owner/deferred-apply-runs-counts-as-pre-said
+about: "A project sets proposals-weigh-at: 0, below its range of 1 or more issues: the run says it and runs with 1. Judged with --no-apply while the forge failed its plan's read, the run kept no plan: the job that applies it apart (workline apply <run>) decides it, with the same 1. Of two issues holding the role's drafts it labels one and holds the other, never both as the default 10 would."
+given:
+  repo: backlog
+  config:
+    roles: {product-owner: {settings: {proposals-weigh-at: 0}}}
+  engine-tags: [workline_quick]
+  forge:
+    faults:
+      - {path: /issues/2/notes, status: 503, skip: 1, times: 3}
+    members:
+      - {username: ann, access_level: 30}
+    issues:
+      - {id: 1, title: "Draft 1", body: "## Need\n\n<!-- workline:draft -->\n\nA need of 1.", author: ann, insider: true, labels: [workline:draft], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {id: 2, title: "Draft 2", body: "## Need\n\n<!-- workline:draft -->\n\nA need of 2.", author: ann, insider: true, labels: [workline:draft], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+run: {role: product-owner, event: schedule, ai: fake:proposes-nothing, forge: gitlab, no-apply: true, then: resume}
+expect:
+  status: pass
+  findings:
+    - {rule: proposed, where: "#1", message: "its drafts wait on your answer."}
+    - {rule: proposal-held, where: "#2", message: "not labelled yet: 1 issues wait already (proposals-weigh-at: 1), none put on a person in a flood"}
+  no-findings: [{rule: proposed, where: "#2"}, {rule: engine-error}]
+  forge:
+    issues:
+      - {id: 1, labels: [workline:draft, "workline::proposed"]}
+      - {id: 2, labels: [workline:draft]}

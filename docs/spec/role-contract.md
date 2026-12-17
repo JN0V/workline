@@ -266,7 +266,10 @@ its value stays in `settings`, where a project sets it as before
     for a count it still reads under an old name (the product owner's
     `moved-percent-max`): the engine knows only the new one, so the role
     runs the value through the new name's declaration (`count.Load`),
-    said in the same sentence, the old name in it.
+    said in the same sentence, the old name in it;
+  - **applied apart** (`workline apply <run>`, a merge request's run
+    applied later), the run is applied with the same values: the
+    counts are read again on its settings, not said again.
 - **The engine's caps** (`ai-max-tokens`, `ai-max-seconds`,
   `ai-max-turns`) are counts of every role that sets them, declared by
   the engine when the role does not; the run's caps are read from them
