@@ -3,9 +3,11 @@ package role
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 
+	"github.com/JN0V/workline"
 	"go.yaml.in/yaml/v3"
 )
 
@@ -132,8 +134,10 @@ func notRetired(n *yaml.Node) error {
 	return nil
 }
 
-// notOnRelease refuses a routing naming the documentalist on `release`,
-// where it does not run: the release never waits for the docs.
+// notOnRelease refuses a routing naming a shipped role on `release` whose
+// role.yaml does not list it, the documentalist as one written before:
+// the release never waits for the docs. A project's own role is not read
+// here: one that does not run on release blocks the release as it runs.
 func notOnRelease(n *yaml.Node) error {
 	for _, key := range []string{"routing", "events", "release"} {
 		var v *yaml.Node
@@ -148,9 +152,19 @@ func notOnRelease(n *yaml.Node) error {
 		n = v
 	}
 	for _, name := range scalars(n) {
-		if name.Value == "documentalist" {
-			return &ConfigError{fmt.Sprintf("line %d: the documentalist does not run on release, which never waits for the docs: remove it from routing.events.release", name.Line)}
+		data, err := workline.Roles.ReadFile("roles/" + name.Value + "/role.yaml")
+		if err != nil {
+			continue // no role shipped of that name: a gate, or the project's own
 		}
+		var r struct{ Events []string }
+		if err := yaml.Unmarshal(data, &r); err != nil || slices.Contains(r.Events, "release") {
+			continue
+		}
+		why := ""
+		if name.Value == "documentalist" {
+			why = ", which never waits for the docs"
+		}
+		return &ConfigError{fmt.Sprintf("line %d: the %s does not run on release%s: remove it from routing.events.release", name.Line, name.Value, why)}
 	}
 	return nil
 }
