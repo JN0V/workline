@@ -1,7 +1,7 @@
 ---
-sources: [roles/auditor/role.yaml, roles/auditor/prompts, roles/auditor/code/sample.go, roles/auditor/code/count.go, internal/line/issue/docmark/docmark.go]
-checked: 90c564b2f
-verified: agent:documentalist
+sources: [roles/auditor/role.yaml, roles/auditor/prompts, roles/auditor/code/sample.go, roles/auditor/code/count.go, roles/auditor/code/draw.go#reviewerActs, roles/auditor/code/verdict.go#reader.readAct, roles/auditor/code/verdict.go#apart, internal/line/issue/docmark/docmark.go]
+checked: 10dd995f0
+verified: agent:claude-code
 ---
 # Auditor
 
@@ -24,9 +24,12 @@ file. All roles: [the overview](../../docs/overview.md#the-roles).
 **Does**:
 
 - draws, each week, one in ten of every role's acts done alone, per kind:
-  the docs whose `checked` the documentalist moved, the product owner's acts, the
-  reviewer's judged findings, the committer's rewrites, the tester's
-  acts, the developer's code;
+  the docs whose `checked` the documentalist moved, the product owner's
+  acts, the committer's rewrites, the tester's acts, the developer's
+  code;
+- of the reviewer, draws only the findings a judge kept or dropped on a
+  review from before its one reader: what the reader says of a change
+  is not drawn;
 - asks a judge, one call an act, whether the act holds against what it
   was done on; its question is a file per kind of act, its criteria;
 - calls an act false only with a quote of the material that the engine
@@ -43,10 +46,11 @@ file. All roles: [the overview](../../docs/overview.md#the-roles).
   does, weekly;
 - apply anything: a false `checked` is put back by a merge request a
   person reviews;
-- read on a model that acted: the judge is the best independence
-  available ([ADR-0005](../../docs/adr/0005-independence-takes-the-best-level-available.md));
-- speak for a person: their 👍 or 👎 on the week's comment is theirs
-  ([ADR-0068 §7](../../docs/adr/0068-the-line-steps-back-on-its-own-drift.md#7-a-persons-yes-is-assisted-never-delegated)).
+- read on a model that acted: its judge is the one set (`--judge`,
+  `WORKLINE_JUDGE` or `sample.judge`), moved to another Claude model
+  when that one acted; a read by a model that acted, or no judge set,
+  leaves the act to a person;
+- speak for a person: their 👍 or 👎 on the week's comment is theirs.
 
 ## When, what it costs
 
@@ -58,7 +62,7 @@ file. All roles: [the overview](../../docs/overview.md#the-roles).
 - **Without AI**: what is drawn is listed for a person, with no verdict.
 - **Cost**: one call an act, a week capped by `ai-max-tokens`
   ([what it costs](../../docs/weekly-sample.md#what-it-costs)).
-- **Status**: [beta](../../docs/adr/0036-a-roles-status-is-earned-by-written-criteria.md);
+- **Status**: beta;
   [where it stands](docs/status.md); each try in its pull request.
 
 ## Settings
@@ -82,5 +86,3 @@ file. All roles: [the overview](../../docs/overview.md#the-roles).
   writes, the week's tokens.
 - [Where it stands](docs/status.md): the criteria to leave beta, what is
   built, what is missing.
-- [ADR-0046](../../docs/adr/0046-the-auditor-re-checks-every-roles-acts.md):
-  why every role's acts are drawn, and how the verdicts are counted.

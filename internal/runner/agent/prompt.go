@@ -189,12 +189,20 @@ func Prompt(req Request) (system, user string, err error) {
 		s.WriteString("\n" + BlockScalars + "\n\nYou cannot act, only propose; anything else is refused.\n")
 	}
 	system = s.String()
+	policyFacet := "policy.md"
+	if req.Role.PolicyFacet != "" {
+		policyFacet = req.Role.PolicyFacet // a kind of task's own (role.ForTask)
+	}
+	policy, hasPolicy := facet(req, policyFacet)
+	if !hasPolicy && req.Role.PolicyFacet != "" {
+		return "", "", fmt.Errorf("role %q has no %s", req.Role.Name, policyFacet)
+	}
 	var b strings.Builder
-	task, err := os.ReadFile(filepath.Join(req.RunDir, "in", "task.md"))
+	task, err := TaskOf(req)
 	if err != nil {
 		return "", "", err
 	}
-	b.WriteString("# Task\n\n" + string(task) + "\n\n")
+	b.WriteString("# Task\n\n" + task + "\n\n")
 	skills, err := Skills(req)
 	if err != nil {
 		return "", "", err
@@ -206,21 +214,14 @@ func Prompt(req Request) (system, user string, err error) {
 		if delta {
 			tail = DeltaTail
 		}
-		policy, _ := facet(req, "policy.md")
-		limit := maxRefusedChars
-		if budget := req.Role.Context.Budget; budget > 0 && !delta {
-			// What the budget leaves, in characters, once all else is in.
-			left := (budget-711)*100/82 - len(system) - b.Len() - len("# Your previous answer was refused\n\n") -
-				len(fb) - 1 - len(tail) - len("# Rules\n\n") - len(policy) - refusedSlack
-			limit = min(limit, left)
-		}
+		// The refused answer is given back cut at maxRefusedChars only,
+		// never to what the context budget leaves: an answer asked again
+		// is asked past it.
 		b.WriteString("# Your previous answer was refused\n\n" + string(fb) + "\n")
-		if limit > 0 {
-			b.WriteString(refusedAnswerMax(req.RunDir, limit))
-		}
+		b.WriteString(refusedAnswerMax(req.RunDir, maxRefusedChars))
 		b.WriteString(tail)
 	}
-	if policy, ok := facet(req, "policy.md"); ok {
+	if hasPolicy {
 		b.WriteString("# Rules\n\n" + policy)
 	}
 	user = b.String()
@@ -228,13 +229,34 @@ func Prompt(req Request) (system, user string, err error) {
 	// input fitted, and what the re-ask adds, the findings and the answer
 	// refused, is what its agent needs to mend it (a tester's re-ask of
 	// 94k tokens refused, the 12-11 held-out run).
-	if budget := req.Role.Context.Budget; budget > 0 && !delta {
+	if budget := req.Role.Context.Budget; budget > 0 && !delta && !req.PastBudget {
 		chars := len(system) + len(user)
 		if tokens := Tokens(chars); tokens > budget {
 			return "", "", fmt.Errorf("%w: about %d tokens (%d characters at %s), over the role's budget of %d", ErrOverBudget, tokens, chars, TokensRatio, budget)
 		}
 	}
 	return system, user, nil
+}
+
+// Room is how many characters of the task (TaskOf) the role's context budget
+// holds once the rest of the prompt is in: what one part of a task read in
+// parts may take; 0 or less when the rest alone fills it, or the role sets
+// no budget.
+func Room(req Request) (int, error) {
+	budget := req.Role.Context.Budget
+	if budget <= 0 {
+		return 0, nil
+	}
+	task, err := TaskOf(req)
+	if err != nil {
+		return 0, err
+	}
+	req.PastBudget = true
+	system, user, err := Prompt(req)
+	if err != nil {
+		return 0, err
+	}
+	return (budget-711)*100/82 - (len(system) + len(user) - len(task)), nil
 }
 
 // DeltaFile, in a run's out/, names the refused answer the next one is
@@ -428,13 +450,9 @@ func bodyLimit(sizes []int, total int) int {
 	return total
 }
 
-// maxRefusedChars caps the refused answer given back, so a large one does
-// not push the retry over the role's budget.
+// maxRefusedChars caps the refused answer given back: the one cut of a
+// retry's prompt, which is asked past the role's budget.
 const maxRefusedChars = 60000
-
-// refusedSlack is what the heads, fences and cut notes of the refused answer
-// may add to its bodies, and a margin for the estimate, in characters.
-const refusedSlack = 1000
 
 // fence is a code fence longer than any backtick run in text.
 func fence(text string) string {

@@ -1,0 +1,21 @@
+case: documentalist/suspect-doc-too-large-read-in-parts
+about: "A suspect doc too long to share one reading with its sources is put before the agent all the same, alone: the engine reads the task in parts, and the agent answers once on the whole. It is never left to a person for its length, and the run never fails on it. The other suspect doc waits for the next round, never cut from its sources by the parts."
+given:
+  repo: documented
+  setup:
+    - "C=$(git rev-parse --short HEAD) && printf -- '<!-- workline\\nsources: [src/auth/token.go]\\nchecked: %s\\n-->\\n# Every token, ever\\n\\n' $C > docs/tech/a-big.md && seq 1 4000 | sed 's/^/- token number /' >> docs/tech/a-big.md && git add -A && git commit -qm 'docs: list every token'"
+    - "sed -i 's/3600/7200/' src/auth/token.go && git commit -qam 'feat(auth): keep users signed in for two hours'"
+# A command agent: its prompt is built, and measured against the budget.
+run: {role: documentalist, event: merge-request, ai: "cmd:sh $FIXTURES/agents/reads-in-parts.sh"}
+expect:
+  status: pass
+  agent-calls: 3   # its other parts, then the answer on the whole
+  findings:
+    - {rule: read-in-parts, level: info}
+    - {rule: suspect, where: docs/tech/auth.md, message: "not put before the agent in this round"}
+  no-findings:
+    - {rule: engine-error}
+    - {rule: suspect, where: docs/tech/a-big.md, message: "a person judges it"}
+  notes: ["read in parts: one answer on the whole task"]
+  run-files:
+    in/task.md: {contains: "## docs/tech/a-big.md", not-contains: "## docs/tech/auth.md"}

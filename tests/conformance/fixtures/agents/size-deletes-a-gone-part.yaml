@@ -1,0 +1,14 @@
+# The answer to "docs/sessions.md seems too big for its reader" in the
+# `untidy` fixture, the page telling of `Revoke`, gone from the code: the
+# line is deleted, a claim saying why.
+- patch: |
+    --- a/docs/sessions.md
+    +++ b/docs/sessions.md
+    @@ -11,2 +11,1 @@
+     Signing out ends the session.
+    -Call `Revoke` to end it at once, from any device.
+- claim:
+    doc: docs/sessions.md
+    lines: "12"
+    status: gone
+    name: Revoke

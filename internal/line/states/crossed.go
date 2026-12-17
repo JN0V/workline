@@ -1,8 +1,9 @@
 package states
 
-// A run too big for its role (ADR-0064, step 3): its prompt over the
-// role's context budget, or its token cap reached; a cut of what it read
-// is said, never a crossing (§2, amended 2026-11-08). The same input
+// A run too big for its role (ADR-0064, step 3): blocked at its token
+// cap, a guard of spend. A task past the role's context budget is read in
+// parts, its verdict the role's: never a crossing; nor is a cut of what it
+// read (§2, amended 2026-11-08). The same input
 // crosses the same, so it is never run again on it: it ends
 // needs-input(product-owner: size), the needs-input(R2) of ADR-0063 §5.
 // The issue waits on the product owner, Blocked with the

@@ -23,7 +23,6 @@
 #	*-no-label	roles/product-owner/code/acts/order_acts.go
 #	*-parent	roles/product-owner/code/acts/order_acts.go
 #	*-changed	roles/product-owner/code/backlog.go
-#	too-large-to-*	roles/documentalist/code/split.go
 base-red	cmd	cmd/workline/apply.go
 main-issue	cmd	cmd/workline/apply.go
 release-dry-run	cmd	cmd/workline/apply.go
@@ -59,8 +58,6 @@ agent-invalid-output	engine	internal/runner/attempt.go
 agent-unavailable	engine	internal/runner/attempt.go
 intention-refused	engine	internal/runner/attempt.go
 left-out	engine	internal/runner/attempt.go
-prompt-over-budget	engine	internal/runner/attempt.go
-prompt-over-budget-asked-again	engine	internal/runner/attempt.go
 record-forged	engine	internal/runner/attempt.go
 agent-asked-again	engine	internal/runner/call.go
 answer-mended	engine	internal/runner/call.go
@@ -74,6 +71,10 @@ intention-refused	engine	internal/runner/parts.go
 part-asked-again	engine	internal/runner/parts.go
 part-partly-read	engine	internal/runner/parts.go
 part-unanswered	engine	internal/runner/parts.go
+read-in-parts	engine	internal/runner/inparts.go
+asked-past-the-budget	engine	internal/runner/inparts.go
+part-past-window	engine	internal/runner/inparts.go
+part-unanswered	engine	internal/runner/inparts.go
 input-changed	engine	internal/runner/run.go
 merge-request-unread	engine	internal/runner/run.go
 merge-requests-unread	engine	internal/runner/run.go
@@ -231,7 +232,6 @@ act-unwatched	product-owner	roles/product-owner/code/acts/undo.go
 acts-unkept	product-owner	roles/product-owner/code/acts/undo.go
 spec-findings-open	product-owner	internal/line/issue/record/spec.go
 spec-not-reviewed	product-owner	internal/line/issue/record/spec.go
-spec-over-budget	product-owner	internal/line/issue/record/spec.go
 spec-record-unread	product-owner	internal/line/issue/record/spec.go
 spec-rounds-spent	product-owner	internal/line/issue/record/spec.go
 findings-on-merge-requests	doctor	internal/machine/doctor/conversations.go
@@ -589,7 +589,6 @@ sample-tokens	sample	roles/auditor/code/sample.go
 sample-window	sample	roles/auditor/code/sample.go
 vouched-false	sample	roles/auditor/code/sample.go
 vouched-true	sample	roles/auditor/code/sample.go
-vouched-unearned	sample	roles/auditor/code/sample.go
 vouched-unproven	sample	roles/auditor/code/sample.go
 act-false	sample	roles/auditor/code/verdict.go
 act-stands	sample	roles/auditor/code/verdict.go
@@ -725,6 +724,7 @@ judged-at-ready	documentalist	roles/documentalist/code/documentalist.go
 names-unread	documentalist	roles/documentalist/code/documentalist.go
 nothing-tracked	documentalist	roles/documentalist/code/documentalist.go
 pending	documentalist	roles/documentalist/code/documentalist.go
+setting-gone	documentalist	roles/documentalist/code/documentalist.go
 shallow-clone	documentalist	roles/documentalist/code/documentalist.go
 source-gone	documentalist	roles/documentalist/code/documentalist.go
 suspect	documentalist	roles/documentalist/code/documentalist.go
@@ -767,7 +767,6 @@ truth-doc-changed	documentalist	roles/documentalist/code/judge.go
 record-unread	documentalist	roles/documentalist/code/kept.go
 claims-dropped	documentalist	roles/documentalist/code/parts.go
 comment-disagrees	documentalist	roles/documentalist/code/parts.go
-sources-too-wide	documentalist	roles/documentalist/code/parts.go
 uncovered	documentalist	roles/documentalist/code/parts.go
 cell-too-long	documentalist	roles/documentalist/code/reader.go
 flow-without-diagram	documentalist	roles/documentalist/code/reader.go
@@ -787,17 +786,15 @@ checked-unread	documentalist	roles/documentalist/code/split.go
 header-not-carried	documentalist	roles/documentalist/code/split.go
 link-retargeted	documentalist	roles/documentalist/code/split.go
 not-linked	documentalist	roles/documentalist/code/split.go
-nothing-moved	documentalist	roles/documentalist/code/split.go
-page-too-small	documentalist	roles/documentalist/code/split.go
 patch-does-not-apply	documentalist	roles/documentalist/code/split.go
 patch-introduces	documentalist	roles/documentalist/code/split.go
 patch-not-diff	documentalist	roles/documentalist/code/split.go
 patch-off-task	documentalist	roles/documentalist/code/split.go
 patch-unreadable	documentalist	roles/documentalist/code/split.go
+reason-unsaid	documentalist	roles/documentalist/code/split.go
 rewritten	documentalist	roles/documentalist/code/split.go
 rule-lost	documentalist	roles/documentalist/code/split.go
 sources-not-carried	documentalist	roles/documentalist/code/split.go
-still-over-budget	documentalist	roles/documentalist/code/split.go
 written-anew	documentalist	roles/documentalist/code/split.go
 value-left	documentalist	roles/documentalist/code/values.go
 findings-max	inspector	roles/inspector/code/inspector.go
@@ -989,7 +986,6 @@ no-test-written	tester	roles/tester/code/write.go
 not-the-agents	tester	roles/tester/code/write.go
 objection-need-read	tester	roles/tester/code/objection.go
 patch-unreadable	tester	roles/tester/code/write.go
-prompt-over-budget	tester	roles/tester/code/write.go
 proof-scope	tester	roles/tester/code/write.go
 rewrite-not-pushed	tester	roles/tester/code/objection.go
 state-moved	tester	roles/tester/code/write.go

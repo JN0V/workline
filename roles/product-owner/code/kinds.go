@@ -113,7 +113,7 @@ func kindSection(list []forge.Issue) string {
 		if body == "" {
 			body = "(no body)"
 		}
-		fmt.Fprintf(&b, "## #%d %s\n\n%s\n\n", is.ID, is.Title, clip(body, bodyWholeMax))
+		fmt.Fprintf(&b, "## #%d %s\n\n%s\n\n", is.ID, is.Title, clipOn(body, bodyWholeMax, is.ID))
 	}
 	return b.String()
 }

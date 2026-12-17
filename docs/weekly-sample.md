@@ -48,10 +48,11 @@ roles:
   a person.
 - **False** only with the material's words, which the engine finds again;
   else the act is for a person.
-- **A doc whose `checked` moved after parts**
-  ([#482](https://github.com/JN0V/workline/issues/482)): its sources do
-  not fit to be read whole, so it is listed for a person, never called
-  unearned nor put back.
+- **A doc whose sources are large**, past what the documentalist reads
+  whole (`whole-chars`), or whose `checked` moved after parts: the judge
+  reads them all the same. A size alone never says a `checked` was not
+  earned. Sources the judge's model cannot hold, or that cannot be read,
+  leave the doc not read, for a person, saying why.
 - **What a product owner's act was done on**:
   - the issue's text it read, found by the digest its record keeps: the
     body now, else the version GitHub's edit history keeps; for a refine,

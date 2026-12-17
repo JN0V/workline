@@ -37,7 +37,6 @@ import (
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/states/routing"
-	"github.com/JN0V/workline/internal/runner/agent"
 	"github.com/JN0V/workline/internal/runner/contract"
 	"github.com/JN0V/workline/internal/runner/role"
 	"github.com/JN0V/workline/roles/product-owner/code/acts"
@@ -1048,7 +1047,7 @@ func Pre(runDir, repo string) int {
 			files := picker.Where(askOf(picker, tests, d.is, d.st, d.notes, forge.WroteOn(b), "", 0))
 			if shown < relatedMax && slices.ContainsFunc(files, func(f string) bool { return slices.Contains(code, f) }) {
 				shown++
-				fmt.Fprintf(&related, "## #%d %s\n\n%s\n\n", d.is.ID, d.is.Title, clip(d.is.Body, bodyMax/2))
+				fmt.Fprintf(&related, "## #%d %s\n\n%s\n\n", d.is.ID, d.is.Title, clipOn(d.is.Body, bodyMax/2, d.is.ID))
 				continue
 			}
 			others = append(others, fmt.Sprintf("- #%d %s%s", d.is.ID, d.is.Title, place(d.is, isOpen)))
@@ -1076,34 +1075,22 @@ func Pre(runDir, repo string) int {
 		t.text = intro + task.String()
 		return t, nil
 	}
-	// What the agent reads fits the role's context budget (#427): the task
-	// holds as many issues as issues-per-run lets, one fewer while its
-	// prompt would be over the budget, as the engine measures it. The
-	// issues left out are read first at the next run: nothing of them is
-	// recorded. One issue alone over it is left to the engine, which says
-	// the agent was not asked.
+	// The task holds as many issues as issues-per-run lets: past the
+	// role's context budget, the engine reads it in parts, one answer on
+	// the whole; never an issue left out for the budget.
 	n := min(len(toRead), s.IssuesPerRun)
-	room := fits(runDir, repo, role)
-	var t taskBuilt
 	// The kind's light read (#878): the issues read before, no kind label,
 	// by title and the start of their body, within what the kind act's
 	// cap leaves once the n issues read in full are counted.
 	waiting := ledger.Waiting(open) >= cfg.ProposalsMax
-	light, kindLeft := lightKinds(kindless, toRead[:n], kindAct, kindMax, waiting)
-	for n > 0 {
-		var err error
-		if t, err = build(n); errors.Is(err, forge.ErrUnreachable) {
-			fmt.Fprintln(os.Stderr, err)
-			return exitExternal
-		} else if err != nil {
-			return fail(err)
-		}
-		light, kindLeft = lightKinds(kindless, toRead[:n], kindAct, kindMax, waiting)
-		if room == nil || n == 1 || room(t.text+kindSection(light)) {
-			break
-		}
-		n--
+	t, err := build(n)
+	if errors.Is(err, forge.ErrUnreachable) {
+		fmt.Fprintln(os.Stderr, err)
+		return exitExternal
+	} else if err != nil {
+		return fail(err)
 	}
+	light, kindLeft := lightKinds(kindless, toRead[:n], kindAct, kindMax, waiting)
 	if len(kindLeft) > 0 {
 		var ids []string
 		for _, is := range kindLeft {
@@ -1114,14 +1101,6 @@ func Pre(runDir, repo string) int {
 	}
 	lightText := kindSection(light)
 	t.text += lightText // the kind's light read rides on the full one: one call
-	if cut := toRead[n:min(len(toRead), s.IssuesPerRun)]; len(cut) > 0 {
-		var ids []string
-		for _, d := range cut {
-			ids = append(ids, fmt.Sprintf("#%d", d.is.ID))
-		}
-		findings = append(findings, verdict.Finding{Rule: "issues-cut", Level: "info",
-			Message: fmt.Sprintf("%d of the issues to read left for the next run, read first then (%s): with them, the task would be over the role's context budget", len(cut), strings.Join(ids, ", "))})
-	}
 	if past := toRead[min(len(toRead), s.IssuesPerRun):]; len(past) > 0 {
 		var ids []string
 		for _, d := range past {
@@ -1240,35 +1219,6 @@ type taskBuilt struct {
 	// cuts are what code-lines-max left out of the code each issue names,
 	// said to the person (#1159).
 	cuts []verdict.Finding
-}
-
-// askedAgainChars is the room kept in the prompt for an answer asked again:
-// what was refused, about a thousand characters when it did not read.
-const askedAgainChars = 2000
-
-// fits says whether a task keeps the agent's prompt within the role's
-// context budget (#427), measured as the engine measures it — the same
-// facets, agent.Prompt, agent.Tokens —, room kept for an answer asked
-// again; nil when the role or its budget is not known: the engine then
-// refuses a prompt too large, and says so.
-func fits(runDir, repo, name string) func(task string) bool {
-	r, err := role.Load(os.Getenv("WORKLINE_ROLES_DIR"), name)
-	if err != nil || r.Context.Budget <= 0 {
-		return nil
-	}
-	// its issue's size tier multiplies it (ADR-0064)
-	budget := r.Context.Budget * role.SizeFactor()
-	r.Context.Budget = 0 // measured here, refused by the engine only
-	return func(task string) bool {
-		if err := os.WriteFile(filepath.Join(runDir, "in", "task.md"), []byte(task), 0o644); err != nil {
-			return true
-		}
-		system, user, err := agent.Prompt(agent.Request{RunDir: runDir, Repo: repo, Role: r})
-		if err != nil {
-			return true // the engine says why when it asks
-		}
-		return agent.Tokens(len(system)+len(user)+askedAgainChars) <= budget
-	}
 }
 
 // acceptedBy names who labelled an issue workline:accepted, as the forge's
@@ -1617,7 +1567,7 @@ func writeIssue(b *strings.Builder, role string, rounds int, is forge.Issue, st 
 	// Its body whole (#1331): a section is rewritten whole, and a line
 	// past a cut, a person's answer written there, was lost with it. Only
 	// a body past bodyWholeMax, logs pasted in, is cut.
-	fmt.Fprintf(b, "%s\n\n", clip(is.Body, bodyWholeMax))
+	fmt.Fprintf(b, "%s\n\n", clipOn(is.Body, bodyWholeMax, is.ID))
 	type said struct {
 		who, text string
 		person    bool // a person's who counts (record.Counted)
@@ -1648,14 +1598,14 @@ func writeIssue(b *strings.Builder, role string, rounds int, is forge.Issue, st 
 			}
 		}
 		if out := len(kept) - len(left); out > 0 {
-			fmt.Fprintf(b, "(%d earlier comments left out, none a person's)\n\n", out)
+			fmt.Fprintf(b, "(%d earlier comments left out, none a person's; they are %s)\n\n", out, onForge(is.ID))
 		}
 		kept = left
 	}
 	for _, c := range kept {
 		text := strings.TrimSpace(c.text)
 		if !c.person {
-			text = clipSaid(text, bodyMax)
+			text = clipOn(text, bodyMax, is.ID)
 		}
 		fmt.Fprintf(b, "Comment%s:\n> %s\n\n", c.who, strings.ReplaceAll(text, "\n", "\n> "))
 	}
@@ -2357,6 +2307,22 @@ func clipSaid(s string, n int) string {
 	return c
 }
 
+// clipOn is clipSaid for a text of issue id given in a task: past n,
+// an indicator, the cut says where the rest is, which the agent cannot
+// read.
+func clipOn(s string, n, id int) string {
+	if len(strings.TrimSpace(s)) <= n {
+		return strings.TrimSpace(s)
+	}
+	return clip(s, n) + fmt.Sprintf(" (cut at %d characters; the rest is %s)", n, onForge(id))
+}
+
+// onForge says where what a task left out of issue id is: its page on
+// the forge, which the agent reads nothing of.
+func onForge(id int) string {
+	return fmt.Sprintf("on #%d's page on the forge, which you cannot read here: if your judgement needs it, say so", id)
+}
+
 // quoteOf is a comment's text for a quote: whole when its author is a person
 // who counts, else cut at quoteMax, and said.
 func quoteOf(n forge.Note, is forge.Issue, text string) string {
@@ -2667,7 +2633,7 @@ func specFindings(is forge.Issue, st *record.State, comments []string, r *record
 	b.WriteString("The reviewer reads the spec again after your answer.\n")
 	for i := len(comments) - 1; i >= 0; i-- {
 		if strings.Contains(comments[i], record.SpecMarker) {
-			fmt.Fprintf(&b, "\n> %s\n", strings.ReplaceAll(clipSaid(marker.ReplaceAllString(comments[i], ""), bodyMax), "\n", "\n> "))
+			fmt.Fprintf(&b, "\n> %s\n", strings.ReplaceAll(clipOn(marker.ReplaceAllString(comments[i], ""), bodyMax, is.ID), "\n", "\n> "))
 			break
 		}
 	}

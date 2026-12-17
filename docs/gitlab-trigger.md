@@ -16,7 +16,7 @@ sources:
   - internal/line/issue/record/depend.go#Blockers
   - roles/product-owner/code/acts/depend.go#WithBlockers
   - roles/product-owner/code/acts/depend.go#blockedByLine
-checked: d2a94979c
+checked: eccf903f1
 judged: 9a88170
 verified: agent:documentalist
 ---

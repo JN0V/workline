@@ -186,8 +186,13 @@ its evaluation in
 - **Never at the release**: the release does not wait for the docs; the
   release docs, their fix and its record removed
   ([ADR-0051](../../../docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md#cut-1-the-release-weekly)).
-- **Split a doc into linked pages, merge a repeated passage**:
-  `condense-*`, `split-*`, `dedupe-*`.
+- **Weigh a doc that seems too big, merge a repeated passage**: left
+  whole with its reason, cut, deleted from with a claim, regrouped, or
+  split for a reader's reason, no size refusing an answer; a doc left
+  whole is not weighed again until it changes
+  ([#3007](https://github.com/JN0V/workline/issues/3007); tried with no
+  agent only, [#3072](https://github.com/JN0V/workline/pull/3072)):
+  `size-*`, `condense-*`, `split-*`, `dedupe-*`.
 - **Judging in parts**, a partial claim settled by another part:
   `judged-in-parts-*`, `parts-*`, `judge-in-parts-off`. On by default
   ([#82](https://github.com/JN0V/workline/issues/82#issuecomment-6163487736),
@@ -195,8 +200,9 @@ its evaluation in
   `judged-in-parts-by-default`; only when gardening, a merge request
   leaving such a doc for the next gardening
   ([#458](https://github.com/JN0V/workline/issues/458)):
-  `parts-left-for-gardening`; a doc too long itself says so at once:
-  `suspect-doc-too-large`; a part's support quoted from a comment only is
+  `parts-left-for-gardening`; a doc too long to share one reading with
+  its sources is put before the agent all the same, its task read in
+  parts: `suspect-doc-too-large-read-in-parts`; a part's support quoted from a comment only is
   no support ([#106](https://github.com/JN0V/workline/issues/106)):
   `judged-in-parts-comment-does-not-*`; a support disputes a
   contradiction only on the same words, not the same lines
@@ -215,7 +221,7 @@ its evaluation in
   night, the docs read longest ago first
   ([#462](https://github.com/JN0V/workline/issues/462)):
   `judged-on-its-diff-read-in-parts-*`,
-  `judged-on-its-diff-too-wide-for-parts-not-asked-again`,
+  `judged-on-its-diff-wide-sources-read-in-all-parts`,
   `judged-kept-read-in-parts-not-recorded`,
   `parts-read-longest-ago-first`; `checked` moved after parts when every
   line stating something is supported, `parts-move-checked`, on: five
@@ -227,10 +233,13 @@ its evaluation in
   `judged-in-parts-a-line-unsupported`,
   `judged-in-parts-partial-settled-by-another`,
   `judged-in-parts-vouch-refused-with-the-set`,
-  `sample-vouched-in-parts-for-a-person`. On DomoticsCore, the six
+  `sample-vouched-in-parts-read-and-judged`. On DomoticsCore, the six
   docs needing more than 8 parts were split or narrowed to 8 or fewer
   ([DomoticsCore #211](https://github.com/JN0V/DomoticsCore/pull/211),
-  2026-10-17).
+  2026-10-17); since 2026-12-16 a doc takes as many parts as it needs,
+  `parts-max-per-run` pacing a night:
+  `sources-wide-left-for-gardening-in-parts`,
+  `parts-a-doc-past-the-run-pace-asked-alone`.
 - **A cap on a run's tokens**: `token-cap-between-parts`, engine's
   `token-cap-ends-the-run`.
 - **`checked` earned by what was read**: `checked-unread-refused`,
@@ -282,15 +291,11 @@ its evaluation in
 1. **A large doc's "a person judges it"**, said again at every head of
    a merge request with nothing to do, seen in V1 round 3 (kept for
    1.0, [#1361](https://github.com/JN0V/workline/issues/1361)).
-2. **A size task with five answers** (leave it, cut, delete, regroup,
-   split for a reader's reason) replaces the split and its refusals,
-   planned before 1.0
-   ([#3007](https://github.com/JN0V/workline/issues/3007)).
-3. **The weekly sample's first weeks**, watched: the sample ran W42 to
+2. **The weekly sample's first weeks**, watched: the sample ran W42 to
    W45, no row answered yet
    ([the count](https://github.com/JN0V/workline/issues/155#issuecomment-6265992275))
    (parked, [#155](https://github.com/JN0V/workline/issues/155)).
-4. **To watch over two weeks of real use**, nothing to build:
+3. **To watch over two weeks of real use**, nothing to build:
    - commits to people's pull requests changing only record lines, 0
      ([#463](https://github.com/JN0V/workline/issues/463)'s
      Verification);
@@ -304,7 +309,7 @@ its evaluation in
    - Opus's notes that see more than the task asks (unused); Copilot
      CLI on a free plan, unmeasured
    (parked, [#1378](https://github.com/JN0V/workline/issues/1378)).
-5. **Tries on real use**, nothing to build (parked,
+4. **Tries on real use**, nothing to build (parked,
    [#1378](https://github.com/JN0V/workline/issues/1378)):
     - an auto-merge the forge left, merged by the next `follow`
       ([#993](https://github.com/JN0V/workline/issues/993)): seen on
@@ -326,4 +331,8 @@ its evaluation in
       yes held through the new head's pipeline;
     - the jobs that write from workline-apply.yml, after a pull request's
       run, the App's key in its environment
-      ([#331](https://github.com/JN0V/workline/issues/331)).
+      ([#331](https://github.com/JN0V/workline/issues/331));
+    - a doc past its size weighed by a real agent, on a copy of a
+      project: left for a person, the agent not logged in where it was
+      built ([#3072](https://github.com/JN0V/workline/pull/3072),
+      `## Tried`).

@@ -68,30 +68,41 @@ func readerHash(content string) string {
 var readerLine = regexp.MustCompile(`^reader:\s*(\S+)\s*$`)
 
 // readerRecord is the hash a page's header records it was read as, or "".
-func readerRecord(content string) string {
+func readerRecord(content string) string { return headerRecord(content, "reader") }
+
+// withRecord writes in a page's header the hash of the body it was read
+// as; a page with no header gets one, in a comment no rendering shows.
+func withRecord(content, hash string) string { return withHeaderRecord(content, "reader", hash) }
+
+// headerRecord is the hash a doc's header records under key (`reader`,
+// `weighed`), or "".
+func headerRecord(content, key string) string {
 	meta, n := docmark.Header(content)
 	if n == 0 {
 		return ""
 	}
+	line := regexp.MustCompile(`^` + regexp.QuoteMeta(key) + `:\s*(\S+)\s*$`)
 	for _, l := range strings.Split(meta, "\n") {
-		if m := readerLine.FindStringSubmatch(strings.TrimSpace(l)); m != nil {
+		if m := line.FindStringSubmatch(strings.TrimSpace(l)); m != nil {
 			return strings.Trim(m[1], `"'`)
 		}
 	}
 	return ""
 }
 
-// withRecord writes in a page's header the hash of the body it was read
-// as; a page with no header gets one, in a comment no rendering shows.
-func withRecord(content, hash string) string {
-	line := "reader: " + hash
+// withHeaderRecord writes in a doc's header the hash under key, in place
+// of the one it holds; a doc with no header gets one, in a comment no
+// rendering shows.
+func withHeaderRecord(content, key, hash string) string {
+	line := key + ": " + hash
 	_, n := docmark.Header(content)
 	if n == 0 {
 		return "<!-- workline\n" + line + "\n-->\n" + content
 	}
+	was := regexp.MustCompile(`^` + regexp.QuoteMeta(key) + `:\s*(\S+)\s*$`)
 	lines := strings.Split(content, "\n")
 	for i := 1; i < n-1; i++ {
-		if readerLine.MatchString(strings.TrimSpace(lines[i])) {
+		if was.MatchString(strings.TrimSpace(lines[i])) {
 			lines[i] = line
 			return strings.Join(lines, "\n")
 		}
@@ -133,7 +144,7 @@ person. A page that serves its reader gets no claim.
 // readerFor picks the pages the agent reads this run, and writes its task:
 // the pages the reader checks flagged, in order, a page recorded as read
 // as it is now or held by a waiting merge request left out, at most
-// agent-pages within one task. What it leaves out is said on the page's
+// agent-pages, whatever their size. What it leaves out is said on the page's
 // findings. It returns nothing when no page is read: no agent, the
 // setting at 0, nothing flagged, or an earlier round of this run read some.
 func readerFor(findings []verdict.Finding, tree Tree, s Settings, w waiting, repo string) (*readerTask, string, []verdict.Finding, error) {
@@ -196,16 +207,15 @@ func readerFor(findings []verdict.Finding, tree Tree, s Settings, w waiting, rep
 			note(p, "(workline/documentalist/"+t+" holds it and waits for review: not read again until it is merged or closed)")
 			continue
 		}
-		block := readerBlock(p, content, shown[p])
-		switch {
-		case len(readerTaskHeader)+len(block) > taskChars(s):
-			findings = append(findings, tooLargeToRewrite("read", p, len(readerTaskHeader)+len(block), taskChars(s)))
-		case len(picked) >= s.Reader.AgentPages || b.Len()+len(block) > taskChars(s):
-			note(p, fmt.Sprintf("(read by the agent in a later run: this run's task holds %d pages, at most %d (`reader.agent-pages`) within %d characters)", len(picked), s.Reader.AgentPages, taskChars(s)))
-		default:
-			picked = append(picked, p)
-			b.WriteString(block)
+		// However large, a page is given: a task past the role's context
+		// budget is read in parts by the engine. Only the run's pace,
+		// `reader.agent-pages`, leaves pages for a later run.
+		if len(picked) >= s.Reader.AgentPages {
+			note(p, fmt.Sprintf("(read by the agent in a later run: this run's task holds %d pages, at most `reader.agent-pages`)", len(picked)))
+			continue
 		}
+		picked = append(picked, p)
+		b.WriteString(readerBlock(p, content, shown[p]))
 	}
 	if len(picked) == 0 {
 		return nil, "", findings, nil

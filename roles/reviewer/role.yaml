@@ -34,14 +34,16 @@ model:
   promote-after: 1   # a spec lens's answer that does not read is asked for again once; the reader of a change is asked once a run
   tasks:
     # The reader (docs/adr/0078 §2): the one call that reviews a change,
-    # reading the repository at its head; its own instruction, its
-    # answer one note, 20 minutes at most.
-    verify: {tier: frontier, timeout: 20m, instruction: tasks/verify.md, intentions: [note]}
+    # reading the repository at its head; its own instruction and rules,
+    # never the spec lenses' policy.md (#3027), its answer one note, 20
+    # minutes at most.
+    verify: {tier: frontier, timeout: 20m, instruction: tasks/verify.md, policy: tasks/verify-policy.md, intentions: [note]}
 
 context:
   # Estimated tokens, 711 + 0.82 a character (#235): a spec lens's call or
   # a judge's. The reader of a change is given the change up to
   # diff-lines-max and reads the rest in the repository.
+  # Past it, the task is read in parts, one answer on the whole: never refused.
   budget: 100000
 
 duties:

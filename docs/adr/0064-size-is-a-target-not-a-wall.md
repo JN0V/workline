@@ -76,8 +76,11 @@ flowchart LR
   `needs-input(product-owner: size)`, the existing `needs-input(R2)` of
   [ADR-0063 §5](0063-every-open-issue-is-due-waiting-or-done.md#5-one-pure-function-decides),
   with what was done and what remains.
-  - It fires on a prompt over budget, a change too large to review
-    whole, a run's token cap; said in the status block.
+  - It fires on a change too large to review whole, a run's token cap;
+    said in the status block. A prompt over the context budget is read
+    in parts, its verdict the role's: never a crossing.
+    *Amended 2026-12-16: the owner's decision that a size never refuses
+    nor blocks on its own; a task past the budget is read in parts.*
   - A cut of the code is said, never a crossing
     ([amendment](#amendment-2026-11-08-a-cut-is-not-a-crossing)).
   - **Never a machine error, never retried**: same input, same size

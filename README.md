@@ -72,7 +72,7 @@ pull requests and nightly gardening of workline and of another project;
 
 ## The roles
 
-| Role | What it does for you | [Status](docs/adr/0036-a-roles-status-is-earned-by-written-criteria.md) |
+| Role | What it does for you | Status |
 |---|---|---|
 | [**Committer**](roles/committer/README.md) | checks each commit's message, the secrets it adds and its author | [built](roles/committer/docs/status.md) |
 | [**Documentalist**](roles/documentalist/README.md) | keeps the docs true to the code they name | [beta](roles/documentalist/docs/status.md) |
@@ -82,22 +82,21 @@ pull requests and nightly gardening of workline and of another project;
 | [**Tester**](roles/tester/README.md) | writes a ready issue's tests from its scenarios, each proven red on its base before the code | [beta](roles/tester/docs/status.md) |
 | [**Developer**](roles/developer/README.md) | takes a ready issue nobody took, writes its code within bounds, opens its pull request, proven on the project's tests, and fixes its review | [beta](roles/developer/docs/status.md) |
 | [**Auditor**](roles/auditor/README.md) | re-checks a weekly sample of the roles' acts | [beta](roles/auditor/docs/status.md) |
-| [Security](https://github.com/JN0V/workline/issues/204) | will add security scanners as gates and a security lens | planned |
-| [Process engineer](https://github.com/JN0V/workline/issues/89) | will read the line's measures and propose fixes | planned |
-| [Architect](https://github.com/JN0V/workline/issues/207) | will read specs for structure and keep architecture rules | planned |
-| [UX](https://github.com/JN0V/workline/issues/208) | will run accessibility tools as gates, and read the flows and wording they cannot ([ADR-0061](docs/adr/0061-the-ux-role-reads-what-the-accessibility-tools-cannot.md), proposed) | planned |
-| [PM](https://github.com/JN0V/workline/issues/209) | will map the product and suggest functions | planned |
+| Security | will add security scanners as gates and a security lens | planned |
+| Process engineer | will read the line's measures and propose fixes | planned |
+| Architect | will read specs for structure and keep architecture rules | planned |
+| UX | will run accessibility tools as gates, and read the flows and wording they cannot | planned |
+| PM | will map the product and suggest functions | planned |
 
 - What each role does and does not, its settings and costs: its page
   ([all the roles](docs/overview.md#the-roles)).
 - The judge is not a role: a service the roles' checks consult for a
   yes-or-no question ([the judge](roles/judge/docs/service.md)).
-- A planned role links to its issue, which holds its design.
+- A planned role is designed in the [backlog](https://github.com/JN0V/workline/issues).
 - V1, the product owner, the tester and the developer taking a need to
-  a merged change on any repository, was accepted on 2026-11-11; the
-  other planned roles start after v1.0
-  ([ADR-0052](docs/adr/0052-v1-0-when-the-core-roles-are-out-of-beta.md#amendment-2026-11-11-1266-v1-accepted)).
-- The auditor widening to every role: [#205](https://github.com/JN0V/workline/issues/205).
+  a merged change on any repository, is not reached yet: the core roles
+  are in beta, measured until it is decided; the planned roles start
+  after v1.0.
 - Why these roles, in this order: [the roles panorama](docs/research/roles-panorama.md).
 
 ## Where it runs
@@ -160,6 +159,5 @@ gates:
 - Everything else: [the gates spec](docs/spec/gates.md).
 - The inspector explains what they add, apart from the verdict
   ([the inspector](roles/inspector/README.md)).
-- Not built yet: a SonarQube quality gate read, never rerun
-  ([#203](https://github.com/JN0V/workline/issues/203)); other outputs
+- Not built yet: a SonarQube quality gate read, never rerun; other outputs
   (k6 or benchmark JSON); baselines with an expiry date.

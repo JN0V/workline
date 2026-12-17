@@ -107,7 +107,7 @@ flowchart LR
 | `## Left for a person` | on top, only when a part is left: each file refused as only a person's to change (a gate's, the CI's, a steering file, not text); each item its agent lists in `.workline/left.yaml` for a person, as it wrote it ([the agent](agent.md)). The engine reads no prose for it |
 | its one line | "proven on the project's tests" only when nothing is left and no scenario is unproven; else the tests green, and what they do not prove |
 | `## Changes` | its code, its tests, the tester's acceptance tests it starts from |
-| `## Unproven` | each scenario the tester said no test proves, with its reason, for [the reviewer's tests lens](../../reviewer/docs/run-lenses.md#4-the-lenses); only when one is |
+| `## Unproven` | each scenario the tester said no test proves, with its reason: the person who accepts the pull request weighs each ([who accepts](../../../docs/merge-policy.md)); only when one is |
 | `## Beyond the Scope` | each file changed beyond the issue's Scope, its agent's reason; only when one was ([the bounds](bounds.md#beyond-the-scope)) |
 | `## For the product owner` | each follow-up its agent lists in `.workline/left.yaml` for the product owner, an issue to open, such as a fix found on the way: posted on the issue, it keeps nothing open; only when one is |
 | `## Left out` | each other file refused at apply (a frozen test, a path out of the worktree), and why; only when one was |

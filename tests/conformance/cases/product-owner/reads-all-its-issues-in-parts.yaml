@@ -1,0 +1,32 @@
+case: product-owner/reads-all-its-issues-in-parts
+about: >
+  Three issues to read, each naming a file of about 40,000 characters,
+  over the role's context budget of 120,000 tokens together: the task
+  holds all three, none left for the next run, and the engine reads it
+  in parts, one answer on the whole. The one run judges all three.
+given:
+  repo: backlog
+  config:
+    roles:
+      product-owner:
+        settings: {code-bytes-max: 0} # the lines bound it alone: a task over the context budget, read in parts
+  setup:
+    - "for n in 1 2 3; do awk 'BEGIN { for (i = 1; i <= 320; i++) printf \"// %0126d\\n\", i }' > src/big$n.go; done && git add src && git commit -qm 'feat: three big files'"
+  forge:
+    issues:
+      - {id: 9, title: "First of three", body: "Rows lost in `src/big1.go`.", labels: [], comments: ["```yaml\nsources: []\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {id: 10, title: "Second of three", body: "Rows lost in `src/big2.go`.", labels: [], comments: ["```yaml\nsources: []\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {id: 11, title: "Third of three", body: "Rows lost in `src/big3.go`.", labels: [], comments: ["```yaml\nsources: []\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+run: {role: product-owner, event: schedule, ai: "cmd:sh $FIXTURES/agents/reads-in-parts.sh"}
+expect:
+  status: pass
+  findings:
+    - {rule: read-in-parts, message: "over the role's budget of 120000: read in"}
+  no-findings: [{rule: issues-cut}, {rule: prompt-over-budget}]
+  run-files:
+    in/issues-read: {contains: ["9", "10", "11"]}
+  forge:
+    issues:
+      - {id: 9, comment-contains: "judged: "}
+      - {id: 10, comment-contains: "judged: "}
+      - {id: 11, comment-contains: "judged: "}

@@ -1,0 +1,235 @@
+case: product-owner/wl-1645-declared-role-inputs
+about: 'JN0V/workline issue #1645, reopened by its reporter: a prompt-only role reads the inputs it declares
+  (`issues`, `wake`, `sample`, `runs`). The reopening comment sets the order and the route, with no new setting
+  nor marker. The spec reviewer holds its Validation: the `runs` scenario says "over 7 days", and the "Nothing
+  there" scenario does not say how the run ends. The product owner refines it.'
+given:
+  clone:
+    repo: JN0V/workline
+    head: 0fcb3dc24a717012d87568ff154a46d0f14c4812
+  forge:
+    issues:
+    - id: 1645
+      title: A prompt-only role reads issues, wake, sample and runs it declares
+      author: JN0V
+      insider: true
+      labels:
+      - enhancement
+      - workline:to-refine
+      - workline:priority/1
+      body: |-
+        ## Need
+
+        A role that watches the line itself needs the line's records as its inputs, so it can judge drift with no code of its own.
+
+        ## Example
+
+        The process engineer reads the wake script's output, the weekly sample's results and the run records. Each is written today, but only code written for a role reads them.
+
+        ## Validation
+
+        - **Issues by label:** Given a role declaring `issues` with label `bug`, When it runs, Then its task holds the open `bug` issues, one page at most, the cut said.
+        - **The wake:** Given a role declaring `wake`, When it runs, Then its task holds the wake script's latest output.
+        - **The sample:** Given a role declaring `sample`, When it runs, Then its task holds the last weekly sample's results.
+        - **The runs:** Given a role declaring `runs` over 7 days, When it runs, Then its task holds the run records of those days.
+        - **Nothing there:** Given no wake output was ever written, When a role declaring `wake` runs, Then the run says the wake was not read and does not pass.
+
+        ---
+
+        ## Verification
+
+        <!-- workline:verification=tester -->
+
+        - **Issues by label:** `github.com/JN0V/workline/tests/conformance.TestConformance/engine/inputs-issues-by-label`.
+        - **The wake:** `github.com/JN0V/workline/tests/conformance.TestConformance/engine/inputs-the-wake`.
+        - **The sample:** `github.com/JN0V/workline/tests/conformance.TestConformance/engine/inputs-the-sample`.
+        - **The runs:** `github.com/JN0V/workline/tests/conformance.TestConformance/engine/inputs-the-runs`.
+        - **Nothing there:** `github.com/JN0V/workline/tests/conformance.TestConformance/engine/inputs-the-wake-never-written`.
+
+        Each test fails on the code before the change and passes once it is built; they are on `workline/tester/issue-1645`. Written by the tester from its tests.
+
+        ## Scope
+
+        The owner's reopening comment settles the order and the route. `runs` and `issues` come first, then `wake` and `sample`. The inputs are read through `internal/forge`, with a conformance case on the fake forge. GitLab is done or named as a gap. No new setting or marker.
+
+        - `internal/engine/inputs.go`: the shared `pre` reads `issues`, `wake`, `sample` and `runs` next to `target` and `commits`. Each has one cap, a cut said in `in/cuts`, and an input not read blocks the run, as the first two do.
+        - `internal/forge/**`: reading the run records (`runs.go`) and the open issues by label or state, a page at most, on the fake forge, GitHub and GitLab. A gap on GitLab is named, not hidden.
+        - `internal/sample/**`: reading the weekly sample's results.
+        - `internal/wake/**` is read only. It is guarded, so nothing there changes.
+        - `docs/spec/role-contract.md`: the four names move from "named" to read.
+        - `tests/conformance/cases/engine/**`
+
+        Blocked by #1644 (closed), which is closed.
+
+        Part of [ADR-0070](https://github.com/JN0V/workline/blob/HEAD/docs/adr/0070-a-new-role-runs-from-its-files-on-a-shared-pre-and-post.md) §2, slice 3 of #1630 (closed).
+      comments:
+      - body: |-
+          **The product owner**, on 2026-12-01:
+
+          <!-- workline:act {"role":"product-owner","kind":"sources","run":"20261201T143936.026282483-product-owner","day":"2026-12-01","commit":"0fcb3dc24a717012d87568ff154a46d0f14c4812","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"1645","state":"open"},{"kind":"comment","id":"6913511142","state":"posted"},{"kind":"comment","id":"6924924700","state":"posted"},{"kind":"comment","id":"6936008836","state":"posted"},{"kind":"comment","id":"6936011172","state":"posted"},{"kind":"comment","id":"6958791685","state":"posted"},{"kind":"comment","id":"6959982161","state":"posted"},{"kind":"comment","id":"6961433168","state":"posted"},{"kind":"comment","id":"7314088641","state":"posted"}]} -->
+
+          - Named the code #1645 is about: internal/engine/inputs.go, internal/forge/runs.go, docs/spec/role-contract.md. internal/engine/inputs.go says `if slices.Contains(r.Inputs, "target") {` — The shared pre in this file reads only target and com…
+
+          <!-- What workline knows of this issue, edited by the engine, not by hand.
+          ```yaml
+          sources: [internal/engine/inputs.go, internal/forge/runs.go, docs/spec/role-contract.md]
+          confirmed: 54cb048d
+          body: 2e3235492d74
+          sections:
+              Need: A role that watches the line itself needs the line's records as its inputs, so it can judge drift with no code of its own.
+              Scope: |-
+                  The owner's reopening comment settles the order and the route. `runs` and `issues` come first, then `wake` and `sample`. The inputs are read through `internal/forge`, with a conformance case on the fake forge. GitLab is done or named as a gap. No new setting or marker.
+
+                  - `internal/engine/inputs.go`: the shared `pre` reads `issues`, `wake`, `sample` and `runs` next to `target` and `commits`. Each has one cap, a cut said in `in/cuts`, and an input not read blocks the run, as the first two do.
+                  - `internal/forge/**`: reading the run records (`runs.go`) and the open issues by label or state, a page at most, on the fake forge, GitHub and GitLab. A gap on GitLab is named, not hidden.
+                  - `internal/sample/**`: reading the weekly sample's results.
+                  - `internal/wake/**` is read only. It is guarded, so nothing there changes.
+                  - `docs/spec/role-contract.md`: the four names move from "named" to read.
+                  - `tests/conformance/cases/engine/**`
+
+                  Blocked by #1644 (closed), which is closed.
+
+                  Part of [ADR-0070](https://github.com/JN0V/workline/blob/HEAD/docs/adr/0070-a-new-role-runs-from-its-files-on-a-shared-pre-and-post.md) §2, slice 3 of #1630 (closed).
+          undone:
+              - act: ready
+                evidence: '#1645''s label workline:ready taken off by a person; the role had moved it to ready'
+                day: "2026-12-01"
+          did:
+              - act: sources
+                level: normal
+                day: "2026-12-01"
+                at: 0fcb3dc2
+                model: claude:claude-sonnet-5-5
+                body: 2e3235492d74
+                line: 'Named the code #1645 is about: internal/engine/inputs.go, internal/forge/runs.go, docs/spec/role-contract.md. internal/engine/inputs.go says `if slices.Contains(r.Inputs, "target") {` — The shared pre in this file reads only target and com…'
+          heard: 4
+          heard-last: "7314088641"
+          rules: 2
+          ```
+          -->
+
+          <!-- workline:sticky=product-owner/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-16T10:11:58Z'
+        id: '6913511142'
+        app: '5138140'
+      - body: |-
+          **workline reviewer**, its spec — 5 findings on the spec; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 28918 in, 4180 out (6 calls), of 600000 a run (ai-max-tokens).
+
+          **Holds it from ready**: 1 important finding open, round 1 of 5. Validation, a person's: the product owner never rewrites it and asks its reporter; a person answers, editing it, or accepts the issue as it reads with `workline:accepted`. The reviewer then reads the spec again.
+
+          | | | Where | Finding |
+          |---|---|---|---|
+          | warns | input-cut | `#1645` | the code the spec names given to the reviewer's agent is cut past code-lines-max (600 lines): 45 of the 633 lines of the files named given (`docs/spec/role-contract.md` 45 of 633 lines); raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+          | warns | ambiguous | `#1645:14` | Important: How a role declares days for runs is unspecified — 'declaring `runs` over 7 days' implies a parameter, yet the scope says 'No new setting or marker' and inputs is a list of names. Reading one: a fixed 7 days. Reading two: a configurable window. Also unclear whether the 'last 7 days' is counted back from the run's time. Fix: Say whether the window is fixed or declared, and its syntax if declared. (verified, independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | unverifiable | `#1645:33` | Nit: 'done or named as a gap' cannot be checked — Either result satisfies the sentence, so no check can fail it. Fix: Choose one, or say where the gap is named. |
+          | warns | ambiguous | `#1645:15` | Nit: 'Does not pass' and 'run says' are undefined — The run 'says the wake was not read and does not pass'. This may be a blocked run with an error, or a verdict of fail; the shared pre blocks on an input not read. Fix: Say it blocks the run with the error 'input wake not read', as for target and commits. |
+          | warns | out-of-scope | `#1645:37` | Nit: Scope names the fake forge conformance but needs a fake forge file — The scope's forge item lists the forge but the sample reader and the fake's seeded data for the tests are not in the scope. The tests need data (wake output, sample, runs) seeded. Fix: Name where the test data is seeded. |
+          | warns | contradicted | `#1645:36` | Nit: Runs record reading already exists in the forge — The spec asks for 'reading the run records (runs.go)' in the forge as new work, but internal/forge/runs.go already has a fake reader and a GitHub reader of runs, a part of which is built. Fix: Say what is missing from runs.go, i.e. what is reused. (shows at internal/forge/runs.go) (also found on this line — contradicted: Open issues by label: the forge reader has no label filter) |
+          | warns | finding-judged-no |  | dropped, from the ambiguous lens: "Issues cap and page undefined" at #1645:11 — the judge: the Scope line 'the open issues by label or state, a page at most' makes the page the issues input's 'one cap', which rules out a second byte cap, and the page's size belongs to the forge, so a builder does not need the spec to state it. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the ambiguous lens: "Which wake output and where it is kept is undefined" at #1645:38 — the judge: the scope's line 'The inputs are read through `internal/forge`' points the wake input at what the forge holds (the wake issue), not a local file, so the 'file or forge issue' split the finding builds on is not clearly left open. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the unverifiable lens: "No verification of the cut, the GitLab gap or the contract doc" at #1645:33 — the judge: the five named conformance tests, such as 'inputs-the-wake' and 'inputs-the-runs', would fail if a role could not read issues, wake, sample and runs, which is what the Need asks; the GitLab gap ('GitLab is done or named as a gap'), the per-input cut and the contract doc are Scope details, not part of the Need. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the out-of-scope lens: "Docs and the contract's input list are out of the scope" at #1645:39 — the judge: the role.yaml comment lives in 'docs/spec/role-contract.md', which the Scope names, and the claim that the loader in internal/role refuses the four names is only asserted; the spec says they are already 'named' and that #1644 is closed, so it may already accept them. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+
+          The reviewer never edits the issue nor moves it: the product owner answers, a person decides.
+
+          <!-- workline:spec-review body=2e3235492d74 round=1 open=1 in=Validation -->
+
+          <!-- workline:act {"role":"reviewer","kind":"comment","run":"20261201T143429.874087231-reviewer","day":"2026-12-01","commit":"0fcb3dc24a717012d87568ff154a46d0f14c4812","models":["claude-sonnet-5-5","claude-opus-5-5"],"items":[{"kind":"issue","id":"1645","state":"open"},{"kind":"comment","id":"6913511142","state":"posted"},{"kind":"comment","id":"6924924700","state":"posted"},{"kind":"comment","id":"6936008836","state":"posted"},{"kind":"comment","id":"6936011172","state":"posted"},{"kind":"comment","id":"6958791685","state":"posted"},{"kind":"comment","id":"6959982161","state":"posted"},{"kind":"comment","id":"6961433168","state":"posted"},{"kind":"comment","id":"7314088641","state":"posted"}]} -->
+
+          <!-- workline:sticky=reviewer/spec -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-16T18:11:47Z'
+        id: '6924924700'
+        app: '5138140'
+      - body: |-
+          **The tester** wrote the acceptance tests of this issue, as a Draft.
+
+          - **Why**: each of its 5 scenarios has its test in the Draft's Tests table, red on the base, and the tests pass the project's lint; the tester wrote its Verification from them: which test proves which scenario.
+          - **Next**: it is ready: whoever builds it starts from the Draft, workline/tester/issue-1645.
+
+
+          <!-- workline:sticky=tester/issue -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-17T02:22:22Z'
+        id: '6936008836'
+        app: '5138140'
+      - body: |-
+          **workline's line** last woke the product owner on this issue, in its state refine (2 state steps so far). 213.6k fresh tokens spent on it so far. Edited by the engine, not by hand.
+
+          <!-- workline:line-record {"state":"refine","body":"2e3235492d74","labeled":"2026-12-01T14:20:26Z","hops":2,"reached":"ready","spec":"528a4a839b35","asked":"2e3235492d74","revise":"528a4a839b35","last-run":{"product-owner":{"state":"refine","body":"2e3235492d74","labels":"-","spec":"528a4a839b35","given":"-","talk":"8266fce819e6","idle":true}},"v":1,"given":"-","ran":"2026-12-01T14:39:35Z","spent":{"product-owner":[24336,13416,13502],"reviewer":[24212,31488],"tester":[106647]},"labels":"-","heard":4,"heard-last":"7314088641"} -->
+
+          <!-- workline:sticky=line/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-17T02:22:28Z'
+        id: '6936011172'
+        app: '5138140'
+      - body: 'Parked until the 1.0 tag by the owner''s intake freeze (D3), with `workline:parked` and `workline:priority/4`
+          (was `workline:priority/2`): [the decision](https://github.com/JN0V/workline/issues/1266#issuecomment-6958764564).'
+        author: JN0V
+        insider: true
+        created: '2026-11-17T19:36:46Z'
+        id: '6958791685'
+      - body: 'Parked until after 1.0 under the repository owner''s standing agreement: intake is frozen until
+          the 1.0 tag ([decision](https://github.com/JN0V/workline/issues/1266#issuecomment-6958764564)). Its
+          acceptance-tests pull request #1699 is closed unmerged, branch kept, and `workline:ready` removed.
+          It stays open and resumes after 1.0.'
+        author: JN0V
+        insider: true
+        created: '2026-11-17T20:25:00Z'
+        id: '6959982161'
+      - body: Frozen until the 1.0 tag per [the owner's decision](https://github.com/JN0V/workline/issues/1266#issuecomment-6958764564);
+          reopen after the tag. Closed as not planned, `workline:parked` kept, because the engine does not
+          read `parked` on an open issue (#1752).
+        author: JN0V
+        insider: true
+        created: '2026-11-17T21:24:50Z'
+        id: '6961433168'
+      - body: 'Reopened on the owner''s (JN0V) instruction in Claude Code chat, 2026-12-01: the process engineer
+          (#89, owner''s decision of 2026-11-30: next role, prompts only per ADR-0070) needs these inputs.
+          An independent review of its PR #2539 found the shared `pre` (`internal/engine/inputs.go`) reads
+          only `target` and `commits`, so a role declaring `runs`, `issues`, `wake`, `sample` gets nothing
+          and does nothing. Order: `runs` (a window of run records) and `issues` (open issues by label or state,
+          a page at most) first, then `wake` and `sample`. Through `internal/forge` with a conformance case
+          on the fake forge; GitLab done or named as a gap; each input capped and its cut said (ADR-0070 §2).
+          No new setting nor marker.'
+        author: JN0V
+        insider: true
+        created: '2026-12-01T14:20:22Z'
+        id: '7314088641'
+run:
+  role: product-owner
+  event: issue
+  target: issue:1645
+provenance:
+  source: https://github.com/JN0V/workline/issues/1645#issuecomment-7314770657
+  at: '2026-12-01T14:45:12Z'
+  start: '2026-12-01T14:43:01Z'
+  run: 20261201T144301.274998372-product-owner
+output:
+  text: |
+    Labels as the role left them: enhancement, workline:to-refine, workline:priority/1
+
+    ## Its comment
+
+    **The product owner**, on 2026-12-01:
+
+    - Named the code #1645 is about: internal/engine/inputs.go, internal/forge/runs.go, docs/spec/role-contract.md. internal/engine/inputs.go says `if slices.Contains(r.Inputs, "target") {` — The shared pre in this file reads only target and com…
+    - Asked the reporter a question, in the comment below.
+
+    ## Its comment
+
+    **workline's line** waits for a person on this issue.
+
+    - **Why**: its question of 2026-12-01 14:45 UTC waits on its reporter, until it is answered: no assumption is taken on it.
+    - **Next**: its reporter's answer in a comment wakes the product owner.
+
+    **workline's line** last woke the product owner on this issue, in its state refine (2 state steps so far). 228.1k fresh tokens spent on it so far. Edited by the engine, not by hand.
+
+    ## Its comment
+
+    @JN0V, to refine this issue: The reviewer found one important gap in Validation, which is yours to change. (1) The `runs` scenario says 'over 7 days'. Is that window fixed at 7 days, counted back from the run's time? Or does a role declare it, and if so with what syntax? The Scope says 'No new setting or marker', which points to a fixed window. Please say which, and edit the scenario to match. (2) In the 'Nothing there' scenario, 'the run says the wake was not read and does not pass' is vague. Should it block the run with the error `input wake not read`, as `target` and `commits` do? Please say so in the Then. If you accept the issue as it reads, add `workline:accepted`.

@@ -19,18 +19,21 @@ import (
 	"github.com/JN0V/workline/internal/line/issue/docmark"
 )
 
-// splittable are the budget problems a split answers, strongest first. A
-// folder over budget needs another kind of move.
+// splittable are the sizes a doc's task weighs, strongest first: the doc
+// is left whole, cut, deleted from, regrouped or split. A folder that seems
+// too big needs another kind of move.
 var splittable = []string{"doc-too-long", "agent-file-too-long", "section-too-long"}
 
-// splitTask is what the judge needs to know about a split run.
+// splitTask is what the judge needs to know about a run weighing a doc
+// that seems too big.
 type splitTask struct {
 	Doc  string   `yaml:"doc"`
-	Keys []string `yaml:"keys"` // the budget problems the patch must resolve
+	Keys []string `yaml:"keys"` // the sizes the task asks about
 }
 
-// splitCandidates are the docs a gardening run may split, the first with the
-// strongest budget problem first: the run takes the first whose task fits.
+// splitCandidates are the docs a gardening run may weigh, the first with the
+// strongest size first: the run takes the first not left whole as it is nor
+// waiting on a merge request, however large its task.
 // One doc a run keeps each change reviewable. A history doc is never one:
 // moving its parts away rewrites the record (WaterMeter's CHANGELOG.md,
 // chosen and refused two nights running); its budget is
@@ -53,15 +56,19 @@ func splitCandidates(problems []Problem) []*splitTask {
 	return out
 }
 
-// tooLargeToRewrite says why a doc was not given to the agent whole, to be
-// split or read: its task would not fit the role's context budget
-// (workline's docs/spec/backlog-acts.md, 58,000 characters, 2026-10-07).
-// The doc's budget problems stay, for a person, who moves whole parts of
-// it out by hand.
-func tooLargeToRewrite(kind, doc string, chars, max int) verdict.Finding {
-	return verdict.Finding{Rule: "too-large-to-" + kind, Where: doc, Level: "warn",
-		Message: fmt.Sprintf("not given to the agent to %s: its task would be %d characters, over the %d a task holds to fit the role's context budget; a person moves whole parts of it into docs of their own", kind, chars, max)}
+// weighedKey is the header line recording the body a doc was left whole
+// as (`weighed: <hash>`), written with the agent's reason: the doc is not
+// weighed again until it changes.
+const weighedKey = "weighed"
+
+// leftWhole says whether a doc's header records it was left whole as it
+// is now.
+func leftWhole(content string) bool {
+	return headerRecord(content, weighedKey) == readerHash(content)
 }
+
+// weighedNote is said on the sizes of a doc left whole as it is now.
+const weighedNote = "\n(left whole by the agent as it is now, its reason in the merge request recording it: not weighed again until it changes)"
 
 // inbound lists, by doc, the lines of the other docs linking to a part of
 // doc: a part that moves takes these links with it.
@@ -81,11 +88,12 @@ func inbound(t Tree, doc string) map[string][]string {
 }
 
 // writeSplitTask writes the question for the agent: the doc with its line
-// numbers, what is over budget, the docs around it, and the lines linking
-// to its parts.
+// numbers, the size it seems past, the docs around it, and the lines
+// linking to its parts. A size is an indicator: the agent answers it with a
+// judgement, one of five, as a person would.
 func writeSplitTask(c *splitTask, problems []Problem, t Tree, s Budgets) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "Kind: split\n\n%s is over its budget. Resolve this:\n\n", c.Doc)
+	fmt.Fprintf(&b, "Kind: split\n\n%s seems too big for its reader:\n\n", c.Doc)
 	var others []string
 	for _, p := range problems {
 		switch w, _, _ := strings.Cut(p.Where, "#"); {
@@ -96,33 +104,54 @@ func writeSplitTask(c *splitTask, problems []Problem, t Tree, s Budgets) string 
 		}
 	}
 	if len(others) > 0 {
-		b.WriteString("\nAlso over budget in this doc — do not make these worse:\n\n" + strings.Join(others, "\n") + "\n")
+		b.WriteString("\nAlso past a size in this doc, to weigh with it:\n\n" + strings.Join(others, "\n") + "\n")
 	}
 	b.WriteString(`
-Split it into linked pages: move whole parts — a section, a list, a table —
-into new pages beside it, named after it (run.md, run-people.md), and leave a
-sentence and a link in their place. Move the lines as they are: they are
-checked to be found, unchanged but for where their links point, in the new
-pages. Do not squeeze sentences, or drop a rule written as MUST or SHOULD.
-Write nothing new but pointers — a paragraph, list item or table row of at
-most 30 words linking to a new page, in the part's place, or back to the doc,
-in a new page ("Part of [the run](run.md).") — and headings made of the words
-of the doc's headings. A link moved points where it did, at the doc, or at a
-new page. Give each new page a header holding only ` + "`checked`" + ` and
-` + "`sources`" + ` (the doc's values): its ` + "`checked`" + ` as it is —
-the lines moved are the lines it vouched for — and those of its
-` + "`sources`" + ` the page speaks of; none if the doc has none. One patch,
-a unified diff; a new page is created with --- /dev/null
-and +++ b/<path>.
+A size is a question, never an order: weigh what the page's reader needs, and
+answer with one judgement:
 
-A new page among the user pages answers to the reader rules (paragraphs and
-cells within their word budget, every decision, doc or issue it names linked,
-reachable from the docs), and the patch is refused for each problem it adds.
+- Leave it: it reads best whole (a reference read as one block, a table
+  looked up in one place). Patch nothing; give a ` + "`note`" + ` naming the doc
+  (` + "`- note: {doc: <path>, text: \"…\"}`" + `), one sentence saying why.
+- Cut: a part another page already says. Replace it with a sentence and a
+  link to that page; what goes is found there, as written.
+- Delete: a part no longer true. Take it out, with a ` + "`claim`" + ` beside
+  the patch for each place: the doc's lines, and a source's words, quoted
+  exactly from the code (` + "`status: contradicted`, `source: {path, quote}`" + `),
+  or a name the code no longer has (` + "`status: gone`, `name`" + `).
+- Regroup: a part that belongs on another page of the docs. Move it there,
+  as written, and leave a sentence and a link in its place; that page keeps
+  every line it has.
+- Split for a reader's reason: parts a person reads apart (an operator's
+  settings, a newcomer's first steps). Move whole parts into new pages, and
+  give a ` + "`note`" + ` naming the doc, one sentence naming that reader's reason.
+
+Never split nor squeeze to pass a count: a page may stay past its size, and a
+part may be short. Cut, delete and regroup may go with a split, in one patch.
+
+What moves — a section, a list, a table — moves as written: its lines are
+checked to be found, unchanged but for where their links point, in the page
+they join. Do not squeeze sentences, or drop a rule written as MUST or
+SHOULD. Write nothing new but pointers — a paragraph, list item or table
+row of at most 30 words linking to the page a part joined, in the part's
+place, or back to the doc ("Part of [the run](run.md).") — and headings made
+of the words of the doc's headings. A link moved points where it did, at the
+doc, or at a page a part joined. A new page goes beside the doc, named after
+it (run.md, run-people.md), with a header holding only ` + "`checked`" + ` and
+` + "`sources`" + ` (the doc's values): its ` + "`checked`" + ` as it is — the
+lines moved are the lines it vouched for — and those of its ` + "`sources`" + `
+the page speaks of; none if the doc has none. One patch, a unified diff; a
+new page is created with --- /dev/null and +++ b/<path>.
+
+A page among the user pages answers to the reader rules (paragraphs and
+cells within their word budget, every decision, doc or issue it names
+linked, reachable from the docs), and the patch is refused for each problem
+it adds.
 `)
-	fmt.Fprintf(&b, "\nA new page, and the doc left behind, hold at least %d words: a smaller part stays in the doc, or goes with its neighbour.\n", s.PageWords)
+	fmt.Fprintf(&b, "\nA page under %d words (`budgets.page-words`) seems small: does its reader need it alone, or with its neighbour?\n", s.PageWords)
 	in := inbound(t, c.Doc)
 	if len(in) > 0 {
-		b.WriteString("\nThese lines of other docs link to its parts. A link to a part you move points at its new page: change where it points, and nothing else in those docs:\n\n")
+		b.WriteString("\nThese lines of other docs link to its parts. A link to a part you move points at the page it joins: change where it points, and nothing else of those lines:\n\n")
 		for _, p := range slices.Sorted(maps.Keys(in)) {
 			b.WriteString(strings.Join(in[p], "\n") + "\n")
 		}
@@ -146,23 +175,29 @@ reachable from the docs), and the patch is refused for each problem it adds.
 
 var rule = regexp.MustCompile(`\b(MUST|SHOULD)\b`)
 
-// judgeSplit checks a split patch: the doc, new pages carrying its header,
-// and the docs linking to its parts on where those links point only; quotes
-// at the lines cited, every removed line found unchanged in a new page
-// (headings may change level, links where they point), no MUST or SHOULD
-// lost, each new page linked from the doc, the budget problems resolved,
-// and no new problem anywhere.
-func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []intent.Intention) ([]verdict.Finding, error) {
+// judgeSplit checks the answer to a doc that seems too big. A note alone
+// leaves the doc as it is. A patch may cut, delete, regroup and split: it
+// touches the doc, new pages beside it carrying its header, and existing
+// docs a part joins or whose links to its parts follow them; quotes at the
+// lines cited; every line that leaves the doc joins a page unchanged
+// (headings may change level, links where they point), or is said on a page
+// the doc links to (cut), or is cited by a claim (delete); a page a part
+// joins keeps its lines; no MUST or SHOULD lost; each page a part joins
+// linked from the doc; a new page named for its reader's reason, in a note;
+// no new problem anywhere. No size refuses an answer: a page may stay past
+// its size, and a part may be short. left are the task's sizes an answer
+// accepted leaves the doc past, each with its size once applied: the
+// problem stays reported, for the next gardening.
+func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []intent.Intention) (refused []verdict.Finding, left map[string]string, err error) {
 	if !proposedPatch(intents, fallback) {
-		return nil, nil // no agent, or a note instead: the findings are reported as they are
+		return nil, nil, nil // no agent, or a note leaving the doc as it is: the findings are reported as they are
 	}
-	var refused []verdict.Finding
 	refuse := func(rule, where, msg string) {
 		refused = append(refused, verdict.Finding{Rule: rule, Where: where, Message: msg})
 	}
 	tree, err := loadTree(repo, s.Docs)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	after := map[string]string{}
 	for p, content := range tree.Docs {
@@ -172,9 +207,16 @@ func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []inten
 	for f := range tree.Files {
 		files[f] = true
 	}
-	var created []string
-	ours := func(file string) bool { return file == c.Doc || slices.Contains(created, file) }
-	linking, relinks := inbound(tree, c.Doc), map[string]string{}
+	var created, joined []string // new pages; existing docs a part joins, or whose links to its parts follow them
+	ours := func(file string) bool {
+		return file == c.Doc || slices.Contains(created, file) || slices.Contains(joined, file)
+	}
+	type docDiff struct {
+		old string
+		f   fileDiff
+	}
+	var ofDoc []docDiff // the doc's parts of the patches, placed: what a claim is read against
+	linking := inbound(tree, c.Doc)
 	for _, in := range intents {
 		if in.Kind != "patch" || isFallback(in, fallback) {
 			continue
@@ -198,21 +240,26 @@ func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []inten
 			if _, err := os.Stat(filepath.Join(repo, f.path)); err == nil {
 				isNew = false
 			}
+			_, isDoc := tree.Docs[f.path]
 			switch {
 			case f.path == c.Doc:
+				ofDoc = append(ofDoc, docDiff{old: after[f.path], f: placed(after[f.path], f)})
 				now, bad, why := applyDoc(after[f.path], f, diff)
 				if bad != "" {
 					refuse(bad, f.path, why)
 					continue
 				}
 				after[f.path] = now
-			case linking[f.path] != nil:
+			case isDoc && (linking[f.path] != nil || !isHistory(f.path) && !archived(tree.Docs[f.path])):
 				now, bad, why := applyDoc(after[f.path], f, diff)
 				if bad != "" {
 					refuse(bad, f.path, why)
 					continue
 				}
-				relinks[f.path], after[f.path] = after[f.path], now
+				after[f.path] = now
+				if !slices.Contains(joined, f.path) {
+					joined = append(joined, f.path)
+				}
 			case isNew && strings.HasSuffix(f.path, ".md") && matchAny(s.Docs, f.path):
 				var lines []string
 				for _, h := range f.hunks {
@@ -230,34 +277,62 @@ func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []inten
 				files[f.path] = true
 				created = append(created, f.path)
 			default:
-				refuse("patch-off-task", f.path, "a split touches the doc, the new pages it creates, and the links to its parts, nothing else; new pages go under the docs folders, as .md")
+				refuse("patch-off-task", f.path, "an answer to a doc's size touches the doc, the new pages it creates, the docs a part joins and the links to its parts, nothing else; a record or an archived doc is joined by no part; new pages go under the docs folders, as .md")
 			}
 		}
 	}
 	if len(refused) > 0 {
-		return refused, nil
+		return refused, nil, nil
 	}
-	if len(created) == 0 {
-		return []verdict.Finding{{Rule: "nothing-moved", Where: c.Doc, Message: "a split moves parts into new pages; none was created"}}, nil
-	}
-	// A page this small is a fragment, the doc left behind included: what
-	// is left stays a page, or a section moved whole one night moves again
-	// the next, leaving a stub each time.
-	for _, p := range append([]string{c.Doc}, created...) {
-		_, n := docmark.Header(after[p])
-		if w := words(strings.Join(strings.Split(after[p], "\n")[n:], "\n")); w < s.Budgets.PageWords {
-			refuse("page-too-small", p, fmt.Sprintf("%d words, under the %d a page holds (`budgets.page-words`): a part this small stays in the doc, or goes with its neighbour, and the doc keeps a page of its own", w, s.Budgets.PageWords))
-		}
+	// A split says why a reader reads its parts apart: the person merging
+	// reads it, and a page split for a count alone is not one.
+	if len(created) > 0 && notesSaid(intents, fallback, c.Doc) == "" {
+		refuse("reason-unsaid", c.Doc, "a split names its reader's reason: give a `note` naming the doc, one sentence saying who reads its parts apart, and why")
 	}
 	hb, _ := docmark.Header(tree.Docs[c.Doc])
 	if ha, _ := docmark.Header(after[c.Doc]); ha != hb {
-		refuse("rewritten", c.Doc, "a split leaves the doc's header as it is")
+		refuse("rewritten", c.Doc, "an answer to a doc's size leaves the doc's header as it is")
+	}
+	// A page a part joins keeps every line it had, changed only where its
+	// links to the doc point; the lines it gains are checked as a new
+	// page's are.
+	gainedAt := map[string]map[int]bool{} // a page a part joins -> the lines the answer gives it
+	for _, p := range joined {
+		had := map[string][]string{}
+		for _, l := range scan(tree.Docs[p]) {
+			had[normal(l.text)] = append(had[normal(l.text)], l.text)
+		}
+		gainedAt[p] = map[int]bool{}
+		relinked := true
+		for _, l := range scan(after[p]) {
+			n := normal(l.text)
+			raws := had[n]
+			if len(raws) == 0 {
+				gainedAt[p][l.n] = true
+				continue
+			}
+			i := max(0, slices.Index(raws, l.text))
+			relinked = relinked && retargeted(p, raws[i], p, l.text, func(was, is string) bool { return was == c.Doc && ours(is) })
+			had[n] = slices.Delete(raws, i, i+1)
+		}
+		if !relinked {
+			refuse("rewritten", p, "a doc linking to a part that moves changes where those links point, to the page the part joins, nothing else; a link to another doc stays as it is")
+		}
+		for _, l := range scan(tree.Docs[p]) {
+			if n := normal(l.text); n != "" && len(had[n]) > 0 {
+				refuse("rewritten", p, fmt.Sprintf("%q left %s: a page a part joins keeps every line it had, changed only where its links to the doc point", strings.TrimSpace(l.text), p))
+				break
+			}
+		}
+		if len(gainedAt[p]) > 0 && (isHistory(p) || archived(tree.Docs[p])) {
+			refuse("patch-off-task", p, "a record or an archived doc is joined by no part: only its links to the parts follow them")
+		}
 	}
 	// Moved, not rewritten: each line of the doc is found once, in the doc
-	// or a new page, its links pointing where they did, at the doc, or at a
-	// new page. Nothing is written anew but headings made of the doc's
-	// headings' words, and pointers: short paragraphs linking to the doc or
-	// a new page.
+	// or a page it joins, its links pointing where they did, at the doc, or
+	// at a page a part joined. Nothing is written anew but headings made of
+	// the doc's headings' words, and pointers: short paragraphs linking to a
+	// page of the docs.
 	pool, heads, had := map[string][]string{}, map[string]bool{}, map[string]bool{} // a line as a split may move it -> the doc's lines so written
 	for _, l := range scan(tree.Docs[c.Doc]) {
 		pool[normal(l.text)] = append(pool[normal(l.text)], l.text)
@@ -267,8 +342,10 @@ func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []inten
 		}
 	}
 	var gained []string
-	pointers, kept := map[string]bool{}, map[string]bool{} // a page and a pointer's line; a page and a definition's label
-	for _, p := range append([]string{c.Doc}, created...) {
+	pointed := map[string]bool{} // the pages the pointers written in the doc link to: where a part cut is said
+	kept := map[string]bool{}    // a page and a definition's label
+	pages := append(append([]string{c.Doc}, created...), joined...)
+	for _, p := range pages {
 		var para []string
 		pointer := func() {
 			text := strings.Join(para, " ")
@@ -276,25 +353,32 @@ func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []inten
 			ok := len(targets) > 0 && words(text) <= pointerWords && !rule.MatchString(text)
 			for _, t := range targets {
 				file, _ := resolve(p, t)
-				ok = ok && !scheme.MatchString(t) && ours(file) && file != p
-			}
-			for _, l := range para {
-				pointers[p+"\x00"+l] = ok
+				_, isDoc := tree.Docs[file]
+				ok = ok && !scheme.MatchString(t) && (ours(file) || isDoc) && file != p
 			}
 			if len(para) > 0 && !ok {
-				refuse("written-anew", p, fmt.Sprintf("%q is written anew: a split adds only a pointer, at most %d words linking to the doc or a new page, and no MUST or SHOULD", strings.TrimSpace(text), pointerWords))
+				refuse("written-anew", p, fmt.Sprintf("%q is written anew: an answer to a doc's size adds only a pointer, at most %d words linking to a page of the docs, and no MUST or SHOULD", strings.TrimSpace(text), pointerWords))
+			}
+			for _, t := range targets {
+				if file, _ := resolve(p, t); len(para) > 0 && ok && p == c.Doc {
+					pointed[file] = true
+				}
 			}
 			para = nil
 		}
 		for _, l := range scan(after[p]) {
+			if gainedAt[p] != nil && !gainedAt[p][l.n] {
+				pointer() // a line the page a part joins had already
+				continue
+			}
 			n := normal(l.text)
 			switch raws := pool[n]; {
 			case n == "":
 				pointer()
 			case len(raws) > 0:
 				i := max(0, slices.Index(raws, l.text))
-				if !retargeted(c.Doc, raws[i], p, l.text, ours) {
-					refuse("link-retargeted", p, fmt.Sprintf("%q: a link moved points where it did, at the doc, or at a new page", strings.TrimSpace(l.text)))
+				if !retargeted(c.Doc, raws[i], p, l.text, func(_, is string) bool { return ours(is) }) {
+					refuse("link-retargeted", p, fmt.Sprintf("%q: a link moved points where it did, at the doc, or at a page a part joined", strings.TrimSpace(l.text)))
 				}
 				pool[n] = slices.Delete(raws, i, i+1)
 				pointer()
@@ -304,7 +388,7 @@ func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []inten
 					refuse("written-anew", p, fmt.Sprintf("%q: a new heading is made of the words of the doc's headings", strings.TrimSpace(l.text)))
 				}
 			case had[strings.TrimSpace(l.text)] && refLink.MatchString(l.text) && !kept[p+"\x00"+strings.TrimSpace(strings.SplitAfter(l.text, "]")[0])] && strings.Count(after[p], strings.TrimSpace(strings.SplitAfter(l.text, "]")[0])) > 1:
-				kept[p+"\x00"+strings.TrimSpace(strings.SplitAfter(l.text, "]")[0])] = true // a reference definition the doc holds, word for word, kept once beside its uses on a new page
+				kept[p+"\x00"+strings.TrimSpace(strings.SplitAfter(l.text, "]")[0])] = true // a reference definition the doc holds, word for word, kept once beside its uses on another page
 				pointer()
 			default:
 				// A list item or a table row is a pointer of its own: a list of
@@ -317,100 +401,131 @@ func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []inten
 		}
 		pointer()
 	}
+	// A line that left the doc and joined no page is cut, said as a passage
+	// on a page a pointer the answer wrote in the doc links to, or deleted,
+	// cited by a claim as no longer true.
+	var gone []string
 	for _, l := range scan(tree.Docs[c.Doc]) {
 		if n := normal(l.text); n != "" && len(pool[n]) > 0 && !editedInPlace(n, gained) {
-			refuse("rewritten", c.Doc, fmt.Sprintf("%q left the doc and is found in no new doc; move lines as they are", strings.TrimSpace(l.text)))
-			break
+			pool[n] = pool[n][1:]
+			gone = append(gone, l.text)
 		}
 	}
-	for _, p := range slices.Sorted(maps.Keys(relinks)) {
-		if !relinked(p, relinks[p], after[p], ours) {
-			refuse("rewritten", p, "a doc linking to a part that moves changes where those links point, to the part's new page, nothing else")
+	gone = slices.DeleteFunc(gone, func(l string) bool { return saidOn(l, pointed, c.Doc, after) })
+	if len(gone) > 0 {
+		cc, err := newCiteContext(repo, tree.Files)
+		if err != nil {
+			return nil, nil, err
+		}
+		claims, unread := readCitations(intents)
+		var places []placeRefusal
+		for _, d := range ofDoc {
+			p, _, _, _ := cc.citationRefusals(c.Doc, d.old, d.f, claims, unread, true)
+			places = append(places, p...)
+		}
+		said := map[int]bool{}
+		for _, l := range gone {
+			i := slices.IndexFunc(places, func(pl placeRefusal) bool {
+				return slices.ContainsFunc(pl.block.removed, func(r string) bool { return normal(r) == normal(l) })
+			})
+			switch {
+			case i < 0: // cited, as no longer true
+			case !said[i]:
+				said[i] = true
+				rule := places[i].rule
+				if rule == "removal-uncited" {
+					rule = "rewritten" // moved, cut or deleted: none of the three
+				}
+				refuse(rule, c.Doc, fmt.Sprintf("%q left the doc and joined no page: a line that leaves joins a page as it is, is said as written on the page the sentence left in its place links to, or is no longer true, cited by a claim; %s", strings.TrimSpace(l), places[i].why))
+			}
 		}
 	}
 	// No rule lost.
-	before := len(rule.FindAllString(tree.Docs[c.Doc], -1))
-	now := len(rule.FindAllString(after[c.Doc], -1))
-	for _, p := range created {
+	before, now := 0, 0
+	for _, p := range append([]string{c.Doc}, joined...) {
+		before += len(rule.FindAllString(tree.Docs[p], -1))
+	}
+	for _, p := range pages {
 		now += len(rule.FindAllString(after[p], -1))
 	}
 	if now < before {
 		refuse("rule-lost", c.Doc, fmt.Sprintf("the doc held %d MUST or SHOULD, and %d remain", before, now))
 	}
-	// Each new doc is reached from the doc.
+	// Each page a part joins is reached from the doc.
 	linked := linksFrom(c.Doc, after[c.Doc])
-	for _, p := range created {
-		if !linked[p] {
+	for _, p := range append(slices.Clone(created), joined...) {
+		if !linked[p] && (gainedAt[p] == nil || len(gainedAt[p]) > 0) {
 			refuse("not-linked", p, fmt.Sprintf("%s does not link to %s; leave a sentence and a link where the part was", c.Doc, p))
 		}
 	}
 	if len(refused) > 0 {
-		return refused, nil
+		return refused, nil, nil
 	}
-	// The budget problems resolved, and nothing new.
+	// No new problem, but a size: a size is a question, never a refusal,
+	// whether the doc stays past it or a page is short.
 	old := map[string]Problem{}
 	for _, p := range Hygiene(tree, s.Budgets, s.Duplicates) {
 		old[p.Key] = p
 	}
-	found := Hygiene(Tree{Docs: after, Files: files}, s.Budgets, s.Duplicates)
-	// A part of the doc over its budget already, moved whole into a new
-	// doc — its text the same, word for word, and gone from the doc — is
-	// the same problem moved, not a new one.
-	gone := map[string]int{} // a rule and a part's text -> the parts the doc no longer holds
-	stays := map[string]bool{}
-	for _, p := range found {
-		stays[p.Key] = true
-	}
-	for _, p := range old {
-		if doc, _, part := strings.Cut(p.Where, "#"); part && doc == c.Doc && !stays[p.Key] {
-			if text := partText(tree.Docs[c.Doc], p.Where); text != "" {
-				gone[p.Rule+"\x00"+text]++
+	for _, p := range Hygiene(Tree{Docs: after, Files: files}, s.Budgets, s.Duplicates) {
+		if slices.Contains(c.Keys, p.Key) {
+			if left == nil {
+				left = map[string]string{}
 			}
+			left[p.Key] = p.Message
 		}
-	}
-	movedWhole := func(p Problem) bool {
-		doc, _, part := strings.Cut(p.Where, "#")
-		if !part || !slices.Contains(created, doc) {
-			return false
-		}
-		var text []string // a pointer back to the doc does not make the part another
-		for _, l := range strings.Split(after[doc], "\n") {
-			if !pointers[doc+"\x00"+l] {
-				text = append(text, l)
-			}
-		}
-		key := p.Rule + "\x00" + partText(strings.Join(text, "\n"), p.Where)
-		if gone[key] == 0 {
-			return false
-		}
-		gone[key]--
-		return true
-	}
-	// The lines written anew checked above, the folder grows by headers,
-	// headings and pointers alone, and the links to other sites are those
-	// the doc held, moved unchanged.
-	pages := append([]string{c.Doc}, created...)
-	for _, p := range found {
 		switch prev, was := old[p.Key]; {
-		case slices.Contains(c.Keys, p.Key):
-			refuse("still-over-budget", p.Where, p.Rule+": "+p.Message)
-		case !was && movedWhole(p):
-		case p.Rule == "folder-too-long" && p.Where == path.Dir(c.Doc):
+		case budgetRule[p.Rule] || slices.Contains(splittable, p.Rule):
 		case p.Rule == "links-not-checked" && slices.Contains(pages, p.Where):
 		case !was || p.Size > prev.Size:
 			refuse("patch-introduces", p.Where, p.Rule+": "+p.Message)
 		}
 	}
-	// The user pages too: a new page among them answers to the reader rules,
+	// The user pages too: a page among them answers to the reader rules,
 	// counted with the doc, a line moved taking its problem with it.
 	as := map[string]string{}
-	for _, p := range created {
+	for _, p := range append(slices.Clone(created), joined...) {
 		as[p] = c.Doc
 	}
 	for _, p := range readerIntroduced(tree, Tree{Docs: after, Files: files}, s.Reader, as) {
 		refuse("patch-introduces", p.Where, p.Rule+": "+p.Message)
 	}
-	return refused, nil
+	return refused, left, nil
+}
+
+// saidOn says whether a line cut from doc is said on a page its pointers
+// link to: found there as a passage — its words in a row, as a reader reads
+// them, a link's target aside —, not only most of its words, nor its words
+// scattered over the page: a word as short as "not" turns a line into its
+// opposite. A line of no words says nothing.
+func saidOn(l string, pages map[string]bool, doc string, docs map[string]string) bool {
+	ws := readWords(l)
+	if len(ws) == 0 {
+		return true
+	}
+	for p := range pages {
+		if p != doc && docs[p] != "" && passageIn(ws, readWords(docs[p])) {
+			return true
+		}
+	}
+	return false
+}
+
+// readWords are a text's words as its reader reads them: a link's text
+// kept, its target left out.
+func readWords(s string) []string {
+	return normalWords(linkURL.ReplaceAllString(s, "]"))
+}
+
+// passageIn says whether the words ws are a passage of the words page: all
+// of them, in a row.
+func passageIn(ws, page []string) bool {
+	for i := 0; i+len(ws) <= len(page); i++ {
+		if slices.Equal(page[i:i+len(ws)], ws) {
+			return true
+		}
+	}
+	return false
 }
 
 // applyDoc applies one file of a patch to an existing doc, as git will: the
@@ -476,18 +591,10 @@ func bornHeader(doc, page string) (rule, why string) {
 	return "", ""
 }
 
-// relinked says whether doc changed only where its links point, and to
-// where ok allows.
-func relinked(doc, old, now string, ok func(file string) bool) bool {
-	return slices.EqualFunc(strings.Split(old, "\n"), strings.Split(now, "\n"), func(a, b string) bool {
-		return normal(a) == normal(b) && retargeted(doc, a, doc, b, ok)
-	})
-}
-
 // retargeted says whether the links of a line, moved from one doc to
 // another, point where they did — the same file and anchor, a link to
-// another site unchanged — or at a file ok allows.
-func retargeted(from, old, to, now string, ok func(file string) bool) bool {
+// another site unchanged — or from a file to another ok allows.
+func retargeted(from, old, to, now string, ok func(was, is string) bool) bool {
 	was, is := linkTargets(old), linkTargets(now)
 	for i := range min(len(was), len(is)) {
 		fw, aw := resolve(from, was[i])
@@ -498,7 +605,7 @@ func retargeted(from, old, to, now string, ok func(file string) bool) bool {
 				return false
 			}
 		case fw != fi || aw != ai:
-			if !ok(fi) {
+			if !ok(fw, fi) {
 				return false
 			}
 		}
@@ -541,18 +648,6 @@ func editedInPlace(line string, gained []string) bool {
 	return false
 }
 
-// partText is the text of the part of a doc a finding's place names
-// (`doc#slug`), its words alone, or "".
-func partText(content, where string) string {
-	_, slug, _ := strings.Cut(where, "#")
-	for _, s := range sections(scan(content)) {
-		if s.slug == slug {
-			return strings.Join(strings.Fields(s.text), " ")
-		}
-	}
-	return ""
-}
-
 // normal is a line as a split may move it: trimmed, a heading at any level,
 // and its links, inline or defined, pointing anywhere; their titles stay.
 func normal(l string) string {
@@ -585,6 +680,23 @@ func linksFrom(doc, content string) map[string]bool {
 		}
 	}
 	return out
+}
+
+// notesSaid is what the agent's notes about doc say, one after the other,
+// or "": why a doc that seems too big is left whole, or split. A note
+// naming other docs only is not about it.
+func notesSaid(intents, fallback []intent.Intention, doc string) string {
+	var said []string
+	for _, in := range intents {
+		text, docs, ok := noteOf(in.Value)
+		if in.Kind != "note" || isFallback(in, fallback) || !ok || text == "" {
+			continue
+		}
+		if docs == nil || slices.ContainsFunc(docs, func(d string) bool { return d == doc || strings.HasSuffix(doc, "/"+d) }) {
+			said = append(said, text)
+		}
+	}
+	return strings.Join(said, " ")
 }
 
 // proposedPatch says whether the agent proposed a patch of its own.

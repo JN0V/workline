@@ -39,11 +39,14 @@ func TestCodeAtNamesTheFilesPastItsLines(t *testing.T) {
 }
 
 // The diff's quotes found whole: Given a diff longer than its judge
-// reads, When it is cut for the judge, Then the cut is said in it.
+// reads, When it is cut for the judge, Then the cut is said in it, with
+// the command that reads it whole, and that the judge cannot.
 func TestCutDiffSaysItsCut(t *testing.T) {
 	long := strings.Repeat("+x\n", diffChars)
-	if got := cutDiff(long); !strings.Contains(got, "(cut: the diff takes more than") || len(got) > diffChars+100 {
-		t.Errorf("cut diff of %d characters", len(got))
+	got := cutDiff(long, "git show abc1234")
+	if !strings.Contains(got, "(cut: the diff takes more than") || !strings.Contains(got, "`git show abc1234` reads whole") ||
+		!strings.Contains(got, unreadRest) || len(got) > diffChars+300 {
+		t.Errorf("cut diff of %d characters: %q", len(got), got[len(got)-min(len(got), 300):])
 	}
 }
 

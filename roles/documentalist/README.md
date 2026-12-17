@@ -5,8 +5,6 @@ sources:
   - roles/documentalist/role.yaml#duties
   - roles/documentalist/role.yaml#merge-request-ai
   - roles/documentalist/role.yaml#settings
-  - roles/documentalist/code/freshness.go#wholeCharsMax
-  - roles/documentalist/code/freshness.go#checkWholeChars
   - internal/line/issue/docmark/docmark.go#SampleSettings
   - roles/documentalist/code/documentalist.go#preRun.sayShallow
   - cmd/workline/hooks.go#prePushLine
@@ -58,9 +56,9 @@ file. All roles: [the overview](../../docs/overview.md#the-roles).
   ([checks](docs/checks.md)).
 - With an agent: reads each suspect doc against its sources, and fixes it
   or vouches for it by moving `checked`; when gardening, it also reads
-  stale docs again, merges repeated passages, splits a doc over budget
-  into linked pages (planned before 1.0: a size task with five answers
-  instead), and reads the pages the reader checks flag
+  stale docs again, merges repeated passages, weighs a doc that seems
+  too big (leaves it, saying why, cuts, deletes, regroups or splits it
+  for a reader's reason), and reads the pages the reader checks flag
   ([gardening](docs/gardening.md)).
 
 **Does not**: write code (its patches touch only `docs`), rewrite a doc the
@@ -118,10 +116,10 @@ Under the same key:
 |---|---|---|
 | `max-open-merge-requests` | `5` | gardening pauses while this many of its merge requests wait |
 | `ai-max-calls` | `10` | suspect docs per call |
-| `ai-max-tokens` | `400000` | tokens a run may spend, all calls together; `0`: no cap ([ADR-0064](../../docs/adr/0064-size-is-a-target-not-a-wall.md#5-the-hard-backstop)) |
-| `whole-chars` | `20000` | characters of sources a doc may take to be judged whole; 25000 at most, its task fitting the context budget |
-| `judge-in-parts` | `true` | when gardening, judge in parts ([ADR-0009](../../docs/adr/0009-docs-far-behind-are-judged-in-parts.md)) a doc too large, and one a merge request judged on its change alone (it leaves both for gardening); `false`: a person |
-| `parts-max`, `parts-max-per-run` | `8`, `16` | parts a doc, parts a run: bounds a night's tokens in parts |
+| `ai-max-tokens` | `400000` | tokens a run may spend, all calls together; `0`: no cap |
+| `whole-chars` | `20000` | characters of sources a doc may take to be judged whole; past it, in parts; a task past the context budget is read in parts |
+| `judge-in-parts` | `true` | when gardening, judge in parts ([how](docs/parts.md)) a doc too large, and one a merge request judged on its change alone (it leaves both for gardening); `false`: a person |
+| `parts-max-per-run` | `16` | parts a run: paces a night's tokens in parts; a doc takes as many parts as it needs (`parts-max` is no longer read, and a run says so) |
 | `parts-move-checked` | `true` | a doc judged in parts, nothing wrong, every line it states supported, gets its `checked` moved, off a merge request's branch; `false`: it waits for a person ([more](docs/parts-fix.md#when-checked-moves-after-parts)) |
 | `sample` | unset | `{judge, at-least, after, ai-max-tokens, panel}` for `workline sample` ([ci.md](../../docs/ci.md#the-weekly-sample)) |
 
@@ -132,7 +130,7 @@ Under the same key:
 - On a merge request:
   - one comment listing what is left for a person, edited on each run;
   - the fix as a diff in one comment, to apply; nothing pushed to the
-    branch, no `checked` moved there ([ADR-0051](../../docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md#cut-3-no-docs-obligation-per-pr));
+    branch, no `checked` moved there;
   - a pull request need not leave no doc suspect: once merged, the weekly
     docs pull request moves `checked` of those whose sources fit a task
     whole; the others wait for parts or a person;
@@ -141,8 +139,7 @@ Under the same key:
     ([more](docs/push-records.md));
   - its findings beside their lines, none a conversation to resolve: on
     GitHub the check `workline findings`, on GitLab the Code Quality
-    report ([#412](https://github.com/JN0V/workline/issues/412),
-    [more](../../docs/ci.md#what-a-job-shows)).
+    report ([more](../../docs/ci.md#what-a-job-shows)).
 - On main after a merge: the whole repository's findings, with the
   gates', in one issue, edited only when they change
   ([more](../../docs/main-after-merge.md)).
@@ -155,11 +152,9 @@ Under the same key:
   ([when the base moves](docs/gardening-merge-requests.md#when-the-base-moves)); a
   tracking issue for docs due later; an issue when the code
   disagrees with a doc it follows.
-- Never at the release: the release does not wait for the docs
-  ([ADR-0051](../../docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md#cut-1-the-release-weekly)).
+- Never at the release: the release does not wait for the docs.
 - Never a commit on a person's pull request: a conflict with main, on a
-  doc's `checked` too, is its author's
-  ([ADR-0051](../../docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md#cut-3-no-docs-obligation-per-pr)).
+  doc's `checked` too, is its author's.
 - `--json`, `--sarif`, `--code-quality` for CI
   ([options](../../docs/usage.md)).
 
@@ -167,20 +162,16 @@ Under the same key:
 
 - What a doc judged whole, in parts, or a sample read spent:
   [measured](../../docs/research/token-costs-measured.md#documentalist).
-- A doc too large is judged in parts, when gardening, never on a merge
-  request
-  ([#458](https://github.com/JN0V/workline/issues/458)); so is a doc a
-  merge request judged on its change alone, a night spending what its
-  caps allow
-  ([measured](../../docs/adr/0009-docs-far-behind-are-judged-in-parts.md#amendment-2026-10-18-a-doc-judged-on-its-change-alone)).
-- Splitting asks a frontier model (`model.tasks`).
+- A doc too large is [judged in parts](docs/parts.md), when gardening,
+  never on a merge request; so is a doc a merge request judged on its
+  change alone, a night spending what its caps allow.
+- Weighing a doc that seems too big asks a frontier model (`model.tasks`,
+  its task `split`).
 - Reading pages for their reader: [what it cost](docs/reader.md#cost).
 - Caps: `ai-max-calls`, `ai-max-tokens`, `whole-chars`,
   `parts-max-per-run` (a night's parts), `max-open-merge-requests`;
   `judge-in-parts: false` spends nothing on docs too large.
-- The weekly sample reads one doc in ten vouched for
-  ([ADR-0046](../../docs/adr/0046-the-auditor-re-checks-every-roles-acts.md#cost-a-week)),
-  within its cap (`sample.ai-max-tokens`). A push costs
+- The weekly sample reads one doc in ten vouched for, within its cap (`sample.ai-max-tokens`). A push costs
   nothing.
 
 ## Without AI

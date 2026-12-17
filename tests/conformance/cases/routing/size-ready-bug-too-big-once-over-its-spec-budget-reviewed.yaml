@@ -1,0 +1,34 @@
+case: routing/size-ready-bug-too-big-once-over-its-spec-budget-reviewed
+about: >
+  #2551 under reading in parts: a bug whose spec review was once not
+  asked, over the reviewer's budget, its record marking that body
+  `over=`. A ready `too-big` passed that hold, the way to a split; no
+  such hold is left, so none is passed: the product owner's ready
+  `too-big` waits for the reviewer like any other, and the reviewer
+  reads the spec in the same run. #3 stays in refine until it is read.
+given:
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  env: {WORKLINE_CLOCK: "2026-11-05T08:00:00Z"}
+  config:
+    routing: {events: {issue: [product-owner, reviewer, tester]}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiplying and dividing give wrong totals"
+        labels: ["workline:to-refine", bug]
+        author: ann
+        insider: true
+        body: "## Need\n\nI multiply and divide, and the totals are wrong.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n- **Six by three:** Given the library, When I divide 6 by 3, Then I get 2.\n\n---\n\n## Verification\n\nA shell test a scenario.\n\n## Scope\n\n- `lib.sh`: `mul` and `div` beside `add`.\n"
+        comments:
+          - "**workline reviewer**, its spec: over budget, not read.\n\n<!-- workline:spec-review body= round=1 open=1 in=Scope over=cb96918842b5 -->\n\n<!-- workline:sticky=reviewer/spec -->"
+run: {route: reconcile, open-merge-request: true, ai: "cmd:sh $FIXTURES/agents/reviewer-finds-nothing.sh ready-too-big.sh 3"}
+expect:
+  agent-calls: 2
+  findings:
+    - {rule: spec-not-reviewed, where: "#3", message: "its spec changed since the reviewer read it"}
+  no-findings: [{rule: spec-over-budget}, {rule: too-big-ready-dropped}]
+  forge:
+    issues:
+      - {id: 3, labels: ["workline:to-refine", bug], comment-contains: ["0 findings on the spec"], comment-lacks: ["split-after-tests: true", "over budget"]}

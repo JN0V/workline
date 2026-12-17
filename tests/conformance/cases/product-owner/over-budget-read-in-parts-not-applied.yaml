@@ -1,0 +1,25 @@
+case: product-owner/over-budget-read-in-parts-not-applied
+about: >
+  One issue whose task alone is over the role's context budget (it
+  names a file of 160,000 characters), not applied: the agent is asked
+  all the same, the task read in parts, and the summary says what it
+  judged of the issue. It never says the agent was not asked, nor that
+  no issue was read.
+given:
+  repo: backlog
+  config:
+    roles:
+      product-owner:
+        settings: {code-bytes-max: 0} # the lines bound it alone: a task over the context budget, read in parts
+  setup:
+    - "awk 'BEGIN { for (i = 1; i <= 400; i++) printf \"// %0396d\\n\", i }' > src/huge.go && git add src && git commit -qm 'feat: one huge file'"
+  forge:
+    issues:
+      - {id: 9, title: "Huge", body: "Rows lost in `src/huge.go`.", labels: [], comments: ["```yaml\nsources: []\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+run: {role: product-owner, event: schedule, ai: "cmd:sh $FIXTURES/agents/reads-in-parts.sh", no-apply: true}
+expect:
+  status: pass
+  summary: "judged, not applied (nothing to do on the issues)"
+  findings: [{rule: read-in-parts, message: "over the role's budget of 120000: read in"}]
+  no-findings: [{rule: prompt-over-budget}]
+  stdout-lacks: ["the agent was not asked", "no issue read"]

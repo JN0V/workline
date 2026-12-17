@@ -85,7 +85,7 @@ person moves it to a commit of the default branch once merged
 
 Elsewhere, the header then sets `checked` and `judged-in-parts` to that commit, and
 `verified: agent:documentalist`: the doc leaves the list for a person,
-and the weekly sample, which cannot read it whole, lists it for a person
+and the weekly sample's judge reads its sources all the same
 ([weekly sample](../../../docs/weekly-sample.md)). Otherwise the finding
 says what kept it ("no part supports line 14"), or that the engine's
 patch is not applied: a set of proposals refused whole takes it out
