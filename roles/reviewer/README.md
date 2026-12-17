@@ -1,6 +1,6 @@
 ---
-sources: [roles/reviewer/role.yaml#events, roles/reviewer/role.yaml#apart, roles/reviewer/role.yaml#duties, roles/reviewer/role.yaml#part-intentions, roles/reviewer/role.yaml#settings, cmd/workline/main.go#reviewCmd, internal/machine/adopt/adopt.go#AddReviewer, roles/reviewer/code/reviewer.go#settings, roles/reviewer/code/reviewer.go#ahead, defaults/ci/gitlab/workline.gitlab-ci.yml#workline:propose.script]
-checked: e81df7b34
+sources: [roles/reviewer/role.yaml#events, roles/reviewer/role.yaml#apart, roles/reviewer/role.yaml#duties, roles/reviewer/role.yaml#part-intentions, roles/reviewer/role.yaml#settings, roles/reviewer/role.yaml#model, cmd/workline/review.go#reviewCmd, internal/machine/adopt/adopt.go#AddReviewer, roles/reviewer/code/reviewer.go#settings, roles/reviewer/code/reviewer.go#ahead, defaults/ci/gitlab/workline.gitlab-ci.yml#workline:propose.script]
+checked: 10dd995f0
 verified: agent:claude-code
 ---
 # Reviewer
@@ -9,7 +9,7 @@ verified: agent:claude-code
 flowchart LR
   when["<b>When</b><br/>before you push<br/>on a merge request (opt-in)<br/>on a spec"]
   role(["Reviewer"])
-  finds["<b>Finds</b><br/>what the change breaks<br/>what it leaves out<br/>each finding checked"]
+  finds["<b>Finds</b><br/>what the change breaks<br/>what it leaves out<br/>one reader, the code at hand"]
   asks["<b>Asks</b><br/>a choice only<br/>a person makes"]
   person["<b>Left to a person</b><br/>fix, approve, merge"]
   out["<b>Lands in</b><br/>your terminal<br/>one summary comment<br/>issues"]
@@ -27,21 +27,22 @@ file. All roles: [the overview](../../docs/overview.md#the-roles).
 - reads the code a change brings before a person does, and says what it
   breaks, what the issue it closes asks and it leaves out, and what its
   author claims and it contradicts;
-- quotes each finding; the engine finds the quote again, and a second AI
-  call (the judge) checks each important one;
-- asks a person what only a person decides;
-- rules on the comments the change adds (an internal code), no agent; a
-  lens judges one a word list flags as telling the code's history
+- on a change, has one reader read it whole, with the repository at its
+  head (with `claude`), and say what holds the merge and what only warns
+  ([the reader](docs/verifier.md));
+- rules on the comments the change adds (an internal code), no agent;
+  whatever else a comment says, the reader judges
   ([more](docs/run.md#12-the-range-the-rules));
 - reads a spec before it is built too, a file or an issue: what is
-  ambiguous, unverifiable, out of its scope, or contradicted by the code;
-  on the forge, after the product owner refines an issue, its findings
-  hold the issue from `ready` ([a spec](docs/spec.md)).
+  ambiguous, unverifiable, out of its scope, or contradicted by the code,
+  through lenses, each finding quoted and checked by a judge; it asks a
+  person what only a person decides; on the forge, after the product
+  owner refines an issue, its findings hold the issue from `ready`
+  ([a spec](docs/spec.md)).
 
 **Does not**:
 
-- approve, change the code or merge: the author fixes, the person merges
-  ([ADR-0020](../../docs/adr/0020-the-reviewer-finds-the-engine-verifies-the-person-merges.md));
+- approve, change the code or merge: the author fixes, the person merges;
 - review a change of prose for people alone (`ignore`), nor the
   versions a release tool bumps on its own pull request
   ([more](docs/run.md#12-the-range-the-rules));
@@ -51,19 +52,21 @@ file. All roles: [the overview](../../docs/overview.md#the-roles).
 
 | Event | Fired by | Reads |
 |---|---|---|
-| `review` | `workline review`, on your machine before you push | `base..HEAD`, every lens |
-| `merge-request` | CI, opt-in: `workline init --review` adds it to the line; without it, the developer's fix waits for a person's yes ([why](../developer/docs/merge.md#what-each-gets-at-normal)) | a draft: the rules only, no lens ([more](docs/ready.md)); every lens once, on the whole change, when it becomes ready; then the commits not reviewed yet, one lens a push, five commits a push for a lens that warns ([more](docs/ready.md#after-ready-only-what-is-new)) |
+| `review` | `workline review`, on your machine before you push | `base..HEAD`, by the one reader |
+| `merge-request` | CI, opt-in: `workline init --review` adds it to the line; without it, the developer's fix waits for a person's yes ([why](../developer/docs/merge.md#what-each-gets-at-normal)) | a draft: the rules only, nobody asked ([more](docs/ready.md)); once ready, the one reader on the whole change, at each head bringing code it has not read |
 | `spec` | `workline review --spec <file>` or `--issue <n>` | the spec, every spec lens |
 | `schedule` | CI gardening, opt-in: `reviewer` after `product-owner` in the `schedule` line | the issues the product owner refined, `specs-per-run` a run, every spec lens |
 | `issue` | the line of states, opt-in: `reviewer` in the `issue` line, after the product owner woke on an issue to refine | that issue's spec, at once ([line of states](../../docs/spec/routing.md#the-line-of-states)) |
 
 - **Outputs and cost**: the findings and `out/review.json` on a machine;
-  on a merge request, a comment on each important finding's line and one
-  summary; one call for the lenses, one judge call for each important
-  finding, capped at 300000 tokens a run ([all of it](docs/cost.md)).
+  on a merge request, one summary comment holding the reader's points,
+  and the rules' findings each on its line; a change, one call of the
+  reader; a spec, one call for its
+  lenses and a judge's call for each important finding; capped at 300000
+  tokens a run ([all of it](docs/cost.md)).
 - **Without AI**: the rules alone; the change is left for a person
   (`not-reviewed`, [more](docs/verdict.md#8-the-verdict-and-what-goes-wrong)).
-- **Status**: [beta](../../docs/adr/0036-a-roles-status-is-earned-by-written-criteria.md), released in v0.9.0; [where it stands](docs/status.md); each try in its pull request
+- **Status**: beta, released in v0.9.0; [where it stands](docs/status.md); each try in its pull request
   ([before 2026-10-13](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/reviewer/docs/tried.md)).
 
 ## A run, in short
@@ -76,25 +79,25 @@ Step by step, with every rule: [a run on code](docs/run.md).
    agent is asked.
 3. **The record**: commits already reviewed whole are not asked again,
    rebased or not, nor pushed on before their review was written; a merge
-   of the base is read for what it settled. After ready, the lenses that
-   warn read five new commits a push, the rest at the next. A change to
-   what its own pipeline runs (`.github/`, `.workline/`) skips none.
-4. **The lenses**: correctness, edge cases, tests, intent (the issue the
-   change closes), claims (what its author says), simplicity (more than
-   the issue needs, a warning when its judge keeps it), in one call; a project adds its own
-   in `.workline/roles/reviewer/prompts/lenses/`.
-5. **The quotes**: each cause found again in the code, the issue or the
-   author's words; not found, dropped.
-6. **Whose finding**: a cause in the change goes to its author; elsewhere,
-   to an issue; a choice for a person is asked as a question.
-7. **The judge**: each important finding checked apart, reading the code
-   it stands on, and more if it asks; a no quoting the code drops it
-   ([more](docs/judge.md)).
-8. **The verdict**: rules block; findings warn until measured
-   (`ai-findings`); one that blocks stands until a commit answers it
-   ([more](docs/verdict.md#a-block-stands-until-a-commit-answers-it)); on a
-   merge request, each important finding on its line and one summary
-   comment, the nits last, asking nothing.
+   of the base is read for what it settled. A head with no new code asks
+   nobody, but the reader still reads again a point it holds from an
+   earlier head: after new commits wherever it runs; with none (a
+   rebase), on a merge request the reviewer writes to. A change to what
+   its own pipeline runs (`.github/`, `.workline/`) skips none.
+4. **The reader**: one call reads the whole change, what its author
+   says, the issues it closes and what people said on them, in the
+   repository at the change's head; it answers what holds the merge and
+   what warns, each at its place ([the reader](docs/verifier.md)).
+5. **The verdict**: rules block; the reader's points warn until measured
+   (`ai-findings`); one that blocks stands until the reader, reading
+   again, no longer holds it
+   ([more](docs/verdict.md#a-block-stands-until-a-commit-answers-it)). No
+   answer: the change is not reviewed, and the next run asks again. On a
+   merge request, one summary comment; the rules' findings each on its
+   line.
+
+A spec is read through lenses instead: each finding quoted, found again,
+and checked by a judge ([a spec](docs/spec.md)).
 
 The run's tokens are capped and said ([the budget](docs/verdict.md#the-budget)).
 
@@ -114,16 +117,17 @@ gives them to your agent ([more](docs/run.md#on-a-machine)).
 `workline init --review` adds the reviewer to the project's merge-request
 line. On GitHub the proposing job needs a read token (`GH_TOKEN`,
 `pull-requests: read`), which the [template](../../defaults/ci/github/workline.yml)
-gives it ([more](docs/run.md#on-a-merge-request)). Each important finding is a comment on its line; one still
-open is not posted again ([more](docs/lines.md)). A blocked merge request
-still gets its comments ([more](docs/run.md#on-a-merge-request)).
+gives it ([more](docs/run.md#on-a-merge-request)). The reader's points
+are in the summary comment; the rules' findings are each a comment on
+its line, one still open not posted again ([more](docs/lines.md)). A
+blocked merge request still gets its comments.
 
 - **What it asks**: what blocks, a commit that fixes it; what warns,
   an answer before the merge, never necessarily a fix
-  ([more](docs/lines.md#what-it-asks)). A nit is on no line, listed last in the summary comment
-  ([ADR-0051, cut 4](../../docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md#cut-4-no-fix-round-for-nits)).
-- **To hold the merge on important findings**: the forge's own
-  "conversations resolved" rule ([how](docs/lines.md#what-it-asks)).
+  ([more](docs/lines.md#what-it-asks)).
+- **To hold the merge**: under `ai-findings: block`, the reader's holds
+  fail the verdict; the forge's own "conversations resolved" rule holds
+  the rules' line comments ([how](docs/lines.md#what-it-asks)).
 - **What the merge policy reads**: the head its summary comment names,
   and its record for a head rebased since. The developer's fix merges
   alone only once the review covers its head
@@ -131,23 +135,21 @@ still gets its comments ([more](docs/run.md#on-a-merge-request)).
   In a GitLab merged results pipeline, the head read is the source
   branch's, not the merge commit.
 
-The templates read the lenses that only warn apart from the verdict, in
-a run and a comment of their own: the head's verdict waits only for the
-lenses that block, and a warn finding may post after it
-([apart](docs/apart.md)).
+The templates still start a run apart from the verdict, formerly the
+lenses' that only warn; it asks nobody now, the reader reading on the
+verdict's run ([apart](docs/apart.md)).
 
 ## Settings
 
 - **Where**: under `roles: {reviewer: {settings: …}}` in
   `.workline/config.yaml` ([config reference](../../docs/config.md)).
-- **What blocks** (`ai-findings`): one reader reads a change
-  ([ADR-0078 §2](../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only)).
+- **What blocks** (`ai-findings`): one reader reads a change.
   - `warn`, the default: what it would block on is shown, an Important
     that holds nothing.
   - `block`, or a map setting a change's former lens to block
     (`{correctness: block}`): it holds the merge.
   - The spec lenses, by lens, as before.
-- The judge's independence (`judge-at-least`), and `forge-writes`.
+- The judge's independence on a spec (`judge-at-least`), and `forge-writes`.
 - **Caps**: findings, questions, lines read and tokens a run may spend
   ([caps](docs/settings.md#caps)).
 - **Gone with the lenses**: `lenses`, `lenses-per-push`,
