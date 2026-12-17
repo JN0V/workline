@@ -203,8 +203,8 @@ func TestPersonVisibleStaleLineAndUnknownClass(t *testing.T) {
 	data := strings.Replace(inventorySampleFile, "# judgements: 0", "# judgements: 1", 1) +
 		"judgement\tinternal/line/say.go\tgone\t\"a sentence deleted since then\"\n"
 	defects, err := checkInventory(found, data)
-	if err != nil || len(defects) != 2 || !strings.HasPrefix(defects[0], "no longer written, delete its line: internal/line/say.go, gone") ||
-		!strings.Contains(defects[1], "lower `# judgements:` to 0") {
+	if err != nil || len(defects) != 2 || !strings.HasPrefix(defects[0], "no longer written, if it was reworded, list its new wording as a judgement; if it is gone, delete its line: internal/line/say.go, gone") ||
+		!strings.Contains(defects[1], "list a reworded judgement's new wording, or lower `# judgements:` to 0") {
 		t.Fatalf("a judgement gone: defects %q, error %v", defects, err)
 	}
 	defects, err = checkInventory(found, inventorySampleFile+"fact\tinternal/line/say.go\twhy\t\"%d rounds ran on its pull request\"\n")

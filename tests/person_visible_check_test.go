@@ -397,10 +397,15 @@ func checkInventory(found []visibleEntry, data string) ([]string, error) {
 		}
 	}
 	var gone []string
-	for key := range classes {
-		if !keys[key] {
-			gone = append(gone, "no longer written, delete its line: "+strings.ReplaceAll(key, "\t", ", "))
+	for key, class := range classes {
+		if keys[key] {
+			continue
 		}
+		advice := "delete its line"
+		if class == "judgement" {
+			advice = "if it was reworded, list its new wording as a judgement; if it is gone, delete its line"
+		}
+		gone = append(gone, "no longer written, "+advice+": "+strings.ReplaceAll(key, "\t", ", "))
 	}
 	sort.Strings(gone)
 	defects = append(defects, gone...)
@@ -408,7 +413,7 @@ func checkInventory(found []visibleEntry, data string) ([]string, error) {
 	case judgements > recorded:
 		defects = append(defects, fmt.Sprintf("%d judgements, above the %d recorded: the count only goes down; say the fact, or put the question to the role", judgements, recorded))
 	case judgements < recorded:
-		defects = append(defects, fmt.Sprintf("%d judgements, under the %d recorded: lower `# judgements:` to %d", judgements, recorded, judgements))
+		defects = append(defects, fmt.Sprintf("%d judgements, under the %d recorded: list a reworded judgement's new wording, or lower `# judgements:` to %d", judgements, recorded, judgements))
 	}
 	return defects, nil
 }
