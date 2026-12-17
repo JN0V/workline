@@ -9,7 +9,6 @@ sources:
   - roles/documentalist/code/documentalist.go#docTask
   - roles/documentalist/code/documentalist.go#isAuthority
   - roles/documentalist/code/judge.go#truthChanged
-  - internal/runner/applier.go#renamedIssues
   - roles/documentalist/role.yaml#settings.truth
   - roles/documentalist/role.yaml#settings.propagation
 checked: 90c564b2f
@@ -46,9 +45,7 @@ doc suspect, and so on.
 
 With a forge, two issues are kept in place:
 
-- "Docs due later": the docs due at another moment their edge names; one
-  still open under its old title, "Docs due at the next release", says
-  so and is closed;
+- "Docs due later": the docs due at another moment their edge names;
 - "Docs waiting for a person": the docs only a person can clear — too
   large for the agent, naming a source that cannot be read, or judged
   without being vouched for — each with why and what to do.

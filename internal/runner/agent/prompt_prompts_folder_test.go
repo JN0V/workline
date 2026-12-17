@@ -16,9 +16,8 @@ import (
 // the machine's own config never decides.
 func promptsAsk(t *testing.T, files map[string]string, repo, cfg string) (system, user string, err error) {
 	t.Helper()
-	defer func(c, h func() (string, error)) { userConfigDir, userHomeDir = c, h }(userConfigDir, userHomeDir)
+	defer func(c func() (string, error)) { userConfigDir = c }(userConfigDir)
 	userConfigDir = func() (string, error) { return cfg, nil }
-	userHomeDir = func() (string, error) { return t.TempDir(), nil }
 	dir, run := t.TempDir(), t.TempDir()
 	for name, text := range files {
 		p := filepath.Join(dir, name)
@@ -100,5 +99,31 @@ func TestPromptReadsThePersonsPolicyUnderPrompts(t *testing.T) {
 	}
 	if !strings.Contains(user, "The person's policy.") || strings.Contains(user, "The shipped policy.") {
 		t.Errorf("the person's policy under prompts/ is not the one read:\n%s", user)
+	}
+}
+
+// A file no role reads: Given a moved role and the project's
+// .workline/roles/<role>/policy.md and system.md, outside prompts/, When it
+// runs, Then it runs on its shipped policy, neither file read.
+func TestPromptRunsTheShippedPolicyBesideAFileOutsidePrompts(t *testing.T) {
+	repo := t.TempDir()
+	over := filepath.Join(repo, ".workline", "roles", "committer")
+	if err := os.MkdirAll(over, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for _, f := range []string{"policy.md", "system.md"} {
+		if err := os.WriteFile(filepath.Join(over, f), []byte("Not read."), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	system, user, err := promptsAsk(t, map[string]string{
+		"prompts/instruction.md": "Commit what the task says.",
+		"prompts/policy.md":      "The shipped policy.",
+	}, repo, t.TempDir())
+	if err != nil {
+		t.Fatalf("the run stops on a file outside prompts/: %v", err)
+	}
+	if !strings.Contains(user, "The shipped policy.") || strings.Contains(system+user, "Not read.") {
+		t.Errorf("the shipped policy is not the one read:\n%s\n%s", system, user)
 	}
 }

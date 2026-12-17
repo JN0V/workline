@@ -11,7 +11,7 @@ given:
   forge:
     merge-requests: []
     hooks: []
-    triggers: [{id: 5, description: "workline: the issue webhook (ADR-0059)", token: glptt-owned-by-the-bot-000000, owner: workline-bot}]
+    triggers: [{id: 5, description: "workline: the issue webhook", token: glptt-owned-by-the-bot-000000, owner: workline-bot}]
 run: {setup: [--yes, --ai, none, --install, none], forge: gitlab}
 expect:
   checks:

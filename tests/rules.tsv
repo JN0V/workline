@@ -311,7 +311,7 @@ pack-not-listed	doctor	internal/machine/doctor/packs.go
 packs-listed	doctor	internal/machine/doctor/packs.go
 packs-none	doctor	internal/machine/doctor/packs.go
 packs-unread	doctor	internal/machine/doctor/packs.go
-prompt-override-moved	doctor	internal/machine/doctor/prompt_overrides.go
+override-unread	doctor	internal/machine/doctor/overrides.go
 reviewer-tests-gone	doctor	internal/machine/doctor/tests.go
 test-command-missing	doctor	internal/machine/doctor/tests.go
 test-command-runs	doctor	internal/machine/doctor/tests.go

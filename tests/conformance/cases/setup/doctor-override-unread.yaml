@@ -1,0 +1,15 @@
+case: setup/doctor-override-unread
+about: >
+  A file under `.workline/roles/<role>/` that no role reads, as the
+  developer's `system.md` beside its `prompts/` folder: the doctor names
+  it, and how to make it read or gone; one under `prompts/` is not named.
+given:
+  repo: documented
+  setup:
+    - "mkdir -p .workline/roles/developer/prompts && printf 'Our system.\\n' > .workline/roles/developer/system.md && printf 'Our policy.\\n' > .workline/roles/developer/prompts/policy.md && git add . && git commit -qm 'chore: developer overrides'"
+run: {doctor: true}
+expect:
+  status: pass
+  checks:
+    - {rule: override-unread, level: warn, where: ".workline/roles/developer/system.md", message: ".workline/roles/developer/system.md: no role reads this file", fix: ".workline/roles/developer/prompts/"}
+  stdout-lacks: [prompts/policy.md]
