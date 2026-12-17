@@ -43,21 +43,21 @@ func TestParseRefusesWhatTheFormLacks(t *testing.T) {
 
 func TestParseReadsPastItsIndicatorsAndSaysIt(t *testing.T) {
 	for name, c := range map[string]struct{ note, says string }{
-		"six whys": {strings.Replace(good, "Root cause", "3. a\n4. b\n5. c\n6. d\nRoot cause", 1), "6 whys, past the skill's about 5"},
-		"too long": {good + strings.Repeat(" x", Chars), "characters, past the skill's about 1500"},
+		"six whys": {strings.Replace(good, "Root cause", "3. a\n4. b\n5. c\n6. d\nRoot cause", 1), "whys: 6 whys, past about 5; read as written"},
+		"too long": {good + strings.Repeat(" x", Chars/2), "characters, past about 1500; read as written"},
 	} {
 		a, err := Parse(c.note)
 		if err != nil {
 			t.Fatalf("%s: refused: %v", name, err)
 		}
-		if len(a.Past) != 1 || !strings.Contains(a.Past[0], c.says) {
-			t.Errorf("%s: past %q, want %q", name, a.Past, c.says)
+		if len(a.Past) != 1 || !strings.Contains(a.PastSaid(), c.says) {
+			t.Errorf("%s: past %q, want %q", name, a.PastSaid(), c.says)
 		}
 		if !strings.Contains(a.Markdown(), c.says) {
 			t.Errorf("%s: not said where it is posted:\n%s", name, a.Markdown())
 		}
 	}
-	if a, _ := Parse(good); len(a.Past) != 0 || strings.Contains(a.Markdown(), "Read as written") {
-		t.Errorf("within the indicators, nothing said: %q", a.Past)
+	if a, _ := Parse(good); len(a.Past) != 0 || strings.Contains(a.Markdown(), "Past the skill's indicators") {
+		t.Errorf("within the indicators, nothing said: %q", a.PastSaid())
 	}
 }

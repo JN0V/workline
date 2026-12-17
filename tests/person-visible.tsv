@@ -2061,7 +2061,7 @@ fact	roles/developer/code/review.go	fiveWhysPosted	"%d five whys given, one aske
 fact	roles/developer/code/review.go	fiveWhysPosted	"): posted as they came, its fix kept"
 fact	roles/developer/code/review.go	fiveWhysPosted	"**Five whys**, as its agent wrote them:\n\n"
 fact	roles/developer/code/review.go	fiveWhysPosted	"its five whys do not follow the skill's form ("
-fact	roles/developer/code/review.go	fiveWhysPosted	"its five whys read as written and posted, its fix kept: "
+fact	roles/developer/code/review.go	fiveWhysPosted	"kept, read as written and posted, its fix kept"
 fact	roles/developer/code/review.go	fiveWhysPosted	"a finding is still there at round three; the five whys were offered and its agent gave none, its notes saying what it judged: its fix kept, the round counted"
 fact	roles/developer/code/review.go	fiveWhysPosted	"five-whys-not-given"
 fact	roles/developer/code/review.go	frozenNote	". It lies in a frozen test, read-only to you, and the tester's Draft is closed: change nothing for it, say so in its note"
