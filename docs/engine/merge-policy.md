@@ -7,6 +7,17 @@ sources:
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:merge
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:follow
   - defaults/routing.yaml#budgets.queue
+  - internal/line/landing/merge.go#mergePolicy
+  - internal/line/landing/merge.go#theYes
+  - internal/line/landing/merge.go#ownQueue
+  - internal/line/landing/routine.go#weighRoutine
+  - internal/line/landing/code.go#weighCode
+  - internal/line/landing/contributor.go#weighContributor
+  - internal/line/landing/demote.go#demotions
+  - internal/line/landing/demote.go#revertWindow
+  - internal/line/landing/demote.go#mergeWindow
+  - internal/machine/doctor/guard.go#bypassGuard
+  - internal/checks/steer/codeowners.go#CodeownersPlaces
 checked: d87fab15f
 -->
 # The merge policy

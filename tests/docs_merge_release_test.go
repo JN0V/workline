@@ -1,6 +1,9 @@
 package tests
 
 import (
+	"go/ast"
+	"go/parser"
+	"go/token"
 	"os"
 	"os/exec"
 	"path"
@@ -141,33 +144,82 @@ func TestMergeReleasePagesNotSuspect(t *testing.T) {
 
 // Scenario: Narrow sources, related change
 // Given docs/engine/merge-policy.md checked at a commit, When the next
-// commit changes the queue's budget in defaults/routing.yaml, Then the page
-// is listed as suspect.
+// commit changes the queue's budget in defaults/routing.yaml, or how many of
+// the base's commits are read for reverts in the code that applies the
+// policy, Then the page is listed as suspect.
 func TestNarrowSourcesRelatedChange(t *testing.T) {
 	_, dir, base, git, docs := mergeReleaseWorkspace(t, true)
-	file := filepath.Join(dir, "defaults", "routing.yaml")
-	data, err := os.ReadFile(file)
+	for _, c := range []struct{ file, from, to, what string }{
+		{"defaults/routing.yaml", "\n  queue: 60 ", "\n  queue: 90 ", "the queue's budget"},
+		{"internal/line/landing/demote.go", "\trevertWindow = 100\n", "\trevertWindow = 200\n", "the revert window"},
+	} {
+		file := filepath.Join(dir, filepath.FromSlash(c.file))
+		data, err := os.ReadFile(file)
+		if err != nil {
+			t.Fatal(err)
+		}
+		changed := strings.Replace(string(data), c.from, c.to, 1)
+		if changed == string(data) {
+			t.Fatalf("%s: %s is not as the test expects", c.file, c.what)
+		}
+		if err := os.WriteFile(file, []byte(changed), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		git("commit", "-q", "-am", "change "+c.what)
+		out := docs(base)
+		if !suspectPages(out)["docs/engine/merge-policy.md"] {
+			t.Errorf("docs/engine/merge-policy.md is not listed as suspect after %s changed:\n%s", c.what, out)
+		}
+		git("reset", "-q", "--hard", "HEAD~1")
+	}
+}
+
+// unnamedCode are the pages whose Go `file#symbol` sources the text need
+// not name: a page of rules says them in its reader's words, never the
+// code's. A change to such a part still makes the page suspect when a line
+// it removes holds a name or a value the page writes; the symbol must still
+// be declared in its file.
+var unnamedCode = map[string]bool{"engine/merge-policy": true}
+
+// declares says whether a Go file declares name at its top level: a
+// function, a method, a type, a constant or a variable.
+func declares(t *testing.T, file, name string) bool {
+	t.Helper()
+	f, err := parser.ParseFile(token.NewFileSet(), file, nil, parser.SkipObjectResolution)
 	if err != nil {
-		t.Fatal(err)
+		t.Fatalf("%s: %v", file, err)
 	}
-	changed := strings.Replace(string(data), "\n  queue: 60 ", "\n  queue: 90 ", 1)
-	if changed == string(data) {
-		t.Fatal("routing.yaml's queue budget is not as the test expects")
+	for _, d := range f.Decls {
+		switch d := d.(type) {
+		case *ast.FuncDecl:
+			if d.Name.Name == name {
+				return true
+			}
+		case *ast.GenDecl:
+			for _, s := range d.Specs {
+				switch s := s.(type) {
+				case *ast.TypeSpec:
+					if s.Name.Name == name {
+						return true
+					}
+				case *ast.ValueSpec:
+					for _, id := range s.Names {
+						if id.Name == name {
+							return true
+						}
+					}
+				}
+			}
+		}
 	}
-	if err := os.WriteFile(file, []byte(changed), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	git("commit", "-q", "-am", "routing: change the queue's budget")
-	out := docs(base)
-	if !suspectPages(out)["docs/engine/merge-policy.md"] {
-		t.Errorf("docs/engine/merge-policy.md is not listed as suspect after the queue's budget changed:\n%s", out)
-	}
+	return false
 }
 
 // Scenario: Sources are narrow and named
 // Given each of the six pages, When I read its `sources` header, Then every
 // entry is a file path or a `file#symbol` (no folder), and its file name or
-// symbol name appears in the page's text.
+// symbol name appears in the page's text, but a Go symbol on a page of
+// unnamedCode, which its file declares.
 func TestMergeReleaseSourcesNarrowAndNamed(t *testing.T) {
 	docsTestsOnly(t)
 	for _, p := range mergeReleasePages {
@@ -186,6 +238,12 @@ func TestMergeReleaseSourcesNarrowAndNamed(t *testing.T) {
 			if hasSym && sym != "" {
 				last := sym[strings.LastIndex(sym, ".")+1:]
 				named = named || strings.Contains(body, sym) || strings.Contains(body, last)
+				if !named && unnamedCode[p] && strings.HasSuffix(file, ".go") {
+					if named = declares(t, "../"+file, last); !named {
+						t.Errorf("docs/%s.md: source %q: %s declares no %s", p, s, file, last)
+						continue
+					}
+				}
 			}
 			if !named {
 				t.Errorf("docs/%s.md: source %q: neither its file name nor its symbol appears in the page", p, s)
