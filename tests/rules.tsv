@@ -595,7 +595,6 @@ sample-calls-kept	sample	roles/auditor/code/sample.go
 sample-empty	sample	roles/auditor/code/sample.go
 sample-not-drawn	sample	roles/auditor/code/sample.go
 sample-not-read	sample	roles/auditor/code/sample.go
-sample-record-older	sample	roles/auditor/code/sample.go
 sample-tokens	sample	roles/auditor/code/sample.go
 sample-window	sample	roles/auditor/code/sample.go
 vouched-false	sample	roles/auditor/code/sample.go

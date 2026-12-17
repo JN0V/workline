@@ -59,8 +59,8 @@ roles:
     the issue as it reads now beside it;
   - and the code at the commit it read.
   - A text gone from the forge is not read, for you: GitLab keeps no edit
-    history. An act recorded before this record is read as its issue
-    reads now, and named.
+    history. An act an older engine recorded with no digest is not
+    drawn, and named.
 - **A squash**: a merge request's commits are read on its head, which
   the forge keeps (GitHub's `refs/pull/<n>/head`, GitLab's
   `refs/merge-requests/<iid>/head`). The commit there that moved a doc's

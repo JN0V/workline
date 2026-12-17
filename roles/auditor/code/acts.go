@@ -61,15 +61,6 @@ func autonomyFinding(au *Autonomy) []verdict.Finding {
 		Message: fmt.Sprintf("the product owner's autonomy: %s suggested — %s; the setting is a person's", au.Suggest, au.Why)}}
 }
 
-// olderWords say the product owner's acts read without the record
-// ADR-0046 completes: as their issue reads now.
-func olderWords(refs []string) string {
-	if len(refs) == 1 {
-		return fmt.Sprintf("the product owner's act on %s, read on its issue as it reads now and the last commit of its day, the model that acted unknown: an older engine kept no `at`, `model` nor `body` in its record", refs[0])
-	}
-	return fmt.Sprintf("the product owner's acts on %s, read on their issues as they read now and the last commit of their day, the model that acted unknown: an older engine kept no `at`, `model` nor `body` in their record", strings.Join(refs, ", "))
-}
-
 // ownDraw are the roles that still have a draw of their own: the shared
 // draw skips them, so no act is drawn twice. A role leaves the list when
 // its code moves to the shared record.

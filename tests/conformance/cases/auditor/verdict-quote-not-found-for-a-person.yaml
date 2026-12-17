@@ -9,7 +9,7 @@ given:
     - "git push -q origin feat:refs/pull/30/head && git checkout -q main && git merge -q --squash feat && GIT_AUTHOR_DATE=2026-01-07T12:00:00Z GIT_COMMITTER_DATE=2026-01-07T12:00:00Z git commit -q -m 'feat(notes): add an extra note (#30)' && git push -q origin main"
   forge:
     issues:
-      - {"id": 20, "title": "Export rows", "body": "### Need\nExport the rows as CSV.\n\n### Validation\nI export my rows.", "labels": [], "comments": ["```yaml\nsources: [src/a.go]\nconfirmed: d8c4dff\ndid:\n- {act: ready, level: normal, day: '2026-01-06', line: 'Moved #20 to ready'}\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {"id": 20, "title": "Export rows", "body": "### Need\nExport the rows as CSV.\n\n### Validation\nI export my rows.", "labels": [], "comments": ["```yaml\nsources: [src/a.go]\nconfirmed: d8c4dff\ndid:\n- {act: ready, level: normal, day: '2026-01-06', body: 66fca8c129ce, line: 'Moved #20 to ready'}\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
     merge-requests:
       - id: 30
         title: Add an extra note

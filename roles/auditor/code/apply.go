@@ -414,10 +414,6 @@ func actsSection(res *Result) string {
 			b.WriteString(actLines(a))
 		}
 	}
-	if len(res.Older) > 0 {
-		w := olderWords(res.Older)
-		fmt.Fprintf(&b, "\n%s%s.\n", strings.ToUpper(w[:1]), w[1:])
-	}
 	if res.Autonomy != nil {
 		b.WriteString(autonomyLines(res.Autonomy))
 	}

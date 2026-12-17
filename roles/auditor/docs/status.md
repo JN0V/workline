@@ -129,10 +129,11 @@ hold:
 - **The product owner's acts, on what they read**: each keeps `at`,
   `model` and `body` in the issue's state; the auditor reads the issue's
   text by that digest — the body now, else GitHub's edit history — and
-  the code at `at`, judges apart from `model`, and names an act an older
-  engine recorded, read as its issue reads now: product owner's
+  the code at `at`, judges apart from `model`, and leaves out an act an
+  older engine recorded with no `body`, named: product owner's
   `acts-record-what-was-read`; auditor's
-  `verdict-reads-what-the-product-owner-read`.
+  `verdict-reads-what-the-product-owner-read`,
+  `sample-leaves-out-an-act-with-no-body`.
 
 - **The tester's acts** (2026-10-28): its tests, from its commit and
   the record on its Draft, which now keeps the scenarios read; an

@@ -4,7 +4,7 @@ given:
   repo: vouched
   forge:
     issues:
-      - {"id": 21, "title": "Issue 21", "body": "Issue 21.", "labels": [], "comments": ["```yaml\nsources: [src/a.go]\nconfirmed: d8c4dff\ndid:\n- {act: rename, level: normal, day: '2026-01-15', line: 'Renamed #21 to \"The CSV export drops the last row\"'}\nundone:\n- {act: rename, evidence: '#21 renamed back to \"bug\" by a person; the role had set \"The CSV export drops the last row\"'}\n```\n\n<!-- workline:sticky=product-owner/state -->"], "closed": true}
+      - {"id": 21, "title": "Issue 21", "body": "Issue 21.", "labels": [], "comments": ["```yaml\nsources: [src/a.go]\nconfirmed: d8c4dff\ndid:\n- {act: rename, level: normal, day: '2026-01-15', body: 8903083291ed, line: 'Renamed #21 to \"The CSV export drops the last row\"'}\nundone:\n- {act: rename, evidence: '#21 renamed back to \"bug\" by a person; the role had set \"The CSV export drops the last row\"'}\n```\n\n<!-- workline:sticky=product-owner/state -->"], "closed": true}
 run: {sample: [--week, 2026-W03, --judge, none], then: apply}
 expect:
   status: pass

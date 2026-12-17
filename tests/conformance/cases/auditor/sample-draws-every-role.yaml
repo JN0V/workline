@@ -9,11 +9,11 @@ given:
     - "git branch -q -D feat && git reflog expire --expire=now --all && git gc -q --prune=now"
   forge:
     issues:
-      - {"id": 20, "title": "Issue 20", "body": "Issue 20.", "labels": [], "comments": ["```yaml\nsources: [src/a.go]\nconfirmed: d8c4dff\ndid:\n- {act: ready, level: normal, day: '2026-01-06', line: 'Did ready on #20'}\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
-      - {"id": 21, "title": "Issue 21", "body": "Issue 21.", "labels": [], "comments": ["```yaml\nsources: [src/a.go]\nconfirmed: d8c4dff\ndid:\n- {act: ready, level: normal, day: '2026-01-07', line: 'Did ready on #21'}\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
-      - {"id": 22, "title": "Issue 22", "body": "Issue 22.", "labels": [], "comments": ["```yaml\nsources: [src/a.go]\nconfirmed: d8c4dff\ndid:\n- {act: ready, level: normal, day: '2026-01-08', line: 'Did ready on #22'}\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
-      - {"id": 23, "title": "Issue 23", "body": "Issue 23.", "labels": [], "comments": ["```yaml\nsources: [src/a.go]\nconfirmed: d8c4dff\ndid:\n- {act: rename, level: normal, day: '2026-01-09', line: 'Did rename on #23'}\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
-      - {"id": 24, "title": "Issue 24", "body": "Issue 24.", "labels": [], "comments": ["```yaml\nsources: [src/a.go]\nconfirmed: d8c4dff\ndid:\n- {act: rename, level: normal, day: '2026-01-14', line: 'Did rename on #24'}\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {"id": 20, "title": "Issue 20", "body": "Issue 20.", "labels": [], "comments": ["```yaml\nsources: [src/a.go]\nconfirmed: d8c4dff\ndid:\n- {act: ready, level: normal, day: '2026-01-06', body: 00090d8e8250, line: 'Did ready on #20'}\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {"id": 21, "title": "Issue 21", "body": "Issue 21.", "labels": [], "comments": ["```yaml\nsources: [src/a.go]\nconfirmed: d8c4dff\ndid:\n- {act: ready, level: normal, day: '2026-01-07', body: 8903083291ed, line: 'Did ready on #21'}\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {"id": 22, "title": "Issue 22", "body": "Issue 22.", "labels": [], "comments": ["```yaml\nsources: [src/a.go]\nconfirmed: d8c4dff\ndid:\n- {act: ready, level: normal, day: '2026-01-08', body: 03a446b7f26e, line: 'Did ready on #22'}\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {"id": 23, "title": "Issue 23", "body": "Issue 23.", "labels": [], "comments": ["```yaml\nsources: [src/a.go]\nconfirmed: d8c4dff\ndid:\n- {act: rename, level: normal, day: '2026-01-09', body: 14897318a986, line: 'Did rename on #23'}\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {"id": 24, "title": "Issue 24", "body": "Issue 24.", "labels": [], "comments": ["```yaml\nsources: [src/a.go]\nconfirmed: d8c4dff\ndid:\n- {act: rename, level: normal, day: '2026-01-14', body: 003267b7bc6f, line: 'Did rename on #24'}\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
     merge-requests:
       - id: 30
         title: Add an extra note
