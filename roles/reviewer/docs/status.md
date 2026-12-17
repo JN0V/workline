@@ -204,7 +204,7 @@ and the held-out set.
   gitlab.com ([#565](https://github.com/JN0V/workline/pull/565)).
 - **A merge request open before the reader**: its lens blocks and
   threads retired once the reader reads the head:
-  `reader-retires-an-own-lens-block`,
+  `reader-retires-an-old-lens-block`, `reader-retires-an-own-lens-block`,
   `reader-line-thread-resolved-when-read-again*`.
 - **A spec, on a machine and on the forge**, through lenses, quotes
   found again: `spec-*`. Each important finding judged by a call of its
