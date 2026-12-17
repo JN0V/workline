@@ -33,7 +33,8 @@ func TestUnreadNoneOnWorklinesOwnConfig(t *testing.T) {
 
 // A setting the role does not declare is said by its path, at every
 // depth where the role's own value names its keys; one a level declares
-// is read; a role that does not exist is said with those that do.
+// is read, and one the engine reads for any role (issues-max); a role
+// that does not exist is said with those that do.
 func TestUnread(t *testing.T) {
 	dir := t.TempDir()
 	for name, body := range map[string]string{
@@ -55,7 +56,7 @@ func TestUnread(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(repo, ".workline"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	config := "roles:\n  po:\n    settings:\n      issues: 3\n      issues-max: 2\n      acts: {ask: {mode: off, drafts: act, max: 3}, open: {mode: act}}\n      derive: {any: x}\n  gone: {settings: {flow: direct}}\n"
+	config := "roles:\n  po:\n    settings:\n      issues: 3\n      issues-max: 2\n      parts-max: 4\n      acts: {ask: {mode: off, drafts: act, max: 3}, open: {mode: act}}\n      derive: {any: x}\n  gone: {settings: {flow: direct}}\n"
 	if err := os.WriteFile(filepath.Join(repo, ".workline", "config.yaml"), []byte(config), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -68,7 +69,7 @@ func TestUnread(t *testing.T) {
 		path, _, _ := strings.Cut(said, ":")
 		paths = append(paths, path)
 	}
-	want := []string{"roles.gone", "roles.po.settings.acts.ask.max", "roles.po.settings.acts.open", "roles.po.settings.issues-max"}
+	want := []string{"roles.gone", "roles.po.settings.acts.ask.max", "roles.po.settings.acts.open", "roles.po.settings.parts-max"}
 	if !slices.Equal(paths, want) {
 		t.Errorf("said %v, want %v", paths, want)
 	}

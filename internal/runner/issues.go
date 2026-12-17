@@ -25,7 +25,7 @@ import (
 // issues, caps its findings opened, each one left named.
 func (a *applier) openings() (*record.Openings, error) {
 	if a.opens == nil {
-		max := 3
+		max := role.IssuesMax
 		switch n := a.settings["issues-max"].(type) {
 		case int:
 			max = n

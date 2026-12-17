@@ -171,12 +171,21 @@ func unknown(k *yaml.Node, s *shape, path, pattern []string) error {
 	return &ConfigError{fmt.Sprintf("%s (known: %s)", msg, strings.Join(known, ", "))}
 }
 
+// IssuesMax is how many issues a role's findings open in a run, unless
+// its `issues-max` says otherwise: a guard against a flood of issues.
+const IssuesMax = 3
+
+// EngineSettings are the settings the engine reads for any role, with
+// their defaults: a role.yaml need not declare them.
+var EngineSettings = map[string]any{"issues-max": IssuesMax}
+
 // Unread says each setting the project gives that no role reads, one
 // line each, sorted: settings under `roles` for a role rolesDir has not,
-// and a setting of r's that its role.yaml declares neither in `settings`
-// nor in a level, at every depth where the role's own value names its keys
-// (the product owner's acts.<kind>.max). The run warns of each and goes
-// on as without it (principle 12).
+// and a setting of r's that neither the engine (EngineSettings) nor its
+// role.yaml declares, in `settings` or in a level, at every depth where
+// the role's own value names its keys (the product owner's
+// acts.<kind>.max). The run warns of each and goes on as without it
+// (principle 12).
 func (r *Role) Unread(rolesDir string, c *ProjectConfig) []string {
 	var out, roles []string
 	if entries, err := os.ReadDir(rolesDir); err == nil {
@@ -191,7 +200,7 @@ func (r *Role) Unread(rolesDir string, c *ProjectConfig) []string {
 			out = append(out, fmt.Sprintf("roles.%s: no role %s exists; the roles are %s; take it off the project's config", name, name, strings.Join(roles, ", ")))
 		}
 	}
-	declared := r.Settings
+	declared := union(r.Settings, EngineSettings)
 	for _, levels := range r.Levels {
 		for _, over := range levels {
 			declared = union(declared, over)

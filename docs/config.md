@@ -134,8 +134,10 @@ A setting the role does not read, old or mistyped, is said once by
 each of its runs (`setting-gone`, a warning), by its path
 (`roles.reviewer.settings.parts-max`), and the run goes on without it:
 one its `role.yaml` declares in neither `settings` nor `levels`, inside a
-setting whose keys the role names too (`acts.<kind>.max`). So are the
-settings of a role that does not exist, the roles that do named.
+setting whose keys the role names too (`acts.<kind>.max`). `issues-max`,
+how many issues a role's run opens (3 by default), is read for every
+role. The settings of a role that does not exist are said the same way,
+the roles that do named.
 
 ## Your own config
 
