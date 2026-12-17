@@ -9,6 +9,6 @@ those sources prove false, each in a `claim`:
   passage false;
 - or `status: gone`, with `name`: a name the doc gives as the code's,
   which the code no longer has;
-- `why`: one sentence.
+- `why`: a sentence; more only when one cannot hold the reason.
 
 The note: `true` (nothing false found) or `false`.

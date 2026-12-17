@@ -57,16 +57,14 @@ type Settings struct {
 	Ignore           []string `json:"ignore"`               // files that are not code: a change touching only these asks nobody
 	FindingsWeighAt  int      `json:"findings-weigh-at"`    // the findings a review usually holds: past it, the reader or a spec's lens weighs which matter most and says what it left; none cut
 	SizeIndicator    int      `json:"size-indicator-lines"` // changed lines past which the review asks the author whether the change could be split; never a cut nor a hold: the change is read whole, in parts past what one call holds
-	CodeLinesMax     int      `json:"code-lines-max"`       // lines of the code a spec names given to its lenses, and of the whole change a judge is shown
+	CodeLinesMax     int      `json:"code-lines-max"`       // lines of the code a spec names given to its lenses
 	InternalCode     string   `json:"internal-code"`        // a code internal to the project in a comment added: warn, or block, which holds the review until it is reworded
 	AIFindings       Gate     `json:"ai-findings"`          // warn, until measured (#90); block: a verified important finding blocks; or one of the two by lens
 	JudgeAtLeast     string   `json:"judge-at-least"`       // the independence a verification needs: context, model, provider
 	ForgeWrites      bool     `json:"forge-writes"`         // on a merge request: the comments on lines, the summary comment and the issues
 	FinderHint       bool     `json:"finder-hint"`          // tell each spec lens about how many candidates a spec of its size holds: a hint, never a quota
 	Tests            []string `json:"-"`                    // the test files, the project's one definition (docs/adr/0065): left out of the code a judge is shown
-	JudgeLinesMax    int      `json:"judge-lines-max"`      // lines of code a judge is shown: the cause's function, then those it reaches; 0: 31 lines around the cause
-	JudgeReadRounds  int      `json:"judge-read-rounds"`    // rounds of reads a judge of the code may ask before it answers (docs/adr/0045); 0: it reads none
-	JudgeReadMax     int      `json:"judge-read-lines-max"` // lines read for one judge, all its rounds together
+	JudgeLinesMax    int      `json:"judge-lines-max"`      // lines of code the judge of a spec's finding is shown: the function its symptom lies in, then those it reaches, else the code the spec names; 0: 31 lines around the symptom
 	LensesTogether   bool     `json:"lenses-together"`      // the lenses of a run asked in one call, the change given once
 	AIMaxTokens      int      `json:"ai-max-tokens"`        // what a run may spend, all calls together; the engine stops asking
 	IssueLinesMax    int      `json:"issue-lines-max"`      // lines of the issues the change closes the lenses are given, all together
@@ -615,7 +613,7 @@ func runOnReady(runDir string, rec *Record, recordRead bool) bool {
 	}
 	draft := input(runDir, "draft")
 	if draft == "true" {
-		rec.ReadAll, rec.Retried, rec.Failed, rec.LeftBy = false, false, nil, nil
+		rec.ReadAll, rec.Retried, rec.Failed = false, false, nil
 	}
 	switch asked := input(runDir, "lenses"); asked {
 	case "all":

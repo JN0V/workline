@@ -1,0 +1,27 @@
+case: reviewer/record-left-by-still-reads
+about: "A summary comment an engine of the lenses wrote names in its record the lenses that left commits past commits-per-push (`left-by=`), a setting gone with them: the record still reads, never said unread, and the run writes it back without them."
+given:
+  repo: reviewed
+  setup:
+    - "sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count'"
+    - "sed -i \"s/@reviewed@/$(git rev-parse HEAD)/\" \"$FORGE_FILE\""
+    - "printf 'package calc\\n\\n// Half halves a count.\\nfunc Half(n int) int { return n / 2 }\\n' > calc/half.go && git add calc/half.go && git commit -qm 'feat: halve a count'"
+  forge:
+    issues: []
+    merge-requests:
+      - id: 5
+        labels: []
+        comments: ["**workline reviewer** — reviewed by every lens.\n\n| Lens | Finding |\n|---|---|\n| correctness | `calc/calc.go:11` the count can be zero |\n\n<!-- workline:record reviewed=@reviewed@ runs=1 read=all left-by=claims,diff-alone -->\n\n<!-- workline:sticky=reviewer/summary -->"]
+run: {role: reviewer, event: merge-request, input: {range: main..HEAD, draft: "true"}, target: {merge-request: 5}, ai: "fake:review-nothing"}
+expect:
+  status: pass
+  agent-calls: 0
+  applied: [comment]
+  findings: [{rule: ai-waits-for-ready, level: warn}]
+  no-findings: [{rule: record-unread}]
+  forge:
+    merge-requests:
+      - id: 5
+        comments: 1
+        comment-contains: ["reviewed by every lens.", "`calc/calc.go:11` the count can be zero", "<!-- workline:record reviewed=", " runs=1 -->"]
+        comment-lacks: "left-by"

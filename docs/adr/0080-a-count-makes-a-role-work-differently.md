@@ -15,7 +15,12 @@
   `workline:accepted-whole` (what `review-not-whole` means),
   [ADR-0076](0076-one-state-comment-a-new-one-only-when-a-person-must-act.md)'s
   last budget bullet
-- **Research:** [line limits as indicators](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/line-limits-2026-12.md)
+- **Research:** [line limits as indicators](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/line-limits-2026-12.md).
+  Its row on the documentalist's doc budgets (`doc-lines`,
+  `section-words`, `folder-lines`, `root-agent-file-lines`) is wrong:
+  past one, the finding is said and never blocks, neither on a merge
+  request nor at gardening; only a budget left unset blocks, as a check
+  that could not run ([#3018](https://github.com/JN0V/workline/issues/3018))
 
 ## Context
 

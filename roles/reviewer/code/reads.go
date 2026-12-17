@@ -64,17 +64,14 @@ type readAnswer struct {
 	Judge, Author            string
 }
 
-// readRoundsMax bounds judge-read-rounds: the engine asks a judge at most
-// ten times a run.
-const readRoundsMax = 8
-
-// left is what the judge may still read: rounds, and lines.
-func (r reading) left(s Settings) (rounds, lines int) {
+// left is what the judge may still read of rounds and linesMax: rounds,
+// and lines.
+func (r reading) left(rounds, linesMax int) (int, int) {
 	used := 0
 	for _, rd := range r.Rounds {
 		used += rd.Lines
 	}
-	return min(s.JudgeReadRounds, readRoundsMax) - len(r.Rounds), s.JudgeReadMax - used
+	return rounds - len(r.Rounds), linesMax - used
 }
 
 // readsSaid is each read, as said.
@@ -87,8 +84,9 @@ func readsSaid(reads []judgemark.Read) []string {
 }
 
 // asked is the material the judge is asked with this round: the material
-// first asked, what it read each round, and what it may still read.
-func (r reading) asked(s Settings, head string) string {
+// first asked, what it read each round, and what it may still read of
+// rounds and linesMax.
+func (r reading) asked(rounds, linesMax int, head string) string {
 	var b strings.Builder
 	b.WriteString(r.Material)
 	for i, rd := range r.Rounds {
@@ -97,11 +95,11 @@ func (r reading) asked(s Settings, head string) string {
 	// How to answer a question that lets the judge read is said here, in
 	// its question alone: the judge's facets, which every judge shares,
 	// ask one note.
-	rounds, lines := r.left(s)
+	rounds, lines := r.left(rounds, linesMax)
 	if rounds > 0 && lines > 0 {
 		fmt.Fprintf(&b, "\n## Reading more\n\nThis question lets you read before you answer, in place of the one note asked otherwise. You may ask to read the repository as it reads at %s: %d more %s of reads, %d more lines. To read, answer with reads instead of a note, each saying why: a file's lines (`path`, `lines`), where a name is defined (`name`), or the lines naming a word (`grep`, at most %d places). You are then asked again, with what you read.\n", wording.Short(head), rounds, wording.Plural(rounds, "round", "rounds"), lines, grepMax)
 	} else {
-		b.WriteString("\n## No read is left\n\nYou read what you could (judge-read-rounds, judge-read-lines-max): answer now.\n")
+		b.WriteString("\n## No read is left\n\nYou read the rounds and lines you were given: answer now.\n")
 	}
 	b.WriteString("\nYour answer: yes; no, with the lines that refute the finding quoted beside the note, as they read, with their path; or unsure, when you still cannot tell. A no whose quote is not found again in what you were shown or read leaves the finding not verified. A finding that something lacks (a check, a test, an explanation of why) is refuted by lines that do it, or that show it is not needed or not asked (a type, a caller, the issue): quote them. The line the finding names refutes it only if that line itself does what the finding says lacks, or shows it is not needed. A finding that only guesses is refuted by quoting what you read that shows the guess wrong. Answer yes only when what you were shown or read covers where it would be and holds none; else unsure: never a no without such lines:\n\n" +
 		"- note: \"no: the loop adds every value before the division.\"\n- quote: {path: \"calc/calc.go\", text: \"for _, v := range values {\"}\n\n" +
@@ -130,19 +128,18 @@ type Judged struct {
 // a name is looked for first. The evaluation's replay asks the measured
 // questions so (tests/evaluation).
 func JudgeReading(repo, head, question, material, cause string, rounds, linesMax int, ask func(question, material string) (judgemark.Answer, error)) Judged {
-	s := Settings{JudgeReadRounds: rounds, JudgeReadMax: linesMax}
 	r := reading{Question: question, Material: material, Cause: cause}
 	var j Judged
 	unsure := "not verified: the judge cannot tell (judge-unsure): "
 	for {
-		a, err := ask(question, r.asked(s, head))
+		a, err := ask(question, r.asked(rounds, linesMax, head))
 		j.Calls = append(j.Calls, a.Call)
 		if err != nil {
 			j.Why, j.Shown = err.Error(), "not verified: "+err.Error()
 			return j
 		}
 		if len(a.Reads) > 0 {
-			if left, lines := r.left(s); left > 0 && lines > 0 {
+			if left, lines := r.left(rounds, linesMax); left > 0 && lines > 0 {
 				rd := serve(repo, head, cause, a.Reads, lines, linesMax)
 				r.Rounds = append(r.Rounds, rd)
 				j.Asked = append(j.Asked, readsSaid(a.Reads)...)

@@ -216,12 +216,13 @@ are written — here, and in `why`, `questions` and `note`:
 
 - in English, whatever language the issue is in; code, commands and
   messages as they print; the headings stay as the engine writes them;
-- short sentences, 25 words at most; one idea a bullet; plain words;
+- short sentences, about 25 words, longer only when an idea cannot be
+  cut; one idea a bullet; plain words;
 - no internal word, code name or setting left unexplained: say what it
   does for the reader;
 - each decision, doc or file cited is a link (the task says how), an
   issue `#N`;
-- fold only what is long — a log, a list of more than ten lines — in
+- fold only what is long — a log, a list past about ten lines — in
   `<details><summary>what it is</summary>` … `</details>`;
 - a closed issue (the task says which an issue cites) is done or
   dropped: never a part to wait for, nor work to come.
@@ -251,19 +252,19 @@ draft at all, and write instead:
 
 **A question nobody answered.** When the task says your question got no
 answer in the delay, or your level does not wait, give `assume` with
-`assumption`: your best answer to it, one plain sentence, from what the
-issue, its comments and the code show. The engine writes it under the
-issue's Assumptions, never in a person's section. Then go on as if it
-were the answer: refine what is missing, `ready` when evident. Ask
-nothing more on it. A product choice is never assumed: when the issue
-says a choice is undecided or open — what the product should do, not
-how to build it — give no `assume` and no `ready`; it waits for the
-person. A question of yours on what the product should do — which
-behaviour, which cases, which channel, which wording a person reads —
-is such a choice too, whoever left it open: never assumed. A threshold
-asked is never assumed either, nor who writes a file only a person
-writes. A section
-a person edited under Assumptions is their answer: read it as one.
+`assumption`: your best answer to it, in a plain sentence, more only when
+one cannot hold it, from what the issue, its comments and the code show.
+The engine writes it under the issue's Assumptions, never in a person's
+section. Then go on as if it were the answer: refine what is missing,
+`ready` when evident. Ask nothing more on it. A product choice is never
+assumed: when the issue says a choice is undecided or open — what the
+product should do, not how to build it — give no `assume` and no `ready`;
+it waits for the person. A question of yours on what the product should
+do — which behaviour, which cases, which channel, which wording a person
+reads — is such a choice too, whoever left it open: never assumed. A
+threshold asked is never assumed either, nor who writes a file only a
+person writes. A section a person edited under Assumptions is their
+answer: read it as one.
 
 **A role's text on top.** When the task says an issue's description —
 the text above its sections — is a role's and no person edited it (an

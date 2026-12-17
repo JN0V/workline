@@ -33,10 +33,8 @@ const unprovenAsked = "<!-- workline:unproven=asked -->"
 // which stand until a commit answers them (#326); whether every lens
 // read the change since it was last a draft (#359); and the lenses that
 // did not answer on the commits it does not hold, which no run records
-// before they read them (#588); and those that left new commits past
-// commits-per-push, which read them on the other run's turn (#591). On a
-// merge request it is hidden in the summary comment; on a machine, in
-// the git directory.
+// before they read them (#588). On a merge request it is hidden in the
+// summary comment; on a machine, in the git directory.
 type Record struct {
 	Reviewed []string `json:"reviewed"`
 	Patches  []string `json:"patches,omitempty"`
@@ -45,7 +43,6 @@ type Record struct {
 	ReadAll  bool     `json:"read-all,omitempty"` // every lens answered on the whole change, since the merge request was last a draft (#359)
 	Retried  bool     `json:"retried,omitempty"`  // the run on ready failed once: every lens owed again, once (#359)
 	Failed   []string `json:"failed,omitempty"`   // the lenses that did not answer on the commits after the record: asked first, those commits theirs (#588)
-	LeftBy   []string `json:"left-by,omitempty"`  // the lenses that left new commits past commits-per-push: asked on the other run's turn, never recorded unread (#591)
 	Unproven bool     `json:"unproven,omitempty"` // the tests lens was given the unproven scenarios once (unprovenAsked)
 	Blocks   []Block  `json:"blocks,omitempty"`   // the findings that block, carried to the next run (#326)
 	// Judged are the findings the judge answered, every run's, kept on a
@@ -86,10 +83,12 @@ func keyOf(side string) string {
 
 // recordLine reads a record; one an engine wrote before patch ids holds no
 // `patches=`, nor `read=all` and `retried=once` before #359, nor `failed=`
-// before #588, nor `left-by=` before #591, and still reads. blocksLine
-// reads its blocks, a line of their own an engine before them leaves.
+// before #588, and still reads; one holding `left-by=` (#591), the lenses
+// that left commits past commits-per-push, which went with the lenses,
+// reads with it dropped. blocksLine reads its blocks, a line of their own
+// an engine before them leaves.
 var (
-	recordLine = regexp.MustCompile(`<!-- workline:record reviewed=([0-9a-f,]*)(?: patches=([0-9a-f,]*))? runs=(\d+)( owed=all)?( read=all)?( retried=once)?(?: failed=([\w.,-]+))?(?: left-by=([\w.,-]+))? -->`)
+	recordLine = regexp.MustCompile(`<!-- workline:record reviewed=([0-9a-f,]*)(?: patches=([0-9a-f,]*))? runs=(\d+)( owed=all)?( read=all)?( retried=once)?(?: failed=([\w.,-]+))?(?: left-by=[\w.,-]+)? -->`)
 	blocksLine = regexp.MustCompile(`<!-- workline:blocks (.*?) -->`)
 	// weighedLine is the tester's answers weighed, a line an older engine
 	// wrote after the blocks (#1303): read no more, dropped from a review
@@ -124,9 +123,6 @@ func (r Record) String() string {
 	}
 	if len(r.Failed) > 0 {
 		owed += " failed=" + strings.Join(r.Failed, ",")
-	}
-	if len(r.LeftBy) > 0 {
-		owed += " left-by=" + strings.Join(r.LeftBy, ",")
 	}
 	s := fmt.Sprintf("<!-- workline:record reviewed=%s%s runs=%d%s -->", strings.Join(r.Reviewed, ","), patches, r.Runs, owed)
 	if len(r.Blocks) > 0 {
@@ -184,7 +180,6 @@ func parseRecord(text string) (Record, error) {
 	r.ReadAll = m[5] != ""
 	r.Retried = m[6] != ""
 	r.Failed = ids(m[7])
-	r.LeftBy = ids(m[8])
 	if b := blocksLine.FindStringSubmatch(text); b != nil {
 		if err := json.Unmarshal([]byte(b[1]), &r.Blocks); err != nil {
 			return Record{Judged: r.Judged, Gone: r.Gone}, fmt.Errorf("the findings that blocked do not read: %v", err)
@@ -324,7 +319,6 @@ type span struct {
 	From    string   // the newest commit reviewed, with all it holds: the base when none is, the head when every one is
 	Commits []string // the range's, newest first
 	New     int      // how many of them are not reviewed: a merge's line may lie between those that are
-	Fresh   []string // those not reviewed, parents first: what a cap on the commits a push reads counts (ADR-0050)
 	Patches []string // the patch ids of their changes
 	Unread  error    // why git gave no patch ids, when it gave none: commit ids alone tell
 	patchOf map[string]string
@@ -380,7 +374,6 @@ func (r Record) since(repo, base, head string) (span, error) {
 		})
 		if !reviewed[c] {
 			sp.New++
-			sp.Fresh = append(sp.Fresh, c)
 		}
 	}
 	sp.patchOf = patch
@@ -644,15 +637,15 @@ func loadRecord(repo string, s Settings, side string) (Record, string, error) {
 		}
 		// The run apart's first (ADR-0050): a summary comment a run not
 		// split wrote holds every lens's commits and turn, and the lenses
-		// owing them or that left some, which it takes up; its blocks and
-		// judged lines stay there. One a split review wrote is the
-		// verdict's run's alone: it starts from the base.
+		// owing them, which it takes up; its blocks and judged lines stay
+		// there. One a split review wrote is the verdict's run's alone: it
+		// starts from the base.
 		if c, ok := kept.Last(forge.Marker("sticky=reviewer/" + reviewmark.SummaryKey)); side == warnOnly && ok && !strings.Contains(c, splitMark) {
 			r, err := readRecord(c)
 			if err != nil {
 				return Record{}, where, nil
 			}
-			return Record{Reviewed: r.Reviewed, Patches: r.Patches, Runs: r.Runs, Owed: r.Owed, ReadAll: r.ReadAll, Retried: r.Retried, Failed: r.Failed, LeftBy: r.LeftBy}, where, nil
+			return Record{Reviewed: r.Reviewed, Patches: r.Patches, Runs: r.Runs, Owed: r.Owed, ReadAll: r.ReadAll, Retried: r.Retried, Failed: r.Failed}, where, nil
 		}
 		return Record{}, where, kept.Unread(marker)
 	}

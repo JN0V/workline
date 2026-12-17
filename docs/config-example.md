@@ -36,8 +36,7 @@ roles:
   reviewer:
     settings:
       ai-findings: {correctness: block}   # a verified important finding blocks for these lenses; the others warn (one value, warn or block, sets every lens)
-      judge-lines-max: 300                # lines of code a judge reads: the cause's function, then those it reaches, the rest named (200; 0: 31 lines around the cause)
-      diff-alone: true                    # one call more a run, given the change only, not the files nor the messages (off by default, measured)
+      judge-lines-max: 300                # lines of code the judge of a spec's finding reads: the function its symptom lies in, then those it reaches, the rest named (200; 0: 31 lines around the symptom)
       spec-rounds: 3                      # on the forge: reviews of a spec in a row with a finding open, then a question to a person (5)
       specs-per-run: 2                    # on the forge: the specs a night reads, the rest the next night (5)
 ```
@@ -86,7 +85,7 @@ project's choice, never a default
 ## Where the comments point
 
 Where the comments point: `sample`'s independence,
-[the auditor](../roles/auditor/README.md); `diff-alone`,
+[the auditor](../roles/auditor/README.md); `judge-lines-max`,
 [the reviewer's settings](../roles/reviewer/docs/settings.md); the
 reviewer on `schedule`, [a spec](../roles/reviewer/docs/spec-forge.md);
 `gates`, [gates](spec/gates.md); `repos`, [multi-repo](spec/multi-repo.md);

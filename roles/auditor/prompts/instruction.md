@@ -8,7 +8,8 @@ Give each passage of that material your answer stands on as a `claim`:
 - `status: contradicted`, with `source`: the `path` the task names the
   material by — a file, `#12`, `#12 comment 3`, `message`, `diff` — and a
   `quote` of its words, exactly as they read;
-- `why`: one sentence.
+- `why`: a sentence; more only when one cannot hold the reason.
 
 Then one `note`, whose first word is `true` or `false`, as the question
-says, then a colon, then why in one sentence.
+says, then a colon, then why in a sentence; more only when one cannot hold
+it.

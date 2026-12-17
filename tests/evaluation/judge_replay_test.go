@@ -202,8 +202,8 @@ func askReplay(spec string, judgeRole *role.Role, it replayItem, stop *tokenStop
 }
 
 // askReading puts it to the judge that reads (ADR-0045), as the reviewer
-// does when judge-read-rounds is on: reads served from git at the item's
-// commit, in repo, within rounds and lines.
+// did when its judge-read-rounds was on: reads served from git at the
+// item's commit, in repo, within rounds and lines.
 func askReading(spec string, judgeRole *role.Role, it replayItem, repo string, rounds, lines int, stop *tokenStop) replayAnswer {
 	cause, _, _ := strings.Cut(it.Where, ":")
 	j := reviewer.JudgeReading(repo, it.Commit, it.Question, it.Material, cause, rounds, lines, func(q, m string) (judgemark.Answer, error) {
