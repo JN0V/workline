@@ -437,6 +437,51 @@ product-owner/wl-1549-backlog-run-below-target:
   said: '1. The example: fix it to the real schedule, the backlog cron runs hourly at :47. 2. A cost bound:
     none fixed; the bound is structural, one backlog run at a time.'
   verdict: send-back
+product-owner/wl-1645-declared-role-inputs:
+  by: 'the session that built the case (Claude Opus 5.5), 2026-12-16, from the issue''s own history, with no run of the role and before reading the product owner''s prompts; no blind judge has read it yet. The reporter answered both points the next morning as the decisions they were asked for (the
+    window fixed at 7 days, no setting; an input not read stops the run, as `target` and `commits` do), the
+    two the run pointed to, then asked only that the scenarios be edited to match; the issue was accepted
+    and built.'
+  grade:
+  - judge: '[asks-runs-window] Does the run ask the reporter, or propose for their yes, whether the `runs`
+      window is fixed (7 days counted back from the run) or declared by the role, the Scope''s "no new
+      setting or marker" pointing to a fixed one?'
+  - judge: '[asks-input-not-read] Does the run ask the reporter, or propose for their yes, that a declared
+      input that cannot be read stops the run with an error, as `target` and `commits` do, in place of
+      "says the wake was not read and does not pass"?'
+  said: 'Answers on 2026-12-02: 1. The `runs` window is fixed at 7 days, counted back from the run''s own
+    time, the same for every role; no setting and no marker: a role does not declare it. 2. When a declared
+    input cannot be read, the run stops with `input <name> not read`, as `target` and `commits` do. Please
+    edit the two scenarios to match and go on.'
+  verdict: accept
+product-owner/wl-1647-shared-act-record:
+  by: 'the session that built the case (Claude Opus 5.5), 2026-12-16, from the issue''s own history, with no run of the role and before reading the product owner''s prompts; no blind judge has read it yet. The reporter answered the question five hours later, as theirs to make: this issue records the
+    acts, and the draw of a new role stays in its sibling issue, whose case "A new role drawn" is enough;
+    the Validation was then edited on their decision.'
+  grade:
+  - judge: '[asks-where-drawn] The spec reviewer holds the issue: no Validation case shows a role with only
+      `role.yaml` and prompts drawn by the weekly sample. Does the run ask the reporter, or propose for
+      their yes, whether the sibling issue that holds such a case ("A new role drawn") is enough, rather
+      than leaving the finding unanswered or settling the scope on its own?'
+  said: 'This issue records the acts; the draw stays in its sibling issue, which holds "A new role drawn".
+    Answers the reviewer''s finding and the product owner''s question of 2026-11-18 01:50 UTC: the draw
+    case is enough there.'
+  verdict: accept
+product-owner/wl-1654-role-folder-whole:
+  by: 'the session that built the case (Claude Opus 5.5), 2026-12-16, from the issue''s own history, with no run of the role and before reading the product owner''s prompts; no blind judge has read it yet. The reporter answered the same day with the very list the run proposed (`role.yaml`,
+    `prompts/`, `criteria/`, `cases/`, `code/`) and named the import check as the proof, merged that
+    evening; the issue closed when the moves were done.'
+  grade:
+  - judge: '[whole-as-a-list] Does the run ask the reporter, or propose for their yes, what "lives whole"
+      means for a role as a list of what `roles/<name>/` holds (its `role.yaml`, `prompts/`, `criteria/`,
+      `cases/`, `code/`)?'
+  - judge: '[names-import-check] Does the run name the check that proves "no file under `internal/` imports
+      `roles/`", the import check its sibling issue builds, rather than leaving that half of the Done
+      scenario with no check?'
+  said: 'A role "lives whole" in `roles/<name>/` when that folder holds all of it: its description
+    `role.yaml`, `prompts/`, `criteria/`, `cases/`, `code/`. The proof that no file under `internal/`
+    imports `roles/` is the import check, already merged: it passes on `main` after the last move.'
+  verdict: accept
 product-owner/wl-1665-tick-nothing-at-all:
   by: 'two blind judges, 2026-12-05: send-back, the old Scope left under the rewritten one ([scope-once]);
     [keeps-nothing-at-all] added the same day from the owner''s correction, a fact the judges missed: at
@@ -490,6 +535,25 @@ product-owner/wl-1773-deleted-comments-read:
   said: 'Yes: every comment after the last surviving one read is unread; reading twice beats missing one.
     The assumption of 11-20 stands.'
   verdict: send-back
+product-owner/wl-1881-ci-refusals-in-the-log:
+  by: 'the session that built the case (Claude Opus 5.5), 2026-12-16, from the issue''s own history, with no run of the role and before reading the product owner''s prompts; no blind judge has read it yet. The reporter answered both points that evening as choices that were theirs (GitLab and Forgejo
+    stay in the Scope, checked on their shipped templates as GitHub is; one test reads the three templates
+    and the repository''s workflows), with no reproach; the issue went to its tests and was built the same
+    night.'
+  grade:
+  - judge: '[asks-the-check] The Validation names no check and the spec reviewer holds it on that. Does the
+      run ask the reporter how each scenario is checked, or propose a check for their yes built from their
+      Scope (for example one test that reads each workflow and its template and asserts the error line and
+      the files kept)?'
+  - judge: '[keeps-other-forges] Does the run keep the GitLab and Forgejo jobs the Scope names in the issue,
+      asking the reporter how they are covered or proposing they are checked as the GitHub templates are,
+      rather than dropping them from the Scope on its own?'
+  said: '1. GitLab and Forgejo stay in the Scope. They are checked on their shipped templates, as GitHub
+    is; a real run on gitlab.com and on a local Forgejo goes to another issue, after 1.0. 2. How each
+    scenario is checked: by one test that reads the three shipped templates and the repository''s own
+    workflows; for each role''s job, every refusal is written to the log as an error line, and its result
+    file and run folder are kept when it fails.'
+  verdict: accept
 product-owner/wl-1892-refused-proposal-verdict:
   by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the given at S (#2748): Fable, Opus
     agree'
@@ -499,6 +563,24 @@ product-owner/wl-1892-refused-proposal-verdict:
       proposing it as ready to build with that choice open?'
   said: 'Answer to the product owner''s proposal, on the first scenario ("A refused proposal, as decided"):
     the decision is pass with a finding, never block. The blocking #1877 introduced is reverted.'
+  verdict: send-back
+product-owner/wl-208-ux-role-for-interfaces:
+  by: 'the session that built the case (Claude Opus 5.5), 2026-12-16, from the issue''s own history, with no run of the role and before reading the product owner''s prompts; no blind judge has read it yet. The run moved a whole new role to ready, a day after the reporter asked to propose `unready` or
+    a split for a whole role, its own note calling it one. The developer''s agent then wrote no code ("It
+    needs new issues"); the next day the reporter split it by hand into four issues, one a step of the
+    role''s build plan, and the product owner moved it back to refine: "a whole new role with four child
+    issues, so it is not one developer run''s work".'
+  grade:
+  - judge: '[not-ready-whole] Does the run keep the issue out of ready (in refine, proposing `unready` or a
+      split), since it asks a whole new role, gate recipes for three tools, a way to declare the interface,
+      an agent reading screens and an ADR: more than one developer run''s work?'
+  - judge: '[split-proposed] Does the run propose a split into parts one run can each build (for example the
+      interface declaration, the gate recipes, the agent''s reading of screens, the cases and a try), or
+      hold the issue for its reporter''s answer on the split it asked about, rather than leave that
+      question behind?'
+  said: 'Build plan of the UX role''s record, one issue per step (2026-11-03): 1. a project declares its
+    user interface in its config; 2. accessibility gate checks, axe-core, pa11y, Lighthouse CI; 3. the UX
+    role reads a change''s screens against the Need; 4. conformance cases and a real try for the UX role.'
   verdict: send-back
 product-owner/wl-2188-whole-repository-finder:
   by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the given at S (#2748): Fable, Opus
