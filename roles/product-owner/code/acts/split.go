@@ -11,6 +11,7 @@ import (
 	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/record"
+	roleyaml "github.com/JN0V/workline/internal/runner/role" // its role.yaml read: the name role is a variable here
 )
 
 // splitAfterTests says why a ready's `too-big` does not hold on is, ""
@@ -60,14 +61,13 @@ const TitleChars, MilestoneChars = 120, 60
 var titleRefused = fmt.Sprintf("a title is one line, %d characters at most, what a forge takes: reword it shorter", titleChars)
 
 // past checks value against the count name runs with, at, as role.yaml
-// declares it (record.Config.Counts): past it, the act is noted, said in the count's sentence with
-// the agent's reason once the act passes its checks (Decide); never
-// dropped on the count, whatever its mode or a cap then makes of it. of
-// says what was counted where the act's issue does not.
+// declares it (role.CountOf on record.Config.Counts): past it, the act is
+// noted, said in the count's sentence with the agent's reason once the
+// act passes its checks (Decide); never dropped on the count, whatever
+// its mode or a cap then makes of it. of says what was counted where the
+// act's issue does not.
 func (p *Plan) past(c *record.Proposal, rule, name string, at, value int, of string) {
-	d := p.config.Counts[name]
-	d.Name = name
-	if o := d.Check(at, value); o.Level > count.Within {
+	if o := roleyaml.CountOf(p.config.Counts, record.Keeper, name).Check(at, value); o.Level > count.Within {
 		o.Of = of
 		p.pastSaid = append(p.pastSaid, o.Finding(rule, c.Where(), count.Kept(c.Why)))
 	}

@@ -7,6 +7,8 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+
+	"github.com/JN0V/workline/internal/base/count"
 )
 
 // Given the tester's role.yaml, which declares curator-removals in
@@ -59,4 +61,23 @@ func fresh(t *testing.T) *bytes.Buffer {
 	saidTo = said
 	t.Cleanup(func() { saidTo = os.Stderr; declared.Clear(); unread.Clear() })
 	return said
+}
+
+// Given the declarations a caller holds already, the engine's, When a
+// count is looked up in them, Then it reads as Counted reads it: its
+// name set, and one they do not declare said once, with its role.
+func TestCountOfLooksUpAsCounted(t *testing.T) {
+	said := fresh(t)
+	decls := map[string]count.Decl{"title-chars": {Kind: count.Indicator, Unit: "characters"}}
+	if d := CountOf(decls, "product-owner", "title-chars"); d.Name != "title-chars" || d.Unit != "characters" {
+		t.Errorf("read %+v", d)
+	}
+	for range 2 {
+		if d := CountOf(decls, "product-owner", "split-children"); d.Name != "split-children" || d.Unit != "" {
+			t.Errorf("an undeclared count read %+v", d)
+		}
+	}
+	if want := "workline: product-owner: the count split-children is said with no unit: its role.yaml declares no count split-children\n"; said.String() != want {
+		t.Errorf("said %q, want %q once", said.String(), want)
+	}
 }

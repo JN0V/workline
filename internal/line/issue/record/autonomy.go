@@ -49,8 +49,8 @@ type Config struct {
 	// an act names. Indicators: past one, the act is kept, said.
 	SplitChildren, TitleChars, MilestoneChars, SourcesNamed, BlockersNamed int
 	// Counts are the role's counts as its role.yaml declares them, for an
-	// act to check a value against one (count.Decl.Check); set by the
-	// caller, from the run.
+	// act to look one up (role.CountOf) and check a value against it; set
+	// by the caller, from the run.
 	Counts map[string]count.Decl
 	// ChangedNeeds: a person's change to a Need or a Scope, or to an
 	// imported file's lines, flags the issues built on it (ADR-0032); off
