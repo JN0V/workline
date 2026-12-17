@@ -13,6 +13,7 @@ sources:
   - roles/developer/code/bounds.go#checker.rule
   - roles/tester/code/green.go#greenRuns
   - roles/tester/code/green.go#judge
+  - roles/tester/code/flaky.go
   - internal/line/landing/done.go
 checked: 10dd995f0
 verified: agent:claude-code
@@ -102,9 +103,10 @@ flowchart LR
   at `normal`, a reproduced bug's fix alone, a feature or a task once a
   person says yes ([the merge](../../../docs/engine/merge-policy.md#the-developers-code)).
 - **Green on the head**: once marked ready, each new test passes on
-  the head, run again when red; red in one run only is flaky
-  (`test-flaky`), red in both is `test-red-on-head`, and both block
-  ([the proof](green-proof.md)).
+  the head, run again when red; red in both is `test-red-on-head`,
+  blocking. Red in one run only is flaky (`test-flaky`): it blocks
+  when the judge finds the cause in the change, else it is said for a
+  person to read ([the proof](green-proof.md#a-test-red-in-one-run-of-two)).
 - **Once merged**: the next push to the base runs `workline follow`, no
   agent. It closes the Draft of the closed issue, its comment naming the
   pull request that closed it (`draft-closed`), and takes the states'

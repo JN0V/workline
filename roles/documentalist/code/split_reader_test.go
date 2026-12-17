@@ -12,7 +12,8 @@ import (
 // Given a split patch whose new page sits among user pages and has a
 // paragraph over the budget,
 // When the judge checks it,
-// Then the patch is refused, naming `paragraph-too-long` and the page.
+// Then the patch is kept, `paragraph-too-long` and the page said: a size is
+// weighed, never refused on its own.
 func TestNewPageAmongUserPages(t *testing.T) {
 	repo := t.TempDir()
 	long := "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty."
@@ -51,17 +52,22 @@ func TestNewPageAmongUserPages(t *testing.T) {
 		},
 	}
 	c := &splitTask{Doc: "docs/dev/a.md", Keys: []string{"doc-too-long docs/dev/a.md"}}
-	found, _, err := judgeSplit(repo, s, c, splitOf(diff), nil)
+	refused, w, _, err := judgeSplit(repo, s, c, splitOf(diff), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
+	for _, f := range refused {
+		if strings.Contains(f.Message, "paragraph-too-long") {
+			t.Fatalf("a size crossed refuses nothing, got %+v", f)
+		}
+	}
 	named := false
-	for _, f := range found {
+	for _, f := range w.said {
 		if strings.Contains(f.Rule+" "+f.Message, "paragraph-too-long") && strings.Contains(f.Where, "docs/user/moved.md") {
 			named = true
 		}
 	}
 	if !named {
-		t.Fatalf("want a refusal naming paragraph-too-long and docs/user/moved.md, got %+v", found)
+		t.Fatalf("want a warning naming paragraph-too-long and docs/user/moved.md, got %+v", w.said)
 	}
 }

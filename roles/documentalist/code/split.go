@@ -133,20 +133,21 @@ What moves — a section, a list, a table — moves as written: its lines are
 checked to be found, unchanged but for where their links point, in the page
 they join. Do not squeeze sentences, or drop a rule written as MUST or
 SHOULD. Write nothing new but pointers — a paragraph, list item or table
-row of at most 30 words linking to the page a part joined, in the part's
+row of about 30 words linking to the page a part joined, in the part's
 place, or back to the doc ("Part of [the run](run.md).") — and headings made
-of the words of the doc's headings. A link moved points where it did, at the
-doc, or at a page a part joined. A new page goes beside the doc, named after
+of the words of the doc's headings. A longer pointer is put to a judge: it
+only points. A link moved points where it did, at the doc, or at a page a
+part joined. A new page goes beside the doc, named after
 it (run.md, run-people.md), with a header holding only ` + "`checked`" + ` and
 ` + "`sources`" + ` (the doc's values): its ` + "`checked`" + ` as it is — the
 lines moved are the lines it vouched for — and those of its ` + "`sources`" + `
 the page speaks of; none if the doc has none. One patch, a unified diff; a
 new page is created with --- /dev/null and +++ b/<path>.
 
-A page among the user pages answers to the reader rules (paragraphs and
-cells within their word budget, every decision, doc or issue it names
-linked, reachable from the docs), and the patch is refused for each problem
-it adds.
+A page among the user pages answers to the reader rules (every decision,
+doc or issue it names linked, reachable from the docs): the patch is refused
+for each problem it adds. A paragraph or a cell past its word budget is
+said, not refused.
 `)
 	fmt.Fprintf(&b, "\nA page under %d words (`budgets.page-words`) seems small: does its reader need it alone, or with its neighbour?\n", s.PageWords)
 	in := inbound(t, c.Doc)
@@ -187,17 +188,19 @@ var rule = regexp.MustCompile(`\b(MUST|SHOULD)\b`)
 // no new problem anywhere. No size refuses an answer: a page may stay past
 // its size, and a part may be short. left are the task's sizes an answer
 // accepted leaves the doc past, each with its size once applied: the
-// problem stays reported, for the next gardening.
-func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []intent.Intention) (refused []verdict.Finding, left map[string]string, err error) {
+// problem stays reported, for the next gardening. A pointer longer than
+// the task says, and a paragraph or a cell past its words, are weighed (w),
+// never refused on the count.
+func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []intent.Intention) (refused []verdict.Finding, w weighing, left map[string]string, err error) {
 	if !proposedPatch(intents, fallback) {
-		return nil, nil, nil // no agent, or a note leaving the doc as it is: the findings are reported as they are
+		return nil, w, nil, nil // no agent, or a note leaving the doc as it is: the findings are reported as they are
 	}
 	refuse := func(rule, where, msg string) {
 		refused = append(refused, verdict.Finding{Rule: rule, Where: where, Message: msg})
 	}
 	tree, err := loadTree(repo, s.Docs)
 	if err != nil {
-		return nil, nil, err
+		return nil, w, nil, err
 	}
 	after := map[string]string{}
 	for p, content := range tree.Docs {
@@ -282,7 +285,7 @@ func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []inten
 		}
 	}
 	if len(refused) > 0 {
-		return refused, nil, nil
+		return refused, w, nil, nil
 	}
 	// A split says why a reader reads its parts apart: the person merging
 	// reads it, and a page split for a count alone is not one.
@@ -331,8 +334,8 @@ func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []inten
 	// Moved, not rewritten: each line of the doc is found once, in the doc
 	// or a page it joins, its links pointing where they did, at the doc, or
 	// at a page a part joined. Nothing is written anew but headings made of
-	// the doc's headings' words, and pointers: short paragraphs linking to a
-	// page of the docs.
+	// the doc's headings' words, and pointers: paragraphs linking to a page
+	// of the docs; one longer than pointerWords is weighed by the judge.
 	pool, heads, had := map[string][]string{}, map[string]bool{}, map[string]bool{} // a line as a split may move it -> the doc's lines so written
 	for _, l := range scan(tree.Docs[c.Doc]) {
 		pool[normal(l.text)] = append(pool[normal(l.text)], l.text)
@@ -350,14 +353,19 @@ func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []inten
 		pointer := func() {
 			text := strings.Join(para, " ")
 			targets := linkTargets(text)
-			ok := len(targets) > 0 && words(text) <= pointerWords && !rule.MatchString(text)
+			ok := len(targets) > 0 && !rule.MatchString(text)
 			for _, t := range targets {
 				file, _ := resolve(p, t)
 				_, isDoc := tree.Docs[file]
 				ok = ok && !scheme.MatchString(t) && (ours(file) || isDoc) && file != p
 			}
-			if len(para) > 0 && !ok {
-				refuse("written-anew", p, fmt.Sprintf("%q is written anew: an answer to a doc's size adds only a pointer, at most %d words linking to a page of the docs, and no MUST or SHOULD", strings.TrimSpace(text), pointerWords))
+			switch n := words(text); {
+			case len(para) > 0 && !ok:
+				refuse("written-anew", p, fmt.Sprintf("%q is written anew: an answer to a doc's size adds only a pointer, linking to a page of the docs, and no MUST or SHOULD", strings.TrimSpace(text)))
+			case len(para) > 0 && n > pointerWords:
+				w.weigh(verdict.Finding{Rule: "written-anew", Where: p,
+					Message: fmt.Sprintf("a pointer of %d words, past the %d the task says, %q; kept, said, put to a judge: does it only point?", n, pointerWords, strings.TrimSpace(text))},
+					fmt.Sprintf("A split of %s wrote this pointer in %s, %d words, past the %d the task says. Does it only point to where the part went, saying nothing the doc did not?\n\n> %s", c.Doc, p, n, pointerWords, strings.TrimSpace(text)))
 			}
 			for _, t := range targets {
 				if file, _ := resolve(p, t); len(para) > 0 && ok && p == c.Doc {
@@ -415,7 +423,7 @@ func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []inten
 	if len(gone) > 0 {
 		cc, err := newCiteContext(repo, tree.Files)
 		if err != nil {
-			return nil, nil, err
+			return nil, w, nil, err
 		}
 		claims, unread := readCitations(intents)
 		var places []placeRefusal
@@ -459,7 +467,7 @@ func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []inten
 		}
 	}
 	if len(refused) > 0 {
-		return refused, nil, nil
+		return refused, w, nil, nil
 	}
 	// No new problem, but a size: a size is a question, never a refusal,
 	// whether the doc stays past it or a page is short.
@@ -488,9 +496,13 @@ func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []inten
 		as[p] = c.Doc
 	}
 	for _, p := range readerIntroduced(tree, Tree{Docs: after, Files: files}, s.Reader, as) {
+		if budgetRule[p.Rule] {
+			crossed(&w, p)
+			continue
+		}
 		refuse("patch-introduces", p.Where, p.Rule+": "+p.Message)
 	}
-	return refused, left, nil
+	return refused, w, left, nil
 }
 
 // saidOn says whether a line cut from doc is said on a page its pointers
@@ -613,8 +625,9 @@ func retargeted(from, old, to, now string, ok func(was, is string) bool) bool {
 	return len(was) == len(is)
 }
 
-// pointerWords bounds what a split writes: a paragraph linking to a page
-// (the task says 30).
+// pointerWords is how long a pointer a split writes runs, as the task
+// says: an indicator; a longer one is weighed by the judge, never refused
+// on its length.
 const pointerWords = 30
 
 // headWords are the words of a heading, lowercased, or none.

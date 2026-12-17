@@ -210,6 +210,9 @@ type answer struct {
 	// Called: Decided is a person's word after the line's call on a
 	// silent objection (#2590), not after a block.
 	Called bool `json:"called,omitempty"`
+	// whysPast: what its five whys have past the skill's indicators,
+	// read as written and said.
+	whysPast []string
 	// Scenarios, a test missing's: the issue's, the test may be any's;
 	// From, the pull request whose review found it, where the answer is
 	// said too (#1265).
@@ -265,12 +268,14 @@ func foundCode(f forge.Forge, repo string, mr int, file string, s Settings) (cod
 		if err != nil {
 			continue
 		}
-		limit := s.CodeLinesMax
+		// Below 1, code-lines-max reads as the tester's default, as the
+		// reviewer reads its own: said where it cuts.
+		limit, read := s.CodeLinesMax, ""
 		if limit <= 0 {
-			limit = 1500
+			limit, read = 1500, fmt.Sprintf(", %d set read as the tester's default", s.CodeLinesMax)
 		}
 		if lines := strings.Split(strings.TrimRight(text, "\n"), "\n"); len(lines) > limit {
-			text = strings.Join(lines[:limit], "\n") + fmt.Sprintf("\n… cut: %d lines past code-lines-max (%d)", len(lines)-limit, limit)
+			text = strings.Join(lines[:limit], "\n") + fmt.Sprintf("\n… cut: %d lines past code-lines-max (%d%s)", len(lines)-limit, limit, read)
 			cut = fmt.Sprintf("the code the finding is on, `%s`, given to the tester's agent is cut from %d to %d lines, past code-lines-max: the whole is on pull request %d's branch; raise %s",
 				file, len(lines), limit, mr, verdict.Setting("tester", "code-lines-max"))
 		}
@@ -868,6 +873,7 @@ func judgeAnswer(runDir, repo string, a answer, s Settings) int {
 	for _, n := range analyses {
 		if w, err := whys.Parse(n); err == nil && why == "" {
 			why = "\n\n" + w.Markdown()
+			a.whysPast = w.Past // read as written, said in the summary too
 		} else {
 			why += "\n\n" + strings.TrimSpace(n)
 		}
@@ -1080,22 +1086,22 @@ func judgeAnswer(runDir, repo string, a answer, s Settings) int {
 	return write(runDir, *proof)
 }
 
-// subjectMax is the committer's subject limit as it ships: a subject
-// past it is refused, and the developer, which only adds commits, cannot
-// clear a refusal on the tester's (#1941).
+// subjectMax is the committer's subject indicator as it ships: a subject
+// past it is said on every merge request, and the developer, which only
+// adds commits, cannot mend the tester's (#1941).
 const subjectMax = 72
 
 // committerSettings are the committer's settings for the project: its
-// subject limit and allowed types. Unread, the role's own as it ships
-// them, else the limit alone.
+// subject indicator and allowed types. Unread, the role's own as it ships
+// them, else the indicator alone.
 func committerSettings(repo string) commitmsg.Settings {
 	r, err := role.Load(os.Getenv("WORKLINE_ROLES_DIR"), "committer")
 	if err != nil {
-		return commitmsg.Settings{SubjectMax: subjectMax}
+		return commitmsg.Settings{SubjectChars: subjectMax}
 	}
 	own, _ := commitmsg.SettingsFrom(r.MergedSettings(&role.ProjectConfig{}))
-	if own.SubjectMax <= 0 {
-		own.SubjectMax = subjectMax
+	if own.SubjectChars <= 0 {
+		own.SubjectChars = subjectMax
 	}
 	cfg, err := role.LoadProjectConfig(repo)
 	if err != nil {
@@ -1105,15 +1111,15 @@ func committerSettings(repo string) commitmsg.Settings {
 	if err != nil {
 		return own
 	}
-	if s.SubjectMax <= 0 {
-		s.SubjectMax = subjectMax
+	if s.SubjectChars <= 0 {
+		s.SubjectChars = subjectMax
 	}
 	return s
 }
 
 // objectionCommit is the message of the tester's commit on an
 // objection: the file's base name in the subject, the subject within
-// the committer's limit whatever the path, of a type it allows, the full
+// the committer's indicator whatever the path, of a type it allows, the full
 // path in the body.
 func objectionCommit(file, url string, missing bool, cs commitmsg.Settings) string {
 	typ := "test"
@@ -1125,7 +1131,7 @@ func objectionCommit(file, url string, missing bool, cs commitmsg.Settings) stri
 	if missing {
 		s, short = head+"add a test the review asks to "+path.Base(file), head+"add a test the review asks for"
 	}
-	limit := cs.SubjectMax
+	limit := cs.SubjectChars
 	if limit <= 0 {
 		limit = subjectMax
 	}
@@ -1163,7 +1169,7 @@ func commitFor(files []string, url string, missing bool, cs commitmsg.Settings) 
 	if missing {
 		s = fmt.Sprintf("%s: add the tests the review asks for", typ)
 	}
-	if limit := cmp.Or(cs.SubjectMax, subjectMax); utf8.RuneCountInString(s) > limit {
+	if limit := cmp.Or(cs.SubjectChars, subjectMax); utf8.RuneCountInString(s) > limit {
 		s = subject
 	}
 	return s + "\n\nFiles: " + strings.Join(files, ", ") + "\n\nRefs " + url
@@ -1291,6 +1297,9 @@ func unprovenSaid(proof verdict.Verdict) string {
 func whysSaid(a answer) string {
 	if !a.FiveWhys {
 		return ""
+	}
+	if len(a.whysPast) > 0 {
+		return ", the five whys with it (" + strings.Join(a.whysPast, "; ") + ")"
 	}
 	return ", the five whys with it"
 }

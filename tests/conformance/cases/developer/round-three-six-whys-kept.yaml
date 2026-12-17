@@ -1,9 +1,10 @@
 case: developer/round-three-six-whys-kept
 about: >
   A finding still there at round three, the five whys run with six whys,
-  past the skill's five: the fix is kept, proven and pushed, the
-  analysis posted as its agent wrote it, fenced, the slip warned; the
-  form is asked, never a reason to drop a fix (the audit's B9).
+  past the skill's about five: the fix is kept, proven and pushed, the
+  analysis read in the skill's form and posted, the count past five said
+  beside it and warned. Five is an indicator, never a refusal; the form
+  is asked, never a reason to drop a fix (the audit's B9).
 given:
   repo: tested-draft
   setup:
@@ -36,8 +37,9 @@ expect:
   pushed:
     workline/developer/3:
       lib.sh: "$1 * $2"
-  findings: [{rule: five-whys-unreadable, level: warn, where: "merge request 2", message: "6 whys, five at most"}]
+  findings: [{rule: five-whys-long, level: warn, where: "merge request 2", message: "read as written and posted, its fix kept: 6 whys, past the skill's about 5"}]
+  no-findings: [{rule: five-whys-unreadable}]
   forge:
     merge-requests:
       - id: 2
-        comment-contains: ["review round 3, 1 of 5 on a blocking finding", "**Five whys**, as its agent wrote them", "6. Why stop? It runs with set -e.", "mul multiplies now", "\"whys\":true"]
+        comment-contains: ["review round 3, 1 of 5 on a blocking finding", "**Five whys**\n\n- **Problem:**", "6. Why stop? It runs with set -e.", "**Read as written**, past the skill's indicators: 6 whys", "mul multiplies now", "\"whys\":true"]

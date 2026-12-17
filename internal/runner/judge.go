@@ -60,15 +60,28 @@ func verify(r *role.Role, o Options, ag agent.Agent, runDir string, env []string
 // available from the agent that answered (docs/adr/0005-independence-takes-the-best-level-available.md): WORKLINE_JUDGE when set,
 // else another Claude model, else the same agent in a context of its own. A
 // "no" refuses the proposal with the judge's reason, so the agent is asked
-// again; a judge that cannot answer blocks, since nothing unjudged is applied.
+// again; a judge that cannot answer blocks, since nothing unjudged is applied,
+// but for a question that weighs an indicator (`unjudged: said`): a count
+// never refuses on its own, so unanswered, the proposal is kept and said.
 func askJudge(o Options, res *Result, runDir string, v *verdict.Verdict, a *attemptResult) error {
 	data, err := os.ReadFile(filepath.Join(runDir, "out", "judge.yaml"))
 	if err != nil {
 		return nil // nothing the checks could not answer
 	}
-	var q struct{ Question, Material string }
+	var q struct{ Question, Material, Unjudged string }
 	if err := yaml.Unmarshal(data, &q); err != nil || q.Question == "" {
 		return fmt.Errorf("out/judge.yaml: a question is needed: %v", err)
+	}
+	unjudged := func(summary, why string) {
+		if q.Unjudged == "said" {
+			v.Findings = append(v.Findings, verdict.Finding{Rule: "judge-unavailable", Level: "warn",
+				Message: why + "; kept, said: what the judge was to weigh is an indicator, never a refusal on its own"})
+			return
+		}
+		a.external = true
+		v.Final = false
+		v.Status, v.Summary = verdict.Block, summary
+		v.Findings = append(v.Findings, verdict.Finding{Rule: "judge-unavailable", Message: why})
 	}
 	var authorModels []string
 	for _, c := range res.Calls {
@@ -91,10 +104,7 @@ func askJudge(o Options, res *Result, runDir string, v *verdict.Verdict, a *atte
 	bounded, ok := res.bounded(judgeRole)
 	// Anything but a yes blocks for the answer.
 	if !ok {
-		a.external = true
-		v.Final = false
-		v.Status, v.Summary = verdict.Block, "the judge was not asked"
-		v.Findings = append(v.Findings, verdict.Finding{Rule: "judge-unavailable", Message: "not asked: " + errTimeSpent.Error()})
+		unjudged("the judge was not asked", "not asked: "+errTimeSpent.Error())
 		return nil
 	}
 	ans, err := judge.Ask(spec, bounded, q.Question, q.Material)
@@ -104,10 +114,7 @@ func askJudge(o Options, res *Result, runDir string, v *verdict.Verdict, a *atte
 	who := fmt.Sprintf("independence: %s (%s → %s)", level, last, ans.Model)
 	switch {
 	case err != nil:
-		a.external = true
-		v.Final = false
-		v.Status, v.Summary = verdict.Block, "the judge could not answer"
-		v.Findings = append(v.Findings, verdict.Finding{Rule: "judge-unavailable", Message: err.Error() + "; " + who})
+		unjudged("the judge could not answer", err.Error()+"; "+who)
 	case !ans.Yes:
 		v.Final = false
 		v.Status, v.Summary = verdict.Block, "the judge refused the proposal"

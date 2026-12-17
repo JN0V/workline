@@ -1,0 +1,13 @@
+case: documentalist/budget-unset-said
+about: "A budget a project sets to 0 is said, never read as a pass, and blocks nothing: a size is an indicator, and with none set there is nothing to weigh (`setting-missing`, a warning); the other budgets still run."
+given:
+  repo: documented
+  config:
+    roles: {documentalist: {settings: {budgets: {doc-lines: 0}}}}
+run: {role: documentalist, event: schedule, ai: none}
+expect:
+  status: pass
+  findings:
+    - {rule: setting-missing, level: warn, message: "budgets.doc-lines"}
+  no-findings:
+    - {rule: setting-missing, message: "budgets.section-words"}

@@ -1,0 +1,11 @@
+case: documentalist/patch-grown-untrue-refused
+about: "A fix that grows its doc past a tenth of it is weighed, never refused on the share: a judge reads its added lines against the sources the task gave, and a line no source says is refused, for that fact, nothing applied."
+given:
+  repo: documented
+  setup: ["sed -i 's/3600/7200/' src/auth/token.go && git commit -qam 'feat(auth): keep users signed in for two hours'"]
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-growth-no.yaml"}
+run: {role: documentalist, event: pre-push, ai: "fake:doc-fixed-and-grown"}
+expect:
+  status: block
+  applied: []
+  findings: [{rule: judged-no, message: "Longer sessions mean fewer sign-ins"}]

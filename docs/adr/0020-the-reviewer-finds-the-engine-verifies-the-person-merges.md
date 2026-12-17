@@ -626,10 +626,13 @@ merge-request line; on in workline's own repository.
   owner's ready waits on it. One spec a run left 10 refined issues
   waiting up to ten nights
   ([#433](https://github.com/JN0V/workline/issues/433)).
-- **Up to `specs-per-run` a run** (5, from 1 to 20): the issues that
-  wait, in the backlog's order. Each is read as one alone: its lens
-  call, its judges, its comment and record. This replaces "One issue a
-  run" and "one spec review a run" above.
+- **Up to `specs-per-run` a run** (5, 1 to 20 expected; out of it said,
+  read as set, below 1 as 1): the issues that wait, in the backlog's
+  order. Each is read as one alone: its lens call, its judges, its
+  comment and record. This replaces "One issue a run" and "one spec
+  review a run" above.
+  Amended 2026-12-16: the owner's decision that a count is an indicator
+  a judgement answers, never a refusal on its own.
 - **The rest wait**, said (`spec-waits`): the next run takes the queue
   again in the backlog's order, so they come first unless one is put
   before them.

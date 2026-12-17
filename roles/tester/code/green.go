@@ -34,15 +34,17 @@ const greenRuns = 2
 // as which new test a frozen one was renamed to, may only pass; its miss
 // goes to the judge, never a block (rule A of the decision record
 // docs/adr/0065-code-only-what-converges-language-knowledge-in-packs.md).
-func green(repo string, rec draftRecord, s Settings, onto string) (verdict.Verdict, *renamed) {
+// A new test red in one run of two is the judge's to weigh too (flaky):
+// the count of runs alone never blocks.
+func green(repo string, rec draftRecord, s Settings, onto string) (verdict.Verdict, *renamed, *flaky) {
 	if v := unset(s); v != nil {
 		v.Summary = "the green proof did not run"
-		return *v, nil
+		return *v, nil, nil
 	}
 	s.gated = true // the tester's gated tests run, judged (#2600)
 	mb, err := greenBase(repo, onto, rec.Base)
 	if err != nil {
-		return *refuse("the green proof did not run", verdict.Finding{Rule: "check-error", Where: "test", Message: err.Error()}), nil
+		return *refuse("the green proof did not run", verdict.Finding{Rule: "check-error", Where: "test", Message: err.Error()}), nil, nil
 	}
 	// The head's runs share one fresh checkout: a second build there is
 	// the runner's cache, not a new compile (Go: 1 s, not 4.5 s, on
@@ -50,12 +52,12 @@ func green(repo string, rec draftRecord, s Settings, onto string) (verdict.Verdi
 	// flaky too: it fails on a person's second run.
 	head, err := gitcmd.Output(repo, "rev-parse", "--verify", "HEAD")
 	if err != nil {
-		return *refuse("the green proof did not run", verdict.Finding{Rule: "check-error", Where: "test", Message: err.Error()}), nil
+		return *refuse("the green proof did not run", verdict.Finding{Rule: "check-error", Where: "test", Message: err.Error()}), nil, nil
 	}
 	head = strings.TrimSpace(head) // the commit run: its ids kept by its tree, even if HEAD moves meanwhile
 	tree, done, f := checkout(repo, head)
 	if f != nil {
-		return *refuse("the green proof did not run", *f), nil
+		return *refuse("the green proof did not run", *f), nil, nil
 	}
 	defer done()
 	// The folders of the tester's test files alone, when draft-command
@@ -77,7 +79,7 @@ func green(repo string, rec draftRecord, s Settings, onto string) (verdict.Verdi
 		// (Gradle's NO-SOURCE), an empty run, as the red proof reads it
 		// (#2091). The head's runs still need their report.
 		if f != nil && (f.Rule != "report-missing" || baseRun.failure != exitedZero) {
-			return *refuse("the green proof did not run", *f), nil
+			return *refuse("the green proof did not run", *f), nil, nil
 		}
 		baseSkips = map[string]bool{}
 		for id, res := range baseRun.results {
@@ -96,7 +98,7 @@ func green(repo string, rec draftRecord, s Settings, onto string) (verdict.Verdi
 		}
 		r, f := runIn(tree, hs, where)
 		if f != nil {
-			return *refuse("the green proof did not run", *f), nil
+			return *refuse("the green proof did not run", *f), nil, nil
 		}
 		runs = append(runs, r)
 		if !r.anyRed() {
@@ -169,12 +171,23 @@ func green(repo string, rec draftRecord, s Settings, onto string) (verdict.Verdi
 	required = append(required, added...)
 	if len(rec.Tests) == 0 && len(added) == 0 {
 		return *refuse("the green proof found no new test", verdict.Finding{Rule: "no-new-test", Where: s.Report,
-			Message: fmt.Sprintf("the head's reports name no test the base's (%s) does not: the tester's tests did not run on the head", wording.Short(mb))}), nil
+			Message: fmt.Sprintf("the head's reports name no test the base's (%s) does not: the tester's tests did not run on the head", wording.Short(mb))}), nil, nil
 	}
+	var fl *flaky
 	for _, id := range required {
-		if f := judge(id, runs, baseSkips[id]); f != nil {
+		switch f := judge(id, runs, baseSkips[id]); {
+		case f == nil:
+		case f.Rule == "test-flaky": // weighed, never blocking on the count
+			if fl == nil {
+				fl = &flaky{}
+			}
+			fl.Findings = append(fl.Findings, *f)
+		default:
 			v.Findings = append(v.Findings, *f)
 		}
+	}
+	if fl != nil {
+		fl.Facts = flakyFacts(repo, mb, runs, fl)
 	}
 	// A test the base already had, flaky here, is not the change's: said,
 	// not blocking (principle 8).
@@ -197,7 +210,7 @@ func green(repo string, rec draftRecord, s Settings, onto string) (verdict.Verdi
 		v.Findings = append(v.Findings, verdict.Finding{Rule: "proof-scope", Level: "info", Where: "draft-command",
 			Message: "run on the folders holding the tester's tests alone, " + strings.Join(s.packages, " ") + ": the pull request's own checks run the whole suite"})
 	}
-	return settled(v), doubt
+	return settled(v), doubt, fl
 }
 
 // greenSaid and redSaid end a green proof's summary, passed or not.

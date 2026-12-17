@@ -10,7 +10,8 @@ import (
 	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
-// maxBlockers bounds the blockers one act names.
+// maxBlockers is about how many blockers one act names: past it, the act
+// is kept, said with the agent's reason.
 const maxBlockers = 5
 
 // WithBlockers is a body with the engine's line naming these blockers too:
@@ -53,8 +54,9 @@ func CycleText(c []int) string {
 }
 
 // checkDepend checks a depend act against the backlog as it is (ADR-0028):
-// the issue and each blocker open, not itself, 1 to 5; only those not
-// there already kept; none that would close a cycle.
+// the issue and each blocker open, not itself, one at least (past
+// maxBlockers, said); only those not there already kept; none that would
+// close a cycle.
 func (p *Plan) checkDepend(c *record.Proposal) (rule, why string) {
 	if c.Do != "depend" {
 		return "", ""
@@ -63,8 +65,11 @@ func (p *Plan) checkDepend(c *record.Proposal) (rule, why string) {
 	if !ok || c.Issue == p.Report {
 		return "no-state", fmt.Sprintf("#%d is not an open issue", c.Issue)
 	}
-	if len(c.BlockedBy) == 0 || len(c.BlockedBy) > maxBlockers {
-		return "depend-issue", fmt.Sprintf("an issue waits on 1 to %d issues (blocked-by)", maxBlockers)
+	if len(c.BlockedBy) == 0 {
+		return "depend-issue", "an issue waits on one issue at least (blocked-by)"
+	}
+	if len(c.BlockedBy) > maxBlockers {
+		p.past(c, "depend-issue", fmt.Sprintf("%d blockers, past about %d", len(c.BlockedBy), maxBlockers))
 	}
 	have := append(record.Blockers(is), p.added[c.Issue]...)
 	closing := p.closedInRun()
@@ -219,11 +224,11 @@ func (h *Ledger) Stale(open []forge.Issue) map[int][]int {
 	return out
 }
 
-// checkUndepend checks an undepend act (ADR-0028): the issue open, 1 to 5
-// blockers, each still one of its blockers — one gone already is left out
-// — and each set by the role: a person's link is never taken off. Native
-// says which are in the forge's own relation, the rest in the engine's
-// line.
+// checkUndepend checks an undepend act (ADR-0028): the issue open, one
+// blocker at least, each still one of its blockers — one gone already is
+// left out — and each set by the role: a person's link is never taken
+// off. Native says which are in the forge's own relation, the rest in the
+// engine's line.
 func (p *Plan) checkUndepend(c *record.Proposal) (rule, why string) {
 	if c.Do != "undepend" {
 		return "", ""
@@ -232,8 +237,11 @@ func (p *Plan) checkUndepend(c *record.Proposal) (rule, why string) {
 	if !ok || c.Issue == p.Report {
 		return "no-state", fmt.Sprintf("#%d is not an open issue", c.Issue)
 	}
-	if len(c.BlockedBy) == 0 || len(c.BlockedBy) > maxBlockers {
-		return "undepend-issue", fmt.Sprintf("a link is taken off 1 to %d blockers at a time (blocked-by)", maxBlockers)
+	if len(c.BlockedBy) == 0 {
+		return "undepend-issue", "a link is taken off one blocker at least (blocked-by)"
+	}
+	if len(c.BlockedBy) > maxBlockers {
+		p.past(c, "undepend-issue", fmt.Sprintf("%d blockers, past about %d", len(c.BlockedBy), maxBlockers))
 	}
 	have, own := record.Blockers(is), p.ledger.OwnBlockers(is)
 	var left []int

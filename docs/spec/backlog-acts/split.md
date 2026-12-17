@@ -2,7 +2,7 @@
 type: reference
 sources: [internal/line/issue/record/backlog.go, internal/line/issue/record/opening.go, internal/forge/forge.go, roles/product-owner/code/backlog.go]
 status: draft
-checked: 624716770
+checked: 10dd995f0
 verified: agent:documentalist
 ---
 # Splitting and renaming
@@ -14,7 +14,7 @@ Part of [Acts on the backlog](../backlog-acts.md): breaking an issue into its pa
 ```yaml
 - split:
     issue: 12
-    into:                                   # 2 to 6 children
+    into:                                   # 2 children or more; about 6
       - title: "Keep the last row in the CSV export"
         need: "Every row exported, so a report counts what was sold."   # a draft
         validation: "The maintainer opens an export of a known day."    # a draft, quoting the parent's Verification items it delivers
@@ -27,11 +27,18 @@ Part of [Acts on the backlog](../backlog-acts.md): breaking an issue into its pa
 
 An issue too big to be one need is broken into its parts (ADR-0022):
 
-- **Checked**: 2 to 6 children (`split-size`), each a title of one line,
-  120 characters at most, no two alike (`split-title`), its Need,
-  Validation and Scope written (`split-sections`), a `verification` left
-  out, the tester's, its Scope's files 1 to 5, files of the
-  commit (`sources-unknown`); the issue's state must read. One whose state lists
+- **Checked**: 2 children at least (`split-size`), each a title of one
+  line a forge takes, 255 characters at most, no two alike
+  (`split-title`), its Need, Validation and Scope written
+  (`split-sections`), a `verification` left out, the tester's, its
+  Scope's files one at least, files of the commit (`sources-unknown`);
+  the issue's state must read.
+- **Past what is usual, kept**: more than about 6 children
+  (`split-size`), a child's title past about 120 characters
+  (`split-title`), more than about 5 files for a part (`sources-unknown`):
+  the split is done, each said in the run's findings (warn) with the
+  agent's `why`; never dropped on the count. A title no forge takes is
+  dropped, the agent told to reword it. One whose state lists
   children already is never split again (`already-split`); nor twice in one
   run, nor renamed twice: the first that passes its check is kept
   (`once-a-run`).
@@ -123,7 +130,9 @@ a run on it crossed its size, or the product owner predicts it at ready
 - rename: {issue: 12, title: "The CSV export drops the last row", why: "\"bug\" says nothing of the problem."}
 ```
 
-Sets the title alone, one line, 120 characters at most (`rename-title`);
+Sets the title alone, one line a forge takes, 255 characters at most:
+past it, dropped, the agent told to reword it; past about 120, kept,
+said with the agent's `why` (`rename-title`, warn);
 the title it has already is dropped (`title-same`). The issue's state
 records the title set. The title an issue was opened with is its
 reporter's and may be renamed; after the role's, a title other than the

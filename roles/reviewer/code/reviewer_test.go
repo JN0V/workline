@@ -350,15 +350,19 @@ func TestReaderBlocksByAIFindings(t *testing.T) {
 	}
 }
 
-// specs-per-run reads 1 to 20, 5 when unset; anything else is refused, said
-// (#433).
-func TestSpecsPerRunBounds(t *testing.T) {
+// specs-per-run and spec-rounds read 1 to 20, 5 when unset; out of it
+// the run goes on, said: above, as set; below 1, 1. code-lines-max below
+// 1 reads as 600, the reviewer's default, said.
+func TestCountsOutOfRangeSaidNotRefused(t *testing.T) {
 	for _, c := range []struct {
-		set  string
-		want int
-		err  bool
-	}{{"", 5, false}, {`, "specs-per-run": 1`, 1, false}, {`, "specs-per-run": 20`, 20, false},
-		{`, "specs-per-run": 0`, 0, true}, {`, "specs-per-run": 21`, 0, true}} {
+		set         string
+		specs, runs int
+		lines       int
+		said        string
+	}{{"", 5, 5, 600, ""}, {`, "specs-per-run": 1`, 1, 5, 600, ""}, {`, "specs-per-run": 20`, 20, 5, 600, ""},
+		{`, "specs-per-run": 0`, 1, 5, 600, "specs-per-run: 0 is below 1"}, {`, "specs-per-run": 21`, 21, 5, 600, "specs-per-run: 21 is past the 1 to 20 expected: the review runs with 21"},
+		{`, "spec-rounds": 30`, 5, 30, 600, "spec-rounds: 30 is past the 1 to 20"}, {`, "spec-rounds": -2`, 5, 1, 600, "spec-rounds: -2 is below 1"},
+		{`, "code-lines-max": 0`, 5, 5, 600, "code-lines-max: 0 is below 1, the least it can run with: the review runs with 600, the reviewer's default"}} {
 		dir := t.TempDir()
 		if err := os.MkdirAll(filepath.Join(dir, "in"), 0o755); err != nil {
 			t.Fatal(err)
@@ -367,11 +371,14 @@ func TestSpecsPerRunBounds(t *testing.T) {
 			t.Fatal(err)
 		}
 		s, err := settings(dir)
+		if err != nil || s.SpecsPerRun != c.specs || s.SpecRounds != c.runs || s.CodeLinesMax != c.lines {
+			t.Errorf("%s: specs-per-run %d, spec-rounds %d, code-lines-max %d, %v; want %d, %d, %d", c.set, s.SpecsPerRun, s.SpecRounds, s.CodeLinesMax, err, c.specs, c.runs, c.lines)
+		}
 		switch {
-		case c.err && (err == nil || !strings.Contains(err.Error(), "specs-per-run")):
-			t.Errorf("specs-per-run%s: error %v, want one naming the setting", c.set, err)
-		case !c.err && (err != nil || s.SpecsPerRun != c.want):
-			t.Errorf("specs-per-run%s: %d, %v; want %d", c.set, s.SpecsPerRun, err, c.want)
+		case c.said == "" && len(s.OutOfRange) > 0:
+			t.Errorf("%s: said %+v, want nothing", c.set, s.OutOfRange)
+		case c.said != "" && (len(s.OutOfRange) != 1 || s.OutOfRange[0].Rule != "setting-out-of-range" || s.OutOfRange[0].Level != "warn" || !strings.Contains(s.OutOfRange[0].Message, c.said)):
+			t.Errorf("%s: said %+v, want one warning saying %q", c.set, s.OutOfRange, c.said)
 		}
 	}
 }

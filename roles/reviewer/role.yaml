@@ -150,10 +150,12 @@ settings:
   # On the forge (#128): reviews in a row that leave an important finding
   # open, the product owner answering between them; the next is a
   # question to a person, on the issue, and the reviewer stops reading it.
+  # 1 to 20 expected: out of it, said and read as set, below 1 as 1.
   spec-rounds: 5
   # On the forge (#433): the specs a run reads, in the backlog's order,
   # each its own lens call, comment and record; the rest wait for the next
   # run, said. Five at the dearest cost measured (about 41k tokens a spec,
   # three important findings judged) spend about 205k, within
-  # ai-max-tokens; past it, the specs after are not read, said. 1 to 20.
+  # ai-max-tokens; past it, the specs after are not read, said. 1 to 20
+  # expected: out of it, said and read as set, below 1 as 1.
   specs-per-run: 5

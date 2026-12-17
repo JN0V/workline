@@ -1,0 +1,2 @@
+# A judge that finds the lines a fix adds true to the code.
+- note: "yes: src/auth/token.go sets const TokenTTL = 7200, in seconds, as the added line says."

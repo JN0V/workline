@@ -131,6 +131,6 @@ Under `roles: {inspector: {settings: …}}` in `.workline/config.yaml`
 | Key | Default | |
 |---|---|---|
 | `findings-weigh-at` | `20` | new findings a triage usually holds: past it, every one is still put to the agent, which triages first those that matter most and says which it left and why, asked at the next push; `0`: no number told |
-| `lines-around` | `8` | lines of the head's code shown above and below each finding, 0 to 50 |
+| `lines-around` | `8` | lines of the head's code shown above and below each finding, 0 to 50 expected: past 50 said and read as set, below 0 said and read as 0 (`setting-out-of-range`) |
 | `forge-writes` | `true` | `false`: no comment; the triage in the verdict only, the record kept on the machine |
 | `ai-max-tokens` | `100000` | tokens a run may spend, the call asked again included; `0`: no cap |

@@ -1,0 +1,2 @@
+# A judge that finds what left a doc not said where the passage is kept.
+- note: "no: 'How long am I signed in?' left docs/faq.md and is not said in docs/sessions.md."

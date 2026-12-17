@@ -34,9 +34,10 @@ flowchart LR
   refused -- "3. agent or you:<br/>rewrites it;<br/>committer: passes it" --> commit
 ```
 
-- **Does**: checks each commit's message, the secrets and forbidden terms
-  it adds, and its author's address; with an agent, rewrites a refused
-  message in your words.
+- **Does**: checks each commit's message (its length said, never refused
+  alone), the secrets and forbidden terms it adds, and its author's
+  address; with an agent, rewrites a refused message in your words, and
+  weighs a long one: shortened, or kept with its reason.
 - **Does not**: check that a commit holds one change (a rewrite may only
   propose a split, the agent's judgement), split a commit, edit code,
   rewrite commits already made (it lists them, for `git rebase -i`), or
@@ -44,8 +45,8 @@ flowchart LR
 - **Writes**: nothing to a forge. Its verdict goes to the terminal or the
   job's log; `--json`, `--sarif`, `--code-quality` in CI
   ([options](../../docs/usage.md#options-of-run-role-and-route)).
-- **Costs**: nothing when the message passes. A refused message costs one
-  call of a light model at low effort (a few thousand tokens), and one
+- **Costs**: nothing when the message passes. A message refused or past a
+  length costs one call of a light model at low effort (a few thousand tokens), and one
   more of a stronger model if that rewrite is refused.
 - **Stands**: built, out of beta; used on every commit of workline's author
   ([where it stands](docs/status.md)). All roles:
@@ -73,8 +74,8 @@ flowchart LR
 |---|---|
 | `format` | a subject that does not read `type(scope): summary`, with a type from `types` |
 | `blank-after-subject` | a second line that is not empty: git reads it as part of the subject |
-| `subject-length` | a subject over `subject-max` characters (72) |
-| `body-length` | a body over `body-max-lines` lines (12), comments, blank lines and trailers aside |
+| `subject-length` | nothing alone: a subject past `subject-chars` characters (72) is said, a warning |
+| `body-length` | nothing alone: a body past `body-lines` lines (12), comments, blank lines and trailers aside, is said, a warning |
 | `internal-code` | a code that means nothing outside the project (`AC-3`) in the subject; put it in a trailer (`Refs: AC-3`) |
 | `possible-internal-code` | a code with no dash (`F207`), often a public name (`nRF52`): the agent judges it; with no agent it blocks |
 | `leak` | a secret or a forbidden term in what the commit adds, or in its message ([secrets](#secrets)) |
@@ -85,6 +86,11 @@ flowchart LR
   `Revert "…"`, `fixup! …`, `squash! …`, `amend! …`).
 - **Commits already made** (a push, a merge request): every rule blocks
   but `possible-internal-code`, which only warns.
+- **A length is an indicator, not a limit**. With an agent, at a commit,
+  it weighs it: a shorter message, or the long one kept with its reason
+  ([the rewrite](#the-rewrite)). With no agent, or the rewrite off, the
+  warning says no agent weighed it, and the commit goes on. On commits
+  already made, and on the squash title, it is only said.
 - **Without gitleaks**, the commit goes on and the verdict says so
   (`secrets-not-checked`).
 - **A public name that looks like a code** (`SHA-256`, `C++`) goes in
@@ -103,10 +109,17 @@ rewrite it.
 
 - **Said first**: the hook names the agent and its time, 30 s at most
   (`ai-max-seconds`, every call and retry together). Past it, the message
-  is refused with its reasons, and kept.
+  is refused with its reasons, and kept; a length alone is said, no agent
+  having weighed it, and the commit goes on.
 - **The agent** gets the findings and the staged diff, and proposes one
   message, or a note that the commit should be split: then the verdict is
   `human`, and you split it.
+- **A length is weighed, never refused**: a subject past `subject-chars`
+  or a body past `body-lines` is asked of the agent too, and the hook says
+  it weighs the message. It proposes a shorter one, or keeps the length
+  and gives its reason in a note: when nothing else was found, the
+  message is kept as written and passes, the length said with that
+  reason, never a refusal.
 - **The rewrite is checked** by the same rules, but
   `possible-internal-code`, which the agent judged. It must keep every
   trailer (`Co-Authored-By:`, `Refs:`…), your type, scope and breaking
@@ -123,7 +136,8 @@ rewrite it.
 - **Turned off** by `rewrite: false` (the project's or yours), the
   project's `ai: none`, or no agent: the hook refuses in about a second,
   keeps your message in the file git named, and prints
-  `git commit -e -F <that file>` to take it up again.
+  `git commit -e -F <that file>` to take it up again. A length alone is
+  said instead, and the commit goes on.
 
 ## Secrets
 
@@ -167,10 +181,12 @@ the base is checked by the same rules, on each push.
 
 - **The subject** is the title; on GitHub set to take a lone commit's
   subject, that commit's.
-- **Room for the forge's suffix**: GitHub adds ` (#N)`, so a title holds
-  `subject-max` less it (65 characters for ` (#123)`); GitLab adds
-  nothing.
-- **Refused**: edit the title, then re-run the job (one click) or push;
+- **Room for the forge's suffix**: GitHub adds ` (#N)`, so a title's
+  indicator is `subject-chars` less it (65 characters for ` (#123)`);
+  GitLab adds nothing. Past it, the length is said, a warning, never a
+  block: no agent weighs a title, so a person shortens it if it reads
+  better.
+- **Refused** (an internal code, a wrong type): edit the title, then re-run the job (one click) or push;
   an edit alone checks nothing, and no agent rewrites a title.
 - **Squash only**: where the forge lands merge requests by squash and no
   other way, the title alone blocks; the commits' messages only warn, but
@@ -195,8 +211,8 @@ list there adds to the project's.
 
 | Key | Default | |
 |---|---|---|
-| `subject-max` | `72` | characters in the subject |
-| `body-max-lines` | `12` | body lines, comments, blanks and trailers aside |
+| `subject-chars` | `72` | characters in the subject: past it, the agent shortens it or keeps it with its reason; with no agent, said |
+| `body-lines` | `12` | body lines, comments, blanks and trailers aside: past it, the same |
 | `types` | `feat fix docs test refactor perf build ci chore revert` | allowed types |
 | `internal-codes` | `\b[A-Z]{1,4}(-NEW)?-[0-9]+\b` | codes refused in the subject: `AC-3`, a ticket key `PROJ-123`; a trailer keeps one (`Refs: PROJ-123`) |
 | `internal-codes-maybe` | `\b[A-Za-z]{1,3}[0-9]{2,}\b` | codes with no dash, judged |
@@ -204,5 +220,8 @@ list there adds to the project's.
 | `allowed-identities` | `[]` | author addresses allowed, as patterns |
 | `forge-identities` | `[]` | the forge's own addresses, written whole |
 | `rewrite` | `true` | the agent rewrites a refused message |
-| `ai-max-seconds` | `30` | the rewrite's time, every call together |
+| `ai-max-seconds` | `30` | the rewrite's time, every call together: past it, a length alone is said, and the commit goes on |
 | `internal-codes-allow` | `UTF-8`, `SHA-256`, `x86`, `ESP32`… | public names that look like codes, literal, case ignored |
+
+`subject-max` and `body-max-lines` are read no more: a project still
+setting one is told so.

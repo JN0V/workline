@@ -47,6 +47,11 @@ No cases folder of its own: it is asked inside the other roles' cases.
 - **A doc read against its sources, never by the voucher**:
   documentalist's `sample-never-the-voucher`,
   `sample-judge-from-the-environment`.
+- **A size weighed, never refused on its own**: a fix grown past a tenth
+  of its doc, a split's long pointer, a dedupe's reworded line, the
+  proposal kept when no judge answers: documentalist's
+  `patch-grown-past-a-tenth-weighed`, `patch-grown-untrue-refused`,
+  `patch-grown-no-judge-said`, `split-a-page-long-pointer-weighed`.
 - **A closing as obsolete**: product owner's
   `obsolete-closed-after-silence-and-judge`,
   `obsolete-judge-disagrees-kept`.

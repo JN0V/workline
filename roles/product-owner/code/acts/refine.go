@@ -130,16 +130,9 @@ func (p *Plan) checkRefining(f forge.Backlog, repo, role string, c *record.Propo
 			} else {
 				delete(p.widenDropped, c.Issue) // a later widening kept: the unblock stands
 			}
-			if st := p.ledger.States[c.Issue]; len(c.Sources) > maxSources && (st == nil || len(st.Sources) == 0) {
-				// Kept as its sources, its state naming none: said where the
-				// person reads the refine, the files left out never read
-				// again for it, by this role nor the next.
-				p.Findings = append(p.Findings, verdict.Finding{Rule: "sources-cut", Level: "warn", Where: c.Where(),
-					Message: fmt.Sprintf("its %s names %d files; the first %d are kept as the code its runs read: %s; left out: %s",
-						worktext.Name(worktext.Scope), len(c.Sources), maxSources, strings.Join(c.Sources[:maxSources], ", "), strings.Join(c.Sources[maxSources:], ", "))})
-				c.SourcesLeft = slices.Clone(c.Sources[maxSources:])
+			if len(c.Sources) > maxSources {
+				p.past(c, "sources-unknown", fmt.Sprintf("%d files named, past about %d", len(c.Sources), maxSources))
 			}
-			c.Sources = c.Sources[:min(len(c.Sources), maxSources)]
 		}
 		unread := p.scopeUnread(repo, *c)
 		if unread != "" {

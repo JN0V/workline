@@ -1,5 +1,5 @@
-case: product-owner/refine-scope-sources-cut-said
-about: "A refine whose Scope names seven files of the repository: the product owner keeps the first five as the code its later runs read, and says so where the person reads its run, naming the five kept and the two left out, never a silent drop."
+case: product-owner/refine-scope-seven-files-kept-said
+about: "A refine whose Scope names seven files of the repository, no sources of its own: all seven are kept as the code its later runs read, past the about 5 said with the agent's reason, never cut at the fifth."
 given:
   repo: backlog
   setup:
@@ -17,9 +17,9 @@ run: {role: product-owner, event: schedule, ai: fake:refine-scope-seven-files}
 expect:
   agent-calls: 1
   findings:
-    - {rule: sources-cut, level: warn, where: "#9", message: "names 7 files; the first 5 are kept as the code its runs read: src/export/a.go, src/export/b.go, src/export/c.go, src/export/d.go, src/export/e.go; left out: src/export/f.go, src/export/g.go"}
+    - {rule: sources-unknown, level: warn, where: "#9", message: "7 files named, past about 5: not dropped on the count, the agent's reason: Each file writes one column of the report."}
   forge:
     issues:
       - id: 9
         body-contains: "- src/export/g.go"
-        comment-contains: "Not read for it again: `src/export/f.go`, `src/export/g.go`, past the first 5 files its Scope names, kept as the code its runs read."
+        comment-contains: "sources: [src/export/a.go, src/export/b.go, src/export/c.go, src/export/d.go, src/export/e.go, src/export/f.go, src/export/g.go]"

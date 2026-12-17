@@ -193,7 +193,9 @@ turns one off with `enforce`.
   pull request, where all else is only said: what did not run is no information
   ([principle 12](../../../docs/PRINCIPLES.md#failing-borrowing-guessing)):
   - `unknown`: a source that could not be read;
-  - `setting-missing`: a budget or threshold not set, a check not run;
+  - `setting-missing`: a threshold not set, a check not run; a budget
+    or a reader's word count not set is only said, a warning: a size is
+    an indicator, and with none set there is nothing to weigh;
   - `derive-unknown` and `derive-failed`: a derived block that could not
     be regenerated;
   - `shallow-clone`, unless only docs the commits in range did not touch

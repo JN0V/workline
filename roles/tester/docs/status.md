@@ -301,11 +301,13 @@ Cases in `tests/conformance/cases/tester/`:
 - **The objection's trigger** (step 4): GitHub's
   `workline-objection.yml` and `workline-answer.yml`, GitLab's
   `workline:objection:*` jobs on a pipeline a note webhook starts.
-- **The green proof** (step 5), no agent: on the pull request closing
+- **The green proof** (step 5), no agent but its judge: on the pull request closing
   the issue, marked ready, the developer's among them, the record read
   from the tester's Draft ([#1281](https://github.com/JN0V/workline/issues/1281)); the base once, then the head once in one fresh
-  checkout, again when red; a new test red in one run is flaky and blocks
-  (`test-flaky`), red in both is `test-red-on-head`; with `draft-command`,
+  checkout, again when red; a new test red in one run is flaky
+  (`test-flaky`), its cause weighed by the judge: the change's blocks,
+  else said, never blocked on the count of runs alone (2026-12-16);
+  red in both is `test-red-on-head`; with `draft-command`,
   on the tests' folders alone; a flaky test the
   base had warns; a Draft waits ([the page](green-proof.md)). Each
   test id the record keeps must run: one missing blocks,
@@ -325,7 +327,8 @@ Cases in `tests/conformance/cases/tester/`:
   templates ([the page](curator.md)).
 - **The curator's removals** (step 7): `workline test curate` gives
   the agent one folder of tests and their measures; it proposes a few
-  removed, a reason each, never a test rewritten nor merged
+  removed, a reason each; past `curator-removals`, said in the pull
+  request, never refused (2026-12-16); never a test rewritten nor merged
   (`removal-writes-code`); the engine proves it with no agent,
   the folder's tests before and after: green, no covered line and no
   killed mutant lost (Gremlins pinned on Go); frozen and kept tests

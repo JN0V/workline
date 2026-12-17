@@ -1,0 +1,20 @@
+case: product-owner/split-past-six-children-kept-said
+about: "A split of 7 children, past the about 6 a split makes, one child's title of 121 characters, past the about 120 a title reads well: neither count drops it; the split is done, each count said with the agent's reason."
+given:
+  repo: backlog
+  config:
+    roles: {product-owner: {settings: {acts: {split: {mode: act}}}}}
+  forge:
+    issues:
+      - {id: 9, title: "Export fixes", body: "The export drops rows, splits cells and reads differently in each locale.", author: ann, insider: true, labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+run: {role: product-owner, event: schedule, ai: fake:split-seven}
+expect:
+  findings:
+    - {rule: split-size, level: warn, where: "#9", message: "a split of 7 children, past about 6: not dropped on the count, the agent's reason: Seven needs of the export"}
+    - {rule: split-title, level: warn, where: "#9", message: "is 121 characters, past about 120: not dropped on the count, the agent's reason: Seven needs"}
+    - {rule: done, where: "#9", message: "Split #9 into 7 issues"}
+  forge:
+    issues:
+      - {id: 9, comment-contains: "split: [10, 11, 12, 13, 14, 15, 16]"}
+      - {id: 16, title: "Keep every row of the CSV export, the last one included, when a report of a whole day of sales is exported for accountant"}
+      - {id: 17, absent: true}

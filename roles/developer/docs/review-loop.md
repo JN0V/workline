@@ -149,10 +149,12 @@ failed — is marked ready for review once its rounds make it green
   [five whys skill](../../../skills/five-whys/SKILL.md): the agent
   weighs whether the root cause was missed.
   - **Run**: the analysis goes in the round's comment, the fix aims at
-    its root cause. Off the skill's form, it is warned and posted as it
-    came.
+    its root cause. Past about five whys or 1,500 characters, it is read
+    and posted, the size warned. Off the skill's form, it is warned and
+    posted as it came.
   - **Not run**: its note says why; the round says none was given.
-  - Either way, the fix is never dropped for it.
+  - Either way, the fix is never dropped for it
+    ([the audit](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/hard-rules-audit-2026-12/developer-rules.md)).
 - **Past the last round**, no agent: the reviewer and the developer do
   not agree on the findings left. Its issue goes `workline:blocked`, the reason on it and on
   the pull request

@@ -85,12 +85,13 @@ type Settings struct {
 	CoverageReport  string `json:"coverage-report"`
 	// The curator's removals (`workline test curate`, step 7): the test
 	// files it may change; files listing tests it never removes; the
-	// tests a run removes at most; the proof's command on the touched
+	// tests a run removes, an indicator (past it, said, never refused);
+	// the proof's command on the touched
 	// folders ({packages}), and the mutation tool's on each ({package}),
 	// writing MutationReport; the proof's time budget, in seconds.
 	CuratorPaths    []string `json:"curator-paths"`
 	CuratorKeep     []string `json:"curator-keep"`
-	RemovalsMax     int      `json:"curator-removals-max"`
+	Removals        int      `json:"curator-removals"`
 	ProofCommand    string   `json:"curator-proof-command"`
 	MutationCommand string   `json:"curator-mutation-command"`
 	MutationReport  string   `json:"curator-mutation-report"`

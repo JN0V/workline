@@ -1,5 +1,5 @@
 case: documentalist/reader-threshold-unset
-about: "A reader threshold a project sets to 0 is said, never read as a pass (#193): `setting-missing` blocks, as for a budget; the other reader checks still run."
+about: "A reader threshold a project sets to 0 is said, never read as a pass (#193): `setting-missing`, a warning, as for a budget: a size unset leaves nothing to weigh, and blocks nothing; the other reader checks still run."
 given:
   repo: documented
   config:
@@ -10,9 +10,9 @@ given:
       git add . && git commit -qm 'docs: cite a decision'
 run: {role: documentalist, event: schedule, ai: none}
 expect:
-  status: block
+  status: pass
   findings:
-    - {rule: setting-missing, message: "reader.paragraph-words"}
+    - {rule: setting-missing, level: warn, message: "reader.paragraph-words"}
     - {rule: reference-unlinked, where: README.md}
   no-findings:
     - {rule: setting-missing, message: "reader.cell-words"}

@@ -39,7 +39,7 @@ sources:
   - defaults/routing.yaml#budgets
   - internal/line/states/stall/stall.go#DefaultHours
   - internal/line/states/routing/timed.go#checkTimed
-  - roles/committer/role.yaml#settings.subject-max
+  - roles/committer/role.yaml#settings.subject-chars
   - roles/committer/role.yaml#settings.rewrite
   - roles/committer/role.yaml#personal
   - roles/documentalist/role.yaml#settings.derive

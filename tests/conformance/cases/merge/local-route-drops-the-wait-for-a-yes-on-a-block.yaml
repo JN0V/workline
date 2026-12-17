@@ -3,7 +3,7 @@ about: >
   With `forge: local` at `normal`, the developer's fix `!2` for bug #3
   has no review on its head: `workline follow` says on it that it waits
   for a person's yes, the label to put. A new commit is pushed that the
-  committer refuses (its subject is too long): the line blocks the new
+  committer refuses (its subject holds an internal code): the line blocks the new
   head, and `follow` runs again. Then the request says the line blocks
   its head, and no comment on it still asks for a yes as the way to
   merge it.
@@ -20,7 +20,7 @@ run:
     workline follow --base main &&
     git checkout -q workline/developer/3 &&
     echo one > one.txt && git add one.txt &&
-    git commit -qm 'fix: write the first file of the series, the one the rest of the work depends on' -m 'Workline-Role: developer' &&
+    git commit -qm 'fix: write the first file of AC-3' -m 'Workline-Role: developer' &&
     { workline route merge-request --target merge-request:2 --ai none; 
     git checkout -q main && workline follow --base main; }
 expect:

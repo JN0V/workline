@@ -257,9 +257,13 @@ func symptomGreen(repo string, rec draftRecord, main, draft string, s Settings) 
 		out, _ := gitcmd.Output(tree, "rev-parse", "HEAD")
 		laid = strings.TrimSpace(out)
 	}
-	v, doubt := green(tree, rec, s, main)
+	v, doubt, fl := green(tree, rec, s, main)
 	if doubt != nil {
 		v = doubt.unproven("no judge is asked at a parent's closing")
+		v.Status = verdict.Human
+	}
+	if fl != nil {
+		v = fl.unweighed(v, "no judge is asked at a parent's closing")
 		v.Status = verdict.Human
 	}
 	return v, laid, ""

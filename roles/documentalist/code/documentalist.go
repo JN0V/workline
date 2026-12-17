@@ -1279,9 +1279,9 @@ func (r *preRun) checkHygiene() error {
 		if r.onMain && p.Rule == "links-not-checked" {
 			continue // links to other sites are the night's: main's issue lists problems, not checks left to it
 		}
-		f := verdict.Finding{Rule: p.Rule, Where: p.Where, Message: p.Message}
-		if p.Rule == "setting-missing" {
-			f.Level = "block" // a check that could not run is not a pass
+		f := verdict.Finding{Rule: p.Rule, Where: p.Where, Message: p.Message, Level: p.Level}
+		if p.Rule == "setting-missing" && f.Level == "" {
+			f.Level = "block" // a check that could not run is not a pass; a size unset is only said
 		}
 		if doc, _, _ := strings.Cut(p.Where, "#"); (p.Rule == "doc-too-long" || p.Rule == "section-too-long") && os.Getenv("WORKLINE_EVENT") == "merge-request" && slices.Contains(pages, doc) && takenOver(r.repo, rangeOf(r.runDir), doc, tree.Docs[doc], p.Key, s.Budgets) {
 			f.Level, f.Message = "warn", f.Message+" "+docmark.TakenOver
@@ -2095,6 +2095,7 @@ func Post(runDir, repo string) int {
 		return fail(err)
 	}
 	var refused, reported, withheld []verdict.Finding
+	var weighed weighing // past an indicator: said, and put to the judge
 	var judgedFix *judgedFixes
 	var readerOutcome map[string]string   // the pages read for their reader (#256), and what became of each
 	var readerClaims map[string][]claim   // what a reader would miss or skip, by page
@@ -2141,7 +2142,7 @@ func Post(runDir, repo string) int {
 		if err != nil {
 			return fail(err)
 		}
-		if refused, sizeLeft, err = judgeSplit(repo, s, &c, placedIn, fallback); err != nil {
+		if refused, weighed, sizeLeft, err = judgeSplit(repo, s, &c, placedIn, fallback); err != nil {
 			return fail(err)
 		}
 		sizePatched = proposedPatch(intents, fallback)
@@ -2176,7 +2177,7 @@ func Post(runDir, repo string) int {
 		if err != nil {
 			return fail(err)
 		}
-		if refused, err = judgeDedupe(repo, s, &d, placedIn, fallback); err != nil {
+		if refused, weighed, err = judgeDedupe(repo, s, &d, placedIn, fallback); err != nil {
 			return fail(err)
 		}
 		if len(refused) == 0 && proposedPatch(intents, fallback) {
@@ -2200,7 +2201,7 @@ func Post(runDir, repo string) int {
 			}
 			var j patchJudgement
 			j, err = judgePatches(repo, s, judged, inParts, partial, whole, intents, fallback, strings.TrimSpace(string(kind)) == "propagate")
-			refused, patched, partly, judgedFix, reported, withheld = j.refused, j.patched, j.partly, j.fix, j.reported, j.withheld
+			refused, patched, partly, judgedFix, reported, withheld, weighed = j.refused, j.patched, j.partly, j.fix, j.reported, j.withheld, j.weighed
 			// The patches narrowed to what holds are what the engine applies
 			// (ADR-0014, step 4).
 			if err == nil && len(refused) == 0 && j.intents != nil {
@@ -2366,6 +2367,7 @@ func Post(runDir, repo string) int {
 	}
 	kept = append(kept, judgedFix.exampleFindings()...)
 	kept = append(kept, withheld...)
+	kept = append(kept, weighed.said...)
 	kept = append(kept, comments...)
 	if proposedPatch(intents, fallback) || len(fallback) > 0 {
 		outcome := outcomes(judged, inParts, vouchedInParts, patched, partly, judgedFix, readOf)
@@ -2421,6 +2423,12 @@ func Post(runDir, repo string) int {
 	} else if ok && v.Status == verdict.Pass {
 		// What was said of the docs left to a person, kept for the next head.
 		if err := writeIntents(filepath.Join(runDir, "out", "intentions.yaml"), append(intents, c)); err != nil {
+			return fail(err)
+		}
+	}
+	if v.Status == verdict.Pass {
+		// What crossed an indicator, put to the judge once this passes.
+		if err := weighed.ask(runDir); err != nil {
 			return fail(err)
 		}
 	}

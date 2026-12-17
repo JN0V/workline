@@ -1,0 +1,2 @@
+- rename: {issue: 9, title: "Keep every row of the CSV export, the last one included, when a report of a whole day of sales is exported for accountant", why: "The accountant is who reads it; a shorter title loses who."}
+- rename: {issue: 10, title: "The CSV export drops its last row, and a report of a whole day of sales counts one sale less than the till, and a report of a whole day of sales counts one sale less than the till, and a report of a whole day of sales counts one sale less than the till, an", why: "All of it matters."}

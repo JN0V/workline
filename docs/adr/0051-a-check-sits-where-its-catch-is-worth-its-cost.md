@@ -160,7 +160,9 @@ Ships: *default* in the templates and `routing.default.yaml`;
   `allow_failure` jobs too.
 - **The merge request checks the squash title** against the committer's
   rules, room left for GitHub's " (#N)": 12% of main's subjects are
-  over 72 characters for that suffix.
+  over 72 characters for that suffix. Its length is said, never
+  blocking. Amended 2026-12-16: the owner's decision that a count is an
+  indicator a judgement answers, never a refusal on its own.
 - **Each row says whether it ships** as a default or is workline's own (§2).
 - **A feature turned off on workline is removed** from the product, not
   kept untested: the release's docs, the docs-PR lifecycle's pieces,

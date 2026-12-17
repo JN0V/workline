@@ -65,7 +65,9 @@ settings:
   # from then on; undone this many times across the issues (1 to 20), the
   # role is told, and weighs each act of the kind: done where the evidence
   # is plain, put to a person where it judges one should decide
-  # (ADR-0038, amended).
+  # (ADR-0038, amended). A count out of its range here and below is said
+  # (setting-out-of-range) and run with: as set, or under the least it
+  # needs, that least; a share past 100, 100.
   undone-weigh-at: 3
   # Issues waiting on a person's answer (the label workline:proposed) past
   # which the role weighs each new proposal, told how many wait (1 to 100):
@@ -136,7 +138,7 @@ settings:
     kind: {mode: act, weigh-at: 10}   # bug, feature or task, on an issue no kind label tells, or the role's own guess; a person's change kept; weigh-at also paces its light read: that many issues a run, the rest read at the next runs
     size: {mode: act, weigh-at: 3}    # the tier large, ×2 every size target of an issue's runs, when its need is one no part proves apart; x-large a person's (ADR-0064)
     close-obsolete: {mode: off, weigh-at: 3, days: 7, exempt: [pinned, security]}  # announcements and closings together
-    split: {mode: off, weigh-at: 2}   # a need too big for one issue split into 2 to 6, linked to it (ADR-0022)
+    split: {mode: off, weigh-at: 2}   # a need too big for one issue split into 2 or more, linked to it; past about 6, kept with the agent's reason, said (ADR-0022)
     rename: {mode: off, weigh-at: 5}  # an issue's title; a person's kept
     depend: {mode: off, weigh-at: 5}  # what an issue waits on: the forge's relation, or a line in its body (ADR-0028)
 

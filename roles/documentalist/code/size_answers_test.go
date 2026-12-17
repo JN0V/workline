@@ -20,7 +20,7 @@ func TestCutOfWordsNotSaidRefused(t *testing.T) {
 	})
 	diff := "--- a/docs/a.md\n+++ b/docs/a.md\n@@ -3,3 +3,1 @@\n See [the overview](overview.md).\n-\n-Tokens are never written to disk.\n"
 	c := &splitTask{Doc: "docs/a.md", Keys: []string{"doc-too-long docs/a.md"}}
-	found, _, err := judgeSplit(repo, readerSettings(), c, patchOf(diff), nil)
+	found, _, _, err := judgeSplit(repo, readerSettings(), c, patchOf(diff), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -40,7 +40,7 @@ func TestCutSaidWhereThePointerLeads(t *testing.T) {
 	}
 	c := &splitTask{Doc: "docs/a.md", Keys: []string{"doc-too-long docs/a.md"}}
 	cut := "--- a/docs/a.md\n+++ b/docs/a.md\n@@ -5 +5 @@\n-Tokens are never written to disk.\n+Where tokens live is in [the overview](overview.md#overview).\n"
-	found, _, err := judgeSplit(readerRepo(t, files), readerSettings(), c, patchOf(cut), nil)
+	found, _, _, err := judgeSplit(readerRepo(t, files), readerSettings(), c, patchOf(cut), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -48,7 +48,7 @@ func TestCutSaidWhereThePointerLeads(t *testing.T) {
 		t.Errorf("a cut said where its pointer leads must pass, got %s %s: %s", f.Rule, f.Where, f.Message)
 	}
 	bare := "--- a/docs/a.md\n+++ b/docs/a.md\n@@ -3,3 +3,1 @@\n See [the overview](overview.md).\n-\n-Tokens are never written to disk.\n"
-	found, _, err = judgeSplit(readerRepo(t, files), readerSettings(), c, patchOf(bare), nil)
+	found, _, _, err = judgeSplit(readerRepo(t, files), readerSettings(), c, patchOf(bare), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -70,7 +70,7 @@ func TestCutOfANegatedLineRefused(t *testing.T) {
 		"docs/a.md":        "# A\n\n" + line + "\n",
 		"docs/overview.md": "# Overview\n\n" + strings.Replace(line, "is flushed", "is not flushed", 1) + "\n",
 	})
-	found, _, err := judgeSplit(repo, readerSettings(), c, patchOf(cut), nil)
+	found, _, _, err := judgeSplit(repo, readerSettings(), c, patchOf(cut), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -85,7 +85,7 @@ func TestCutOfANegatedLineRefused(t *testing.T) {
 		"docs/api.md":      "# API\n\nCalls.\n",
 		"docs/overview.md": "# Overview\n\nSessions are kept as [the API](api.md#calls) says.\n",
 	})
-	found, _, err = judgeSplit(repo, readerSettings(), c, patchOf(cut), nil)
+	found, _, _, err = judgeSplit(repo, readerSettings(), c, patchOf(cut), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -105,7 +105,7 @@ func TestUnrelatedLinkRepointedRefused(t *testing.T) {
 	})
 	diff := "--- a/docs/b.md\n+++ b/docs/b.md\n@@ -3 +3 @@\n-See [the API](api.md).\n+See [the API](a.md).\n"
 	c := &splitTask{Doc: "docs/a.md", Keys: []string{"doc-too-long docs/a.md"}}
-	found, _, err := judgeSplit(repo, readerSettings(), c, patchOf(diff), nil)
+	found, _, _, err := judgeSplit(repo, readerSettings(), c, patchOf(diff), nil)
 	if err != nil {
 		t.Fatal(err)
 	}

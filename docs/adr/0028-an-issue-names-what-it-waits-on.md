@@ -42,7 +42,8 @@ split's child naming the siblings it waits on (`after: [1]`, by their
 place in the split). It is a kind of its own, not part of `refine`: it
 changes the order, not the text, and a project may want one without the
 other. Checked as any act — the issue and each blocker open, not the
-issue itself, 1 to 5 blockers, one not there already (`depend-same`), no
+issue itself, one blocker at least (past about 5, kept, said with the
+agent's reason), one not there already (`depend-same`), no
 cycle with the relations there and those decided in the run
 (`depend-cycle`); its state must read; no quote. Its mode: `propose` at
 `cautious` (it sets direction), `act` 5 a run at `normal`, 10 at
@@ -52,6 +53,8 @@ labels put it once its blockers close. The role only adds: a relation
 another set, a person's above all, is never removed; one the role set and
 a person took off, its blocker still open, is undone, and demotes the kind
 (ADR-0026).
+Amended 2026-12-16: the owner's decision that a count is an indicator a
+judgement answers, never a refusal on its own.
 
 ### The order
 

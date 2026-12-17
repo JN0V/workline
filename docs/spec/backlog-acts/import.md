@@ -15,7 +15,8 @@ forge's issues, once. Formats differ from one project to the next, and
 telling an item from an introduction, or done from still to do, is
 judgement: the product owner reads the file, not a parser (principle 4).
 
-- The command cuts the file by size only (`--lines`, 300 by default), a
+- The command cuts the file by size only (`--lines`, 300 by default;
+  under 20 said and run as typed, below 1 run with 300), a
   fifth of each share read again in the next, so an item cut at the end of
   one is whole in the other; it runs the role on each share, on the event
   `import`.
@@ -37,7 +38,9 @@ judgement: the product owner reads the file, not a parser (principle 4).
   ```
 
 - The engine opens it only if the quote is in the file as committed, but
-  for spaces (`no-quote`); its body is the file's text at those lines, and
+  for spaces (`no-quote`), its title one line a forge takes, 255
+  characters at most (`open-title`; past about 120, kept, said with the
+  agent's `why`); its body is the file's text at those lines, and
   where it came from — never words of the agent's. An open issue already
   holding the same text is not opened again (`already-open`, a digest of
   the text in a marker), so an import stopped half-way is run again. Each

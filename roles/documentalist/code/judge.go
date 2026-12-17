@@ -471,9 +471,10 @@ func checkedMatches(content string, want map[string]string) bool {
 
 // judgePatches checks each proposed patch: a diff the engine can apply, on the
 // docs put before the agent only, quoting them at the lines it cites, leaving
-// derived blocks alone, not growing the doc, recording the commits the doc was
-// judged against, and bringing no new budget, link or duplicate problem. It
-// returns the refusals, and the docs the patches handle.
+// derived blocks alone, recording the commits the doc was judged against, and
+// bringing no new link or duplicate problem. It returns the refusals, and the
+// docs the patches handle. A doc grown past a tenth of it, or made to cross a
+// budget, is weighed, never refused on the count (weigh.go).
 // A doc judged in parts (inParts) is fixed with `checked` left where it is:
 // nobody read it whole, so it stays suspect; a quote its parts judged
 // partial (partial) is no proof that its words are wrong (#467). So is a doc whose sources did
@@ -542,12 +543,6 @@ func judgePatches(repo string, s Settings, judged map[string]map[string]string, 
 		}
 		if byGit, err := gitApplied(f.path, old, diff, false); err != nil || byGit != now {
 			return fileVerdict{rule: "patch-ambiguous", why: "git would apply this diff differently from how it reads; send a plain unified diff"}
-		}
-		// The frontmatter records who checked the doc; only the body counts.
-		// Truth before size: a fix may say what the code now does, by a
-		// tenth of the doc at most; padding beyond that is refused.
-		if n, o := len(scan(now)), len(scan(old)); n > o+o/10 && !mayGrow {
-			return fileVerdict{rule: "patch-grows", why: fmt.Sprintf("the patch makes the doc %d lines longer, past a tenth of it (%d); fix what is wrong, and say only what the code now does", n-o, o/10)}
 		}
 		moved := checkedOf(now) != checkedOf(old)
 		if _, ok := inParts[f.path]; ok {
@@ -808,11 +803,20 @@ func judgePatches(repo string, s Settings, judged map[string]map[string]string, 
 		before[p.Key] = p
 	}
 	for _, p := range Hygiene(Tree{Docs: after, Files: tree.Files}, s.Budgets, s.Duplicates) {
-		// A budget already exceeded may grow by what a fix allows: it stays
-		// reported, for a split. Any other problem, or a new one, refuses.
-		if old, ok := before[p.Key]; !ok || p.Size > old.Size && !budgetRule[p.Rule] {
+		// A budget already exceeded may grow, and stays reported, for a
+		// split; one crossed is said: truth before size. Any other
+		// problem, or a new one, refuses.
+		switch old, ok := before[p.Key]; {
+		case ok && (p.Size <= old.Size || budgetRule[p.Rule]):
+		case budgetRule[p.Rule]:
+			crossed(&j.weighed, p)
+		default:
 			refuse("patch-introduces", p.Where, p.Rule+": "+p.Message)
 		}
+	}
+	// A doc grown past a tenth of it: weighed, never refused on the share.
+	if err := grown(&j.weighed, tree.Docs, after, growthReasons(intents), mayGrow); err != nil {
+		return j, err
 	}
 	j.fix = &judgedFixes{repo: repo, files: tree.Files, before: tree.Docs, after: after, fixes: fixes,
 		examples: map[string][]fence{}, checked: map[string]bool{}, command: s.Examples.Check}
@@ -869,6 +873,7 @@ type patchJudgement struct {
 	reported []verdict.Finding  // comments given as the only reason, claims read for no doc: for a person
 	withheld []verdict.Finding  // places refused and left as they were, for a person
 	intents  []intent.Intention // the proposals narrowed to what holds; nil when unchanged
+	weighed  weighing           // past an indicator: said, and put to the judge
 }
 
 // fileVerdict is what judgePatches makes of one doc's part of a patch.
@@ -1189,10 +1194,6 @@ func judgedOf(content string) string {
 	}
 	return "-"
 }
-
-// budgetRule are the size rules a fix may make a little worse, within what
-// patch-grows allows a doc.
-var budgetRule = map[string]bool{"doc-too-long": true, "section-too-long": true, "folder-too-long": true}
 
 // gitApplied returns what git apply makes of one file of a diff, so the judge
 // judges exactly what the engine will apply. A new file is created by the diff.

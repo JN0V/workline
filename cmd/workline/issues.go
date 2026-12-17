@@ -45,7 +45,7 @@ func issuesCmd(args []string) int {
 	apply := fs.Bool("apply", false, "import: open the issues; without it, only say which")
 	forgeSpec := fs.String("forge", "", "import: github, gitlab, local (default: the project's `forge` setting)")
 	ai := fs.String("ai", "", "import: the agent that reads the file (default: the project's, then yours)")
-	share := fs.Int("lines", 300, "import: lines of the file read in one call")
+	share := fs.Int("lines", importLines, "import: lines of the file read in one call (about 20 or more)")
 	roles := fs.String("roles", "", "import: folder of roles (default: the shipped ones)")
 	asJSON := fs.Bool("json", false, "import: print the result as JSON")
 	var summaryFiles multi
@@ -242,6 +242,10 @@ func issuesWrite(l *forge.Local, root, what, id, body, bodyFile string, add, rem
 	return 0
 }
 
+// importLines is the lines of the file a share holds when --lines does
+// not say.
+const importLines = 300
+
 // importIssues moves a file — a roadmap, a backlog — to the forge's
 // issues: the product owner reads it a share at a time and proposes an
 // issue for each item still to do, its text quoted; the engine checks each
@@ -278,9 +282,18 @@ func importIssues(root, file, forgeSpec, ai, roles string, share int, apply, asJ
 		}
 		return code
 	}
-	if file == "" || share < 20 {
-		fmt.Fprintln(os.Stderr, "usage: workline issues import <file> [--apply] [--ai <agent>] [--forge <forge>] [--lines <n>, 20 or more] [--json]")
+	if file == "" {
+		fmt.Fprintln(os.Stderr, "usage: workline issues import <file> [--apply] [--ai <agent>] [--forge <forge>] [--lines <n>] [--json]")
 		return 64
+	}
+	// A share under 20 lines is said, never refused: below 1 it reads
+	// nothing, the default instead; else as typed.
+	switch {
+	case share < 1:
+		fmt.Fprintf(os.Stderr, "workline: --lines %d reads no line: the import runs with %d, the default\n", share, importLines)
+		share = importLines
+	case share < 20:
+		fmt.Fprintf(os.Stderr, "workline: --lines %d is under the 20 expected: the import runs with %d, as typed; an item longer than a share is read in pieces, one agent call a share\n", share, share)
 	}
 	data, err := exec.Command("git", "-C", root, "show", "HEAD:"+file).Output()
 	if err != nil {

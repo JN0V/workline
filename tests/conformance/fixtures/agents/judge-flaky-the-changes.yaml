@@ -1,0 +1,2 @@
+# The green proof's judge of a flaky new test: the change's own defect.
+- note: "yes: `mul` keeps its calls in a file every run shares and answers wrong on the first one."

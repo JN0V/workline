@@ -29,9 +29,13 @@ run goes on.
 | Key | Default | |
 |---|---|---|
 | `spec-lenses` | `[ambiguous, unverifiable, out-of-scope, contradicted]` | the lenses a spec is read through |
-| `spec-rounds` | `5` | on the forge: reviews in a row leaving a finding open, then a question to a person (1 to 20) |
-| `specs-per-run` | `5` | on the forge: the specs a run reads, the rest at the next run (1 to 20; [a spec](spec-forge.md)) |
+| `spec-rounds` | `5` | on the forge: reviews in a row leaving a finding open, then a question to a person (1 to 20 expected) |
+| `specs-per-run` | `5` | on the forge: the specs a run reads, the rest at the next run (1 to 20 expected; [a spec](spec-forge.md)) |
 | `internal-code` | `warn` | a code internal to the project (the committer's lists) in a comment the change adds; `block`, here or in `enforce`: no agent is asked until it is reworded; any other value refuses the run, said (`setting-invalid`) |
+
+- **A count out of its range** never stops the review: it is said
+  (`setting-out-of-range`) and the review runs. Above 20, as set; below
+  1, with 1. `code-lines-max` below 1 reads as its default, 600.
 
 ## What blocks, and who judges
 
