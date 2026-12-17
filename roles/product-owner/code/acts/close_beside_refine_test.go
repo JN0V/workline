@@ -34,3 +34,14 @@ func TestRefineSaysTheSourcesNamedSet(t *testing.T) {
 		t.Errorf("the refine does not say the count set:\n%s", line)
 	}
 }
+
+// Given a project setting sources-named to 8, When a refine whose Scope
+// names files past it is recorded as the run does it, Then its line
+// says past the first 8 files, the project's count, not the default.
+func TestRefineRecordedSaysTheSourcesNamedSet(t *testing.T) {
+	p := &Plan{config: record.Config{Level: record.Normal, SourcesNamed: 8}}
+	p.recordDid(record.Proposal{Do: "refine", Issue: 9, Added: []string{"Scope"}, SourcesLeft: []string{"a.go"}})
+	if len(p.Record.Did) != 1 || !strings.Contains(p.Record.Did[0].Line, "past the first 8 files") {
+		t.Errorf("the refine recorded does not say the count set: %+v", p.Record.Did)
+	}
+}
