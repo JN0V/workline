@@ -166,8 +166,19 @@
     the loop stops.
 - **`far`**: how many times the value a count is far past; 2 when
   unwritten. Far past, whoever set the count is asked whether it was
-  misread or misestimated, a later step
-  ([#3079](https://github.com/JN0V/workline/issues/3079)).
+  misread or misestimated
+  ([#3079](https://github.com/JN0V/workline/issues/3079)):
+  - **who is asked**: the product owner, once a count and its
+    crossing, at the issue's next step, through its `weigh` act; the
+    role's own guess shown. An overrun only past asks nobody;
+  - **three answers**, in the same run: it **fits** (`go`, its reason
+    said on the pull request); **clarify**, a target misread (`refine`
+    the Scope to it, `go: false`, the developer's next round brings the
+    change there); **re-plan**, a count wrong (`refine` a new estimate,
+    or `split`, then `go`). A person when the answer would change the
+    Need or the Validation, or two roles stay apart: both reasons said;
+  - **nobody to ask** (no product owner routed on `issue`), or no
+    answer yet: said for the person who labels; nothing waits on it.
 - **Who set it**: the role's default, a level, or the project, as the
   merged settings already tell a level
   ([role-adapting.md](../spec/role-adapting.md#settings)); read by the

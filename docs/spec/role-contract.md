@@ -1,6 +1,6 @@
 ---
-sources: [internal/runner, internal/base/intent, internal/base/count, internal/runner/role, internal/runner/agent, tests/roles_test.go]
-checked: d2a94979c
+sources: [internal/runner, internal/base/intent, internal/base/count, internal/runner/role, internal/runner/agent, internal/line/states/overrun.go, tests/roles_test.go]
+checked: ca21ce722
 verified: agent:claude-code
 judged: b530b72
 ---
@@ -287,8 +287,34 @@ its value stays in `settings`, where a project sets it as before
   with no agent, `kept, no agent weighed it`; what the role then asks
   of it follows (`…; put to a judge: does it only point?`). A sentence
   that says what was done is built from `count.Kept` or
-  `count.Unweighed`, never typed again. Who is asked when far past
-  is a later step ([#3079](https://github.com/JN0V/workline/issues/3079)).
+  `count.Unweighed`, never typed again.
+- **Far past, who set it is asked**
+  ([#3079](https://github.com/JN0V/workline/issues/3079)): the role's
+  code adds the overrun to `out/counts.yaml` (`Overrun.Ask`): the
+  count's name, what it measures, the value, its far, who set it, the
+  agent's own guess. An overrun only past is said, never asked. The
+  line reads that file after a state step on an issue, keeps the count
+  in the issue's record, and asks the product owner once, at the
+  issue's next step, through its `weigh` act, keyed by the count and
+  its crossing (`internal/line/states/overrun.go`). The product owner
+  answers in the same run:
+  - **it fits**: `go`, its reason said on the issue's pull request;
+  - **clarify**, a target misread: `refine` the Scope to the target,
+    `go: false`; the developer's next round brings the change to it;
+  - **re-plan**, a count wrong: `refine` the Scope with a new
+    estimate, or `split`, then `go`;
+  - **a person**, an answer that would change the Need or the
+    Validation, or two roles still apart: the issue blocked for a
+    person, both reasons said.
+
+  No answer yet, or no product owner routed on `issue`: said, for the
+  person who labels; nothing waits on it, the issue's own steps and the
+  other issues go on. Two counts write it today: the developer's change
+  against its Scope's estimate ("about N lines", read by code, its
+  lines of code counted, tests apart), and a task read in parts past
+  twice its role's `context.budget`. A count's `far` is written beside
+  it in `counts:`, only where the default of 2 does not fit; none does
+  yet.
 
 ## Facets
 
