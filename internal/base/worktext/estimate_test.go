@@ -23,16 +23,21 @@ func TestWithoutEstimates(t *testing.T) {
 }
 
 // The estimate is read as the product owner writes a size
-// Given Scopes saying a size "about N lines", a few words between, or none,
+// Given Scopes saying a size "about N lines", a few words between, one a
+// file, one of tests, a total with its parts, or none,
 // When the developer reads the estimate,
-// Then it reads N, commas aside; none is 0, nothing measured.
+// Then it reads N, commas aside, the sizes of code summed, tests left
+// out, a total alone; none is 0, nothing measured.
 func TestEstimate(t *testing.T) {
 	for scope, want := range map[string]int{
-		"- `lib.sh`: about 200 lines of non-test Go.":     200,
-		"About 1,200 new lines, in `core/`.":              1200,
-		"- `a.go`, about 50 lines; `b.go`, about 9 lines": 50,
-		"- `lib.sh`: a `mul` function.":                   0,
-		"about two hundred lines":                         0,
+		"- `lib.sh`: about 200 lines of non-test Go.":                                                            200,
+		"About 1,200 new lines, in `core/`.":                                                                     1200,
+		"- `a.go`, about 50 lines; `b.go`, about 9 lines":                                                        59,
+		"- `a.go`: about 50 lines.\n- `a_test.go`: about 80 lines of tests, about 30 test lines in `b_test.go`.": 50,
+		"About 20 lines in tests/, about 12 new lines in `cli.go`":                                               12,
+		"About 200 lines: about 150 lines in `a.go`, about 50 lines in `b.go`.":                                  200,
+		"- `lib.sh`: a `mul` function.":                                                                          0,
+		"about two hundred lines":                                                                                0,
 	} {
 		if got := Estimate(scope); got != want {
 			t.Errorf("Estimate(%q) = %d, want %d", scope, got, want)
