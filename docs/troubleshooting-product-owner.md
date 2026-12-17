@@ -18,10 +18,10 @@ When the product owner pauses, or an issue gets nothing. Part of
   some — `workline:accepted`, a comment, the label taken off.
   `proposal-held`: the same cap, for an issue not labelled yet; it is
   labelled once fewer wait.
-- `issues-cut`: the night's share stopped where the prompt would pass
-  the role's context budget; those issues are read first the next night.
-  "The agent was not asked": one issue alone is over it; lower
-  `code-lines-max`.
+- "Its task read in N parts" in the summary: the issues of the night
+  passed the role's context budget, so the agent read them in parts and
+  answered once on the whole. Nothing to do; every issue was read. Fewer
+  parts cost fewer calls: lower `issues-per-run` or `code-lines-max`.
 - `setting-gone`: `ignored-runs-max` or `weekly-sample` is no longer read;
   take it off.
 - `setting-out-of-range`: a number is outside the range the role expects
@@ -70,11 +70,8 @@ When the product owner pauses, or an issue gets nothing. Part of
 - An issue refined never goes ready, the reviewer after it in the line
   ([#128](https://github.com/JN0V/workline/issues/128)): `spec-not-reviewed` — the reviewer reads `specs-per-run` issues a
   run (5), the rest the next (`spec-waits`), none without an agent or
-  with `forge-writes: false`; `spec-over-budget` — the reviewer's prompt
-  for it is over its context budget, not asked again on the same body:
-  make the issue smaller (fewer or shorter files in its Scope), split it,
-  or give the reviewer a larger budget, then edit the issue or delete the
-  reviewer's comment; `spec-findings-open` —
+  with `forge-writes: false`; a spec past the reviewer's context budget
+  is read in parts, never held for its size; `spec-findings-open` —
   read the reviewer's comment on the issue; `spec-rounds-spent` — a
   person decides: `workline:accepted`, or `workline:ready` by hand.
 - An issue labelled `workline:parked`: a person set it aside; no role

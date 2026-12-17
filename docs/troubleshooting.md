@@ -89,7 +89,7 @@ means and what to do, in [the docs' troubleshooting](troubleshooting-docs.md).
 
 ## The product owner paused, or does nothing
 
-`proposals-waiting`, `issues-cut`, an issue that gets nothing or never
+`proposals-waiting`, a task read in parts, an issue that gets nothing or never
 goes ready, a hidden record that does not read: in
 [the product owner's troubleshooting](troubleshooting-product-owner.md).
 

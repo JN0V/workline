@@ -1,0 +1,11 @@
+case: documentalist/sample-past-the-judge-s-window-for-a-person
+about: "A sampled doc whose sources, with the doc, are past the judge's context window, the one limit no setting moves, is not read: it is listed for a person, saying why, never called unearned for its size, nor read as the judge failing."
+given:
+  repo: vouched
+run: {sample: [--week, 2026-W01, --judge, "cmd:echo 'API Error: 400 prompt is too long: 250000 tokens > 200000 maximum' >&2; exit 1"]}
+expect:
+  status: human
+  findings:
+    - {rule: sample-not-read, where: docs/tech/auth.md, message: "past the judge's context window"}
+  no-findings:
+    - {rule: vouched-unearned}

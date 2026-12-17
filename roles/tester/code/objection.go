@@ -620,12 +620,12 @@ func writeAnswerTask(runDir, repo string, a answer, t forge.Thread, is *forge.Is
 		var cuts []string
 		var left string
 		var lines int
-		text, lines = fitTask(runDir, repo, s, func(s Settings) string {
+		text, lines = fitTask(s, func(s Settings) string {
 			var code strings.Builder
 			cuts, left = writeCode(&code, repo, is.Title+"\n"+is.Body, worktext.ByMeaning(is.Body)[worktext.Scope].Text, nil, nil, s)
 			return head + code.String() + tail
 		})
-		if err := sayCuts(runDir, s, lines, cuts, left); err != nil {
+		if err := sayCuts(runDir, lines, cuts, left); err != nil {
 			return fail(err)
 		}
 	}

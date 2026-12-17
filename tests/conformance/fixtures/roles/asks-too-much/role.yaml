@@ -1,12 +1,12 @@
 contract: 1
 name: asks-too-much
-mission: A role of the tests only — its task never fits its context budget — so a prompt over the budget is tried with any agent.
+mission: A role of the tests only — its task never fits its context budget, its instruction does — so a task read in parts is tried with any agent.
 
 events: [schedule, pre-push]
 requires: [git]
 model: {tier: standard, effort: medium}
 context:
-  budget: 1000
+  budget: 3000
 duties:
   writes: [CHANGELOG.md]
 intentions: [patch, note]

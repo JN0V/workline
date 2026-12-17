@@ -1,10 +1,11 @@
-case: routing/size-ready-bug-past-its-spec-budget-held
+case: routing/size-ready-bug-too-big-once-over-its-spec-budget-reviewed
 about: >
-  #2551's other side: a bug whose spec the reviewer could not read, its
-  prompt over the reviewer's budget (spec-over-budget). The product
-  owner readies it without `too-big`: no split will follow, so its
-  parts would never be read. The hold stands, the bug stays in refine,
-  and the unread spec never goes on.
+  #2551 under reading in parts: a bug whose spec review was once not
+  asked, over the reviewer's budget, its record marking that body
+  `over=`. A ready `too-big` passed that hold, the way to a split; no
+  such hold is left, so none is passed: the product owner's ready
+  `too-big` waits for the reviewer like any other, and the reviewer
+  reads the spec in the same run. #3 stays in refine until it is read.
 given:
   repo: tested
   setup:
@@ -22,10 +23,12 @@ given:
         body: "## Need\n\nI multiply and divide, and the totals are wrong.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n- **Six by three:** Given the library, When I divide 6 by 3, Then I get 2.\n\n---\n\n## Verification\n\nA shell test a scenario.\n\n## Scope\n\n- `lib.sh`: `mul` and `div` beside `add`.\n"
         comments:
           - "**workline reviewer**, its spec: over budget, not read.\n\n<!-- workline:spec-review body= round=1 open=1 in=Scope over=cb96918842b5 -->\n\n<!-- workline:sticky=reviewer/spec -->"
-run: {route: reconcile, open-merge-request: true, ai: "cmd:sh $FIXTURES/agents/ready-bug.sh 3"}
+run: {route: reconcile, open-merge-request: true, ai: "cmd:sh $FIXTURES/agents/reviewer-finds-nothing.sh ready-too-big.sh 3"}
 expect:
-  agent-calls: 1
-  findings: [{rule: spec-over-budget, where: "#3"}]
+  agent-calls: 2
+  findings:
+    - {rule: spec-not-reviewed, where: "#3", message: "its spec changed since the reviewer read it"}
+  no-findings: [{rule: spec-over-budget}, {rule: too-big-ready-dropped}]
   forge:
     issues:
-      - {id: 3, labels: ["workline:to-refine", bug], comment-lacks: ["split-after-tests: true"]}
+      - {id: 3, labels: ["workline:to-refine", bug], comment-contains: ["0 findings on the spec"], comment-lacks: ["split-after-tests: true", "over budget"]}

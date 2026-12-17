@@ -30,7 +30,8 @@ type splitTask struct {
 }
 
 // splitCandidates are the docs a gardening run may split, the first with the
-// strongest budget problem first: the run takes the first whose task fits.
+// strongest budget problem first: the run takes the first not waiting on a
+// merge request, however large its task.
 // One doc a run keeps each change reviewable. A history doc is never one:
 // moving its parts away rewrites the record (WaterMeter's CHANGELOG.md,
 // chosen and refused two nights running); its budget is
@@ -51,16 +52,6 @@ func splitCandidates(problems []Problem) []*splitTask {
 		}
 	}
 	return out
-}
-
-// tooLargeToRewrite says why a doc was not given to the agent whole, to be
-// split or read: its task would not fit the role's context budget
-// (workline's docs/spec/backlog-acts.md, 58,000 characters, 2026-10-07).
-// The doc's budget problems stay, for a person, who moves whole parts of
-// it out by hand.
-func tooLargeToRewrite(kind, doc string, chars, max int) verdict.Finding {
-	return verdict.Finding{Rule: "too-large-to-" + kind, Where: doc, Level: "warn",
-		Message: fmt.Sprintf("not given to the agent to %s: its task would be %d characters, over the %d a task holds to fit the role's context budget; a person moves whole parts of it into docs of their own", kind, chars, max)}
 }
 
 // inbound lists, by doc, the lines of the other docs linking to a part of
@@ -152,19 +143,22 @@ var rule = regexp.MustCompile(`\b(MUST|SHOULD)\b`)
 // and the docs linking to its parts on where those links point only; quotes
 // at the lines cited, every removed line found unchanged in a new page
 // (headings may change level, links where they point), no MUST or SHOULD
-// lost, each new page linked from the doc, the budget problems resolved,
-// and no new problem anywhere. A pointer longer than the task says, and a
-// size crossed, are weighed (w), never refused on the count.
-func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []intent.Intention) (refused []verdict.Finding, w weighing, err error) {
+// lost, each new page linked from the doc, and no new problem anywhere.
+// A budget problem the split was for and leaves standing, its size now, is
+// in standing: the split goes, being the agent's judgement of what to
+// move, and the problem stays reported, for the next gardening. A pointer
+// longer than the task says, and a size crossed, are weighed (w), never
+// refused on the count.
+func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []intent.Intention) (refused []verdict.Finding, w weighing, standing map[string]string, err error) {
 	if !proposedPatch(intents, fallback) {
-		return nil, w, nil // no agent, or a note instead: the findings are reported as they are
+		return nil, w, nil, nil // no agent, or a note instead: the findings are reported as they are
 	}
 	refuse := func(rule, where, msg string) {
 		refused = append(refused, verdict.Finding{Rule: rule, Where: where, Message: msg})
 	}
 	tree, err := loadTree(repo, s.Docs)
 	if err != nil {
-		return nil, w, err
+		return nil, w, nil, err
 	}
 	after := map[string]string{}
 	for p, content := range tree.Docs {
@@ -237,10 +231,10 @@ func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []inten
 		}
 	}
 	if len(refused) > 0 {
-		return refused, w, nil
+		return refused, w, nil, nil
 	}
 	if len(created) == 0 {
-		return []verdict.Finding{{Rule: "nothing-moved", Where: c.Doc, Message: "a split moves parts into new pages; none was created"}}, w, nil
+		return []verdict.Finding{{Rule: "nothing-moved", Where: c.Doc, Message: "a split moves parts into new pages; none was created"}}, w, nil, nil
 	}
 	// A page this small is a fragment, the doc left behind included: what
 	// is left stays a page, or a section moved whole one night moves again
@@ -352,7 +346,7 @@ func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []inten
 		}
 	}
 	if len(refused) > 0 {
-		return refused, w, nil
+		return refused, w, nil, nil
 	}
 	// The budget problems resolved, and nothing new.
 	old := map[string]Problem{}
@@ -400,7 +394,10 @@ func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []inten
 	for _, p := range found {
 		switch prev, was := old[p.Key]; {
 		case slices.Contains(c.Keys, p.Key):
-			refuse("still-over-budget", p.Where, p.Rule+": "+p.Message)
+			if standing == nil {
+				standing = map[string]string{}
+			}
+			standing[p.Key] = p.Message
 		case !was && movedWhole(p):
 		case p.Rule == "folder-too-long" && p.Where == path.Dir(c.Doc):
 		case p.Rule == "links-not-checked" && slices.Contains(pages, p.Where):
@@ -423,7 +420,10 @@ func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []inten
 		}
 		refuse("patch-introduces", p.Where, p.Rule+": "+p.Message)
 	}
-	return refused, w, nil
+	if len(refused) > 0 {
+		return refused, w, nil, nil
+	}
+	return nil, w, standing, nil
 }
 
 // applyDoc applies one file of a patch to an existing doc, as git will: the

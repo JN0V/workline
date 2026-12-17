@@ -27,6 +27,7 @@ context:
   # Estimated tokens, 711 + 0.82 a character (#235): the findings asked a
   # run (findings-max), each with the head's code around it (lines-around),
   # and the facets.
+  # Past it, the task is read in parts, one answer on the whole: never refused.
   budget: 40000
 
 duties:

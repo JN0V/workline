@@ -1,0 +1,15 @@
+case: engine/part-past-the-window-judged-by-the-role
+about: "The model's context window is the one limit: a part of a task read in parts that the model cannot take, even alone, is said, and the call that answers on the whole is told which part, and judges what to do with it — read it in smaller pieces or from the repository, answer naming what it left, or ask a person — its reason said."
+given:
+  repo: basic
+  env: {WORKLINE_WIDE_LINE: "MARK-PAST-WINDOW"}
+run: {role: asks-too-much, event: schedule, ai: "cmd:sh $FIXTURES/agents/reads-in-parts.sh"}
+expect:
+  status: pass
+  findings:
+    - {rule: part-past-window, level: warn, message: "is past the model's context window: agent unavailable: the command failed: API Error: 400 prompt is too long"}
+    - {rule: read-in-parts, message: "past the model's context window, not read: part"}
+  no-findings: [{rule: agent-unavailable}, {rule: engine-error}]
+  notes: ["one part was past my window: answered on what I read, that part named as left"]
+  run-files:
+    out/task-in-parts.md: {contains: ["is past your model's context window", "Judge what to do with it, and say in your answer what you chose and why", "or ask a person, saying why only a person can"]}
