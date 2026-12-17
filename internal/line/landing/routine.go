@@ -486,20 +486,9 @@ func admit(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *normal,
 		body = fmt.Sprintf("%s: the project's merge policy is `%s`, `merge.alone` listing `contributor`, and this is a contributor's pull request: %s. The line passed on its head (%s), every agent's review whole; it changes no file CODEOWNERS lists, no CI nor workline's config, and it is no release.%s %s Reverted, contributors' pull requests wait for a person's yes again.",
 			head, o.Merge, says, runner.Short(tip), when, hold)
 	}
-	// Its state comment, edited: nobody needs to act (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3: a new comment only when a person must act). One
-	// said before as a comment of its own stays the record, said once.
-	said := false
-	if b, ok := f.(forge.Backlog); ok {
-		comments, err := b.Comments(t)
-		if err != nil {
-			return nil, err
-		}
-		said = slices.ContainsFunc(comments, func(c string) bool { return strings.Contains(c, forge.Marker(mergeAloneOld+kind)) })
-	}
-	if !said {
-		if err := f.Sticky(t, body, forge.Marker(aloneKey+kind), true); err != nil {
-			return nil, err
-		}
+	// Its state comment, edited: nobody needs to act (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3: a new comment only when a person must act).
+	if err := f.Sticky(t, body, forge.Marker(aloneKey+kind), true); err != nil {
+		return nil, err
 	}
 	merged, err := m.AutoMerge(mr, tip, true)
 	switch {
@@ -523,31 +512,21 @@ func admit(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *normal,
 // whose marker starts with key: the marker's value after key, and whether
 // there is one. Anyone else's comment ending with a marker is theirs.
 func ownNote(notes []forge.Note, key, app string, local bool) (string, bool) {
-	keys := []string{key}
-	if key == mergeAloneOld {
-		keys = append(keys, aloneKey) // its state comment now, the comment of its own it was
-	}
 	for _, n := range notes {
 		last, engine := record.EngineMarker(n.Body)
 		if !engine || !byApp(n.Author, app, local) {
 			continue
 		}
-		for _, k := range keys {
-			if v, ok := strings.CutPrefix(last, "<!-- workline:"+k); ok {
-				return strings.TrimSpace(strings.TrimSuffix(v, "-->")), true
-			}
+		if v, ok := strings.CutPrefix(last, "<!-- workline:"+key); ok {
+			return strings.TrimSpace(strings.TrimSuffix(v, "-->")), true
 		}
 	}
 	return "", false
 }
 
 // aloneKey keys the state comment saying workline's own merge request
-// merges with no person's yes, its kind after it; mergeAloneOld, the
-// comment of its own it was, read still on those merged before.
-const (
-	aloneKey      = "merged-alone="
-	mergeAloneOld = "merge-alone="
-)
+// merges with no person's yes, its kind after it.
+const aloneKey = "merged-alone="
 
 // alone sums up, for the run's summary, what merges with no person's yes
 // at `normal`, what waits again since a revert, and what waits until the

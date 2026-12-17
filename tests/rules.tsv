@@ -362,6 +362,7 @@ merge-unmarked	engine	internal/line/landing/demote.go
 restore-ignored	engine	internal/line/landing/demote.go
 restore-unread	engine	internal/line/landing/demote.go
 revert-unread	engine	internal/line/landing/demote.go
+revert-record-old	engine	internal/line/landing/demote.go
 done-not-tended	engine	internal/line/landing/done.go
 draft-closed	engine	internal/line/landing/done.go
 issue-closed	engine	internal/line/landing/done.go

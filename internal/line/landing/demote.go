@@ -309,11 +309,18 @@ func demotions(f forge.Forge, o FollowOptions, baseTip, app string, local bool, 
 			case err != nil:
 				notes = nil // no merge request of that number here
 			}
-			alone, ok := ownNote(notes, mergeAloneOld, app, local)
+			alone, ok := ownNote(notes, aloneKey, app, local)
 			switch {
 			case ok && slices.Contains(mergeKinds, alone):
 				kind = alone
 			case err == nil:
+				if _, before := ownNote(notes, "merge-alone=", app, local); before {
+					// Merged with no person's yes by an engine before
+					// v0.98.0, whose record is not read: said, never a
+					// person's yes in silence.
+					res.Findings = append(res.Findings, verdict.Finding{Rule: "revert-record-old", Level: "warn", Where: fmt.Sprintf("#%d", n),
+						Message: fmt.Sprintf("`%s` reverts #%d, merged with no person's yes by an engine before v0.98.0, whose record is not read: no kind of workline's own merge requests waits again for it; a person decides", firstSentence(r.msg), n)})
+				}
 				continue // a merge request merged with a person's yes, or never by workline
 			}
 		}
@@ -413,7 +420,7 @@ func mergedAlone(b forge.Backlog, repo, baseTip, app string, local bool) (bool, 
 		case err != nil:
 			return true, nil // unread: it may be one
 		}
-		if _, ok := ownNote(notes, mergeAloneOld, app, local); ok {
+		if _, ok := ownNote(notes, aloneKey, app, local); ok {
 			return true, nil
 		}
 	}

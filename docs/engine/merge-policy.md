@@ -294,7 +294,9 @@ too; everything else waits for a yes, as at `cautious`.
   person's yes again (revert …)", and that kind needs the label until a
   person who may push and merge **closes the issue**; on GitHub,
   `follow` runs at once on that close. A revert it cannot tie to a pull
-  request holds every kind.
+  request holds every kind. A revert of one an engine before v0.98.0
+  merged alone, whose record is not read, is said, a warning naming
+  that pull request: no kind waits again for it, a person decides.
 - **What it read is the App's mark** on the base, a status only the App's
   counts. None found, while its history holds a merge workline made
   alone: every kind waits, in an issue, until such a person closes it.
@@ -581,6 +583,7 @@ what it did, or why it turned nothing on.
 | `merge-app-unknown` | the token is no App's: nothing merges alone |
 | `merge-demoted`, `demotion-unrecorded` | a revert of one merged alone read: its kind demoted, its issue opened or not |
 | `revert-unread` | a revert tied to no merge request: every kind demoted |
+| `revert-record-old` | a revert of one merged alone before v0.98.0, its record not read: said, no kind demoted |
 | `merge-restored`, `restore-ignored`, `restore-unread` | a demotion's issue closed by a person who may lift it; by anyone else; unread |
 | `merge-record-lost`, `merge-unmarked` | no mark of the App's on the base's last 100 commits while a merge made alone is in its history, or a forge that keeps none: every kind held |
 
