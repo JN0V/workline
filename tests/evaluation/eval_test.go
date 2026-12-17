@@ -41,6 +41,7 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
+	"github.com/JN0V/workline/internal/base/count"
 	"github.com/JN0V/workline/internal/base/judgepick"
 	"github.com/JN0V/workline/internal/line/issue/docmark"
 	wjudge "github.com/JN0V/workline/internal/runner/judge"
@@ -978,6 +979,16 @@ func judgeName(check string) (name, question string) {
 	return "", check
 }
 
+// reasoned is what the committer says before the reason the agent gave
+// for a length it keeps, in count's own words.
+var reasoned = "; " + strings.TrimSuffix(count.Kept("."), ".")
+
+// keptWithReason says whether f is a subject length the agent kept with
+// a reason.
+func keptWithReason(f finding) bool {
+	return f.Rule == "subject-length" && strings.Contains(f.Message, reasoned)
+}
+
 // vague are the words a rewrite reaches for when it drops the author's.
 var vague = []string{"refactor", "update", "updates", "improve", "improves", "enhance", "misc", "changes"}
 
@@ -995,9 +1006,7 @@ func check(kind string, v any, c *caseFile, r *run) string {
 		// An indicator: past it, the agent shortens the subject, or keeps
 		// it with its reason, which the verdict says.
 		n, _ := v.(int)
-		kept := slices.ContainsFunc(r.res.Findings, func(f finding) bool {
-			return f.Rule == "subject-length" && strings.Contains(f.Message, "the agent keeps it: ")
-		})
+		kept := slices.ContainsFunc(r.res.Findings, keptWithReason)
 		if subject := strings.SplitN(r.message, "\n", 2)[0]; len([]rune(subject)) > n && !kept {
 			return fmt.Sprintf("%q is %d characters, kept with no reason", subject, len([]rune(subject)))
 		}
