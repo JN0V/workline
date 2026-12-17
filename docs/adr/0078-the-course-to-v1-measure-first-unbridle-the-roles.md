@@ -24,7 +24,9 @@
   2026-12-13, [step 2 decided, shorter gates, V1 on 12-18 at the
   earliest](#amendment-2026-12-13-step-2-decided-shorter-gates-v1-on-12-18-at-the-earliest);
   2026-12-14, [the tester on Opus, under the
-  bar](#amendment-2026-12-14-the-tester-on-opus-under-the-bar)
+  bar](#amendment-2026-12-14-the-tester-on-opus-under-the-bar);
+  2026-12-17, [the inventory lists judgements and questions
+  only](#amendment-2026-12-17-the-inventory-lists-judgements-and-questions-only)
 - **Amends, until the V1 decision:**
   [ADR-0068 §5](0068-the-line-steps-back-on-its-own-drift.md#5-the-persons-assistant-goes-through-the-line):
   a body of work on workline is built by sessions as contributor pull
@@ -1182,6 +1184,21 @@ Decided by the maintainer on 2026-12-14.
   asked +1 point at most 2 times the fresh tokens. Chosen anyway: the
   same fresh tokens, better on two cases.
 - **Decision 17** keeps its text as written.
+
+## Amendment 2026-12-17: the inventory lists judgements and questions only
+
+Proposed in [#3098](https://github.com/JN0V/workline/issues/3098);
+decided when its pull request merges.
+
+- **§2's inventory test lists judgements and questions only**: a fact
+  has no line. A change to a fact the engine prints needs no edit of
+  the inventory; 32 of the 62 commits on `main` that changed it, up to
+  `ca21ce722`, changed facts alone.
+- **What it no longer catches**: a new sentence not listed passes. A
+  judgement left unlisted is caught by review, not by the test.
+- **What it still catches**: a listed line the code no longer writes,
+  and a judgement count above main's; the count still only goes down.
+- **§2** keeps its text as written.
 
 ## Gate log
 
