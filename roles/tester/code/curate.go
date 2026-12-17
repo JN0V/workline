@@ -721,7 +721,7 @@ func (p *proof) judge(s Settings, kept []string, notes []string) *verdict.Verdic
 	default:
 		if o, past := role.Counted("tester", "curator-removals").Over(s.Removals, len(p.removed)); past {
 			warns = append(warns, o.Finding("many-removed", sample(p.removed),
-				count.Kept("each test's in its note, in the pull request"), "for a person or the reviewer to read"))
+				count.Unweighed, "each removal's reason is the curator's note in the pull request, for a person or the reviewer to read"))
 		}
 	}
 	for _, id := range p.removed {
