@@ -108,6 +108,11 @@ func writeSplitTask(c *splitTask, problems []Problem, t Tree, s Budgets) string 
 	if len(others) > 0 {
 		b.WriteString("\nAlso past a size in this doc, to weigh with it:\n\n" + strings.Join(others, "\n") + "\n")
 	}
+	// The pointer's budget, said where a project keeps it on.
+	size, judged := "", ""
+	if s.PointerWords > 0 {
+		size, judged = fmt.Sprintf(" of about %d words", s.PointerWords), ": a longer one is put to a judge"
+	}
 	b.WriteString(`
 A size is a question, never an order: weigh what the page's reader needs, and
 answer with one judgement:
@@ -135,10 +140,10 @@ What moves — a section, a list, a table — moves as written: its lines are
 checked to be found, unchanged but for where their links point, in the page
 they join. Do not squeeze sentences, or drop a rule written as MUST or
 SHOULD. Write nothing new but pointers — a paragraph, list item or table
-row of about ` + fmt.Sprint(s.PointerWords) + ` words linking to the page a part joined, in the part's
+row` + size + ` linking to the page a part joined, in the part's
 place, or back to the doc ("Part of [the run](run.md).") — and headings made
-of the words of the doc's headings. A longer pointer is put to a judge: it
-only points. A link moved points where it did, at the doc, or at a page a
+of the words of the doc's headings. A pointer only points` + judged + `.
+A link moved points where it did, at the doc, or at a page a
 part joined. A new page goes beside the doc, named after
 it (run.md, run-people.md), with a header holding only ` + "`checked`" + ` and
 ` + "`sources`" + ` (the doc's values): its ` + "`checked`" + ` as it is — the

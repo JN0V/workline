@@ -87,7 +87,8 @@ a question the agent weighs.
 - Nothing is written anew but pointers (a paragraph, list item or table
   row of about `budgets.pointer-words`, 30 words, linking to a page of
   the docs) and headings made of the doc's headings' words. A longer pointer is said (`written-anew`,
-  a warning) and put to a judge: does it only point? A reference
+  a warning) and put to a judge: does it only point? Set to null, the
+  budget is off: the task says no length, and no pointer is weighed. A reference
   definition the doc holds may be repeated, word for word and once, on a
   page that uses it.
 
