@@ -85,7 +85,7 @@ fact	cmd/workline/wake.go	wakeCmd	"workline: the wake's issue could not be read:
 fact	cmd/workline/wake.go	wakeCmd	"workline: the wake's issue not kept:"
 fact	internal/base/count/count.go	(package)	"setting-out-of-range"
 fact	internal/base/count/count.go	inRange	"%d, the least it runs with"
-fact	internal/base/count/count.go	inRange	"%s: %d is out of its range, %s %s; run with %s"
+fact	internal/base/count/count.go	inRange	"%s: %d is out of its range, %s; run with %s"
 fact	internal/base/count/count.go	inRange	"100, a share being 100 percent at most"
 fact	internal/runner/agent/mend.go	Mend	"%d block(s) of code indented with tabs (the YAML reader refuses a tab as indentation): indented with spaces, their text kept as written"
 fact	internal/runner/agent/mend.go	Mend	"%d plain text(s) holding ` #` (the YAML reader reads the rest as a comment and drops it): read whole, as written"

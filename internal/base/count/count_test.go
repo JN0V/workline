@@ -226,7 +226,7 @@ func TestLoadReadsSettingsAlreadyTiered(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if said := s.Said(); len(said) != 1 || said[0].Message != "diff-lines-max: 24000 is out of its range, 1 to 5000, ×4 tiered lines; run with 24000, as set" {
+	if said := s.Said(); len(said) != 1 || said[0].Message != "diff-lines-max: 24000 is out of its range, 1 to 5000 lines, ×4 tiered; run with 24000, as set" {
 		t.Errorf("past its range, tiered: %+v", said)
 	}
 	s, err = Load(d, map[string]any{"diff-lines-max": 0.0, "specs-per-run": 5.0}, 1, 4)

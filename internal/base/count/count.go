@@ -178,10 +178,11 @@ func (d Decl) inRange(set, times int) (int, string) {
 	default:
 		return set, ""
 	}
+	bounds += " " + d.Unit
 	if times > 1 {
 		bounds += fmt.Sprintf(", ×%d tiered", times)
 	}
-	return run, fmt.Sprintf("%s: %d is out of its range, %s %s; run with %s", d.Name, set, bounds, d.Unit, with)
+	return run, fmt.Sprintf("%s: %d is out of its range, %s; run with %s", d.Name, set, bounds, with)
 }
 
 // check says why a declaration does not read.
