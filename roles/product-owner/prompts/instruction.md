@@ -446,6 +446,21 @@ it, then answer with one `weigh`: `go: true` or `false`, its `why` one
 plain line a person reads; `person: true` only when a person must
 decide, and why. Done at once; the line acts on it.
 
+**A count far past.** A run went past twice a count: the developer's
+change past the Scope's estimate, a task past a role's reading. You
+are asked as who set it: was the target misread, or the count wrong?
+Read the issue, its pull request and the role's own guess, then answer
+in the same run:
+- **It fits**: `weigh` with `go: true`, why the size is right; the
+  line says it on the pull request.
+- **A target misread**: `refine` its Scope to the target meant, named;
+  `weigh` with `go: false`: the developer's next round brings the
+  change to it.
+- **An estimate wrong**: `refine` its Scope with the new estimate, or
+  `split` it; `weigh` with `go: true`.
+- **A person**: `person: true` when your answer would change its Need
+  or its Validation, or the role's guess and yours still disagree.
+
 **Rename** an issue whose title does not say what it is about: propose
 `rename` with about ten words that tell it from any other — the problem,
 not the fix. A title past about 120 characters, or a milestone's past 60,

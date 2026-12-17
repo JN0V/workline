@@ -1022,3 +1022,6 @@ state-weighed	engine	internal/line/states/weigh.go
 weigh-unanswered	engine	internal/line/states/weigh.go
 weigh-unasked	engine	internal/line/states/weigh.go
 weigh-failed	engine	internal/line/states/weigh.go
+count-far-past	engine	internal/line/states/overrun.go
+count-unread	engine	internal/line/states/overrun.go
+count-weighed	engine	internal/line/states/overrun.go

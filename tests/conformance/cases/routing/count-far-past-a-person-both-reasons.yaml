@@ -1,0 +1,33 @@
+case: routing/count-far-past-a-person-both-reasons
+about: >
+  A person, when it is complex: the product owner judged its answer
+  would change the Validation. #3 is blocked for a person, the count,
+  the developer's guess and the product owner's reason all said on it.
+given:
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git checkout -q -b workline/developer/3 && git push -q origin main workline/developer/3 && git checkout -q main"
+  config:
+    routing: {events: {issue: [product-owner, developer]}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        author: ann
+        insider: true
+        labels: ["workline:developing"]
+        body: "## Need\n\nI want to multiply.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`, about 2 lines.\n"
+        comments: ["<!-- workline:line-record {\"state\":\"ready\",\"body\":\"0\",\"hops\":1,\"v\":1,\"count\":{\"name\":\"estimate\",\"unit\":\"non-test lines\",\"count\":2,\"value\":5,\"far\":2,\"set-by\":\"the product owner, in the issue's Scope\",\"why\":\"The estimate was wrong, I think: mul alone is one line, but the Validation asks for squares and cubes too.\"},\"weigh\":{\"key\":\"count:estimate:5/2\",\"asked\":\"2026-12-01T09:00:00Z\",\"answer\":\"person\",\"why\":\"squares and cubes change what the Validation asks: the reporter decides.\"}} -->\n<!-- workline:sticky=line/state -->"]
+    merge-requests:
+      - {id: 2, branch: workline/developer/3, title: "feat: multiply two numbers", body: "Closes #3"}
+run: {route: issue, target: {issue: 3}, open-merge-request: true, ai: "none"}
+expect:
+  status: pass
+  agent-calls: 0
+  findings:
+    - {rule: count-weighed, level: warn, where: "#3", message: "estimate: 5 non-test lines, far past about 2 (over 2 times it); set by the product owner, in the issue's Scope; its agent's guess: The estimate was wrong, I think: mul alone is one line, but the Validation asks for squares and cubes too; the product owner judged a person decides: squares and cubes change what the Validation asks: the reporter decides: moved to blocked"}
+  forge:
+    issues:
+      - id: 3
+        labels: ["workline:blocked"]
+        comment-contains: ["its agent's guess", "the reporter decides"]

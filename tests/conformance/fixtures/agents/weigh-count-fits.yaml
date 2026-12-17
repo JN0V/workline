@@ -1,0 +1,3 @@
+# The product owner asked whether #3, far past its Scope's estimate, was
+# misread or misestimated: it fits, the estimate counted mul alone.
+- weigh: {issue: 3, go: true, why: "the Validation asks for squares and cubes as well: 5 lines fit, the estimate of 2 counted mul alone."}

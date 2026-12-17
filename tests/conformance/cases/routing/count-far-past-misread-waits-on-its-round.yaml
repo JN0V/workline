@@ -1,0 +1,34 @@
+case: routing/count-far-past-misread-waits-on-its-round
+about: >
+  A target misread: the product owner narrowed #3's Scope and answered
+  that it waits, the developer's next round bringing the change to the
+  target. The line keeps the answer and asks nothing again; the claim
+  waits on its pull request as any, its review and its merge.
+given:
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git checkout -q -b workline/developer/3 && git push -q origin main workline/developer/3 && git checkout -q main"
+  config:
+    routing: {events: {issue: [product-owner, developer]}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        author: ann
+        insider: true
+        labels: ["workline:developing"]
+        body: "## Need\n\nI want to multiply.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`, about 2 lines.\n"
+        comments: ["<!-- workline:line-record {\"state\":\"ready\",\"body\":\"0\",\"hops\":1,\"v\":1,\"count\":{\"name\":\"estimate\",\"unit\":\"non-test lines\",\"count\":2,\"value\":5,\"far\":2,\"set-by\":\"the product owner, in the issue's Scope\",\"why\":\"The estimate was wrong, I think: mul alone is one line, but the Validation asks for squares and cubes too.\"},\"weigh\":{\"key\":\"count:estimate:5/2\",\"asked\":\"2026-12-01T09:00:00Z\",\"answer\":\"wait\",\"why\":\"only mul was meant: the Scope now says so.\"}} -->\n<!-- workline:sticky=line/state -->"]
+    merge-requests:
+      - {id: 2, branch: workline/developer/3, title: "feat: multiply two numbers", body: "Closes #3"}
+run: {route: issue, target: {issue: 3}, open-merge-request: true, ai: "none"}
+expect:
+  status: pass
+  agent-calls: 0
+  findings:
+    - {rule: count-weighed, level: info, where: "#3", message: "estimate: 5 non-test lines, far past about 2 (over 2 times it); set by the product owner, in the issue's Scope; its agent's guess: The estimate was wrong, I think: mul alone is one line, but the Validation asks for squares and cubes too; the product owner judged it waits: only mul was meant: the Scope now says so"}
+    - {rule: state-waits, level: info, where: "#3", message: "its claim, workline:developing, waits on its pull request #2: its review, its checks, then its merge; a change to its body is the developer's, at a review round on it"}
+  no-findings: [{rule: state-weigh}]
+  forge:
+    issues:
+      - {id: 3, labels: ["workline:developing"]}

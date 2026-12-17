@@ -196,6 +196,9 @@ func stepOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, o
 		return nil, nil, err
 	}
 	comments := forge.Bodies(notes)
+	if st, w, done := overrunStep(res, cfg, rec, had, s, is, 0, comments); done {
+		return st, w, nil
+	}
 	trail, err := b.Trail(is.ID, s.Label)
 	if err != nil {
 		return nil, nil, err
@@ -674,6 +677,7 @@ func runStateStep(res *Result, cfg *routing.Config, f forge.Forge, spec string, 
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "state-ready-held", Level: "warn", Where: fmt.Sprintf("#%d", st.write.Issue),
 			Message: "the move to ready with no agent did not happen: the product owner's agent reads the review at the next run"})
 	}
+	overrunsRead(res, &st, res.Steps[first:]) // a count its runs passed far, asked at its next step
 	keepRun(res, cfg, f, spec, o, &st, first, pend)
 }
 

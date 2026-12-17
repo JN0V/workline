@@ -1,0 +1,41 @@
+case: routing/count-far-past-kept-for-the-next-step
+about: >
+  A count far past is asked once, at the issue's next step. The line
+  runs the developer on #3, whose Scope estimates about 2 lines; its
+  change writes 5. Its pull request opens ready, whole; the line keeps
+  the count in #3's record, said with who set it and the agent's guess,
+  for the product owner to answer at the next step on #3: nothing else
+  waits on it.
+given:
+  repo: tested-draft
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-3"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    routing: {events: {issue: [product-owner, developer]}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        author: ann
+        insider: true
+        labels: ["workline:ready"]
+        body: "## Need\n\nI want to multiply.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`, about 2 lines.\n"
+    merge-requests:
+      - id: 1
+        branch: workline/tester/issue-3
+        draft: true
+        comments: ["The tests of #3, frozen.\n\n<!-- workline:tester-record {\"issue\":3,\"base\":\"main\",\"files\":{\"tests/test_mul_by_zero.sh\":\"8f123a0bacbd681063880b867df38dd216784b97\",\"tests/test_mul_two_by_three.sh\":\"2dee0641bd7a79057ade7bff5af43b603125f543\"}} -->\n<!-- workline:sticky=tester/tests -->"]
+run: {route: issue, target: {issue: 3}, open-merge-request: true, ai: "fake:developer-writes-mul-past-its-estimate"}
+expect:
+  status: pass
+  agent-calls: 1
+  findings:
+    - {rule: count-far-past, level: info, where: "#3", message: "estimate: 5 non-test lines, far past about 2 (over 2 times it); set by the product owner, in the issue's Scope; its agent's guess: The estimate was wrong, I think: mul alone is one line, but the Validation asks for squares and cubes too; asked of the product owner at the issue's next step, nothing else waits on it"}
+  forge:
+    issues:
+      - id: 3
+        labels: ["workline:developing"]
+        comment-contains: ['"count":{"name":"estimate","unit":"non-test lines","count":2,"value":5,"far":2,"set-by":"the product owner, in the issue''s Scope","why":"The estimate was wrong, I think: mul alone is one line, but the Validation asks for squares and cubes too."}']
+    merge-requests:
+      - {id: 2, branch: workline/developer/3, draft: false}

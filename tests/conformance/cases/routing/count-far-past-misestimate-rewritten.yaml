@@ -1,0 +1,38 @@
+case: routing/count-far-past-misestimate-rewritten
+about: >
+  A misestimate: the product owner, asked on #3's count far past, finds
+  the estimate wrong. In the same run it rewrites #3's Scope with the
+  new estimate, the Scope its own at every level once asked, and
+  answers that the pull request goes on: the issue shows the new
+  estimate, the answer kept for the line to say on the pull request.
+given:
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git checkout -q -b workline/developer/3 && git push -q origin main workline/developer/3 && git checkout -q main"
+  config:
+    routing: {events: {issue: [product-owner, developer]}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        author: ann
+        insider: true
+        labels: ["workline:developing"]
+        body: "## Need\n\nI want to multiply.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`, about 2 lines.\n"
+        comments: ["<!-- workline:line-record {\"state\":\"ready\",\"body\":\"0\",\"hops\":1,\"v\":1,\"count\":{\"name\":\"estimate\",\"unit\":\"non-test lines\",\"count\":2,\"value\":5,\"far\":2,\"set-by\":\"the product owner, in the issue's Scope\",\"why\":\"The estimate was wrong, I think: mul alone is one line, but the Validation asks for squares and cubes too.\"}} -->\n<!-- workline:sticky=line/state -->"]
+    merge-requests:
+      - {id: 2, branch: workline/developer/3, title: "feat: multiply two numbers", body: "Closes #3"}
+run: {route: issue, target: {issue: 3}, open-merge-request: true, ai: "fake:weigh-count-new-estimate"}
+expect:
+  status: pass
+  agent-calls: 1
+  findings:
+    - {rule: state-weigh, level: info, where: "#3", message: "estimate: 5 non-test lines, far past about 2 (over 2 times it); set by the product owner, in the issue's Scope; its agent's guess: The estimate was wrong, I think: mul alone is one line, but the Validation asks for squares and cubes too; the product owner weighs it"}
+    - {rule: done, level: info, where: "#3", message: "Refined #3: Scope."}
+    - {rule: state-weighed, level: info, where: "#3", message: "the product owner weighed it: it goes on, the estimate was wrong: the Scope now says about 6 lines"}
+  forge:
+    issues:
+      - id: 3
+        labels: ["workline:developing"]
+        body-contains: ["`thrice`, about 6 lines."]
+        comment-contains: ['"weigh":{"key":"count:estimate:5/2"', '"answer":"go"']

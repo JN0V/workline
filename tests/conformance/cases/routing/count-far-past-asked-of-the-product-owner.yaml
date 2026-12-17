@@ -1,0 +1,37 @@
+case: routing/count-far-past-asked-of-the-product-owner
+about: >
+  A count far past is asked of who set it, once. #3's record keeps
+  its Scope's estimate of about 2 lines far past by its change's 5,
+  with the developer's guess; its pull request is open. The line wakes
+  the product owner on it, told who set the count, the value, the guess
+  and what each answer does; its agent answers that it fits, its reason
+  kept in the record, keyed by the count and its crossing.
+given:
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git checkout -q -b workline/developer/3 && git push -q origin main workline/developer/3 && git checkout -q main"
+  config:
+    routing: {events: {issue: [product-owner, developer]}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        author: ann
+        insider: true
+        labels: ["workline:developing"]
+        body: "## Need\n\nI want to multiply.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`, about 2 lines.\n"
+        comments: ["<!-- workline:line-record {\"state\":\"ready\",\"body\":\"0\",\"hops\":1,\"v\":1,\"count\":{\"name\":\"estimate\",\"unit\":\"non-test lines\",\"count\":2,\"value\":5,\"far\":2,\"set-by\":\"the product owner, in the issue's Scope\",\"why\":\"The estimate was wrong, I think: mul alone is one line, but the Validation asks for squares and cubes too.\"}} -->\n<!-- workline:sticky=line/state -->"]
+    merge-requests:
+      - {id: 2, branch: workline/developer/3, title: "feat: multiply two numbers", body: "Closes #3"}
+run: {route: issue, target: {issue: 3}, open-merge-request: true, ai: "fake:weigh-count-fits"}
+expect:
+  status: pass
+  agent-calls: 1
+  findings:
+    - {rule: state-weigh, level: info, where: "#3", message: "estimate: 5 non-test lines, far past about 2 (over 2 times it); set by the product owner, in the issue's Scope; its agent's guess: The estimate was wrong, I think: mul alone is one line, but the Validation asks for squares and cubes too; the product owner weighs it"}
+    - {rule: state-weighed, level: info, where: "#3", message: "the product owner weighed it: it goes on, the Validation asks for squares and cubes as well: 5 lines fit, the estimate of 2 counted mul alone"}
+  forge:
+    issues:
+      - id: 3
+        labels: ["workline:developing"]
+        comment-contains: ['"weigh":{"key":"count:estimate:5/2"', '"answer":"go"']

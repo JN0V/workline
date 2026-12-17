@@ -155,13 +155,18 @@ func claimStep(res *Result, cfg *routing.Config, b forge.Backlog, t *tally, s ro
 	if err := t.mergeRequests(b, "whether a claim has its pull request"); err != nil {
 		return nil, nil, false, err
 	}
-	if mr, ok := closedByMR(t, is.ID); ok {
-		mrWaits(res, b, t.repo, doing, is, mr)
-		return nil, nil, true, nil
-	}
 	rec, had, _, _, notes, err := readRecordAll(b, is.ID)
 	if err != nil {
 		return nil, nil, false, err
+	}
+	if mr, ok := closedByMR(t, is.ID); ok {
+		// A count its run passed far: asked, or its answer acted on;
+		// else, and meanwhile, it waits on its pull request.
+		if st, w, done := overrunStep(res, cfg, rec, had, s, is, mr.ID, forge.Bodies(notes)); done {
+			return st, w, true, nil
+		}
+		mrWaits(res, b, t.repo, doing, is, mr)
+		return nil, nil, true, nil
 	}
 	trail, err := b.Trail(is.ID, doing.Label)
 	if err != nil {

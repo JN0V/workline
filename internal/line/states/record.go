@@ -12,6 +12,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/JN0V/workline/internal/base/count"
 	"github.com/JN0V/workline/internal/base/tokens"
 	"github.com/JN0V/workline/internal/line/issue/testmark"
 	"slices"
@@ -167,6 +168,11 @@ type Record struct {
 	// product owner has not read the issue for it; "" once it did.
 	Sized  []string `json:"sized,omitempty"`
 	SizeOf string   `json:"size-of,omitempty"`
+	// Count: a count a run on the issue passed far (count.Asked), asked
+	// of the product owner at its next step (overrun.go), beside a run
+	// too big for its role (SizeOf): kept through every state until its
+	// answer is acted on.
+	Count *count.Asked `json:"count,omitempty"`
 	// Weigh: the product owner's judgement the line asked where a count
 	// or a clock crossed on the issue (weigh.go): asked once on its key,
 	// its answer acted on then, never the number alone.
@@ -269,7 +275,12 @@ type StateWrite struct {
 	// with no roles folder: what waits on a person after its run is said
 	// with the day it ends (#1195). "" for another role's step.
 	Wait string `json:"wait,omitempty"`
-	Call string `json:"call,omitempty"` // what a person must do, posted as a new comment, which mails them, when not empty; the rest of a run edits its state comment
+	// MergeRequest, MergeRequestSaid: the issue's open pull request and
+	// what the line says on it, the product owner's answer to a count
+	// far past (overrun.go); 0 for none.
+	MergeRequest     int    `json:"merge-request,omitempty"`
+	MergeRequestSaid string `json:"merge-request-said,omitempty"`
+	Call             string `json:"call,omitempty"` // what a person must do, posted as a new comment, which mails them, when not empty; the rest of a run edits its state comment
 }
 
 // recordV is the version every record is written with (Record.V).
@@ -476,7 +487,7 @@ func afterWrite(r *Record, is forge.Issue) {
 // before — one, a count started again, for a state further on the line
 // (cfg) than any it reached (#1068).
 func due(cfg *routing.Config, s routing.State, is forge.Issue, labeled, spec string, rec Record, had bool) (Record, bool) {
-	now := Record{State: s.Name, Body: bodyHash(is.Body), Labeled: labeled, Hops: rec.Hops, Judged: rec.Judged, Spec: spec, Reached: rec.Reached, Spent: rec.Spent, Counted: rec.Counted, Sized: rec.Sized, Parts: rec.Parts, Heard: rec.Heard, HeardLast: rec.HeardLast, AnswerHeld: rec.AnswerHeld, Labels: inputLabels(is.Labels), Last: rec.Last}
+	now := Record{State: s.Name, Body: bodyHash(is.Body), Labeled: labeled, Hops: rec.Hops, Judged: rec.Judged, Spec: spec, Reached: rec.Reached, Spent: rec.Spent, Counted: rec.Counted, Sized: rec.Sized, Count: rec.Count, Parts: rec.Parts, Heard: rec.Heard, HeardLast: rec.HeardLast, AnswerHeld: rec.AnswerHeld, Labels: inputLabels(is.Labels), Last: rec.Last}
 	if had && rec.State == now.State && rec.Body == now.Body && rec.Labeled == now.Labeled && rec.Spec == now.Spec && sameLabels(rec, now) {
 		return rec, false
 	}
@@ -663,6 +674,11 @@ func writeState(f forge.Forge, cfg *routing.Config, repo string, w StateWrite, r
 		// woke (#1195).
 		if said := personWaits(f, cfg, *after, w.Wait, w.Record); said != "" {
 			body = said + "\n" + body
+		}
+	}
+	if w.MergeRequest > 0 && w.MergeRequestSaid != "" {
+		if err := f.Sticky(forge.Target{Kind: "merge-request", ID: w.MergeRequest}, record.Inert(w.MergeRequestSaid), forge.Marker("sticky=line/count"), true); err != nil {
+			return err
 		}
 	}
 	keepCounted(f, t, &w.Record, w.Own, &body)
