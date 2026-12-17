@@ -492,7 +492,6 @@ config-invalid	engine	internal/line/states/line.go
 gates-not-written	engine	internal/line/states/line.go
 gates-unread	engine	internal/line/states/line.go
 routing-error	engine	internal/line/states/line.go
-step-skipped	engine	internal/line/states/line.go
 answer-none	engine	internal/line/states/localreview.go
 answer-not-run	engine	internal/line/states/localreview.go
 answer-not-said	engine	internal/line/states/localreview.go

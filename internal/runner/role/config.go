@@ -96,6 +96,9 @@ func CheckConfig(data []byte) error {
 	if err := notRetired(doc.Content[0]); err != nil {
 		return err
 	}
+	if err := notOnRelease(doc.Content[0]); err != nil {
+		return err
+	}
 	return asWritten(doc.Content[0])
 }
 
@@ -124,6 +127,29 @@ func notRetired(n *yaml.Node) error {
 			if why, ok := Retired[name.Value]; ok {
 				return &ConfigError{fmt.Sprintf("line %d: %s", name.Line, why)}
 			}
+		}
+	}
+	return nil
+}
+
+// notOnRelease refuses a routing naming the documentalist on `release`,
+// where it does not run: the release never waits for the docs.
+func notOnRelease(n *yaml.Node) error {
+	for _, key := range []string{"routing", "events", "release"} {
+		var v *yaml.Node
+		for i := 0; n.Kind == yaml.MappingNode && i+1 < len(n.Content); i += 2 {
+			if n.Content[i].Value == key {
+				v = n.Content[i+1]
+			}
+		}
+		if v == nil {
+			return nil
+		}
+		n = v
+	}
+	for _, name := range scalars(n) {
+		if name.Value == "documentalist" {
+			return &ConfigError{fmt.Sprintf("line %d: the documentalist does not run on release, which never waits for the docs: remove it from routing.events.release", name.Line)}
 		}
 	}
 	return nil

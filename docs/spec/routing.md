@@ -106,10 +106,10 @@ it; none by default, never the docs
 ([ADR-0017](../adr/0017-the-release-manager.md),
 [ADR-0051](../adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md)). A release tool's
 pull request is a merge request as any other; each role is told its
-branch (`release.branches`). A role routed on `release` that does not run
-there, the documentalist in a routing written before
-[ADR-0051](../adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md), is
-skipped, said (`step-skipped`, a warning). A routing that still
+branch (`release.branches`). A routing that still names the
+documentalist on `release`, as one written before
+[ADR-0051](../adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md),
+is refused, its line named (`config-invalid`); one that still
 names the retired `release-manager` is refused, saying which tool to use.
 
 On the release — `release`, or `merge-request` from a release tool's

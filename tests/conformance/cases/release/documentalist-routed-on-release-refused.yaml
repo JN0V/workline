@@ -1,0 +1,16 @@
+case: release/documentalist-routed-on-release-refused
+about: "A routing written before ADR-0051 still names the documentalist on `release`, where it does not run: the config is refused as it loads, its line named, with how to remove it; the line runs nothing."
+given:
+  repo: documented
+  setup:
+    - "git tag v1.0.0"
+    - "sed -i 's/3600/7200/' src/auth/token.go && git commit -qam 'feat(auth): keep users signed in for two hours'"
+  config:
+    routing: {events: {release: [documentalist]}}
+run: {route: release, ai: none, forge: none}
+expect:
+  status: block
+  agent-calls: 0
+  steps: []
+  findings:
+    - {rule: config-invalid, message: "line 4: the documentalist does not run on release, which never waits for the docs: remove it from routing.events.release"}
