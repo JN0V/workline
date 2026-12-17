@@ -75,7 +75,8 @@ roles:
 
 - **One issue**, "workline: the weekly sample of every role's acts", a
   comment a week, its acts numbered. An issue under an older title is
-  yours to close.
+  yours to close; until you do, the line reads it as any issue, and the
+  product owner may triage it, refine it or ask on it.
 - **A `checked` found false** labels it `documentalist-step-0` and opens a
   merge request putting it back, for you to review.
 - **A true finding the judge dropped**, still in the code, is opened as an
