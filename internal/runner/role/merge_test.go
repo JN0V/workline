@@ -294,7 +294,7 @@ func TestLoadReadsCountsAndTheProjectsValue(t *testing.T) {
 	if err := yaml.Unmarshal([]byte("roles: {r: {settings: {specs-per-run: 12}}}"), &c); err != nil {
 		t.Fatal(err)
 	}
-	s, err := count.Load(r.Counts, r.MergedSettings(&c), 1)
+	s, err := count.Load(r.Counts, r.MergedSettings(&c), 1, 1)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -178,11 +178,15 @@
   ([role-adapting.md](../spec/role-adapting.md#settings)); read by the
   step that asks.
 - **`tier`**: a size tier
-  ([ADR-0064 §3](0064-size-is-a-target-not-a-wall.md)) multiplies it.
+  ([ADR-0064 §3](0064-size-is-a-target-not-a-wall.md)) multiplies it;
+  its range bounds it before the tier. Until a later step moves what a
+  tier multiplies onto the declarations, `tier` is said of exactly the
+  settings a tier multiplies today.
 - **A declaration that does not read refuses the role** at load: an
   unknown kind, no unit, a range upside down, a `far` not a finite
-  number above 1, no `past`, a name that is no whole-number setting, or the role's own
-  value out of its range ([principle 12](../PRINCIPLES.md)).
+  number above 1, no `past`, a name that is no whole-number setting,
+  the role's own value out of its range, or a `tier` that is not what
+  a size tier multiplies ([principle 12](../PRINCIPLES.md)).
 - **Built first alone**
   ([#3080](https://github.com/JN0V/workline/issues/3080)): the
   declarations are read and checked; no role reads them yet. A role's

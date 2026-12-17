@@ -64,11 +64,6 @@ func (d Decl) Far(value int) float64 {
 	return t * float64(value)
 }
 
-// In says whether value is within the count's range.
-func (d Decl) In(value int) bool {
-	return len(d.Range) == 0 || (value >= d.Range[0] && value <= d.Range[1])
-}
-
 // Set is a role's counts, each with its value.
 type Set struct {
 	decls  map[string]Decl
@@ -78,11 +73,13 @@ type Set struct {
 // Load reads decls against settings: each declaration must read (a kind
 // of Kinds, a unit, a range from low to high, a far a finite number
 // above 1, what the role does past it), its name a setting holding a
-// whole number within its range; a nested setting is named dotted, `budgets.doc-lines`. factor is
-// the size tier not yet applied to settings: it multiplies each count
-// with `tier`, after its range is read; settings a tier already
-// multiplied are read with 1.
-func Load(decls map[string]Decl, settings map[string]any, factor int) (Set, error) {
+// whole number within its range; a nested setting is named dotted,
+// `budgets.doc-lines`. A size tier multiplies each count with `tier`:
+// apply is the factor settings are still to be multiplied by, applied
+// the one they already carry, as in/settings.json does (the factor the
+// engine gave the run). The range bounds a count before any tier.
+func Load(decls map[string]Decl, settings map[string]any, apply, applied int) (Set, error) {
+	apply, applied = max(apply, 1), max(applied, 1)
 	s := Set{decls: map[string]Decl{}, values: map[string]int{}}
 	names := make([]string, 0, len(decls))
 	for name := range decls {
@@ -99,15 +96,32 @@ func Load(decls map[string]Decl, settings map[string]any, factor int) (Set, erro
 		if err != nil {
 			return Set{}, fmt.Errorf("count %s: %w", name, err)
 		}
-		if !d.In(v) {
-			return Set{}, fmt.Errorf("count %s: its setting is %d, out of its range %d to %d", name, v, d.Range[0], d.Range[1])
+		times := 1
+		if d.Tier {
+			times = applied
 		}
-		if d.Tier && factor > 1 {
-			v *= factor
+		if err := d.inTiered(v, times); err != nil {
+			return Set{}, fmt.Errorf("count %s: %w", name, err)
+		}
+		if d.Tier {
+			v *= apply
 		}
 		s.decls[name], s.values[name] = d, v
 	}
 	return s, nil
+}
+
+// inTiered says why value, a tier of times already in it, is out of the
+// count's range, which bounds the value before its tier.
+func (d Decl) inTiered(value, times int) error {
+	switch {
+	case len(d.Range) == 0, value >= d.Range[0]*times && value <= d.Range[1]*times:
+		return nil
+	case times > 1:
+		return fmt.Errorf("its setting is %d, tiered by %d, out of its range %d to %d (%d to %d tiered)",
+			value, times, d.Range[0], d.Range[1], d.Range[0]*times, d.Range[1]*times)
+	}
+	return fmt.Errorf("its setting is %d, out of its range %d to %d", value, d.Range[0], d.Range[1])
 }
 
 // check says why a declaration does not read.

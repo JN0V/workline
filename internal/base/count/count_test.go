@@ -23,7 +23,7 @@ const specsPerRun = "specs-per-run: {kind: pace, unit: specs, range: [1, 20], pa
 // to 20, When it is loaded, Then it is read with its kind, unit and
 // range, and its value from the settings.
 func TestLoadReadsADeclaration(t *testing.T) {
-	s, err := Load(decls(t, specsPerRun), map[string]any{"specs-per-run": 5}, 1)
+	s, err := Load(decls(t, specsPerRun), map[string]any{"specs-per-run": 5}, 1, 1)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -42,7 +42,7 @@ func TestLoadReadsADeclaration(t *testing.T) {
 // Given a count whose settings are read from in/settings.json, When it
 // is loaded, Then a whole float reads as its number.
 func TestLoadReadsAWholeFloat(t *testing.T) {
-	s, err := Load(decls(t, specsPerRun), map[string]any{"specs-per-run": 7.0}, 1)
+	s, err := Load(decls(t, specsPerRun), map[string]any{"specs-per-run": 7.0}, 1, 1)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -55,7 +55,7 @@ func TestLoadReadsAWholeFloat(t *testing.T) {
 // is read.
 func TestLoadReadsADottedName(t *testing.T) {
 	d := decls(t, "budgets.doc-lines: {kind: indicator, unit: lines, past: said and weighed}\n")
-	s, err := Load(d, map[string]any{"budgets": map[string]any{"doc-lines": 400}}, 1)
+	s, err := Load(d, map[string]any{"budgets": map[string]any{"doc-lines": 400}}, 1, 1)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -99,7 +99,7 @@ func TestLoadRefusesWhatDoesNotRead(t *testing.T) {
 		{"n: {kind: pace, unit: x, past: said}", map[string]any{"n": 2.5}, []string{"count n", "2.5"}},
 		{"n: {kind: pace, unit: x, range: [1, 20], past: said}", map[string]any{"n": 30}, []string{"count n", "30", "1 to 20"}},
 	} {
-		_, err := Load(decls(t, c.decl), c.settings, 1)
+		_, err := Load(decls(t, c.decl), c.settings, 1, 1)
 		if err == nil {
 			t.Errorf("%s with %v: loaded", c.decl, c.settings)
 			continue
@@ -116,7 +116,7 @@ func TestLoadRefusesWhatDoesNotRead(t *testing.T) {
 // reads.
 func TestLoadTakesTheRangeEnds(t *testing.T) {
 	for _, v := range []int{1, 20} {
-		if _, err := Load(decls(t, specsPerRun), map[string]any{"specs-per-run": v}, 1); err != nil {
+		if _, err := Load(decls(t, specsPerRun), map[string]any{"specs-per-run": v}, 1, 1); err != nil {
 			t.Errorf("%d: %v", v, err)
 		}
 	}
@@ -126,7 +126,7 @@ func TestLoadTakesTheRangeEnds(t *testing.T) {
 // `tier` is multiplied, after its range is read, and one without is not.
 func TestLoadAppliesTheTier(t *testing.T) {
 	d := decls(t, "diff-lines-max: {kind: reading, unit: lines, range: [1, 5000], tier: true, past: the rest named}\n"+specsPerRun)
-	s, err := Load(d, map[string]any{"diff-lines-max": 1500, "specs-per-run": 5}, 4)
+	s, err := Load(d, map[string]any{"diff-lines-max": 1500, "specs-per-run": 5}, 4, 1)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -138,10 +138,32 @@ func TestLoadAppliesTheTier(t *testing.T) {
 	}
 }
 
+// Given settings a size tier of 4 already multiplied, as
+// in/settings.json holds them, When counts are loaded with that factor
+// applied, Then a count with `tier` is read as tiered and its range
+// bounds it before the tier; one without is read as it is.
+func TestLoadReadsSettingsAlreadyTiered(t *testing.T) {
+	d := decls(t, "diff-lines-max: {kind: reading, unit: lines, range: [1, 5000], tier: true, past: the rest named}\n"+specsPerRun)
+	s, err := Load(d, map[string]any{"diff-lines-max": 6000.0, "specs-per-run": 5.0}, 1, 4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v, _ := s.Int("diff-lines-max"); v != 6000 {
+		t.Errorf("tiered %d, want 6000", v)
+	}
+	if v, _ := s.Int("specs-per-run"); v != 5 {
+		t.Errorf("untiered %d, want 5", v)
+	}
+	_, err = Load(d, map[string]any{"diff-lines-max": 24000.0, "specs-per-run": 5.0}, 1, 4)
+	if err == nil || !strings.Contains(err.Error(), "24000, tiered by 4, out of its range 1 to 5000") {
+		t.Errorf("past its range, tiered: %v", err)
+	}
+}
+
 // Given a role that declares no count, When it is loaded, Then the set
 // is empty.
 func TestLoadNoCounts(t *testing.T) {
-	s, err := Load(nil, map[string]any{"specs-per-run": 5}, 1)
+	s, err := Load(nil, map[string]any{"specs-per-run": 5}, 1, 1)
 	if err != nil {
 		t.Fatal(err)
 	}

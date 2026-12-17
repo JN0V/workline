@@ -241,7 +241,10 @@ func Load(rolesDir, name string) (*Role, error) {
 			return nil, fmt.Errorf("role %q: personal names %q, not one of its settings", name, k)
 		}
 	}
-	if _, err := count.Load(r.Counts, r.Settings, 1); err != nil {
+	if _, err := count.Load(r.Counts, r.Settings, 1, 1); err != nil {
+		return nil, fmt.Errorf("role %q: counts: %w", name, err)
+	}
+	if err := tiersAgree(r.Counts); err != nil {
 		return nil, fmt.Errorf("role %q: counts: %w", name, err)
 	}
 	for kind, t := range r.Model.Tasks {

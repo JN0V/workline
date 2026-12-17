@@ -228,19 +228,23 @@ its value stays in `settings`, where a project sets it as before
 | `unit` | what is counted: lines, specs, tokens |
 | `range` | `[low, high]`, both in: the values read as meant; unset, any |
 | `far` | how many times the value is far past; 2 when unset, a finite number above 1 |
-| `tier` | `true`: an issue's size tier multiplies it |
+| `tier` | `true`: an issue's size tier multiplies it; its range bounds it before the tier |
 | `past` | what the role does past it, in a few words |
 
 - **Read at load** (`internal/base/count`, `count.Load`): a declaration
   that does not read refuses the role, the count named: a kind none of
   the four (the four said), no unit, a range upside down, a `far` not
-  a finite number above 1, no `past`, a name that is no whole-number setting, the
-  role's own value out of its range.
+  a finite number above 1, no `past`, a name that is no whole-number
+  setting, the role's own value out of its range, a `tier` that is not
+  what a size tier multiplies (`role.TieredSettings`, until a later
+  step moves it onto the declarations).
 - **No role reads them yet**
   ([#3080](https://github.com/JN0V/workline/issues/3080)): a role's
   process that will reads its `role.yaml` through
   `WORKLINE_ROLES_DIR`, as some do already, and the values from
-  `in/settings.json`, a tier already applied.
+  `in/settings.json`, a tier already applied: it gives `count.Load`
+  that factor (`role.SizeFactor()`) as applied, so a range still bounds
+  a count before its tier.
 
 ## Facets
 

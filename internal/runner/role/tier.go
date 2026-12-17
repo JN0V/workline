@@ -1,8 +1,14 @@
 package role
 
 import (
+	"fmt"
 	"os"
+	"slices"
+	"sort"
 	"strconv"
+	"strings"
+
+	"github.com/JN0V/workline/internal/base/count"
 )
 
 // SizeFactorEnv is the variable the engine gives a role's scripts when
@@ -48,4 +54,25 @@ func Tiered(settings map[string]any, factor int) map[string]any {
 		}
 	}
 	return out
+}
+
+// tiersAgree says why a count's `tier` and TieredSettings disagree. The
+// engine multiplies TieredSettings alone (Tiered), so a count says `tier`
+// exactly when it is one of them, or in/settings.json, read with the
+// factor applied, would not hold what its declaration says.
+func tiersAgree(counts map[string]count.Decl) error {
+	names := make([]string, 0, len(counts))
+	for name := range counts {
+		names = append(names, name)
+	}
+	sort.Strings(names)
+	for _, name := range names {
+		switch tiered := slices.Contains(TieredSettings, name); {
+		case counts[name].Tier && !tiered:
+			return fmt.Errorf("count %s: tier, but a size tier multiplies only %s", name, strings.Join(TieredSettings, ", "))
+		case !counts[name].Tier && tiered:
+			return fmt.Errorf("count %s: a size tier multiplies it, say tier: true", name)
+		}
+	}
+	return nil
 }
