@@ -3,9 +3,9 @@ about: >
   #2551 under reading in parts: a bug whose spec review was once not
   asked, over the reviewer's budget, its record holding no body read.
   The product owner readies it `too-big: true` with a proof kind, the
-  tester having found no test possible. The record holds nothing, and lets nothing pass: the ready waits, as any ready does,
-  for the reviewer to read the spec as it is now; the bug stays in
-  refine.
+  tester having found no test possible. The record holds nothing,
+  and lets nothing pass: the ready waits, as any ready does, for the
+  reviewer to read the spec as it is now; the bug stays in refine.
 given:
   repo: tested
   config:
