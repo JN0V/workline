@@ -462,20 +462,24 @@ func (rd *reader) rewrite(a *Act, m *material) string {
 		return fmt.Sprintf("the diff of %s cannot be read", a.Ref)
 	}
 	text := strings.TrimSpace(strings.Join(keep, "\n"))
-	m.items = append(m.items, item{name: "message", text: text, full: text}, diffItem(diff))
+	m.items = append(m.items, item{name: "message", text: text, full: text}, diffItem(diff, fmt.Sprintf("git show %.7s", a.Commit)))
 	m.act = fmt.Sprintf("The message of commit %s, which the committer rewrote.", a.Ref)
 	m.author, m.acted = actedBy(a.By)
 	return ""
 }
 
 // diffItem is an act's diff: cut as its judge reads it, a quote looked
-// for in it whole.
-func diffItem(diff string) item {
-	return item{name: "diff", text: cutDiff(diff), full: diff}
+// for in it whole; read, the git command that gives it whole.
+func diffItem(diff, read string) item {
+	return item{name: "diff", text: cutDiff(diff, read), full: diff}
 }
 
-// cutDiff is a diff as its judge reads it: at most diffChars characters.
-func cutDiff(diff string) string {
+// unreadRest tells the judge, which reads no file, what a cut leaves it.
+const unreadRest = "you cannot read it: if your judgement needs it, say in your note that it did not see the rest"
+
+// cutDiff is a diff as its judge reads it: at most diffChars characters,
+// an indicator; the cut says the command read that gives it whole.
+func cutDiff(diff, read string) string {
 	if len(diff) <= diffChars {
 		return diff
 	}
@@ -483,7 +487,7 @@ func cutDiff(diff string) string {
 	for cut > 0 && !utf8.RuneStart(diff[cut]) {
 		cut-- // never inside a character
 	}
-	return diff[:cut] + fmt.Sprintf("\n… (cut: the diff takes more than %d characters)", diffChars)
+	return diff[:cut] + fmt.Sprintf("\n… (cut: the diff takes more than %d characters; left out: its end, which `%s` reads whole; %s)", diffChars, read, unreadRest)
 }
 
 // actedBy reads the agents and models a record names, <agent>:<model>, a
@@ -689,9 +693,9 @@ func codeAt(repo, commit string, paths []string, max int) []item {
 			shown := content
 			switch {
 			case left <= 0:
-				shown = fmt.Sprintf("… (not shown: %d lines, past the %d lines this read shows; a quote from it is still found)", len(lines), max)
+				shown = fmt.Sprintf("… (not shown: %d lines, past the %d lines this read shows; a quote from it is still found; `git show %.7s:%s` reads it whole; %s)", len(lines), max, commit, f, unreadRest)
 			case len(lines) > left:
-				shown = strings.Join(lines[:left], "\n") + fmt.Sprintf("\n… (cut: %d more lines, past the %d lines this read shows)", len(lines)-left, max)
+				shown = strings.Join(lines[:left], "\n") + fmt.Sprintf("\n… (cut: %d more lines, past the %d lines this read shows; `git show %.7s:%s` reads it whole; %s)", len(lines)-left, max, commit, f, unreadRest)
 			}
 			left -= min(len(lines), left)
 			out = append(out, item{name: f, text: shown, full: content, code: true})

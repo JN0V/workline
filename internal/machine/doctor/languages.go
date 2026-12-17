@@ -60,11 +60,12 @@ func within(l linters.Language, all []linters.Language, self int) bool {
 func languageCheck(l linters.Language) Check {
 	c := Check{Area: "repository", Where: l.Name}
 	var parts []string
-	// The first tool that runs, for each kind; the first three suggested.
-	for _, g := range byTools(l.Running, 1, func(s linters.Seen) string { return s.Tool + " (" + s.Where + ")" }) {
+	// Each tool that runs, for each kind; each suggested, in order: the
+	// note is the only place doctor names them.
+	for _, g := range byTools(l.Running, func(s linters.Seen) string { return s.Tool + " (" + s.Where + ")" }) {
 		parts = append(parts, g.kinds+" by "+g.tools)
 	}
-	for _, g := range byTools(l.Missing, 3, said) {
+	for _, g := range byTools(l.Missing, said) {
 		parts = append(parts, g.kinds+" by nothing: "+g.tools)
 	}
 	switch {
@@ -79,11 +80,7 @@ func languageCheck(l linters.Language) Check {
 			parts = append(parts, "nothing reads it, and no tool is suggested for it")
 		} else {
 			var names []string
-			for i, s := range l.Unsuggested {
-				if i == 3 {
-					names = append(names, fmt.Sprintf("and %d more", len(l.Unsuggested)-3))
-					break
-				}
+			for _, s := range l.Unsuggested {
 				names = append(names, s.Tool+" ("+s.Config+")")
 			}
 			parts = append(parts, "nothing reads it; suggested only with their config: "+strings.Join(names, ", "))
@@ -96,7 +93,7 @@ func languageCheck(l linters.Language) Check {
 // group is kinds read by the same tools: "lint and types by go vet".
 type group struct{ kinds, tools string }
 
-func byTools[T any](m map[string][]T, most int, name func(T) string) []group {
+func byTools[T any](m map[string][]T, name func(T) string) []group {
 	var out []group
 	index := map[string]int{}
 	for _, kind := range linters.Kinds {
@@ -105,7 +102,7 @@ func byTools[T any](m map[string][]T, most int, name func(T) string) []group {
 			continue
 		}
 		var names []string
-		for _, x := range l[:min(most, len(l))] {
+		for _, x := range l {
 			names = append(names, name(x))
 		}
 		tools := strings.Join(names, ", ")

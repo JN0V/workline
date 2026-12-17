@@ -38,6 +38,10 @@ type entry struct {
 	message           string
 }
 
+// gatesListAll is where every finding of the gates lies, when a check or
+// a comment shows part of them.
+const gatesListAll = "the gates job's summary lists them all"
+
 // placesShown are the places an entry names; the rest are beside their lines.
 const placesShown = 3
 
@@ -164,7 +168,7 @@ func (g *GatesShown) Summary() string {
 	s := fmt.Sprintf("The findings this change adds to the gates' tools since %s, each beside its line: what was there before is counted, not shown. "+
 		"None is a conversation to resolve; the gate's verdict is the line's. The summary comment on the merge request counts them by rule.", span(short7(g.Base)))
 	if g.Left > 0 {
-		s += fmt.Sprintf(" %d more are not written here.", g.Left)
+		s += fmt.Sprintf(" %d more are not written here: %s.", g.Left, gatesListAll)
 	}
 	return s
 }
@@ -202,14 +206,14 @@ func (g *GatesShown) Comment(url string, entries int) string {
 		b.WriteString("- " + e.line() + "\n")
 	}
 	if rest > 0 {
-		fmt.Fprintf(&b, "- %d more %s, %d %s, not listed here: the reviewer's `findings-weigh-at` (%d)\n", rest, wording.Plural(rest, "rule", "rules"),
-			restN, wording.Plural(restN, "finding", "findings"), entries)
+		fmt.Fprintf(&b, "- %d more %s, %d %s, not listed here: the reviewer's `findings-weigh-at` (%d); %s\n", rest, wording.Plural(rest, "rule", "rules"),
+			restN, wording.Plural(restN, "finding", "findings"), entries, gatesListAll)
 	}
 	if len(g.Notes) > 0 && url != "" {
 		where := fmt.Sprintf("the check [%s](%s)", forge.GatesCheck, url)
 		fmt.Fprintf(&b, "\nEach is beside its line in %s, on the changed files; none is a conversation to resolve.", where)
 		if g.Left > 0 {
-			fmt.Fprintf(&b, " %d more are not written there.", g.Left)
+			fmt.Fprintf(&b, " %d more are not written there: %s.", g.Left, gatesListAll)
 		}
 		b.WriteString("\n")
 	}

@@ -10,7 +10,7 @@ expect:
   status: pass
   agent-calls: 1
   calls: [{task: split}]
-  applied: [patch]
+  applied: [patch, note]
   files:
     docs/more/session-length.md: {contains: "A session lasts as long as its token"}
     docs/sessions.md: {contains: "(more/session-length.md)"}

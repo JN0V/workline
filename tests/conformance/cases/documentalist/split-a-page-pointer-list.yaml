@@ -9,7 +9,7 @@ given:
 run: {role: documentalist, event: schedule, ai: "fake:split-a-page-pointer-list"}
 expect:
   status: pass
-  applied: [patch]
+  applied: [patch, note]
   files:
     docs/sessions.md: {lacks: "A session lasts", contains: "- What happens to unsaved work is on [the page](sessions-length.md)."}
     docs/sessions-length.md: {contains: "Signing out ends the session."}

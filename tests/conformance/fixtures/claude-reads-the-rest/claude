@@ -1,0 +1,23 @@
+#!/bin/sh
+# A stand-in for `claude -p` as a role on the shared pre runs it when an
+# input was cut: Read, Glob and Grep alone, in a checkout of the range's
+# head, which the task says holds the files left out. It fails, saying
+# why, unless it is run in such a copy. Then it reads zz.txt, left out of
+# the diff, and says so in its answer.
+set -eu
+want() { echo "claude stand-in: $*" >&2; exit 1; }
+args=" $* "
+for a in "--output-format stream-json" "--tools Read,Glob,Grep" "--permission-mode dontAsk"; do
+	case "$args" in *" $a "*) ;; *) want "not given $a" ;; esac
+done
+case "$args" in *Bash* | *Edit* | *Write* | *" --allowedTools "*) want "given more than reading: $*" ;; esac
+[ "$(git rev-parse --show-toplevel)" = "$(pwd -P)" ] && [ -f zz.txt ] || want "not run in a checkout of the range's head: $(pwd)"
+question=$(cat)
+for w in '## Left out' '`zz.txt`' "your working directory, a checkout of the range's head"; do
+	case "$question" in *"$w"*) ;; *) want "the question does not say $w" ;; esac
+done
+case "$question" in *after-the-cut*) want "the question holds the part left out" ;; esac
+grep -q after-the-cut zz.txt || want "zz.txt is not the head's"
+echo '{"type":"system","subtype":"init","tools":["Read","Glob","Grep"]}'
+printf '{"type":"assistant","message":{"content":[{"type":"tool_use","id":"t1","name":"Read","input":{"file_path":"%s/zz.txt"}}]}}\n' "$(pwd -P)"
+printf '{"type":"result","subtype":"success","is_error":false,"num_turns":2,"result":"- note: \\"Adds a very large file and zz.txt; zz.txt, left out of the diff, read in the head: it says after-the-cut.\\"\\n","total_cost_usd":0.01,"modelUsage":{"claude-sonnet-5":{"inputTokens":2000,"cacheReadInputTokens":0,"cacheCreationInputTokens":0,"outputTokens":100}}}\n'

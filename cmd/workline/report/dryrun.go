@@ -24,7 +24,8 @@ const (
 	dryRunEnd   = "<!-- workline:release-dry-run-end "
 )
 
-// dryRunShown caps the holds listed; the rest are counted.
+// dryRunShown caps the holds listed; the rest are counted, and where
+// they are said.
 const dryRunShown = 50
 
 // dryRunState is what the end's line holds: every key the part lists.
@@ -61,7 +62,7 @@ func dryRunText(d *states.DryRun) string {
 		fmt.Fprintf(&b, "**A release's dry run**: %d %s hold the release if it were cut now, %s:\n\n", len(d.Holds), wording.Plural(len(d.Holds), "finding would", "findings would"), from)
 		for i, h := range d.Holds {
 			if i == dryRunShown {
-				fmt.Fprintf(&b, "- and %d more, not listed here\n", len(d.Holds)-dryRunShown)
+				fmt.Fprintf(&b, "- and %d more, not listed here: the dry run lists every one, in its job's summary\n", len(d.Holds)-dryRunShown)
 				break
 			}
 			s := span(strings.TrimSpace(h.Step + " " + h.Rule))

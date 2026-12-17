@@ -2,7 +2,9 @@ case: developer/task-cuts-a-long-thread
 about: >
   A long thread is cut as the product owner cuts it (ADR-0038): every
   comment of a person of the project is kept, however old, and only
-  the last five of the others; the task says how many were left out.
+  the last five of the others; the task says how many were left out,
+  and where they are: the issue's page on the forge, which the agent
+  cannot read from its sandbox.
 given:
   repo: tested-draft
   setup:
@@ -36,7 +38,7 @@ expect:
   run-files:
     in/task.md:
       contains:
-        - "(2 earlier comments left out, none a person's of the project)"
+        - "(2 earlier comments left out, none a person's of the project; they are on #3's page on the forge, which you cannot read here: if your judgement needs them, say so in your answer)"
         - "> The first word of a person: keep `add` as it is."
         - "```\noutsider three\n```"
         - "```\noutsider seven\n```"

@@ -15,4 +15,4 @@ expect:
   notes: ["read in parts: one answer on the whole task"]
   run-files:
     in/split.yaml: {contains: "docs/a-long.md"}
-    in/task.md: {contains: ["docs/a-long.md is over its budget", "Line 1200 of a doc far over its budget"]}
+    in/task.md: {contains: ["docs/a-long.md seems too big for its reader", "Line 1200 of a doc far over its budget"]}

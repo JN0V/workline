@@ -797,13 +797,12 @@ checked-unread	documentalist	roles/documentalist/code/split.go
 header-not-carried	documentalist	roles/documentalist/code/split.go
 link-retargeted	documentalist	roles/documentalist/code/split.go
 not-linked	documentalist	roles/documentalist/code/split.go
-nothing-moved	documentalist	roles/documentalist/code/split.go
-page-too-small	documentalist	roles/documentalist/code/split.go
 patch-does-not-apply	documentalist	roles/documentalist/code/split.go
 patch-introduces	documentalist	roles/documentalist/code/split.go
 patch-not-diff	documentalist	roles/documentalist/code/split.go
 patch-off-task	documentalist	roles/documentalist/code/split.go
 patch-unreadable	documentalist	roles/documentalist/code/split.go
+reason-unsaid	documentalist	roles/documentalist/code/split.go
 rewritten	documentalist	roles/documentalist/code/split.go
 rule-lost	documentalist	roles/documentalist/code/split.go
 sources-not-carried	documentalist	roles/documentalist/code/split.go

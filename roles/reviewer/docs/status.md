@@ -19,21 +19,23 @@
   repository at the head: on the held-out cases of 2026-12-11, 12 to
   91 s, 35 on average, about 21k fresh tokens (200k with cache reads)
   and 0.24 USD at API prices; 20 minutes at most. A spec: one call for
-  its lenses, 7k to 37k tokens
+  its lenses, then one judge call for each important finding, 7k to 37k
+  tokens in all
   ([measured](../../../docs/research/token-costs-measured.md#reviewer)).
 
 **In one line:** reviews code on a machine (`workline review`) and on a
 merge request (opt-in): the rules first, then one reader of the whole
 change, which reads the repository at its head and answers each point
 it blocks on or warns of at its place. It reads a spec too, through
-lenses, quotes found again: on a machine and, after the product owner
-refines an issue, on the forge. The developer fixes its findings in
-review rounds. In the V1 acceptance round it reviewed every request of
-9 issues, and their specs in refine, on three real repository copies
+lenses, quotes found again, each important finding judged: on a machine
+and, after the product owner refines an issue, on the forge. The
+developer fixes its findings in review rounds. In the V1 acceptance
+round it reviewed every request of 9 issues, and their specs in refine,
+on three real repository copies
 ([round 3](https://github.com/JN0V/workline/issues/1266#issuecomment-6803875764)),
-with the lenses and judges the reader replaced on 2026-12-08
-([#2760](https://github.com/JN0V/workline/pull/2760)). Released in
-v0.9.0; beta.
+with the change's lenses and judges, which the reader replaced on
+2026-12-08 ([#2760](https://github.com/JN0V/workline/pull/2760)); a
+spec keeps its own. Released in v0.9.0; beta.
 
 Each try: up to 2026-10-13 in [tried.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/reviewer/docs/tried.md), an archive; since, in
 its pull request's `## Tried`
@@ -65,8 +67,9 @@ hold:
    a case: 55 of 55 planted defects found, no false finding verified
    ([the reviewer, measured](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/reviewer-measured.md);
    [the judge, measured](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/judge-measured.md)).
-   The one reader that replaced them on 2026-12-08 is measured by the
-   held-out set alone: 7.22 ±1 (above).
+   The one reader that replaced them on a change on 2026-12-08 is
+   measured by the held-out set alone: 7.22 ±1 (above); a spec keeps
+   its lenses and judges.
    On real use, the auditor's count of the lenses' weekly samples: of
    42 dropped findings drawn, 25 stand and 1 is false; of 40 kept, 16
    stand and 1 is false; the rest unproven or not read, no week
@@ -192,7 +195,11 @@ and the held-out set.
   `reader-retires-an-old-lens-block`, `reader-retires-an-own-lens-block`,
   `reader-line-thread-resolved-when-read-again*`.
 - **A spec, on a machine and on the forge**, through lenses, quotes
-  found again: `spec-*`; the code a spec names, by the shared picker
+  found again: `spec-*`. Each important finding judged by a call of its
+  own, a judge's no dropping it, said ([the judge](judge.md)); the
+  contradicted lens's judge reads the code the finding stands on:
+  `spec-contradicted-judge-reads-the-code`.
+  The code a spec names, by the shared picker
   ([the code picker](../../../docs/spec/code-picker.md)): `picker-*`,
   tried on [#1106](https://github.com/JN0V/workline/pull/1106#tried).
   Several a night, `specs-per-run`, the rest the next night; read on
@@ -221,8 +228,8 @@ each said before or after 1.0:
 
 - **The judge drops a defect** the code's comment calls intended
   (after 1.0, [#1357](https://github.com/JN0V/workline/issues/1357));
-  found while a judge read each finding, not checked on the reader
-  since.
+  found while a judge read each finding of a change; not tried since,
+  on the reader nor on a spec's judge that reads the code.
 - **Answers to a spec finding** missed: one given with
   `workline:accepted` never reaches the Scope; two rarer edge cases
   (before 1.0, [#1346](https://github.com/JN0V/workline/issues/1346)).

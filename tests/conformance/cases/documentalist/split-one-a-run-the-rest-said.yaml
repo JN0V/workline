@@ -9,7 +9,7 @@ given:
   setup:
     - "for d in aaa:21 zzz:29; do f=docs/${d%%:*}.md; printf '# A page\\n' > $f; for i in $(seq 1 ${d##*:}); do echo \"Line $i.\"; done >> $f; done && git add docs && git commit -qm 'docs: two long pages'"
   config: {roles: {documentalist: {settings: {freshness: {stale-after-days: 100000}, budgets: {doc-lines: 20, section-words: 1000, folder-lines: 1000, root-agent-file-lines: 1000}}}}}
-run: {role: documentalist, event: schedule, ai: 'cmd:p=$(cat); case "$p" in *"Kind: split"*) echo "$p" | grep -q "^docs/zzz.md is over its budget" || exit 1;; esac; echo "[]"'}
+run: {role: documentalist, event: schedule, ai: 'cmd:p=$(cat); case "$p" in *"Kind: split"*) echo "$p" | grep -q "^docs/zzz.md seems too big for its reader" || exit 1;; esac; echo "[]"'}
 expect:
   status: pass
   calls: [{task: split}]
