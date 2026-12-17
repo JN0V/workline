@@ -62,9 +62,10 @@ alone, as before.
 **The label.** `workline:proposed` (on a forge with scoped labels,
 GitLab: `workline::proposed`), created once, is on an open issue while it
 waits on a person: a proposal in its state, or a draft of the role's in
-its body and not ready — never on more than `proposals-max` issues at
-once: one more waits for room, said (`proposal-held`,
-[A person's answers](answers.md)). Taken off when it no longer waits,
+its body and not ready — past `proposals-weigh-at` issues at once, one
+the agent weighed in this run is labelled, said; one no agent weighed
+now waits for room, said (`proposal-held`, a guard against a flood of
+mails; [A person's answers](answers.md)). Taken off when it no longer waits,
 when it is closed, and when a person accepts. A label a bot took off, as the forge's
 label events say, is put back.
 
@@ -83,13 +84,14 @@ written and when it is edited.
 
 **The job's summary** (ADR-0035) says the run, one finding an issue:
 `done` and `done-as-accepted`, `proposed`, `set-aside`,
-`left-to-a-person`, `next-ready`, `stuck`, `demoted`, `report-closed`.
+`left-to-a-person`, `next-ready`, `stuck`, `undone-past`, `report-closed`.
 It groups them (`report.Summary`): one heading a group — done alone,
 done as a person accepted, set to Urgent (`urgent-set`, Ordering),
 proposed, left to a person (`left-to-a-person`,
 `asks-spent`, `spec-rounds-spent`), read and left incomplete
 (`nothing-proposed`, `scope-without-files`, `sources-unknown`: each says
-what a person may do), set aside, next, stuck, held back by the engine
+what a person may do), set aside, next, stuck, left for a later run by
+the role (`left-for-later`), held back by the engine
 (an act of the agent's not done or only proposed, and why: nothing for a
 person to do) —, under it one line an issue, its
 first three findings joined, each cut at a word to its share of 120
@@ -99,7 +101,7 @@ the issue linked to its page
 waiting on a person link the filter on the label (`forge.LabelFilter`).
 The other findings follow, a line each: on an issue, the issue linked and
 its message, no rule's name; on the backlog (`proposals-waiting`,
-`demoted`, `setting-gone`, `plan-unread`, `report-closed`, `values-where`, `level-unknown`, `next-unestimated`, `values-hidden`,
+`undone-past`, `next-more`, `setting-gone`, `plan-unread`, `report-closed`, `values-where`, `level-unknown`, `next-unestimated`, `values-hidden`,
 `estimates-stuck`), "the backlog"
 and its message. The role's own
 line counts what a person will see on the issues, by issue — "issues: 2

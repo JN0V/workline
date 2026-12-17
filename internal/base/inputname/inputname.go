@@ -48,3 +48,10 @@ const NeedsInput = "needs"
 // it, told so (WORKLINE_AI_WAITS=judged-at-ready). Unsaid, a run is at
 // ready: a person's own run asks the agent.
 const ReadyInput = "ready"
+
+// WeighInput is the input the line gives the product owner it wakes on
+// an issue where a count or a clock crossed — a state at its WIP number,
+// an age, a delay: the question its agent weighs, what each answer does
+// said in it. Its `weigh` act answers; the line acts on that answer,
+// never on the number alone.
+const WeighInput = "weigh"

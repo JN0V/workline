@@ -5,7 +5,7 @@ given:
   config:
     roles:
       product-owner:
-        settings: {proposals-max: "ten"}
+        settings: {proposals-weigh-at: "ten"}
   forge:
     issues:
       - {id: 13, title: "Keep the last row in the CSV export", body: "The export drops its last row.", labels: [workline:ready], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}

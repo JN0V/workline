@@ -117,13 +117,17 @@ identity (#81).
 *(Amended 2026-10-12: each finding is a comment on its line, in the
 forge's own review; see Amendment, #277.)*
 
-**Caps.** Findings shown a run (`findings-max`, the rest counted); issues
-opened a run (`issues-max`); tokens (`ai-max-tokens`); only commits not
+**Caps.** Findings a review usually holds (`findings-weigh-at`: past
+it, the reader weighs which matter most and says what it left; none is
+cut); issues opened a run (`issues-max`); tokens (`ai-max-tokens`); only commits not
 reviewed yet: the record, hidden in the summary comment on a merge request
 and in the git directory on a machine, holds the commits a review answered
 whole (ADR-0013's way). A lens that failed leaves them unrecorded, and the
 run says it did not review them whole. An agent unreachable ends the run
 `blocked-external`, the rules' findings still said.
+*(Amended 2026-12-16: the owner decided a count opens a judgement, never a
+cut: `findings-max`, `questions-max` and `finder-floor` became
+`findings-weigh-at`, `questions-weigh-at` and `finder-hint`.)*
 
 **Depth.** On a merge request, one lens a push, in turn; every lens on the
 machine, and once on the merge request when it becomes ready
@@ -287,9 +291,9 @@ merge-request line; on in workline's own repository.
   (`cites: claim`) quotes each claim the change contradicts, found again
   in what the author said or dropped, its cause the contradicting line;
   its judge asks whether that line contradicts that claim.
-- **The floor on finders only**: `finder-floor` stays on candidates; a
-  case pins that a lens under it answering nothing leaves the review
-  clean, nothing judged, the commits recorded. Its worth: #90.
+- **A hint on finders only**: `finder-hint` tells a lens about how many
+  candidates to expect, never a quota; a lens answering nothing leaves
+  the review clean, nothing judged, the commits recorded. Its worth: #90.
 - **Same call**: both are lenses, asked in the lenses' one call
   (`lenses-together`), each with its own judge question in its front
   matter (#223); on a merge request, in turn with the others.
@@ -315,7 +319,8 @@ merge-request line; on in workline's own repository.
     an issue;
   - never important, never judged, never blocking, never counted as a
     finding on the change; one a line (in an issue, one a quote),
-    `questions-max` (3) a run, the rest counted;
+    past `questions-weigh-at` (3) a run, the lens weighs which a person
+    must decide and says what it left, none cut;
   - the lens is told what fails is a finding, never a decision; a defect
     marked as one still reaches a person, as a question, not lost.
 - **Shown**: the summary comment asks each under **Questions for a

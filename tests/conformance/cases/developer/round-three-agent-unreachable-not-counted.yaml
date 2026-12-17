@@ -1,6 +1,6 @@
 case: developer/round-three-agent-unreachable-not-counted
 about: >
-  At round three, the five whys owed, a round whose agent could not be
+  At round three, the five whys offered, a round whose agent could not be
   reached and that changed nothing is no round either: nothing counted,
   one line said, and its empty answer is not refused for
   lacking the five whys.
@@ -32,7 +32,7 @@ run: {develop: [--merge-request, "2"], ai: "unavailable:quota"}
 expect:
   status: pass
   findings: [{rule: round-not-run, where: "merge request 2", message: "no round counted"}]
-  no-findings: [{rule: five-whys-missing}, {rule: no-code}]
+  no-findings: [{rule: five-whys-not-given}, {rule: no-code}]
   not-pushed: [workline/developer/3]
   forge:
     merge-requests:

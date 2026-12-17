@@ -4,7 +4,7 @@ about: >
   swapped for `workline:developing` — is the line's own move from Ready
   to Doing, whoever's token took the label off: a person's, when the
   developer runs on a PC, or none the forge says, when it keeps no
-  label events (#1081). Never an undo, never counted toward undone-max.
+  label events (#1081). Never an undo, never counted toward undone-weigh-at.
   A person who takes the ready off and leaves the issue in no state
   still undid it.
 given:
@@ -23,7 +23,7 @@ expect:
   agent-calls: 0
   findings:
     - {rule: undone, where: "#11", message: "#11's label workline:ready taken off by a person"}
-  no-findings: [{rule: undone, where: "#9"}, {rule: undone, where: "#10"}, {rule: demoted}]
+  no-findings: [{rule: undone, where: "#9"}, {rule: undone, where: "#10"}, {rule: undone-past}]
   forge:
     issues:
       - {id: 9, labels: [workline:developing], comment-lacks: ["taken off by a person"]}

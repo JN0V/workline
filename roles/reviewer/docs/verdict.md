@@ -17,7 +17,9 @@ Part of [the reviewer](../README.md): step 8 of [a run](run.md), and what a run 
   lens by lens ([settings](settings.md)).
 - A question for a person neither warns nor blocks, the summary counting
   it.
-- Past `findings-max` on the change, the rest is counted.
+- Past `findings-weigh-at` on the change, the reader weighs which
+  matter most and says what it left (its `LEFT` lines, in the
+  summary); every finding it gives is shown.
 - One summary comment on a merge request, edited each run
   (`forge-writes`), a blocked run's too ([on a merge request](run.md#on-a-merge-request)).
 - A finding that blocks stands until a commit answers it

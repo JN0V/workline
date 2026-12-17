@@ -90,17 +90,17 @@ The keys of `.workline/config.yaml`, in two tables.
 | `gates.<name>` | `criteria`, `checks` (`id`, `run`, `output`, `max`, `optional`, `timeout`, `fix`; on a merge request `new`, `base-timeout`, `config`), `enforce` ([gates](spec/gates.md)) |
 | `repos.<name>` | `url`, `branch`: other repositories docs may name ([multi-repo](spec/multi-repo.md)) |
 | `release` | `branches` (the release tool's), `tags` (`v*`) |
-| `merge` | `autonomy: cautious`: the forge merges what a person accepted; `normal`: workline's own routine work too, a reproduced bug's fix among it, with no yes; `enterprising`: the developer's features and tasks too, a person's yes on the milestone's [release candidate](release-candidate.md); `alone: [reader]`: the reader's rewordings too; `alone: [contributor]`: a person's pull request reviewed on its head too ([ADR-0079](adr/0079-a-contributors-pull-request-merges-on-an-independent-review.md)) ([merge policy](merge-policy.md)); off unless set |
+| `merge` | `autonomy: cautious`: the forge merges what a person accepted; `normal`: workline's own routine work too, a reproduced bug's fix among it, with no yes; `enterprising`: the developer's features and tasks too, a person's yes on the milestone's [release candidate](release-candidate.md); `alone: [reader]`: the reader's rewordings too; `alone: [contributor]`: a person's pull request reviewed on its head too ([merge policy](engine/merge-policy.md)); off unless set |
 
 ## Keys: routing, packs
 
 | Key of `.workline/config.yaml` | Holds |
 |---|---|
 | `routing.states`, `routing.max-hops`, `routing.reconcile-max` | the line of states, its hop cap, the reconciler's steps a run ([routing](spec/routing.md#the-line-of-states)) |
-| `routing.wip` | `<state>: <issues>`, a state's WIP limit, laid over the shipped `ready: 5`; `0` lifts it ([room in the next state](spec/routing.md#room-in-the-next-state)) |
+| `routing.wip` | `<state>: <issues>`, a state's WIP number, laid over the shipped `ready: 5`: past it, the product owner weighs each issue that would go there; `0` lifts it ([room in the next state](spec/routing.md#room-in-the-next-state)) |
 | `routing.revisit` | the days a blocked issue waits, nothing new on it, before the product owner reads it again; `7` shipped, `0` never ([blocked, read again](spec/routing.md#blocked-read-again)) |
 | `routing.stalled-hours` | the hours a developer's pull request keeps its head, its verdict not a pass, before the wake and the reconcile say it stalled (`12`; `0`, never; [the reconciler](spec/routing.md#the-reconciler)) |
-| `routing.stale` | `<state>: <days>`, a state's age limit, laid over the shipped `ready: 30`, `tests: 14`; `0` lifts it ([staleness](spec/routing.md#staleness)) |
+| `routing.stale` | `<state>: <days>`, a state's age, laid over the shipped `ready: 30`, `tests: 14`: past it, with code gone from its Scope, the product owner judges whether it is stale; `0` lifts it ([staleness](spec/routing.md#staleness)) |
 | <a id="routing-budgets"></a>`routing.budgets` | `<moment>: <seconds>`, a wait budget, laid moment by moment over the shipped `commit: 1`, `commit-rewrite: 30`, `push: 5`, `first-result: 60`, `verdict: 180`, `ready-review: 600`, `queue: 60`; a run over it says so in its summary and names the step that took the time; it never blocks |
 | `routing.timed` | `<job>: {at: <cron>}`, `{gap: <minutes>}` or `off`: when [`workline tick`](tick.md#the-times) lists a timed job; at or gap, never both |
 | `packs` | the [language packs](packs.md) every role reads, as `[go, kotlin-gradle]`; written by `workline init` |

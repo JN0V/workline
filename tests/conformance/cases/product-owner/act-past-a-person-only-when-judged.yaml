@@ -1,0 +1,31 @@
+case: product-owner/act-past-a-person-only-when-judged
+about: "A person only when judged: past close-duplicate's number in a run, the role puts one closing to a person, its reason said on the issue, labelled for them; the other past it is done, no person asked. With no draft there, a person's answers list nothing to edit."
+given:
+  repo: backlog
+  config:
+    roles:
+      product-owner:
+        settings:
+          acts: {close-duplicate: {mode: act, weigh-at: 3}}
+  forge:
+    issues:
+      - {id: 7, title: "Export drops the last row", body: "Every CSV file: the export drops the last row.", labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: 0000000\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {id: 8, title: "Row lost", body: "a row", labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: 0000000\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {id: 9, title: "Row lost", body: "a row", labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: 0000000\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {id: 10, title: "Row lost", body: "a row", labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: 0000000\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {id: 11, title: "Row lost", body: "a row", labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: 0000000\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {id: 12, title: "Row lost", body: "a row", labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: 0000000\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+run: {role: product-owner, event: schedule, ai: fake:close-five-one-to-a-person}
+expect:
+  findings:
+    - {rule: to-person, where: "#11", message: "close-duplicate proposed to a person, as the role judged: its reporter is the customer who asked for this export"}
+    - {rule: act-past, where: "#12", message: "close-duplicate: past 3 this run (acts.close-duplicate.weigh-at): done as the role weighed it"}
+  no-findings: [{rule: proposed, where: "#12"}, {rule: to-person, where: "#12"}]
+  forge:
+    issues:
+      - {id: 8, closed: true}
+      - {id: 9, closed: true}
+      - {id: 10, closed: true}
+      - {id: 11, closed: false, comments: 1}
+      - {id: 12, closed: true, labels: []}
+      - {id: 11, labels: [workline:proposed], comment-contains: ["**Proposes**: Close it as a duplicate", "A person decides: its reporter is the customer who asked for this export", "**Your answer:**\n\n- label `workline:accepted`: yes, done at its next run\n- comment: it revises what it proposes"], comment-lacks: "edit a draft"}

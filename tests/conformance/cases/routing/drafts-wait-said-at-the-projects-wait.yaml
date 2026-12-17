@@ -3,7 +3,7 @@ about: >
   Drafts waiting on a person's yes, the project's acts.ask.wait set to
   30m, as a round's copies are (#3033): the line counts that wait, not
   the default 24 h, from the product owner's first comment, and says
-  the day it takes them as written. Nothing runs, nothing is written.
+  the day it weighs them. Nothing runs, nothing is written.
 given:
   repo: backlog
   config:
@@ -25,7 +25,7 @@ expect:
   status: pass
   agent-calls: 0
   findings:
-    - {rule: state-waits, level: info, where: "#9", message: "its drafts wait on a person's yes: the product owner takes them as written on 2099-01-01 09:30 UTC (acts.ask.wait: 30 min)"}
+    - {rule: state-waits, level: info, where: "#9", message: "its drafts wait on a person's yes: the product owner weighs them on 2099-01-01 09:30 UTC (acts.ask.wait: 30 min)"}
   no-findings: [{rule: state-acted}, {rule: state-timeout}, {rule: state-wakes}]
   forge:
     issues:

@@ -260,7 +260,7 @@ func (p *Plan) checkSize(c *record.Proposal, st *record.State) (rule, why string
 
 // SplitOff says whether the project turned `split` off itself, writing
 // its mode, not by the role's default: no split then, even past an
-// issue's size (ADR-0064, §3). A `split: {max: 3}` alone writes no mode.
+// issue's size (ADR-0064, §3). A `split: {weigh-at: 3}` alone writes no mode.
 func SplitOff(c record.Config) bool {
 	s, ok := c.Acts["split"]
 	return ok && s.Mode == record.Off && slices.Contains(c.ModeSet, "split")

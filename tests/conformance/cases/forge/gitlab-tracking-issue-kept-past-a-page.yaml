@@ -1,0 +1,117 @@
+case: forge/gitlab-tracking-issue-kept-past-a-page
+about: "On GitLab, with more open issues whose title holds the tracking issue's than a page of the search holds: gardening finds its tracking issue on the next page, rewrites its body, and opens no other."
+given:
+  repo: documented
+  setup:
+    - "sed -i 's/Access tokens last one hour./Access tokens last two hours./' docs/tech/auth.md && git commit -qam 'docs(auth): tokens last two hours'"
+  forge:
+    issues:
+      - {id: 101, title: "Docs due later, a note 001", body: "b", labels: [], comments: []}
+      - {id: 102, title: "Docs due later, a note 002", body: "b", labels: [], comments: []}
+      - {id: 103, title: "Docs due later, a note 003", body: "b", labels: [], comments: []}
+      - {id: 104, title: "Docs due later, a note 004", body: "b", labels: [], comments: []}
+      - {id: 105, title: "Docs due later, a note 005", body: "b", labels: [], comments: []}
+      - {id: 106, title: "Docs due later, a note 006", body: "b", labels: [], comments: []}
+      - {id: 107, title: "Docs due later, a note 007", body: "b", labels: [], comments: []}
+      - {id: 108, title: "Docs due later, a note 008", body: "b", labels: [], comments: []}
+      - {id: 109, title: "Docs due later, a note 009", body: "b", labels: [], comments: []}
+      - {id: 110, title: "Docs due later, a note 010", body: "b", labels: [], comments: []}
+      - {id: 111, title: "Docs due later, a note 011", body: "b", labels: [], comments: []}
+      - {id: 112, title: "Docs due later, a note 012", body: "b", labels: [], comments: []}
+      - {id: 113, title: "Docs due later, a note 013", body: "b", labels: [], comments: []}
+      - {id: 114, title: "Docs due later, a note 014", body: "b", labels: [], comments: []}
+      - {id: 115, title: "Docs due later, a note 015", body: "b", labels: [], comments: []}
+      - {id: 116, title: "Docs due later, a note 016", body: "b", labels: [], comments: []}
+      - {id: 117, title: "Docs due later, a note 017", body: "b", labels: [], comments: []}
+      - {id: 118, title: "Docs due later, a note 018", body: "b", labels: [], comments: []}
+      - {id: 119, title: "Docs due later, a note 019", body: "b", labels: [], comments: []}
+      - {id: 120, title: "Docs due later, a note 020", body: "b", labels: [], comments: []}
+      - {id: 121, title: "Docs due later, a note 021", body: "b", labels: [], comments: []}
+      - {id: 122, title: "Docs due later, a note 022", body: "b", labels: [], comments: []}
+      - {id: 123, title: "Docs due later, a note 023", body: "b", labels: [], comments: []}
+      - {id: 124, title: "Docs due later, a note 024", body: "b", labels: [], comments: []}
+      - {id: 125, title: "Docs due later, a note 025", body: "b", labels: [], comments: []}
+      - {id: 126, title: "Docs due later, a note 026", body: "b", labels: [], comments: []}
+      - {id: 127, title: "Docs due later, a note 027", body: "b", labels: [], comments: []}
+      - {id: 128, title: "Docs due later, a note 028", body: "b", labels: [], comments: []}
+      - {id: 129, title: "Docs due later, a note 029", body: "b", labels: [], comments: []}
+      - {id: 130, title: "Docs due later, a note 030", body: "b", labels: [], comments: []}
+      - {id: 131, title: "Docs due later, a note 031", body: "b", labels: [], comments: []}
+      - {id: 132, title: "Docs due later, a note 032", body: "b", labels: [], comments: []}
+      - {id: 133, title: "Docs due later, a note 033", body: "b", labels: [], comments: []}
+      - {id: 134, title: "Docs due later, a note 034", body: "b", labels: [], comments: []}
+      - {id: 135, title: "Docs due later, a note 035", body: "b", labels: [], comments: []}
+      - {id: 136, title: "Docs due later, a note 036", body: "b", labels: [], comments: []}
+      - {id: 137, title: "Docs due later, a note 037", body: "b", labels: [], comments: []}
+      - {id: 138, title: "Docs due later, a note 038", body: "b", labels: [], comments: []}
+      - {id: 139, title: "Docs due later, a note 039", body: "b", labels: [], comments: []}
+      - {id: 140, title: "Docs due later, a note 040", body: "b", labels: [], comments: []}
+      - {id: 141, title: "Docs due later, a note 041", body: "b", labels: [], comments: []}
+      - {id: 142, title: "Docs due later, a note 042", body: "b", labels: [], comments: []}
+      - {id: 143, title: "Docs due later, a note 043", body: "b", labels: [], comments: []}
+      - {id: 144, title: "Docs due later, a note 044", body: "b", labels: [], comments: []}
+      - {id: 145, title: "Docs due later, a note 045", body: "b", labels: [], comments: []}
+      - {id: 146, title: "Docs due later, a note 046", body: "b", labels: [], comments: []}
+      - {id: 147, title: "Docs due later, a note 047", body: "b", labels: [], comments: []}
+      - {id: 148, title: "Docs due later, a note 048", body: "b", labels: [], comments: []}
+      - {id: 149, title: "Docs due later, a note 049", body: "b", labels: [], comments: []}
+      - {id: 150, title: "Docs due later, a note 050", body: "b", labels: [], comments: []}
+      - {id: 151, title: "Docs due later, a note 051", body: "b", labels: [], comments: []}
+      - {id: 152, title: "Docs due later, a note 052", body: "b", labels: [], comments: []}
+      - {id: 153, title: "Docs due later, a note 053", body: "b", labels: [], comments: []}
+      - {id: 154, title: "Docs due later, a note 054", body: "b", labels: [], comments: []}
+      - {id: 155, title: "Docs due later, a note 055", body: "b", labels: [], comments: []}
+      - {id: 156, title: "Docs due later, a note 056", body: "b", labels: [], comments: []}
+      - {id: 157, title: "Docs due later, a note 057", body: "b", labels: [], comments: []}
+      - {id: 158, title: "Docs due later, a note 058", body: "b", labels: [], comments: []}
+      - {id: 159, title: "Docs due later, a note 059", body: "b", labels: [], comments: []}
+      - {id: 160, title: "Docs due later, a note 060", body: "b", labels: [], comments: []}
+      - {id: 161, title: "Docs due later, a note 061", body: "b", labels: [], comments: []}
+      - {id: 162, title: "Docs due later, a note 062", body: "b", labels: [], comments: []}
+      - {id: 163, title: "Docs due later, a note 063", body: "b", labels: [], comments: []}
+      - {id: 164, title: "Docs due later, a note 064", body: "b", labels: [], comments: []}
+      - {id: 165, title: "Docs due later, a note 065", body: "b", labels: [], comments: []}
+      - {id: 166, title: "Docs due later, a note 066", body: "b", labels: [], comments: []}
+      - {id: 167, title: "Docs due later, a note 067", body: "b", labels: [], comments: []}
+      - {id: 168, title: "Docs due later, a note 068", body: "b", labels: [], comments: []}
+      - {id: 169, title: "Docs due later, a note 069", body: "b", labels: [], comments: []}
+      - {id: 170, title: "Docs due later, a note 070", body: "b", labels: [], comments: []}
+      - {id: 171, title: "Docs due later, a note 071", body: "b", labels: [], comments: []}
+      - {id: 172, title: "Docs due later, a note 072", body: "b", labels: [], comments: []}
+      - {id: 173, title: "Docs due later, a note 073", body: "b", labels: [], comments: []}
+      - {id: 174, title: "Docs due later, a note 074", body: "b", labels: [], comments: []}
+      - {id: 175, title: "Docs due later, a note 075", body: "b", labels: [], comments: []}
+      - {id: 176, title: "Docs due later, a note 076", body: "b", labels: [], comments: []}
+      - {id: 177, title: "Docs due later, a note 077", body: "b", labels: [], comments: []}
+      - {id: 178, title: "Docs due later, a note 078", body: "b", labels: [], comments: []}
+      - {id: 179, title: "Docs due later, a note 079", body: "b", labels: [], comments: []}
+      - {id: 180, title: "Docs due later, a note 080", body: "b", labels: [], comments: []}
+      - {id: 181, title: "Docs due later, a note 081", body: "b", labels: [], comments: []}
+      - {id: 182, title: "Docs due later, a note 082", body: "b", labels: [], comments: []}
+      - {id: 183, title: "Docs due later, a note 083", body: "b", labels: [], comments: []}
+      - {id: 184, title: "Docs due later, a note 084", body: "b", labels: [], comments: []}
+      - {id: 185, title: "Docs due later, a note 085", body: "b", labels: [], comments: []}
+      - {id: 186, title: "Docs due later, a note 086", body: "b", labels: [], comments: []}
+      - {id: 187, title: "Docs due later, a note 087", body: "b", labels: [], comments: []}
+      - {id: 188, title: "Docs due later, a note 088", body: "b", labels: [], comments: []}
+      - {id: 189, title: "Docs due later, a note 089", body: "b", labels: [], comments: []}
+      - {id: 190, title: "Docs due later, a note 090", body: "b", labels: [], comments: []}
+      - {id: 191, title: "Docs due later, a note 091", body: "b", labels: [], comments: []}
+      - {id: 192, title: "Docs due later, a note 092", body: "b", labels: [], comments: []}
+      - {id: 193, title: "Docs due later, a note 093", body: "b", labels: [], comments: []}
+      - {id: 194, title: "Docs due later, a note 094", body: "b", labels: [], comments: []}
+      - {id: 195, title: "Docs due later, a note 095", body: "b", labels: [], comments: []}
+      - {id: 196, title: "Docs due later, a note 096", body: "b", labels: [], comments: []}
+      - {id: 197, title: "Docs due later, a note 097", body: "b", labels: [], comments: []}
+      - {id: 198, title: "Docs due later, a note 098", body: "b", labels: [], comments: []}
+      - {id: 199, title: "Docs due later, a note 099", body: "b", labels: [], comments: []}
+      - {id: 200, title: "Docs due later, a note 100", body: "b", labels: [], comments: []}
+      - {id: 4, title: "Docs due later", body: "- `docs/old.md` — due at merge-request", labels: [], comments: []}
+  config: {roles: {documentalist: {settings: {propagation: [{from: code, to: "docs/tech/**", when: now}, {from: "docs/tech/**", to: "docs/product/**", when: merge-request}]}}}}
+run: {role: documentalist, event: schedule, ai: none, forge: gitlab}
+expect:
+  status: pass
+  forge:
+    issues:
+      - {id: 4, body-contains: "`docs/product/sign-in.md` — docs/tech/auth.md#token-refresh changed"}
+      - {id: 201, absent: true}

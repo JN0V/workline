@@ -1,0 +1,45 @@
+case: routing/weighed-a-person-only-when-judged
+about: >
+  A person is asked only when the judgement says so. Given Ready at its
+  WIP number of 5 and #6, which the product owner judged a person must
+  decide, When the line reads #6, Then it is blocked for a person, the
+  product owner's reason on it; no agent called. #8, judged to wait,
+  only waits, no block (wip-full-judged-goes-or-waits).
+given:
+  repo: tested
+  config:
+    routing: {events: {issue: [product-owner, tester, developer]}}
+  forge:
+    issues:
+      - {id: 1, title: "Add", labels: ["workline:ready"], body: "## Need\n\nI want to add.\n"}
+      - {id: 2, title: "Subtract", labels: ["workline:ready"], body: "## Need\n\nI want to subtract.\n"}
+      - {id: 3, title: "Divide", labels: ["workline:ready"], body: "## Need\n\nI want to divide.\n"}
+      - {id: 4, title: "Round", labels: ["workline:ready"], body: "## Need\n\nI want to round.\n"}
+      - {id: 5, title: "Negate", labels: ["workline:ready"], body: "## Need\n\nI want to negate.\n"}
+      - id: 6
+        title: "Multiply"
+        labels: ["workline:needs-tests"]
+        labeled: {"workline:needs-tests": "2026-10-01T09:00:00Z"}
+        body: "## Need\n\nI want to multiply.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n"
+        comments: ["<!-- workline:line-record {\"state\":\"refine\",\"body\":\"0\",\"hops\":1,\"v\":1,\"weigh\":{\"key\":\"wip:ready:2026-10-01T09:00:00Z\",\"asked\":\"2026-10-02T09:00:00Z\",\"answer\":\"person\",\"why\":\"Only the owner can say whether this beats the release's issues.\"}} -->\n<!-- workline:sticky=line/state -->"]
+      - id: 8
+        title: "Power"
+        labels: ["workline:needs-tests"]
+        labeled: {"workline:needs-tests": "2026-10-01T09:00:00Z"}
+        body: "## Need\n\nI want to power.\n\n## Validation\n\n- **Two by three:** Given the library, When I power 2 by 3, Then I get 6.\n"
+        comments: ["<!-- workline:line-record {\"state\":\"refine\",\"body\":\"0\",\"hops\":1,\"v\":1,\"weigh\":{\"key\":\"wip:ready:2026-10-01T09:00:00Z\",\"asked\":\"2026-10-02T09:00:00Z\",\"answer\":\"wait\",\"why\":\"Older issues in Ready come first.\"}} -->\n<!-- workline:sticky=line/state -->"]
+run: {route: issue, target: {issue: 6}, open-merge-request: true, ai: "fake:tester-two-scenarios"}
+expect:
+  status: pass
+  agent-calls: 0
+  findings:
+    - {rule: weighed-for-a-person, level: warn, where: "#6", message: "the product owner judged a person decides: Only the owner can say whether this beats the release's issues: moved to blocked"}
+  no-findings: [{rule: state-wakes, where: "#6"}]
+  forge:
+    issues:
+      - id: 6
+        labels: ["workline:blocked"]
+        comment-contains: ["a person decides: Only the owner can say"]
+      - id: 8
+        labels: ["workline:needs-tests"]
+        comments: 1

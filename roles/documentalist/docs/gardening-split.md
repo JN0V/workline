@@ -42,7 +42,9 @@ a question the agent weighs.
 
 ## When it comes
 
-- One doc a run: in the same round when it asks nothing else; else in a
+- One doc a run, so each change stays reviewable; each other doc past
+  its size is said split in a later gardening run. In the same round
+  when it asks nothing else; else in a
   round of its own once the others are done, before the
   [reader's](reader.md). Suspect docs do not starve it, but the round is
   dropped once `ai-max-tokens` is spent, or while

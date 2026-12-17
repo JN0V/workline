@@ -14,10 +14,13 @@ When the product owner pauses, or an issue gets nothing. Part of
 ## Paused, or nothing at all
 
 - `proposals-waiting`: more issues wait on your answer than
-  `proposals-max` (10): it reads only those you commented on. Answer
-  some — `workline:accepted`, a comment, the label taken off.
-  `proposal-held`: the same cap, for an issue not labelled yet; it is
-  labelled once fewer wait.
+  `proposals-weigh-at` (10): the role still reads every issue, and
+  proposes only what it judges you must decide now. Answer some —
+  `workline:accepted`, a comment, the label taken off.
+  `proposal-held`: drafts from an earlier run, not labelled yet so you
+  are not mailed many at once; labelled once fewer wait.
+- `left-for-later`: the role left an act for a later run, its reason
+  said; it reads that issue first next time.
 - "Its task read in N parts" in the summary: the issues of the night
   passed the role's context budget, so the agent read them in parts and
   answered once on the whole. Nothing to do; every issue was read. Fewer
@@ -80,8 +83,10 @@ When the product owner pauses, or an issue gets nothing. Part of
 - `kind-missing`: a full read gave an issue no kind; the next light
   read gives it one
   ([the kind](../roles/product-owner/docs/kind.md)).
-- A kind of act stays proposed on an issue where a person undid one, and
-  on every issue once undone `undone-max` times (`demoted`).
+- A kind of act stays proposed on an issue where a person undid one.
+  Once people undid it `undone-weigh-at` times across the issues
+  (`undone-past`), the role weighs each act of that kind, and asks you
+  where it judges you should decide.
 
 ## A record or a file it cannot read
 

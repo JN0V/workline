@@ -16,20 +16,20 @@ import (
 	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
-// UndoneMax is how many acts of a kind done alone a person undoes, across
-// the issues, before that kind is proposed on every issue; one undone is
-// proposed again on its own issue only (ADR-0038, amended).
+// UndoneWeighAt is how many acts of a kind done alone people undo, across
+// the issues, before the role weighs each act of that kind, told so; one
+// undone is proposed again on its own issue only (ADR-0038, amended).
 const (
-	UndoneMax      = 3
-	UndoneMaxLimit = 20
+	UndoneWeighAt      = 3
+	UndoneWeighAtLimit = 20
 )
 
-// ProposalsMax is how many issues may wait on a person at once before the
-// role slows down: past it, a run reads only the issues a person answered
-// on (ADR-0038: silence is never a yes).
+// ProposalsWeighAt is how many issues may wait on a person at once before
+// the role weighs each new proposal, told how many wait (ADR-0038:
+// silence is never a yes); every issue is still read.
 const (
-	ProposalsMax      = 10
-	ProposalsMaxLimit = 100
+	ProposalsWeighAt      = 10
+	ProposalsWeighAtLimit = 100
 )
 
 // AnswerUnwrittenRule is said of a `ready` held for a person's comment
@@ -236,7 +236,7 @@ type Ledger struct {
 }
 
 // Demoted are the kinds of act proposed on every issue: those a person
-// undid at least max times, across the issues (UndoneMax).
+// undid at least max times, across the issues (UndoneWeighAt).
 func (l *Ledger) Demoted(max int) []string {
 	return demoted(append(slices.Clone(l.Record.Undone), l.Undone...), l.Record.Wrong, max)
 }
@@ -245,7 +245,7 @@ func (l *Ledger) Demoted(max int) []string {
 // a kind undone max times or more is proposed everywhere.
 func demoted(undone []record.Undo, wrong []Closing, max int) []string {
 	if max <= 0 {
-		max = UndoneMax
+		max = UndoneWeighAt
 	}
 	count := map[string]int{}
 	for _, u := range undone {
@@ -685,7 +685,7 @@ func (p *Plan) Persist(f forge.Forge, role string) error {
 			waits := st.Aside == "" && (len(record.ForPerson(st.Proposed)) > 0 || (record.HasDraft(is.Body, st) && !record.Readied(*is)))
 			switch {
 			case waits && st.Label == "":
-				w.wants = true // labelled below, within proposals-max
+				w.wants = true // labelled below (labelWithin)
 			case waits && !slices.Contains(is.Labels, st.Label):
 				w.add = append(w.add, st.Label) // taken off by a bot, or lost: put back
 			case !waits && st.Label != "":
@@ -788,8 +788,7 @@ func (p *Plan) Persist(f forge.Forge, role string) error {
 
 // stateWrite is what Persist writes on one issue: its state, as read and
 // as left, the labels it adds and takes off; wants: a proposal starts
-// waiting on a person, labelled within proposals-max; renew: its comment
-// posted anew.
+// waiting on a person, labelled; renew: its comment posted anew.
 type stateWrite struct {
 	t            forge.Target
 	st           *record.State
@@ -800,11 +799,12 @@ type stateWrite struct {
 }
 
 // labelWithin puts the role's label on the issues whose proposal starts
-// waiting on a person while fewer than proposals-max wait (#428): those
-// the run decided on first, then by number. The others wait for room,
-// their proposal kept, said, and are labelled at a later run: past the
-// cap the role slows down, never piles up (ADR-0038). An issue labelled
-// that the summary names nowhere yet is named.
+// waiting on a person: those the run decided on first, then by number.
+// Past proposals-weigh-at waiting (#428), one the role's agent weighed in
+// this run is labelled, said past it: it was told how many wait. One no
+// agent weighed now — drafts carried from an earlier run — waits for
+// room, said: a guard against a flood of mails to a person (ADR-0038).
+// An issue labelled that the summary names nowhere yet is named.
 func (p *Plan) labelWithin(b forge.Backlog, f forge.Forge, writes []stateWrite, proposed string) error {
 	var want []*stateWrite
 	waiting := p.Elsewhere
@@ -825,16 +825,26 @@ func (p *Plan) labelWithin(b forge.Backlog, f forge.Forge, writes []stateWrite, 
 		}
 		return a.t.ID - c.t.ID
 	})
-	most := p.ProposalsMax
+	most := p.ProposalsWeighAt
 	if most <= 0 {
-		most = ProposalsMax
+		most = ProposalsWeighAt
 	}
 	for i, w := range want {
 		where := fmt.Sprintf("#%d", w.t.ID)
 		if waiting+i >= most {
-			p.Findings = append(p.Findings, verdict.Finding{Rule: "proposal-held", Level: "info", Where: where,
-				Message: fmt.Sprintf("waits on a person, not labelled yet: %d issues wait already, the most allowed (proposals-max: %d); labelled once fewer wait", most, most)})
-			continue
+			if !p.weighedOn(w.t.ID) {
+				// Not weighed in this run — drafts carried from an earlier
+				// one, the engine's own —: a guard against a flood of mails
+				// to a person keeps its number; labelled once fewer wait.
+				p.Findings = append(p.Findings, verdict.Finding{Rule: "proposal-held", Level: "info", Where: where,
+					Message: fmt.Sprintf("waits on a person, not labelled yet: %d issues wait already (proposals-weigh-at: %d), none put on a person in a flood; labelled once fewer wait", waiting+i, most)})
+				continue
+			}
+			// Past the number, the role weighed this proposal as one a
+			// person must decide now (its task said how many wait): it is
+			// labelled, never held on the count alone.
+			p.Findings = append(p.Findings, verdict.Finding{Rule: "proposal-past", Level: "info", Where: where,
+				Message: fmt.Sprintf("waits on a person, past %d issues waiting (proposals-weigh-at: %d): proposed as the role weighed it", waiting+i, most)})
 		}
 		if i == 0 {
 			if err := b.EnsureLabel(proposed, "fbca04", proposedSays(record.AcceptedLabel(f))); err != nil {
@@ -913,8 +923,6 @@ func heardWhenSetAside(b forge.Backlog, is forge.Issue, st *record.State) (int, 
 	return max(heardAt(notes, is, when), record.Heard(st, len(record.Counted(notes, is)))), nil
 }
 
-// decidedOn says whether the run decided an act on an issue, done or
-// proposed.
 // movedBack says whether the engine moves an issue back to refine in this
 // run beside a close it proposes as done (#2479): no act of the agent's,
 // so no intention applies it; Persist does.
@@ -924,6 +932,14 @@ func (p *Plan) movedBack(id int) bool {
 	})
 }
 
+// weighedOn says whether the role's agent decided an act on an issue in
+// this run, done or proposed: not the engine's own.
+func (p *Plan) weighedOn(id int) bool {
+	return slices.ContainsFunc(p.Decisions, func(d Decision) bool { return d.Act.Issue == id && d.Mode != record.Off && !d.Act.Own })
+}
+
+// decidedOn says whether the run decided an act on an issue, done or
+// proposed.
 func (p *Plan) decidedOn(id int) bool {
 	return slices.ContainsFunc(p.Decisions, func(d Decision) bool { return d.Act.Issue == id && d.Mode != record.Off })
 }

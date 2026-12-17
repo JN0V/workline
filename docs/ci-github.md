@@ -88,7 +88,7 @@ request's own
    an agent never merges. With the merge policy, `workline/accepted` from
    the App too. Leave "Require branches to be up to date" off: main's run
    says a red main ([ADR-0051](adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md#cut-2-strict-up-to-date-dropped)). A merge queue, on an organisation's repository: "Require
-   merge queue" beside them ([a merge queue](merge-queue.md)).
+   merge queue" beside them ([a merge queue](engine/merge-policy.md#merge-queue)).
 5. **A private repository** without GitHub Advanced Security: remove the
    `upload-sarif` step of workline.yml, code scanning being paid there.
 
@@ -116,7 +116,7 @@ pushed to its branch.
     pushed to the branch, and after each `warn`, the comment of the
     lenses that warn;
   - `main` after main's run: what it found, in one issue;
-  - with the [merge policy](merge-policy.md), `verdict` and `follow` run
+  - with the [merge policy](engine/merge-policy.md), `verdict` and `follow` run
     after `propose`, and `queue` after a merge queue's group;
   - rename `main` in its `push:` for another default branch.
 - [workline-merge.yml](../defaults/ci/github/workline-merge.yml), with the merge
@@ -130,7 +130,7 @@ pushed to its branch.
   pull request, which gets no secret and no right to write
   ([its gates](gates-fork.md)). With the merge policy, `follow` merges
   it on a person's yes, its checks green, never past
-  [a fork's limits](merge-policy.md#never-without-a-persons-yes).
+  [a fork's limits](engine/merge-policy.md#never-without-a-persons-yes).
 - [workline-release.yml](../defaults/ci/github/workline-release.yml), with a
   release tool: runs the release pull request's check again when the
   label `workline:hold-release` changes, or main's runs end; list

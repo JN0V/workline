@@ -75,7 +75,7 @@ order; the first that does not pass stops the line.
   ([apart](../roles/reviewer/docs/apart.md),
   [the inspector](../roles/inspector/README.md#set-it-up)). Both flags,
   or one and an `--input warn=` naming the other run, are misuse.
-- **`--input queue=true`**: a [merge queue's or train's](merge-queue.md)
+- **`--input queue=true`**: a [merge queue's or train's](engine/merge-policy.md#merge-queue)
   run, the gates alone on the merged result; `--verdict`, `--warn-only` refused.
 - **`route main`**, after a merge: the merge request's gates, then the
   event's own steps; `--gates-kept <folder>` keeps the gates'
@@ -200,7 +200,7 @@ ten per role and kind of act, of the last whole ISO week (`--week
     `documentalist-step-0` when a `checked` is false; rewrites the count
     there from every week and the maintainer's 👍 or 👎;
   - opens an issue for a true finding the reviewer's judge dropped, still
-    in the code, three a week at most;
+    in the code, each one;
   - opens a merge request putting back a `checked` found false.
 - Exits 2 when a doc or an act is left for a person; `--summary` as for
   `route`.

@@ -1,9 +1,9 @@
 case: product-owner/proposals-labelled-within-the-cap
-about: "Fifteen issues hold the role's drafts and no label yet, as after an upgrade from the report: one run labels ten, proposals-max, and names each in its summary; the other five wait for room, each said — never fifteen put on a person at once, the role then reading nothing (#428)."
+about: "Fifteen issues hold the role's drafts and no label yet, as after an upgrade from the report: one run labels ten, proposals-weigh-at, and names each in its summary; the other five, which no agent weighed in this run, wait for room, each said — a guard against a flood of mails, never fifteen put on a person at once (#428)."
 given:
   repo: backlog
   config:
-    roles: {product-owner: {settings: {proposals-max: 10}}}
+    roles: {product-owner: {settings: {proposals-weigh-at: 10}}}
   forge:
     issues:
       - {id: 1, title: "Draft 1", body: "## Need\n\n<!-- workline:draft -->\n\nA need of 1.", author: ann, insider: true, labels: [workline:draft], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
@@ -27,7 +27,7 @@ expect:
   findings:
     - {rule: proposed, where: "#1", message: "its drafts wait on your answer."}
     - {rule: proposed, where: "#10", message: "its drafts wait on your answer."}
-    - {rule: proposal-held, where: "#11", message: "not labelled yet: 10 issues wait already, the most allowed (proposals-max: 10)"}
+    - {rule: proposal-held, where: "#11", message: "not labelled yet: 10 issues wait already (proposals-weigh-at: 10), none put on a person in a flood"}
     - {rule: proposal-held, where: "#15"}
   no-findings: [{rule: proposed, where: "#11"}, {rule: proposal-held, where: "#10"}]
   summary: "issues: 10 proposed to a person"

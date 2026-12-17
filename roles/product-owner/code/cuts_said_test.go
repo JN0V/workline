@@ -27,15 +27,15 @@ func TestMentionsNameTheIdsPastTheBound(t *testing.T) {
 	}
 }
 
-// Kinds past the cap are left, to say: Given more issues with no kind
-// than the kind act's cap, When the light read is planned, Then those
+// Kinds past the weigh-at are left, to say: Given more issues with no
+// kind than the kind act's weigh-at, When the light read is planned, Then those
 // past it are returned apart.
 func TestLightKindsLeavesThePastApart(t *testing.T) {
 	var cands []forge.Issue
 	for i := 1; i <= 4; i++ {
 		cands = append(cands, forge.Issue{ID: i, Title: "t"})
 	}
-	light, left := lightKinds(cands, nil, record.Act, 3, false)
+	light, left := lightKinds(cands, nil, record.Act, 3)
 	if len(light) != 3 || len(left) != 1 {
 		t.Errorf("light %d, left %d: want 3 and 1", len(light), len(left))
 	}

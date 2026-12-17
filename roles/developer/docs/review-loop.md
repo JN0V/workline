@@ -103,7 +103,7 @@ necessarily a fix (the maintainer, 2026-12-10).
   breaks. No push after the answer, no review runs again: the person
   who labels reads it.
 - **The merge waits** while it stands
-  ([the merge](merge.md#a-fix-every-gate-passed)).
+  ([the merge](../../../docs/engine/merge-policy.md#the-developers-code)).
 
 ## A round with no fix pushed
 
@@ -142,16 +142,19 @@ failed — is marked ready for review once its rounds make it green
 - **A project check still runs** at its head: the red ones wait for it.
 - **No agent**: the findings wait, no round counted.
 
-## Rounds: five disputes, the five whys at three
+## Rounds: five disputes, the five whys offered at three
 
 - **`review-rounds`** (5): the rounds that dispute a blocking finding; its autonomy level sets 3 at `cautious`, 8 at `enterprising`, unless set here ([autonomy](../../../docs/autonomy.md)).
-- **At round three**, a finding still there loads the shared
-  [five whys skill](../../../skills/five-whys/SKILL.md): the analysis
-  goes in the round's comment, the fix aims at its root cause. Past
-  about five whys or 1,500 characters, it is read and posted, the size
-  warned. Missing, or off the skill's form, it is warned and posted as it
-  came: the fix is never dropped for it
-  ([the audit](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/hard-rules-audit-2026-12/developer-rules.md)).
+- **At round three**, a finding still there offers the shared
+  [five whys skill](../../../skills/five-whys/SKILL.md): the agent
+  weighs whether the root cause was missed.
+  - **Run**: the analysis goes in the round's comment, the fix aims at
+    its root cause. Past about five whys or 1,500 characters, it is read
+    and posted, the size warned. Off the skill's form, it is warned and
+    posted as it came.
+  - **Not run**: its note says why; the round says none was given.
+  - Either way, the fix is never dropped for it
+    ([the audit](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/hard-rules-audit-2026-12/developer-rules.md)).
 - **Past the last round**, no agent: the reviewer and the developer do
   not agree on the findings left. Its issue goes `workline:blocked`, the reason on it and on
   the pull request

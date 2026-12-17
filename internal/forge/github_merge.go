@@ -14,8 +14,9 @@ import (
 // mergeStateQuery asks a pull request for what the merge policy weighs
 // (ADR-0042): a draft, its head, whether GitHub would merge it now, its
 // auto-merge on and who turned it on,
-// and when auto-merge was last turned on, the last hundred such events.
-const mergeStateQuery = `query($owner: String!, $name: String!, $number: Int!) { repository(owner: $owner, name: $name) { pullRequest(number: $number) { isDraft state headRefOid mergeStateStatus autoMergeRequest { enabledAt enabledBy { login __typename } } timelineItems(itemTypes: [AUTO_MERGE_ENABLED_EVENT, AUTO_SQUASH_ENABLED_EVENT, AUTO_REBASE_ENABLED_EVENT, AUTO_MERGE_DISABLED_EVENT], last: 100) { nodes { __typename ... on AutoMergeEnabledEvent { createdAt } ... on AutoSquashEnabledEvent { createdAt } ... on AutoRebaseEnabledEvent { createdAt } ... on AutoMergeDisabledEvent { createdAt actor { login __typename } } } } } } }`
+// and when auto-merge was last turned on, every such event: a hundred a
+// page after $endCursor, gh following the pages.
+const mergeStateQuery = `query($owner: String!, $name: String!, $number: Int!, $endCursor: String) { repository(owner: $owner, name: $name) { pullRequest(number: $number) { isDraft state headRefOid mergeStateStatus autoMergeRequest { enabledAt enabledBy { login __typename } } timelineItems(itemTypes: [AUTO_MERGE_ENABLED_EVENT, AUTO_SQUASH_ENABLED_EVENT, AUTO_REBASE_ENABLED_EVENT, AUTO_MERGE_DISABLED_EVENT], first: 100, after: $endCursor) { pageInfo { hasNextPage endCursor } nodes { __typename ... on AutoMergeEnabledEvent { createdAt } ... on AutoSquashEnabledEvent { createdAt } ... on AutoRebaseEnabledEvent { createdAt } ... on AutoMergeDisabledEvent { createdAt actor { login __typename } } } } } } }`
 
 // checksQuery asks the head's checks as GitHub shows them on the pull
 // request, each: check runs and commit statuses both, a hundred a page.
@@ -28,11 +29,11 @@ const checksQuery = `query($owner: String!, $name: String!, $number: Int!, $endC
 // a commit's own dates do not tell.
 func (g *github) MergeState(mr MergeRequest) (MergeState, error) {
 	vars := []string{"-F", "owner={owner}", "-F", "name={repo}", "-F", fmt.Sprintf("number=%d", mr.ID)}
-	out, err := g.api(append([]string{"graphql", "-f", "query=" + mergeStateQuery}, vars...)...)
+	out, err := g.api(append([]string{"graphql", "--paginate", "-f", "query=" + mergeStateQuery}, vars...)...)
 	if err != nil {
 		return MergeState{}, err
 	}
-	var v struct {
+	type answer struct {
 		Data struct {
 			Repository struct {
 				PullRequest struct {
@@ -61,10 +62,17 @@ func (g *github) MergeState(mr MergeRequest) (MergeState, error) {
 			} `json:"repository"`
 		} `json:"data"`
 	}
-	if err := decode(out, &v); err != nil {
+	pages, err := lines[answer](out)
+	if err != nil {
 		return MergeState{}, err
 	}
-	pr := v.Data.Repository.PullRequest
+	if len(pages) == 0 {
+		return MergeState{}, fmt.Errorf("%w: GitHub gave no state for #%d", ErrUnreachable, mr.ID)
+	}
+	pr := pages[0].Data.Repository.PullRequest
+	for _, p := range pages[1:] {
+		pr.Timeline.Nodes = append(pr.Timeline.Nodes, p.Data.Repository.PullRequest.Timeline.Nodes...)
+	}
 	st := MergeState{Head: pr.Head, Closed: pr.Open != "" && pr.Open != "OPEN", Draft: pr.Draft, Mergeable: mergeableStates[pr.State], Behind: pr.State == "BEHIND" || pr.State == "DIRTY"}
 	offAt, offBy := "", ""
 	for _, n := range pr.Timeline.Nodes {

@@ -80,3 +80,23 @@ func TestGitHubNoIssueFields(t *testing.T) {
 		t.Errorf("fields = %+v, %v", fs, err)
 	}
 }
+
+// The issue fields are read to their last page, gh following them: a
+// field past the first fifty is listed.
+func TestGitHubIssueFieldsPastAPage(t *testing.T) {
+	bin := t.TempDir()
+	script := "#!/bin/sh\ncase \"$*\" in\n*--paginate*) cat <<'EOF'\n" +
+		`{"data":{"repository":{"isPrivate":false,"owner":{"viewerIsAMember":true},"issueFields":{"pageInfo":{"hasNextPage":true,"endCursor":"f"},"nodes":[{"fullDatabaseId":"1","name":"Priority","visibility":"ALL","options":[{"name":"High"}]}]}}}}` + "\n" +
+		`{"data":{"repository":{"isPrivate":false,"owner":{"viewerIsAMember":true},"issueFields":{"pageInfo":{"hasNextPage":false},"nodes":[{"fullDatabaseId":"2","name":"Effort","visibility":"ALL","options":[{"name":"Low"}]}]}}}}` +
+		"\nEOF\n;;\nesac\n"
+	if err := os.WriteFile(filepath.Join(bin, "gh"), []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
+	t.Setenv("GITHUB_ACTIONS", "")
+	t.Setenv("WORKLINE_APP", "")
+	fs, err := (&github{repo: t.TempDir()}).issueFields()
+	if err != nil || len(fs.List) != 2 || fs.List[1].Name != "Effort" {
+		t.Errorf("fields = %+v, %v; want Priority and Effort, from the second page", fs, err)
+	}
+}

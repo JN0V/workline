@@ -1,0 +1,19 @@
+# The spec lenses on issue #4, told a review of a spec usually holds one
+# finding (findings-weigh-at: 1): two findings it weighs worth giving,
+# and a note on what it left.
+calls:
+  - - finding:
+        lens: out-of-scope
+        severity: important
+        title: The Need asks for the README, the Scope leaves it out
+        why: "The Need has the README tell the users; the Scope names calc/calc.go only"
+        cause: {path: "#4", quote: "and the README tells the users"}
+        fix: add README.md to the Scope, or take it out of the Need
+    - finding:
+        lens: ambiguous
+        severity: nit
+        title: The maintainer's reading is no scenario
+        why: "The Validation says the maintainer reads the test, not what they see"
+        cause: {path: "#4", quote: "The maintainer reads the test."}
+        fix: say the result the maintainer sees
+    - note: "I left a third point, the word 'gives' in the Need, a wording matter next to the README left out."

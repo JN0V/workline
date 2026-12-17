@@ -275,10 +275,10 @@ func outcomeOf(steps []Step, status string) verdict.Outcome {
 	return verdict.OutcomeOf(status, steps[0].Result.Findings)
 }
 
-// failedBody is what the line's comment says of a step's machine error:
-// what failed, and when it runs again, or that a person is waited on.
-func failedBody(w StateWrite, role string) string {
-	e := w.Record.Errors
+// failedBody is what the line's comment says of a step's machine
+// error, e: what failed, and when it runs again, or that a person is
+// waited on.
+func failedBody(e *Errors, role string) string {
 	who := "the " + strings.ReplaceAll(role, "-", " ")
 	last, err := time.Parse(time.RFC3339, e.Last)
 	if err != nil {
@@ -352,7 +352,7 @@ func CountApplyFailure(f forge.Forge, repo string, res *Result, said, run string
 			prev = errorsOf(rec)
 		}
 		w.Record.Errors = prev.with(verdict.Outcome{Kind: verdict.MachineError, Of: kind, Said: said}, now)
-		w.Record.Lost, w.Record.Needs, w.Failed, w.After = "", nil, true, false
+		w.Record.Lost, w.Record.Needs, w.Failed, w.FailedWeigh, w.After = "", nil, true, false, false
 		if err := writeState(f, cfg, repo, w, role); err != nil {
 			errs = append(errs, fmt.Errorf("#%d: %w", w.Issue, err))
 		}

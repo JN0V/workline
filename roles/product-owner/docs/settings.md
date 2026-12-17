@@ -24,14 +24,14 @@ project's top-level `autonomy`, else `cautious`; the task says which
 | `issues-per-run` | `8` | issues read a run |
 | `code-lines-max` | `1500` | lines of code given a run, all files together; a cut said in the run (`input-cut`, [how](../../../docs/spec/role-contract.md#one-run)) |
 | `code-bytes-max` | `16000` | bytes of code given each issue read: 0, the lines bound it alone ([code picker](../../../docs/spec/code-picker.md#each-role)); a cut said in the run (`input-cut`) |
-| `proposals-max` | `10` (1 to 100) | issues waiting on a person before it reads only those a person commented on, and labels no more |
-| `undone-max` | `3` (1 to 20) | acts of a kind a person undoes, across the issues, before that kind is proposed on every issue |
-| `next-max` | `5` (0 to 20) | ready issues the summary lists as next |
+| `proposals-weigh-at` | `10` (1 to 100) | issues waiting on a person past which the role weighs each new proposal; it still reads every issue |
+| `undone-weigh-at` | `3` (1 to 20) | acts of a kind people undo, across the issues, past which the role weighs each act of that kind |
+| `next-listed` | `5` (0 to 20) | ready issues the summary lists as next; the others counted |
 | `stuck-days` | `14` (1 to 365) | days an issue waits on a person before the summary says it stuck |
 | `archived` | `[]` | files no longer a source: a change to their lines flags nothing |
 | `changed-needs` | `false` | a changed Need or Scope flags the issues built on it |
-| `moved-percent-max` | `20` | with `milestone` or `order` on: the share of the open issues a run moves |
-| `repeated-percent-max` | `90` (1 to 100) | a draft whose words are past this share, in percent, already said above it is not written ([each thing said once](writing.md#each-thing-said-once)) |
+| `moved-percent-weigh-at` | `20` (1 to 100) | with `milestone`, `order` or `effort` on: the share of the open issues moved in a run past which the role weighs each move |
+| `repeated-percent-weigh-at` | `90` (1 to 100) | a draft whose words are past this share, in percent, already said above it waits for the role's next read, which writes it only if it adds ([each thing said once](writing.md#each-thing-said-once)) |
 | `priority`, `effort` | unset | where the project keeps each: unset, workline's own labels and no effort; `auto` finds it; `{in: labels, prefix: P}` names a family ([below](#priority-and-effort)) |
 | `kinds` | unset | the label set per kind, the first the project has: unset, `bug`, `enhancement`, `task` ([the kind](kind.md)) |
 
@@ -46,28 +46,48 @@ No longer read, each said by the run:
 - `ignored-runs-max`: the role never pauses.
 - `weekly-sample`: the weekly sample of every role's acts draws the
   role's, with no setting.
-A project still setting it is told so in every run.
+- An act's `max`, `moved-percent-max`, `proposals-max`, `undone-max`,
+  `repeated-percent-max`, `next-max`: renamed `weigh-at`,
+  `moved-percent-weigh-at`, `proposals-weigh-at`, `undone-weigh-at`,
+  `repeated-percent-weigh-at`, `next-listed`. A number is where the
+  role weighs, never a wall; the old name is not read.
+- `moved-percent-max` set alone, without its new name, is the one still
+  read: its value is used as `moved-percent-weigh-at`, and every run
+  asks to rename it.
+
+A project still setting one is told so in every run.
 
 ## Each kind of act
 
-`acts.<kind>.mode` is `act` (done, up to `max` a run), `propose` (on the
-issue, for a person to accept) or `off` (dropped).
+`acts.<kind>.mode` is `act` (done), `propose` (on the issue, for a
+person to accept) or `off` (dropped). `acts.<kind>.weigh-at` is a number
+of acts a run, never a wall:
+
+- **Past it**, the role does first what matters most.
+- **What it leaves** waits for a later run, its reason said in the
+  run's summary; that issue is read first next time. Nothing is
+  proposed for it, and nobody is asked.
+- **What it judges a person must decide** is proposed on the issue,
+  with that reason. Nobody is asked on a number alone.
 
 | Kind | `normal` | `cautious` | `enterprising` |
 |---|---|---|---|
-| `sources` | act, max 10 | | |
-| `refine` | act, max 5 | Need and Validation drafts proposed (`drafts: propose`) | max 10 |
-| `ask` | act, max 3, `rounds: 3`, `wait: 24h` | max 2, `rounds: 2`, `wait: never` | max 5, `wait: "0"` |
-| `ready` | act, max 5 | propose | max 10 |
-| `close-duplicate` | act, max 3 | propose | max 5 |
-| `kind` | act, max 10 | propose | max 20 |
-| `size` | act, max 3 | propose | max 5 |
-| `open` | act, max 30 (importing) | | |
+| `sources` | act, weigh-at 10 | | |
+| `refine` | act, weigh-at 5 | Need and Validation drafts proposed (`drafts: propose`) | weigh-at 10 |
+| `ask` | act, weigh-at 3, `rounds: 3`, `wait: 24h` | weigh-at 2, `rounds: 2`, `wait: never` | weigh-at 5, `wait: "0"` |
+| `ready` | act, weigh-at 5 | propose | weigh-at 10 |
+| `close-duplicate` | act, weigh-at 3 | propose | weigh-at 5 |
+| `kind` | act, weigh-at 10 | propose | weigh-at 20 |
+| `size` | act, weigh-at 3 | propose | weigh-at 5 |
+| `open` | act, weigh-at 30 (importing) | | |
 
 An empty cell is the `normal` value; `cautious`, the default, lays
 its column over it. `ask.rounds` also bounds the
 revisions a person's comments get: the first draft and one more at
 `cautious`, two more at the other levels.
+`kind.weigh-at` is also a pace on reading, never a cut on acts: that
+many issues read for their kind alone a run, the others at the next
+runs ([its light read](kind.md#issues-it-read-before)).
 
 ## How long a question waits
 
@@ -93,8 +113,11 @@ Need or Validation draft no person accepted, waits for an answer:
   assumption is taken; drafts waiting call no agent, a person's comment,
   edit or label does. **Past the delay**, it wakes the role once, with
   no agent until then: one call writes the assumption
-  ([on the issue](writing.md#assumptions)); a draft is taken as written
+  ([on the issue](writing.md#assumptions)), or weighs the drafts: ready
+  as written, rewritten, or asked again, its reason said
   ([the line](../../../docs/spec/routing.md#once-a-state-the-record)).
+  The delay alone never readies an issue; with no agent, nothing is
+  readied and the run says the drafts wait for one.
 - **A product choice is never settled by silence**: a feature's
   question or drafts, a question the role finds the issue leaves
   open, or one of its own on what the product should do (which
@@ -160,7 +183,7 @@ labels, and no effort read.
 - **The order** goes by the priority, then the effort, the lightest
   first ([ordering](../../../docs/spec/backlog-acts/order.md#ordering));
   Next shows each issue's cell ([examples](priority-and-effort.md#next)).
-- **An effort** needs the `effort` act on (`max` 10 a run, 20 at
+- **An effort** needs the `effort` act on (`weigh-at` 10 a run, 20 at
   `enterprising`), and is estimated only on an issue whose code the run
   read.
 

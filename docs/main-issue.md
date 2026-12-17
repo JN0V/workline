@@ -30,7 +30,7 @@ Part of [main after a merge](main-after-merge.md).
   the old debt is shown once, then only what changes;
 - red mains counted a week, each once, on the run it turned red at:
   above one a week, the forge's queue is worth turning on
-  ([a merge queue or train](merge-queue.md));
+  ([a merge queue or train](engine/merge-policy.md#merge-queue));
 - the product owner leaves it alone, as its other issues;
 - the night's release dry run keeps a part of its own there, *The next release*: what would hold
   it ([the release](release.md)). Each writer leaves the other's part
@@ -41,7 +41,7 @@ Part of [main after a merge](main-after-merge.md).
 While main is red, one comment on each open merge request whose base
 holds the red commit, edited at each red spell: a check red there for it
 is the base's. No merge request waits for another to merge
-([the merge policy](merge-policy.md#a-red-main)).
+([the merge policy](engine/merge-policy.md#a-red-main)).
 
 ## apply --main
 

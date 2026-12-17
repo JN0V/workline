@@ -32,24 +32,25 @@ func unkinded(is forge.Issue, st *record.State) bool {
 	return k == "" && (st == nil || st.Kind == "")
 }
 
-// kindMode is the kind act's mode and cap in this run, the kinds a person
-// undid proposed.
-func kindMode(cfg record.Config, demoted []string) (mode string, max int) {
-	for _, m := range acts.Modes(cfg, demoted) {
+// kindMode is the kind act's mode in this run, and its weigh-at: how
+// many issues a run reads for their kind alone, a pace on reading, never
+// a cut on the kinds it sets.
+func kindMode(cfg record.Config) (mode string, max int) {
+	for _, m := range acts.Modes(cfg, nil) {
 		if m.Kind == kindTask {
-			return m.Mode, m.Max
+			return m.Mode, m.WeighAt
 		}
 	}
 	return record.Off, 0
 }
 
 // lightKinds are the issues read for their kind alone, those nearest a
-// merge first, then in the backlog's order, as many as the kind act's cap leaves once the issues read in full
-// with no kind are counted; none when the act is off, or proposes while
-// the issues waiting on a person are at proposals-max. left are those past
-// the cap, to say.
-func lightKinds(candidates []forge.Issue, full []due, mode string, limit int, waiting bool) (light, left []forge.Issue) {
-	if mode == record.Off || mode == record.Propose && waiting {
+// merge first, then in the backlog's order, as many as the kind act's
+// weigh-at leaves once the issues read in full with no kind are counted:
+// what one run's task holds; the others are read at the next runs. None
+// when the act is off. left are those past the weigh-at, to say.
+func lightKinds(candidates []forge.Issue, full []due, mode string, limit int) (light, left []forge.Issue) {
+	if mode == record.Off {
 		return nil, nil
 	}
 	read := map[int]bool{}

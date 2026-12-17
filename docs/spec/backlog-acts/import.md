@@ -54,8 +54,9 @@ judgement: the product owner reads the file, not a parser (principle 4).
   no agent called, each opening checked against the forge's issues
   then, as with `--apply`. The map stays the judge's,
   "would be opened"; the import run again maps them open.
-  `open` is capped per share (`acts.open.max`): past it, an item is not
-  opened (`act-cap`), and the import run again opens it.
+  Past `open`'s number a share (`acts.open.weigh-at`), the agent weighs:
+  an item it leaves with `later` is not opened (`left-for-later`), and
+  the import run again opens it.
 
 ## The map: every item to its issue, or why not
 
@@ -84,7 +85,7 @@ goes to:
 | `#n, already open` | an open issue held its text before the import (its marker), or the agent named it (`held`) |
 | `#n, closed` | a closed issue holds its text: not opened again |
 | would be opened | without `--apply` |
-| past the cap | not opened; the import run again opens it |
+| left for later | not opened, the role's why said; the import run again opens it |
 | done | the words that say so, quoted |
 | not an item | why |
 

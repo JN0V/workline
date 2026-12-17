@@ -32,7 +32,7 @@
 - **Why each needs it today**: sessions build workline under his
   account until V1 ([ADR-0078 §6](0078-the-course-to-v1-measure-first-unbridle-the-roles.md#6-the-line-stops-working-on-workline-until-v1)),
   and the policy never weighs a person's pull request
-  ([routine work](../merge-policy-routine.md)): 56 since 12-09, each
+  ([routine work](../engine/merge-policy.md#normal-routine-work-with-no-yes)): 56 since 12-09, each
   labelled.
 
 ## What the research found
@@ -59,7 +59,7 @@
     line, [#2894](https://github.com/JN0V/workline/issues/2894), to fix
     before the pin lists `contributor`.
 - **The developer's code already merges on it**
-  ([its page](../merge-policy-code.md)): that reading is now
+  ([its page](../engine/merge-policy.md#the-developers-code)): that reading is now
   `devmark.ReadReview`, shared.
 - **A guarded file**: `steer.Files` reads `CODEOWNERS` on the base
   (`n.steers`, `steersAny`); CI, workline's config, a gate's file and

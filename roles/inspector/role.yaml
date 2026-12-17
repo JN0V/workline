@@ -25,7 +25,7 @@ model:
 
 context:
   # Estimated tokens, 711 + 0.82 a character (#235): the findings asked a
-  # run (findings-max), each with the head's code around it (lines-around),
+  # run, each with the head's code around it (lines-around),
   # and the facets.
   # Past it, the task is read in parts, one answer on the whole: never refused.
   budget: 40000
@@ -35,9 +35,10 @@ duties:
 
 # The agent answers one triage per finding, never applied; what the engine
 # then proposes is the role's own: one comment on the merge request, the
-# record of what was triaged hidden in it. Never a patch, a label, nor a
+# record of what was triaged hidden in it; a note says what it left past
+# findings-weigh-at. Never a patch, a label, nor a
 # verdict: the gates' verdict is the line's.
-part-intentions: [triage]
+part-intentions: [triage, note]
 intentions: [comment, note]
 # A push landing before the triage is posted: the triage of the head it
 # judged is still posted, its record merged with the one the comment
@@ -48,9 +49,11 @@ on-moved-on: [comment]
 # them, said; the verdict is the same.
 
 settings:
-  # New findings asked a run, in the gates' order; the rest counted, said,
-  # asked at the next push. 0: every one.
-  findings-max: 20
+  # New findings a triage usually holds: past it, every one is still put
+  # to the agent, which triages first those that matter most and says
+  # which it left and why; those are asked at the next push. Nothing is
+  # cut on the number. 0: no number told.
+  findings-weigh-at: 20
   # Lines of the head's code shown above and below each finding, 0 to 50
   # expected: past 50, said and shown as set; below 0, said and read as 0.
   lines-around: 8

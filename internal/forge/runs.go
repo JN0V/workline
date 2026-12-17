@@ -47,17 +47,13 @@ type Run struct {
 // Going says whether the run is queued, waiting or running.
 func (r Run) Going() bool { return r.Status != "completed" }
 
-// RunsPages bounds a workflow's listing: past it, older runs are not
-// read, and a job whose last run is older is said due.
-const RunsPages = 5
-
 // Runs is a forge that lists its CI runs.
 type Runs interface {
 	// RunsGoing lists every run queued, waiting or running, of any
 	// workflow.
 	RunsGoing() ([]Run, error)
 	// RunsSince lists workflow's runs started at since or after, newest
-	// first, RunsPages pages at most.
+	// first, every page.
 	RunsSince(workflow string, since time.Time) ([]Run, error)
 }
 
@@ -83,7 +79,7 @@ const RunsWindow = 7 * 24 * time.Hour
 // window: a role's `runs` input.
 type Recent interface {
 	// RunsAfter lists the runs of every workflow started at since or
-	// after, newest first, RunsPages pages at most.
+	// after, newest first, every page.
 	RunsAfter(since time.Time) ([]Run, error)
 }
 
@@ -160,18 +156,18 @@ const goingLookBack = 24 * time.Hour
 
 // RunsGoing reads the runs created in the last day, of every workflow,
 // and keeps those not completed: requested, queued, waiting, pending or
-// in progress (#1761). One call when fewer than 100 (#1762), RunsPages
-// at most; read conditionally, the listing costs no quota when no run
+// in progress (#1761). One call when fewer than 100 (#1762), every page
+// read; read conditionally, the listing costs no quota when no run
 // changed.
 func (g *github) RunsGoing() ([]Run, error) {
-	all, err := g.runs("repos/{owner}/{repo}/actions/runs", time.Now().Add(-goingLookBack), `select(.status != "completed") | `)
+	all, err := g.runs("repos/{owner}/{repo}/actions/runs", time.Now().Add(-goingLookBack))
 	return slices.DeleteFunc(all, func(r Run) bool { return !r.Going() }), err
 }
 
 // RunsSince reads workflow's runs created since, page by page, until no
-// page follows or RunsPages are read.
+// page follows.
 func (g *github) RunsSince(workflow string, since time.Time) ([]Run, error) {
-	all, err := g.runs(fmt.Sprintf("repos/{owner}/{repo}/actions/workflows/%s/runs", url.PathEscape(workflow)), since, "")
+	all, err := g.runs(fmt.Sprintf("repos/{owner}/{repo}/actions/workflows/%s/runs", url.PathEscape(workflow)), since)
 	return slices.DeleteFunc(all, func(r Run) bool {
 		t, err := time.Parse(time.RFC3339, r.Started)
 		return err == nil && t.Before(since)
@@ -179,36 +175,71 @@ func (g *github) RunsSince(workflow string, since time.Time) ([]Run, error) {
 }
 
 // RunsAfter reads the runs of every workflow created since, page by
-// page, until no page follows or RunsPages are read.
+// page, until no page follows.
 func (g *github) RunsAfter(since time.Time) ([]Run, error) {
-	all, err := g.runs("repos/{owner}/{repo}/actions/runs", since, "")
+	all, err := g.runs("repos/{owner}/{repo}/actions/runs", since)
 	return slices.DeleteFunc(all, func(r Run) bool { return !started(r, since) }), err
 }
 
-// runs reads a listing of runs created since, filter applied. since is
-// asked to the hour before: the same address from one tick to the next
-// within the hour, whose answer is then kept (#1762); the caller keeps
-// those it needs.
-func (g *github) runs(endpoint string, since time.Time, filter string) ([]Run, error) {
+// runsSearchPages: GitHub serves at most 1,000 runs, ten pages of 100,
+// for a listing filtered by created.
+const runsSearchPages = 10
+
+// runs reads a listing of runs created since, every one. since is asked
+// to the hour before: the same address from one tick to the next within
+// the hour, whose answer is then kept (#1762); the caller keeps those it
+// needs. Where GitHub served all it serves for one listing, the older
+// runs are asked again in a window that ends at the oldest one read, a
+// run read twice kept once, until a window holds less; one whose oldest
+// run does not move is said, with what was read.
+func (g *github) runs(endpoint string, since time.Time) ([]Run, error) {
 	var all []Run
-	created := url.QueryEscape(">=" + since.UTC().Truncate(time.Hour).Format(time.RFC3339))
+	seen := map[int64]bool{}
+	from := since.UTC().Truncate(time.Hour).Format(time.RFC3339)
+	created := ">=" + from
 	sep := "?"
 	if strings.Contains(endpoint, "?") {
 		sep = "&"
 	}
-	for page := 1; page <= RunsPages; page++ {
-		out, next, err := g.listing(fmt.Sprintf("%s%sper_page=100&page=%d&created=%s", endpoint, sep, page, created), ".workflow_runs[] | "+filter+githubRunJQ)
-		if err != nil {
-			return nil, err
+	var upper time.Time
+	for {
+		var window []Run
+		full := false
+		for page := 1; page <= runsSearchPages; page++ {
+			out, next, err := g.listing(fmt.Sprintf("%s%sper_page=100&page=%d&created=%s", endpoint, sep, page, url.QueryEscape(created)), ".workflow_runs[] | "+githubRunJQ)
+			if err != nil {
+				return nil, err
+			}
+			runs, err := lines[Run](out)
+			if err != nil {
+				return nil, err
+			}
+			window = append(window, runs...)
+			if !next {
+				break
+			}
+			full = page == runsSearchPages
 		}
-		runs, err := lines[Run](out)
-		if err != nil {
-			return nil, err
+		var oldest time.Time
+		for _, r := range window {
+			if r.ID != 0 && seen[r.ID] {
+				continue
+			}
+			seen[r.ID] = true
+			all = append(all, r)
 		}
-		all = append(all, runs...)
-		if !next {
-			break
+		for _, r := range window {
+			if t, err := time.Parse(time.RFC3339, r.Created); err == nil && (oldest.IsZero() || t.Before(oldest)) {
+				oldest = t
+			}
 		}
+		if !full && len(window) < 100*runsSearchPages {
+			return all, nil
+		}
+		if oldest.IsZero() || (!upper.IsZero() && !oldest.Before(upper)) {
+			return all, fmt.Errorf("%d runs created since %s read, then GitHub served no more of one listing (created %s): the rest was not read", len(all), from, created)
+		}
+		upper = oldest
+		created = from + ".." + oldest.UTC().Format(time.RFC3339)
 	}
-	return all, nil
 }

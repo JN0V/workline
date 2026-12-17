@@ -265,7 +265,9 @@ measured:
    The author's words kept stay measured by the weekly evaluation.
 4. **A true finding the judge dropped, its defect still on `main`**, is
    opened as an issue, `needs-triage`, through the one way roles open
-   issues, at most 3 a week.
+   issues, each one: the sample bounds them.
+   *(Amended 2026-12-16: the owner decided a count never drops a true
+   defect; the cap of 3 a week is gone.)*
 
 ## Settled while building
 

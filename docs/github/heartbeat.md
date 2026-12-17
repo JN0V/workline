@@ -5,7 +5,8 @@ sources:
   - defaults/ci/github/workline-develop.yml#env.WORKLINE_VERSION
   - defaults/ci/github/workline-develop.yml#jobs.reconcile
   - internal/line/states/tick/tick.go#jobs
-checked: 3f432ab14
+  - internal/forge/runs.go
+checked: d2a94979c
 verified: agent:claude-code
 -->
 # No heartbeat: the tick starts the reconcile
@@ -18,7 +19,7 @@ flowchart LR
   sched["<b>the hourly schedule</b>"] -. "where no loop runs" .-> rec
 ```
 
-Until [#2420](https://github.com/JN0V/workline/issues/2420), each
+In earlier versions, each
 reconcile started the next one: a run named `workline develop
 heartbeat` waited the wait timer of the environment
 workline-heartbeat, then reconciled, and started another. That chain
@@ -33,8 +34,7 @@ spent a run every few minutes on its own, whatever the line's
   (`reconcile=true`). With `gap: 15` and a 180 s beat, a step that fell
   due and that no event started is found within 15 minutes and a beat.
 - **Where no loop runs**, the workflow's hourly schedule starts the
-  reconcile itself, as GitHub runs it: late, or not at all
-  ([research](../research/reliable-schedule.md)). Where the loop runs
+  reconcile itself, as GitHub runs it: late, or not at all. Where the loop runs
   too, the schedule's run keeps the line's gap: within
   `routing.timed.reconcile.gap` minutes of the last reconcile's end, it
   says so in its summary, reconciles nothing and cancels itself: a
@@ -45,13 +45,12 @@ spent a run every few minutes on its own, whatever the line's
   one: a label starts its issue's own step.
 - **The branch's head**: the `reconcile` job checks out the branch as
   it starts, so a fix to `.workline/config.yaml` merged while its run
-  queued acts on it ([#898](https://github.com/JN0V/workline/issues/898)).
+  queued acts on it.
   The workflow file's own steps stay those of the commit the run started
-  on, and so does its engine: the release `WORKLINE_VERSION` pins
-  ([ADR-0071](../adr/0071-the-line-runs-a-pinned-release-tried-on-a-copy.md#1-the-line-runs-a-pinned-release)).
+  on, and so does its engine: the release `WORKLINE_VERSION` pins.
 - **When it last ran**: read from the workflow's runs named `workline
-  develop reconcile`, the tick's and the schedule's, newest first, one
-  call a page of 100, 5 pages at most each.
+  develop reconcile`, the tick's and the schedule's, newest first,
+  every page.
 
 ## Upgrading
 

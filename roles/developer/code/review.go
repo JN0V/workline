@@ -8,7 +8,8 @@ package developer
 // findings that block and the Important ones are asked; nits are said, not
 // asked. Its fix is held to the issue's bounds and proven on the project's
 // tests, then pushed on its branch. At round three, a finding still there
-// loads the shared five whys skill; past the last round, a person takes
+// offers the shared five whys skill, its agent weighing whether its root
+// cause was missed; past the last round, a person takes
 // the pull request. Each round is kept in the record, for the next run and
 // the auditor (ADR-0046).
 
@@ -711,7 +712,9 @@ func roundTask(r round, is forge.Issue, b Bounds, s Settings, test string, testE
 		t.WriteString(warnsAnswer)
 	}
 	if r.FiveWhys {
-		t.WriteString("\n**The five whys**: a finding is still there at this round. First run the five whys skill below on it; give the analysis as its own `note`, and fix the root cause it names. Its form helps the next reader; your fix is kept whatever its form.\n")
+		t.WriteString("\n**The five whys, if they help**: a finding is still there at this round, the third. Weigh whether its root cause was missed. " +
+			"If so, run the five whys skill below on it, give the analysis as its own `note` opening with `Five whys`, and fix the root cause it names; its form helps the next reader, your fix is kept whatever its form. " +
+			"If not, say why in the finding's `note`, one line, and fix it as you judge.\n")
 	}
 	return t.String()
 }
@@ -883,8 +886,9 @@ func reviewPost(runDir, repo string, s Settings) int {
 	u := used(runDir)
 	unreached := strings.HasPrefix(u.failed, agent.ErrUnavailable.Error()) && u.Tokens == 0 && u.Cached == 0 && u.mostTurns <= 1 && len(u.Tools) == 0 &&
 		len(notes) == 0 && len(analyses) == 0
-	// The five whys are asked, never a reason to drop the round's fix
-	// (the audit's B9): what came is posted, its form's slips warned.
+	// The five whys are offered, never required nor a reason to drop the
+	// round's fix (the audit's B9): what came is posted, its form's slips
+	// warned; none given is the agent's judgement, said.
 	analysis, whysSaid := fiveWhysPosted(r.FiveWhys && !unreached, analyses)
 	// Its worktree's diff from its branch's head, held as an issue run's.
 	base := r.At
@@ -939,13 +943,13 @@ func reviewPost(runDir, repo string, s Settings) int {
 			Findings: []verdict.Finding{{Rule: "round-not-run", Level: "warn", Where: where,
 				Message: fmt.Sprintf("its agent could not be reached (%s), spent nothing and changed nothing: no round counted, said on the pull request; the next run asks the findings again", u.failed)}}})
 	}
-	if r.FiveWhys && unreached { // it changed something before it failed: its change kept, the whys missing said
+	if r.FiveWhys && unreached { // it changed something before it failed: its change kept, no whys given said
 		_, whysSaid = fiveWhysPosted(true, nil)
 	}
 	for _, w := range whysSaid {
-		v.Findings = append(v.Findings, verdict.Finding{Rule: w.rule, Level: "warn", Where: where, Message: w.msg})
+		v.Findings = append(v.Findings, verdict.Finding{Rule: w.rule, Level: w.level, Where: where, Message: w.msg})
 	}
-	this := devmark.Round{N: num, Asked: texts(r.Asked), Heard: len(r.Heard), Nits: r.Nits, Whys: r.FiveWhys}
+	this := devmark.Round{N: num, Asked: texts(r.Asked), Heard: len(r.Heard), Nits: r.Nits, Whys: analysis != ""}
 	a.Refused = append(a.Refused, refused...)
 	if r.Back {
 		a.Widen.Back = true
@@ -1078,10 +1082,10 @@ func reviewPost(runDir, repo string, s Settings) int {
 	case r.KeptRead:
 		a.Widen.Kept = r.Kept // the tester's answers read: one more is news
 	}
-	if r.FiveWhys {
+	if this.Whys {
 		v.Summary += ", the five whys with it"
 	}
-	a.Round, a.Whys = n, a.Whys || r.FiveWhys
+	a.Round, a.Whys = n, a.Whys || r.FiveWhys // offered once
 	a.ReviewRuns = max(a.ReviewRuns, r.Runs)
 	if r.ReviewAt != "" {
 		a.ReviewAt = r.ReviewAt
@@ -1455,12 +1459,13 @@ func stallPre(runDir string, f forge.Forge, kept forge.Kept, repo string, mr for
 	return writeIntents(runDir, "fallback.yaml", []intent.Intention{{Kind: "comment", Value: body}}), true
 }
 
-// whySaid is a slip of the five whys, warned in the round's verdict.
-type whySaid struct{ rule, msg string }
+// whySaid is what the round's verdict says of the five whys: a slip of
+// their form, warned; none given, the agent's judgement, said as info.
+type whySaid struct{ rule, level, msg string }
 
-// fiveWhysPosted is the five whys a round posts when due: each analysis
-// its agent gave, as the skill's form reads it, else as it came, fenced;
-// none given, none, said. Their form is asked, never a reason to drop the
+// fiveWhysPosted is the five whys a round posts when offered: each
+// analysis its agent gave, as the skill's form reads it, else as it
+// came, fenced; none given, none, said. Their form is asked, never a reason to drop the
 // round's fix (https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/hard-rules-audit-2026-12/developer-rules.md,
 // B9).
 func fiveWhysPosted(due bool, analyses []string) (string, []whySaid) {
@@ -1468,7 +1473,7 @@ func fiveWhysPosted(due bool, analyses []string) (string, []whySaid) {
 		return "", nil
 	}
 	if len(analyses) == 0 {
-		return "", []whySaid{{"five-whys-missing", "a finding is still there at round three, and its agent gave no five whys (a `note` opening with `Five whys`, as the skill says): its fix kept all the same, the round counted"}}
+		return "", []whySaid{{"five-whys-not-given", "info", "a finding is still there at round three; the five whys were offered and its agent gave none, its notes saying what it judged: its fix kept, the round counted"}}
 	}
 	var out []string
 	var said []whySaid
@@ -1477,15 +1482,15 @@ func fiveWhysPosted(due bool, analyses []string) (string, []whySaid) {
 		if err == nil {
 			out = append(out, w.Markdown())
 			for _, p := range w.Past { // a size is no form: read, posted, said
-				said = append(said, whySaid{"five-whys-long", "its five whys read as written and posted, its fix kept: " + p})
+				said = append(said, whySaid{"five-whys-long", "warn", "its five whys read as written and posted, its fix kept: " + p})
 			}
 			continue
 		}
-		said = append(said, whySaid{"five-whys-unreadable", "its five whys do not follow the skill's form (" + err.Error() + "): posted as they came, its fix kept"})
+		said = append(said, whySaid{"five-whys-unreadable", "warn", "its five whys do not follow the skill's form (" + err.Error() + "): posted as they came, its fix kept"})
 		out = append(out, "**Five whys**, as its agent wrote them:\n\n"+quoted(t))
 	}
 	if len(analyses) > 1 {
-		said = append(said, whySaid{"five-whys-several", fmt.Sprintf("%d five whys given, one asked: each posted", len(analyses))})
+		said = append(said, whySaid{"five-whys-several", "warn", fmt.Sprintf("%d five whys given, one asked: each posted", len(analyses))})
 	}
 	return strings.Join(out, "\n"), said
 }

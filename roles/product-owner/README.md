@@ -80,8 +80,11 @@ build, between the need a person states and the result they accept.
 | it should not exist | close it | never reopens it |
 
 - **Silence is never a yes** to close, merge or release. Past
-  `proposals-max` issues waiting, the role reads only those you
-  commented on, and labels no more: the next wait for room.
+  `proposals-weigh-at` issues waiting on you, the role still reads every
+  issue and proposes only what it judges you must decide now.
+- **A number is where it weighs, never a wall**: past an act's number in
+  a run, it does what matters most, and leaves the rest for a later run
+  or asks you, its reason said.
 - **A question you leave unanswered** waits for you at `cautious`, the
   default; at `normal`, past 24 h, the role writes its assumption on
   the issue for you to correct ([how long it waits](docs/settings.md#how-long-a-question-waits)).
@@ -97,7 +100,7 @@ build, between the need a person states and the result they accept.
   never brings an issue back.
 - Accepting many issues from the list is quick: read what you accept.
 - **The same label on a pull request** is a yes to merge it, where the
-  project sets a [merge policy](../../docs/merge-policy.md).
+  project sets a [merge policy](../../docs/engine/merge-policy.md).
 
 ## Alone or proposed
 
@@ -148,8 +151,9 @@ At every level:
   ([how](docs/writing.md#each-thing-said-once)).
 - **Undone by you** (`workline:ready` taken off or put back, a closing
   reopened…):
-  that kind is proposed on that issue from then on; undone `undone-max`
-  times across the issues, on every issue.
+  that kind is proposed on that issue from then on; undone
+  `undone-weigh-at` times across the issues, the role weighs each act of
+  that kind and asks you where it judges you should decide.
 
 ## Settings
 
@@ -161,8 +165,8 @@ acts: [docs/settings.md](docs/settings.md).
 |---|---|---|
 | `autonomy` | the project's `autonomy`, else `cautious` | `cautious` proposes; `normal` completes and readies alone; `enterprising` does more a run |
 | `issues-per-run` | `8` | issues read a run |
-| `proposals-max` | `10` | issues waiting on you before the role slows down |
-| `undone-max` | `3` | acts of a kind undone before it is proposed everywhere |
+| `proposals-weigh-at` | `10` | issues waiting on you past which the role weighs each new proposal |
+| `undone-weigh-at` | `3` | acts of a kind undone past which the role weighs each act of it |
 | `untestable-label` | unset | a label for issues the line cannot test (needing real hardware, say): one carrying it is never moved to ready, the run says why, and it is not offered next, though `workline:ready`; remove the label and it goes on as any other. Unset, nothing changes |
 
 ```yaml

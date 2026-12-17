@@ -21,7 +21,7 @@ Part of [workline on GitHub Actions](../ci-github.md): each job's rights, its lo
 - **The jobs that write**: `apply`, `follow` and each pair's second job
   ([the jobs that write](write-jobs.md)).
 - **On a merge queue's group** (`merge_group`): what `gates`, `propose`
-  and `queue` do there ([a merge queue](../merge-queue.md#github-a-merge-queue)).
+  and `queue` do there ([a merge queue](../engine/merge-policy.md#github-a-merge-queue)).
 - **The loop** (`workline-loop.yml`): `actions: write`, to start what
   `workline tick` lists and its own successor; contents, issues and pull
   requests read; no agent, no App token ([the loop](../tick.md#the-github-loop)).

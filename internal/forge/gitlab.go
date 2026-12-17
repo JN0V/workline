@@ -538,9 +538,10 @@ func (g *gitlab) issues(state string, filters ...string) ([]Issue, error) {
 }
 
 // children reads each open issue's tasks, open or closed, in the work
-// items' hierarchy, in one GraphQL query a page of a hundred (ADR-0029).
-// A GitLab that answers it with errors — an instance without work items —
-// has none: a parent's body lists its children.
+// items' hierarchy, in one GraphQL query a page of a hundred (ADR-0029);
+// an issue with more than a hundred has the rest read on its own, page
+// by page. A GitLab that answers it with errors — an instance without
+// work items — has none: a parent's body lists its children.
 func (g *gitlab) children() (map[int][]int, error) {
 	out := map[int][]int{}
 	after := ""
@@ -551,20 +552,10 @@ func (g *gitlab) children() (map[int][]int, error) {
 					Nodes []struct {
 						IID     string `json:"iid"`
 						Widgets []struct {
-							Children *struct {
-								Nodes []struct {
-									IID string `json:"iid"`
-								} `json:"nodes"`
-								PageInfo struct {
-									HasNextPage bool `json:"hasNextPage"`
-								} `json:"pageInfo"`
-							} `json:"children"`
+							Children *iidPage `json:"children"`
 						} `json:"widgets"`
 					} `json:"nodes"`
-					PageInfo struct {
-						HasNextPage bool   `json:"hasNextPage"`
-						EndCursor   string `json:"endCursor"`
-					} `json:"pageInfo"`
+					PageInfo pageInfo `json:"pageInfo"`
 				} `json:"workItems"`
 			} `json:"project"`
 		}
@@ -572,7 +563,7 @@ func (g *gitlab) children() (map[int][]int, error) {
 		if after != "" {
 			vars["after"] = after
 		}
-		ok, err := g.graphql(`query($p: ID!, $after: String) { project(fullPath: $p) { workItems(state: opened, first: 100, after: $after) { nodes { iid widgets { ... on WorkItemWidgetHierarchy { children(first: 100) { nodes { iid } pageInfo { hasNextPage } } } } } pageInfo { hasNextPage endCursor } } } }`, vars, &v)
+		ok, err := g.graphql(`query($p: ID!, $after: String) { project(fullPath: $p) { workItems(state: opened, first: 100, after: $after) { nodes { iid widgets { ... on WorkItemWidgetHierarchy { children(first: 100) { nodes { iid } pageInfo { hasNextPage endCursor } } } } } pageInfo { hasNextPage endCursor } } } }`, vars, &v)
 		if err != nil || !ok {
 			return out, err
 		}
@@ -582,13 +573,34 @@ func (g *gitlab) children() (map[int][]int, error) {
 				if w.Children == nil {
 					continue
 				}
-				if w.Children.PageInfo.HasNextPage {
-					return out, fmt.Errorf("#%d has more than 100 tasks: GitLab's children are read a hundred at most", id)
-				}
-				for _, c := range w.Children.Nodes {
-					if cid, err := strconv.Atoi(c.IID); err == nil {
-						out[id] = append(out[id], cid)
+				out[id] = append(out[id], w.Children.iids()...)
+				rest, err := g.iidsAfter(childrenAfter, id, len(w.Children.Nodes), w.Children.PageInfo, func(data []byte) (iidPage, error) {
+					var v struct {
+						Project struct {
+							WorkItems struct {
+								Nodes []struct {
+									Widgets []struct {
+										Children *iidPage `json:"children"`
+									} `json:"widgets"`
+								} `json:"nodes"`
+							} `json:"workItems"`
+						} `json:"project"`
 					}
+					if err := decode(data, &v); err != nil {
+						return iidPage{}, err
+					}
+					for _, n := range v.Project.WorkItems.Nodes {
+						for _, w := range n.Widgets {
+							if w.Children != nil {
+								return *w.Children, nil
+							}
+						}
+					}
+					return iidPage{}, nil
+				})
+				out[id] = append(out[id], rest...)
+				if err != nil {
+					return out, err
 				}
 			}
 		}
@@ -597,6 +609,61 @@ func (g *gitlab) children() (map[int][]int, error) {
 		}
 		after = v.Project.WorkItems.PageInfo.EndCursor
 	}
+}
+
+// childrenAfter asks a work item's tasks past $after, a hundred a page.
+const childrenAfter = `query($p: ID!, $iid: String!, $after: String) { project(fullPath: $p) { workItems(iid: $iid, first: 1) { nodes { widgets { ... on WorkItemWidgetHierarchy { children(first: 100, after: $after) { nodes { iid } pageInfo { hasNextPage endCursor } } } } } } } }`
+
+// pageInfo is where a GraphQL page stopped: whether one follows, and
+// the cursor to ask it after.
+type pageInfo struct {
+	HasNextPage bool   `json:"hasNextPage"`
+	EndCursor   string `json:"endCursor"`
+}
+
+// iidPage is a page of a GraphQL connection of issues or work items.
+type iidPage struct {
+	Nodes []struct {
+		IID string `json:"iid"`
+	} `json:"nodes"`
+	PageInfo pageInfo `json:"pageInfo"`
+}
+
+// iids are the page's iids, as numbers.
+func (p iidPage) iids() []int {
+	var all []int
+	for _, n := range p.Nodes {
+		if id, err := strconv.Atoi(n.IID); err == nil {
+			all = append(all, id)
+		}
+	}
+	return all
+}
+
+// iidsAfter reads the rest of item iid's connection, from where a page
+// stopped to its last page, read of it already: query asks it with $p,
+// $iid and $after, pick finds it in the answer. A GitLab that answers no
+// page more is no list ended: it is said, with how many were read, the
+// rest unread.
+func (g *gitlab) iidsAfter(query string, iid, read int, from pageInfo, pick func([]byte) (iidPage, error)) ([]int, error) {
+	var all []int
+	for at := from; at.HasNextPage; {
+		var data json.RawMessage
+		ok, err := g.graphql(query, map[string]any{"p": g.projectPath(), "iid": strconv.Itoa(iid), "after": at.EndCursor}, &data)
+		if err == nil && !ok {
+			err = fmt.Errorf("%w: GitLab answered no page past the first %d of #%d's list: the rest is not read", ErrUnreachable, read+len(all), iid)
+		}
+		if err != nil {
+			return all, err
+		}
+		page, err := pick(data)
+		if err != nil {
+			return all, err
+		}
+		all = append(all, page.iids()...)
+		at = page.PageInfo
+	}
+	return all, nil
 }
 
 // Closers reads what closed the issue last, from its state events: a
@@ -662,9 +729,10 @@ func (g *gitlab) Closers(id int) ([]Closer, error) {
 
 // blockedBy reads what each open issue waits on in GitLab's is_blocked_by
 // links, in one GraphQL query a page of a hundred: empty on Free, where the
-// links are not available (ADR-0028). A GitLab that answers the query
-// with errors — an instance without the field — has none: the bodies say
-// what an issue waits on.
+// links are not available (ADR-0028); an issue waiting on more than a
+// hundred has the rest read on its own, page by page. A GitLab that
+// answers the query with errors — an instance without the field — has
+// none: the bodies say what an issue waits on.
 func (g *gitlab) blockedBy() (map[int][]int, error) {
 	out := map[int][]int{}
 	after := ""
@@ -673,20 +741,10 @@ func (g *gitlab) blockedBy() (map[int][]int, error) {
 			Project struct {
 				Issues struct {
 					Nodes []struct {
-						IID             string `json:"iid"`
-						BlockedByIssues struct {
-							Nodes []struct {
-								IID string `json:"iid"`
-							} `json:"nodes"`
-							PageInfo struct {
-								HasNextPage bool `json:"hasNextPage"`
-							} `json:"pageInfo"`
-						} `json:"blockedByIssues"`
+						IID             string  `json:"iid"`
+						BlockedByIssues iidPage `json:"blockedByIssues"`
 					} `json:"nodes"`
-					PageInfo struct {
-						HasNextPage bool   `json:"hasNextPage"`
-						EndCursor   string `json:"endCursor"`
-					} `json:"pageInfo"`
+					PageInfo pageInfo `json:"pageInfo"`
 				} `json:"issues"`
 			} `json:"project"`
 		}
@@ -694,20 +752,28 @@ func (g *gitlab) blockedBy() (map[int][]int, error) {
 		if after != "" {
 			vars["after"] = after
 		}
-		ok, err := g.graphql(`query($p: ID!, $after: String) { project(fullPath: $p) { issues(state: opened, first: 100, after: $after) { nodes { iid blockedByIssues(first: 100) { nodes { iid } pageInfo { hasNextPage } } } pageInfo { hasNextPage endCursor } } } }`, vars, &v)
+		ok, err := g.graphql(`query($p: ID!, $after: String) { project(fullPath: $p) { issues(state: opened, first: 100, after: $after) { nodes { iid blockedByIssues(first: 100) { nodes { iid } pageInfo { hasNextPage endCursor } } } pageInfo { hasNextPage endCursor } } } }`, vars, &v)
 		if err != nil || !ok {
 			return out, err
 		}
 		for _, n := range v.Project.Issues.Nodes {
 			id, _ := strconv.Atoi(n.IID)
-			if n.BlockedByIssues.PageInfo.HasNextPage {
-				// Never an issue offered first for blockers left unread.
-				return out, fmt.Errorf("#%d waits on more than 100 issues: GitLab's blockers are read a hundred at most", id)
-			}
-			for _, b := range n.BlockedByIssues.Nodes {
-				if bid, err := strconv.Atoi(b.IID); err == nil {
-					out[id] = append(out[id], bid)
+			out[id] = append(out[id], n.BlockedByIssues.iids()...)
+			rest, err := g.iidsAfter(blockersAfter, id, len(n.BlockedByIssues.Nodes), n.BlockedByIssues.PageInfo, func(data []byte) (iidPage, error) {
+				var v struct {
+					Project struct {
+						Issue struct {
+							BlockedByIssues iidPage `json:"blockedByIssues"`
+						} `json:"issue"`
+					} `json:"project"`
 				}
+				err := decode(data, &v)
+				return v.Project.Issue.BlockedByIssues, err
+			})
+			out[id] = append(out[id], rest...)
+			if err != nil {
+				// Never an issue offered first for blockers left unread.
+				return out, err
 			}
 		}
 		if !v.Project.Issues.PageInfo.HasNextPage {
@@ -717,23 +783,26 @@ func (g *gitlab) blockedBy() (map[int][]int, error) {
 	}
 }
 
+// blockersAfter asks what an issue waits on past $after, a hundred a page.
+const blockersAfter = `query($p: ID!, $iid: String!, $after: String) { project(fullPath: $p) { issue(iid: $iid) { blockedByIssues(first: 100, after: $after) { nodes { iid } pageInfo { hasNextPage endCursor } } } } }`
+
 // AddBlocker links id to blocker as is_blocked_by, one already there left.
 // GitLab Free refuses the link type (403, "not available for current
 // license"), as an instance without links does (404): false, and the body
 // says it instead (ADR-0028).
 func (g *gitlab) AddBlocker(id, blocker int) (bool, error) {
-	out, err := g.api(path(Target{Kind: "issue", ID: id}) + "/links")
+	out, err := g.api("--paginate", path(Target{Kind: "issue", ID: id})+"/links?per_page=100")
 	if errors.Is(err, errNotFound) {
 		return false, nil
 	}
 	if err != nil {
 		return false, err
 	}
-	var links []struct {
+	links, err := pages[struct {
 		IID  int    `json:"iid"`
 		Type string `json:"link_type"`
-	}
-	if err := decode(out, &links); err != nil {
+	}](out)
+	if err != nil {
 		return false, err
 	}
 	for _, l := range links {
@@ -755,19 +824,19 @@ func (g *gitlab) AddBlocker(id, blocker int) (bool, error) {
 // RemoveBlocker deletes id's is_blocked_by link to blocker; one not
 // there, or an instance without links, is left.
 func (g *gitlab) RemoveBlocker(id, blocker int) error {
-	out, err := g.api(path(Target{Kind: "issue", ID: id}) + "/links")
+	out, err := g.api("--paginate", path(Target{Kind: "issue", ID: id})+"/links?per_page=100")
 	if errors.Is(err, errNotFound) {
 		return nil
 	}
 	if err != nil {
 		return err
 	}
-	var links []struct {
+	links, err := pages[struct {
 		IID  int    `json:"iid"`
 		Type string `json:"link_type"`
 		Link int    `json:"issue_link_id"`
-	}
-	if err := decode(out, &links); err != nil {
+	}](out)
+	if err != nil {
 		return err
 	}
 	for _, l := range links {
@@ -1240,24 +1309,38 @@ func (g *gitlab) Label(t Target, add, remove []string) error {
 	return err
 }
 
-func (g *gitlab) OpenIssue(title, body, marker string) (int, error) {
-	out, err := g.api("projects/:id/issues?state=opened&in=title&per_page=100&search=" + url.QueryEscape(title))
+// titled is the open issue titled title, 0 for none: GitLab's search
+// matches the words of a title, every page of it read for the one whose
+// title is title.
+func (g *gitlab) titled(title string) (int, error) {
+	out, err := g.api("--paginate", "projects/:id/issues?state=opened&in=title&per_page=100&search="+url.QueryEscape(title))
 	if err != nil {
 		return 0, err
 	}
-	var found []struct {
+	found, err := pages[struct {
 		IID   int    `json:"iid"`
 		Title string `json:"title"`
-	}
-	if err := decode(out, &found); err != nil {
+	}](out)
+	if err != nil {
 		return 0, err
 	}
 	for _, f := range found {
 		if f.Title == title {
-			return f.IID, g.Comment(Target{Kind: "issue", ID: f.IID}, body, marker)
+			return f.IID, nil
 		}
 	}
-	out, err = g.api("-X", "POST", "projects/:id/issues", "-f", "title="+title, "-f", "description="+body+"\n\n"+marker)
+	return 0, nil
+}
+
+func (g *gitlab) OpenIssue(title, body, marker string) (int, error) {
+	id, err := g.titled(title)
+	if err != nil {
+		return 0, err
+	}
+	if id != 0 {
+		return id, g.Comment(Target{Kind: "issue", ID: id}, body, marker)
+	}
+	out, err := g.api("-X", "POST", "projects/:id/issues", "-f", "title="+title, "-f", "description="+body+"\n\n"+marker)
 	if err != nil {
 		return 0, err
 	}
@@ -1566,27 +1649,18 @@ func (g *gitlab) isBot(id int) (bool, error) {
 }
 
 func (g *gitlab) KeepIssue(title, body string, create bool) (int, error) {
-	out, err := g.api("projects/:id/issues?state=opened&in=title&per_page=100&search=" + url.QueryEscape(title))
+	id, err := g.titled(title)
 	if err != nil {
 		return 0, err
 	}
-	var found []struct {
-		IID   int    `json:"iid"`
-		Title string `json:"title"`
-	}
-	if err := decode(out, &found); err != nil {
-		return 0, err
-	}
-	for _, f := range found {
-		if f.Title == title {
-			_, err := g.api("-X", "PUT", fmt.Sprintf("projects/:id/issues/%d", f.IID), "-f", "description="+body)
-			return f.IID, err
-		}
+	if id != 0 {
+		_, err := g.api("-X", "PUT", fmt.Sprintf("projects/:id/issues/%d", id), "-f", "description="+body)
+		return id, err
 	}
 	if !create {
 		return 0, nil
 	}
-	out, err = g.api("-X", "POST", "projects/:id/issues", "-f", "title="+title, "-f", "description="+body)
+	out, err := g.api("-X", "POST", "projects/:id/issues", "-f", "title="+title, "-f", "description="+body)
 	if err != nil {
 		return 0, err
 	}
