@@ -852,6 +852,14 @@ code writes.
 - **Not chosen**: the forge's list of a pull request's files: a call per
   forge to write and keep, where git says the same on each.
 
+## Amendment (2026-12-04): the job token's hour is 5,000 calls
+
+Measured on 2026-11-30 ([#2512](https://github.com/JN0V/workline/issues/2512)):
+this repository's job token has 5,000 core REST calls an hour, observed;
+GitHub documents 1,000, the GraphQL points apart. The 2026-11-02
+amendment's "2 % of the hour's 1,000" is kept as written: of 5,000,
+its about 20 calls are under 1 %.
+
 [ADR-0024]: 0024-obsolete-is-announced-then-closed-on-silence-and-a-second-judge.md
 [ADR-0028]: 0028-an-issue-names-what-it-waits-on.md
 [#752]: https://github.com/JN0V/workline/issues/752
