@@ -5,7 +5,7 @@ about: >
   agent's word, not a fact (principle 15): not asked again past the
   proof it cost, never a block. The Draft opens, the miss said as a
   warning, the scenario listed not declared, in the Draft and its
-  record, for the reviewer's tests lens.
+  record, for the person who accepts the pull request that builds it.
 given:
   env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested
@@ -32,5 +32,6 @@ expect:
       - id: 1
         branch: workline/tester/issue-3
         draft: true
-        body-contains: ["| Two by three | `tests.test_mul_case_a` |", "**Not proven**", "- By zero: not declared: `tests.test_mul_nowhere`, declared for this scenario, is none of the new tests"]
+        body-contains: ["| Two by three | `tests.test_mul_case_a` |", "**Not proven**", "- By zero: not declared: `tests.test_mul_nowhere`, declared for this scenario, is none of the new tests", "The pull request that builds it lists them: the person who accepts that pull request weighs each."]
+        body-lacks: ["lens"]
         comment-contains: ['"scenario":"By zero","why":"not declared: `tests.test_mul_nowhere`']
