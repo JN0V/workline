@@ -9,13 +9,20 @@ package developer
 
 import (
 	"fmt"
+	"path"
+	"path/filepath"
+	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/JN0V/workline/internal/line/issue/devmark"
 	"github.com/JN0V/workline/internal/line/issue/testmark"
 
+	"github.com/JN0V/workline/internal/base/count"
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/intent"
+	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/checks/commitmsg"
 	"github.com/JN0V/workline/internal/checks/testdef"
@@ -134,6 +141,9 @@ type atHead struct {
 	Tries  []string
 	Words  bool
 	Checks string
+	// Size: its change past its Scope's estimate, in one sentence
+	// (sized); "" within it, or with no estimate.
+	Size string
 }
 
 // describe is its pull request's body at head h: the issue it closes, or
@@ -180,6 +190,9 @@ func describe(a devmark.Act, ready bool, sub Subjects, h atHead, left []string, 
 	}
 	if len(a.Code) > 0 {
 		fmt.Fprintf(&b, "- Code: %s.\n", files(a.Code))
+	}
+	if h.Size != "" {
+		fmt.Fprintf(&b, "- Its size: %s.\n", h.Size)
 	}
 	if len(a.Tests) > 0 {
 		fmt.Fprintf(&b, "- Tests, in a commit apart: %s.\n", files(a.Tests))
@@ -485,4 +498,101 @@ func described(runDir, repo string, b Bounds, r round, a devmark.Act, n int, pus
 	desc := withPerson(describe(a, isReady(a), Subjects{Note: sub.Note}, h, a.Left), a, r.Description)
 	mr["body"], mr["describe"] = desc, true
 	return a.Written(desc)
+}
+
+// estimateWords is a size as the product owner writes it in a Scope,
+// "about N lines", a few words between allowed ("about 200 lines of
+// non-test Go", "about 50 new lines").
+var estimateWords = regexp.MustCompile(`(?i)\babout\s+([0-9][0-9,]*)\s+(?:[a-z-]+\s+){0,2}?lines\b`)
+
+// estimateIn is the lines of code, tests apart, a Scope estimates: the
+// first size it gives (estimateWords); 0 for none, nothing measured.
+func estimateIn(scope string) int {
+	m := estimateWords.FindStringSubmatch(scope)
+	if m == nil {
+		return 0
+	}
+	n, _ := strconv.Atoi(strings.ReplaceAll(m[1], ",", ""))
+	return n
+}
+
+// patchStats is git's count of the lines a patch adds and removes, by
+// file: a diff read as the applier reads it (numstats); a file written
+// whole, against its blob at base in repo, none there for a new file. A
+// patch git does not read counts none: it is refused at apply.
+func patchStats(repo, base string, v any) []stat {
+	if diff, ok := v.(string); ok {
+		stats, _ := numstats(intent.NormalizeDiff(diff))
+		return stats
+	}
+	m, _ := v.(map[string]any)
+	file, _ := m["file"].(string)
+	content, written := m["content"].(string)
+	if file == "" || !written {
+		return nil
+	}
+	blob, err := gitcmd.Cmd{Dir: repo, Args: []string{"hash-object", "-w", "--stdin"}, Stdin: strings.NewReader(content)}.Output()
+	if err != nil {
+		return nil
+	}
+	old := base + ":" + path.Clean(file)
+	if _, err := (gitcmd.Cmd{Dir: repo, Args: []string{"cat-file", "-e", old}}).Output(); err != nil {
+		n := 0 // a new file: its lines all added
+		for range strings.Lines(content) {
+			n++
+		}
+		return []stat{{file: file, lines: n}}
+	}
+	out, err := gitcmd.Cmd{Dir: repo, Args: []string{"diff", "--numstat", old, strings.TrimSpace(blob)}}.Output()
+	if err != nil {
+		return nil
+	}
+	f := strings.Fields(out)
+	if len(f) < 2 {
+		return nil
+	}
+	added, _ := strconv.Atoi(f[0])
+	removed, _ := strconv.Atoi(f[1])
+	return []stat{{file: file, lines: added + removed}}
+}
+
+// estimateCount is a Scope's estimate as a count: an indicator in lines
+// of code, tests apart, its far the default. Its value is the issue's,
+// not a setting: who wrote the Scope set it.
+var estimateCount = count.Decl{Name: "estimate", Kind: count.Indicator, Unit: "non-test lines",
+	Past: "said on the pull request, delivered whole; far past, the product owner is asked whether the target was misread or the estimate wrong"}
+
+// estimateSetBy is who sets a Scope's estimate.
+const estimateSetBy = "the product owner, in the issue's Scope"
+
+// sized checks its change's code against the Scope's estimate: the lines
+// its patches add and remove in files that are not tests, by the
+// project's one definition of a test file. Past it, said in one sentence
+// (count.Overrun.Finding), the change kept whole, guess its agent's note
+// read as its reason; far past, the product owner is asked, its question
+// written in the run's out/ for the line (count.Overrun.Ask). No
+// estimate, or within it: nothing said.
+func sized(runDir, repo, base, where string, estimate int, patches []intent.Intention, def testdef.Def, guess string) (string, *verdict.Finding, error) {
+	lines := 0
+	for _, p := range patches {
+		for _, st := range patchStats(repo, base, p.Value) {
+			if !def.Test(path.Clean(st.file)) {
+				lines += st.lines
+			}
+		}
+	}
+	o, past := estimateCount.Over(estimate, lines)
+	if !past {
+		return "", nil, nil
+	}
+	guess, _, _ = strings.Cut(strings.TrimSpace(guess), "\n")
+	asks := ""
+	if o.Level == count.FarPast {
+		asks = "the product owner is asked whether the target was misread or the estimate wrong"
+		if err := o.Ask(filepath.Join(runDir, "out"), estimateSetBy, guess); err != nil {
+			return "", nil, err
+		}
+	}
+	f := o.Finding("estimate-past", where, count.Kept(guess), asks)
+	return f.Message, &f, nil
 }

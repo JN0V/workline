@@ -53,6 +53,10 @@ Before your last message, read your work as the owner will:
   A file the change needs that only a person changes, you write all
   the same: it is never applied, its diff is posted for a person. A
   file the issue names only as context, you leave.
+- A size the Scope gives, "about N lines", is an estimate, never a
+  cap: deliver the whole change. Far past it, more than twice it, end
+  with one note on the issue, as the task says: your guess, the target
+  misread or the estimate wrong, and why. The product owner reads it.
 - A try you ran yourself (a command the issue names, a use by hand)
   you list in `.workline/tried.yaml`, as the task says, with what it
   showed. A try the issue asks that you could not run (on a trial

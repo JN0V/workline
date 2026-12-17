@@ -1,0 +1,14 @@
+# The developer's agent writing #3's mul in lib.sh with four helpers
+# beside it, five lines of code, and its guess on its size in its note.
+- patch:
+    file: lib.sh
+    content: |
+      add() { echo $(($1 + $2)); }
+      mul() { echo $(($1 * $2)); }
+      square() { mul "$1" "$1"; }
+      cube() { mul "$1" "$(square "$1")"; }
+      twice() { add "$1" "$1"; }
+      thrice() { add "$1" "$(twice "$1")"; }
+- note:
+    issue: 3
+    body: "The estimate was wrong, I think: mul alone is one line, but the Validation asks for squares and cubes too."

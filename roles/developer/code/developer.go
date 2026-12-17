@@ -633,7 +633,21 @@ func claimLabel(a devmark.Act, s Settings) intent.Intention {
 func taskText(is forge.Issue, b Bounds, test string, testErr error, s Settings) string {
 	return question(is, b, test, testErr, s) +
 		"Its diff is your code. Write its pull request's summary, the words after `" + head(b) + "`, in the file `" + SubjectFile + "`: one line, what the change does, " +
-		fmt.Sprint(forge.TitleMax-len("Draft: ")-len(head(b))) + " characters at most, lower-case first, no closing dot, never cut; one the project's commit rules refuse gives the issue's title. When you are done, your last message is `[]` alone: no label, no comment, the claim is the engine's.\n"
+		fmt.Sprint(forge.TitleMax-len("Draft: ")-len(head(b))) + " characters at most, lower-case first, no closing dot, never cut; one the project's commit rules refuse gives the issue's title. When you are done, your last message is `[]` alone: no label, no comment, the claim is the engine's.\n" +
+		estimateTask(b)
+}
+
+// estimateTask is what the question says of the Scope's estimate, when
+// it gives one: the engine measures the change against it; far past it,
+// the agent's guess of why goes in its note, which the product owner is
+// shown.
+func estimateTask(b Bounds) string {
+	if b.Estimate <= 0 {
+		return ""
+	}
+	return fmt.Sprintf("The %s estimates about %d lines of code, tests apart: the engine counts the lines your change adds and removes in code. "+
+		"Past it, deliver the whole all the same: never cut the change to fit. More than twice it, the product owner is asked whether the target was misread or the estimate wrong: "+
+		"your last message is then one note on the issue in place of `[]`, your guess of which and why, in one line: `- note: {issue: %d, body: \"...\"}`.\n", scopeName, b.Estimate, b.Issue)
 }
 
 // testsBeside tells the agent the tests that are beside the Scope, by
@@ -979,9 +993,17 @@ func Post(runDir, repo string) int {
 		if note != "" {
 			said = append(said, "Its agent's note, as posted on the issue:\n\n"+devmark.InertText(note))
 		}
+		// Its size against the Scope's estimate, its note its guess.
+		size, past, err := sized(runDir, repo, on, where, b.Estimate, patches, b.tests(), note)
+		if err != nil {
+			return fail(err)
+		}
+		if past != nil {
+			v.Findings = append(v.Findings, *past)
+		}
 		// The tries its agent reported, under `## Tried` (#2572); what
 		// keeps the issue open, as its agent lists it (LeftFile).
-		mr := openedAt(a, title, sub, atHead{Tries: triedIn(runDir), Words: note != "" || len(a.Unread) > 0}, left, said)
+		mr := openedAt(a, title, sub, atHead{Tries: triedIn(runDir), Words: note != "" || len(a.Unread) > 0, Size: size}, left, said)
 		if sub.Refused != "" {
 			v.Findings = append(v.Findings, verdict.Finding{Rule: "subject-refused", Level: "warn", Where: where, Message: fmt.Sprintf("its agent's summary %.200q does not pass the commit rules where a squash lands it: %s in its place", sub.Refused, sub.Code)})
 		}

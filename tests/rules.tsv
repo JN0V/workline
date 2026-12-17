@@ -692,6 +692,7 @@ claim-body-unknown	developer	roles/developer/code/said.go
 claim-left-to-line	developer	roles/developer/code/said.go
 claim-released	developer	roles/developer/code/said.go
 commit-rules-unread	developer	roles/developer/code/subject.go
+estimate-past	developer	roles/developer/code/pullrequest.go
 body-changed	documentalist	roles/documentalist/code/adopt.go
 checked-wrong	documentalist	roles/documentalist/code/adopt.go
 misquoted	documentalist	roles/documentalist/code/adopt.go

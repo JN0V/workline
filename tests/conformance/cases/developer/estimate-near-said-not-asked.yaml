@@ -1,0 +1,36 @@
+case: developer/estimate-near-said-not-asked
+about: >
+  Near its estimate, nothing is asked. #3's Scope estimates about 4
+  lines; its change writes 5 lines of code, past it but not twice it.
+  The size is said once, in the sentence every count past is said in,
+  the agent's note its reason, and on the pull request, opened ready as
+  any: no question to the product owner, nothing waits.
+given:
+  repo: tested-draft
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-3 && git checkout -q main"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        labels: ["workline:ready"]
+        body: "## Need\n\nI want to multiply.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`, about 4 lines.\n"
+    merge-requests:
+      - id: 1
+        branch: workline/tester/issue-3
+        draft: true
+        comments: ["The tests of #3, frozen.\n\n<!-- workline:tester-record {\"issue\":3,\"base\":\"main\",\"files\":{\"tests/test_mul_by_zero.sh\":\"8f123a0bacbd681063880b867df38dd216784b97\",\"tests/test_mul_two_by_three.sh\":\"2dee0641bd7a79057ade7bff5af43b603125f543\"}} -->\n<!-- workline:sticky=tester/tests -->"]
+run: {develop: [], ai: "fake:developer-writes-mul-past-its-estimate"}
+expect:
+  status: pass
+  summary: "took #3; proven green, its pull request ready"
+  findings:
+    - {rule: estimate-past, level: warn, where: "#3", message: "estimate: 5 non-test lines, past about 4; kept, the agent's reason: The estimate was wrong, I think: mul alone is one line, but the Validation asks for squares and cubes too."}
+  forge:
+    merge-requests:
+      - id: 2
+        draft: false
+        body-contains: ["- Its size: estimate: 5 non-test lines, past about 4; kept, the agent's reason: The estimate was wrong, I think: mul alone is one line, but the Validation asks for squares and cubes too.."]
+        body-lacks: ["far past", "is asked"]

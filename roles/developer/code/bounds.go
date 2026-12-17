@@ -79,6 +79,9 @@ type Bounds struct {
 	// Scope: the paths the issue's Scope names and the product owner's
 	// sources for it.
 	Scope []string `json:"scope"`
+	// Estimate: the lines of code, tests apart, its Scope estimates, as
+	// the product owner writes a size (estimateIn); 0 for none.
+	Estimate int `json:"estimate,omitempty"`
 	// Kind: the issue's kind, as its labels say it; its commits' type.
 	Kind string `json:"kind,omitempty"`
 	// Scenarios: the names of the issue's Validation scenarios, the one
@@ -140,7 +143,8 @@ func readBounds(f forge.Forge, bl forge.Backlog, repo string, is forge.Issue) (B
 	files := repoFiles(repo)
 	// The Scope's paths and globs, nothing guessed from a name (ADR-0065,
 	// change 2): a hint, a file beyond it listed on the pull request.
-	b := Bounds{Issue: is.ID, Scope: inRepo(scopePaths(is.Body, files), files), Frozen: map[string]int{}, Blobs: map[string]string{}}
+	b := Bounds{Issue: is.ID, Scope: inRepo(scopePaths(is.Body, files), files), Frozen: map[string]int{}, Blobs: map[string]string{},
+		Estimate: estimateIn(worktext.ByMeaning(is.Body)[worktext.Scope].Text)}
 	for _, sc := range worktext.Scenarios(worktext.ByMeaning(is.Body)[worktext.Validation].Text) {
 		b.Scenarios = append(b.Scenarios, sc.Name)
 	}
@@ -820,10 +824,31 @@ func touched(v any) (files []string, read bool) {
 	return files, len(files) > 0
 }
 
-// numstat is the files git apply's count names in diff, each whole (-z),
-// as the applier reads them (--recount --unidiff-zero). It runs outside
-// any repository: in one's folder, git puts the folder before each path.
+// numstat is the files git apply's count names in diff (numstats), a
+// rename's both names.
 func numstat(diff string, args ...string) ([]string, error) {
+	stats, err := numstats(diff, args...)
+	var files []string
+	for _, s := range stats {
+		if s.from != "" {
+			files = append(files, s.from)
+		}
+		files = append(files, s.file)
+	}
+	return files, err
+}
+
+// stat is a file git apply's count names: where it goes, where a rename
+// comes from, and the lines added and removed in it, none for a binary.
+type stat struct {
+	file, from string
+	lines      int
+}
+
+// numstats is git apply's count of diff, each file whole (-z), as the
+// applier reads it (--recount --unidiff-zero). It runs outside any
+// repository: in one's folder, git puts the folder before each path.
+func numstats(diff string, args ...string) ([]stat, error) {
 	out, err := gitcmd.Cmd{
 		Args:  append(append([]string{"apply"}, args...), "--recount", "--unidiff-zero", "--numstat", "-z", "-"),
 		Env:   []string{"GIT_DIR=" + os.DevNull},
@@ -832,20 +857,24 @@ func numstat(diff string, args ...string) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	var files []string
+	var stats []stat
 	recs := strings.Split(out, "\x00")
 	for i := 0; i < len(recs); i++ {
 		f := strings.SplitN(recs[i], "\t", 3)
+		if len(f) != 3 {
+			continue
+		}
+		added, _ := strconv.Atoi(f[0]) // "-" for a binary: none
+		removed, _ := strconv.Atoi(f[1])
 		switch {
-		case len(f) != 3:
 		case f[2] != "":
-			files = append(files, f[2])
+			stats = append(stats, stat{file: f[2], lines: added + removed})
 		case i+2 < len(recs): // a rename as git diff writes it: both names after
-			files = append(files, recs[i+1], recs[i+2])
+			stats = append(stats, stat{from: recs[i+1], file: recs[i+2], lines: added + removed})
 			i += 2
 		}
 	}
-	return files, nil
+	return stats, nil
 }
 
 // same says whether two proposals' values are the same, as YAML reads them.
