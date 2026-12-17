@@ -23,6 +23,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/count"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/states/routing"
@@ -80,11 +81,14 @@ func overrunStep(res *Result, cfg *routing.Config, rec Record, had bool, s routi
 		return nil, nil, false
 	}
 	where, crossed := fmt.Sprintf("#%d", is.ID), overrunSaid(*a)
+	scope := worktext.Name(worktext.Scope)
 	question := fmt.Sprintf("The line asks you on #%d: %s. Whoever set the count is asked: was the target misread, or the count wrong? "+
-		"Read the issue, its pull request and the agent's guess. A target misread: `refine` its Scope to the target, named; a wrong estimate: `refine` its Scope with the new one, or `split` it. "+
-		"An answer that would change its Need or its Validation, or two roles that still disagree, is a person's. ", is.ID, crossed) +
+		"Read the issue, its pull request and the agent's guess. A target misread: `refine` its %s to the target, named; "+
+		"a wrong estimate: `refine` its %[3]s with the new one, or `split` it. "+
+		"An answer that would change its %s or its %s, or two roles that still disagree, is a person's. ",
+		is.ID, crossed, scope, worktext.Name(worktext.Need), worktext.Name(worktext.Validation)) +
 		weighAsk("the size fits, or the estimate was wrong and you wrote the new one or the split: your reason is said on the issue and on its pull request, and nothing waits on it",
-			"the target was misread and you narrowed its Scope: the developer's next round brings the change to it")
+			"the target was misread and you narrowed its "+scope+": the developer's next round brings the change to it")
 	w, ask := weighOn(res, cfg, rec, had, s, is.ID, is.Body, weighFacts{key: a.Key(), crossed: crossed, question: question})
 	switch {
 	case ask != nil:
@@ -112,9 +116,9 @@ func overrunStep(res *Result, cfg *routing.Config, rec Record, had bool, s routi
 func answeredNext(w StateWrite) string {
 	switch wait := w.Record.Weigh != nil && w.Record.Weigh.Answer == WeighWait; {
 	case wait && w.MergeRequest > 0:
-		return fmt.Sprintf("the developer's next round on its pull request #%d brings the change to its Scope as narrowed", w.MergeRequest)
+		return fmt.Sprintf("the developer's next round on its pull request #%d brings the change to its %s as narrowed", w.MergeRequest, worktext.Name(worktext.Scope))
 	case wait:
-		return "its next step reads its Scope as narrowed"
+		return "its next step reads its " + worktext.Name(worktext.Scope) + " as narrowed"
 	case w.MergeRequest > 0:
 		return fmt.Sprintf("its pull request #%d goes on: nothing waits on the count", w.MergeRequest)
 	}
