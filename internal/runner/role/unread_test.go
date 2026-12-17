@@ -77,3 +77,37 @@ func TestUnread(t *testing.T) {
 		t.Errorf("the role that does not exist said %q", said)
 	}
 }
+
+// The settings the roles read though their example is commented out, or
+// that only a measure sets, are read: set in a project's config, none is
+// said unread.
+func TestUnreadNoneOnSettingsTheRolesRead(t *testing.T) {
+	rolesDir, repo := filepath.Join("..", "..", "..", "roles"), t.TempDir()
+	if err := os.MkdirAll(filepath.Join(repo, ".workline"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	config := `roles:
+  product-owner:
+    settings: {priority: auto, effort: {in: labels, prefix: E}, kinds: {bug: [defect]}, untestable-label: needs-hardware, issues-max: 2}
+  documentalist:
+    settings: {parts-always: true, part-chars: 4000, issues-max: 5}
+  reviewer:
+    settings: {issues-max: 1}
+`
+	if err := os.WriteFile(filepath.Join(repo, ".workline", "config.yaml"), []byte(config), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := LoadProjectConfig(repo)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, name := range []string{"product-owner", "documentalist", "reviewer"} {
+		r, err := Load(rolesDir, name)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if said := r.Unread(rolesDir, cfg); len(said) > 0 {
+			t.Errorf("%s: %v", name, said)
+		}
+	}
+}

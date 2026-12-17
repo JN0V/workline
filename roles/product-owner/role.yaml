@@ -112,17 +112,19 @@ settings:
   # forge's words, created at the first act; {in: labels, prefix: P} names
   # a family, the run stopped if the project has none; `names` maps a
   # label no table knows to a level. Each run says where each was found.
-  # priority: auto
-  # effort: auto
+  # e.g. priority: auto, effort: auto
+  priority: null
+  effort: null
   # The project's label per kind, the first that exists set by the kind
   # act (ADR-0039); unset, bug, enhancement, task. GitHub's issue types
   # are not read yet.
+  # e.g. {bug: [bug, "type::bug"], feature: [enhancement, "type::feature"], task: [task, "type::maintenance"]}
+  kinds: {}
   # A label for the issues the line cannot test (real hardware, say), unset
   # by default: an issue carrying it is never moved to ready and never
   # offered next, held like a parked one; a person removing it lets the
-  # issue go on as any other.
-  # untestable-label: needs-hardware
-  # kinds: {bug: [bug, "type::bug"], feature: [enhancement, "type::feature"], task: [task, "type::maintenance"]}
+  # issue go on as any other. e.g. needs-hardware
+  untestable-label: null
   # Each kind of act: act (done; past weigh-at a run, the role weighs which
   # matter most, and leaves the rest for a later run or puts one to a
   # person, its reason said — never cut on the number), propose (on the

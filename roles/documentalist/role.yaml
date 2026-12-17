@@ -193,6 +193,11 @@ settings:
   # step 4's bars (2026-10-18: no falsehood vouched for, the control
   # `checked` in every run). Off, such a doc waits for a person.
   parts-move-checked: true
+  # For measuring whole against parts on the same doc: true judges in parts
+  # even a doc that fits whole; part-chars caps the sources' share of a
+  # part, so that small sources still split (0: as much as a task holds).
+  parts-always: false
+  part-chars: 0
 
 # The sizes above, each an indicator: past one, said in one sentence with
 # the question it asks (docs/spec/role-contract.md, "Counts"); not
