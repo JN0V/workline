@@ -16,6 +16,7 @@ given:
       }
       GO
       GIT_AUTHOR_DATE=2026-01-07T09:00:00Z GIT_COMMITTER_DATE=2026-01-07T09:00:00Z git commit -qam 'feat(stock): restock from an order'
+    - "sed -i \"s/@head@/$(git rev-parse HEAD)/g\" \"$FORGE_FILE\""
     - "git push -q origin feat:refs/pull/30/head && git checkout -q main && git merge -q --squash feat && GIT_AUTHOR_DATE=2026-01-07T12:00:00Z GIT_COMMITTER_DATE=2026-01-07T12:00:00Z git commit -q -m 'feat(stock): restock from an order (#30)' && git push -q origin main"
     - "git branch -q -D feat"
   forge:
@@ -37,6 +38,8 @@ given:
             | warns | finding-judged-no |  | dropped, from the correctness lens: "Restock with a negative count lowers the stock" at shop/stock.go:48 — the judge: Add adds nothing for a count of zero or less (independence: model (claude-sonnet-5 → claude-haiku-4-5)) |
 
             <!-- workline:record reviewed=0123456789abcdef0123456789abcdef01234567 runs=1 -->
+            <!-- workline:judged-lines gone=0 -->
+            <!-- workline:judged {"lens":"correctness","where":"shop/stock.go:48","at":"@head@","yes":false,"finder":"claude-sonnet-5","judge":"claude-haiku-4-5","title":"Restock with a negative count lowers the stock"} -->
 
             <!-- workline:sticky=reviewer/summary -->
 run: {role: auditor, sample: [--week, 2026-W02]}
