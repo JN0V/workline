@@ -50,7 +50,7 @@ GitLab is needed:
     Maintainer's token, creates both: the hook on issue events, and on
     note events where the reviewer or the product owner is routed on
     `issue`. `workline doctor` checks them
-    ([the commands](commands-setup.md#workline-setup));
+    ([set the machine up](install.md#2-set-the-machine-up));
   - on a self-managed instance, an administrator allows webhooks to
     reach the local network (Admin → Network → Outbound requests), as
     the hook calls GitLab itself (untried).

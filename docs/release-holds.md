@@ -84,5 +84,5 @@ glab label create --name workline:hold-release --description "Holds the release 
 ## On workline itself
 
 workline's own release pull request also builds the binary with
-GoReleaser: [workline's own workflows](github/own-workflows.md). Not
+GoReleaser: [workline's own workflows](../CONTRIBUTING.md#worklines-own-workflows). Not
 shipped in the templates.

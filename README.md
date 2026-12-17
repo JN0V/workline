@@ -56,7 +56,7 @@ pull requests and nightly gardening of workline and of another project;
 - **Adopt a repository**: `workline init`
   ([install](docs/install.md#5-adopt-a-repository)).
 - **Add CI**: the GitHub or GitLab templates ([install](docs/install.md#in-ci)).
-- Step by step, in ten minutes: [the quickstart](docs/quickstart.md).
+- Step by step, in ten minutes: [on your machine](docs/install.md#on-your-machine).
 - **No forge**: the whole line, need to merge, on your machine
   ([the line with no forge](docs/local-line.md)).
 
@@ -64,10 +64,10 @@ pull requests and nightly gardening of workline and of another project;
 
 | Start here | Use it | Go further |
 |---|---|---|
-| [Install](docs/install.md) — your machine, then CI | [Roles](docs/overview.md#the-roles) — what each does, and when | [Principles](docs/PRINCIPLES.md) |
-| [Quickstart](docs/quickstart.md) — ten minutes, on your machine | [Usage](docs/usage.md) — commands, options, exit codes | [Role contract](docs/spec/role-contract.md) — what a role is |
+| [Install](docs/install.md) — your machine in ten minutes, then CI | [Roles](docs/overview.md#the-roles) — what each does, and when | [Principles](docs/PRINCIPLES.md) |
+| [GitHub Actions](docs/install/github.md) — the workflows, the App | [Usage](docs/usage.md) — commands, options, exit codes | [Role contract](docs/spec/role-contract.md) — what a role is |
 | [How it works](docs/overview.md) — roles, events, states, verdicts | [Configuration](docs/config.md) — settings, files, variables | [Decisions](docs/adr/) |
-| [Troubleshooting](docs/troubleshooting.md) | [CI](docs/ci.md) — [GitHub](docs/ci-github.md), [GitLab](docs/ci-gitlab.md), [other forges, none](docs/ci-other-forges.md) | [Research](docs/research/) |
+| [Troubleshooting](docs/troubleshooting.md) | [CI](docs/ci.md) — [GitHub](docs/install/github.md), [GitLab](docs/ci-gitlab.md), [other forges, none](docs/ci-other-forges.md) | [Research](docs/research/) |
 | [Contributing](CONTRIBUTING.md) — build, test, commits | [Any trigger](docs/triggers.md) · [GitLab, started by a tool](docs/gitlab-trigger.md) · [Only a part](docs/overview.md#take-only-a-part) | [Backlog](https://github.com/JN0V/workline/issues) |
 
 ## The roles

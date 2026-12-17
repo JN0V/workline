@@ -41,7 +41,7 @@ settings and the variables, in [config.md](config.md).
 
 Each in detail: [the commands](commands.md),
 [the commands that do the work](commands-work.md), and
-[the commands that set up](commands-setup.md).
+[install](install.md) for those that set up.
 
 ### Run the line and its roles
 
@@ -76,11 +76,11 @@ Each in detail: [the commands](commands.md),
 
 | Command | Does |
 |---|---|
-| [`workline hooks install --global`](commands-setup.md#workline-hooks) | installs the git hooks for every repository (`--repo`: this one); `uninstall` removes them |
-| [`workline setup`](commands-setup.md#workline-setup) | sets workline up on this machine, asking what to enable |
-| [`workline init`](commands-setup.md#workline-init) | adopts this repository |
-| [`workline doctor`](commands-setup.md#workline-doctor) | says what is set up and what is missing |
-| [`workline version`](commands-setup.md#workline-version) | the engine's version |
+| [`workline hooks install --global`](install.md#every-commit-checked) | installs the git hooks for every repository (`--repo`: this one); `uninstall` removes them |
+| [`workline setup`](install.md#2-set-the-machine-up) | sets workline up on this machine, asking what to enable |
+| [`workline init`](install.md#5-adopt-a-repository) | adopts this repository |
+| [`workline doctor`](install.md#what-doctor-checks) | says what is set up and what is missing |
+| [`workline version`](install.md#1-the-binary) | the engine's version |
 
 ## Options of run-role and route
 
@@ -206,4 +206,4 @@ Misuse exits 64, never 2, which says `human`; asking for help exits 0.
 ## Before a push
 
 What the `pre-push` hook runs, and asking before each push:
-[before a push](commands-setup.md#before-a-push).
+[before a push](install.md#before-a-push).

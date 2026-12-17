@@ -35,7 +35,7 @@ The templates need the first release after v0.35.0.
   token, and its checkout keeps none.
 - **Its tools are yours to install**: in the job `gates`, pinned and
   checksum verified, before `workline route`; workline's own installs
-  golangci-lint so ([workline's workflows](github/own-workflows.md)).
+  golangci-lint so ([workline's workflows](../CONTRIBUTING.md#worklines-own-workflows)).
   On GitLab, in `workline:gates`'s `before_script`, or give it your
   image with workline in it.
 - **The propose job reads their verdicts** (`--gates-from`): the line never

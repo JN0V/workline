@@ -153,7 +153,7 @@ routing:
   budget. The run then waits for a reset within 5 minutes; further off,
   it is deferred, with no failure: its summary gives the reset's time,
   and the hourly reconciler runs the issue after it
-  ([the API budget](../../../docs/github/calls.md#the-api-budget)).
+  ([troubleshooting](../../../docs/troubleshooting-limits.md#a-call-tried-again)).
 
 Cases: `developer/routing-schedule-runs-developer`,
 `routing-ready-runs-developer`, `routing-schedule-none-ready-said`,

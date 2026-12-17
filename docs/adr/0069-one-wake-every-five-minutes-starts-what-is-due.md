@@ -255,7 +255,7 @@ From [#1611], in order:
    nothing is due. The idle stop counts the next timed job.
 6. **Everywhere**: the template for projects; GitLab's one schedule; a
    machine's timer, in `docs/ci.md` and
-   [heartbeat.md](../github/heartbeat.md).
+   [heartbeat.md](https://github.com/JN0V/workline/blob/d87fab15fcef3b9d88773a445f34e20771cb099f/docs/github/heartbeat.md).
 
 ## Amendment (2026-11-17): a beat every minute, no event moves the line
 

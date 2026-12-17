@@ -16,7 +16,7 @@ Part of [the merge policy](merge-policy.md): what each forge needs before
 
 ## Per forge
 
-- **GitHub**: the [templates](ci-github.md) — `workline-apply.yml`'s
+- **GitHub**: the [templates](install/github.md#workflows) — `workline-apply.yml`'s
   `verdict` and `follow` jobs run after `propose`, `queue` after a merge
   queue's group, from the default branch;
   `workline-merge.yml` runs when a label is put or taken off, or a draft
@@ -24,7 +24,7 @@ Part of [the merge policy](merge-policy.md): what each forge needs before
   candidate's yes or close too.
   Then:
   - Settings → General → "Allow auto-merge";
-  - the [GitHub App](ci-github-app.md), with **Commit statuses** read and
+  - the [GitHub App](install/github.md#the-app), with **Commit statuses** read and
     write besides its other permissions, its key in the environment
     `workline-app`; a merge made with the job's own token starts no
     workflow on `main` — nothing is turned on then, said;

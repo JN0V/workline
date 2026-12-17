@@ -21,7 +21,7 @@ import (
 // refusal for the rate). A write answered late or with a 5xx is not sent
 // twice: its failure says so. GitLab's calls (send) and GitHub's, through
 // gh (cli.go), go by this one rule (again). Why, and what is borrowed:
-// docs/gitlab/calls.md, docs/github/calls.md.
+// docs/gitlab/calls.md, docs/troubleshooting-limits.md.
 
 // retry is how a call is tried again: tries in all, the pause after the
 // first (doubled after each), the longest wait asked that is waited for,

@@ -49,7 +49,7 @@ flowchart LR
 ## Who opens it
 
 - **The engine, at apply**, with the forge's token the job holds: in CI
-  the App's ([the GitHub App](../../../docs/ci-github-app.md)).
+  the App's ([the GitHub App](../../../docs/install/github.md#the-app)).
 - **No forge token in its environment**: the engine calls every agent
   with the forge's tokens, the App's key, the signing key and what a CI
   job holds that mints or carries one (GitHub's OIDC request token,

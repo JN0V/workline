@@ -28,7 +28,7 @@ kind of act
 - **The developer**: its code.
 
 How to schedule it: on
-[GitHub](ci-github.md), [GitLab](ci-gitlab.md#4-the-weekly-sample),
+[GitHub](install/github.md#the-roles-and-the-schedules-workflows), [GitLab](ci-gitlab.md#4-the-weekly-sample),
 [another forge or none](ci-other-forges.md).
 
 ```yaml

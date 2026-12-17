@@ -44,7 +44,7 @@ Part of [the lenses that warn, apart from the verdict](apart.md).
   [workline-warn.yml](../../../defaults/ci/github/workline-warn.yml) asks them
   beside it (`--warn-only`); workline-apply.yml applies both, and keeps
   the verdict from `propose` alone
-  ([CI on GitHub](../../../docs/ci-github.md#set-up)). Without workline-warn.yml,
+  ([CI on GitHub](../../../docs/install/github.md#set-up)). Without workline-warn.yml,
   `propose` warns that nothing reads them; with an older
   workline-apply.yml, which does not name it, `warn` warns and reads
   nothing: unposted, its record would never move.

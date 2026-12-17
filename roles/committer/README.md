@@ -61,7 +61,7 @@ flowchart LR
 
 - **Your other hooks still run**: the global hook hands over to the hooks
   installed before workline
-  ([workline hooks](../../docs/commands-setup.md#workline-hooks)).
+  ([every commit checked](../../docs/install.md#every-commit-checked)).
 - **A repository with its own `core.hooksPath`** skips the global hook:
   `workline doctor` says `hooks-bypassed` and prints the fix.
 - **Not tried yet**: husky or lefthook, and a hook reading `pre-push`'s
