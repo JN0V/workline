@@ -97,6 +97,15 @@ settings:
   # them (the text on top and the Need) wait for the role's next read,
   # told the measure: written then if it judges they add something.
   repeated-percent-weigh-at: 90
+  # About how many children a split makes, characters an issue's title and
+  # a milestone's hold, files an issue's sources name, and issues one act
+  # says it waits on: past one, the act is done all the same, said with the
+  # agent's reason.
+  split-children: 6
+  title-chars: 120
+  milestone-chars: 60
+  sources-named: 5
+  blockers-named: 5
   # Where each issue's priority and effort are kept (ADR-0040), unset: the
   # role's own labels, workline:priority/1 to /4, and no effort. `auto`
   # finds the project's own family of labels, else workline's, else the
@@ -152,6 +161,11 @@ counts:
   proposals-weigh-at: {kind: indicator, unit: issues, range: [1, 100], past: "each new proposal weighed"}
   moved-percent-weigh-at: {kind: indicator, unit: percent, range: [1, 100], past: "the moves weighed, those that matter most done"}
   repeated-percent-weigh-at: {kind: indicator, unit: percent, range: [1, 100], past: "the example or steps wait for the role's next read"}
+  split-children: {kind: indicator, unit: children, range: [2], past: "the split kept, said with the agent's reason"}
+  title-chars: {kind: indicator, unit: characters, range: [1, 255], past: "the title kept, said with the agent's reason"}
+  milestone-chars: {kind: indicator, unit: characters, range: [1, 255], past: "the milestone kept, said with the agent's reason"}
+  sources-named: {kind: indicator, unit: files, range: [1], past: "every file kept as a source, said with the agent's reason"}
+  blockers-named: {kind: indicator, unit: issues, range: [1], past: "every link set, said with the agent's reason"}
 
 # What each autonomy level lays over the settings above, before the
 # project's own (docs/spec/backlog-acts/autonomy.md). normal is

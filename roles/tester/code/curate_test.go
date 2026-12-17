@@ -1,6 +1,7 @@
 package tester
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/JN0V/workline/internal/base/verdict"
@@ -88,6 +89,7 @@ func TestInFolder(t *testing.T) {
 // Past curator-removals, an indicator, the removal is proven as any:
 // said, each removal's reason the curator's note, never refused.
 func TestJudgePastRemovalsSaid(t *testing.T) {
+	t.Setenv("WORKLINE_ROLES_DIR", "../..") // its declaration, in roles/tester/role.yaml
 	before := side{tests: map[string]timed{}, unit: "lines"}
 	var removed, notes []string
 	for _, n := range []string{"TestA", "TestB", "TestC"} {
@@ -99,6 +101,9 @@ func TestJudgePastRemovalsSaid(t *testing.T) {
 	v := p.judge(Settings{Removals: 2}, nil, notes)
 	if v.Status != verdict.Pass || len(v.Findings) != 1 || v.Findings[0].Rule != "many-removed" || v.Findings[0].Level != "warn" {
 		t.Fatalf("past curator-removals: %+v, want a pass with many-removed said", v)
+	}
+	if want := "curator-removals: 3 tests, past about 2; kept, no agent weighed it; each removal's reason is the curator's note in the pull request, for a person or the reviewer to read"; !strings.HasPrefix(v.Findings[0].Message, want) {
+		t.Errorf("said %q, want the count's sentence %q", v.Findings[0].Message, want)
 	}
 	if v := p.judge(Settings{Removals: 3}, nil, notes); v.Status != verdict.Pass || len(v.Findings) != 0 {
 		t.Fatalf("at curator-removals: %+v, want a pass, nothing said", v)

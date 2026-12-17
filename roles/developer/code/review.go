@@ -25,6 +25,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/count"
 	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
@@ -1481,8 +1482,8 @@ func fiveWhysPosted(due bool, analyses []string) (string, []whySaid) {
 		w, err := whys.Parse(t)
 		if err == nil {
 			out = append(out, w.Markdown())
-			for _, p := range w.Past { // a size is no form: read, posted, said
-				said = append(said, whySaid{"five-whys-long", "warn", "its five whys read as written and posted, its fix kept: " + p})
+			for _, o := range w.Past { // a size is no form: read, posted, said
+				said = append(said, whySaid{"five-whys-long", "warn", o.Finding("", "", count.Unweighed, "read as written and posted, its fix kept").Message})
 			}
 			continue
 		}

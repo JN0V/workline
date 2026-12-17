@@ -130,9 +130,7 @@ func (p *Plan) checkRefining(f forge.Backlog, repo, role string, c *record.Propo
 			} else {
 				delete(p.widenDropped, c.Issue) // a later widening kept: the unblock stands
 			}
-			if len(c.Sources) > maxSources {
-				p.past(c, "sources-unknown", fmt.Sprintf("%d files named, past about %d", len(c.Sources), maxSources))
-			}
+			p.past(c, "sources-unknown", "sources-named", p.config.SourcesNamed, len(c.Sources), "")
 		}
 		unread := p.scopeUnread(repo, *c)
 		if unread != "" {
@@ -602,9 +600,11 @@ func StripDrafts(body string) string {
 // refined says on the issue, in one line, what a refine did to its body:
 // the sections added, those it rewrote, its description
 // rewritten in plain words, and where the text before is — the forge's edit history, which no forge links to.
-// A Verification or Scope a person wrote, rewritten, is in that history too
-// (ADR-0060): never quoted here.
-func refined(c record.Proposal) string {
+// A Verification or Scope a person wrote, rewritten, is in that history too,
+// the builder's part being the product owner's to rewrite at every level
+// (docs/adr/0060-the-person-is-on-the-loop.md, §2): never quoted here. Sources left past sourcesNamed, the
+// count the run's settings give, are named.
+func refined(c record.Proposal, sourcesNamed int) string {
 	var added, changed []string
 	var said []string
 	for _, n := range c.Added {
@@ -637,7 +637,7 @@ func refined(c record.Proposal) string {
 	}
 	if len(c.SourcesLeft) > 0 {
 		said = append(said, fmt.Sprintf("Not read for it again: `%s`, past the first %d files its %s names, kept as the code its runs read.",
-			strings.Join(c.SourcesLeft, "`, `"), maxSources, worktext.Name(worktext.Scope)))
+			strings.Join(c.SourcesLeft, "`, `"), sourcesNamed, worktext.Name(worktext.Scope)))
 	}
 	if c.CloseDropped {
 		said = append(said, "Not proposed: a close of it as done, "+closeBesideRefine+".")

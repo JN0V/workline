@@ -2,7 +2,7 @@
 type: reference
 sources: [roles/product-owner/code/acts/coverage.go, roles/product-owner/code/productowner.go, cmd/workline/main.go, roles/product-owner/prompts/instruction.md]
 status: draft
-checked: 8538d558
+checked: 6fafe66b1
 verified: agent:claude-code
 judged-in-parts: e8bd744
 ---
@@ -39,7 +39,7 @@ judgement: the product owner reads the file, not a parser (principle 4).
 
 - The engine opens it only if the quote is in the file as committed, but
   for spaces (`no-quote`), its title one line a forge takes, 255
-  characters at most (`open-title`; past about 120, kept, said with the
+  characters at most (`open-title`; past `title-chars`, about 120, kept, said with the
   agent's `why`); its body is the file's text at those lines, and
   where it came from — never words of the agent's. An open issue already
   holding the same text is not opened again (`already-open`, a digest of

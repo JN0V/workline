@@ -1,0 +1,9 @@
+case: engine/count-past-its-indicator-no-agent-said
+about: "A count of 6, an indicator, a value of 7, and no agent: no one weighs it; said in the count's sentence, that no agent weighed it, never refused, and the run goes on. Shown through the committer's subject-chars."
+given: {repo: basic, config: {roles: {committer: {settings: {subject-chars: 6}}}}}
+run: {role: committer, event: commit-msg, input: {message: "fix: ab"}, ai: none}
+expect:
+  status: pass
+  agent-calls: 0
+  findings:
+    - {rule: subject-length, level: warn, where: subject, message: "subject-chars: 7 characters, past about 6; kept, no agent weighed it"}

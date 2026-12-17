@@ -33,11 +33,12 @@ An issue too big to be one need is broken into its parts (ADR-0022):
   (`split-sections`), a `verification` left out, the tester's, its
   Scope's files one at least, files of the commit (`sources-unknown`);
   the issue's state must read.
-- **Past what is usual, kept**: more than about 6 children
-  (`split-size`), a child's title past about 120 characters
-  (`split-title`), more than about 5 files for a part (`sources-unknown`):
-  the split is done, each said in the run's findings (warn) with the
-  agent's `why`; never dropped on the count. A title no forge takes is
+- **Past what is usual, kept**: more than `split-children`, about 6
+  (`split-size`), a child's title past `title-chars`, about 120
+  (`split-title`), a part's files past `sources-named`, about 5
+  (`sources-unknown`): the split is done, each said in the run's
+  findings (warn) in the count's sentence with the agent's `why`; never
+  dropped on the count. A title no forge takes is
   dropped, the agent told to reword it. One whose state lists
   children already is never split again (`already-split`); nor twice in one
   run, nor renamed twice: the first that passes its check is kept
@@ -131,8 +132,8 @@ a run on it crossed its size, or the product owner predicts it at ready
 ```
 
 Sets the title alone, one line a forge takes, 255 characters at most:
-past it, dropped, the agent told to reword it; past about 120, kept,
-said with the agent's `why` (`rename-title`, warn);
+past it, dropped, the agent told to reword it; past `title-chars`, about 120,
+kept, said with the agent's `why` (`rename-title`, warn);
 the title it has already is dropped (`title-same`). The issue's state
 records the title set. The title an issue was opened with is its
 reporter's and may be renamed; after the role's, a title other than the

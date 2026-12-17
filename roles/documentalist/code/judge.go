@@ -814,8 +814,9 @@ func judgePatches(repo string, s Settings, judged map[string]map[string]string, 
 			refuse("patch-introduces", p.Where, p.Rule+": "+p.Message)
 		}
 	}
-	// A doc grown past a tenth of it: weighed, never refused on the share.
-	if err := grown(&j.weighed, tree.Docs, after, growthReasons(intents), mayGrow); err != nil {
+	// A doc grown past budgets.growth-percent of it: weighed, never
+	// refused on the share.
+	if err := grown(&j.weighed, tree.Docs, after, growthReasons(intents), s.Budgets.GrowthPercent, mayGrow); err != nil {
 		return j, err
 	}
 	j.fix = &judgedFixes{repo: repo, files: tree.Files, before: tree.Docs, after: after, fixes: fixes,

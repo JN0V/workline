@@ -13,6 +13,8 @@ import (
 	"strconv"
 	"strings"
 	"unicode/utf8"
+
+	"github.com/JN0V/workline/internal/base/count"
 )
 
 // Skill is the shared skill's name, as a role's pre names it in in/skills.
@@ -26,6 +28,13 @@ const (
 	Whys  = 5
 )
 
+// The skill's counts, declared here as a role declares its own in its
+// role.yaml: the skill has none, and its counts are no setting.
+var (
+	whysCount  = count.Decl{Name: "whys", Kind: count.Indicator, Unit: "whys", Past: "read as written, said where it is posted"}
+	charsCount = count.Decl{Name: "chars", Kind: count.Indicator, Unit: "characters", Past: "read as written, said where it is posted"}
+)
+
 // Kinds are the actions an analysis may propose.
 var Kinds = []string{"issue", "test", "doc", "code", "decision"}
 
@@ -37,9 +46,9 @@ type Analysis struct {
 	Also    string   `json:"also,omitempty"`
 	Kind    string   `json:"kind"`
 	Action  string   `json:"action"`
-	// Past is what the analysis has past the skill's indicators, one
-	// line each, for its caller to say: read and kept all the same.
-	Past []string `json:"past,omitempty"`
+	// Past is what the analysis has past the skill's indicators, for its
+	// caller to say (count.Overrun.Finding): read and kept all the same.
+	Past []count.Overrun `json:"past,omitempty"`
 }
 
 var (
@@ -110,11 +119,11 @@ func Parse(note string) (Analysis, error) {
 	case !slices.Contains(Kinds, a.Kind):
 		return a, fmt.Errorf("the action's kind %q is none of %s", a.Kind, strings.Join(Kinds, ", "))
 	}
-	if n := len(a.Whys); n > Whys {
-		a.Past = append(a.Past, fmt.Sprintf("%d whys, past the skill's about %d", n, Whys))
+	if o, past := whysCount.Over(Whys, len(a.Whys)); past {
+		a.Past = append(a.Past, o)
 	}
-	if n := utf8.RuneCountInString(text); n > Chars {
-		a.Past = append(a.Past, fmt.Sprintf("%d characters, past the skill's about %d", n, Chars))
+	if o, past := charsCount.Over(Chars, utf8.RuneCountInString(text)); past {
+		a.Past = append(a.Past, o)
 	}
 	return a, nil
 }
@@ -132,7 +141,17 @@ func (a Analysis) Markdown() string {
 	}
 	fmt.Fprintf(&b, "- **Action** (%s): %s\n", a.Kind, a.Action)
 	if len(a.Past) > 0 {
-		fmt.Fprintf(&b, "- **Read as written**, past the skill's indicators: %s\n", strings.Join(a.Past, "; "))
+		fmt.Fprintf(&b, "- **Past the skill's indicators**: %s\n", a.PastSaid())
 	}
 	return b.String()
+}
+
+// PastSaid is what the analysis has past the skill's indicators, each in
+// the count's sentence, read as written: "" within them.
+func (a Analysis) PastSaid() string {
+	said := make([]string, len(a.Past))
+	for i, o := range a.Past {
+		said[i] = o.Finding("", "", "", "read as written").Message
+	}
+	return strings.Join(said, "; ")
 }

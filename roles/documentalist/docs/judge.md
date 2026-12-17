@@ -57,7 +57,8 @@ A patch is refused, and the agent asked again with the reasons, when it:
 
 A size is weighed, never refused on its own: truth before size.
 
-- **A doc's body grown past a tenth of it** (the header does not count):
+- **A doc's body grown past `budgets.growth-percent` of it** (10 percent;
+  the header does not count):
   the fix is kept and the growth said (`patch-grows`, a warning, with the
   agent's reason when its answer gives one: a `note` with `doc` and
   `grows`). Once the rest passes, a judge reads the lines it adds against

@@ -11,6 +11,7 @@ import (
 	"reflect"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 
 	"go.yaml.in/yaml/v3"
@@ -272,4 +273,87 @@ func (s Set) Into(settings map[string]any) map[string]any {
 		at[keys[len(keys)-1]] = v
 	}
 	return out
+}
+
+// Level is how far past the count it is checked against a value is.
+type Level int
+
+// The levels an overrun may be at (Decl.Over): a value within its count
+// is no overrun.
+const (
+	// Past: above the count; said, the role works differently.
+	Past Level = iota + 1
+	// FarPast: above the count's far (Decl.Far); said as far past.
+	FarPast
+)
+
+// Overrun is a value past the count it runs with (Decl.Over).
+type Overrun struct {
+	Decl         Decl
+	Count, Value int
+	Level        Level
+	// Of says what was counted where a finding's where does not: a
+	// title, a part; written after the unit ("in the part \"Export\"").
+	Of string
+}
+
+// Over is value checked against count, the value the count runs with:
+// the overrun and true above it, past, or far past above Far(count);
+// false at count or under, and for a count of 0 or less, which a project
+// sets to turn it off.
+func (d Decl) Over(count, value int) (Overrun, bool) {
+	o := Overrun{Decl: d, Count: count, Value: value}
+	switch {
+	case count <= 0 || value <= count:
+		return Overrun{}, false
+	case float64(value) > d.Far(count):
+		o.Level = FarPast
+	default:
+		o.Level = Past
+	}
+	return o, true
+}
+
+// Unweighed is what is said after an overrun no agent weighed: the act
+// or the text is kept as it is (Overrun.Finding's done).
+const Unweighed = "kept, no agent weighed it"
+
+// Kept is what is said after an overrun an agent weighed and kept, why
+// the reason it gave (Overrun.Finding's done).
+func Kept(why string) string {
+	if why = strings.TrimSpace(why); why == "" {
+		return "kept, the agent gave no reason"
+	}
+	return "kept, the agent's reason: " + why
+}
+
+// Finding is the overrun said under rule at where, a warning, in one
+// sentence for every role: the count's name, the value and its unit,
+// past or far past the count, then what was done of it, done (Kept or
+// Unweighed; "" where nothing is kept, a doc past its budget), then what
+// the role asks or does of it, asks, each after a semicolon. A role
+// keeps its own rule name, which a project's enforcement names.
+func (o Overrun) Finding(rule, where, done, asks string) verdict.Finding {
+	value := fmt.Sprint(o.Value)
+	if o.Decl.Unit != "" {
+		value += " " + o.Decl.Unit
+	}
+	if o.Of != "" {
+		value += " " + o.Of
+	}
+	past := fmt.Sprintf("past about %d", o.Count)
+	if o.Level == FarPast {
+		times := DefaultFar
+		if o.Decl.FarTimes != nil {
+			times = *o.Decl.FarTimes
+		}
+		past = fmt.Sprintf("far past about %d (over %s times it)", o.Count, strconv.FormatFloat(times, 'f', -1, 64))
+	}
+	msg := fmt.Sprintf("%s: %s, %s", o.Decl.Name, value, past)
+	for _, then := range []string{done, asks} {
+		if then != "" {
+			msg += "; " + then
+		}
+	}
+	return verdict.Finding{Rule: rule, Level: "warn", Where: where, Message: msg}
 }

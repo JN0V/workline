@@ -7,4 +7,4 @@ expect:
   summary: "the message is kept as written"
   agent-calls: 1
   applied: [note]
-  findings: [{rule: subject-length, level: warn, message: "the agent keeps it: the subject names the parser and the file it reads"}]
+  findings: [{rule: subject-length, level: warn, message: "subject-chars: 73 characters, past about 72; kept, the agent's reason: the subject names the parser and the file it reads"}]

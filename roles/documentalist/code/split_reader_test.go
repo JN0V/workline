@@ -71,3 +71,21 @@ func TestNewPageAmongUserPages(t *testing.T) {
 		t.Fatalf("want a warning naming paragraph-too-long and docs/user/moved.md, got %+v", w.said)
 	}
 }
+
+// Pointer budget off:
+// Given a project that sets budgets.pointer-words to null (0, off),
+// When the split task is written,
+// Then it says no length for a pointer, nor a judge on a longer one;
+// and on, it says the budget and the judge.
+func TestSplitTaskSaysNoPointerLengthOff(t *testing.T) {
+	c := &splitTask{Doc: "docs/a.md"}
+	tree := Tree{Docs: map[string]string{"docs/a.md": "# A\n"}}
+	off := writeSplitTask(c, nil, tree, Budgets{PageWords: 80})
+	if strings.Contains(off, "about 0 words") || strings.Contains(off, "put to a judge") || !strings.Contains(off, "table\nrow linking to the page") {
+		t.Errorf("budget off, the task says a pointer's length:\n%s", off)
+	}
+	on := writeSplitTask(c, nil, tree, Budgets{PageWords: 80, PointerWords: 30})
+	if !strings.Contains(on, "row of about 30 words linking") || !strings.Contains(on, "a longer one is put to a judge") {
+		t.Errorf("budget on, the task does not say it:\n%s", on)
+	}
+}

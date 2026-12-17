@@ -13,6 +13,9 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
+	"github.com/JN0V/workline/internal/base/count"
+	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/checks/commitmsg"
 	"github.com/JN0V/workline/internal/runner/role"
 )
 
@@ -90,6 +93,27 @@ func TestChecks(t *testing.T) {
 	}
 	if why := check("no-vague-words", true, c, &run{message: "ci: run the line in the templates"}); why != "" {
 		t.Error(why)
+	}
+}
+
+// TestKeptWithReason: subject-chars reads a long subject the agent kept
+// as kept with a reason only when the committer said one, its finding
+// built as the committer builds it. No agent.
+func TestKeptWithReason(t *testing.T) {
+	t.Setenv("WORKLINE_ROLES_DIR", filepath.Join("..", "..", "roles"))
+	found, err := commitmsg.Check("feat: "+strings.Repeat("a long subject ", 6), commitmsg.Settings{SubjectChars: 50})
+	if err != nil {
+		t.Fatal(err)
+	}
+	i := slices.IndexFunc(found, func(f verdict.Finding) bool { return f.Rule == "subject-length" })
+	if i < 0 {
+		t.Fatalf("no subject-length finding: %+v", found)
+	}
+	for why, want := range map[string]bool{"a scope name the log needs whole": true, "": false} {
+		f := finding{Rule: found[i].Rule, Message: found[i].Message + "; " + count.Kept(why)}
+		if keptWithReason(f) != want {
+			t.Errorf("reason %q: %q read as kept with a reason %v, want %v", why, f.Message, !want, want)
+		}
 	}
 }
 

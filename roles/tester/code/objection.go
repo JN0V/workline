@@ -212,7 +212,7 @@ type answer struct {
 	Called bool `json:"called,omitempty"`
 	// whysPast: what its five whys have past the skill's indicators,
 	// read as written and said.
-	whysPast []string
+	whysPast string
 	// Scenarios, a test missing's: the issue's, the test may be any's;
 	// From, the pull request whose review found it, where the answer is
 	// said too (#1265).
@@ -873,7 +873,7 @@ func judgeAnswer(runDir, repo string, a answer, s Settings) int {
 	for _, n := range analyses {
 		if w, err := whys.Parse(n); err == nil && why == "" {
 			why = "\n\n" + w.Markdown()
-			a.whysPast = w.Past // read as written, said in the summary too
+			a.whysPast = w.PastSaid() // read as written, said in the summary too
 		} else {
 			why += "\n\n" + strings.TrimSpace(n)
 		}
@@ -1298,8 +1298,8 @@ func whysSaid(a answer) string {
 	if !a.FiveWhys {
 		return ""
 	}
-	if len(a.whysPast) > 0 {
-		return ", the five whys with it (" + strings.Join(a.whysPast, "; ") + ")"
+	if a.whysPast != "" {
+		return ", the five whys with it (" + a.whysPast + ")"
 	}
 	return ", the five whys with it"
 }

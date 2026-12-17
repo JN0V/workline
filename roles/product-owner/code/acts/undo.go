@@ -90,7 +90,7 @@ func (p *Plan) recordDid(c record.Proposal) {
 	var to *record.ReporterComment
 	switch {
 	case c.Do == "refine" && !c.ToReporter:
-		line = refined(c)
+		line = refined(c, p.config.SourcesNamed)
 	case c.Do == "ask" || c.Do == "refine":
 		// What it asked or proposed is in that comment, which notifies
 		// them: said here, never written twice.

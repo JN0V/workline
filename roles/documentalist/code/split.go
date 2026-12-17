@@ -14,9 +14,11 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
+	"github.com/JN0V/workline/internal/base/count"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/line/issue/docmark"
+	"github.com/JN0V/workline/internal/runner/role"
 )
 
 // splittable are the sizes a doc's task weighs, strongest first: the doc
@@ -106,6 +108,11 @@ func writeSplitTask(c *splitTask, problems []Problem, t Tree, s Budgets) string 
 	if len(others) > 0 {
 		b.WriteString("\nAlso past a size in this doc, to weigh with it:\n\n" + strings.Join(others, "\n") + "\n")
 	}
+	// The pointer's budget, said where a project keeps it on.
+	size, judged := "", ""
+	if s.PointerWords > 0 {
+		size, judged = fmt.Sprintf(" of about %d words", s.PointerWords), ": a longer one is put to a judge"
+	}
 	b.WriteString(`
 A size is a question, never an order: weigh what the page's reader needs, and
 answer with one judgement:
@@ -133,10 +140,10 @@ What moves — a section, a list, a table — moves as written: its lines are
 checked to be found, unchanged but for where their links point, in the page
 they join. Do not squeeze sentences, or drop a rule written as MUST or
 SHOULD. Write nothing new but pointers — a paragraph, list item or table
-row of about 30 words linking to the page a part joined, in the part's
+row` + size + ` linking to the page a part joined, in the part's
 place, or back to the doc ("Part of [the run](run.md).") — and headings made
-of the words of the doc's headings. A longer pointer is put to a judge: it
-only points. A link moved points where it did, at the doc, or at a page a
+of the words of the doc's headings. A pointer only points` + judged + `.
+A link moved points where it did, at the doc, or at a page a
 part joined. A new page goes beside the doc, named after
 it (run.md, run-people.md), with a header holding only ` + "`checked`" + ` and
 ` + "`sources`" + ` (the doc's values): its ` + "`checked`" + ` as it is — the
@@ -335,7 +342,8 @@ func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []inten
 	// or a page it joins, its links pointing where they did, at the doc, or
 	// at a page a part joined. Nothing is written anew but headings made of
 	// the doc's headings' words, and pointers: paragraphs linking to a page
-	// of the docs; one longer than pointerWords is weighed by the judge.
+	// of the docs; one longer than budgets.pointer-words is weighed by the
+	// judge, never refused on its length.
 	pool, heads, had := map[string][]string{}, map[string]bool{}, map[string]bool{} // a line as a split may move it -> the doc's lines so written
 	for _, l := range scan(tree.Docs[c.Doc]) {
 		pool[normal(l.text)] = append(pool[normal(l.text)], l.text)
@@ -362,10 +370,11 @@ func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []inten
 			switch n := words(text); {
 			case len(para) > 0 && !ok:
 				refuse("written-anew", p, fmt.Sprintf("%q is written anew: an answer to a doc's size adds only a pointer, linking to a page of the docs, and no MUST or SHOULD", strings.TrimSpace(text)))
-			case len(para) > 0 && n > pointerWords:
-				w.weigh(verdict.Finding{Rule: "written-anew", Where: p,
-					Message: fmt.Sprintf("a pointer of %d words, past the %d the task says, %q; kept, said, put to a judge: does it only point?", n, pointerWords, strings.TrimSpace(text))},
-					fmt.Sprintf("A split of %s wrote this pointer in %s, %d words, past the %d the task says. Does it only point to where the part went, saying nothing the doc did not?\n\n> %s", c.Doc, p, n, pointerWords, strings.TrimSpace(text)))
+			case len(para) > 0:
+				if o, past := role.Counted("documentalist", "budgets.pointer-words").Over(s.Budgets.PointerWords, n); past {
+					f := o.Finding("written-anew", p, count.Unweighed, "put to a judge: does it only point?")
+					w.weigh(f, fmt.Sprintf("A split of %s wrote this pointer in %s: %s. Does it only point to where the part went, saying nothing the doc did not?\n\n> %s", c.Doc, p, f.Message, strings.TrimSpace(text)))
+				}
 			}
 			for _, t := range targets {
 				if file, _ := resolve(p, t); len(para) > 0 && ok && p == c.Doc {
@@ -624,11 +633,6 @@ func retargeted(from, old, to, now string, ok func(was, is string) bool) bool {
 	}
 	return len(was) == len(is)
 }
-
-// pointerWords is how long a pointer a split writes runs, as the task
-// says: an indicator; a longer one is weighed by the judge, never refused
-// on its length.
-const pointerWords = 30
 
 // headWords are the words of a heading, lowercased, or none.
 func headWords(l line) []string {

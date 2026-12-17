@@ -10,4 +10,4 @@ run: {role: committer, event: merge-request, input: {range: "base..HEAD"}, targe
 expect:
   status: pass
   agent-calls: 0
-  findings: [{rule: subject-length, level: warn, where: title, message: "75 characters, past the indicator of 72 (subject-chars); said, not blocked"}]
+  findings: [{rule: subject-length, level: warn, where: title, message: "subject-chars: 75 characters in \"feat(committer): check the title a squash lands, room left for its tag (#5)\" (the subject the squash lands), past about 72; kept, no agent weighed it"}]

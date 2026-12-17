@@ -1,0 +1,9 @@
+case: engine/count-past-its-indicator-kept-said
+about: "A count of 6, an indicator, and a value of 7: the agent weighs it and keeps it; kept, said once in the count's sentence, its name, the value, the count and the agent's reason. Shown through the committer's subject-chars."
+given: {repo: basic, config: {roles: {committer: {settings: {subject-chars: 6}}}}}
+run: {role: committer, event: commit-msg, input: {message: "fix: ab"}, ai: "fake:keeps-a-long-subject"}
+expect:
+  status: pass
+  agent-calls: 1
+  findings:
+    - {rule: subject-length, level: warn, where: subject, message: "subject-chars: 7 characters, past about 6; kept, the agent's reason: the subject names the parser and the file it reads"}

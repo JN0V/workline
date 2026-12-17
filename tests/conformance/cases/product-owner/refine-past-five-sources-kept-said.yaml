@@ -18,7 +18,7 @@ given:
 run: {role: product-owner, event: schedule, ai: fake:refine-six-sources}
 expect:
   findings:
-    - {rule: sources-unknown, level: warn, where: "#9", message: "6 files named, past about 5: not dropped on the count, the agent's reason: Each of the six writers drops the last row the same way."}
+    - {rule: sources-unknown, level: warn, where: "#9", message: "sources-named: 6 files, past about 5; kept, the agent's reason: Each of the six writers drops the last row the same way."}
   forge:
     issues:
       - {id: 9, body-contains: "`src/export/rows.go`: each writer drops the last row.", comment-contains: "sources: [src/export/csv.go, src/export/tsv.go, src/export/json.go, src/export/xml.go, src/export/yaml.go, src/export/rows.go]"}

@@ -15,9 +15,10 @@ import (
 	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
-// maxSources is about how many files an issue names: past it, a
-// `sources` or a split's part is kept, said with the agent's reason.
-const maxSources = 5
+// SourcesNamed is the default of `sources-named`, about how many files an
+// issue names: past it, a `sources` or a split's part is kept, said with
+// the agent's reason.
+const SourcesNamed = 5
 
 // InCommit says whether the commit the run is on holds path, a file or a
 // folder.
@@ -64,7 +65,7 @@ func Tracked(repo string) []string {
 }
 
 // PathsIn are the files and folders a text names that the commit holds,
-// in the order named, each one: a count past maxSources is said where
+// in the order named, each one: a count past sources-named is said where
 // they become an act's sources.
 func PathsIn(repo, text string) []string {
 	var out []string
@@ -956,7 +957,7 @@ func (p *Plan) check(f forge.Backlog, repo, role string, c *record.Proposal) (ru
 		if !oneLine(t) {
 			return "open-title", "an issue's " + strings.TrimPrefix(titleRefused, "a ")
 		}
-		p.pastTitle(c, "open-title", t, titleSaid)
+		p.pastTitle(c, "open-title", "title-chars", t, p.config.TitleChars)
 		if c.Quote == nil || c.Quote.Path == "" || strings.TrimSpace(c.Quote.Text) == "" {
 			return "no-quote", "an issue opened from a file quotes its text: {path, text}"
 		}
@@ -1050,7 +1051,7 @@ func (p *Plan) check(f forge.Backlog, repo, role string, c *record.Proposal) (ru
 			if !oneLine(t) {
 				return "milestone-title", "a milestone's " + strings.TrimPrefix(titleRefused, "a ")
 			}
-			p.pastTitle(c, "milestone-title", t, milestoneSaid)
+			p.pastTitle(c, "milestone-title", "milestone-chars", t, p.config.MilestoneChars)
 		}
 	} else if c.Do == "kind" {
 		if rule, why := p.checkKind(f, c, nil); rule != "" {
@@ -1064,9 +1065,7 @@ func (p *Plan) check(f forge.Backlog, repo, role string, c *record.Proposal) (ru
 		if rule, why := checkSources(repo, *c); rule != "" {
 			return rule, why
 		}
-		if len(c.Sources) > maxSources {
-			p.past(c, "sources-unknown", fmt.Sprintf("%d files named, past about %d", len(c.Sources), maxSources))
-		}
+		p.past(c, "sources-unknown", "sources-named", p.config.SourcesNamed, len(c.Sources), "")
 		if st := p.ledger.States[c.Issue]; st != nil && len(st.Sources) > 0 && !slices.ContainsFunc(c.Sources, func(s string) bool { return !slices.Contains(st.Sources, s) }) {
 			// Only code its state names already: nothing new to read
 			// (#951); whether it was given whole is the run's input-cut. Said, never a refusal the

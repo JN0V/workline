@@ -6,4 +6,4 @@ expect:
   status: pass
   agent-calls: 0
   applied: []
-  findings: [{rule: subject-length, level: warn, message: "73 characters, past the indicator of 72 (subject-chars): a shorter one reads whole in a log; no agent weighed it"}]
+  findings: [{rule: subject-length, level: warn, message: "subject-chars: 73 characters, past about 72; kept, no agent weighed it"}]

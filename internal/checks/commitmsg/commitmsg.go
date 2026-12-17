@@ -64,7 +64,9 @@ func SettingsFrom(m map[string]any) (Settings, error) {
 
 // Check returns what is wrong with a commit message. An empty result means
 // it passes; a length past its indicator is a finding at level warn,
-// which never refuses the message on its own (Indicator).
+// which never refuses the message on its own (Indicator), said in the
+// count's sentence (count.Overrun.Finding), what was done of it for the
+// committer to add.
 func Check(message string, s Settings) ([]verdict.Finding, error) {
 	subject, body := split(message)
 	if skipped(subject) {
@@ -82,13 +84,11 @@ func Check(message string, s Settings) ([]verdict.Finding, error) {
 	if !format.MatchString(subject) {
 		add("format", fmt.Sprintf("the subject must read `type(scope): summary`, with a type among %s", strings.Join(s.Types, ", ")))
 	}
-	if n := utf8.RuneCountInString(subject); s.SubjectChars > 0 && n > s.SubjectChars {
-		out = append(out, verdict.Finding{Rule: "subject-length", Level: "warn", Where: "subject",
-			Message: fmt.Sprintf("the subject is %d characters, past the indicator of %d (subject-chars): a shorter one reads whole in a log", n, s.SubjectChars)})
+	if o, past := role.Counted("committer", "subject-chars").Over(s.SubjectChars, utf8.RuneCountInString(subject)); past {
+		out = append(out, o.Finding("subject-length", "subject", "", ""))
 	}
-	if n := len(body); s.BodyLines > 0 && n > s.BodyLines {
-		out = append(out, verdict.Finding{Rule: "body-length", Level: "warn", Where: "body",
-			Message: fmt.Sprintf("the body is %d lines, past the indicator of %d (body-lines): explanations belong in the docs or the changelog", n, s.BodyLines)})
+	if o, past := role.Counted("committer", "body-lines").Over(s.BodyLines, len(body)); past {
+		out = append(out, o.Finding("body-length", "body", "", ""))
 	}
 	codes, err := internalCodes(subject, s)
 	if err != nil {

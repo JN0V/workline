@@ -28,6 +28,7 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
+	"github.com/JN0V/workline/internal/base/count"
 	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/pathglob"
@@ -35,6 +36,7 @@ import (
 	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/testmark"
+	"github.com/JN0V/workline/internal/runner/role"
 )
 
 // HistoryEnv names the curator's history file for a curate run's pre: the
@@ -716,10 +718,11 @@ func (p *proof) judge(s Settings, kept []string, notes []string) *verdict.Verdic
 	switch {
 	case len(p.removed) == 0:
 		fs = append(fs, verdict.Finding{Rule: "nothing-removed", Where: strings.Join(p.pkgs, ", "), Message: "the report names no test fewer after the patches"})
-	case len(p.removed) > s.Removals:
-		warns = append(warns, verdict.Finding{Rule: "many-removed", Level: "warn", Where: sample(p.removed),
-			Message: fmt.Sprintf("%d tests removed, past curator-removals (%d): each one's reason is the curator's note, "+
-				"in the pull request; a person or the reviewer reads them", len(p.removed), s.Removals)})
+	default:
+		if o, past := role.Counted("tester", "curator-removals").Over(s.Removals, len(p.removed)); past {
+			warns = append(warns, o.Finding("many-removed", sample(p.removed),
+				count.Unweighed, "each removal's reason is the curator's note in the pull request, for a person or the reviewer to read"))
+		}
 	}
 	for _, id := range p.removed {
 		full := p.before.tests[id].name

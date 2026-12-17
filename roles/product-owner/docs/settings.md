@@ -32,13 +32,15 @@ project's top-level `autonomy`, else `cautious`; the task says which
 | `changed-needs` | `false` | a changed Need or Scope flags the issues built on it |
 | `moved-percent-weigh-at` | `20` (1 to 100) | with `milestone`, `order` or `effort` on: the share of the open issues moved in a run past which the role weighs each move |
 | `repeated-percent-weigh-at` | `90` (1 to 100) | a draft whose words are past this share, in percent, already said above it waits for the role's next read, which writes it only if it adds ([each thing said once](writing.md#each-thing-said-once)) |
+| `split-children`, `title-chars`, `milestone-chars`, `sources-named`, `blockers-named` | `6` (2 or more), `120` and `60` (1 to 255), `5`, `5` (1 or more) | where an act is said, not what the agent aims for (its instructions keep the defaults): past how many children a split makes, characters an issue's title and a milestone's hold, files an issue's sources name, issues one act says it waits on, the act is done all the same and said with the agent's reason, `split-children: 7 children, past about 6; kept, the agent's reason: …`, far past when over twice it |
 | `priority`, `effort` | unset | where the project keeps each: unset, workline's own labels and no effort; `auto` finds it; `{in: labels, prefix: P}` names a family ([below](#priority-and-effort)) |
 | `kinds` | unset | the label set per kind, the first the project has: unset, `bug`, `enhancement`, `task` ([the kind](kind.md)) |
 
 A number out of the range in brackets is said in the run
 (`setting-out-of-range`, a warning), and the run goes on: with the value
-as set where it can run; under the least it needs (a count under 1, or
-`next-max` under 0), with that least; a share past 100, with 100. A value
+as set where it can run; under the least it needs (its low: 2 for
+`split-children`, 0 for `next-listed`, 1 for the others), with that
+least; a share past 100, with 100. A value
 that is not a whole number stops the run.
 
 No longer read, each said by the run:
@@ -146,7 +148,7 @@ The code stays; each comes back with a mode:
 | `milestone` | puts an issue in its release's milestone; moves one that slipped |
 | `order` | sets an issue's priority, `workline:priority/1` to `/4` unless `priority` says where the project keeps it; a person's kept |
 | `effort` | sets an issue's effort, Low to High, once, where `effort` says the project keeps it, on code the run read ([below](#priority-and-effort)) |
-| `split` | splits a need too big into 2 issues or more, the need kept in their parent; past about 6, kept with its reason, said; off, still done on an issue past its size or where a person's comment asks it, unless set off ([how](../../../docs/spec/backlog-acts/autonomy.md)) |
+| `split` | splits a need too big into 2 issues or more, the need kept in their parent; past `split-children` (6), kept with its reason, said; off, still done on an issue past its size or where a person's comment asks it, unless set off ([how](../../../docs/spec/backlog-acts/autonomy.md)) |
 | `rename` | renames a vague title; a person's kept |
 | `depend` | says what an issue waits on: the forge's relation, or a line in its body |
 | `close-obsolete` | announces an obsolete issue, closes it `days` later (7) on silence and a second judge's yes |

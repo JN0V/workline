@@ -88,7 +88,8 @@ const ReadFile = "read.yaml"
 func ReadConfig(settings map[string]any) (record.Config, error) {
 	c := record.Config{Level: record.Cautious, Acts: Settings(settings), Origins: map[string]string{},
 		MovedPercent: MovedPercent, NextListed: NextListed, StuckDays: StuckDays,
-		UndoneWeighAt: UndoneWeighAt, ProposalsWeighAt: ProposalsWeighAt, RepeatedPercent: RepeatedPercentWeighAt}
+		UndoneWeighAt: UndoneWeighAt, ProposalsWeighAt: ProposalsWeighAt, RepeatedPercent: RepeatedPercentWeighAt,
+		SplitChildren: SplitChildren, TitleChars: TitleChars, MilestoneChars: MilestoneChars, SourcesNamed: SourcesNamed, BlockersNamed: BlockersNamed}
 	if v, ok := settings["autonomy"]; ok && v != nil {
 		s, _ := v.(string)
 		if !slices.Contains(AutonomyLevels, s) {
@@ -213,7 +214,9 @@ type countOf struct {
 // countsOf are c's counts, each under its settings name.
 func countsOf(c *record.Config) []countOf {
 	return []countOf{{"next-listed", &c.NextListed}, {"stuck-days", &c.StuckDays}, {"undone-weigh-at", &c.UndoneWeighAt},
-		{"proposals-weigh-at", &c.ProposalsWeighAt}, {"repeated-percent-weigh-at", &c.RepeatedPercent}, {"moved-percent-weigh-at", &c.MovedPercent}}
+		{"proposals-weigh-at", &c.ProposalsWeighAt}, {"repeated-percent-weigh-at", &c.RepeatedPercent}, {"moved-percent-weigh-at", &c.MovedPercent},
+		{"split-children", &c.SplitChildren}, {"title-chars", &c.TitleChars}, {"milestone-chars", &c.MilestoneChars},
+		{"sources-named", &c.SourcesNamed}, {"blockers-named", &c.BlockersNamed}}
 }
 
 // BoundRenamed runs each count c read under its old name alone

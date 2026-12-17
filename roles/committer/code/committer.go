@@ -16,12 +16,14 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"github.com/JN0V/workline/internal/base/count"
 	"github.com/JN0V/workline/internal/base/gitrange"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/checks/commitmsg"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/runner/contract"
+	"github.com/JN0V/workline/internal/runner/role"
 	"go.yaml.in/yaml/v3"
 )
 
@@ -239,11 +241,7 @@ func Post(runDir, repo string) int {
 // with the reason the agent gave.
 func kept(f verdict.Finding, why string) verdict.Finding {
 	f.Level = "warn"
-	if why == "" {
-		f.Message += "; the agent's message keeps it, no reason given"
-	} else {
-		f.Message += "; the agent keeps it: " + why
-	}
+	f.Message += "; " + count.Kept(why)
 	return f
 }
 
@@ -254,7 +252,7 @@ func unweighed(findings []verdict.Finding) []verdict.Finding {
 	for i := range out {
 		if commitmsg.Indicator(out[i]) {
 			out[i].Level = "warn"
-			out[i].Message += "; no agent weighed it"
+			out[i].Message += "; " + count.Unweighed
 		}
 	}
 	return out
@@ -530,7 +528,10 @@ func squashed(repo, rng string, s commitmsg.Settings) (found []verdict.Finding, 
 		found[i].Where = where
 		switch found[i].Rule {
 		case "subject-length": // an indicator, said: no agent weighs a title
-			found[i].Message = fmt.Sprintf("the squash lands %q: %d characters, past the indicator of %d (subject-chars); said, not blocked: shorten the title if it reads better", subject+how.Suffix, utf8.RuneCountInString(subject+how.Suffix), s.SubjectChars)
+			if o, past := role.Counted("committer", "subject-chars").Over(s.SubjectChars, utf8.RuneCountInString(subject+how.Suffix)); past {
+				o.Of = fmt.Sprintf("in %q (the subject the squash lands)", subject+how.Suffix)
+				found[i] = o.Finding(found[i].Rule, where, count.Unweighed, "shorten the title if it reads better")
+			}
 		case "possible-internal-code":
 			found[i].Level = "warn" // as on commits already made: said
 		}
