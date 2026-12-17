@@ -4,8 +4,13 @@
 # release candidate's issue labelled or closed (enterprising), a demotion's
 # issue closed (normal or above), and hourly, the safety net.
 # pull_request_target, the base checked out; only with the GitHub App's
-# token, in the environment workline-app. What it does: docs/engine/merge-policy.md;
-# why: docs/github/templates.md#workline-mergeyml.
+# token, in the environment workline-app. What it does: docs/engine/merge-policy.md.
+# pull_request_target: the repository's own run and secrets, the base
+# checked out, nothing of the pull request; no propose job, which skipped
+# would show the check passed. The hourly run merges a pull request whose
+# auto-merge GitHub missed, its checks green. A public repository allows
+# its events in an Actions event policy:
+# docs/install/github.md#public-repositories.
 name: workline merge
 on:
   pull_request_target: {types: [labeled, unlabeled, converted_to_draft]}

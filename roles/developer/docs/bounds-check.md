@@ -50,7 +50,7 @@ stays a fast first pass.
 
 - **GitHub**: [workline-bounds.yml](../../../defaults/ci/github/workline-bounds.yml),
   the check `workline bounds`; require it on the default branch, its
-  source GitHub Actions ([set up](../../../docs/ci-github.md#set-up)).
+  source GitHub Actions ([set up](../../../docs/install/github.md#set-up)).
   - It runs on `pull_request_target`: the default branch's copy of
     the workflow, never the pull request's.
   - It never runs the pull request's code: the base checked out, the

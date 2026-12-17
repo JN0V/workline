@@ -56,7 +56,7 @@ type Settings struct {
 	Base             string   `json:"base"`                 // where a review on a machine starts from, when no range is given
 	Ignore           []string `json:"ignore"`               // files that are not code: a change touching only these asks nobody
 	FindingsWeighAt  int      `json:"findings-weigh-at"`    // the findings a review usually holds: past it, the reader or a spec's lens weighs which matter most and says what it left; none cut
-	DiffLinesMax     int      `json:"diff-lines-max"`       // lines of the change the reader's task shows; past them, or past what the context budget leaves, the files not shown whole are named and review-not-whole said
+	SizeIndicator    int      `json:"size-indicator-lines"` // changed lines past which the review asks the author whether the change could be split; never a cut nor a hold: the change is read whole, in parts past what one call holds
 	CodeLinesMax     int      `json:"code-lines-max"`       // lines of the code a spec names given to its lenses, and of the whole change a judge is shown
 	InternalCode     string   `json:"internal-code"`        // a code internal to the project in a comment added: warn, or block, which holds the review until it is reworded
 	AIFindings       Gate     `json:"ai-findings"`          // warn, until measured (#90); block: a verified important finding blocks; or one of the two by lens
@@ -152,11 +152,11 @@ type state struct {
 
 // candidates is what the lenses answered, its quotes checked, before the judge.
 type candidates struct {
-	Related    []Finding
-	Questions  []Finding         // decisions for a person: never judged (#126)
-	Logged     []verdict.Finding // dropped, each said
-	Failed     []string          // lenses with no answer that reads
-	Asked      []string          // the questions put to the judge, by finding
+	Related   []Finding
+	Questions []Finding         // decisions for a person: never judged (#126)
+	Logged    []verdict.Finding // dropped, each said
+	Failed    []string          // lenses with no answer that reads
+	Asked     []string          // the questions put to the judge, by finding
 }
 
 // Review is what the run found, as post reads it and out/review.json gives
@@ -208,12 +208,19 @@ func Pre(runDir, repo string) int {
 	switch {
 	case os.Getenv("WORKLINE_JUDGED") == "answered":
 		return settle(runDir, repo, s)
+	case os.Getenv("WORKLINE_PARTS") == "answered" && readerParts(runDir) != nil:
+		return 0 // the reader read in parts: post reads their answers (partsRead)
 	case os.Getenv("WORKLINE_PARTS") == "answered":
 		return readLenses(runDir, repo, s)
 	case os.Getenv("WORKLINE_EVENT") == specEvent, os.Getenv("WORKLINE_EVENT") == gardening, os.Getenv("WORKLINE_EVENT") == issueEvent:
 		return prepareSpec(runDir, repo, s)
 	}
-	return prepare(runDir, repo, s)
+	// The reader reads the whole change: in parts when it does not fit one
+	// call, asked by the engine before post.
+	if code := prepare(runDir, repo, s); code != 0 {
+		return code
+	}
+	return readInParts(runDir, repo)
 }
 
 func prepare(runDir, repo string, s Settings) int {
@@ -331,7 +338,9 @@ func prepare(runDir, repo string, s Settings) int {
 	st.Advisories = append(st.Advisories, s.OutOfRange...)
 	st.Advisories = append(st.Advisories, goneSaid(s, input(runDir, "lenses"))...)
 	st.Advisories = append(st.Advisories, renamedSaid(s)...)
-	st.Advisories = append(st.Advisories, notWhole(runDir, repo, s, base, head)...)
+	if diff, err := wholeChange(repo, s, base, head); err == nil { // unread, post says why when it asks the reader
+		st.Advisories = append(st.Advisories, sizeSaid(diff, s)...)
+	}
 	// What blocked the last review stands until a commit answers it (#326):
 	// a run with nothing new to read never turns it green.
 	var answered []verdict.Finding
@@ -1308,6 +1317,18 @@ func Post(runDir, repo string) int {
 	if err := jsonfile.Read(filepath.Join(runDir, "in", "review.json"), &v); err != nil {
 		return fail(err)
 	}
+	// The change read in parts: their answers are the reader's, applied
+	// as its one answer is.
+	if parts := readerParts(runDir); parts != nil && v.Subject != "spec" {
+		why, err := partsRead(runDir, repo, parts, &v)
+		if err == nil {
+			err = writeJSON(filepath.Join(runDir, "out", "review.json"), v)
+		}
+		if err != nil {
+			return fail(err)
+		}
+		return verifiedApplied(runDir, repo, why)
+	}
 	askVerifier(runDir, repo, &v)
 	// The reader asked: the record is kept once it answered (applied).
 	if v.Complete && v.Subject != "spec" && v.Verifier == nil {
@@ -1826,7 +1847,7 @@ func testsOf(repo string) testdef.Def {
 type settingInvalid struct{ error }
 
 func settings(runDir string) (Settings, error) {
-	s := Settings{Base: "main", FindingsWeighAt: 10, DiffLinesMax: 1500, CodeLinesMax: 600, JudgeLinesMax: 200, IssueLinesMax: 160, InternalCode: "warn", TestimonyLines: 1000, QuestionsWeighAt: 3, SpecLinesMax: 300, SpecRounds: 5, SpecsPerRun: 5}
+	s := Settings{Base: "main", FindingsWeighAt: 10, SizeIndicator: 1500, CodeLinesMax: 600, JudgeLinesMax: 200, IssueLinesMax: 160, InternalCode: "warn", TestimonyLines: 1000, QuestionsWeighAt: 3, SpecLinesMax: 300, SpecRounds: 5, SpecsPerRun: 5}
 	data, err := os.ReadFile(filepath.Join(runDir, "in", "settings.json"))
 	if err != nil {
 		return s, err
@@ -1913,10 +1934,12 @@ func (s Settings) standsFor(lens string) bool {
 }
 
 // goneSettings are the settings of the lenses one reader replaced on a
-// change (docs/adr/0078 §2); changeLenses, those lenses: in ai-findings,
-// one set to block makes the reader block.
+// change (docs/adr/0078 §2), and the cut its task once had
+// (diff-lines-max: the reader reads the whole change, in parts past one
+// call); changeLenses, those lenses: in ai-findings, one set to block
+// makes the reader block.
 var (
-	goneSettings = []string{"lenses", "lenses-per-push", "commits-per-push", "parts-max", "diff-alone", "judge-at-least-by-role", "verifier", "comment-block-max", "story-words", "tests-lines-max", "issues-max", "judge-read-rounds", "judge-read-lines-max"}
+	goneSettings = []string{"lenses", "lenses-per-push", "commits-per-push", "parts-max", "diff-alone", "judge-at-least-by-role", "verifier", "comment-block-max", "story-words", "tests-lines-max", "issues-max", "judge-read-rounds", "judge-read-lines-max", "diff-lines-max"}
 	changeLenses = []string{"correctness", "edge-cases", "tests", "intent", "claims", "simplicity", "comments", "diff-alone"}
 )
 

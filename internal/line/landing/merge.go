@@ -206,8 +206,9 @@ func readRules(kept string) (rules []string, why string) {
 	return strings.Split(list, ","), why
 }
 
-// notWhole is the review too large for the reviewer's parts, or cut by
-// its tokens: the one short review a person's own reading takes (#1107).
+// notWhole is a review with a part of the change no agent read, never
+// one short for the change's size: the one short review a person's own
+// reading takes (#1107).
 const notWhole = "review-not-whole"
 
 // waits says why the review of a head that passed is still to come, a
@@ -1357,7 +1358,7 @@ func weigh(f forge.Forge, m forge.Merger, o FollowOptions, local bool, mr forge.
 			// A person read it whole: their reading takes the review the
 			// reviewer could not make whole, never a check (#1107).
 			read := fmt.Sprintf("read whole by %s (%s)", whole.Author, notWhole)
-			say("review-read-whole", "warn", fmt.Sprintf("its review is not whole, the change too large for the reviewer's parts or its tokens; `%s`: %s, whose reading stands for the reviewer's", whole.Label, read))
+			say("review-read-whole", "warn", fmt.Sprintf("its review is not whole, a part of the change no agent read; `%s`: %s, whose reading stands for the reviewer's", whole.Label, read))
 			return armed(f, m, o.Repo, mr, tip, st, e, say, by, read)
 		}
 		rule := map[string]string{verdictRed: "verdict-red", verdictShort: "review-short"}[v.class]

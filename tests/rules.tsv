@@ -852,6 +852,8 @@ values-where	product-owner	roles/product-owner/code/productowner.go
 waiting	product-owner	roles/product-owner/code/productowner.go
 issue-unread	reviewer	roles/reviewer/code/intent.go
 scenario-unshown	reviewer	roles/reviewer/code/intent.go
+change-size	reviewer	roles/reviewer/code/parts.go
+review-not-whole	reviewer	roles/reviewer/code/parts.go
 block-answered	reviewer	roles/reviewer/code/record.go
 threads-unread	reviewer	roles/reviewer/code/resolve.go
 ai-waits-for-ready	reviewer	roles/reviewer/code/reviewer.go
@@ -888,7 +890,6 @@ spec-record-unread	reviewer	roles/reviewer/code/specforge.go
 spec-rounds-spent	reviewer	roles/reviewer/code/specforge.go
 spec-waits	reviewer	roles/reviewer/code/specforge.go
 ignored-unlisted	reviewer	roles/reviewer/code/verify.go
-review-not-whole	reviewer	roles/reviewer/code/verify.go
 verifier	reviewer	roles/reviewer/code/verify.go
 covers-empty	tester	roles/tester/code/covers.go
 covers-unknown-scenario	tester	roles/tester/code/covers.go

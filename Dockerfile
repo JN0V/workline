@@ -4,7 +4,7 @@
 # Claude Code is installed by the job that needs it, with its token.
 # No gh: only GitLab jobs run in this image, and workline calls
 # GitLab's API itself; the GitHub templates use the runner's gh
-# (docs/github/templates.md).
+# (docs/install/github.md#what-the-templates-need).
 # Built by .github/workflows/release.yml from the release's linux binary.
 # openssh-client: ssh-keygen, with which git signs the bot's commits when
 # a project gives it an SSH key (docs/gitlab/signed-commits.md); GnuPG is

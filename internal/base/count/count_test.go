@@ -193,12 +193,12 @@ func TestIntoWritesTheValuesRunWith(t *testing.T) {
 // Given a size tier of 4, When counts are loaded, Then a count with
 // `tier` is multiplied, after its range is read, and one without is not.
 func TestLoadAppliesTheTier(t *testing.T) {
-	d := decls(t, "diff-lines-max: {kind: reading, unit: lines, range: [1, 5000], tier: true, past: the rest named}\n"+specsPerRun)
-	s, err := Load(d, map[string]any{"diff-lines-max": 1500, "specs-per-run": 5}, 4, 1)
+	d := decls(t, "size-indicator-lines: {kind: reading, unit: lines, range: [1, 5000], tier: true, past: the rest named}\n"+specsPerRun)
+	s, err := Load(d, map[string]any{"size-indicator-lines": 1500, "specs-per-run": 5}, 4, 1)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if v, _ := s.Int("diff-lines-max"); v != 6000 {
+	if v, _ := s.Int("size-indicator-lines"); v != 6000 {
 		t.Errorf("tiered %d, want 6000", v)
 	}
 	if v, _ := s.Int("specs-per-run"); v != 5 {
@@ -211,26 +211,26 @@ func TestLoadAppliesTheTier(t *testing.T) {
 // applied, Then a count with `tier` is read as tiered and its range
 // bounds it before the tier; one without is read as it is.
 func TestLoadReadsSettingsAlreadyTiered(t *testing.T) {
-	d := decls(t, "diff-lines-max: {kind: reading, unit: lines, range: [1, 5000], tier: true, past: the rest named}\n"+specsPerRun)
-	s, err := Load(d, map[string]any{"diff-lines-max": 6000.0, "specs-per-run": 5.0}, 1, 4)
+	d := decls(t, "size-indicator-lines: {kind: reading, unit: lines, range: [1, 5000], tier: true, past: the rest named}\n"+specsPerRun)
+	s, err := Load(d, map[string]any{"size-indicator-lines": 6000.0, "specs-per-run": 5.0}, 1, 4)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if v, _ := s.Int("diff-lines-max"); v != 6000 {
+	if v, _ := s.Int("size-indicator-lines"); v != 6000 {
 		t.Errorf("tiered %d, want 6000", v)
 	}
 	if v, _ := s.Int("specs-per-run"); v != 5 {
 		t.Errorf("untiered %d, want 5", v)
 	}
-	s, err = Load(d, map[string]any{"diff-lines-max": 24000.0, "specs-per-run": 5.0}, 1, 4)
+	s, err = Load(d, map[string]any{"size-indicator-lines": 24000.0, "specs-per-run": 5.0}, 1, 4)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if said := s.Said(); len(said) != 1 || said[0].Message != "diff-lines-max: 24000 is out of its range, 1 to 5000 lines, ×4 tiered; run with 24000, as set" {
+	if said := s.Said(); len(said) != 1 || said[0].Message != "size-indicator-lines: 24000 is out of its range, 1 to 5000 lines, ×4 tiered; run with 24000, as set" {
 		t.Errorf("past its range, tiered: %+v", said)
 	}
-	s, err = Load(d, map[string]any{"diff-lines-max": 0.0, "specs-per-run": 5.0}, 1, 4)
-	if v, _ := s.Int("diff-lines-max"); err != nil || v != 4 {
+	s, err = Load(d, map[string]any{"size-indicator-lines": 0.0, "specs-per-run": 5.0}, 1, 4)
+	if v, _ := s.Int("size-indicator-lines"); err != nil || v != 4 {
 		t.Errorf("below its range, tiered: %d, %v; want 4, its low tiered", v, err)
 	}
 }

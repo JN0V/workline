@@ -1,0 +1,19 @@
+case: reviewer/reader-parts-past-the-token-cap
+about: "A spend cap never leaves a change half read: the large move of reader-move-past-one-call-read-in-parts, the project's ai-max-tokens 1000, each part's call spending about 27,000. The first part is asked, the run's cap is passed, and the second part is asked all the same: every changed line read, each call's tokens said, no `review-not-whole`."
+given:
+  repo: reviewed
+  setup:
+    - "git checkout -q main && (echo 'package calc'; echo; for i in $(seq 1 2000); do printf 'var table%04d = \"a value kept in the table, moved\"\\n' $i; done) > calc/table.go && git add calc && git commit -qm 'feat: a table' && git checkout -q feature && git merge -q main"
+    - "for p in a:3:669 b:670:1336 c:1337:2002; do n=${p%%:*}; r=${p#*:}; (echo 'package calc'; echo; sed -n \"${r%:*},${r#*:}p\" calc/table.go) > calc/table_$n.go; done && git rm -q calc/table.go && git add calc && git commit -qm 'refactor: split the table in three files'"
+  config: {roles: {reviewer: {settings: {ai-max-tokens: 1000}}}}
+  forge:
+    issues: []
+    merge-requests: [{id: 5, labels: [], comments: []}]
+run: {role: reviewer, event: merge-request, input: {range: main..HEAD}, target: {merge-request: 5}, ai: "fake:reader-blocks-nothing-costly"}
+expect:
+  status: pass
+  agent-calls: 2
+  summary: "tokens: 51928 in, 1780 out (2 calls), of 1000 a run (ai-max-tokens); the reader, in 2 parts: 0 blocking, 0 warnings"
+  no-findings:
+    - {rule: review-not-whole}
+    - {rule: part-unanswered}

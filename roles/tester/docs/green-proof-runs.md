@@ -38,7 +38,7 @@ builder's own new tests (required green too) from the base's.
   each pull request's guard, and to its next push, where no other
   branch writes ([#1407](https://github.com/JN0V/workline/issues/1407)):
   GitHub's cache, GitLab's artifacts
-  ([GitHub](../../../docs/github/jobs.md),
+  ([GitHub](../../../docs/install/github.md#what-the-jobs-may-do),
   [GitLab](../../../docs/gitlab/review-jobs.md)); never a run where the
   developer ran. A file of another tree, command or report is not read.
 

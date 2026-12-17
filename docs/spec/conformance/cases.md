@@ -59,7 +59,7 @@ need a new heading, written first, the shipped one still read
 ([ADR-0039](../../adr/0039-issue-sections-are-read-by-meaning-the-kind-is-the-forges.md));
 `workline_quick` gives a GitHub or GitLab call 2 s, not 60, and tries it
 again 10 ms after, not 2 s, so a case on a call that stalls lasts seconds
-(a call tried again: [GitHub](../../github/calls.md),
+(a call tried again: [GitHub](https://github.com/JN0V/workline/blob/d87fab15fcef3b9d88773a445f34e20771cb099f/docs/github/calls.md),
 [GitLab](../../gitlab/calls.md)).
 Such a case does not run on an engine `WORKLINE_ENGINE` names: it fails,
 saying so.

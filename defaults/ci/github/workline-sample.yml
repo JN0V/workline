@@ -5,7 +5,9 @@
 # each other role's acts, re-checked by a judge apart from the model that
 # acted (`sample.judge` or the variable WORKLINE_JUDGE); what it found goes
 # to one tracking issue. Jobs: read (the agent's token, writes nothing),
-# write (no AI key). Why: docs/github/templates-roles.md#workline-sampleyml.
+# write (no AI key). One call an act, never on a model that acted, within
+# sample.ai-max-tokens; with no judge, the sample is listed for a person.
+# What it reads and writes: roles/auditor/README.md.
 name: workline sample
 on:
   # Mondays, 05:43 UTC, after the night's gardening. Off the hour: GitHub may
@@ -51,7 +53,9 @@ jobs:
       # The week's tokens: the tallies the jobs calling an agent kept 8 days,
       # gathered as the runs folder's tally, from this repository's runs
       # only, made in the sampled week (the `week` input, else the last
-      # whole ISO week). Why: docs/github/templates-roles.md#the-weeks-tallies.
+      # whole ISO week): a fork's run uploads anyone's. The week runs from
+      # its Monday 00:00 UTC to the next's 02:00; a week older than 8 days
+      # has its tallies gone, its tokens low.
       - name: The line's tallies, from its jobs' artifacts
         env: {GH_TOKEN: "${{ github.token }}", WEEK: "${{ inputs.week }}"}
         run: |

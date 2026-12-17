@@ -50,9 +50,11 @@ merge: {autonomy: cautious}   # off unless set: no auto-merge is touched
   - the line passed on that head, every step that needs an agent answered
     by one, whole. With no agent, every review falls short: nothing is
     turned on where the reviewer runs.
-  - **Too large for the reviewer** (`review-not-whole`): read it whole,
-    then put `workline:accepted-whole`, a yes that takes that review; a
-    red check still holds.
+  - **Not read whole by the reviewer** (`review-not-whole`: a part of the
+    change no agent read, its files named; never for its size alone):
+    re-run the review's check on the head, or read those files, then
+    put `workline:accepted-whole`, a yes that
+    takes that review; a red check still holds.
   - **The verdict's run only**: the reviewer's lenses that only warn read
     apart, after or beside it. Their findings, and one of them failing,
     may post after the verdict, and after the merge: read their comment
@@ -522,7 +524,7 @@ From GitLab's documentation, not tried on a project yet:
 
 ## Set up
 
-- **GitHub**: the [templates](../ci-github.md) — `workline-apply.yml`'s
+- **GitHub**: the [templates](../install/github.md#workflows) — `workline-apply.yml`'s
   `verdict` and `follow` jobs run after `propose`, `queue` after a merge
   queue's group, from the default branch;
   `workline-merge.yml` runs when a label is put or taken off, or a draft
@@ -530,7 +532,7 @@ From GitLab's documentation, not tried on a project yet:
   candidate's yes or close too.
   Then:
   - Settings → General → "Allow auto-merge";
-  - the [GitHub App](../ci-github-app.md), with **Commit statuses** read and
+  - the [GitHub App](../install/github.md#the-app), with **Commit statuses** read and
     write besides its other permissions, its key in the environment
     `workline-app`, which only the default branch may use: the jobs
     holding it run the default branch's workflow and read the pull

@@ -1,0 +1,22 @@
+case: reviewer/reader-change-past-the-size-indicator-read-whole
+about: "A count is an indicator, never a cut: three new files of 800 lines each, 2,400 lines changed, past size-indicator-lines (1,500), within what one call holds. The reader is given the whole change, the last line of the last file included, in one call; the review asks whether the change could be split and holds nothing for it: no `review-not-whole`."
+given:
+  repo: reviewed
+  setup:
+    - "for f in a b c; do (echo 'package calc'; echo; for i in $(seq 1 798); do echo \"var v${i}_$f = $i\"; done) > calc/big_$f.go; done && git add calc && git commit -qm 'feat: three large files'"
+  forge:
+    issues: []
+    merge-requests: [{id: 5, labels: [], comments: []}]
+run: {role: reviewer, event: merge-request, input: {range: main..HEAD}, target: {merge-request: 5}, ai: "fake:reader-blocks-nothing"}
+expect:
+  status: pass
+  agent-calls: 1
+  summary: "the reader: 0 blocking, 0 warnings"
+  findings:
+    - {rule: change-size, level: info, message: "2400 lines changed, past the 1500 at which the reviewer asks: could this change be split, a move apart from a change of behaviour, one concern a pull request? It is read whole all the same; this holds nothing"}
+  no-findings:
+    - {rule: review-not-whole}
+  run-files:
+    out/shadow/in/task.md:
+      contains: ["+var v1_a = 1\n", "+var v798_c = 798\n"]
+      not-contains: ["is cut here", "not shown whole", "This is part"]

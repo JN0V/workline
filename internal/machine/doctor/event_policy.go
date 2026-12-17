@@ -19,12 +19,9 @@ import (
 	"github.com/JN0V/workline/internal/checks/steer"
 )
 
-// eventPolicyDoc is where a person reads how to allow pull_request_target.
-func eventPolicyDoc() string { return doclink.URL(doclink.PullRequestTarget) }
-
-// eventPolicyCIDoc is the GitHub setup page's section on it: which
-// repositories it concerns, for one whose visibility is unknown.
-func eventPolicyCIDoc() string { return doclink.URL(doclink.PublicRepos) }
+// eventPolicyDoc is where a person reads which repositories GitHub blocks
+// pull_request_target in, and how to allow it.
+func eventPolicyDoc() string { return doclink.URL(doclink.PublicRepos) }
 
 // prTarget is the event GitHub blocks by default in public repositories.
 const prTarget = "pull_request_target"
@@ -70,7 +67,7 @@ func blockedEvent(r *Report, o Options) {
 	if err != nil || json.Unmarshal(out, &repo) != nil {
 		r.add(Check{Area: "repository", Rule: "event-policy-unread", Where: where, Level: Note,
 			Message: where + " runs on pull_request_target, which GitHub blocks by default in public repositories from December 2, 2026; whether this repository is public could not be read",
-			Fix:     "if it is public, allow it in an Actions event policy (" + eventPolicyCIDoc() + ")"})
+			Fix:     "if it is public, allow it in an Actions event policy (" + eventPolicyDoc() + ")"})
 		return
 	}
 	if repo.Visibility == "private" || repo.Visibility == "internal" || (repo.Visibility == "" && repo.Private != nil && *repo.Private) {

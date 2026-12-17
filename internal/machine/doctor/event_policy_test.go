@@ -57,6 +57,9 @@ func TestDoctorTellsAPublicRepositoryOfTheBlockedPullRequestTarget(t *testing.T)
   r := Run(Options{Repo: repo, RolesDir: rolesDir, Engine: "v0.71.0"})
   for _, c := range r.Checks {
     if strings.Contains(c.Message, "pull_request_target") && c.Fix != "" {
+      if !strings.Contains(c.Fix, "install/github.md#public-repositories") {
+        t.Errorf("fix does not link the public repositories' section: %q", c.Fix)
+      }
       return
     }
   }
@@ -153,7 +156,7 @@ func TestDoctorNotesWhenTheRepositoryCannotBeRead(t *testing.T) {
       if c.Level != Note {
         t.Errorf("unreadable repository is level %v, want Note: %+v", c.Level, c)
       }
-      if !strings.Contains(c.Fix, "ci-github.md") {
+      if !strings.Contains(c.Fix, "install/github.md#public-repositories") {
         t.Errorf("fix does not point to the docs: %q", c.Fix)
       }
       return

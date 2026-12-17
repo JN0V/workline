@@ -1,0 +1,20 @@
+case: reviewer/reader-behaviour-change-past-one-call-says-how-read
+about: "A large change of behaviour: every line of a table of 2,000 rates changed, 4,000 lines changed, past what one call holds. The reader reads it whole, in parts, and the summary says how; a person is asked only where the reader judges one must confirm (its warning, owed an answer before the merge), never for its size, which is a question that holds nothing."
+given:
+  repo: reviewed
+  setup:
+    - "git checkout -q main && (echo 'package calc'; echo; for i in $(seq 1 2000); do printf 'var rate%04d = %d // rounds down\\n' $i $i; done) > calc/rate.go && git add calc && git commit -qm 'feat: rates' && git checkout -q feature && git merge -q main"
+    - "sed -i 's|rounds down|rounds up|' calc/rate.go && git commit -qam 'feat: every rate rounds up'"
+  forge:
+    issues: []
+    merge-requests: [{id: 5, labels: [], comments: []}]
+run: {role: reviewer, event: merge-request, input: {range: main..HEAD}, target: {merge-request: 5}, ai: "fake:reader-warns-on-the-second-part"}
+expect:
+  status: pass
+  agent-calls: 2
+  summary: "the reader, in 2 parts: 0 blocking, 1 warning"
+  findings:
+    - {rule: change-size, level: info, message: "4000 lines changed, past the 1500 at which the reviewer asks"}
+    - {rule: verifier, where: "calc/rate.go:3", level: warn, message: "Important: every rate now rounds up: confirm with the issue's owner that a price never rounds down"}
+  no-findings:
+    - {rule: review-not-whole}
