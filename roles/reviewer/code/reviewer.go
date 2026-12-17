@@ -56,14 +56,14 @@ type Settings struct {
 	Ignore         []string `json:"ignore"`              // files that are not code: a change touching only these asks nobody
 	FindingsMax    int      `json:"findings-max"`        // the reader's findings shown a run, its holds never cut; the rest counted
 	DiffLinesMax   int      `json:"diff-lines-max"`      // lines of the change the reader's task shows; past them, or past what the context budget leaves, the files not shown whole are named and review-not-whole said
-	CodeLinesMax   int      `json:"code-lines-max"`      // lines of the code a spec names given to its lenses, and of the whole change a judge is shown
+	CodeLinesMax   int      `json:"code-lines-max"`      // lines of the code a spec names given to its lenses
 	InternalCode   string   `json:"internal-code"`       // a code internal to the project in a comment added: warn, or block, which holds the review until it is reworded
 	AIFindings     Gate     `json:"ai-findings"`         // warn, until measured (#90); block: a verified important finding blocks; or one of the two by lens
 	JudgeAtLeast   string   `json:"judge-at-least"`      // the independence a verification needs: context, model, provider
 	ForgeWrites    bool     `json:"forge-writes"`        // on a merge request: the comments on lines, the summary comment and the issues
 	FinderFloor    bool     `json:"finder-floor"`        // ask each lens to look for a number of candidates before it stops
 	Tests          []string `json:"-"`                   // the test files, the project's one definition (docs/adr/0065): left out of the code a judge is shown
-	JudgeLinesMax  int      `json:"judge-lines-max"`     // lines of code a judge is shown: the cause's function, then those it reaches; 0: 31 lines around the cause
+	JudgeLinesMax  int      `json:"judge-lines-max"`     // lines of code the judge of a spec's finding is shown: the function its symptom lies in, then those it reaches, else the code the spec names; 0: 31 lines around the symptom
 	LensesTogether bool     `json:"lenses-together"`     // the lenses of a run asked in one call, the change given once
 	AIMaxTokens    int      `json:"ai-max-tokens"`       // what a run may spend, all calls together; the engine stops asking
 	IssueLinesMax  int      `json:"issue-lines-max"`     // lines of the issues the change closes the lenses are given, all together

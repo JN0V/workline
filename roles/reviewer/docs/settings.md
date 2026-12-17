@@ -1,6 +1,6 @@
 ---
 sources: [roles/reviewer/role.yaml#events, roles/reviewer/role.yaml#apart, roles/reviewer/role.yaml#duties, roles/reviewer/role.yaml#part-intentions, roles/reviewer/role.yaml#settings, cmd/workline/main.go#reviewCmd, internal/machine/adopt/adopt.go#AddReviewer, roles/reviewer/code/reviewer.go#settings, roles/reviewer/code/reviewer.go#ahead, defaults/ci/gitlab/workline.gitlab-ci.yml#workline:propose.script]
-checked: e81df7b34
+checked: fcad97b38
 verified: agent:claude-code
 ---
 # Settings
@@ -15,11 +15,12 @@ Part of [the reviewer](../README.md). Under `roles: {reviewer: {settings: …}}`
 | `pipeline-paths` | none | what else the merge request's own pipeline runs, besides `.github/`, `.gitlab-ci.yml` and `.workline/`, as `[ci/, scripts/ci/]`: a change to it skips no commit on the record ([more](run-record.md#3-the-record)) |
 | `lenses-together` | `true` | the lenses of a run in one call; `false`: a call each |
 
-**Gone** with the lenses one reader replaced
-([ADR-0078](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md)):
+**Gone** with the lenses, now that one reader reads a change
+([the reader](verifier.md)):
 `lenses`, `lenses-per-push`, `commits-per-push`, `parts-max`, `diff-alone`,
 `judge-at-least-by-role`, `verifier`, `comment-block-max`, `story-words`,
-`tests-lines-max`, `issues-max`.
+`tests-lines-max`, `issues-max`, `judge-read-rounds`,
+`judge-read-lines-max`.
 A project still setting one is told so (`setting-gone`, a warning); the
 run goes on.
 
@@ -36,7 +37,7 @@ run goes on.
 
 | Key | Default | |
 |---|---|---|
-| `ai-findings` | `warn` | `block`: the reader's holds block; by lens, `{verifier: block}` (the rule on each of the reader's findings) or one of a change's former lenses set to block does too (`{correctness: block}`); a lens of the project's own is said read no more: set to block, it makes the reader's holds block, the reader standing in for it, and a block it recorded before goes once the reader reads the head ([#2811](https://github.com/JN0V/workline/issues/2811)) |
+| `ai-findings` | `warn` | `block`: the reader's holds block; by lens, `{verifier: block}` (the rule on each of the reader's findings) or one of a change's former lenses set to block does too (`{correctness: block}`); a lens of the project's own is said read no more: set to block, it makes the reader's holds block, the reader standing in for it, and a block it recorded before goes once the reader reads the head |
 | `judge-at-least` | `context` | `model` or `provider`: the judge's independence |
 | `forge-writes` | `true` | `false`: no comment, on a line or the summary, nor issue: the verdict only |
 | `finder-floor` | `true` | each lens looks for a number of candidates first; never a floor on what is shown |
@@ -57,8 +58,8 @@ issue, the issue's size tier multiplies `diff-lines-max`,
 | `findings-max` | `10` | the reader's findings shown a run, its holds never cut; the rest counted |
 | `questions-max` | `3` | questions put to a person a run; the rest counted |
 | `diff-lines-max` | `1500` | lines of the change the reader's task shows; past them, or past three quarters of what the context budget leaves the task, the files not shown whole named and `review-not-whole` said |
-| `code-lines-max` | `600` | lines of changed files a lens is given whole; the others by their hunks |
-| `judge-lines-max` | `200` | lines of code a judge is shown, the rest named; `0`: the 31 lines around the cause |
+| `code-lines-max` | `600` | lines of the code a spec names given to its lenses; the rest cut, said |
+| `judge-lines-max` | `200` | lines of code the judge of a spec's finding is shown, the rest named; `0`: the 31 lines around its symptom |
 | `testimony-lines-max` | `1000` | lines of what the author says: every commit's message, whole, and the merge request; a far guardrail |
 | `issue-lines-max` | `160` | lines of the issues the change closes (Need, Example, Steps, Validation, Verification, Scope); also, for the reader, of the people's comments on them and on the merge request, and of the tester's answers |
 | `ai-max-tokens` | `300000` | tokens a run may spend, all calls; the call crossing it is paid; `0`: no cap |
