@@ -2,7 +2,7 @@
 type: reference
 sources: [roles/product-owner/code/acts/coverage.go, roles/product-owner/code/productowner.go, cmd/workline/main.go, roles/product-owner/prompts/instruction.md]
 status: draft
-checked: 8538d558
+checked: 6fafe66b1
 verified: agent:claude-code
 judged-in-parts: e8bd744
 ---

@@ -2,7 +2,7 @@
 type: reference
 sources: [internal/line/issue/record/backlog.go, internal/line/issue/record/order.go, roles/product-owner/code/acts/undo.go, internal/base/scale/scale.go, internal/base/scale/detect.go, roles/product-owner/code/productowner.go, roles/product-owner/code/backlog.go, internal/forge/github_fields.go]
 status: draft
-checked: 8538d558
+checked: 6fafe66b1
 verified: agent:claude-code
 ---
 # Milestones and ordering

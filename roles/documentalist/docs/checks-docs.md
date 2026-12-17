@@ -1,6 +1,6 @@
 ---
 sources: [roles/documentalist/code/hygiene.go, roles/documentalist/code/external.go, roles/documentalist/code/adr.go, roles/documentalist/code/unread.go, roles/documentalist/code/reader.go, roles/documentalist/role.yaml]
-checked: 8538d558
+checked: 6fafe66b1
 verified: agent:claude-code
 judged-in-parts: ab42560
 ---
@@ -24,7 +24,7 @@ main's run after a merge and gardening read every doc
 - Words of a page, `page-words`: under it, a page a split leaves seems
   too small, a question the agent weighs
   ([a doc that seems too big](gardening-split.md)).
-- Each is an indicator: past it, the finding asks what the reader needs,
+- Each but `page-words`, a floor, is an indicator: past it, the finding asks what the reader needs,
   and the answer is a judgement. It is said in the sentence every role
   uses for a count, far past when over twice it: `budgets.doc-lines: 412
   lines, far past about 200 (over 2 times it); does its reader need all
