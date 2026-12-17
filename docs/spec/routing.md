@@ -990,10 +990,8 @@ a step starts only when the state it moves the issue to has room.
   comment since its waiting comment holding it until the developer's
   record lists that comment as heard,
   [#2670](https://github.com/JN0V/workline/issues/2670); a Scope marked
-  `Guessed:`, or whose words say no code was given when it was written,
-  overlaps nothing,
-  [#970](https://github.com/JN0V/workline/issues/970),
-  [#998](https://github.com/JN0V/workline/issues/998)),
+  `Guessed:` overlaps nothing,
+  [#970](https://github.com/JN0V/workline/issues/970)),
   is counted apart, and said in the wait's reason. Read only at the
   limit: the tester's open Drafts once a run, the comments of a ready
   issue with none, the open pull requests once when a claim is there.

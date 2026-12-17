@@ -219,13 +219,8 @@ func Held(issues []forge.Issue, mrs []forge.MergeRequest, claimLabel string, let
 	return held
 }
 
-// scopeHeld are a Scope's paths as they hold other issues back: none when
-// the Scope says no code was given when it was written, as Scopes said
-// before the `Guessed:` mark (#998): such paths were never read.
+// scopeHeld are a Scope's paths as they hold other issues back.
 func scopeHeld(body string, files []string) []string {
-	if worktext.CodeUnread(worktext.ByMeaning(body)[worktext.Scope].Text) {
-		return nil
-	}
 	return inRepo(scopePaths(body, files), files)
 }
 

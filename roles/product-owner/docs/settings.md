@@ -53,9 +53,6 @@ No longer read, each said by the run:
   `moved-percent-weigh-at`, `proposals-weigh-at`, `undone-weigh-at`,
   `repeated-percent-weigh-at`, `next-listed`. A number is where the
   role weighs, never a wall; the old name is not read.
-- `moved-percent-max` set alone, without its new name, is the one still
-  read: its value is used as `moved-percent-weigh-at`, its range
-  included, and every run asks to rename it.
 
 A project still setting one is told so in every run.
 

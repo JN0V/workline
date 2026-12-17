@@ -6,9 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/JN0V/workline/internal/base/count"
 	"github.com/JN0V/workline/internal/base/scale"
-	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/line/issue/record"
 )
@@ -31,13 +29,6 @@ var GoneSettings = map[string]string{
 	"repeated-percent-max": "renamed repeated-percent-weigh-at: a draft past that share of words said above it is weighed by the role",
 	"next-max":             "renamed next-listed: the ready issues the summary lists first, the rest counted",
 }
-
-// ReadRenamed are the renamed settings still read under their new name
-// where a project sets the old one alone, said each run: a project's
-// moved-percent-max was never read before it was renamed, so the value
-// it set takes effect while it is told to rename it. Set beside its new
-// name, the old one is gone.
-var ReadRenamed = map[string]string{"moved-percent-max": "moved-percent-weigh-at"}
 
 // actMaxGone is said of an act's `max` a project still sets: renamed
 // weigh-at, never read.
@@ -100,21 +91,8 @@ func ReadConfig(settings map[string]any) (record.Config, error) {
 	if from, ok := settings[levelFrom].(map[string]any); ok {
 		c.LevelFrom, _ = from["autonomy"].(string)
 	}
-	// What the project set itself, the role's defaults aside, when the
-	// engine says it.
-	set, hasSet := settings[projectSet].(map[string]any)
-	if !hasSet {
-		set = settings
-	}
 	for _, name := range slices.Sorted(maps.Keys(GoneSettings)) {
-		v, ok := settings[name]
-		switch to := ReadRenamed[name]; {
-		case !ok || v == nil:
-		case to != "" && set[to] == nil:
-			// Read under its new name, below, and said: never silently
-			// ignored, nor silently read (principle 12).
-			c.Renamed = append(c.Renamed, name)
-		default:
+		if v, ok := settings[name]; ok && v != nil {
 			// A project still setting one is told, never silently ignored
 			// (principle 12).
 			c.Gone = append(c.Gone, name)
@@ -143,18 +121,11 @@ func ReadConfig(settings map[string]any) (record.Config, error) {
 	}
 	// Its counts as the engine wrote them, run with: it says one out of
 	// its range. One that does not read as a whole number stops the run.
-	// One set under its old name alone is not the engine's: BoundRenamed.
 	for _, b := range countsOf(&c) {
-		name := b.name
-		for _, old := range c.Renamed {
-			if ReadRenamed[old] == b.name {
-				name = old // its value set under its old name alone
-			}
-		}
-		if v, ok := settings[name]; ok && v != nil {
+		if v, ok := settings[b.name]; ok && v != nil {
 			n, isNumber := whole(v)
 			if !isNumber {
-				return c, fmt.Errorf("%s: %v is not a whole number", name, v)
+				return c, fmt.Errorf("%s: %v is not a whole number", b.name, v)
 			}
 			*b.to = n
 		}
@@ -217,33 +188,6 @@ func countsOf(c *record.Config) []countOf {
 		{"proposals-weigh-at", &c.ProposalsWeighAt}, {"repeated-percent-weigh-at", &c.RepeatedPercent}, {"moved-percent-weigh-at", &c.MovedPercent},
 		{"split-children", &c.SplitChildren}, {"title-chars", &c.TitleChars}, {"milestone-chars", &c.MilestoneChars},
 		{"sources-named", &c.SourcesNamed}, {"blockers-named", &c.BlockersNamed}}
-}
-
-// BoundRenamed runs each count c read under its old name alone
-// (Renamed) through its new name's declaration in decls, the role's
-// counts: the engine reads the new name only. Out of its range, the
-// value is said in the engine's sentence, the old name in it, and run
-// with as the engine runs a count (docs/spec/role-contract.md, "Counts").
-func BoundRenamed(c *record.Config, decls map[string]count.Decl) ([]verdict.Finding, error) {
-	var said []verdict.Finding
-	for _, old := range c.Renamed {
-		d, declared := decls[ReadRenamed[old]]
-		if !declared {
-			continue
-		}
-		for _, b := range countsOf(c) {
-			if b.name != ReadRenamed[old] {
-				continue
-			}
-			s, err := count.Load(map[string]count.Decl{old: d}, map[string]any{old: *b.to}, 1, 1)
-			if err != nil {
-				return nil, err
-			}
-			*b.to, _ = s.Int(old)
-			said = append(said, s.Said()...)
-		}
-	}
-	return said, nil
 }
 
 // whole reads a setting's whole number: 2.5, from JSON, is none —
