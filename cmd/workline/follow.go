@@ -9,7 +9,6 @@ import (
 
 	wlreport "github.com/JN0V/workline/cmd/workline/report"
 	"github.com/JN0V/workline/internal/base/release"
-	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/line/landing"
 	"github.com/JN0V/workline/internal/line/states/routing"
 	"github.com/JN0V/workline/internal/runner/role"
@@ -70,16 +69,11 @@ func followCmd(args []string) int {
 			return 64
 		}
 	}
-	gone, err := followSettings(&o)
-	if err != nil {
+	if err := followSettings(&o); err != nil {
 		fmt.Fprintln(os.Stderr, "workline:", err)
 		return 64
 	}
 	res := landing.Follow(o)
-	if gone {
-		res.Findings = append(res.Findings, verdict.Finding{Rule: "setting-gone", Level: "warn",
-			Message: "the documentalist's update-branches is no longer read: workline merges nothing into a person's merge request; take it off the project's settings"})
-	}
 	if err := wlreport.AppendSummary(summaryFiles, wlreport.RoleSummary("follow", "", res)); err != nil {
 		fmt.Fprintln(os.Stderr, "workline:", err)
 		return 1
@@ -96,35 +90,32 @@ func followCmd(args []string) int {
 
 // followSettings reads what `workline follow` takes of the documentalist's
 // settings: which files are docs; and the release tool's branches, a
-// bot's. gone says the project still sets `update-branches`, whose merges
-// into people's merge requests docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md removed.
-func followSettings(o *landing.FollowOptions) (gone bool, err error) {
+// bot's.
+func followSettings(o *landing.FollowOptions) error {
 	rolesDir, err := resolveRoles(os.Getenv("WORKLINE_ROLES"))
 	if err != nil {
-		return false, err
+		return err
 	}
 	r, err := role.Load(rolesDir, "documentalist")
 	if err != nil {
-		return false, err
+		return err
 	}
 	cfg, err := role.LoadProjectConfig(o.Repo)
 	if err != nil {
-		return false, err
+		return err
 	}
-	settings := r.MergedSettings(cfg)
-	_, gone = settings["update-branches"]
-	s, err := documentalist.SettingsFrom(settings)
+	s, err := documentalist.SettingsFrom(r.MergedSettings(cfg))
 	if err != nil {
-		return false, fmt.Errorf(".workline/config.yaml: the documentalist's settings: %w", err)
+		return fmt.Errorf(".workline/config.yaml: the documentalist's settings: %w", err)
 	}
 	rs, err := release.Load(o.Repo)
 	if err != nil {
-		return false, err
+		return err
 	}
 	o.IsDoc, o.Release = s.IsDoc, rs.IsBranch
 	line, err := routing.Load(o.Repo)
 	if err != nil {
-		return false, err
+		return err
 	}
 	for _, st := range line.States {
 		o.States = append(o.States, st.Label)
@@ -139,5 +130,5 @@ func followSettings(o *landing.FollowOptions) (gone bool, err error) {
 		}
 		return len(stale) == 0
 	}
-	return gone, nil
+	return nil
 }

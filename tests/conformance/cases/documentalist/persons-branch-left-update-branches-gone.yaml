@@ -1,5 +1,5 @@
 case: documentalist/persons-branch-left-update-branches-gone
-about: "A project that still sets `update-branches: conflicts`, which ADR-0051 removed: when main moves, a person's pull request in conflict with it only on a `checked` line is left to its author, nothing pushed to it, and the setting is said no longer read."
+about: "A project that still sets `update-branches: conflicts`, which ADR-0051 removed: when main moves, a person's pull request in conflict with it only on a `checked` line is left to its author, nothing pushed to it (the setting is said by the documentalist's runs, as any it does not read)."
 given:
   repo: documented
   config: {roles: {documentalist: {settings: {update-branches: conflicts}}}}
@@ -12,8 +12,6 @@ run: {follow: [--base, main]}
 expect:
   status: pass
   summary: "the roles' merge requests left to gardening"
-  findings:
-    - {rule: setting-gone, level: warn, message: "update-branches is no longer read"}
   no-findings:
     - {rule: merged, where: feat/sessions}
     - {rule: not-merged, where: feat/sessions}

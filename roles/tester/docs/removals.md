@@ -106,7 +106,7 @@ The report read is Gremlins' JSON or the
 |---|---|---|
 | `curator-paths` | `test-paths` | the test files it may change; leave out a test whose coverage the report cannot see (one running a built binary) |
 | `curator-keep` | none | files listing tests never removed, a name a line |
-| `curator-removals` | 5 | tests a run removes, an indicator: past it, said in the pull request with each removal's reason, never refused. Below 1, it runs with 1, said (`setting-out-of-range`). The old `curator-removals-max` is read no more, said (`setting-gone`) |
+| `curator-removals` | 5 | tests a run removes, an indicator: past it, said in the pull request with each removal's reason, never refused. Below 1, it runs with 1, said (`setting-out-of-range`) |
 | `curator-proof-command` | `curator-command`, else `test-command` | the proof's run, `{packages}` the touched folders |
 | `curator-mutation-command` | none | on each touched folder, `{package}`, writing `{report}` |
 | `curator-mutation-report` | `mutation.json` | where it writes |

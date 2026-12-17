@@ -15,16 +15,10 @@ Part of [the reviewer](../README.md). Under `roles: {reviewer: {settings: …}}`
 | `pipeline-paths` | none | what else the merge request's own pipeline runs, besides `.github/`, `.gitlab-ci.yml` and `.workline/`, as `[ci/, scripts/ci/]`: a change to it skips no commit on the record ([more](run-record.md#3-the-record)) |
 | `lenses-together` | `true` | the lenses of a run in one call; `false`: a call each |
 
-**Gone** with the lenses, now that one reader reads a change
-([the reader](verifier.md)):
-`lenses`, `lenses-per-push`, `commits-per-push`, `parts-max`, `diff-alone`,
-`judge-at-least-by-role`, `verifier`, `comment-block-max`, `story-words`,
-`tests-lines-max`, `issues-max`, `judge-read-rounds`,
-`judge-read-lines-max`. And `diff-lines-max`, the cut the
-reader's change once had: it reads the whole change now
-([in parts](parts.md) past one call).
-A project still setting one is told so (`setting-gone`, a warning); the
-run goes on.
+A setting the role does not read, one the lenses had before one reader
+read a change ([the reader](verifier.md)) or a mistyped one, is said, a
+warning, and the run goes on
+([settings](../../../docs/config.md#how-settings-merge)).
 
 ## Specs, and comments added
 
@@ -43,7 +37,7 @@ run goes on.
 
 | Key | Default | |
 |---|---|---|
-| `ai-findings` | `warn` | `block`: the reader's holds block; by lens, `{verifier: block}` (the rule on each of the reader's findings) or one of a change's former lenses set to block does too (`{correctness: block}`); a lens of the project's own is said read no more: set to block, it makes the reader's holds block, the reader standing in for it, and a block it recorded before goes once the reader reads the head |
+| `ai-findings` | `warn` | `block`: the reader's holds block; by lens, `{verifier: block}` (the rule on each of the reader's findings) does too; a lens of the project's own, or a change's former lens (`correctness`), is said read no more: set to block, it makes the reader's holds block, the reader standing in for it, and a block it recorded before goes once the reader reads the head |
 | `judge-at-least` | `context` | `model` or `provider`: the judge's independence |
 | `forge-writes` | `true` | `false`: no comment, on a line or the summary, nor issue: the verdict only |
 | `finder-hint` | `true` | each spec lens is told about how many candidates a spec of its size holds: a hint, never a quota nor a floor on what is shown |

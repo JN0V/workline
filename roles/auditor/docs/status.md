@@ -85,10 +85,9 @@ hold:
   `sample-*`, forge's `*-sample-written`, engine's
   `job-summary-of-a-sample`.
 - **The product owner's acts drawn**, each a person undid said, the
-  level they suggest in the week's comment, its own issue folded in and
-  its `weekly-sample` said no longer read
+  level they suggest in the week's comment, its own issue folded in
   ([ADR-0046](../../../docs/adr/0046-the-auditor-re-checks-every-roles-acts.md#settled-while-building)):
-  product owner's `sample-*`, `weekly-sample-said-gone`; auditor's
+  product owner's `sample-*`; auditor's
   `sample-folds-the-product-owners-issue`.
 - **Every role's acts drawn**, one in ten per role and kind, from the
   records each keeps, listed for a person

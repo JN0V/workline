@@ -1,0 +1,18 @@
+case: engine/unread-setting-said
+about: "A project sets the reviewer's `parts-max`, which its role.yaml does not declare: the run says once that the reviewer does not read it, naming the setting by its path, and reviews as without it."
+given:
+  repo: reviewed
+  setup: ["sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count'"]
+  config: {roles: {reviewer: {settings: {parts-max: 4}}}}
+  forge:
+    issues: []
+    merge-requests: [{id: 5, labels: [], comments: []}]
+run: {role: reviewer, event: merge-request, input: {range: main..HEAD}, target: {merge-request: 5}, ai: "fake:reader-blocks-nothing"}
+expect:
+  status: pass
+  agent-calls: 1
+  findings:
+    - {rule: setting-gone, level: warn, message: "roles.reviewer.settings.parts-max: the reviewer does not read it"}
+  no-findings:
+    - {rule: setting-gone, message: "`parts-max`"}
+    - {rule: review-not-whole}

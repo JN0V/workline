@@ -15,7 +15,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"maps"
 	"os"
 	"path"
 	"path/filepath"
@@ -376,11 +375,6 @@ func goModule(repo string) string {
 // curatePost holds the agent's removal to what the curator may touch, then
 // proves it; proven, it names the pull request the engine opens.
 func curatePost(runDir, repo string, s Settings) int {
-	said := curateSaid(runDir, s)
-	write := func(runDir string, v verdict.Verdict) int {
-		v.Findings = append(v.Findings, said...)
-		return write(runDir, v)
-	}
 	var t curateTask
 	if data, err := os.ReadFile(filepath.Join(runDir, "in", curateTaskFile)); err != nil {
 		return fail(err)
@@ -747,28 +741,6 @@ func (p *proof) judge(s Settings, kept []string, notes []string) *verdict.Verdic
 	}
 	return &verdict.Verdict{Status: verdict.Pass, Summary: fmt.Sprintf("%d test%s removed, %d added; no covered line, no killed mutant lost",
 		len(p.removed), wording.Plural(len(p.removed), "", "s"), len(p.added)), Findings: warns}
-}
-
-// goneSettings are the settings the tester no longer reads, each with
-// why: a project still setting one is told so (principle 12).
-var goneSettings = map[string]string{
-	"curator-removals-max": "it is curator-removals now, an indicator: past it the removals are said in the pull request, never refused",
-}
-
-// curateSaid are the curator's settings to say on its verdict: one it
-// no longer reads (curator-removals out of its range the engine says).
-func curateSaid(runDir string, s Settings) []verdict.Finding {
-	var out []verdict.Finding
-	m := map[string]any{}
-	if data, err := os.ReadFile(filepath.Join(runDir, "in", "settings.json")); err == nil && json.Unmarshal(data, &m) == nil {
-		for _, name := range slices.Sorted(maps.Keys(goneSettings)) {
-			if _, set := m[name]; set {
-				out = append(out, verdict.Finding{Rule: "setting-gone", Level: "warn", Where: name,
-					Message: name + " is no longer read: " + goneSettings[name] + "; take it off the project's settings"})
-			}
-		}
-	}
-	return out
 }
 
 // mentions reports whether a note names a test whole: `TestRun` is not

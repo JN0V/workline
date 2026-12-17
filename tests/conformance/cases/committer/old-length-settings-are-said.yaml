@@ -1,9 +1,0 @@
-case: committer/old-length-settings-are-said
-about: "A project still setting subject-max or body-max-lines is told they are read no more, and by what they were replaced: the indicators subject-chars and body-lines, which never refuse a commit alone."
-given: {repo: basic, config: {roles: {committer: {settings: {subject-max: 50, body-max-lines: 3}}}}}
-run: {role: committer, event: commit-msg, input: {message: "fix(parser): stop crashing on an empty input file"}, ai: none}
-expect:
-  status: pass
-  findings:
-    - {rule: setting-gone, level: warn, message: "body-max-lines is no longer read: a body's length is an indicator, body-lines"}
-    - {rule: setting-gone, level: warn, message: "subject-max is no longer read: a subject's length is an indicator, subject-chars"}

@@ -223,5 +223,5 @@ list there adds to the project's.
 | `ai-max-seconds` | `30` | the rewrite's time, every call together: past it, a length alone is said, and the commit goes on |
 | `internal-codes-allow` | `UTF-8`, `SHA-256`, `x86`, `ESP32`… | public names that look like codes, literal, case ignored |
 
-`subject-max` and `body-max-lines` are read no more: a project still
-setting one is told so.
+A setting the role does not read is said, a warning
+([settings](../../docs/config.md#how-settings-merge)).

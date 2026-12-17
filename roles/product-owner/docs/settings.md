@@ -43,18 +43,9 @@ as set where it can run; under the least it needs (its low: 2 for
 least; a share past 100, with 100. A value
 that is not a whole number stops the run.
 
-No longer read, each said by the run:
-
-- `ignored-runs-max`: the role never pauses.
-- `weekly-sample`: the weekly sample of every role's acts draws the
-  role's, with no setting.
-- An act's `max`, `moved-percent-max`, `proposals-max`, `undone-max`,
-  `repeated-percent-max`, `next-max`: renamed `weigh-at`,
-  `moved-percent-weigh-at`, `proposals-weigh-at`, `undone-weigh-at`,
-  `repeated-percent-weigh-at`, `next-listed`. A number is where the
-  role weighs, never a wall; the old name is not read.
-
-A project still setting one is told so in every run.
+A setting the role does not read, old or mistyped, an act's `max`
+among them, is told so in every run, a warning
+([settings](../../../docs/config.md#how-settings-merge)).
 
 ## Each kind of act
 

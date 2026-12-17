@@ -1175,35 +1175,10 @@ func settingsIn(runDir string) (Settings, error) {
 
 func final(runDir string, v verdict.Verdict) int {
 	v.Final = true
-	v.Findings = append(v.Findings, goneSaid(runDir)...)
 	if err := verdict.Write(filepath.Join(runDir, "out", "verdict.yaml"), &v); err != nil {
 		return fail(err)
 	}
 	return exitNothing
-}
-
-// goneSettings are the settings the role no longer reads, each with why:
-// a project still setting one is told so (principle 12).
-var goneSettings = map[string]string{
-	"claim-label":  "the claim is the line's doing label, workline:developing, which every role reads",
-	"pending-file": "a red is sorted against the base alone",
-}
-
-// goneSaid says each setting of the run the role no longer reads.
-func goneSaid(runDir string) []verdict.Finding {
-	m := map[string]any{}
-	data, err := os.ReadFile(filepath.Join(runDir, "in", "settings.json"))
-	if err != nil || json.Unmarshal(data, &m) != nil {
-		return nil
-	}
-	var out []verdict.Finding
-	for _, name := range slices.Sorted(maps.Keys(goneSettings)) {
-		if _, set := m[name]; set {
-			out = append(out, verdict.Finding{Rule: "setting-gone", Level: "warn",
-				Message: name + " is no longer read: " + goneSettings[name] + "; take it off the project's settings"})
-		}
-	}
-	return out
 }
 
 // external says a forge that did not answer, never read as no issue.

@@ -1,7 +1,6 @@
 package acts
 
 import (
-	"slices"
 	"testing"
 )
 
@@ -98,16 +97,11 @@ func TestMovedPercentSetting(t *testing.T) {
 			t.Errorf("%v: read", v)
 		}
 	}
-	if c, err := ReadConfig(map[string]any{"moved-percent-max": 50.0}); err != nil || c.MovedPercent != MovedPercent || !slices.Contains(c.Gone, "moved-percent-max") {
-		t.Errorf("the old name alone: %d, gone %v, %v", c.MovedPercent, c.Gone, err)
+	// An old name is not read: the default holds (the engine says it).
+	if c, err := ReadConfig(map[string]any{"moved-percent-max": 50.0}); err != nil || c.MovedPercent != MovedPercent {
+		t.Errorf("the old name alone: %d, %v", c.MovedPercent, err)
 	}
-	if c, _ := ReadConfig(map[string]any{"moved-percent-max": 50.0, "moved-percent-weigh-at": 30}); c.MovedPercent != 30 || !slices.Contains(c.Gone, "moved-percent-max") {
-		t.Errorf("the old name beside the new: %d, gone %v", c.MovedPercent, c.Gone)
-	}
-	if c, _ := ReadConfig(map[string]any{"proposals-max": 4}); c.ProposalsWeighAt != ProposalsWeighAt || !slices.Contains(c.Gone, "proposals-max") {
-		t.Errorf("another old name: %d, gone %v", c.ProposalsWeighAt, c.Gone)
-	}
-	if c, _ := ReadConfig(map[string]any{"acts": map[string]any{"ready": map[string]any{"mode": "act", "max": 3.0}}}); !slices.Contains(c.Gone, "acts.ready.max") || c.Acts["ready"].WeighAt != 0 {
-		t.Errorf("an act's max: gone %v, weigh-at %d", c.Gone, c.Acts["ready"].WeighAt)
+	if c, _ := ReadConfig(map[string]any{"acts": map[string]any{"ready": map[string]any{"mode": "act", "max": 3.0}}}); c.Acts["ready"].WeighAt != 0 {
+		t.Errorf("an act's max: weigh-at %d", c.Acts["ready"].WeighAt)
 	}
 }

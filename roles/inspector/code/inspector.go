@@ -54,10 +54,9 @@ const (
 
 // Settings are the role's, as role.yaml and the project set them.
 type Settings struct {
-	FindingsWeighAt int    `json:"findings-weigh-at"` // new findings a triage usually holds: past it, the agent triages first those that matter most, says what it left; the left asked at the next push
-	Renamed         string `json:"-"`                 // the old name of a setting the project still sets: read no more, said
-	LinesAround     int    `json:"lines-around"`      // lines of the head's code shown above and below each finding
-	ForgeWrites     bool   `json:"forge-writes"`      // on a merge request: the comment, the record in it
+	FindingsWeighAt int  `json:"findings-weigh-at"` // new findings a triage usually holds: past it, the agent triages first those that matter most, says what it left; the left asked at the next push
+	LinesAround     int  `json:"lines-around"`      // lines of the head's code shown above and below each finding
+	ForgeWrites     bool `json:"forge-writes"`      // on a merge request: the comment, the record in it
 }
 
 // Run is what the inspector settles, kept between pre's passes and read
@@ -118,10 +117,6 @@ func prepare(runDir, repo string, s Settings) int {
 		return fail(err)
 	}
 	run := Run{Head: head, Found: found, Said: said, Status: verdict.Pass}
-	if s.Renamed != "" {
-		run.Findings = append(run.Findings, verdict.Finding{Rule: "setting-gone", Level: "warn",
-			Message: s.Renamed + "; past the number the agent weighs what to triage first, nothing is cut; set the new name in the project's settings"})
-	}
 	rec, where, local, err := loadRecord(repo, s)
 	run.Local = local
 	if err != nil {
@@ -508,10 +503,6 @@ func settings(runDir string) (Settings, error) {
 	}
 	if err := json.Unmarshal(data, &s); err != nil {
 		return s, fmt.Errorf("settings: %w", err)
-	}
-	var set map[string]json.RawMessage
-	if json.Unmarshal(data, &set) == nil && set["findings-max"] != nil {
-		s.Renamed = "renamed, the old name read no more: `findings-max` is now `findings-weigh-at`"
 	}
 	if s.FindingsWeighAt < 0 {
 		return s, fmt.Errorf("settings: findings-weigh-at: %d is below 0 (0: no number told)", s.FindingsWeighAt)

@@ -56,9 +56,6 @@ type Config struct {
 	// imported file's lines, flags the issues built on it (ADR-0032); off
 	// unless set (ADR-0038).
 	ChangedNeeds bool
-	// Gone are the settings the project still sets that the role no
-	// longer reads: said, never silently ignored.
-	Gone []string
 	// Archived are the files no longer a source, as globs: an issue
 	// imported from one is not flagged when its lines change (ADR-0032).
 	Archived []string

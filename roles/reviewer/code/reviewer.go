@@ -9,7 +9,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"maps"
 	"math"
 	"os"
 	"os/exec"
@@ -71,8 +70,7 @@ type Settings struct {
 	TestimonyLines   int      `json:"testimony-lines-max"`  // lines of what the author says (commit messages, the merge request) the lenses are given
 	QuestionsWeighAt int      `json:"questions-weigh-at"`   // decisions a spec's review usually puts to a person: past it, the lens weighs which a person must decide; none cut
 	SpecLenses       []string `json:"spec-lenses"`          // the lenses a spec is read through (#128)
-	Gone             []string `json:"-"`                    // what the project still sets that one reader replaced: read no more, said
-	Renamed          []string `json:"-"`                    // a setting the project still sets under its old name: read no more, said with its new one
+	Gone             []string `json:"-"`                    // a lens of the project's own in ai-findings: no reader asks it, said
 	PipelinePaths    []string `json:"pipeline-paths"`       // besides .github/, .gitlab-ci.yml and .workline/, what the pipeline runs: a change to them skips no commit (docs/adr/0051, cut 5)
 	SpecLinesMax     int      `json:"spec-lines-max"`       // lines of a spec the lenses are given; the rest cut, said
 	SpecRounds       int      `json:"spec-rounds"`          // on the forge: reviews in a row with a finding open, then a person (#128)
@@ -335,7 +333,6 @@ func prepare(runDir, repo string, s Settings) int {
 	st := state{Head: head, From: start, Base: base, Change: change, Mechanical: mech, Commits: sp.Commits, Patches: sp.Patches, Record: rec, Every: ready, Advisories: advisories, Read: read, Warn: side, Line: line, OwnTip: ownTip, OwnFiles: ownFiles}
 	st.Advisories = append(st.Advisories, s.OutOfRange...)
 	st.Advisories = append(st.Advisories, goneSaid(s, input(runDir, "lenses"))...)
-	st.Advisories = append(st.Advisories, renamedSaid(s)...)
 	if diff, err := wholeChange(repo, s, base, head); err == nil { // unread, post says why when it asks the reader
 		st.Advisories = append(st.Advisories, sizeSaid(diff, s)...)
 	}
@@ -1863,31 +1860,15 @@ func settings(runDir string) (Settings, error) {
 	if s.InternalCode != "warn" && s.InternalCode != "block" {
 		return s, settingInvalid{fmt.Errorf("settings: internal-code: %q is not warn nor block", s.InternalCode)}
 	}
-	// One reader reads a change (docs/adr/0078 §2): what a project still
-	// sets for the lenses it replaced is read no more, and said (gone).
-	var set map[string]json.RawMessage
-	if err := json.Unmarshal(data, &set); err != nil {
-		return s, settingInvalid{fmt.Errorf("settings: %w", err)}
-	}
-	for _, k := range goneSettings {
-		if _, ok := set[k]; ok {
-			s.Gone = append(s.Gone, "`"+k+"`")
-		}
-	}
-	for _, k := range slices.Sorted(maps.Keys(renamedSettings)) {
-		if _, ok := set[k]; ok {
-			s.Renamed = append(s.Renamed, fmt.Sprintf("`%s` is now `%s`", k, renamedSettings[k]))
-		}
-	}
 	// A lens of the project's own, named in ai-findings, is asked no more
-	// on a change: said. Set to block, it makes the reader's holds block,
-	// as a change's lens does: the reader reads what that lens read, and a
-	// hold the project asked for is never let through; set to warn, it
-	// holds nothing. The review goes on.
+	// on a change, one a change's reader replaced too: said. Set to block,
+	// it makes the reader's holds block: the reader reads what that lens
+	// read, and a hold the project asked for is never let through; set to
+	// warn, it holds nothing. The review goes on.
 	var own, ownBlocks []string
 	for lens, v := range s.AIFindings.ByLens {
 		switch {
-		case slices.Contains(s.SpecLenses, lens) || slices.Contains(changeLenses, lens) || lens == verifierLens:
+		case slices.Contains(s.SpecLenses, lens) || lens == verifierLens:
 		case v == "block":
 			ownBlocks = append(ownBlocks, lens)
 		default:
@@ -1931,37 +1912,13 @@ func (s Settings) standsFor(lens string) bool {
 	return !slices.Contains(s.SpecLenses, lens)
 }
 
-// goneSettings are the settings of the lenses one reader replaced on a
-// change (docs/adr/0078 §2), and the cut its task once had
-// (diff-lines-max: the reader reads the whole change, in parts past one
-// call); changeLenses, those lenses: in ai-findings, one set to block
-// makes the reader block.
-var (
-	goneSettings = []string{"lenses", "lenses-per-push", "commits-per-push", "parts-max", "diff-alone", "judge-at-least-by-role", "verifier", "comment-block-max", "story-words", "tests-lines-max", "issues-max", "judge-read-rounds", "judge-read-lines-max", "diff-lines-max"}
-	changeLenses = []string{"correctness", "edge-cases", "tests", "intent", "claims", "simplicity", "comments", "diff-alone"}
-)
+// changeLenses are the lenses one reader replaced on a change
+// (docs/adr/0078 §2): a conversation of theirs no lens reads again
+// (resolve.go).
+var changeLenses = []string{"correctness", "edge-cases", "tests", "intent", "claims", "simplicity", "comments", "diff-alone"}
 
-// renamedSettings are the settings whose old name read as a limit, each
-// with its new one: past the number, the role weighs and says what it
-// left, never cuts. The old name is read no more, said.
-var renamedSettings = map[string]string{
-	"findings-max":  "findings-weigh-at",
-	"questions-max": "questions-weigh-at",
-	"finder-floor":  "finder-hint",
-}
-
-// renamedSaid says what the project still sets under an old name: read
-// no more; none when it sets none.
-func renamedSaid(s Settings) []verdict.Finding {
-	if len(s.Renamed) == 0 {
-		return nil
-	}
-	return []verdict.Finding{{Rule: "setting-gone", Level: "warn",
-		Message: "renamed, the old name read no more: " + strings.Join(s.Renamed, ", ") + "; past the number the role weighs what matters most, nothing is cut; set the new name in the project's settings"}}
-}
-
-// goneSaid says, on a change's review, what the project still asks of
-// the lenses one reader replaced: read no more. lenses is the run's
+// goneSaid says, on a change's review, the lenses the project still asks
+// that no reader asks: a lens of its own in ai-findings, or the run's
 // `lenses` input; `all`, the run on ready's, is the engine's own.
 func goneSaid(s Settings, lenses string) []verdict.Finding {
 	gone := s.Gone

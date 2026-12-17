@@ -121,9 +121,9 @@ The tests it runs are the tester's `test-command` and `test-report`
 folders. In CI, the propose job takes the project's setup steps first
 ([the triggers](docs/triggers.md#the-projects-environment)).
 
-**Gone**: `pending-file`, a list of tests not counted when red; a red
-is sorted against the base alone ([the proof](docs/proof.md#the-bases-reds)). A project
-still setting it is told so (`setting-gone`, a warning); the run goes on.
+A red is sorted against the base alone ([the proof](docs/proof.md#the-bases-reds)).
+A setting the role does not read is said, a warning, and the run goes on
+([settings](../../docs/config.md#how-settings-merge)).
 
 ## Cost
 

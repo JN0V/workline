@@ -107,7 +107,7 @@ its evaluation in
   [#3014](https://github.com/JN0V/workline/issues/3014)): weighed by the
   agent, shortened or kept with its reason, said with none:
   `hook-says-a-long-subject-with-no-agent`, `long-subject-*`,
-  `hook-long-subject-shortened-by-the-agent`, `old-length-settings-are-said`.
+  `hook-long-subject-shortened-by-the-agent`.
 
 ## Missing
 

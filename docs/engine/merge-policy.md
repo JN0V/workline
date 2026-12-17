@@ -389,8 +389,8 @@ Before you list `contributor`, know what the review holds:
   after the merge ([apart](../../roles/reviewer/docs/apart.md)).
 - **Read in the verdict's own run** (`workline route` with no
   `--warn-apart`), an Important finding open waits, as above.
-- **To have it hold**: `ai-findings: block`, or one kind at a time
-  (`{correctness: block}`), in the reviewer's settings
+- **To have it hold**: `ai-findings: block`, or the reader's findings
+  alone (`{verifier: block}`), in the reviewer's settings
   ([settings](../../roles/reviewer/README.md#settings)).
 - **How far to trust it**: on changes a maintainer had judged, it scored
   about 6 of 10, and raised about a third of what the maintainer had sent

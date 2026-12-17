@@ -375,7 +375,8 @@ hold:
   an objection held for its form (case
   `developer/objection-free-form-posted`), the proof's `pending-file`
   (the reds sorted against the base alone; a project still setting it
-  is told so, case `developer/pending-file-said-gone`), the role's context
+  is told so, as any setting a role does not read, case
+  `engine/unread-setting-said`), the role's context
   budget (its agent reads the repository itself), and the documentalist's
   block on a page's budget asked as a round
   ([#2248](https://github.com/JN0V/workline/issues/2248)), no longer
