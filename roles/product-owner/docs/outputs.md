@@ -86,8 +86,7 @@ read-only, grouped, one line an issue linked to its page:
   "not now" — or your comment brought it back and asked for nothing more;
 - **read, left incomplete**: an issue it read and could not complete —
   no file found for its Scope, nothing drafted —, with what you may do,
-  said on the issue too; one left with nothing is read again once a later engine reads
-  differently;
+  said on the issue too;
 - **next to build**: the first ready issues of the order;
 - **stuck**: what waits on a person past `stuck-days`;
 - **held back by the engine**: what the agent wrote and the engine did

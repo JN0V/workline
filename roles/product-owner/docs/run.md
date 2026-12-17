@@ -60,8 +60,7 @@ Else a share of the open issues (`issues-per-run`), in this order:
    run is read in the run that first sees it;
 4. one whose code changed, or that a person edited or reopened, or the
    reviewer's spec findings to answer;
-5. one read and left with nothing by an older engine, read again once;
-6. the catch-up: an import's or a bot's issue never read, oldest first.
+5. the catch-up: an import's or a bot's issue never read, oldest first.
 
 Past `proposals-weigh-at` issues waiting on you, every issue is still
 read: the role is told how many wait, and proposes only what it judges

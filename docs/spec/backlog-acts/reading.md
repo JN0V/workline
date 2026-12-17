@@ -46,12 +46,7 @@ were read — a commit touched their sources, a person changed its body
 (`body`), a person reopened what the role closed (`closed`), the
 reviewer's spec findings, a review answered by asking a person for the
 Scope the role now rewrites, its own Validation naming no
-scenario the tester reads, the tester's "no test possible" (`no-test`) —; then one left with nothing under an older
-way of reading (`acts.LeftBehind`: its `rules` below
-`acts.Reading`, a section lacking, no code named, no act ever done,
-nothing waiting on anyone), read again once, newest first — one past
-`issues-per-run` at a later run —, so a fix of the engine reaches the
-issues it failed on; last, the catch-up of an
+scenario the tester reads, the tester's "no test possible" (`no-test`) —; last, the catch-up of an
 import's, a finding's or a bot's issues never read, oldest first. From
 `proposals-weigh-at` issues waiting on a person, every issue is still
 read, the agent told how many wait. A run woken for one issue's state (the `issue`
@@ -64,13 +59,8 @@ readied (`drafts-wait-judgement`). A run over the whole backlog also asks the ki
 issues read before that no kind label tells, in one light call apart
 ([The kind](../../../roles/product-owner/docs/kind.md)). One
 set aside by a person is not read until its body changes or a person who
-counts comments — or, once, when such a comment brought it back under an
-older way of reading and it stayed aside (`acts.BroughtBack`: a
-counted comment written after the label came off, by the forge's label
-events, heard since; read with those left with nothing). An issue with nothing new is not read again, however old
-(ADR-0018). `acts.Reading` is raised by a change that may give such an
-issue an act: a fix of what the engine dropped, of what the task tells
-the agent. An issue on the same code as one read is given with
+counts comments. An issue with nothing new is not read again, however old
+(ADR-0018). An issue on the same code as one read is given with
 its body beside it, up to six, as the original a duplicate would be closed
 against; "the same code" is a file it names or one defining a name it
 writes as code. The code each issue read names is found by [the code
