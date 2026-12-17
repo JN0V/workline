@@ -25,6 +25,7 @@ given:
 run: {route: issue, target: {issue: 3}, open-merge-request: true, ai: "none"}
 expect:
   status: pass
+  summary: "issue: #3, the product owner's answer said on its pull request #2"
   agent-calls: 0
   findings:
     - {rule: count-weighed, level: info, where: "#3", message: "estimate: 5 non-test lines, far past about 2 (over 2 times it); set by the product owner, in the issue's Scope; its agent's guess: The estimate was wrong, I think: mul alone is one line, but the Validation asks for squares and cubes too; the product owner judged it goes on: the Validation asks for squares and cubes as well: 5 lines fit"}
@@ -33,7 +34,8 @@ expect:
     issues:
       - id: 3
         labels: ["workline:developing"]
-        comment-lacks: ['"count":{']
+        comment-contains: ["last woke the product owner on this issue"]
+        comment-lacks: ['"count":{', "while the issue is blocked"]
     merge-requests:
       - id: 2
         comment-contains: ["**workline's line**: estimate: 5 non-test lines, far past about 2 (over 2 times it); set by the product owner, in the issue's Scope; its agent's guess: The estimate was wrong, I think: mul alone is one line, but the Validation asks for squares and cubes too; the product owner judged it goes on: the Validation asks for squares and cubes as well: 5 lines fit."]

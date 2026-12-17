@@ -594,6 +594,9 @@ func writeState(f forge.Forge, cfg *routing.Config, repo string, w StateWrite, r
 		}
 		after = is
 	}
+	if w.MergeRequestSaid != "" && role == "" {
+		role = record.Keeper // its answer, said on the pull request: the last it woke
+	}
 	body := recordBody(w.Record, role)
 	switch {
 	case w.Seen != "":

@@ -410,6 +410,9 @@ func byState(res *Result, cfg *routing.Config, o runner.Options, event string, s
 	case block != nil && block.Seen != "":
 		res.Summary = fmt.Sprintf("%s: %s %s", event, where, block.Seen)
 		keepState(res, cfg, f, spec, o, *block, "")
+	case block != nil && block.MergeRequestSaid != "":
+		res.Summary = fmt.Sprintf("%s: %s, the product owner's answer said on its pull request #%d", event, where, block.MergeRequest)
+		keepState(res, cfg, f, spec, o, *block, "")
 	case block != nil && block.OldRead != "":
 		res.Summary = fmt.Sprintf("%s: %s acted, nothing to run: %s", event, where, block.OldRead)
 		keepState(res, cfg, f, spec, o, *block, "")
