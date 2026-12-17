@@ -69,3 +69,22 @@ func TestBodyPartOfWhenAPartIsLeft(t *testing.T) {
 		t.Errorf("other words: %s", b)
 	}
 }
+
+// Only its size guess is read as its reason
+// Given notes of its agent: a line opening `Size:`, in any case, among
+// others, and a note on something else,
+// When the developer reads its guess on its size,
+// Then it reads that line, its mark and closing dot left out; a note on
+// anything else is no guess.
+func TestSizeGuessReadsItsLineOnly(t *testing.T) {
+	for note, want := range map[string]string{
+		"Size: the estimate counted mul alone.":                      "the estimate counted mul alone",
+		"The tests pass.\nsize:  the target was wider than written.": "the target was wider than written",
+		"I renamed the helper, as the reviewer asked.":               "",
+		"": "",
+	} {
+		if got := sizeGuess(note); got != want {
+			t.Errorf("sizeGuess(%q) = %q, want %q", note, got, want)
+		}
+	}
+}

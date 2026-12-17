@@ -648,7 +648,7 @@ func estimateTask(b Bounds) string {
 	times := strconv.FormatFloat(estimateCount().Times(), 'f', -1, 64)
 	return fmt.Sprintf("The %s estimates about %d lines of code, tests apart: the engine counts the lines your change adds and removes in code. "+
 		"Past it, deliver the whole all the same: never cut the change to fit. Far past it, more than %s times it, the product owner is asked whether the target was misread or the estimate wrong: "+
-		"your last message is then one note on the issue in place of `[]`, your guess of which and why, in one line: `- note: {issue: %d, body: \"...\"}`.\n", scopeName, b.Estimate, times, b.Issue)
+		"your last message is then one note on the issue in place of `[]`, your guess of which and why, in one line after `%s`: `- note: {issue: %d, body: \"%[4]s ...\"}`.\n", scopeName, b.Estimate, times, sizeMark, b.Issue)
 }
 
 // testsBeside tells the agent the tests that are beside the Scope, by

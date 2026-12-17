@@ -551,11 +551,12 @@ func estimateCount() count.Decl {
 // sized checks its change's code against the Scope's estimate: the lines
 // its patches add and remove in files that are not tests, by the
 // project's one definition of a test file. Past it, said in one sentence
-// (count.Overrun.Finding), the change kept whole, guess its agent's note
-// read as its reason; far past, the product owner is asked, its question
-// written in the run's out/ for the line (count.Overrun.Ask). No
-// estimate, or within it: nothing said.
-func sized(runDir, repo, base, where string, estimate int, patches []intent.Intention, def testdef.Def, guess string) (string, *verdict.Finding, error) {
+// (count.Overrun.Finding), the change kept whole, the size guess in its
+// agent's note, note (sizeGuess), read as its reason; far past, the
+// product owner is asked where the line routes one, its question written
+// in the run's out/ for the line (count.Overrun.Ask). No estimate, or
+// within it: nothing said.
+func sized(runDir, repo, base, where string, estimate int, patches []intent.Intention, def testdef.Def, note string) (string, *verdict.Finding, error) {
 	lines := 0
 	for _, p := range patches {
 		for _, st := range patchStats(repo, base, p.Value) {
@@ -568,15 +569,31 @@ func sized(runDir, repo, base, where string, estimate int, patches []intent.Inte
 	if !past {
 		return "", nil, nil
 	}
-	guess, _, _ = strings.Cut(strings.TrimSpace(guess), "\n")
-	guess = strings.TrimSuffix(strings.TrimSpace(guess), ".")
+	guess := sizeGuess(note)
 	asks := ""
 	if o.Level == count.FarPast {
-		asks = "the product owner is asked whether the target was misread or the estimate wrong"
+		asks = "the product owner, where the line routes one, is asked whether the target was misread or the estimate wrong"
 		if err := o.Ask(filepath.Join(runDir, "out"), "", guess); err != nil {
 			return "", nil, err
 		}
 	}
 	f := o.Finding("estimate-past", where, count.Kept(guess), asks)
 	return f.Message, &f, nil
+}
+
+// sizeMark opens the line of its agent's note that is its guess on its
+// size, as the task asks it (estimateTask).
+const sizeMark = "Size:"
+
+// sizeGuess is the agent's guess on its size in its note: the line that
+// opens with sizeMark, the mark and its closing dot left out; "" for
+// none, a note on anything else never read as its reason.
+func sizeGuess(note string) string {
+	for l := range strings.Lines(note) {
+		l = strings.TrimSpace(l)
+		if len(l) >= len(sizeMark) && strings.EqualFold(l[:len(sizeMark)], sizeMark) {
+			return strings.TrimSuffix(strings.TrimSpace(l[len(sizeMark):]), ".")
+		}
+	}
+	return ""
 }

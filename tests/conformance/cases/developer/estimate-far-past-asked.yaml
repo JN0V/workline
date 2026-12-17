@@ -28,7 +28,10 @@ expect:
   status: pass
   summary: "took #3; proven green, its pull request ready"
   findings:
-    - {rule: estimate-past, level: warn, where: "#3", message: "estimate: 5 non-test lines, far past about 2 (over 2 times it); kept, the agent's reason: The estimate was wrong, I think: mul alone is one line, but the Validation asks for squares and cubes too; the product owner is asked whether the target was misread or the estimate wrong"}
+    - {rule: estimate-past, level: warn, where: "#3", message: "estimate: 5 non-test lines, far past about 2 (over 2 times it); kept, the agent's reason: The estimate was wrong, I think: mul alone is one line, but the Validation asks for squares and cubes too; the product owner, where the line routes one, is asked whether the target was misread or the estimate wrong"}
+  run-files:
+    in/task.md:
+      contains: ["estimates about 2 lines of code, tests apart", "Far past it, more than 2 times it", "in one line after `Size:`"]
   pushed:
     workline/developer/3:
       lib.sh: "thrice()"
@@ -36,4 +39,4 @@ expect:
     merge-requests:
       - id: 2
         draft: false
-        body-contains: ["Closes #3", "- Its size: estimate: 5 non-test lines, far past about 2 (over 2 times it); kept, the agent's reason: The estimate was wrong, I think: mul alone is one line, but the Validation asks for squares and cubes too; the product owner is asked whether the target was misread or the estimate wrong."]
+        body-contains: ["Closes #3", "- Its size: estimate: 5 non-test lines, far past about 2 (over 2 times it); kept, the agent's reason: The estimate was wrong, I think: mul alone is one line, but the Validation asks for squares and cubes too; the product owner, where the line routes one, is asked whether the target was misread or the estimate wrong."]

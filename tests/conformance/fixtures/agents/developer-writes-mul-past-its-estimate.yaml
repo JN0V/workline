@@ -11,4 +11,4 @@
       thrice() { add "$1" "$(twice "$1")"; }
 - note:
     issue: 3
-    body: "The estimate was wrong, I think: mul alone is one line, but the Validation asks for squares and cubes too."
+    body: "Size: The estimate was wrong, I think: mul alone is one line, but the Validation asks for squares and cubes too."
