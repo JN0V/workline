@@ -16,9 +16,7 @@ import (
 func TestCountedReadsTheRolesDeclaration(t *testing.T) {
 	_, here, _, _ := runtime.Caller(0)
 	t.Setenv("WORKLINE_ROLES_DIR", filepath.Join(filepath.Dir(here), "..", "..", "..", "roles"))
-	var said bytes.Buffer
-	saidTo = &said
-	t.Cleanup(func() { saidTo = os.Stderr })
+	said := fresh(t)
 	if d := Counted("tester", "curator-removals"); d.Name != "curator-removals" || d.Unit != "tests" {
 		t.Errorf("read %+v", d)
 	}
@@ -39,9 +37,7 @@ func TestCountedReadsTheRolesDeclaration(t *testing.T) {
 // name alone, and why its role.yaml did not read is said once.
 func TestCountedSaysARoleYAMLNotRead(t *testing.T) {
 	t.Setenv("WORKLINE_ROLES_DIR", t.TempDir())
-	var said bytes.Buffer
-	saidTo = &said
-	t.Cleanup(func() { saidTo = os.Stderr })
+	said := fresh(t)
 	for range 2 {
 		if d := Counted("committer", "subject-chars"); d.Name != "subject-chars" || d.Unit != "" {
 			t.Errorf("read %+v", d)
@@ -50,4 +46,17 @@ func TestCountedSaysARoleYAMLNotRead(t *testing.T) {
 	if s := said.String(); strings.Count(s, "\n") != 1 || !strings.HasPrefix(s, "workline: committer: the count subject-chars is said with no unit: role \"committer\": ") {
 		t.Errorf("said %q", s)
 	}
+}
+
+// fresh empties what Counted read and said in the process, for a test
+// run again in it (-count=N) to read and say as the first did, and
+// returns where it says, set back to stderr after the test.
+func fresh(t *testing.T) *bytes.Buffer {
+	t.Helper()
+	declared.Clear()
+	unread.Clear()
+	said := &bytes.Buffer{}
+	saidTo = said
+	t.Cleanup(func() { saidTo = os.Stderr; declared.Clear(); unread.Clear() })
+	return said
 }
