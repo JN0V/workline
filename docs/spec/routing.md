@@ -423,7 +423,7 @@ whose result moves the issue to the next. The table is the routing's
   off, the run is deferred, passing, nothing read nor run, the step left
   due for the reconciler (`api-budget-deferred`). A call refused for the
   rate half-way, theirs or a role's, waits for a reset as close
-  ([the API budget](../github/calls.md#the-api-budget)).
+  ([the API budget](https://github.com/JN0V/workline/blob/d87fab15fcef3b9d88773a445f34e20771cb099f/docs/github/calls.md#the-api-budget)).
 - **The spec review at once**: where the project routes the reviewer
   on `issue`, refine's step runs it after the product owner, on that
   issue's spec alone ([#128](https://github.com/JN0V/workline/issues/128)). Judged with no write token, the reviewer
@@ -965,7 +965,7 @@ a step starts only when the state it moves the issue to has room.
   its room can take, in the backlog's order
   ([#2378](https://github.com/JN0V/workline/issues/2378)): longest
   first holds among those read, the rest left to the next event or the
-  reconciler ([the calls](../github/calls.md#fewer-calls-on-a-busy-hour)).
+  reconciler ([the calls](https://github.com/JN0V/workline/blob/d87fab15fcef3b9d88773a445f34e20771cb099f/docs/github/calls.md#fewer-calls-on-a-busy-hour)).
   On GitHub, the `apply` job no longer asks: the tick's reconcile sees
   the room freed ([#2421](https://github.com/JN0V/workline/issues/2421)).
 - **Counted** from the open issues' labels, as `StateOf` reads them.
@@ -1110,7 +1110,7 @@ The line reads it with no agent:
 order, and runs each step due that no event started: hourly in CI, a
 command on a person's machine, its next loop the next step. On GitHub,
 the loop's tick starts it, each `routing.timed.reconcile` gap
-([no heartbeat](../github/heartbeat.md), #2420): GitHub's schedule runs late.
+([the loop](../install/github.md#the-loop), #2420): GitHub's schedule runs late.
 
 - **No agent of its own**: it reads labels, records and label events;
   the steps it starts ask theirs.

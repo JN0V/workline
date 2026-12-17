@@ -4,8 +4,11 @@
 # Once workline.yml judged a fork's pull request, with no agent, this
 # workflow comments its report, from the repository's side, its one right
 # to comment. It runs nothing from the fork and reads the report as text a
-# fork could have written; one comment kept, edited on each run.
-# Why: docs/github/templates.md#workline-forkyml.
+# fork could have written: the pull request it names must have the judged
+# commit as its head, mentions are defused. One comment kept, edited on
+# each run; a report longer than a comment holds is cut there, the rest in
+# its run's workline-report artifact. A run a newer push cancelled is not
+# commented: the newer one is.
 name: workline fork
 on:
   workflow_run:

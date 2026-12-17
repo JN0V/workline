@@ -49,7 +49,7 @@ both run in CI. What workline writes goes where the project lives
 ([ADR-0016](adr/0016-writes-go-where-the-project-lives.md)). This page
 says what the jobs are; each forge has its page:
 
-- **GitHub**: [ci-github.md](ci-github.md).
+- **GitHub**: [install on GitHub Actions](install/github.md).
 - **GitLab**, gitlab.com or self-managed: [ci-gitlab.md](ci-gitlab.md);
   pipelines a tool starts: [gitlab-trigger.md](gitlab-trigger.md).
 - **Another forge** (Gitea, Forgejo, Codeberg…), not spoken, **or none**:
@@ -161,7 +161,7 @@ written by the engine (`--summary`,
 [ADR-0035](adr/0035-the-engine-writes-the-jobs-summary.md)), for a person
 who reads neither the log nor `line.json`:
 
-- **GitHub**: the job's summary page ([ci-github.md](ci-github.md#what-the-jobs-may-do)).
+- **GitHub**: the job's summary page ([what the jobs may do](install/github.md#what-the-jobs-may-do)).
 - **GitLab**: an HTML page linked from the job's page, the Markdown at the
   end of the log ([ci-gitlab.md](ci-gitlab.md#what-the-template-does)).
 - **Another CI**: pass `--summary` to `route`, `apply` or `sample`, as
@@ -201,7 +201,7 @@ are ([ADR-0030](adr/0030-an-import-maps-every-item-to-its-issue-or-why-not.md)):
   agent; opens them.
 - A map with items not covered ends the propose job with 2: the apply still opens
   what was judged.
-- The jobs: [GitHub](ci-github.md#importing-a-file),
+- The jobs: [GitHub](install/github.md#the-roles-and-the-schedules-workflows),
   [GitLab](ci-gitlab.md#the-product-owner).
 
 ## The weekly sample

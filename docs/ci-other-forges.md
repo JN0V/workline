@@ -15,7 +15,7 @@ flowchart LR
 ```
 
 What the jobs are, on every forge: [ci.md](ci.md). GitHub and GitLab are
-spoken natively: [ci-github.md](ci-github.md), [ci-gitlab.md](ci-gitlab.md).
+spoken natively: [install/github.md](install/github.md), [ci-gitlab.md](ci-gitlab.md).
 
 ## Gitea, Forgejo, Codeberg…
 

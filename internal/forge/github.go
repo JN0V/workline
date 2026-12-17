@@ -32,7 +32,7 @@ func (g *github) api(args ...string) ([]byte, error) {
 }
 
 // quotaFree says whether a gh call costs no quota: GitHub's rate_limit
-// (docs/github/calls.md), read by the tick each beat (#2460), never
+// (docs/spec/routing.md, the API budget), read by the tick each beat (#2460), never
 // counted in Calls.
 func quotaFree(args []string) bool {
 	return len(args) > 1 && args[0] == "api" && args[1] == "rate_limit"

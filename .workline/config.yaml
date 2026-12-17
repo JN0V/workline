@@ -198,7 +198,7 @@ routing:
   # alone starts it, 15 minutes apart, not every beat (#2420). The
   # nightly and the simulator's seeds at the times their crons had: the
   # loop starts them, workline's own workflows hold no cron for them
-  # (docs/github/own-workflows.md).
+  # (CONTRIBUTING.md#worklines-own-workflows).
   # Off until V1, while the line is stopped on workline (the course to
   # V1, §6, in docs/adr/): the nightly ("17 2 * * *" when back), the
   # Sunday docs, merge's hourly run and the weekly sample. The loop's

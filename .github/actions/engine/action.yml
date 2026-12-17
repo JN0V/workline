@@ -3,7 +3,7 @@
 # that version. Without one, the engine built from the commit checked out,
 # once a commit, kept in Actions' cache by that commit (ADR-0050); it must
 # name that commit, unmodified. Otherwise the job fails
-# (docs/github/own-workflows.md).
+# (CONTRIBUTING.md#worklines-own-workflows).
 name: workline engine
 description: The pinned release of workline, checksum checked; or, with no version, the engine built from the commit checked out, once a commit.
 inputs:

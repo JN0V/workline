@@ -5,7 +5,9 @@
 # holds no write token and never the GitHub App's key; workline-apply.yml
 # applies what it proposed. Jobs: gates (your gates, no secret), propose
 # (the line, with CLAUDE_CODE_OAUTH_TOKEN). Also a merge queue's group and
-# main after a merge. Why: docs/github/templates.md#worklineyml.
+# main after a merge. The project's routing decides what runs (`routing:`
+# in .workline/config.yaml; by default the committer, then the
+# documentalist). Set up: docs/install/github.md.
 name: workline
 on:
   # ready_for_review: a draft marked ready, read by every lens of the
@@ -148,7 +150,7 @@ jobs:
     steps:
       - name: The App's key, out of a pull request's reach
         if: env.APP_KEY_IN_REACH == 'true'
-        run: echo "::warning title=workline::the GitHub App's key is a repository secret, which any branch's workflow can read; move it to the environment workline-app, which only the default branch may use (https://github.com/JN0V/workline/blob/v0.109.0/docs/ci-github.md#set-up)"  # x-release-please-version
+        run: echo "::warning title=workline::the GitHub App's key is a repository secret, which any branch's workflow can read; move it to the environment workline-app, which only the default branch may use (https://github.com/JN0V/workline/blob/v0.109.0/docs/install/github.md#the-app)"  # x-release-please-version
       # The branch's head, not the merge GitHub builds for a pull request: a
       # doc checked here names a commit the branch holds.
       - uses: actions/checkout@v4
@@ -211,8 +213,9 @@ jobs:
         # fork it is anyone's text), whose main's checks are waited for, 30
         # minutes at most. Opened or marked ready, the reviewer reads every
         # lens once; one a push after. On a draft, no agent is asked. The
-        # lenses that only warn are workline-warn.yml's.
-        # Why: docs/github/templates.md#the-line-step.
+        # lenses that only warn are workline-warn.yml's. The agent's token
+        # is in reach of what the line runs, `derive` commands included:
+        # only the repository's own pull requests get it.
         env:
           CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           HEAD_REF: ${{ github.head_ref }}
@@ -273,7 +276,7 @@ jobs:
         if: (steps.line.outputs.proposed == 'true' || steps.line.outputs.found == 'true') && github.event.pull_request.head.repo.full_name == github.repository
         run: |
           grep -qsE 'workflows: \[workline[],]' .github/workflows/*.yml ||
-            echo "::warning title=workline::no workflow applies what this run proposed, nor shows the docs' findings on their lines; copy workline-apply.yml beside workline.yml (https://github.com/JN0V/workline/blob/v0.109.0/docs/ci-github.md#the-pull-requests-workflows)"  # x-release-please-version
+            echo "::warning title=workline::no workflow applies what this run proposed, nor shows the docs' findings on their lines; copy workline-apply.yml beside workline.yml (https://github.com/JN0V/workline/blob/v0.109.0/docs/install/github.md#workflows)"  # x-release-please-version
       # The reviewer's lenses that only warn and the inspector's triage,
       # left to workline-warn.yml:
       # said when no workflow reads them.
@@ -281,7 +284,7 @@ jobs:
         if: steps.line.outputs.reviewed == 'true' && github.event.pull_request.head.repo.full_name == github.repository
         run: |
           grep -qs -e '--warn-onl[y]' .github/workflows/*.yml ||
-            echo "::warning title=workline::no workflow reads what this run left apart, the reviewer's lenses that warn or the inspector's triage; copy workline-warn.yml beside workline.yml (https://github.com/JN0V/workline/blob/v0.109.0/docs/ci-github.md#the-pull-requests-workflows)"  # x-release-please-version
+            echo "::warning title=workline::no workflow reads what this run left apart, the reviewer's lenses that warn or the inspector's triage; copy workline-warn.yml beside workline.yml (https://github.com/JN0V/workline/blob/v0.109.0/docs/install/github.md#workflows)"  # x-release-please-version
 
       # From a fork, this job has no right to comment: the report goes to
       # workline-fork.yml, which comments it from the repository's side.
@@ -302,7 +305,9 @@ jobs:
         with: {name: workline-runs, path: "line.json\n.workline-runs\nreport/number", include-hidden-files: true}
 
       # The findings code scanning keeps: neither the documentalist's nor
-      # the reviewer's, which would each open a conversation.
+      # the reviewer's, which would each open a conversation. Free on a
+      # public repository; a private one needs GitHub Advanced Security:
+      # remove this step otherwise.
       - uses: github/codeql-action/upload-sarif@v4
         if: '!cancelled() && github.event.pull_request.head.repo.full_name == github.repository'
         with: {sarif_file: workline.sarif, category: workline}
@@ -340,7 +345,7 @@ jobs:
   # on the default branch; one there, it starts nothing. Never the check's
   # verdict: unread or refused, said, the job
   # green. Not on a fork's pull request, whose token cannot dispatch.
-  # Why: docs/github/loop-restarts.md#restarts.
+  # More: docs/install/github.md#restarts.
   loop:
     name: workline loop, restarted
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository

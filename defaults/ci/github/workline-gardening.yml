@@ -5,7 +5,11 @@
 # Install your test runner in propose when the line lists the tester or the
 # developer. Also the tester's curator (opt-in) and a release's dry run.
 # Jobs: propose (CLAUDE_CODE_OAUTH_TOKEN, writes nothing), apply (the write
-# token, the App's with one, no AI key). Why: docs/github/templates-roles.md#workline-gardeningyml.
+# token, the App's with one, no AI key). A task's pull request is updated
+# when the task runs again; no more are proposed while
+# max-open-merge-requests of them wait. The subscription's limits are
+# shared with its owner: run it at night, keep ai-max-calls and
+# max-open-merge-requests low. Set up: docs/install/github.md.
 name: workline gardening
 # Each run named by its job, what `workline tick` reads to know it ran
 # (docs/tick.md): the full run on Sunday, every role, `docs and backlog`; any other schedule you add, the
@@ -244,8 +248,10 @@ jobs:
   # this branch's tip, their history kept in the artifact workline-curator.
   # Opt-in: the variable WORKLINE_CURATOR set to on, the tester's
   # test-command set, your test runner installed below. With the agent's
-  # token, it proposes a few redundant tests removed, proven by the engine.
-  # Why: docs/github/templates-roles.md#the-curator (roles/tester/docs/curator.md).
+  # token, it proposes a few redundant tests removed, proven by the engine
+  # with no agent (coverage and killed mutants before and after); apply
+  # opens the pull request. One run within the artifact's 90 days keeps the
+  # history (roles/tester/README.md).
   curator:
     if: vars.WORKLINE_CURATOR == 'on'
     runs-on: ubuntu-latest

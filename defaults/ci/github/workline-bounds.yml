@@ -124,7 +124,7 @@ jobs:
   # on the default branch; one there, it starts nothing. Never the check's
   # verdict: unread or refused, said, the job
   # green. Not on a fork's pull request: the head's repository is compared.
-  # Why: docs/github/loop-restarts.md#restarts.
+  # More: docs/install/github.md#restarts.
   loop:
     name: workline loop, restarted
     if: github.event.pull_request.head.repo.full_name == github.repository

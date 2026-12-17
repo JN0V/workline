@@ -522,7 +522,7 @@ From GitLab's documentation, not tried on a project yet:
 
 ## Set up
 
-- **GitHub**: the [templates](../ci-github.md) — `workline-apply.yml`'s
+- **GitHub**: the [templates](../install/github.md#workflows) — `workline-apply.yml`'s
   `verdict` and `follow` jobs run after `propose`, `queue` after a merge
   queue's group, from the default branch;
   `workline-merge.yml` runs when a label is put or taken off, or a draft
@@ -530,7 +530,7 @@ From GitLab's documentation, not tried on a project yet:
   candidate's yes or close too.
   Then:
   - Settings → General → "Allow auto-merge";
-  - the [GitHub App](../ci-github-app.md), with **Commit statuses** read and
+  - the [GitHub App](../install/github.md#the-app), with **Commit statuses** read and
     write besides its other permissions, its key in the environment
     `workline-app`, which only the default branch may use: the jobs
     holding it run the default branch's workflow and read the pull

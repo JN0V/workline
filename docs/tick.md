@@ -195,16 +195,15 @@ beat on GitHub, whose own schedule runs late or not at all
 - **Its cost on a private repository**: about 1,440 runner minutes a
   day. Public repositories are not billed.
 - **workline's own workflows**: which the loop starts in place of their
-  triggers ([own workflows](github/own-workflows.md)).
+  triggers ([own workflows](../CONTRIBUTING.md#worklines-own-workflows)).
 
 ### Restarts
 
 A pull request's check (`workline loop, restarted`, a required check of
 the template) dispatches the loop when no loop run is queued, in
-progress, pending or waiting, the states its `alive` job reads
-([#2453](https://github.com/JN0V/workline/issues/2453)); so does a
-person's `workline:` label ([#2446](https://github.com/JN0V/workline/issues/2446));
-the hourly schedule last: [the loop stays alive](github/loop-restarts.md).
+progress, pending or waiting, the states its `alive` job reads; so
+does a person's `workline:` label; the hourly schedule last: [it stays
+alive](install/github.md#restarts).
 
 - **A fork's pull request**: `workline`, `workline warn` and `workline
   bounds` (`pull_request_target`) compare the head's repository with
@@ -215,15 +214,13 @@ the hourly schedule last: [the loop stays alive](github/loop-restarts.md).
 ### Turn dispatching on
 
 A day of dry runs, the reconcile's `gap`, then `WORKLINE_LOOP_DISPATCH`
-set to `true`: [turn dispatching on](github/loop-dispatch.md).
+set to `true`: [turn it on](install/github.md#turn-it-on).
 
 ## Cost
 
 No agent, no model token. The tick's calls an hour stay under a quarter
-of the job token's quota
-([ADR-0069 §3](adr/0069-one-wake-every-five-minutes-starts-what-is-due.md#3-api-cost)),
-hence a beat of 180 s: listings read again by their `ETag`, a `304 Not
-Modified` costing nothing, and, with `--issues`, an issue read again
-only when it moved ([#2443](https://github.com/JN0V/workline/issues/2443)),
-on GitHub as on GitLab ([#2581](https://github.com/JN0V/workline/issues/2581)).
-What a beat reads, and its measures: [the tick's cost](github/tick-cost.md).
+of the job token's quota, hence a beat of 180 s: listings read again by
+their `ETag`, a `304 Not Modified` costing nothing, and, with
+`--issues`, an issue read again only when it moved, on GitHub as on
+GitLab.
+What the loop costs on GitHub: [what it costs](install/github.md#what-it-costs).

@@ -80,7 +80,7 @@
 ## Consequences
 
 - **A project copies one more workflow**, and moves the secret once
-  ([ci-github.md](../ci-github.md#set-up)); the templates need the first
+  ([install/github.md](../install/github.md#set-up)); the templates need the first
   release after v0.26.1.
 - **Each job holding the key records a deployment** to `workline-app`, on
   the default branch.

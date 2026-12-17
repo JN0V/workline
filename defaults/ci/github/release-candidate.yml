@@ -3,9 +3,12 @@
 # `merge: {autonomy: enterprising}`. What it does: docs/release-candidate.md.
 #
 # On each push to `release/v*`, release-please's release pull request into
-# the branch merges at once and the release is published; an `-rc.N` is a
-# pre-release. The job's own token, no App, no AI; your repository lets
-# Actions create pull requests. Why: docs/github/templates.md#release-candidateyml.
+# the branch merges at once, its version decided before it opened, and the
+# release is published; an `-rc.N` is a pre-release, never the latest.
+# The job's own token, no App, no AI: what it pushes, merges and tags
+# starts no other workflow, so release-please runs again in this job to
+# tag what it merged. Your repository lets Actions create pull requests
+# (Settings → Actions → General).
 name: release candidate
 on:
   push:
