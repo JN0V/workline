@@ -35,8 +35,8 @@ var contracts = map[string]string{
 	"refine":         `- refine: {issue: 12, need: "one line: who needs what, and why (a draft)", example: "one real case, today and wanted (a draft)", validation: "named scenarios, each a bullet - **Name:** Given …, When …, Then … (a draft)", scope: "the part of the code", sources: ["src/file.go"], why: "why", questions: "what is still missing (an outsider's issue only)"}  # only the sections it lacks; a bug: steps instead of example — the steps, Expected, Actual, the version (a draft); description: the text above its sections in plain words, only where the task says it is a role's`,
 	"ready":          `- ready: {issue: 12, why: "its four sections are there, ` + worktext.Name(worktext.Need) + ` and ` + worktext.Name(worktext.Validation) + ` a person's"}  # too-big: true on a bug the task says is past its size, its tests not yet written: they go first, then its split is asked`,
 	"unready":        `- unready: {issue: 12, why: "what in the change it no longer fits"}  # a ready issue back to refine: done, its reason on the issue; a person puts workline:ready back to undo`,
-	"unblock":        `- unblock: {issue: 12, to: refine, why: "what changed, so the block no longer holds"}  # a blocked issue the task says is read again: to the state it came from, or refine; done, its reason on the issue`,
-	"blocked":        `- blocked: {issue: 12, why: "one line: why it stays blocked, as things are now", person: false}  # a blocked issue the task says is read again, kept blocked; person: true when only a person can lift it`,
+	"unblock":        `- unblock: {issue: 12, to: refine, why: "what changed, so the block no longer holds"}  # a blocked issue the task says is read again: to the state it came from, or refine; at a guard the task names, to the state it is in (on) or refine; done, its reason on the issue`,
+	"blocked":        `- blocked: {issue: 12, why: "one line: why it stays blocked, as things are now", person: false}  # a blocked issue the task says is read again, kept blocked; at a guard the task names, moved to Blocked with person: true, else on in its state; person: true when only a person can lift it`,
 	"ask":            `- ask: {issue: 12, questions: "what its reporter should say", why: "why the issue cannot be refined without it"}`,
 	"assume":         `- assume: {issue: 12, assumption: "one plain sentence: your best answer to the question", why: "why it is the likeliest answer"}  # only where the task says the question got no answer in its delay, or your level does not wait: written under the issue's Assumptions, for a person to correct`,
 	"split":          `- split: {issue: 12, into: [{title: "a short title", need: "who needs this part, and why (a draft)", validation: "who accepts it (a draft); quotes word for word, in the scenario that proves it, each item of the issue's ` + worktext.Name(worktext.Verification) + ` this part delivers", scope: "the part of the code", sources: ["src/file.go"]}, {title: "…", …}], why: "why it is several needs"}  # 2 to 6 children, each its need, validation and scope; too-big: true when the task says the issue is past its size (on even where split is off; a part never split again)`,
@@ -190,11 +190,11 @@ func Prompt(req Request) (system, user string, err error) {
 	}
 	system = s.String()
 	var b strings.Builder
-	task, err := os.ReadFile(filepath.Join(req.RunDir, "in", "task.md"))
+	task, err := TaskOf(req)
 	if err != nil {
 		return "", "", err
 	}
-	b.WriteString("# Task\n\n" + string(task) + "\n\n")
+	b.WriteString("# Task\n\n" + task + "\n\n")
 	skills, err := Skills(req)
 	if err != nil {
 		return "", "", err
@@ -206,18 +206,11 @@ func Prompt(req Request) (system, user string, err error) {
 		if delta {
 			tail = DeltaTail
 		}
-		policy, _ := facet(req, "policy.md")
-		limit := maxRefusedChars
-		if budget := req.Role.Context.Budget; budget > 0 && !delta {
-			// What the budget leaves, in characters, once all else is in.
-			left := (budget-711)*100/82 - len(system) - b.Len() - len("# Your previous answer was refused\n\n") -
-				len(fb) - 1 - len(tail) - len("# Rules\n\n") - len(policy) - refusedSlack
-			limit = min(limit, left)
-		}
+		// The refused answer is given back cut at maxRefusedChars only,
+		// never to what the context budget leaves: an answer asked again
+		// is asked past it.
 		b.WriteString("# Your previous answer was refused\n\n" + string(fb) + "\n")
-		if limit > 0 {
-			b.WriteString(refusedAnswerMax(req.RunDir, limit))
-		}
+		b.WriteString(refusedAnswerMax(req.RunDir, maxRefusedChars))
 		b.WriteString(tail)
 	}
 	if policy, ok := facet(req, "policy.md"); ok {
@@ -228,13 +221,34 @@ func Prompt(req Request) (system, user string, err error) {
 	// input fitted, and what the re-ask adds, the findings and the answer
 	// refused, is what its agent needs to mend it (a tester's re-ask of
 	// 94k tokens refused, the 12-11 held-out run).
-	if budget := req.Role.Context.Budget; budget > 0 && !delta {
+	if budget := req.Role.Context.Budget; budget > 0 && !delta && !req.PastBudget {
 		chars := len(system) + len(user)
 		if tokens := Tokens(chars); tokens > budget {
 			return "", "", fmt.Errorf("%w: about %d tokens (%d characters at %s), over the role's budget of %d", ErrOverBudget, tokens, chars, TokensRatio, budget)
 		}
 	}
 	return system, user, nil
+}
+
+// Room is how many characters of the task (TaskOf) the role's context budget
+// holds once the rest of the prompt is in: what one part of a task read in
+// parts may take; 0 or less when the rest alone fills it, or the role sets
+// no budget.
+func Room(req Request) (int, error) {
+	budget := req.Role.Context.Budget
+	if budget <= 0 {
+		return 0, nil
+	}
+	task, err := TaskOf(req)
+	if err != nil {
+		return 0, err
+	}
+	req.PastBudget = true
+	system, user, err := Prompt(req)
+	if err != nil {
+		return 0, err
+	}
+	return (budget-711)*100/82 - (len(system) + len(user) - len(task)), nil
 }
 
 // DeltaFile, in a run's out/, names the refused answer the next one is
@@ -428,13 +442,9 @@ func bodyLimit(sizes []int, total int) int {
 	return total
 }
 
-// maxRefusedChars caps the refused answer given back, so a large one does
-// not push the retry over the role's budget.
+// maxRefusedChars caps the refused answer given back: the one cut of a
+// retry's prompt, which is asked past the role's budget.
 const maxRefusedChars = 60000
-
-// refusedSlack is what the heads, fences and cut notes of the refused answer
-// may add to its bodies, and a margin for the estimate, in characters.
-const refusedSlack = 1000
 
 // fence is a code fence longer than any backtick run in text.
 func fence(text string) string {

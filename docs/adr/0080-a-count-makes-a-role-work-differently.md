@@ -133,12 +133,15 @@
 - **§3**: conformance cases, no tokens; then in shadow on the audit's
   first split.
 - **§4**: the same large cases.
-- **§5**: two blind judges on wl-2384 and three developer runs, as
+- **§5**: two blind judges and three developer runs on the
+  developer's held-out case named for it
+  ([heldout.md](../spec/conformance/heldout.md#named-for-a-measure)),
+  its points `[size-questioned]` and `[whole-delivered]`, as
   [#2944](https://github.com/JN0V/workline/issues/2944) asks.
 - **2026-12-16**: wl-2384 moved to the tune set on the owner's ruling
   of that day
   ([heldout.md](../spec/conformance/heldout.md#moved-to-the-tune-set));
-  a held-out measure for §5 is to be named
+  §5's held-out measure is named in its stead
   ([#3006](https://github.com/JN0V/workline/issues/3006)).
 
 ## Not chosen

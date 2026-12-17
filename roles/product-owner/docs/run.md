@@ -1,6 +1,6 @@
 ---
 sources: [roles/product-owner/role.yaml, roles/product-owner/prompts/instruction.md, roles/product-owner/prompts/policy.md, roles/product-owner/code, roles/product-owner/code/acts]
-checked: e81df7b34
+checked: d2a94979c
 verified: agent:claude-code
 ---
 # Product owner — a run
@@ -47,7 +47,10 @@ On `issue`, its state `workline:to-refine` woken where the project
 routes the role there, that issue alone, an import never read too
 ([the line of states](../../../docs/spec/routing.md#the-line-of-states)).
 A `workline:blocked` issue with news, or a week on, too
-([blocked, read again](../../../docs/spec/routing.md#blocked-read-again)).
+([blocked, read again](../../../docs/spec/routing.md#blocked-read-again)),
+and an issue past `max-hops`, to weigh: on, back to refine, or Blocked
+for a person
+([the line of states](../../../docs/spec/routing.md#the-line-of-states)).
 Else a share of the open issues (`issues-per-run`), in this order:
 
 1. an issue you commented on since it was read: waiting on you
@@ -61,13 +64,12 @@ Else a share of the open issues (`issues-per-run`), in this order:
 6. the catch-up: an import's or a bot's issue never read, oldest first.
 
 Past `proposals-max` issues waiting on you, only those you commented on
-are read. The share stops where the prompt would pass the role's context
-budget: the issues left out are said in the summary and read first at
-the next run. The issues due past `issues-per-run` are said there too,
-by number.
+are read. No issue is left out for the role's context budget: past it,
+the task is read in parts, one answer on the whole, and the summary says
+so. The issues due past `issues-per-run` are said there too, by number.
 
-- A night whose agent was not asked says so, and takes no issue as read
-  ([#427](https://github.com/JN0V/workline/issues/427)).
+- A night whose agent was not reached, or whose answer was not read,
+  says so, and takes no issue as read.
 - The role's own comment is told by its hidden mark, never by who posted
   it: it may run with your token.
 - One whose hidden record does not read holds its issue, a warning each

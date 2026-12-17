@@ -138,4 +138,6 @@ pull request [status](status.md) links):
   proof: 32 s; 20 tests to 19, coverage 94.7 % of 339
   statements both times, 141 of 173 mutants killed both times.
 - **A folder over the context budget** (`internal/forge`, 2,669 lines,
-  with `code-lines-max` raised): the agent is not asked, said.
+  with `code-lines-max` raised): the agent was not asked then. Such a
+  task is now read in parts, one answer on the whole
+  ([past the context budget](../../../docs/spec/role-contract.md#past-the-context-budget)).

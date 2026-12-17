@@ -390,14 +390,27 @@ func decide(res *Result, f stepFacts) (*stateStep, *StateWrite, error) {
 			Message: fmt.Sprintf("its step is the developer's review round on its pull request %d, not a new claim", mr.ID)})
 		return nil, nil, nil
 	}
-	if cfg.MaxHops > 0 && now.Hops > cfg.MaxHops {
-		why := fmt.Sprintf("%d state steps on this issue, past max-hops (%d): roles sent it back and forth; its state was %s",
+	judge := ""
+	if cfg.MaxHops > 0 && now.Hops-now.Judged > cfg.MaxHops {
+		// A loop's guard: its number kept, what happens at it the product
+		// owner's judgement (hopsJudged), a person only when it says so.
+		judge = fmt.Sprintf("%d state steps on this issue, past max-hops (%d): roles sent it back and forth; its state was %s",
 			now.Hops, cfg.MaxHops, s.Name)
-		res.Findings = append(res.Findings, verdict.Finding{Rule: "hops-capped", Level: "warn", Where: where, Message: why + ": moved to " + BlockedState})
-		return nil, &StateWrite{Issue: is.ID, Record: blocking(now, s.Name, why, comments, f.at), Blocked: why}, nil
+		if !slices.Contains(cfg.Events[IssueEvent], record.Keeper) {
+			why := judge + "; no role weighs it here, the project not routing the " + record.Keeper + " on " + IssueEvent
+			res.Findings = append(res.Findings, verdict.Finding{Rule: "hops-capped", Level: "warn", Where: where, Message: why + ": moved to " + BlockedState})
+			return nil, &StateWrite{Issue: is.ID, Record: blocking(now, s.Name, why, comments, f.at), Blocked: why}, nil
+		}
 	}
 	if w := splitAfterTests(res, cfg, s, is, now, comments, f.at); w != nil {
+		// Blocked on its size, the product owner reading it at once: its
+		// guard is not judged in this step, said again at the next.
 		return nil, w, nil
+	}
+	if judge != "" {
+		res.Findings = append(res.Findings, verdict.Finding{Rule: "hops-capped", Level: "warn", Where: where,
+			Message: judge + ": the " + roleSaid(record.Keeper) + " weighs it: on, another course, or a person"})
+		now.Judged = now.Hops
 	}
 	since := waitedSince(s, rec, had, trail.Labeled)
 	why, passed, err := f.later.room(since)
@@ -410,7 +423,7 @@ func decide(res *Result, f stepFacts) (*stateStep, *StateWrite, error) {
 		return nil, nil, err
 	}
 	ai := ""
-	if role == record.Keeper && changed && !retried && reviewed && cleanReview(is, notes, rec, now, had) {
+	if role == record.Keeper && judge == "" && changed && !retried && reviewed && cleanReview(is, notes, rec, now, had) {
 		// Woken by a review that found nothing important open on its
 		// text, all its sections there: its move to ready takes no
 		// judgement, the engine's with no agent (principle 4).
@@ -425,5 +438,5 @@ func decide(res *Result, f stepFacts) (*stateStep, *StateWrite, error) {
 	if role != name {
 		now.Alone = role // its retry runs it alone again
 	}
-	return &stateStep{role: role, next: s.Next, write: StateWrite{Issue: is.ID, Record: now}, inputs: inputs, from: s, since: since, rec: rec, tier: record.SizeTier(is.Labels), ai: ai}, nil, nil
+	return &stateStep{role: role, next: s.Next, write: StateWrite{Issue: is.ID, Record: now}, inputs: inputs, from: s, since: since, rec: rec, tier: record.SizeTier(is.Labels), ai: ai, judge: judge}, nil, nil
 }

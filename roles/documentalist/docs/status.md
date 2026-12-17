@@ -195,8 +195,9 @@ its evaluation in
   `judged-in-parts-by-default`; only when gardening, a merge request
   leaving such a doc for the next gardening
   ([#458](https://github.com/JN0V/workline/issues/458)):
-  `parts-left-for-gardening`; a doc too long itself says so at once:
-  `suspect-doc-too-large`; a part's support quoted from a comment only is
+  `parts-left-for-gardening`; a doc too long to share one reading with
+  its sources is put before the agent all the same, its task read in
+  parts: `suspect-doc-too-large-read-in-parts`; a part's support quoted from a comment only is
   no support ([#106](https://github.com/JN0V/workline/issues/106)):
   `judged-in-parts-comment-does-not-*`; a support disputes a
   contradiction only on the same words, not the same lines
@@ -215,7 +216,7 @@ its evaluation in
   night, the docs read longest ago first
   ([#462](https://github.com/JN0V/workline/issues/462)):
   `judged-on-its-diff-read-in-parts-*`,
-  `judged-on-its-diff-too-wide-for-parts-not-asked-again`,
+  `judged-on-its-diff-wide-sources-read-in-all-parts`,
   `judged-kept-read-in-parts-not-recorded`,
   `parts-read-longest-ago-first`; `checked` moved after parts when every
   line stating something is supported, `parts-move-checked`, on: five
@@ -227,10 +228,13 @@ its evaluation in
   `judged-in-parts-a-line-unsupported`,
   `judged-in-parts-partial-settled-by-another`,
   `judged-in-parts-vouch-refused-with-the-set`,
-  `sample-vouched-in-parts-for-a-person`. On DomoticsCore, the six
+  `sample-vouched-in-parts-read-and-judged`. On DomoticsCore, the six
   docs needing more than 8 parts were split or narrowed to 8 or fewer
   ([DomoticsCore #211](https://github.com/JN0V/DomoticsCore/pull/211),
-  2026-10-17).
+  2026-10-17); since 2026-12-16 a doc takes as many parts as it needs,
+  `parts-max-per-run` pacing a night:
+  `sources-wide-left-for-gardening-in-parts`,
+  `parts-a-doc-past-the-run-pace-asked-alone`.
 - **A cap on a run's tokens**: `token-cap-between-parts`, engine's
   `token-cap-ends-the-run`.
 - **`checked` earned by what was read**: `checked-unread-refused`,

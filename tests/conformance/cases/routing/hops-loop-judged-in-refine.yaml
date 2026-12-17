@@ -1,0 +1,33 @@
+case: routing/hops-loop-judged-in-refine
+about: >
+  The Blocked, refine, Blocked cycle of a loop between roles reaches
+  max-hops: the old cap blocked #3 at 9 hops in refine, the product
+  owner read it again and moved it out. The line sees the label and
+  counts the move (10 hops), past max-hops. Refine's own role, the
+  product owner, weighs it in its step, told the count: it refines it
+  and leaves it in refine, going on. One agent call, no person asked,
+  the issue not blocked.
+given:
+  repo: tested
+  env: {WORKLINE_CLOCK: "2026-11-12T09:00:00Z"}
+  config:
+    routing: {events: {issue: [product-owner, developer]}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply"
+        labels: ["workline:to-refine"]
+        labeled: {"workline:to-refine": "2026-11-12T08:00:20Z"}
+        body: "## Need\n\nI want to multiply.\n"
+        comments: ["<!-- workline:line-record {\"state\":\"blocked\",\"body\":\"8a828a06be19\",\"hops\":9,\"reached\":\"refine\",\"from\":\"refine\",\"why\":\"9 state steps on this issue, past max-hops (8): roles sent it back and forth; its state was refine\",\"since\":\"2026-11-04T08:00:00Z\",\"revisited\":\"2026-11-12T08:00:00Z\"} -->\n<!-- workline:sticky=line/state -->"]
+run: {route: reconcile, open-merge-request: true, ai: "fake:refine-scope-only"}
+expect:
+  status: pass
+  agent-calls: 1
+  findings: [{rule: hops-capped, level: warn, where: "#3", message: "10 state steps on this issue, past max-hops (8): roles sent it back and forth; its state was refine: the product owner weighs it"}]
+  forge:
+    issues:
+      - id: 3
+        labels: ["workline:to-refine"]
+        comment-contains: ["\"hops\":10", "\"judged\":10"]
+        comment-lacks: ["blocks this issue"]

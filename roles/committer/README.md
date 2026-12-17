@@ -13,7 +13,7 @@ sources:
   - internal/runner/apply.go#OwnTrailer
   - internal/runner/apply.go#ModelTrailer
   - internal/machine/doctor/doctor.go#hooksPath
-checked: 6048ae72a
+checked: c86531454
 -->
 # Committer
 
@@ -37,9 +37,10 @@ flowchart LR
 - **Does**: checks each commit's message, the secrets and forbidden terms
   it adds, and its author's address; with an agent, rewrites a refused
   message in your words.
-- **Does not**: check that a commit holds one change, split a commit, edit
-  code, rewrite commits already made (it lists them, for `git rebase -i`),
-  or ask an agent about a message that passes.
+- **Does not**: check that a commit holds one change (a rewrite may only
+  propose a split, the agent's judgement), split a commit, edit code,
+  rewrite commits already made (it lists them, for `git rebase -i`), or
+  ask an agent about a message that passes.
 - **Writes**: nothing to a forge. Its verdict goes to the terminal or the
   job's log; `--json`, `--sarif`, `--code-quality` in CI
   ([options](../../docs/usage.md#options-of-run-role-and-route)).
@@ -197,9 +198,9 @@ list there adds to the project's.
 | `subject-max` | `72` | characters in the subject |
 | `body-max-lines` | `12` | body lines, comments, blanks and trailers aside |
 | `types` | `feat fix docs test refactor perf build ci chore revert` | allowed types |
-| `internal-codes` | `\b[A-Z]{1,4}(-NEW)?-[0-9]+\b` | codes refused in the subject |
+| `internal-codes` | `\b[A-Z]{1,4}(-NEW)?-[0-9]+\b` | codes refused in the subject: `AC-3`, a ticket key `PROJ-123`; a trailer keeps one (`Refs: PROJ-123`) |
 | `internal-codes-maybe` | `\b[A-Za-z]{1,3}[0-9]{2,}\b` | codes with no dash, judged |
-| `internal-codes-allow-patterns` | `RFC-[0-9]+`, `v[0-9]+`, `Go1[0-9]+`… | public names as patterns, whole words |
+| `internal-codes-allow-patterns` | `RFC-[0-9]+`, `v[0-9]+`, `Go1[0-9]+`… | public names as patterns, whole words; the project's list replaces the role's: to keep ticket keys in subjects, list `PROJ-[0-9]+` with them |
 | `allowed-identities` | `[]` | author addresses allowed, as patterns |
 | `forge-identities` | `[]` | the forge's own addresses, written whole |
 | `rewrite` | `true` | the agent rewrites a refused message |

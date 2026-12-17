@@ -1,6 +1,6 @@
 ---
 sources: [roles/product-owner/role.yaml, roles/product-owner/code, roles/product-owner/code/acts, roles/auditor/code/acts.go, defaults/routing.yaml]
-checked: cd2e26ebb
+checked: d2a94979c
 verified: agent:claude-code
 ---
 # Product owner
@@ -50,6 +50,7 @@ build, between the need a person states and the result they accept.
 | `schedule` | CI gardening, with `product-owner` in the `schedule` line | reads `issues-per-run` open issues, completes and proposes |
 | `issue` | its state, `workline:to-refine`, where the project routes the role on `issue` ([the line of states](../../docs/spec/routing.md#the-line-of-states)) | reads that issue alone, at once: completes it, readies it to its tests or proposes it |
 | `issue` | a blocked issue with news, or a week on ([blocked, read again](../../docs/spec/routing.md#blocked-read-again)) | sends it back, or says why it stays blocked |
+| `issue` | an issue past `max-hops`, roles sending it back and forth ([the line of states](../../docs/spec/routing.md#the-line-of-states)) | weighs its history: sends it on, back to refine, or blocks it for a person |
 | `import` | `workline issues import <file>` | opens each item still to do in a file as an issue ([the command](../../docs/commands-work.md#workline-issues-import)) |
 
 ## On each issue
@@ -175,9 +176,9 @@ roles:
 - **One call a run** (standard tier, context budget 120k tokens,
   estimated; [what it cost](../../docs/research/token-costs-measured.md#product-owner)):
   `issues-per-run`, `code-lines-max` and
-  `code-bytes-max` size it,
-  and a run reads only the issues that fit the budget, the rest first at
-  the next run.
+  `code-bytes-max` size it.
+  A task past the budget is read in parts, one answer on the whole:
+  no issue is left for the next run for its size.
 - A person's answer, an accepted proposal, an undo: read with no agent.
 
 ## Without AI

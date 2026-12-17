@@ -434,6 +434,8 @@ var sealAllowed = map[string]string{
 	"internal/line/landing/merge.go#2659":      itemOwn,
 	// the reviewer's case of #2685: the owner's exception, ruled 2026-12-16.
 	"internal/runner/agent/claude.go#2685": "the developer's fix of sandbox files at the root (#2769), written from the developer's case of this item, since moved to the tune set; it changes no input the reviewer's case replays. Kept held out on the owner's ruling, 2026-12-16. The developer replay's grade ([no-sandbox-files]) states the reviewer case's point ([sandbox-files]): a reviewer fix written from it moves the reviewer's case of this item to the tune set",
+	// the developer's case of #2364 (the owner, 2026-12-16: kept held out, #3006)
+	"tests/evaluation/replay/developer/wl-2384-one-state-comment.yaml#2364": "a given, not a fix: the tuned case's issue, the owner's re-slice of #2349, says as it stood that its first pull request #2364 closed. No developer fix cites either item. The two cases share one need and its issue's words, [waits-kept-apart] among their points: any developer fix written from the tuned case moves the developer's case of this item to the tune set. The owner, 2026-12-16: kept held out",
 }
 
 // sealLeaks lists each file of the repository at root (tracked, or

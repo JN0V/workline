@@ -1,0 +1,18 @@
+case: documentalist/whole-chars-past-the-budget-read-in-parts
+about: "A `whole-chars` whose task is past the role's context budget is the project's choice, never refused: a doc whose sources hold more than the budget is given them whole all the same, and the engine reads its task in parts, the agent answering once on the whole."
+given:
+  repo: documented
+  config: {roles: {documentalist: {settings: {whole-chars: 80000}}}}
+  setup:
+    - "for i in $(seq 1 1800); do echo \"// Rule $i of the token package.\"; done >> src/auth/token.go && git commit -qam 'docs(auth): say the rules'"
+    - "C=$(git rev-parse --short HEAD) && sed -i \"s/^checked: .*/checked: $C/\" docs/tech/auth.md && git commit -qam 'docs: confirm the auth doc'"
+    - "sed -i 's/3600/7200/' src/auth/token.go && git commit -qam 'feat(auth): keep users signed in for two hours'"
+run: {role: documentalist, event: merge-request, ai: "cmd:sh $FIXTURES/agents/reads-in-parts.sh"}
+expect:
+  status: pass
+  agent-calls: 2   # its second part, then the answer on the whole
+  findings: [{rule: read-in-parts, level: info}]
+  no-findings: [{rule: engine-error}, {rule: config-invalid}, {rule: part-unanswered}]
+  notes: ["read in parts: one answer on the whole task"]
+  run-files:
+    in/task.md: {contains: ["as they are now, in full", "Rule 1800 of the token package"]}

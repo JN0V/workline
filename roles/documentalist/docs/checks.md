@@ -176,9 +176,8 @@ turns one off with `enforce`.
   `no-sources` and `sources-by-name` (on `init`), `undocumented`,
   `source-gone`, `docs-not-read`, `gardening-paused`, the reader checks
   and `setting-invalid` (a `reader.references` pattern left out),
-  `too-large-to-split`, `too-large-to-read`,
   `reader-claim-dropped` and `reader-patch-withheld` (gardening); for a
-  doc judged in parts, `sources-too-wide`, `uncovered`, `claims-dropped`;
+  doc judged in parts, `uncovered`, `claims-dropped`;
   on a draft, `ai-waits-for-ready`; as information, `names-unread` (a
   doc passed on the names it writes, its shorter ones not looked for)
   and `duplicates-unread` (gardening: the paragraphs too short to

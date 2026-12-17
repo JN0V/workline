@@ -37,7 +37,6 @@ import (
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/states/routing"
-	"github.com/JN0V/workline/internal/runner/agent"
 	"github.com/JN0V/workline/internal/runner/contract"
 	"github.com/JN0V/workline/internal/runner/role"
 	"github.com/JN0V/workline/roles/product-owner/code/acts"
@@ -940,6 +939,8 @@ func Pre(runDir, repo string) int {
 			}
 			if slices.Contains(d.is.Labels, record.LabelBlocked) && d.is.ID == issueEvent() {
 				review += blockedSaid(runDir, d.is, d.comments, acts.SplitOff(cfg), func() string { return spentSaid(b, open, d.is, d.comments) })
+			} else if guard := guardSaid(runDir, d.is); d.is.ID == issueEvent() && guard != "" {
+				review += guard
 			} else if files := record.ScopeAsked(d.comments); len(files) > 0 && slices.Contains(d.is.Labels, record.LabelToRefine) {
 				// The developer's first step sent it back to ask for files
 				// outside the Scope (ADR-0063, §9): widened, or ready as it is.
@@ -1074,34 +1075,22 @@ func Pre(runDir, repo string) int {
 		t.text = intro + task.String()
 		return t, nil
 	}
-	// What the agent reads fits the role's context budget (#427): the task
-	// holds as many issues as issues-per-run lets, one fewer while its
-	// prompt would be over the budget, as the engine measures it. The
-	// issues left out are read first at the next run: nothing of them is
-	// recorded. One issue alone over it is left to the engine, which says
-	// the agent was not asked.
+	// The task holds as many issues as issues-per-run lets: past the
+	// role's context budget, the engine reads it in parts, one answer on
+	// the whole; never an issue left out for the budget.
 	n := min(len(toRead), s.IssuesPerRun)
-	room := fits(runDir, repo, role)
-	var t taskBuilt
 	// The kind's light read (#878): the issues read before, no kind label,
 	// by title and the start of their body, within what the kind act's
 	// cap leaves once the n issues read in full are counted.
 	waiting := ledger.Waiting(open) >= cfg.ProposalsMax
-	light, kindLeft := lightKinds(kindless, toRead[:n], kindAct, kindMax, waiting)
-	for n > 0 {
-		var err error
-		if t, err = build(n); errors.Is(err, forge.ErrUnreachable) {
-			fmt.Fprintln(os.Stderr, err)
-			return exitExternal
-		} else if err != nil {
-			return fail(err)
-		}
-		light, kindLeft = lightKinds(kindless, toRead[:n], kindAct, kindMax, waiting)
-		if room == nil || n == 1 || room(t.text+kindSection(light)) {
-			break
-		}
-		n--
+	t, err := build(n)
+	if errors.Is(err, forge.ErrUnreachable) {
+		fmt.Fprintln(os.Stderr, err)
+		return exitExternal
+	} else if err != nil {
+		return fail(err)
 	}
+	light, kindLeft := lightKinds(kindless, toRead[:n], kindAct, kindMax, waiting)
 	if len(kindLeft) > 0 {
 		var ids []string
 		for _, is := range kindLeft {
@@ -1112,14 +1101,6 @@ func Pre(runDir, repo string) int {
 	}
 	lightText := kindSection(light)
 	t.text += lightText // the kind's light read rides on the full one: one call
-	if cut := toRead[n:min(len(toRead), s.IssuesPerRun)]; len(cut) > 0 {
-		var ids []string
-		for _, d := range cut {
-			ids = append(ids, fmt.Sprintf("#%d", d.is.ID))
-		}
-		findings = append(findings, verdict.Finding{Rule: "issues-cut", Level: "info",
-			Message: fmt.Sprintf("%d of the issues to read left for the next run, read first then (%s): with them, the task would be over the role's context budget", len(cut), strings.Join(ids, ", "))})
-	}
 	if past := toRead[min(len(toRead), s.IssuesPerRun):]; len(past) > 0 {
 		var ids []string
 		for _, d := range past {
@@ -1238,35 +1219,6 @@ type taskBuilt struct {
 	// cuts are what code-lines-max left out of the code each issue names,
 	// said to the person (#1159).
 	cuts []verdict.Finding
-}
-
-// askedAgainChars is the room kept in the prompt for an answer asked again:
-// what was refused, about a thousand characters when it did not read.
-const askedAgainChars = 2000
-
-// fits says whether a task keeps the agent's prompt within the role's
-// context budget (#427), measured as the engine measures it — the same
-// facets, agent.Prompt, agent.Tokens —, room kept for an answer asked
-// again; nil when the role or its budget is not known: the engine then
-// refuses a prompt too large, and says so.
-func fits(runDir, repo, name string) func(task string) bool {
-	r, err := role.Load(os.Getenv("WORKLINE_ROLES_DIR"), name)
-	if err != nil || r.Context.Budget <= 0 {
-		return nil
-	}
-	// its issue's size tier multiplies it (ADR-0064)
-	budget := r.Context.Budget * role.SizeFactor()
-	r.Context.Budget = 0 // measured here, refused by the engine only
-	return func(task string) bool {
-		if err := os.WriteFile(filepath.Join(runDir, "in", "task.md"), []byte(task), 0o644); err != nil {
-			return true
-		}
-		system, user, err := agent.Prompt(agent.Request{RunDir: runDir, Repo: repo, Role: r})
-		if err != nil {
-			return true // the engine says why when it asks
-		}
-		return agent.Tokens(len(system)+len(user)+askedAgainChars) <= budget
-	}
 }
 
 // acceptedBy names who labelled an issue workline:accepted, as the forge's
@@ -2248,6 +2200,30 @@ func blockedSaid(runDir string, is forge.Issue, comments []string, splitOff bool
 	}
 	return fmt.Sprintf("Blocked (%s): %s. Read again because %s. Decide one, its `why` one plain line: `unblock` it, %s, when what blocked it is gone; `blocked`, the reason it stays as things are now, `person: true` when only a person can lift it — a decision, an access, a fix outside this repository; or a `close` by the rules above. Never `ready` on it.\n",
 		record.LabelBlocked, why, news, where)
+}
+
+// guardSaid tells the agent, on an issue not blocked the line woke it on
+// at its guard (max-hops), in the state the input names, what the line
+// reached and what it may decide: on, another course, or a person; ""
+// when it was not woken so. The guard's number stays; what happens at
+// it is this judgement.
+func guardSaid(runDir string, is forge.Issue) string {
+	input := func(name string) string {
+		data, _ := os.ReadFile(filepath.Join(runDir, "in", "input", name))
+		return strings.TrimSpace(string(data))
+	}
+	from, reached := input(inputname.RevisitFromInput), input(inputname.RevisitInput)
+	if from == "" || slices.Contains(is.Labels, record.LabelBlocked) {
+		return ""
+	}
+	on := fmt.Sprintf("`unblock` it `to: %s` to go on, when its next step can settle it: its state's role runs at once", from)
+	other := "; `unblock` it `to: refine` to change its course, when its text sends the roles back and forth"
+	if from == "refine" {
+		on = "`unblock` it `to: refine` to go on, your refine of it beside it when its text sends the roles back and forth"
+		other = ""
+	}
+	return fmt.Sprintf("At a guard on #%d (%s, %s): %s. Weigh its history — its comments, the roles' answers, what each step changed — and decide one, its `why` one plain line, the reason you weighed: %s%s; or `blocked`, `person: true`, when only a person can settle it — a decision, an access, a fix outside this repository. Never `ready` on it.\n",
+		is.ID, from, record.StateLabel(from), reached, on, other)
 }
 
 // keptMissing are the new test files the developer kept beside the

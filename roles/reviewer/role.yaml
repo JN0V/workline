@@ -43,6 +43,7 @@ context:
   # a judge's, and each call of the reader of a change: it is given the
   # whole change, in parts past what one call holds, every changed line
   # in one of them.
+  # Past it, the task is read in parts, one answer on the whole: never refused.
   budget: 100000
 
 duties:

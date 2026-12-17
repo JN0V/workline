@@ -440,6 +440,12 @@ type Proposal struct {
 	// lift the block (ADR-0059, amended).
 	To     string `yaml:"to,omitempty"`
 	Person bool   `yaml:"person,omitempty"`
+	// Guard, the engine's: the state of an issue not blocked the line
+	// woke the role on at its guard (max-hops), the unblock or blocked
+	// answering it: on in that state, to refine, or to Blocked for a
+	// person, a blocked naming none on (GuardSaid); "" for a block read
+	// again.
+	Guard string `yaml:"guard,omitempty"`
 	Quote  *Quote `yaml:"quote"`
 	Why    string `yaml:"why"`
 	// Refining: the sections written, Need and Validation as drafts, with

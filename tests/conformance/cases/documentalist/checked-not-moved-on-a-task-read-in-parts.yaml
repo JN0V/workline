@@ -1,0 +1,20 @@
+case: documentalist/checked-not-moved-on-a-task-read-in-parts
+about: "A doc whose sources were given whole, in a task the engine read in parts past the role's context budget, never has `checked` moved, even by an agent confirming it from its notes: no one call read the doc against all its sources (ADR-0014). The move is refused (`checked-unread`), and the doc records `judged` instead."
+given:
+  repo: documented
+  config: {roles: {documentalist: {settings: {whole-chars: 80000}}}}
+  setup:
+    - "for i in $(seq 1 1800); do echo \"// Rule $i of the token package.\"; done >> src/auth/token.go && git commit -qam 'docs(auth): say the rules'"
+    - "C=$(git rev-parse --short HEAD) && sed -i \"s/^checked: .*/checked: $C/\" docs/tech/auth.md && git commit -qam 'docs: confirm the auth doc'"
+    - "sed -i 's/3600/7200/' src/auth/token.go && git commit -qam 'feat(auth): keep users signed in for two hours'"
+run: {role: documentalist, event: merge-request, ai: "cmd:sh $FIXTURES/agents/notes-each-part-then-confirms.sh"}
+expect:
+  status: pass
+  findings:
+    - {rule: read-in-parts, level: info}
+    - {rule: checked-unread, where: docs/tech/auth.md, message: "the task was read in parts"}
+  applied: [patch]
+  run-files:
+    out/task-in-parts.md: {contains: "Rule 1 of the token package", not-contains: "The doc as it is now, with its line numbers"}
+    reading/part-2-of-2/in/task.md: {contains: ["Rule 1800 of the token package", "The doc as it is now, with its line numbers"], not-contains: "Rule 1 of the token package"}
+  files: {"docs/tech/auth.md": {contains: "judged: "}}

@@ -128,5 +128,8 @@ comment hides a line for each.
   is read in parts, each within it ([in parts](parts.md)): a line
   longer than a part goes in marked pieces, and what every part holds
   shrinks first, said (`input-cut`). A size never leaves a part unread.
+  A lens's prompt still larger is read in parts by the engine, one
+  answer on the whole
+  ([past the context budget](../../../docs/spec/role-contract.md#past-the-context-budget)).
 
 What a run cost when measured: [research](../../../docs/research/code-review.md#the-reviewers-cost-measured).

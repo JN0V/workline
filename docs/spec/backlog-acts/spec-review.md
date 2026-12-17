@@ -2,7 +2,7 @@
 type: reference
 sources: [internal/line/states/routing/routing.go#Config.Follows, internal/line/issue/record/spec.go#SpecReviewer, internal/line/issue/record/spec.go#SpecKey, internal/line/issue/record/spec.go#SpecMarker, internal/line/issue/record/spec.go#SpecReview, internal/line/issue/record/spec.go#SpecTop, internal/line/issue/record/spec.go#specRecord, internal/line/issue/record/spec.go#SpecReview.String, internal/line/issue/record/spec.go#SpecRecordUnread, internal/line/issue/record/spec.go#SpecUnread, internal/line/issue/record/spec.go#SpecHold, internal/line/issue/record/spec.go#SpecCleared, roles/product-owner/code/acts/ready.go#LeftOpen, internal/line/issue/record/spec.go#SpecOpen, internal/line/issue/record/spec.go#SpecForTester, internal/line/issue/record/spec.go#Rewritable, internal/line/issue/record/spec.go#Revisable, internal/line/issue/record/spec.go#TopRevisable, internal/line/issue/record/spec.go#Unrevised, roles/product-owner/code/acts/undo.go#DidDays, roles/product-owner/code/productowner.go#bodyMax, roles/product-owner/code/productowner.go#specFindings, roles/product-owner/code/acts/refine.go#refined, internal/line/states/states.go#cleanReview, internal/line/issue/record/ready.go#BodyDigest, roles/product-owner/code/acts/decide.go#Plan.recordDrafted, roles/product-owner/code/backlog.go#keepBody, internal/line/issue/record/opening.go#Openings.finish, roles/product-owner/code/acts/split.go#ChildBody]
 status: draft
-checked: 6048ae72a
+checked: c86531454
 verified: agent:documentalist
 ---
 # A spec read before ready
@@ -23,10 +23,11 @@ reads refined issues and keeps what it found in one comment on each, `<!-- workl
   whole), the round, the important findings open, the sections they lie
   in — `+top` for the text above them (`record.SpecTop`, a name no
   heading holds, so a section headed `## Description` stays that
-  section; #3031) —,
-  `over=` and the body's digest when the review could not be asked on
-  it, the reviewer's prompt over its context budget (#2296), and `stopped`
-  once the rounds are spent.
+  section; #3031) —, and `stopped` once the rounds are spent. A spec
+  past the reviewer's context budget is reviewed in parts, one answer on
+  the whole ([role contract](../role-contract.md#past-the-context-budget)):
+  ready never waits on its size. An `over=` an older record holds is
+  read and ignored: that spec is asked again.
 - **A section is named by its heading** in the body, as the state's
   `wrote` and `deleted` are, read by meaning (ADR-0039): any heading,
   each escaped as a URL's query escapes a value (`in=Steps+to+reproduce`,
@@ -40,11 +41,7 @@ reads refined issues and keeps what it found in one comment on each, `<!-- workl
   itself — and at every level, a check, not a mode
   ([ADR-0020](../../adr/0020-the-reviewer-finds-the-engine-verifies-the-person-merges.md#amendment-2026-10-07-128-a-spec-on-the-forge)): `spec-not-reviewed` (no record, or
   one for another body, its rounds not spent: a refine in the same run changes it),
-  `spec-over-budget` (its review could not be asked on this body, the
-  reviewer's prompt over its budget: neither the reviewer nor the line asks
-  again on the same body, the comment saying what unblocks it — a smaller
-  issue, a split, a larger budget — then an edit of the issue or the
-  comment deleted), `spec-findings-open`, `spec-rounds-spent`. Findings in the
+  `spec-findings-open`, `spec-rounds-spent`. Findings in the
   Verification alone hold nothing: the tester's
   ([ADR-0066](../../adr/0066-a-role-mirrors-a-human-role-ai-first-where-code-is-rigid.md)). A person's
   `workline:accepted` lifts it; `workline:ready` set by hand is theirs.

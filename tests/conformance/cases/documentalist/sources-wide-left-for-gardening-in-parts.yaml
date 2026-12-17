@@ -1,0 +1,18 @@
+case: documentalist/sources-wide-left-for-gardening-in-parts
+about: "A doc whose sources would take many parts, more than the eight once allowed, is never sent to a person for its width: on a merge request it is left for the next gardening, which judges it in as many parts as it needs, and its finding says so."
+given:
+  repo: documented
+  setup:
+    - "seq 1 20000 | sed 's/^/var b/' > src/auth/big.go && sed -i 's#^sources: \\[src/auth/token.go\\]#sources: [src/auth/token.go, src/auth/big.go]#' docs/tech/auth.md && git add -A && git commit -qm 'feat(auth): add the big table'"
+    - "C=$(git rev-parse --short HEAD) && sed -i \"s/^checked: .*/checked: $C/\" docs/tech/auth.md && git commit -qam 'docs: confirm the auth doc'"
+    - "seq 1 20000 | sed 's/^/const b/' > src/auth/big.go && sed -i 's/3600/7200/' src/auth/token.go && git commit -qam 'feat(auth): keep users signed in for two hours'"
+  config: {roles: {documentalist: {settings: {judge-in-parts: true}}}}
+run: {role: documentalist, event: merge-request, ai: "fake:parts-contradiction"}
+expect:
+  status: pass
+  agent-calls: 0
+  findings:
+    - {rule: suspect, where: docs/tech/auth.md, message: "left for the next gardening, which judges it in parts"}
+  no-findings:
+    - {rule: sources-too-wide}
+    - {rule: suspect, where: docs/tech/auth.md, message: "a person judges it"}

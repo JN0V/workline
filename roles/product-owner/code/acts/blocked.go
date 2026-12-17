@@ -101,10 +101,16 @@ func (p *Plan) scopeAskOf(f forge.Backlog, is forge.Issue) ([]string, error) {
 func (p *Plan) checkBlocked(c *record.Proposal) (rule, why string) {
 	is, ok := p.issues[c.Issue]
 	blocked := ok && slices.Contains(is.Labels, record.LabelBlocked)
+	if c.Do == "unblock" || c.Do == "blocked" {
+		c.Guard = ""
+		if ok && !blocked && p.guarded(c.Issue) {
+			c.Guard = p.config.RevisitFrom // weighed at the line's guard, on in its state, to refine, or a person's
+		}
+	}
 	switch {
 	case (c.Do == "unblock" || c.Do == "blocked") && !ok:
 		return "no-state", fmt.Sprintf("#%d is not an open issue", c.Issue)
-	case (c.Do == "unblock" || c.Do == "blocked") && !blocked:
+	case (c.Do == "unblock" || c.Do == "blocked") && !blocked && c.Guard == "":
 		return "not-blocked", fmt.Sprintf("#%d is not %s: nothing to unblock nor keep blocked", c.Issue, record.LabelBlocked)
 	case c.Do == "unblock" && !slices.Contains(UnblockTo(p.config.RevisitFrom), c.To):
 		return "unblock-to", fmt.Sprintf("#%d goes back to %s only, not %q", c.Issue, orList(UnblockTo(p.config.RevisitFrom)), c.To)
@@ -124,6 +130,13 @@ func (p *Plan) checkBlocked(c *record.Proposal) (rule, why string) {
 		p.revisited[c.Issue] = c.Do
 	}
 	return "", ""
+}
+
+// guarded says whether the line woke the role on issue id, not blocked,
+// at its guard (max-hops): the issue its event names, the state it is in
+// given as RevisitFrom, which a blocked issue read again gives alone.
+func (p *Plan) guarded(id int) bool {
+	return p.config.RevisitFrom != "" && p.config.Sized == id
 }
 
 // orList says names as choices: refine or tests.
