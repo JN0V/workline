@@ -203,9 +203,8 @@ func Pre(runDir, repo string) int {
 	// answered: a person's comment on an issue, read first — waiting on
 	// them, set aside or neither; again: an act proposed only for the cap;
 	// then the issues never read, a person's newest first, an import's or a
-	// bot's oldest first; behind: read and left with nothing under an older
-	// reading, read again once.
-	var answered, again, never, catchUp, changed, behind, rest []due
+	// bot's oldest first.
+	var answered, again, never, catchUp, changed, rest []due
 	heard := map[int]forge.Note{} // a person's comment on an issue with no proposal waiting: the last
 	// What the role holds, read from each open issue's state (ADR-0038):
 	// its proposals, its acts a person may undo, the old report's record
@@ -555,17 +554,6 @@ func Pre(runDir, repo string) int {
 		counted := record.Counted(notes, is)
 		fresh := record.Unheard(st, notes, is)
 		aside := ledger.Aside[is.ID] || acts.StillAside(st, is, notes)
-		var back []forge.Note // the comments that brought it back, read under an older way of reading
-		if aside && !ledger.Aside[is.ID] {
-			back, err = acts.BroughtBack(b, is, st, notes)
-			if errors.Is(err, forge.ErrUnreachable) {
-				fmt.Fprintln(os.Stderr, err)
-				return exitExternal
-			}
-			if err != nil {
-				back = nil // a forge that keeps no label events: nothing known brought it back
-			}
-		}
 		d := due{is, st, comments, notes}
 		if scope == nil && os.Getenv("WORKLINE_EVENT") != "issue" && !aside && is.ID != ledger.Report && unkinded(is, st) {
 			kindless = append(kindless, is) // for the kind's light read (#878)
@@ -617,12 +605,6 @@ func Pre(runDir, repo string) int {
 			// below for that answer: its refine is written in the issue,
 			// and the label moves it to ready at the next run (#390).
 			rest = append(rest, d)
-		case len(back) > 0:
-			// A person's comment brought it back, read under an older way
-			// of reading, and it stayed aside: read again once, as a fix
-			// reaches the issues it failed on (ADR-0038, amended).
-			heard[is.ID] = back[len(back)-1]
-			behind = append(behind, d)
 		case aside:
 			// Set aside by a person: nothing proposed until it changes.
 			rest = append(rest, d)
@@ -688,10 +670,6 @@ func Pre(runDir, repo string) int {
 			st.Body != "" && record.BodyDigest(is.Body) != st.Body, // a person changed its body
 			st.Closed != "": // a person reopened what the role closed
 			changed = append(changed, d)
-		case acts.LeftBehind(is, st, comments, role):
-			// Read and left with nothing under an older way of reading:
-			// read again once, so a fix of the engine reaches it.
-			behind = append(behind, d)
 		default:
 			rest = append(rest, d)
 		}
@@ -795,7 +773,7 @@ func Pre(runDir, repo string) int {
 	front := map[int]string{}
 	if cfg.ChangedNeeds {
 		var unread []verdict.Finding
-		found, front, rebase, unread = changesFound(repo, open, report, slices.Concat(answered, again, never, catchUp, changed, behind, rest), cfg.Archived)
+		found, front, rebase, unread = changesFound(repo, open, report, slices.Concat(answered, again, never, catchUp, changed, rest), cfg.Archived)
 		findings = append(findings, unread...)
 	}
 	var ahead []due
@@ -810,23 +788,21 @@ func Pre(runDir, repo string) int {
 		}
 		return left
 	}
-	again, never, catchUp, changed, behind, rest = pick(again), pick(never), pick(catchUp), pick(changed), pick(behind), pick(rest)
+	again, never, catchUp, changed, rest = pick(again), pick(never), pick(catchUp), pick(changed), pick(rest)
 	slices.SortFunc(ahead, func(a, b due) int { return a.is.ID - b.is.ID })
 	// A person's issue never read, newest first: what a person just asked
 	// for is not left behind the catch-up of an import (ADR-0018,
-	// amended); an import's or a bot's, oldest first. One left with
-	// nothing, newest first too.
+	// amended); an import's or a bot's, oldest first.
 	slices.SortFunc(never, func(a, b due) int { return b.is.ID - a.is.ID })
-	slices.SortFunc(behind, func(a, b due) int { return b.is.ID - a.is.ID })
 	// The order of a run's reading: a person's comment — an answer to a
 	// proposal, or their word on any other issue —, what a change asks
 	// for, an act proposed only for the cap, a person's new issue, what
-	// changed since it was read, one left with nothing under an older way
-	// of reading, then the catch-up. An issue whose code did not change is
-	// not read again (ADR-0018). Without an agent, nothing is read, and no
-	// issue is said to be. Past proposals-weigh-at issues waiting on a
-	// person, the role is told, and weighs each new proposal (ADR-0038).
-	toRead := slices.Concat(answered, ahead, again, never, changed, behind, catchUp)
+	// changed since it was read, then the catch-up. An issue whose code
+	// did not change is not read again (ADR-0018). Without an agent,
+	// nothing is read, and no issue is said to be. Past proposals-weigh-at
+	// issues waiting on a person, the role is told, and weighs each new
+	// proposal (ADR-0038).
+	toRead := slices.Concat(answered, ahead, again, never, changed, catchUp)
 	if n := issueEvent(); n != 0 {
 		// One issue's state woke the role (ADR-0059): that issue alone is
 		// read, whatever changed; the rest wait for their own event, or
@@ -1036,7 +1012,7 @@ func Pre(runDir, repo string) int {
 			}
 			read := *d.st
 			counted := len(record.Counted(d.notes, d.is))
-			read.Judged, read.Comments, read.Rules = commit, 0, acts.Reading
+			read.Judged, read.Comments = commit, 0
 			read.SetHeard(counted, d.notes, d.is)
 			if answers[d.is.ID] != nil {
 				read.Revisions++

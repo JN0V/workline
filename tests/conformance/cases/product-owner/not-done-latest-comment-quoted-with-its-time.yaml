@@ -18,7 +18,7 @@ given:
         labels: []
         label-events: [{label: workline:proposed, added: false, author: ann, insider: true, created: "2026-10-08T07:00:00Z"}]
         comments:
-          - {body: "Set aside by a person: nothing more is proposed here until the issue changes.\n\n```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nbody: 601137e9bbb6\naside: 601137e9bbb6\nheard: 0\nrules: 1\n```\n\n<!-- workline:sticky=product-owner/state -->", author: ann, insider: true}
+          - {body: "Set aside by a person: nothing more is proposed here until the issue changes.\n\n```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nbody: 601137e9bbb6\naside: 601137e9bbb6\nheard: 0\nrules: 2\n```\n\n<!-- workline:sticky=product-owner/state -->", author: ann, insider: true}
           - {body: "Not done: three cases are left, the empty file, the one-row file and a trailing blank line. Only the last row is fixed.", author: ann, insider: true, created: "2026-10-09T08:14:00Z"}
       - id: 10
         title: "Totals off"
