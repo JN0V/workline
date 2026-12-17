@@ -1,6 +1,10 @@
 package acts
 
-import "testing"
+import (
+	"slices"
+	"strings"
+	"testing"
+)
 
 // Three of workline's own issues as a night of the role left them on
 // 2026-10-11 (their edit history), and the two examples kept in the
@@ -66,15 +70,51 @@ func TestRepeatedReadsWords(t *testing.T) {
 // The setting reads 1 to 100, 90 when not set; out of range, an error,
 // never a default (principle 12).
 func TestRepeatedPercentSetting(t *testing.T) {
-	if c, err := ReadConfig(map[string]any{}); err != nil || c.RepeatedPercent != RepeatedPercentMax {
+	if c, err := ReadConfig(map[string]any{}); err != nil || c.RepeatedPercent != RepeatedPercentWeighAt {
 		t.Fatalf("not set: %d, %v", c.RepeatedPercent, err)
 	}
-	if c, err := ReadConfig(map[string]any{"repeated-percent-max": 100}); err != nil || c.RepeatedPercent != 100 {
+	if c, err := ReadConfig(map[string]any{"repeated-percent-weigh-at": 100}); err != nil || c.RepeatedPercent != 100 {
 		t.Fatalf("100: %d, %v", c.RepeatedPercent, err)
 	}
 	for _, v := range []any{0, 101, "half"} {
-		if _, err := ReadConfig(map[string]any{"repeated-percent-max": v}); err == nil {
+		if _, err := ReadConfig(map[string]any{"repeated-percent-weigh-at": v}); err == nil {
 			t.Errorf("%v: read", v)
 		}
+	}
+}
+
+// A project's moved share is read, from YAML or JSON: 50 set is 50, never
+// the default fifth; out of range, an error. The old name is said gone.
+func TestMovedPercentSetting(t *testing.T) {
+	if c, err := ReadConfig(map[string]any{}); err != nil || c.MovedPercent != MovedPercent {
+		t.Fatalf("not set: %d, %v", c.MovedPercent, err)
+	}
+	for _, v := range []any{50, 50.0} {
+		if c, err := ReadConfig(map[string]any{"moved-percent-weigh-at": v}); err != nil || c.MovedPercent != 50 {
+			t.Errorf("%v: %d, %v", v, c.MovedPercent, err)
+		}
+	}
+	for _, v := range []any{0, 101, 2.5, "half"} {
+		if _, err := ReadConfig(map[string]any{"moved-percent-weigh-at": v}); err == nil {
+			t.Errorf("%v: read", v)
+		}
+	}
+	if c, err := ReadConfig(map[string]any{"moved-percent-max": 50.0}); err != nil || c.MovedPercent != 50 || !slices.Contains(c.Renamed, "moved-percent-max") || len(c.Gone) > 0 {
+		t.Errorf("the old name alone: %d, renamed %v, gone %v, %v", c.MovedPercent, c.Renamed, c.Gone, err)
+	}
+	if _, err := ReadConfig(map[string]any{"moved-percent-max": 101}); err == nil || !strings.Contains(err.Error(), "moved-percent-max") {
+		t.Errorf("the old name alone, out of range: %v", err)
+	}
+	if c, _ := ReadConfig(map[string]any{"moved-percent-max": 50.0, "moved-percent-weigh-at": 30}); c.MovedPercent != 30 || !slices.Contains(c.Gone, "moved-percent-max") || len(c.Renamed) > 0 {
+		t.Errorf("the old name beside the new: %d, renamed %v, gone %v", c.MovedPercent, c.Renamed, c.Gone)
+	}
+	if c, _ := ReadConfig(map[string]any{"moved-percent-max": 50.0, "moved-percent-weigh-at": 20.0, projectSet: map[string]any{"moved-percent-max": 50.0}}); c.MovedPercent != 50 || !slices.Contains(c.Renamed, "moved-percent-max") {
+		t.Errorf("the old name alone, the role's default beside it: %d, renamed %v, gone %v", c.MovedPercent, c.Renamed, c.Gone)
+	}
+	if c, _ := ReadConfig(map[string]any{"proposals-max": 4}); c.ProposalsWeighAt != ProposalsWeighAt || !slices.Contains(c.Gone, "proposals-max") {
+		t.Errorf("another old name: %d, gone %v", c.ProposalsWeighAt, c.Gone)
+	}
+	if c, _ := ReadConfig(map[string]any{"acts": map[string]any{"ready": map[string]any{"mode": "act", "max": 3.0}}}); !slices.Contains(c.Gone, "acts.ready.max") || c.Acts["ready"].WeighAt != 0 {
+		t.Errorf("an act's max: gone %v, weigh-at %d", c.Gone, c.Acts["ready"].WeighAt)
 	}
 }

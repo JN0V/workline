@@ -6,7 +6,7 @@ given:
     roles:
       product-owner:
         settings:
-          acts: {close-obsolete: {mode: propose, max: 3}}
+          acts: {close-obsolete: {mode: propose, weigh-at: 3}}
   forge:
     issues:
       - id: 7

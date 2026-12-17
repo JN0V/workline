@@ -1,5 +1,5 @@
 case: backlog/import-map-checks-each-reason
-about: An import's map says an item past the cap of `open` is past the cap, and an item the agent says an issue holds is that issue's; a reason the engine cannot check — a quote not in the file, an issue that is not there — leaves its item under Not covered, with a finding.
+about: An import's map says an item the role left for a later run, past `open`'s weigh-at, is left for later, and an item the agent says an issue holds is that issue's; a reason the engine cannot check — a quote not in the file, an issue that is not there — leaves its item under Not covered, with a finding.
 given:
   repo: backlog
   setup:
@@ -26,7 +26,7 @@ given:
     roles:
       product-owner:
         settings:
-          acts: {open: {mode: act, max: 1}}
+          acts: {open: {mode: act, weigh-at: 1}}
   forge:
     issues:
       - {id: 3, title: "Drop empty rows", body: "Empty rows end up as blank lines.", labels: [], comments: []}
@@ -39,7 +39,7 @@ expect:
     - {rule: skip-unread, where: "ROADMAP.md:15", message: "#9"}
   coverage:
     - {lines: "7-8", state: opened, issue: "4"}
-    - {lines: "10", state: past-cap}
+    - {lines: "10", state: later}
     - {lines: "14", state: already-open, issue: "3"}
   not-covered:
     - {lines: "9", words: "2. **A JSON export.**"}

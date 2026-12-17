@@ -39,7 +39,7 @@ Part of [workline on GitLab CI](../ci-gitlab.md): what each job of
     as on GitHub: a person judges what it would have; a GitLab call is
     tried again first ([which](calls.md)).
 - **`workline:follow`**, each push to the default branch and the hourly reconcile schedule, its bot's token,
-  no agent: the [merge policy](../merge-policy.md), when set, also after
+  no agent: the [merge policy](../engine/merge-policy.md), when set, also after
   each propose job (`workline:merge`).
 - **`workline:main`**, each push to the default branch, no token, no
   agent: the gates, their findings kept in its artifacts as the next base

@@ -5,7 +5,7 @@ given:
   config:
     roles:
       product-owner:
-        settings: {moved-percent-max: 100, effort: auto, acts: {effort: {mode: act}}}
+        settings: {moved-percent-weigh-at: 100, effort: auto, acts: {effort: {mode: act}}}
   forge:
     weights: true
     members:

@@ -75,7 +75,7 @@ Part of [troubleshooting](troubleshooting.md).
   read); a size alone never says it. The merge waits: re-run the
   review's check on this head, or read those files and put
   `workline:accepted-whole`
-  ([merge policy](merge-policy.md#what-it-does)).
+  ([merge policy](engine/merge-policy.md#what-it-does)).
 - `blocked-external` (exit 3): the agent's quota, a timeout, the forge or a
   repository failed. Never a verdict: run it again later. An agent call
   failed by a passing overload (a 529, a 5xx) is asked again once first,

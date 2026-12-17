@@ -1,0 +1,36 @@
+case: routing/claim-part-of-merged-asks-the-product-owner
+about: >
+  A clock wakes a judgement. The developer's pull request merged as part
+  of #3, a part left for a person, and its claim passed claim-hours on
+  the body its agent ran on. Given the product owner routed on issue,
+  When the reconciler reads #3, Then it is not blocked on the hours: the
+  product owner is woken on it, told what crossed, and its agent judges
+  what is left is to rewrite; its answer kept for the line, #3 still
+  claimed, no person asked.
+given:
+  repo: tested
+  config:
+    routing: {events: {issue: [product-owner, developer]}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply"
+        labels: ["workline:developing"]
+        labeled: {"workline:ready": "2025-12-31T09:00:00Z", "workline:developing": "2026-01-01T09:00:00Z"}
+        body: "## Need\n\nI want to multiply.\n"
+        comments: ["**The developer** takes this issue.\n\n<!-- workline:developer-act {\"act\":\"code\",\"issue\":3,\"code\":[\"lib.sh\"],\"body\":\"8a828a06be19\"} -->\n<!-- workline:sticky=developer/claim -->"]
+    merge-requests:
+      - {id: 5, branch: workline/developer/3, base: main, closed: true, merged: true, title: "feat: multiply", body: "Part of #3\n\n## Left for a person\n\n- `.github/workflows/ci.yml`: in the issue's Scope, only a person changes it.", labels: [], comments: []}
+run: {route: reconcile, open-merge-request: true, ai: "fake:weigh-claim-to-refine"}
+expect:
+  status: pass
+  agent-calls: 1
+  findings:
+    - {rule: state-weigh, level: info, where: "#3", message: "passed claim-hours (24) with its body unchanged: the developer run again would get the same input; the product owner weighs it"}
+    - {rule: state-weighed, level: info, where: "#3", message: "the product owner weighed it: it goes on, Only the CI file is left"}
+  no-findings: [{rule: no-code-spent, where: "#3"}, {rule: claim-released, where: "#3"}]
+  forge:
+    issues:
+      - id: 3
+        labels: ["workline:developing"]
+        comment-contains: ["\"answer\":\"go\""]

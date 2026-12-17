@@ -114,7 +114,7 @@ Part of [a run on code](run.md): step 4, what each lens reads and answers.
   - `--lenses diff-alone` asks it alone, whatever the setting.
   - Off by measure: it found what the lenses found, nothing more
     ([tried](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/reviewer/docs/tried.md)).
-- **The floor** (`finder-floor`): each lens is asked to look for a number
-  of candidates first, from the change's size. A floor on candidates,
-  never on what is judged or shown: a lens answering nothing leaves the
-  review clean (`finder-floor-nothing-found-is-clean`).
+- **The hint** (`finder-hint`): each spec lens is told about how many
+  candidates a spec of its size holds, a hint and never a quota: it
+  stops sooner when nothing more is there. A lens answering nothing
+  leaves the review clean.

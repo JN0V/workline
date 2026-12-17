@@ -63,7 +63,7 @@ func TestSplitAskedByAPersonIsProposed(t *testing.T) {
 		Level:        record.Normal,
 		Wait:         record.DefaultWait,
 		MovedPercent: 100,
-		Acts:         map[string]record.Setting{"split": {Mode: record.Off, Max: 2}}, // the role's default
+		Acts:         map[string]record.Setting{"split": {Mode: record.Off, WeighAt: 2}}, // the role's default
 		Scope:        []int{7},
 	}
 	plan, err := Decide(f, repo, role, cfg, map[int]record.Proposal{0: askedSplitProposal()}, []int{7}, nil, nil, nil)
@@ -85,7 +85,7 @@ func TestSplitQuotingNoPersonStaysOff(t *testing.T) {
 	for _, comment := range []string{"", "please keep it whole"} {
 		f, repo := askedSplitFixture(t, comment)
 		cfg := record.Config{Level: record.Normal, Wait: record.DefaultWait, MovedPercent: 100,
-			Acts: map[string]record.Setting{"split": {Mode: record.Off, Max: 2}}, Scope: []int{7}}
+			Acts: map[string]record.Setting{"split": {Mode: record.Off, WeighAt: 2}}, Scope: []int{7}}
 		plan, err := Decide(f, repo, role, cfg, map[int]record.Proposal{0: askedSplitProposal()}, []int{7}, nil, nil, nil)
 		if err != nil {
 			t.Fatal(err)
@@ -107,7 +107,7 @@ func TestSplitAskedWhereTheProjectSetSplitOff(t *testing.T) {
 		Level:        record.Normal,
 		Wait:         record.DefaultWait,
 		MovedPercent: 100,
-		Acts:         map[string]record.Setting{"split": {Mode: record.Off, Max: 2}},
+		Acts:         map[string]record.Setting{"split": {Mode: record.Off, WeighAt: 2}},
 		ModeSet:      []string{"split"}, // the project wrote the mode itself
 		Scope:        []int{7},
 	}

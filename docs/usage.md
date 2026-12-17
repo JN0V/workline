@@ -70,7 +70,7 @@ Each in detail: [the commands](commands.md),
 | [`workline size`](commands.md#workline-size) | the normal size of an issue here, measured from the line's records, kept in one comment |
 | [`workline wake`](wake.md) | after a merge, prints where the line may be drifting, with no AI; `--issue` keeps it in one issue |
 | [`workline tick`](tick.md) | lists the line's jobs due now, each with why, with no AI: what a regular wake starts |
-| [`workline follow`](commands-follow.md) | turns auto-merge on for what a person accepted, with the [merge policy](merge-policy.md); `--gardening`: rebuilds the roles' merge requests on their base's new tip |
+| [`workline follow`](commands-follow.md) | turns auto-merge on for what a person accepted, with the [merge policy](engine/merge-policy.md); `--gardening`: rebuilds the roles' merge requests on their base's new tip |
 
 ### Set up
 

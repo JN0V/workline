@@ -21,7 +21,8 @@ import (
 )
 
 // openings is the run's one way to open an issue (record.Openings), made
-// on the first one; the role's issues-max caps its findings opened.
+// on the first one; the role's issues-max, a guard against a flood of
+// issues, caps its findings opened, each one left named.
 func (a *applier) openings() (*record.Openings, error) {
 	if a.opens == nil {
 		max := 3
@@ -79,7 +80,7 @@ func (a *applier) openIssue(title, body string, m map[string]any) error {
 	}
 	switch outcome {
 	case record.Capped:
-		a.capped++
+		a.capped = append(a.capped, title)
 	case record.Settled, record.FoundAgain:
 		a.findings = append(a.findings, verdict.Finding{Rule: "issue-closed", Level: "warn", Where: fmt.Sprintf("#%d", id),
 			Message: fmt.Sprintf("%q: #%d, closed, holds this subject; not opened again (%s)", title, id, map[string]string{

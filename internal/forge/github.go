@@ -294,18 +294,20 @@ func (g *github) Closers(id int) ([]Closer, error) {
 // trailQuery asks an issue's timeline for its labels set and what names
 // it: a pull request linked by hand (ConnectedEvent) or naming it
 // (CrossReferencedEvent), a commit naming it (ReferencedEvent), each with
-// when (docs/research/product-owner.md, "What is next, and what is stuck").
-const trailQuery = `query($owner: String!, $name: String!, $number: Int!) { repository(owner: $owner, name: $name) { issue(number: $number) { ` + trailFields + ` } } }`
+// when (docs/research/product-owner.md, "What is next, and what is stuck"):
+// a hundred events a page after $endCursor, gh following the pages.
+var trailQuery = `query($owner: String!, $name: String!, $number: Int!, $endCursor: String) { repository(owner: $owner, name: $name) { issue(number: $number) { ` + fmt.Sprintf(trailFields, ", after: $endCursor") + ` } } }`
 
-// trailFields is what trailQuery asks of an issue.
-const trailFields = `timelineItems(itemTypes: [LABELED_EVENT, CONNECTED_EVENT, CROSS_REFERENCED_EVENT, REFERENCED_EVENT], last: 100) { nodes { __typename ... on LabeledEvent { createdAt label { name } } ... on ConnectedEvent { createdAt subject { __typename ... on PullRequest { number } } } ... on CrossReferencedEvent { createdAt isCrossRepository source { __typename ... on PullRequest { number repository { nameWithOwner } } } } ... on ReferencedEvent { createdAt commit { abbreviatedOid } } } }`
+// trailFields is what trailQuery asks of an issue, oldest first, its %s
+// where the page starts.
+const trailFields = `timelineItems(itemTypes: [LABELED_EVENT, CONNECTED_EVENT, CROSS_REFERENCED_EVENT, REFERENCED_EVENT], first: 100%s) { pageInfo { hasNextPage endCursor } nodes { __typename ... on LabeledEvent { createdAt label { name } } ... on ConnectedEvent { createdAt subject { __typename ... on PullRequest { number } } } ... on CrossReferencedEvent { createdAt isCrossRepository source { __typename ... on PullRequest { number repository { nameWithOwner } } } } ... on ReferencedEvent { createdAt commit { abbreviatedOid } } } }`
 
 // trailsAtOnce: the most issues one GraphQL call reads the timeline of
 // (#2443): a hundred events each, well under GitHub's node limit.
 const trailsAtOnce = 100
 
-// Trail reads an issue's last hundred timeline events of those kinds: one
-// GraphQL call. The report says from them what is stuck: an issue ready
+// Trail reads an issue's timeline events of those kinds, every page: one
+// GraphQL call a hundred. The report says from them what is stuck: an issue ready
 // for days with nothing started since it got the label, the decision
 // recorded in
 // docs/adr/0031-the-report-opens-with-what-is-next-and-what-is-stuck.md.
@@ -321,7 +323,7 @@ func (g *github) Trail(id int, label string) (Trail, error) {
 			return trailOf(out, label)
 		}
 	}
-	out, err := g.api("graphql", "-f", "query="+trailQuery, "-F", "owner={owner}", "-F", "name={repo}", "-F", fmt.Sprintf("number=%d", id))
+	out, err := g.api("graphql", "--paginate", "-f", "query="+trailQuery, "-F", "owner={owner}", "-F", "name={repo}", "-F", fmt.Sprintf("number=%d", id))
 	if err != nil {
 		return Trail{}, err
 	}
@@ -330,13 +332,16 @@ func (g *github) Trail(id int, label string) (Trail, error) {
 }
 
 // trails reads the timelines of ids in one GraphQL call, each issue under
-// its own alias, and keeps each as trailQuery's answer would be (#2443):
-// ids[0]'s answer, and whether the call was answered. One that failed
-// keeps nothing, each read again on its own.
+// its own alias, a page each, and keeps each as trailQuery's answer
+// would be (#2443): ids[0]'s answer, and whether the call was answered.
+// One that failed keeps nothing, each read again on its own. An issue
+// with more than a page has the rest read then, from where its page
+// ended, every page, and kept with it; one whose rest fails is not kept,
+// read again on its own.
 func (g *github) trails(ids []int) ([]byte, bool) {
 	q := "query($owner: String!, $name: String!) { repository(owner: $owner, name: $name) {"
 	for _, id := range ids {
-		q += fmt.Sprintf(" i%d: issue(number: %d) { %s }", id, id, trailFields)
+		q += fmt.Sprintf(" i%d: issue(number: %d) { %s }", id, id, fmt.Sprintf(trailFields, ""))
 	}
 	q += " } }"
 	out, err := g.api("graphql", "-f", "query="+q, "-F", "owner={owner}", "-F", "name={repo}")
@@ -361,15 +366,29 @@ func (g *github) trails(ids []int) ([]byte, bool) {
 		if err != nil {
 			return nil, false
 		}
+		var more struct {
+			Timeline struct {
+				Page pageInfo `json:"pageInfo"`
+			} `json:"timelineItems"`
+		}
+		if json.Unmarshal(issue, &more) == nil && more.Timeline.Page.HasNextPage {
+			rest, err := g.api("graphql", "--paginate", "-f", "query="+trailQuery, "-F", "owner={owner}", "-F", "name={repo}",
+				"-F", fmt.Sprintf("number=%d", id), "-f", "endCursor="+more.Timeline.Page.EndCursor)
+			if err != nil {
+				continue
+			}
+			one = append(append(one, '\n'), rest...)
+		}
 		g.keepRead("trail", id, one)
 		if i == 0 {
 			first = one
 		}
 	}
-	return first, true
+	return first, first != nil
 }
 
-// trailOf reads trailQuery's answer, the label's events of label.
+// trailOf reads trailQuery's answer, every page of it, the label's
+// events of label.
 func trailOf(out []byte, label string) (Trail, error) {
 	type pr struct {
 		Type       string `json:"__typename"`
@@ -378,7 +397,7 @@ func trailOf(out []byte, label string) (Trail, error) {
 			Name string `json:"nameWithOwner"`
 		} `json:"repository"`
 	}
-	var v struct {
+	type answer struct {
 		Data struct {
 			Repository struct {
 				Issue struct {
@@ -401,29 +420,32 @@ func trailOf(out []byte, label string) (Trail, error) {
 			} `json:"repository"`
 		} `json:"data"`
 	}
-	if err := decode(out, &v); err != nil {
+	pages, err := lines[answer](out)
+	if err != nil {
 		return Trail{}, err
 	}
 	var t Trail
-	for _, n := range v.Data.Repository.Issue.Timeline.Nodes {
-		switch {
-		case n.Type == "LabeledEvent" && n.Label != nil && (n.Label.Name == label || slices.Contains(AcceptedLabels, n.Label.Name)):
-			if n.Label.Name == label {
-				t.Labeled = n.CreatedAt
+	for _, v := range pages {
+		for _, n := range v.Data.Repository.Issue.Timeline.Nodes {
+			switch {
+			case n.Type == "LabeledEvent" && n.Label != nil && (n.Label.Name == label || slices.Contains(AcceptedLabels, n.Label.Name)):
+				if n.Label.Name == label {
+					t.Labeled = n.CreatedAt
+				}
+				if slices.Contains(AcceptedLabels, n.Label.Name) {
+					t.Accepted = n.CreatedAt
+				}
+			case n.Subject != nil && n.Subject.Type == "PullRequest":
+				t.Links = append(t.Links, Link{Kind: "pull-request", Ref: fmt.Sprintf("#%d", n.Subject.Number), At: n.CreatedAt})
+			case n.Source != nil && n.Source.Type == "PullRequest":
+				ref := fmt.Sprintf("#%d", n.Source.Number)
+				if n.Cross {
+					ref = n.Source.Repository.Name + ref // another repository's, never taken for this one's
+				}
+				t.Links = append(t.Links, Link{Kind: "pull-request", Ref: ref, At: n.CreatedAt})
+			case n.Commit != nil:
+				t.Links = append(t.Links, Link{Kind: "commit", Ref: n.Commit.Oid, At: n.CreatedAt})
 			}
-			if slices.Contains(AcceptedLabels, n.Label.Name) {
-				t.Accepted = n.CreatedAt
-			}
-		case n.Subject != nil && n.Subject.Type == "PullRequest":
-			t.Links = append(t.Links, Link{Kind: "pull-request", Ref: fmt.Sprintf("#%d", n.Subject.Number), At: n.CreatedAt})
-		case n.Source != nil && n.Source.Type == "PullRequest":
-			ref := fmt.Sprintf("#%d", n.Source.Number)
-			if n.Cross {
-				ref = n.Source.Repository.Name + ref // another repository's, never taken for this one's
-			}
-			t.Links = append(t.Links, Link{Kind: "pull-request", Ref: ref, At: n.CreatedAt})
-		case n.Commit != nil:
-			t.Links = append(t.Links, Link{Kind: "commit", Ref: n.Commit.Oid, At: n.CreatedAt})
 		}
 	}
 	return t, nil
@@ -1080,7 +1102,7 @@ func (g *github) MergedSince(since time.Time) ([]MergeRequest, error) {
 		Labels  []string `json:"labels"`
 	}
 	var all []MergeRequest
-	for page := 1; page <= 100; page++ {
+	for page := 1; ; page++ {
 		out, err := g.api(fmt.Sprintf("repos/{owner}/{repo}/pulls?state=closed&sort=updated&direction=desc&per_page=100&page=%d", page), "--jq",
 			`.[] | {id: .number, merged: (.merged_at // ""), as: (.merge_commit_sha // ""), updated: .updated_at, branch: .head.ref, base: .base.ref, here: ((.head.repo.full_name // "") == .base.repo.full_name), title: .title, author: .user.login, bot: (.user.type == "Bot"), head: (.head.sha // ""), labels: [.labels[].name]}`)
 		if err != nil {

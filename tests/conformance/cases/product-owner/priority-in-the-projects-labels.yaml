@@ -5,7 +5,7 @@ given:
   config:
     roles:
       product-owner:
-        settings: {moved-percent-max: 100, priority: auto, effort: auto, acts: {order: {mode: act}}}
+        settings: {moved-percent-weigh-at: 100, priority: auto, effort: auto, acts: {order: {mode: act}}}
   forge:
     labels:
       - {id: 1, title: P0, labels: []}

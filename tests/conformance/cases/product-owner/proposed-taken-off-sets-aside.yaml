@@ -23,7 +23,7 @@ run: {role: product-owner, event: schedule, ai: none}
 expect:
   agent-calls: 0
   findings: [{rule: set-aside, where: "#9"}]
-  no-findings: [{rule: set-aside, where: "#10"}, {rule: demoted, where: ""}]
+  no-findings: [{rule: set-aside, where: "#10"}, {rule: undone-past, where: ""}]
   forge:
     issues:
       - {id: 9, labels: [], comment-contains: ["Set aside by a person: nothing more is proposed here until the issue changes.", "aside: "], comment-lacks: "act: ready"}

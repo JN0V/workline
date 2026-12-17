@@ -67,7 +67,7 @@ agent is read in one call; a larger one is read in parts.
   own; to go on, either:
   - re-run the review's check on this head: it reads every part again;
   - or read those files and put `workline:accepted-whole`
-    ([merge policy](../../../docs/merge-policy.md#what-it-does)).
+    ([merge policy](../../../docs/engine/merge-policy.md#what-it-does)).
 - **Out of reach**: a part whose call fails is asked again once, after
   a pause; still failing, the next part is asked all the same. Only two
   parts in a row out of reach stop the reading: the parts after them

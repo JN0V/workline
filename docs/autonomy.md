@@ -10,7 +10,7 @@ sources:
   - roles/product-owner/role.yaml
   - roles/product-owner/code/acts/autonomy_acts.go#ReadConfig
   - roles/developer/role.yaml
-  - roles/developer/docs/merge.md#at-enterprising
+  - docs/engine/merge-policy.md#enterprising-features-too-the-yes-on-the-candidate
   - roles/reviewer/role.yaml#settings.ai-findings
 checked: cd2e26ebb
 verified: agent:claude-code
@@ -47,7 +47,7 @@ The first that holds:
   ([the product owner's settings](../roles/product-owner/docs/settings.md#each-kind-of-act)).
 - **The merge reads only its own key**, `merge: {autonomy: …}`: the
   project's default never turns auto-merge on
-  ([the merge policy](merge-policy.md)).
+  ([the merge policy](engine/merge-policy.md)).
 - **A role with no levels** ignores the default; `workline doctor` says
   so (`level-unused`).
 - **An unknown level** is refused: at the top, by every command reading
@@ -61,7 +61,7 @@ The first that holds:
 
 | Role | `cautious` | `normal` | `enterprising` |
 |---|---|---|---|
-| Product owner | proposes what sets direction; a question waits for its answer | completes issues, moves an evident one to ready; a question waits 24 h, then an assumption | the same, higher caps; the assumption written at once |
+| Product owner | proposes what sets direction; a question waits for its answer | completes issues, moves an evident one to ready; a question waits 24 h, then an assumption | the same, higher numbers to weigh at; the assumption written at once |
 | Developer | 3 review rounds disputing a blocking finding (6 of any kind but a clean merge of `main`), then its issue is blocked for a person | 5 rounds (10) | 8 rounds (16) |
 | Merge (its own key) | a person's yes on each pull request | workline's routine work merges alone, the developer's fixes too | features too; a person's yes on the milestone's [release candidate](release-candidate.md) |
 

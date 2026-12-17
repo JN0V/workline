@@ -78,8 +78,9 @@ flowchart LR
   - Under `block`, it blocks, and the record keeps it: a review after it
     carries it, until the reader, asked again, no longer adds it.
 - **`WARN <where> — why`**: an Important that warns, owed an answer
-  before the merge, never necessarily a fix; within `findings-max`, its
-  holds first, the rest counted.
+  before the merge, never necessarily a fix; past `findings-weigh-at`,
+  it weighs which matter most, its holds among them, and says what it
+  left.
 - **`no blocking defect`**: nothing added; a point it held before goes.
 - **Before the verdict**: the engine asks it once the run settled the
   review, before reading its verdict; the run then writes the verdict,

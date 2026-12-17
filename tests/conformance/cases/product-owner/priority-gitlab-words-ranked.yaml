@@ -5,7 +5,7 @@ given:
   config:
     roles:
       product-owner:
-        settings: {moved-percent-max: 100, priority: auto, acts: {order: {mode: act}}}
+        settings: {moved-percent-weigh-at: 100, priority: auto, acts: {order: {mode: act}}}
   forge:
     members:
       - {username: ann, access_level: 30}

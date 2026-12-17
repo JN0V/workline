@@ -39,7 +39,7 @@ What the jobs are: [ci.md](ci.md); every detail on your forge's page. In short:
 - **The other GitHub workflows** come with what uses them: the tester,
   the developer and the line of states (its reconciler, started by
   [the loop's tick](tick.md), [no heartbeat](github/heartbeat.md)), the
-  [merge policy](merge-policy.md), a release tool
+  [merge policy](engine/merge-policy.md), a release tool
   ([ci-github.md](ci-github.md)).
 - **Before December 2, 2026, on a public repository**: an Actions event
   policy on the bounds and merge workflows allowing

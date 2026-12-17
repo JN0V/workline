@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"math"
 	"os"
 	"os/exec"
@@ -52,31 +53,32 @@ const (
 
 // Settings are the role's settings, as merged by the engine.
 type Settings struct {
-	Base            string   `json:"base"`                 // where a review on a machine starts from, when no range is given
-	Ignore          []string `json:"ignore"`               // files that are not code: a change touching only these asks nobody
-	FindingsMax     int      `json:"findings-max"`         // the reader's findings shown a run, its holds never cut; the rest counted
-	SizeIndicator   int      `json:"size-indicator-lines"` // changed lines past which the review asks the author whether the change could be split; never a cut nor a hold: the change is read whole, in parts past what one call holds
-	CodeLinesMax    int      `json:"code-lines-max"`       // lines of the code a spec names given to its lenses, and of the whole change a judge is shown
-	InternalCode    string   `json:"internal-code"`        // a code internal to the project in a comment added: warn, or block, which holds the review until it is reworded
-	AIFindings      Gate     `json:"ai-findings"`          // warn, until measured (#90); block: a verified important finding blocks; or one of the two by lens
-	JudgeAtLeast    string   `json:"judge-at-least"`       // the independence a verification needs: context, model, provider
-	ForgeWrites     bool     `json:"forge-writes"`         // on a merge request: the comments on lines, the summary comment and the issues
-	FinderFloor     bool     `json:"finder-floor"`         // ask each lens to look for a number of candidates before it stops
-	Tests           []string `json:"-"`                    // the test files, the project's one definition (docs/adr/0065): left out of the code a judge is shown
-	JudgeLinesMax   int      `json:"judge-lines-max"`      // lines of code a judge is shown: the cause's function, then those it reaches; 0: 31 lines around the cause
-	JudgeReadRounds int      `json:"judge-read-rounds"`    // rounds of reads a judge of the code may ask before it answers (docs/adr/0045); 0: it reads none
-	JudgeReadMax    int      `json:"judge-read-lines-max"` // lines read for one judge, all its rounds together
-	LensesTogether  bool     `json:"lenses-together"`      // the lenses of a run asked in one call, the change given once
-	AIMaxTokens     int      `json:"ai-max-tokens"`        // what a run may spend, all calls together; the engine stops asking
-	IssueLinesMax   int      `json:"issue-lines-max"`      // lines of the issues the change closes the lenses are given, all together
-	TestimonyLines  int      `json:"testimony-lines-max"`  // lines of what the author says (commit messages, the merge request) the lenses are given
-	QuestionsMax    int      `json:"questions-max"`        // decisions put to a person a run; the rest counted
-	SpecLenses      []string `json:"spec-lenses"`          // the lenses a spec is read through (#128)
-	Gone            []string `json:"-"`                    // what the project still sets that one reader replaced: read no more, said
-	PipelinePaths   []string `json:"pipeline-paths"`       // besides .github/, .gitlab-ci.yml and .workline/, what the pipeline runs: a change to them skips no commit (docs/adr/0051, cut 5)
-	SpecLinesMax    int      `json:"spec-lines-max"`       // lines of a spec the lenses are given; the rest cut, said
-	SpecRounds      int      `json:"spec-rounds"`          // on the forge: reviews in a row with a finding open, then a person (#128)
-	SpecsPerRun     int      `json:"specs-per-run"`        // on the forge: the specs a run reads; the rest wait for the next (#433)
+	Base             string   `json:"base"`                 // where a review on a machine starts from, when no range is given
+	Ignore           []string `json:"ignore"`               // files that are not code: a change touching only these asks nobody
+	FindingsWeighAt  int      `json:"findings-weigh-at"`    // the findings a review usually holds: past it, the reader or a spec's lens weighs which matter most and says what it left; none cut
+	SizeIndicator    int      `json:"size-indicator-lines"` // changed lines past which the review asks the author whether the change could be split; never a cut nor a hold: the change is read whole, in parts past what one call holds
+	CodeLinesMax     int      `json:"code-lines-max"`       // lines of the code a spec names given to its lenses, and of the whole change a judge is shown
+	InternalCode     string   `json:"internal-code"`        // a code internal to the project in a comment added: warn, or block, which holds the review until it is reworded
+	AIFindings       Gate     `json:"ai-findings"`          // warn, until measured (#90); block: a verified important finding blocks; or one of the two by lens
+	JudgeAtLeast     string   `json:"judge-at-least"`       // the independence a verification needs: context, model, provider
+	ForgeWrites      bool     `json:"forge-writes"`         // on a merge request: the comments on lines, the summary comment and the issues
+	FinderHint       bool     `json:"finder-hint"`          // tell each spec lens about how many candidates a spec of its size holds: a hint, never a quota
+	Tests            []string `json:"-"`                    // the test files, the project's one definition (docs/adr/0065): left out of the code a judge is shown
+	JudgeLinesMax    int      `json:"judge-lines-max"`      // lines of code a judge is shown: the cause's function, then those it reaches; 0: 31 lines around the cause
+	JudgeReadRounds  int      `json:"judge-read-rounds"`    // rounds of reads a judge of the code may ask before it answers (docs/adr/0045); 0: it reads none
+	JudgeReadMax     int      `json:"judge-read-lines-max"` // lines read for one judge, all its rounds together
+	LensesTogether   bool     `json:"lenses-together"`      // the lenses of a run asked in one call, the change given once
+	AIMaxTokens      int      `json:"ai-max-tokens"`        // what a run may spend, all calls together; the engine stops asking
+	IssueLinesMax    int      `json:"issue-lines-max"`      // lines of the issues the change closes the lenses are given, all together
+	TestimonyLines   int      `json:"testimony-lines-max"`  // lines of what the author says (commit messages, the merge request) the lenses are given
+	QuestionsWeighAt int      `json:"questions-weigh-at"`   // decisions a spec's review usually puts to a person: past it, the lens weighs which a person must decide; none cut
+	SpecLenses       []string `json:"spec-lenses"`          // the lenses a spec is read through (#128)
+	Gone             []string `json:"-"`                    // what the project still sets that one reader replaced: read no more, said
+	Renamed          []string `json:"-"`                    // a setting the project still sets under its old name: read no more, said with its new one
+	PipelinePaths    []string `json:"pipeline-paths"`       // besides .github/, .gitlab-ci.yml and .workline/, what the pipeline runs: a change to them skips no commit (docs/adr/0051, cut 5)
+	SpecLinesMax     int      `json:"spec-lines-max"`       // lines of a spec the lenses are given; the rest cut, said
+	SpecRounds       int      `json:"spec-rounds"`          // on the forge: reviews in a row with a finding open, then a person (#128)
+	SpecsPerRun      int      `json:"specs-per-run"`        // on the forge: the specs a run reads; the rest wait for the next (#433)
 }
 
 // Finding is one defect a lens reported, once its quotes were found again.
@@ -145,11 +147,11 @@ type state struct {
 
 // candidates is what the lenses answered, its quotes checked, before the judge.
 type candidates struct {
-	Related    []Finding
-	Questions  []Finding         // decisions for a person: never judged (#126)
-	Logged     []verdict.Finding // dropped, each said
-	Failed     []string          // lenses with no answer that reads
-	Asked      []string          // the questions put to the judge, by finding
+	Related   []Finding
+	Questions []Finding         // decisions for a person: never judged (#126)
+	Logged    []verdict.Finding // dropped, each said
+	Failed    []string          // lenses with no answer that reads
+	Asked     []string          // the questions put to the judge, by finding
 }
 
 // Review is what the run found, as post reads it and out/review.json gives
@@ -329,6 +331,7 @@ func prepare(runDir, repo string, s Settings) int {
 	}
 	st := state{Head: head, From: start, Base: base, Change: change, Mechanical: mech, Commits: sp.Commits, Patches: sp.Patches, Record: rec, Every: ready, Advisories: advisories, Read: read, Warn: side, Line: line, OwnTip: ownTip, OwnFiles: ownFiles}
 	st.Advisories = append(st.Advisories, goneSaid(s, input(runDir, "lenses"))...)
+	st.Advisories = append(st.Advisories, renamedSaid(s)...)
 	if diff, err := wholeChange(repo, s, base, head); err == nil { // unread, post says why when it asks the reader
 		st.Advisories = append(st.Advisories, sizeSaid(diff, s)...)
 	}
@@ -852,7 +855,7 @@ func lensAnswers(runDir, repo string, s Settings, st state) (candidates, int, er
 		sort.SliceStable(l, func(i, j int) bool { return l[i].Severity == "important" && l[j].Severity != "important" })
 	}
 	important(c.Related)
-	return capped(s, c), unavailable, nil
+	return weighed(s, c), unavailable, nil
 }
 
 // lensFindings reads one part's answers: each finding's quotes found
@@ -861,6 +864,13 @@ func lensFindings(repo string, s Settings, st state, ls []string, answers []inte
 	for _, a := range answers {
 		if a.Kind == "scenario" { // the intent lens's: a scenario shown done
 			c.shown(slices.Contains(ls, "intent"), a.Value)
+			continue
+		}
+		if a.Kind == "note" { // what the lens left, past a number it weighed, and why
+			if said := strings.TrimSpace(fmt.Sprint(a.Value)); said != "" {
+				c.Logged = append(c.Logged, verdict.Finding{Rule: "lens-left", Level: "info",
+					Message: fmt.Sprintf("the %s said what it left: %s", strings.Join(ls, ", "), wording.OneLine(said))}) // whole: the only trace of what it left
+			}
 			continue
 		}
 		lens := ls[0]
@@ -899,7 +909,7 @@ func lensFindings(repo string, s Settings, st state, ls []string, answers []inte
 		// A decision is a question for a person, never a defect: not
 		// grouped with the findings, nor judged (#126). One a place: a
 		// second on it asks the same choice again, and would take a
-		// place of questions-max. In an issue, which has no lines, the
+		// place of questions-weigh-at. In an issue, which has no lines, the
 		// place is the words quoted.
 		if f.Decision != "" {
 			if !slices.ContainsFunc(c.Questions, func(q Finding) bool { return questionAt(q) == questionAt(f) }) {
@@ -925,18 +935,18 @@ func (c *candidates) put(s Settings, f Finding) {
 	*list = append(*list, f)
 }
 
-// capped keeps of the lenses' findings what a run shows: findings-max on
-// the change, questions-max; the rest counted.
-func capped(s Settings, c candidates) candidates {
-	if n := len(c.Related) - s.FindingsMax; s.FindingsMax > 0 && n > 0 {
-		c.Related = c.Related[:s.FindingsMax]
-		c.Logged = append(c.Logged, verdict.Finding{Rule: "findings-capped", Level: "warn",
-			Message: fmt.Sprintf("%d more findings on the change were not checked nor shown (findings-max %d): fix these, and review again", n, s.FindingsMax)})
+// weighed says, of the lenses' findings, a count past what a review
+// usually holds: findings-weigh-at on the spec, questions-weigh-at. None
+// is cut: the lens was told the number and weighed what it gave; what it
+// left, it says in a note.
+func weighed(s Settings, c candidates) candidates {
+	if n := len(c.Related); s.FindingsWeighAt > 0 && n > s.FindingsWeighAt {
+		c.Logged = append(c.Logged, verdict.Finding{Rule: "findings-past-weigh-at", Level: "info",
+			Message: fmt.Sprintf("%d findings, past findings-weigh-at (%d): the lenses weighed them, each one checked and shown", n, s.FindingsWeighAt)})
 	}
-	if n := len(c.Questions) - s.QuestionsMax; s.QuestionsMax > 0 && n > 0 {
-		c.Questions = c.Questions[:s.QuestionsMax]
-		c.Logged = append(c.Logged, verdict.Finding{Rule: "questions-capped", Level: "warn",
-			Message: fmt.Sprintf("%d more questions for a person were not shown (questions-max %d)", n, s.QuestionsMax)})
+	if n := len(c.Questions); s.QuestionsWeighAt > 0 && n > s.QuestionsWeighAt {
+		c.Logged = append(c.Logged, verdict.Finding{Rule: "questions-past-weigh-at", Level: "info",
+			Message: fmt.Sprintf("%d questions for a person, past questions-weigh-at (%d): the lenses weighed them, each one shown", n, s.QuestionsWeighAt)})
 	}
 	return c
 }
@@ -1831,7 +1841,7 @@ func testsOf(repo string) testdef.Def {
 type settingInvalid struct{ error }
 
 func settings(runDir string) (Settings, error) {
-	s := Settings{Base: "main", FindingsMax: 10, SizeIndicator: 1500, CodeLinesMax: 600, JudgeLinesMax: 200, IssueLinesMax: 160, InternalCode: "warn", TestimonyLines: 1000, QuestionsMax: 3, SpecLinesMax: 300, SpecRounds: 5, SpecsPerRun: 5}
+	s := Settings{Base: "main", FindingsWeighAt: 10, SizeIndicator: 1500, CodeLinesMax: 600, JudgeLinesMax: 200, IssueLinesMax: 160, InternalCode: "warn", TestimonyLines: 1000, QuestionsWeighAt: 3, SpecLinesMax: 300, SpecRounds: 5, SpecsPerRun: 5}
 	data, err := os.ReadFile(filepath.Join(runDir, "in", "settings.json"))
 	if err != nil {
 		return s, err
@@ -1857,6 +1867,11 @@ func settings(runDir string) (Settings, error) {
 	for _, k := range goneSettings {
 		if _, ok := set[k]; ok {
 			s.Gone = append(s.Gone, "`"+k+"`")
+		}
+	}
+	for _, k := range slices.Sorted(maps.Keys(renamedSettings)) {
+		if _, ok := set[k]; ok {
+			s.Renamed = append(s.Renamed, fmt.Sprintf("`%s` is now `%s`", k, renamedSettings[k]))
 		}
 	}
 	// A lens of the project's own, named in ai-findings, is asked no more
@@ -1920,6 +1935,25 @@ var (
 	goneSettings = []string{"lenses", "lenses-per-push", "commits-per-push", "parts-max", "diff-alone", "judge-at-least-by-role", "verifier", "comment-block-max", "story-words", "tests-lines-max", "issues-max", "judge-read-rounds", "judge-read-lines-max", "diff-lines-max"}
 	changeLenses = []string{"correctness", "edge-cases", "tests", "intent", "claims", "simplicity", "comments", "diff-alone"}
 )
+
+// renamedSettings are the settings whose old name read as a limit, each
+// with its new one: past the number, the role weighs and says what it
+// left, never cuts. The old name is read no more, said.
+var renamedSettings = map[string]string{
+	"findings-max":  "findings-weigh-at",
+	"questions-max": "questions-weigh-at",
+	"finder-floor":  "finder-hint",
+}
+
+// renamedSaid says what the project still sets under an old name: read
+// no more; none when it sets none.
+func renamedSaid(s Settings) []verdict.Finding {
+	if len(s.Renamed) == 0 {
+		return nil
+	}
+	return []verdict.Finding{{Rule: "setting-gone", Level: "warn",
+		Message: "renamed, the old name read no more: " + strings.Join(s.Renamed, ", ") + "; past the number the role weighs what matters most, nothing is cut; set the new name in the project's settings"}}
+}
 
 // goneSaid says, on a change's review, what the project still asks of
 // the lenses one reader replaced: read no more. lenses is the run's

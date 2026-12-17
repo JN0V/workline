@@ -44,7 +44,9 @@ sources as they are now, in full.
 
 With no suspect or stale doc, the first passage written in two docs: keep
 it in the doc it belongs to, and in the other a sentence and a link to it.
-It comes before splitting: two copies drift apart. The judge checks that:
+It comes before splitting: two copies drift apart. One a run, so each
+change stays reviewable: each other repeated passage is said merged in a
+later gardening run. The judge checks that:
 
 - what leaves a doc is found in the other;
 - it links to the one keeping it;

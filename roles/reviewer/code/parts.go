@@ -474,7 +474,7 @@ func readInParts(runDir, repo string) int {
 		return 0
 	}
 	ignored, errIgnored := ignoredFiles(repo, s, st.Base, st.Head)
-	in := readerInput{st: st, canRead: agent.ReadsFiles(ai), ignored: ignored, errIgnored: errIgnored}
+	in := readerInput{st: st, canRead: agent.ReadsFiles(ai), ignored: ignored, errIgnored: errIgnored, left: leftSaid(s)}
 	if in.fits(diff, room) {
 		return 0
 	}

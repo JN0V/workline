@@ -55,6 +55,32 @@ esac
 	}
 }
 
+// No guard stops the read: past a hundred pages of pull requests all
+// updated since, MergedSince reads on to the forge's last page, every
+// one merged since kept, no error.
+func TestGitHubMergedSincePastAHundredPages(t *testing.T) {
+	bin := t.TempDir()
+	var b strings.Builder
+	for i := 0; i < 100; i++ {
+		fmt.Fprintf(&b, `{"id":%d,"merged":"2026-10-06T10:00:00Z","as":"abc","updated":"2026-10-07T00:00:00Z","branch":"b","base":"main","here":true,"title":"t","author":"a","bot":false}`+"\n", i+1)
+	}
+	last := `{"id":10101,"merged":"2026-10-06T10:00:00Z","as":"abc","updated":"2026-10-07T00:00:00Z","branch":"b","base":"main","here":true,"title":"t","author":"a","bot":false}` + "\n"
+	for name, body := range map[string]string{"page": b.String(), "last": last} {
+		if err := os.WriteFile(filepath.Join(bin, name), []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	script := "#!/bin/sh\ncase \"$*\" in\n*\"&page=102 \"*) cat " + filepath.Join(bin, "last") + " ;;\n*) cat " + filepath.Join(bin, "page") + " ;;\nesac\n"
+	if err := os.WriteFile(filepath.Join(bin, "gh"), []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
+	got, err := (&github{repo: t.TempDir()}).MergedSince(time.Date(2026, 10, 5, 0, 0, 0, 0, time.UTC))
+	if err != nil || len(got) != 10101 || got[len(got)-1].ID != 10101 {
+		t.Errorf("%d merged, %v: want the 10101 of the 102 pages, no error", len(got), err)
+	}
+}
+
 // GitLab's merge requests merged since a moment, asked updated since: each
 // with its merge commit, else its squash commit, else its head (a
 // fast-forward); one merged before since left out.

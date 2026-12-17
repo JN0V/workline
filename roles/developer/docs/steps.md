@@ -36,13 +36,13 @@ Part of [the developer](../README.md), which says it in one line a step.
 - **Runs when routed**: when an issue is labelled ready, and on the
   schedule ([the triggers](triggers.md)).
 - **Fixes the review** of its pull request, a fresh run a verdict, a
-  gate or a test red, a test the tester rewrote, or a person's comment; the five whys at round three, a person past
+  gate or a test red, a test the tester rewrote, or a person's comment; the five whys offered at round three, a person past
   round five ([the review loop](review-loop.md)).
 - **Its fixes merge alone** at the merge policy's `normal`, every gate
   passed, the reviewer's verdict on its head, a bug once a test that
   failed on the base showed it; a feature waits for a person's yes. The
   issue's labels tell which, never the
-  agent ([the merge](merge.md)).
+  agent ([the merge](../../../docs/engine/merge-policy.md#the-developers-code)).
 - **Behind main, in conflict**: one round merges `main` in, settling
   the markers only; never a rebase ([behind main](conflict.md)).
 - **A Draft behind main**: the default branch merged into it in the

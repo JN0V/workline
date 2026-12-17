@@ -2,7 +2,7 @@
 type: reference
 sources: [internal/line/issue/record/opening.go#Opening, internal/line/issue/record/opening.go#Opening.said, internal/line/issue/record/opening.go#Openings, internal/line/issue/record/opening.go#Openings.holder, internal/line/issue/record/opening.go#Openings.Open, internal/line/issue/record/opening.go#Openings.finish, internal/line/issue/record/opening.go#CodeKey, internal/line/issue/record/opening.go#TitleKey, internal/line/issue/record/opening.go#LabelTriage, internal/line/issue/record/decide.go#ImportKey, roles/product-owner/code/acts/change.go#importedFrom, internal/runner/issues.go#applier.openings, internal/runner/issues.go#applier.openIssue, roles/product-owner/code/backlog.go#acting.split, roles/product-owner/code/backlog.go#acting.openings, internal/forge/forge.go#Forge, internal/forge/gitlab.go#gitlab.issues, internal/forge/local.go#Local.AllIssues]
 status: draft
-checked: 624716770
+checked: 10dd995f0
 verified: agent:documentalist
 ---
 # Opening issues
@@ -19,5 +19,5 @@ with no AI:
 | Open, holding it | Left as it is: nothing written, whichever role opened it. |
 | Closed as not planned or duplicate; for an import's text or a split's child, closed at all | A person's no, or a text settled: nothing written (`issue-closed`, said in the run). |
 | A finding's, closed otherwise | Done, or no reason kept (GitLab, the local forge): one comment, once, "found again" with the commit; left closed (`issue-closed`). |
-| New, past `issues-max` | Not opened, counted (`issues-capped`); found again, opened at a later run. Three by default; the product owner's import has [its own cap](import.md) (`open`). |
+| New, past `issues-max` | Not opened, a guard against a flood of issues: each one named by its title (`issues-capped`); found again, opened at a later run. Three by default; the product owner's import has [its own cap](import.md) (`open`). |
 | New | Opened: the role named in a line — an import's hidden, `<!-- workline:opened from `ROADMAP.md`, lines 7 to 8 by the product-owner role -->`; a finding's, where the role found it when it says (`found`): "Found by the reviewer role while reviewing ccffcb2, outside that change."; for a finding, `<!-- workline:opened-by=<role> -->` and `needs-triage`; the product owner's state, written last, keeping a digest of the text it was opened with (`wrote: {Description: …}`) — a run stopped before it, resumed, finds the issue open and writes what it lacks. |

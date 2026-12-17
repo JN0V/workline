@@ -11,7 +11,7 @@ about: >
   the engine names unnamed scenarios itself since v0.91.0.
 given:
   clone: {repo: JN0V/workline, head: 6a42b2627e7f6692b5c2fbc7d352a9b005e58fc0}
-  config: {roles: {product-owner: {settings: {autonomy: normal, issues-per-run: 15, acts: {refine: {max: 10}, ready: {max: 10}}, archived: [docs/BACKLOG.md]}}}}
+  config: {roles: {product-owner: {settings: {autonomy: normal, issues-per-run: 15, acts: {refine: {weigh-at: 10}, ready: {weigh-at: 10}}, archived: [docs/BACKLOG.md]}}}}
   forge:
     issues:
       - id: 2041

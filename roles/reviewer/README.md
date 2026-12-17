@@ -53,7 +53,7 @@ file. All roles: [the overview](../../docs/overview.md#the-roles).
 | Event | Fired by | Reads |
 |---|---|---|
 | `review` | `workline review`, on your machine before you push | `base..HEAD`, by the one reader |
-| `merge-request` | CI, opt-in: `workline init --review` adds it to the line; without it, the developer's fix waits for a person's yes ([why](../developer/docs/merge.md#what-each-gets-at-normal)) | a draft: the rules only, nobody asked ([more](docs/ready.md)); once ready, the one reader on the whole change, at each head bringing code it has not read |
+| `merge-request` | CI, opt-in: `workline init --review` adds it to the line; without it, the developer's fix waits for a person's yes ([why](../../docs/engine/merge-policy.md#the-developers-code)) | a draft: the rules only, nobody asked ([more](docs/ready.md)); once ready, the one reader on the whole change, at each head bringing code it has not read |
 | `spec` | `workline review --spec <file>` or `--issue <n>` | the spec, every spec lens |
 | `schedule` | CI gardening, opt-in: `reviewer` after `product-owner` in the `schedule` line | the issues the product owner refined, `specs-per-run` a run, every spec lens |
 | `issue` | the line of states, opt-in: `reviewer` in the `issue` line, after the product owner woke on an issue to refine | that issue's spec, at once ([line of states](../../docs/spec/routing.md#the-line-of-states)) |
@@ -131,7 +131,7 @@ blocked merge request still gets its comments.
 - **What the merge policy reads**: the head its summary comment names,
   and its record for a head rebased since. The developer's fix merges
   alone only once the review covers its head
-  ([the merge](../developer/docs/merge.md#what-each-gets-at-normal)).
+  ([the merge](../../docs/engine/merge-policy.md#the-developers-code)).
   In a GitLab merged results pipeline, the head read is the source
   branch's, not the merge commit.
 

@@ -1,5 +1,5 @@
 case: product-owner/explicit-act-setting-overrides-level
-about: "A kind the project sets wins over the level, field by field — at cautious, rename set to act is done, its cap the role's — and the others keep the level's mode; the task says which comes from the setting."
+about: "A kind the project sets wins over the level, field by field — at cautious, rename set to act is done, its weigh-at the role's — and the others keep the level's mode; the task says which comes from the setting."
 given:
   repo: backlog
   config:
@@ -17,7 +17,7 @@ run: {role: product-owner, event: schedule, ai: fake:level-acts}
 expect:
   status: pass
   run-files:
-    in/task.md: {contains: "- split: off (level); on, `too-big: true`, for an issue the task says is past its size\n- depend: off (level)\n- rename: act, 5 a run (setting)\n- open"}
+    in/task.md: {contains: "- split: off (level); on, `too-big: true`, for an issue the task says is past its size\n- depend: off (level)\n- rename: act, weigh-at 5 a run (setting)\n- open"}
   findings: [{rule: done, where: "#9", message: "Renamed #9 from \"bug\""}]
   forge:
     issues:

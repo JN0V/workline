@@ -8,7 +8,7 @@ sources:
   - cmd/workline/report/gates.go#GatesShown.Comment
   - cmd/workline/report/report.go#maxAnnotations
   - cmd/workline/report/summary.go#LineSummary
-  - roles/reviewer/role.yaml#settings.findings-max
+  - roles/reviewer/role.yaml#settings.findings-weigh-at
   - internal/line/landing/annotate.go#ShowGates
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:gates
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:base
@@ -33,8 +33,8 @@ found the change adds:
   job's summary lists them all.
 - **One summary comment**, edited on each push: a row per check, its new
   findings and those there before; a line per rule, its first places. It
-  lists as many rules as the reviewer's `findings-max` (10); the rest
-  are counted, with where they all are.
+  lists as many rules as the reviewer's `findings-weigh-at` (10); the
+  rest are counted, with where they all are.
 - **Nothing new, nothing posted**: no check, no comment. A comment an
   earlier push left says "no new finding".
 - **A formatter's check** (`fix:` set): its command is said once, rather

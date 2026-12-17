@@ -1,0 +1,3 @@
+# The product owner asked whether #3, past its age in Ready with a name
+# gone, is stale: it still holds, the name was renamed.
+- weigh: {issue: 3, go: false, why: "multiply_all was renamed mul_all in lib.sh; the need holds as written."}

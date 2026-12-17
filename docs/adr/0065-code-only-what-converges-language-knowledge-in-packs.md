@@ -199,7 +199,7 @@ miss is the scope-ask".
   agent's one-line reason.
 - **Judged, never refused**: the reviewer's `intent` lens reads that
   list; an Important finding holds a fix's merge
-  ([merge policy](../merge-policy-normal.md)); the auditor samples the
+  ([merge policy](../engine/merge-policy.md#normal-routine-work-with-no-yes)); the auditor samples the
   lists ([ADR-0046]).
 - **Hard refusals stay where the rule converges**: gate files, steering
   files, frozen tests, on the pull request's check too ([ADR-0058]).

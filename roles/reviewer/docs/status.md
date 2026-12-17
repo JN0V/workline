@@ -159,8 +159,9 @@ and the held-out set.
   `reader-many-small-hunks-counted-in-changed-lines`,
   `diff-lines-max-said-gone`; what a cap leaves out said, the code
   whole: `reader-ignored-names-capped-code-whole`,
-  `reader-ignored-names-go-before-the-code`,
-  `reader-findings-max-cuts-its-warnings`.
+  `reader-ignored-names-go-before-the-code`.
+- **Findings past `findings-weigh-at`**, weighed by the reader, each
+  one shown, what it left said: `reader-findings-past-weigh-at-all-shown`.
 - **The rule on the comments a change adds** (`internal-code`), a
   warning by default, no agent while it blocks: `ticket-code-in-comment`,
   `internal-code-in-a-file-git-quotes`,

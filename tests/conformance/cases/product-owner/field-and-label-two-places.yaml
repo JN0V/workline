@@ -5,7 +5,7 @@ given:
   config:
     roles:
       product-owner:
-        settings: {moved-percent-max: 100, priority: {in: labels, prefix: P}, acts: {order: {mode: act}}}
+        settings: {moved-percent-weigh-at: 100, priority: {in: labels, prefix: P}, acts: {order: {mode: act}}}
   forge:
     issue-fields:
       - {id: 47714576, name: Priority, options: [Urgent, High, Medium, Low], public: true}
