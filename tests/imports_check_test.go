@@ -85,6 +85,7 @@ func checkImports(root string) ([]string, error) {
 var layerUnit = map[string]string{
 	"":                         "base",
 	"internal/base/clock":      "base",
+	"internal/base/count":      "base",
 	"internal/base/doclink":    "base",
 	"internal/base/gitcmd":     "base",
 	"internal/base/gitrange":   "base",

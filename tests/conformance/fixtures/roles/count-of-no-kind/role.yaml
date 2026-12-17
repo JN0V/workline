@@ -1,0 +1,12 @@
+contract: 1
+name: count-of-no-kind
+mission: A role of the tests only, whose one count names a kind the engine does not know, so a count that does not read refuses the role, said.
+
+events: [schedule]
+requires: [git]
+model: {tier: standard, effort: medium}
+intentions: [note]
+settings:
+  lines-per-file: 400
+counts:
+  lines-per-file: {kind: size, unit: lines, past: the file is read in parts}

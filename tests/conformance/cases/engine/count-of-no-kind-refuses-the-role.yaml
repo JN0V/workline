@@ -1,0 +1,7 @@
+case: engine/count-of-no-kind-refuses-the-role
+about: "A role.yaml whose count names a kind that is none of reading, pace, indicator or guard is refused when the engine loads it: the run blocks, the count and the kinds allowed named."
+given: {repo: basic}
+run: {role: count-of-no-kind, event: schedule, ai: "cmd:echo '[]'"}
+expect:
+  status: block
+  findings: [{rule: engine-error, message: "count lines-per-file: kind \"size\" is none of reading, pace, indicator, guard"}]
