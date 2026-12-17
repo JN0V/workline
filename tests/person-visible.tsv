@@ -1746,6 +1746,8 @@ fact	internal/runner/inparts.go	inParts	"; past the model's context window, not 
 fact	internal/runner/inparts.go	inParts	"asked-past-the-budget"
 fact	internal/runner/inparts.go	inParts	"part %d of %d of its task, lines %d-%d, about %d tokens, is past the model's context window: %s; the answer on the whole is told so, and judges what to do with it"
 fact	internal/runner/inparts.go	inParts	"part %d of %d of its task, lines %d-%d, got notes that do not read (%s): the answer on the whole is told so"
+fact	internal/runner/inparts.go	(package)	"read in parts; far past, the product owner is asked whether it is one task"
+fact	internal/runner/inparts.go	inParts	"'s role.yaml (context.budget)"
 fact	internal/runner/propose.go	fitTitle	"The title proposed, %q, runs %d characters, past the %d a squash leaves within the committer's subject: replaced by the role's own; retitle it as you merge.\n"
 fact	roles/committer/code/committer.go	(package)	"edit the merge request's title, then re-run this job (one click) or push"
 fact	roles/committer/code/committer.go	Post	"%d messages were proposed for one commit; to split it, return a note saying how"

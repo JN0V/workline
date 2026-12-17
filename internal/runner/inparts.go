@@ -8,6 +8,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"github.com/JN0V/workline/internal/base/count"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/runner/agent"
@@ -21,6 +22,12 @@ import (
 // agent answers once, on the whole: the first part whole, its notes on
 // the others. A part past the model's window is not read: the answer
 // is told so, and judges what to do with it, its reason said.
+
+// budgetCount is a role's context budget as a count: how much one call
+// reads, its far the default. Past it, the task is read in parts; far
+// past, still read whole in parts, and asked of who set the budget.
+var budgetCount = count.Decl{Name: "context.budget", Kind: count.Reading, Unit: "tokens",
+	Past: "read in parts; far past, the product owner is asked whether it is one task"}
 
 // readingDir is where the parts of a task read in parts run, in the
 // call's own folder.
@@ -60,17 +67,24 @@ func inParts(ag agent.Agent, req agent.Request, task, runDir string, res *Result
 	if err != nil {
 		return err
 	}
+	tokens, budget := agent.Tokens(len(text)), req.Role.Context.Budget
+	if o, past := budgetCount.Over(budget, tokens); past {
+		// Far past, read all the same: whoever set the budget is asked,
+		// once the run ends, whether the task is one (count.Overrun.Ask).
+		if err := o.Ask(filepath.Join(runDir, "out"), "the "+req.Role.Name+"'s role.yaml (context.budget)", ""); err != nil {
+			return err
+		}
+	}
 	room, err := agent.Room(req)
 	if err != nil {
 		return err
 	}
-	size := room - len(partHead(99, 99, 99999, 99999, agent.Tokens(len(text)), req.Role.Context.Budget))
+	size := room - len(partHead(99, 99, 99999, 99999, tokens, budget))
 	parts := cutInParts(text, size/2, size)
 	if size/2 < 1 || len(parts) < 2 {
 		said("asked-past-the-budget", over.Error()+": the rest of the prompt alone fills the budget, so parts would not fit it either; asked whole, the model's context window its one limit")
 		return callAgent(ag, req, task, runDir, res)
 	}
-	tokens, budget := agent.Tokens(len(text)), req.Role.Context.Budget
 	asked := *req.Role
 	asked.Model = req.Role.Model.For("part")
 	asked.Intentions, asked.TaskIntentions = []string{"note"}, nil
