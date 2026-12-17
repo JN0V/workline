@@ -151,8 +151,7 @@ Support/workline/config.yaml`), what you want wherever you work:
 
 Beside it, in the same folder: `allowed-identities` (one address pattern a
 line, for the committer), `gitleaks.toml` (your forbidden terms, as gitleaks
-rules) and `roles/<role>/<facet>` (your own facets; on macOS,
-`~/.config/workline/roles/` is read too, after it).
+rules) and `roles/<role>/prompts/<facet>` (your own facets).
 
 ## Files
 

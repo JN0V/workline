@@ -324,8 +324,7 @@ emit.
 
 Each facet is looked up in the project (`.workline/roles/<name>/`), then in the
 user's config folder, beside their config.yaml (`~/.config/workline/roles/<name>/`;
-macOS: `~/Library/Application Support/workline/roles/<name>/`, then
-`~/.config/workline/roles/<name>/`), then in the role as shipped.
+macOS: `~/Library/Application Support/workline/roles/<name>/`), then in the role as shipped.
 The first one found wins, so a project can replace one facet without copying the
 role.
 
