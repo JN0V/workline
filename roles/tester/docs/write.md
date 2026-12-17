@@ -38,6 +38,12 @@ workline test write --issue 42 --ai claude
   that fails with no report (an SDK not found, a tool missing) stops the
   run before the agent, its error lines quoted (`test-command-fails`);
   `workline doctor` runs it on HEAD the same way.
+  - On the line, the issue says the test command cannot run, with its
+    error and when the tester runs again: a
+    [machine error](../../../docs/spec/routing.md#once-a-state-the-record),
+    tried again a bounded number of times, then the issue is blocked
+    for a person, the error said. Mend the machine or the
+    `test-command` setting: the next try runs the agent as usual.
 
 ## What the agent reads
 
@@ -53,7 +59,8 @@ workline test write --issue 42 --ai claude
     where the product owner reads it at once to narrow its Scope
     ([routing](../../../docs/spec/routing.md#the-line-of-states)).
   - What was cut is said in the run (`input-cut`), with the setting that
-    raises it.
+    raises it; the files named past twelve and the calls past three,
+    which no setting raises, said as well.
 - **With `claude`, it reads the project itself**: a copy at the issue's
   base, read-only (Read, Glob, Grep; no shell, no network). No code is
   picked for it: its task holds the issue, how the tests run and its

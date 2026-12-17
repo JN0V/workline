@@ -1,0 +1,10 @@
+# A spec lens on issue #4, read by its number: its text on top, above
+# the sections, speaks in code words a maintainer cannot check.
+calls:
+  - - finding:
+        lens: out-of-scope
+        severity: important
+        title: The text on top is in code words
+        why: "LO-7 and MEM-2 name nothing in the repository; the maintainer cannot tell what is asked"
+        cause: {path: "#4", quote: "divides by `len(xs)`: NaN since MEM-2"}
+        fix: say in plain words what goes wrong, and for whom

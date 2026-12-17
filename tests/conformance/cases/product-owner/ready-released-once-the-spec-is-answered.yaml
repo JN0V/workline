@@ -3,6 +3,9 @@ about: "With the reviewer after the product owner in the line (#128), the hold l
 given:
   repo: backlog
   config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
     routing:
       events: {schedule: [product-owner, reviewer]}
   forge:

@@ -140,13 +140,18 @@ type atHead struct {
 // is part of when a part is left (after #2216). What is left is a fact
 // or its agent's own field, never read out of prose, the engine stating facts only: a
 // file the change needed refused, as only a person's; left, the items
-// its agent lists in LeftFile. Then what changed, what was left out,
-// what ran, what was tried at h. Its shipped type's note under its
-// changes. said: its agent's notes, shown under NotedHeading; they keep
-// nothing open.
+// its agent lists in LeftFile but its follow-ups for the product owner,
+// listed under FollowUpHeading, which keep nothing open (#3026). Then
+// what changed, what was left out, what ran, what was tried at h. Its
+// shipped type's note under its changes. said: its agent's notes, shown
+// under NotedHeading; they keep nothing open.
 func describe(a devmark.Act, ready bool, sub Subjects, h atHead, left []string, said ...string) string {
 	var b strings.Builder
 	persons, others := refusals(a.Refused)
+	left, next := followUps(left)
+	if all := catchAll(a.Refused); all != "" { // said once, above the files it refused
+		persons = slices.Insert(persons, 0, strings.ToUpper(all[:1])+all[1:]+".")
+	}
 	left = slices.Concat(persons, left)
 	kept, unread := said, a.Unread
 	if len(left) == 0 {
@@ -198,11 +203,14 @@ func describe(a devmark.Act, ready bool, sub Subjects, h atHead, left []string, 
 	if len(a.Unproven) > 0 {
 		fmt.Fprintf(&b, "\n## %s\n\n%s\n\n%s\n", UnprovenHeading, unprovenLead, strings.Join(a.Unproven, "\n"))
 	}
+	if len(next) > 0 {
+		fmt.Fprintf(&b, "\n## %s\n\nFollow-ups found on the way, each an issue to open, posted on #%d for the product owner: they keep nothing open.\n\n%s\n", FollowUpHeading, a.Issue, strings.Join(next, "\n"))
+	}
 	if len(others) > 0 {
 		b.WriteString("\n## Left out\n\nRefused at apply, out of its bounds: an issue for a person, not this change.\n\n" + strings.Join(others, "\n") + "\n")
 	}
 	if len(kept) > 0 {
-		fmt.Fprintf(&b, "\n## %s\n\nIts agent's notes, as it wrote them. They are not read for what keeps #%d open: that is a file refused, or an item its agent lists in `%s`, both on top.\n\n%s\n", NotedHeading, a.Issue, LeftFile, strings.Join(kept, "\n\n"))
+		fmt.Fprintf(&b, "\n## %s\n\nIts agent's notes, as it wrote them. They are not read for what keeps #%d open: that is a file refused, or an item its agent lists in `%s` for a person, both on top.\n\n%s\n", NotedHeading, a.Issue, LeftFile, strings.Join(kept, "\n\n"))
 	}
 	if len(unread) > 0 {
 		b.WriteString("\n## Its agent's words, unread\n\nRead as no YAML, nothing of them applied: they keep nothing open, and no objection in them reached the tester.\n\n")
@@ -303,6 +311,10 @@ func tried(a devmark.Act, ready bool, h atHead) string {
 // LeftHeading heads what its change left for a person, on top of its
 // pull request.
 const LeftHeading = "Left for a person"
+
+// FollowUpHeading heads its agent's follow-ups for the product owner on
+// its pull request: listed, they keep nothing open.
+const FollowUpHeading = "For the product owner"
 
 // NotedHeading heads its agent's notes on its pull request: shown, they
 // keep the issue open not.

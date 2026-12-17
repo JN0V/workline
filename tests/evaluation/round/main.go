@@ -13,6 +13,7 @@ package main
 import (
 	"bytes"
 	_ "embed"
+	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
@@ -178,29 +179,9 @@ func prepareCopy(dir, wl, base string, c copyDef, replay, held map[string][]case
 		return rc, fmt.Errorf("%s is there already: remove the copy's folder to prepare it again", repo)
 	}
 	// Every issue found before anything is cloned: a held-out one refused.
-	var issues []caseIssue
-	for _, id := range c.Issues {
-		key := fmt.Sprintf("%s#%d", c.Repo, id)
-		if hs := held[key]; len(hs) > 0 {
-			return rc, fmt.Errorf("%s is held out (%s): held-out cases stay out of every round", key, hs[0].Case)
-		}
-		cs := replay[key]
-		if len(cs) == 0 {
-			return rc, fmt.Errorf("no replay case holds %s", key)
-		}
-		is := cs[0] // the body as the first role read it (issuesOf's order)
-		is.ID = id
-		for _, x := range cs {
-			is.Cases = append(is.Cases, x.Case)
-		}
-		issues = append(issues, is)
-	}
-	for _, f := range c.IssueFiles {
-		is, err := issueFile(filepath.Join(base, f))
-		if err != nil {
-			return rc, err
-		}
-		issues = append(issues, is)
+	issues, err := seedsOf(c, base, replay, held)
+	if err != nil {
+		return rc, err
 	}
 	mirror, err := mirrorOf(c.Repo, c.At)
 	if err != nil {
@@ -258,11 +239,7 @@ func prepareCopy(dir, wl, base string, c copyDef, replay, held map[string][]case
 		return rc, err
 	}
 	rc.Main = strings.TrimSpace(string(head))
-	for _, n := range c.Needs {
-		if v, ok := strings.CutPrefix(n, "$"); ok && os.Getenv(v) == "" || !ok && !onPath(n) {
-			rc.Missing = append(rc.Missing, n)
-		}
-	}
+	rc.Missing = missing(c.Needs)
 	local := &forge.Local{Repo: repo}
 	for _, is := range issues {
 		id, err := local.Open(is.Title, is.Body, []string{is.Kind, "workline:to-refine"})
@@ -274,16 +251,110 @@ func prepareCopy(dir, wl, base string, c copyDef, replay, held map[string][]case
 		}
 		rc.Issues = append(rc.Issues, Seeded{ID: is.ID, Kind: is.Kind, Title: is.Title, Cases: is.Cases, Source: is.Source})
 	}
-	out, err := exec.Command(wl, "doctor", "--repo", repo).CombinedOutput()
-	rc.Doctor = "ok"
-	if err != nil {
-		rc.Doctor = fmt.Sprintf("%v: read doctor.txt", err)
-	}
+	// The doctor twice: its report read, then written for the person.
+	report, err := exec.Command(wl, "doctor", "--repo", repo, "--json").Output()
+	rc.Doctor = doctorSays(report, err)
+	out, _ := exec.Command(wl, "doctor", "--repo", repo).CombinedOutput()
 	return rc, os.WriteFile(filepath.Join(dir, "doctor.txt"), out, 0o644)
 }
 
+// missing are the needs this machine lacks: a $VARIABLE unset, a
+// command not on the PATH.
+func missing(needs []string) []string {
+	var out []string
+	for _, n := range needs {
+		if v, ok := strings.CutPrefix(n, "$"); ok && os.Getenv(v) == "" || !ok && !onPath(n) {
+			out = append(out, n)
+		}
+	}
+	return out
+}
+
+// doctorSays is "ok", or why not, from `workline doctor --json`: a
+// problem, or a warning of the tester's, whose checks are the test
+// command's (not set, or not running on HEAD): a copy that cannot test
+// is said before a drive of hours finds it out. Its other warnings, a
+// lint tool missing, leave it ok.
+func doctorSays(report []byte, runErr error) string {
+	var r struct {
+		Status  string `json:"status"`
+		Summary string `json:"summary"`
+		Checks  []struct {
+			Rule  string `json:"rule"`
+			Where string `json:"where"`
+			Level string `json:"level"`
+		} `json:"checks"`
+	}
+	if err := json.Unmarshal(report, &r); err != nil {
+		if runErr != nil {
+			return fmt.Sprintf("%v: read doctor.txt", runErr)
+		}
+		return fmt.Sprintf("its report unread (%v): read doctor.txt", err)
+	}
+	var why []string
+	for _, c := range r.Checks {
+		if c.Where == "tester" && c.Level == "warn" {
+			why = append(why, fmt.Sprintf("the test command cannot run here (%s), the copy's issues never get past their tests", c.Rule))
+		}
+	}
+	if r.Status != "pass" {
+		why = append(why, r.Summary)
+	}
+	if len(why) == 0 {
+		return "ok"
+	}
+	return strings.Join(why, "; ") + ": read doctor.txt"
+}
+
+// seedsOf are the issues a copy seeds, each with the replay cases that
+// hold its real number. One of Issues takes its body from those cases:
+// the body as the first role read it (issuesOf's order). One of
+// IssueFiles takes the file's, written from its source: a body the
+// round needs other than the recorded one keeps its cases so. An issue
+// a held-out case holds is refused either way.
+func seedsOf(c copyDef, base string, replay, held map[string][]caseIssue) ([]caseIssue, error) {
+	var issues []caseIssue
+	for _, id := range c.Issues {
+		issues = append(issues, caseIssue{ID: id})
+	}
+	for _, f := range c.IssueFiles {
+		is, err := issueFile(filepath.Join(base, f))
+		if err != nil {
+			return nil, err
+		}
+		issues = append(issues, is)
+	}
+	for i, is := range issues {
+		key := fmt.Sprintf("%s#%d", c.Repo, is.ID)
+		if hs := held[key]; len(hs) > 0 {
+			return nil, fmt.Errorf("%s is held out (%s): held-out cases stay out of every round", key, hs[0].Case)
+		}
+		cs := replay[key]
+		if i < len(c.Issues) {
+			if len(cs) == 0 {
+				return nil, fmt.Errorf("no replay case holds %s", key)
+			}
+			is = cs[0]
+			is.ID = c.Issues[i]
+		}
+		is.Cases = nil
+		for _, x := range cs {
+			is.Cases = append(is.Cases, x.Case)
+		}
+		issues[i] = is
+	}
+	return issues, nil
+}
+
+// askWait is the product owner's acts.ask.wait on each copy: a bug's
+// question or drafts unanswered for it are taken as the role's, so its
+// chain goes on within a drive of 60 passes 5 minutes apart, where the
+// default 24 h outlasts it.
+const askWait = "30m"
+
 // lineConfig sets the project's line on the local forge, merging by
-// policy at `normal`, the copy's own settings over it, {copy} its folder.
+// policy at `normal`, the product owner's questions and drafts waiting
+// askWait, the copy's own settings over it, {copy} its folder.
 func lineConfig(repo, dir string, set map[string]any) error {
 	file := filepath.Join(repo, ".workline", "config.yaml")
 	cfg := map[string]any{}
@@ -293,7 +364,13 @@ func lineConfig(repo, dir string, set map[string]any) error {
 		}
 	}
 	cfg = overlay(cfg, set)
-	cfg = overlay(cfg, map[string]any{"forge": "local", "merge": map[string]any{"autonomy": "normal"}})
+	cfg = overlay(cfg, map[string]any{
+		"forge": "local",
+		"merge": map[string]any{"autonomy": "normal"},
+		"roles": map[string]any{"product-owner": map[string]any{"settings": map[string]any{
+			"acts": map[string]any{"ask": map[string]any{"wait": askWait}},
+		}}},
+	})
 	data, err := yaml.Marshal(cfg)
 	if err != nil {
 		return err

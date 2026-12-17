@@ -2,7 +2,7 @@
 type: reference
 sources: [internal/line/issue/record/backlog.go, internal/base/worktext/scenarios.go, internal/forge/forge.go, roles/product-owner/code/backlog.go]
 status: draft
-checked: dac76d13
+checked: eccf903f1
 verified: agent:claude-code
 ---
 # Ready, unready and ask
@@ -50,11 +50,12 @@ Part of [Refining to ready](refine.md): moving an issue to ready and back, and a
   the agent is told once a body to rewrite it (a `refine`, the
   Validation among those it revises). A person's prose goes on to its
   tests as they wrote it, the tester naming its scenarios from their
-  words. The agent is told to propose named scenarios from their words
-  (a `refine` naming it in `correct`): the proposal waits for the
-  person's yes, and the `ready` does not wait for it
+  words. The agent is told so, and to propose no rewrite of it only to
+  name them: a correction (`correct`) is for a fact the repository
+  contradicts, or a Validation nothing in it a test can check
   ([#855](https://github.com/JN0V/workline/issues/855),
-  [#1019](https://github.com/JN0V/workline/issues/1019)).
+  [#1019](https://github.com/JN0V/workline/issues/1019),
+  [#3028](https://github.com/JN0V/workline/issues/3028)).
   An issue ready from before the line, kept by a `ready`, goes there
   too while its Validation names scenarios and it has no Draft of the
   tester's open nor a proof kind recorded; otherwise its labels stay,

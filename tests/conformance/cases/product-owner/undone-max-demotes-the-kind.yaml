@@ -1,6 +1,10 @@
 case: product-owner/undone-max-demotes-the-kind
 about: 'A kind of act undone undone-max times across the issues — three by default, counted from the issues'' states, no record of the backlog anywhere — is proposed on every issue, said in the summary and to the agent (ADR-0038, amended).'
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

@@ -1,6 +1,10 @@
 case: product-owner/proposal-labelled-and-said-on-the-issue
 about: An issue the role completes with drafts gets the label workline:proposed, created once, and its one comment — the state comment, edited in place — says what the role did and what it wants from a person — its answers a short list, one gesture a line —, its record out of sight under it; no report issue is opened (ADR-0038).
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

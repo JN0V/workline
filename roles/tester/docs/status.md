@@ -1,4 +1,27 @@
-# Tester — where it stands (2026-12-13)
+# Tester — where it stands (2026-12-16)
+
+**For rc.1:**
+
+- **Status**: beta ([below](#to-leave-beta)).
+- **Held-out score**: 5.32 ±1 of 10 (the scorer's known error), on 12
+  cases, 3 runs from 4.93 to 5.83, on Sonnet, its model then, on
+  2026-12-11 ([results.tsv](../../../tests/evaluation/results.tsv),
+  rows `c7d31ce6`, run `48727612330`). V1 signs a role at 8
+  ([the bar](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#the-bars-kept-and-set)).
+  On Opus at medium, its model since 2026-12-14: 6.17 against Sonnet's
+  5.67 on five of those cases, 3 runs each
+  ([the probe](https://github.com/JN0V/workline/blob/ba43eb64ecdf4591e2ca3e0a5605463984e1f4e6/docs/research/models-measured.md#the-tester-on-opus-2026-12-14)).
+  The set was re-sealed on 2026-12-16; its next measure plays the new
+  set ([the set](../../../docs/spec/conformance/heldout.md#sealed)).
+- **Opt-in**: its routing, on `issue` (an issue labelled for its
+  tests), `schedule` and `merge-request` (the green proof); the
+  curator, experimental (`workline test measure`, `workline test
+  curate`, a weekly job). `workline test write` and `test check` run
+  by hand.
+- **A run**: one issue's tests, the agent writing and a second reader
+  checking: on the held-out cases of 2026-12-11, 2 to 55 minutes, 20 on
+  average, about 160k fresh tokens and 1.07 USD at API prices; on
+  Opus, 1.48 USD a case in the probe above.
 
 **In one line:** `workline test write --issue <n>` has the agent write
 a test for each named scenario of a ready issue, proves them red on the
@@ -268,7 +291,7 @@ Cases in `tests/conformance/cases/tester/`:
   `tester/objection-missing-test-added`,
   `objection-missing-test-added-as-a-diff`,
   `objection-missing-none-needed`,
-  `objection-missing-two-files-refused`. Tried: its pull request's
+  `objection-missing-two-files-added`. Tried: its pull request's
   `## Tried`.
 - **Its moment** (step 4): on `schedule`, one ready issue a run, the
   first in the backlog's order with named scenarios and no open Draft;

@@ -538,19 +538,15 @@ func (a *simAgent) writesAnswer(task []byte) string {
 	return fmt.Sprintf("- refine: {issue: ISSUE, scope: %q%s, why: \"the reporter answered\"}\n- ready: {issue: ISSUE, why: \"its sections are there\"}\n", scope, rewritten(task))
 }
 
-// rewritten is a refine's Validation when the task says it is prose
-// (#855): one named scenario, its meaning kept; a person's proposed for
-// their yes, `correct`, never written over. "" when it is not.
+// rewritten is a refine's Validation when the task says its own is
+// prose (#855): one named scenario, its meaning kept. A person's prose is
+// never asked to be rewritten (#3028). "" when it is not.
 func rewritten(task []byte) string {
 	if !strings.Contains(string(task), proseValidation) {
 		return ""
 	}
-	correct := ""
-	if strings.Contains(string(task), "It is a person's, never written over") {
-		correct = ", correct: [validation]"
-	}
-	return fmt.Sprintf(", validation: %q%s",
-		"- **As the issue asks:** Given the issue's case, When a person runs what its Validation says, Then they see the result it expects.", correct)
+	return fmt.Sprintf(", validation: %q",
+		"- **As the issue asks:** Given the issue's case, When a person runs what its Validation says, Then they see the result it expects.")
 }
 
 // answerWritten opens the person's answer in the Scope.
@@ -704,7 +700,7 @@ func productOwnerOf(task []byte) string {
 	return "- ready: {issue: ISSUE, why: \"its sections are there\"}\n"
 }
 
-// proseValidation is the product owner's task on an issue whose
+// proseValidation is the product owner's task on an issue whose own
 // Validation names no scenario the tester reads, told to rewrite it
 // (acts.ScenariosUnreadTask).
 const proseValidation = "names no scenario the tester reads: rewrite it so a test names each"

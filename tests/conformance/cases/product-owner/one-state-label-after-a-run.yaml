@@ -7,6 +7,10 @@ about: >
   keeps `workline:developing` alone, the one moved to ready has
   `workline:ready` and no longer `workline:to-refine`.
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

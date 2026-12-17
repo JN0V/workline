@@ -1,0 +1,19 @@
+case: setup/doctor-guarded-list-narrow
+about: >
+  A CODEOWNERS rule that lists one folder leaves the developer every
+  other file: the doctor says nothing of a catch-all.
+given:
+  repo: documented
+  config:
+    routing: {events: {issue: [developer]}}
+  setup:
+    - "mkdir -p .github && printf '/.github/ @team\\n' > .github/CODEOWNERS"
+  forge:
+    merge-requests: []
+run: {doctor: true}
+expect:
+  status: pass
+  checks:
+    - {rule: guarded-list, where: .github/CODEOWNERS, level: ok}
+  no-checks:
+    - {rule: guarded-list-catch-all}

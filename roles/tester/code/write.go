@@ -208,9 +208,12 @@ func Pre(runDir, repo string) int {
 	// The test command run on the base first, a minute at most: one that
 	// cannot run there proves nothing after the agent either, its tokens
 	// spent for nothing (#1333). The project's to mend, not the issue's.
+	// A machine error on the line: said on the issue, run again after its
+	// back-off, blocked once its tries are spent (#3030).
 	if f := Runs(repo, strings.TrimSpace(head), s, RunsWithin); f != nil {
-		f.Message += "; the agent is not asked: mend what the command needs (a tool, an SDK, a variable) or the test-command setting, then run again"
-		return final(runDir, verdict.Verdict{Status: verdict.Block, Summary: "the test command cannot run on the base", Findings: []verdict.Finding{*f}})
+		const cannot = "the test command cannot run on the base"
+		f.Message = cannot + ": " + f.Message + "; the agent is not asked: mend what the command needs (a tool, an SDK, a variable) or the test-command setting"
+		return final(runDir, verdict.Verdict{Status: verdict.Block, Summary: cannot, Findings: []verdict.Finding{*f}})
 	}
 	t := task{Issue: id, Title: is.Title, Base: strings.TrimSpace(head), Scenarios: scenarios, Labels: is.Labels, Body: record.BodyDigest(is.Body), Author: is.Author,
 		Text: is.Title + "\n" + is.Body, Retried: record.Retested(comments, "product-owner")}
@@ -265,14 +268,15 @@ func Pre(runDir, repo string) int {
 	} else {
 		intro := b.String()
 		var cuts []string
+		var left string
 		var lines int
 		text, lines = fitTask(runDir, repo, s, func(s Settings) string {
 			var b strings.Builder
 			b.WriteString(intro)
-			cuts = writeCode(&b, repo, is.Title+"\n"+is.Body, sections[worktext.Scope].Text, sources, needs, s)
+			cuts, left = writeCode(&b, repo, is.Title+"\n"+is.Body, sections[worktext.Scope].Text, sources, needs, s)
 			return b.String()
 		})
-		if err := sayCuts(runDir, s, lines, cuts); err != nil {
+		if err := sayCuts(runDir, s, lines, cuts, left); err != nil {
 			return fail(err)
 		}
 	}
@@ -308,12 +312,13 @@ func writeReading(b *strings.Builder, at string, s Settings) {
 // words, nothing given, no test possible), and the code its title, Need
 // and Scope name, up to code-lines-max lines in all, a share kept for the
 // test files beside it; then those tests, and names the project's
-// others. cuts are what code-lines-max left out, for the person (#1159).
-func writeCode(b *strings.Builder, repo, text, scope string, sources, needs []string, s Settings) (cuts []string) {
+// others. cuts are what code-lines-max left out, for the person (#1159);
+// leftOut what the picker's own bounds left out (codepick's LeftOut).
+func writeCode(b *strings.Builder, repo, text, scope string, sources, needs []string, s Settings) (cuts []string, leftOut string) {
 	pk, err := codepick.New(repo, "")
 	if err != nil {
 		fmt.Fprintf(b, "\n## The code the %s names\n\nNot read: %v.\n", worktext.Name(worktext.Scope), err)
-		return nil
+		return nil, ""
 	}
 	files := pk.Files()
 	paths, owners := worktext.ScopeWords(scope), []string(nil)
@@ -352,6 +357,7 @@ func writeCode(b *strings.Builder, repo, text, scope string, sources, needs []st
 		if c := pick.Cut(); c != "" {
 			cuts = append(cuts, c)
 		}
+		leftOut = pick.LeftOut()
 	}
 	var tests []string
 	for _, f := range files {
@@ -418,7 +424,7 @@ func writeCode(b *strings.Builder, repo, text, scope string, sources, needs []st
 		}
 		fmt.Fprintf(b, "\n## The project's other test files\n\n%s\n", strings.Join(rest, "\n"))
 	}
-	return cuts
+	return cuts, leftOut
 }
 
 // Post holds the agent's tests to what the tester may write and to the

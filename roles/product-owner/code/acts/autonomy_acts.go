@@ -56,7 +56,7 @@ const ReadFile = "read.yaml"
 // and how much a draft may repeat. A level or a number out of range is an error, never read as a
 // default (principle 12).
 func ReadConfig(settings map[string]any) (record.Config, error) {
-	c := record.Config{Level: record.Normal, Acts: Settings(settings), Origins: map[string]string{},
+	c := record.Config{Level: record.Cautious, Acts: Settings(settings), Origins: map[string]string{},
 		MovedPercent: MovedPercent(settings), NextMax: NextMax, StuckDays: StuckDays,
 		UndoneMax: UndoneMax, ProposalsMax: ProposalsMax, RepeatedPercent: RepeatedPercentMax}
 	if v, ok := settings["autonomy"]; ok && v != nil {

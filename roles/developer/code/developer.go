@@ -672,11 +672,11 @@ func question(is forge.Issue, b Bounds, test string, testErr error, s Settings) 
 		"the engine reads it and takes it out of your diff, and the pull request lists those files for the reviewer, who judges each. " +
 		"What your change leaves that keeps the issue open (a " + worktext.Name(worktext.Validation) + " scenario not met, a part only a person can do, a try the issue asks that you could not run and no linked issue holds), " +
 		"list in the file `" + LeftFile + "` of your worktree, YAML, one item each, `- what is left: why`; the engine reads it and takes it out of your diff. " +
-		"With an item the pull request says `Part of` the issue and lists them for a person; with none it says `Closes`. Words elsewhere, a note or your last message, keep nothing open. " +
+		"With an item for a person the pull request says `Part of` the issue and lists those on top; with none it says `Closes`. Words elsewhere, a note or your last message, keep nothing open. " +
 		leftToTask +
 		"What you ran yourself beyond the tests (a command the issue names, a use by hand), list in the file `" + TriedFile + "` of your worktree, YAML, one item each, `- what you ran: what it showed`; " +
 		"the pull request shows them under `## " + TriedHeading + "` as you wrote them. " +
-		"Stay on the issue: a fix it does not ask, found on the way, belongs in another issue, said in your answer. " +
+		"Stay on the issue: a fix it does not ask, found on the way, belongs in another issue: list it in `" + LeftFile + "`, `" + leftTo + ": product-owner`, nowhere else; it keeps nothing open. " +
 		"Only a person changes the files the project's CODEOWNERS lists, agent files (AGENTS.md, CLAUDE.md…) and, with no CODEOWNERS, the pages they link, " +
 		"`.workline/` (but the files named here), the CI's workflows, a gate's definition: a change to one is never applied. " +
 		"When the issue needs one, write it all the same: the engine leaves it out of the pull request and posts its diff on the issue for a person to apply.\n")
@@ -771,6 +771,9 @@ func claimBody(a devmark.Act, s Settings) string {
 	}
 	if len(a.Refused) > 0 {
 		b.WriteString("\nRefused at apply, left out of its code:\n\n")
+		if all := catchAll(a.Refused); all != "" {
+			b.WriteString(strings.ToUpper(all[:1]) + all[1:] + ".\n\n")
+		}
 		for _, r := range a.Refused {
 			fmt.Fprintf(&b, "- `%s`: %s\n", r.File, why(r))
 		}
@@ -897,11 +900,14 @@ func Post(runDir, repo string) int {
 		sugg, a.Suggested = suggested(a.Issue, refused, a.Suggested)
 		return writeBlockedAtOnce(runDir, repo, a, s, told, refusedWhy(refused), slices.Concat(sugg, leftSent(a.Issue, nil, left)), v)
 	}
-	if len(patches) == 0 && draft == nil && len(left) > 0 {
+	if open, _ := followUps(left); len(patches) == 0 && draft == nil && len(open) > 0 {
 		// No code, and its agent says why in its list of what is left,
 		// each item to who its `to` names: the reason stated, nothing to
 		// wait claim-hours for; a silent no-code keeps the wait (#1084,
 		// D5 in https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/hard-rules-audit-2026-12/developer-rules.md).
+		// A follow-up for the product owner alone keeps nothing open, so
+		// it states no reason: the silent no-code's wait, the follow-up
+		// still sent below (#3026).
 		// A list that did not read sends nothing: said so, its text shown
 		// as it came in the claim on the issue.
 		sent := leftSent(a.Issue, nil, left)
@@ -1082,8 +1088,8 @@ func rightsFinding(where string) verdict.Finding {
 // refusalFindings say in the verdict what the bounds refused.
 func refusalFindings(where string, refused []devmark.Refusal, said []string) []verdict.Finding {
 	var out []verdict.Finding
-	for _, r := range refused {
-		out = append(out, verdict.Finding{Rule: r.Rule, Level: "warn", Where: r.File, Message: "refused at apply, its patch left out: " + why(r)})
+	for i, w := range reasons(refused) {
+		out = append(out, verdict.Finding{Rule: refused[i].Rule, Level: "warn", Where: refused[i].File, Message: "refused at apply, its patch left out: " + w})
 	}
 	for _, w := range said {
 		out = append(out, verdict.Finding{Rule: "not-the-developers", Level: "warn", Where: where, Message: "refused at apply: " + w})
@@ -1292,8 +1298,8 @@ func onlyProtected(refused []devmark.Refusal) bool {
 // refusedWhy says the refused files and why, on one line.
 func refusedWhy(refused []devmark.Refusal) string {
 	var b strings.Builder
-	for _, r := range refused {
-		fmt.Fprintf(&b, "`%s`: %s; ", r.File, why(r))
+	for i, w := range reasons(refused) {
+		fmt.Fprintf(&b, "`%s`: %s; ", refused[i].File, w)
 	}
 	return "its agent's only changes were refused at apply: " + strings.TrimSuffix(b.String(), "; ")
 }

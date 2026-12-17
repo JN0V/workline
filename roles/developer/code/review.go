@@ -86,6 +86,9 @@ type round struct {
 	// Answered: the review's warnings a round asked before, not asked
 	// again: a warning is asked once (the maintainer, 2026-12-10).
 	Answered int `json:"answered,omitempty"`
+	// Traced: a person's comments read as the trace of their accept
+	// label, not asked, each said on each run.
+	Traced []string `json:"traced,omitempty"`
 	// RecordUnread: why a reviewer comment's findings were not read: its
 	// record missing beside a table, or not parsing (#705). Said, not silent.
 	RecordUnread string `json:"record-unread,omitempty"`
@@ -233,6 +236,11 @@ func reviewPre(runDir, repo string, s Settings, id int) int {
 		return external(err)
 	}
 	r.Branch, r.Description, r.Draft = mr.Branch, mr.Body, mr.Draft
+	for _, t := range r.Traced {
+		if err := verdict.SayCut(runDir, t); err != nil {
+			return fail(err)
+		}
+	}
 	if a.Handed {
 		return final(runDir, verdict.Verdict{Status: verdict.Pass, Summary: "a person has its pull request: the developer runs no more rounds",
 			Findings: []verdict.Finding{{Rule: "review-to-a-person", Level: "info", Where: where, Message: fmt.Sprintf("past round %d, a person of the project takes it from here", reviewRounds(a))}}})
@@ -262,10 +270,8 @@ func reviewPre(runDir, repo string, s Settings, id int) int {
 			var ready bool
 			if ready, kept = devmark.DraftReady(f, a, head); ready {
 				r.Ready = true
-				said := readied(head)
-				if r.Rewrite = readyDescription(a, mr.Body, head); r.Rewrite != "" {
-					said = append(said, intent.Intention{Kind: "comment", Value: map[string]any{"sticky": devmark.RecordKey, "body": recordBody(a.Written(r.Rewrite))}})
-				}
+				var said []intent.Intention
+				r.Rewrite, said = readySaid(a, mr.Body, head)
 				if err := writeIn(runDir, roundFile, r); err != nil {
 					return fail(err)
 				}
@@ -293,6 +299,7 @@ func reviewPre(runDir, repo string, s Settings, id int) int {
 			v.Findings = append(v.Findings, verdict.Finding{Rule: "nits-not-asked", Level: "info", Where: where,
 				Message: fmt.Sprintf("%d nit%s shown by the reviewer, not asked: a nit never holds the merge", r.Nits, devmark.Plural(r.Nits))})
 		}
+		v.Findings = append(v.Findings, verdict.CutFindings(runDir, v.Findings)...) // no agent asked: said here
 		return final(runDir, v)
 	}
 	if contract.Backstop != nil {
@@ -535,18 +542,25 @@ func readAsked(f forge.Forge, kept forge.Kept, repo string, a devmark.Act, mr fo
 	// them (kept.Wrote), never by their text: a person's quoting a
 	// marker's name is asked as any other (#2669).
 	for _, n := range notes {
-		at, timed := record.Moment(n.Created)
-		if !n.Insider || n.Bot || kept.Wrote(n) || slices.Contains(a.Heard, n.ID) || timed && slices.ContainsFunc(st.Labels, func(e forge.LabelEvent) bool {
-			t, ok := record.Moment(e.Created)
-			return ok && e.Added && e.Author == n.Author && slices.Contains(forge.AcceptedLabels, strings.TrimSuffix(e.Label, "-whole")) && t.Sub(at).Abs().Minutes() <= 2
-		}) {
+		if !n.Insider || n.Bot || kept.Wrote(n) || slices.Contains(a.Heard, n.ID) {
 			continue
 		}
-		r.Heard = append(r.Heard, n.ID)
 		who := "a person"
 		if n.Author != "" {
 			who = "@" + n.Author
 		}
+		at, timed := record.Moment(n.Created)
+		if i := slices.IndexFunc(st.Labels, func(e forge.LabelEvent) bool {
+			t, ok := record.Moment(e.Created)
+			return ok && e.Added && e.Author == n.Author && slices.Contains(forge.AcceptedLabels, strings.TrimSuffix(e.Label, "-whole")) && t.Sub(at).Abs().Minutes() <= 2
+		}); timed && i >= 0 {
+			// Its yes's trace, not a request: said, so that one meant as
+			// a request is written again, once.
+			r.Traced = append(r.Traced, fmt.Sprintf("%s's comment of %s, written within two minutes of their `%s` label, is read as that label's trace and not asked of the developer: if it asks a change, comment again",
+				who, n.Created, st.Labels[i].Label))
+			continue
+		}
+		r.Heard = append(r.Heard, n.ID)
 		r.Asked = append(r.Asked, devmark.Asked{Key: "person|" + n.ID, Where: who, Text: strings.TrimSpace(n.Body), Holds: "a person"})
 	}
 	if r.Body, err = issueRewritten(f, a); err != nil {
