@@ -46,9 +46,16 @@ func unreadOverrides(r *Report, o Options) {
 					return nil
 				}
 				p = filepath.Join(dir, rel)
+				reads, fix := "its overrides under prompts/", "move it under "+filepath.Join(dir, "prompts")+"/, or remove it"
+				if e.Name() == "auditor" {
+					// A criterion, as an old kinds/ copy, goes to the project's criteria/.
+					criteria := filepath.Join(folders[0], "auditor", "criteria", "<role>")
+					reads = "its overrides under prompts/ and the project's criteria under criteria/<role>/"
+					fix = "move a prompt under " + filepath.Join(dir, "prompts") + "/, a criterion under " + criteria + "/, or remove it"
+				}
 				r.add(Check{Area: "repository", Rule: "override-unread", Where: p, Level: Warn,
-					Message: p + ": no role reads this file: the " + e.Name() + " reads its overrides under prompts/, and its shipped prompts run",
-					Fix:     "move it under " + filepath.Join(dir, "prompts") + "/, or remove it"})
+					Message: p + ": no role reads this file: the " + e.Name() + " reads " + reads + ", and its shipped prompts run",
+					Fix:     fix})
 				return nil
 			})
 		}

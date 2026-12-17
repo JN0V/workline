@@ -4,6 +4,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
@@ -72,9 +73,19 @@ func TestDoctorNamesEachOverrideNoRoleReads(t *testing.T) {
 	unread = append(unread, filepath.Join(project, "committer", "policy.md"))
 	read = append(read, filepath.Join(project, "developer", "prompts"), filepath.Join(project, "committer", "prompts", "policy.md"))
 	named := map[string]bool{}
+	fixes := map[string]string{}
 	for _, c := range Run(Options{Repo: repo, RolesDir: roles}).Checks {
 		if c.Rule == "override-unread" {
 			named[c.Where] = true
+			fixes[c.Where] = c.Fix
+		}
+	}
+	// An auditor file, as an old kinds/ copy or a criterion in the
+	// person's folder, is told where the project's criteria go.
+	criteria := filepath.Join(project, "auditor", "criteria", "<role>") + "/"
+	for _, p := range []string{filepath.Join(project, "auditor", "kinds", "ready.md"), filepath.Join(person, "auditor", "criteria", "product-owner", "ready.md")} {
+		if !strings.Contains(fixes[p], criteria) {
+			t.Errorf("fix for %s = %q, want it to name %s", p, fixes[p], criteria)
 		}
 	}
 	for _, p := range unread {

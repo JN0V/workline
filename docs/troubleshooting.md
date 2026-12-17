@@ -70,7 +70,8 @@ tokens — and `--json` prints every finding.
   your own config folder sits where no role reads it: roles read their
   overrides under `prompts/` (the auditor the project's `criteria/`
   too), and the shipped prompt runs in its place. Move it under
-  `prompts/`, or remove it.
+  `prompts/` (an auditor criterion under the project's
+  `criteria/<role>/`), or remove it.
 
 ## A language no tool reads
 
