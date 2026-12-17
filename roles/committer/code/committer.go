@@ -123,7 +123,7 @@ func Pre(runDir, repo string) int {
 	fmt.Fprintf(&task, "\nStaged changes:\n\n```\n%s```\n\n```diff\n%s```\n", stat, capText(string(diff), maxDiff))
 	if len(diff) > maxDiff {
 		// Said to the person too, not to the agent alone (#1159).
-		if err := verdict.SayCut(runDir, fmt.Sprintf("the staged diff given to the committer's agent is cut from %d to %d characters, a cap no setting changes: the stat above it lists every file", len(diff), maxDiff)); err != nil {
+		if err := verdict.SayCut(runDir, fmt.Sprintf("the staged diff given to the committer's agent is cut from %d to %d characters, a cap no setting changes: the stat above it lists every file; left out: the rest of the diff, which `git diff --cached` reads whole; the agent reads no file: its judgement did not see the rest", len(diff), maxDiff)); err != nil {
 			return fail(err)
 		}
 	}
@@ -333,15 +333,16 @@ func fail(err error) int {
 	return 99
 }
 
-// maxDiff keeps the diff within the role's context budget; the stat above it
-// still lists every file.
+// maxDiff keeps the diff within the role's context budget, an indicator:
+// the stat above it still lists every file, and the cut says where the
+// rest is.
 const maxDiff = 8000
 
 func capText(s string, max int) string {
 	if len(s) <= max {
 		return s
 	}
-	return s[:max] + "\n... (diff cut here; the stat above lists every file)\n"
+	return s[:max] + "\n... (diff cut here; the stat above lists every file. Left out: the rest of the diff, which `git diff --cached` reads whole; you cannot read it: write the message from the stat and what is shown)\n"
 }
 
 // ownLine is a line git could read as one of workline's own trailers,

@@ -1,0 +1,33 @@
+case: product-owner/task-cut-comment-says-where-the-rest-is
+about: >
+  An outsider's comment past what the task gives of it is cut, and the
+  cut says where the rest is: the issue's page on the forge, which the
+  agent cannot read, so it says so when its judgement needs it.
+given:
+  repo: backlog
+  forge:
+    issues:
+      - id: 9
+        title: "Sales counted"
+        author: ann
+        insider: true
+        labels: [workline:to-refine]
+        body: "## Need\n\nThe monthly report counts every sale.\n\n## Validation\n\n- **A known day:** Given a day of three sales, When Ann opens it, Then she counts three.\n\n---\n\n## Verification\n\nA test counts a known day.\n\n## Scope\n\n- `src/export/csv.go`: count each sale."
+        comments:
+          - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nheard: 6\n```\n\n<!-- workline:sticky=product-owner/state -->"
+          - {body: "Answer 1: a detail settled.", author: ann, insider: true}
+          - {body: "Answer 2: a detail settled.", author: ann, insider: true}
+          - {body: "Answer 3: a detail settled.", author: ann, insider: true}
+          - {body: "Answer 4: a detail settled.", author: ann, insider: true}
+          - {body: "Answer 5: a detail settled.", author: ann, insider: true}
+          - {body: "Answer 6: a detail settled.", author: ann, insider: true}
+          - {body: "Answer 7: a detail settled.", author: ann, insider: true}
+          - {body: "Logs pasted by an outsider: line0000 line0001 line0002 line0003 line0004 line0005 line0006 line0007 line0008 line0009 line0010 line0011 line0012 line0013 line0014 line0015 line0016 line0017 line0018 line0019 line0020 line0021 line0022 line0023 line0024 line0025 line0026 line0027 line0028 line0029 line0030 line0031 line0032 line0033 line0034 line0035 line0036 line0037 line0038 line0039 line0040 line0041 line0042 line0043 line0044 line0045 line0046 line0047 line0048 line0049 line0050 line0051 line0052 line0053 line0054 line0055 line0056 line0057 line0058 line0059 line0060 line0061 line0062 line0063 line0064 line0065 line0066 line0067 line0068 line0069 line0070 line0071 line0072 line0073 line0074 line0075 line0076 line0077 line0078 line0079 line0080 line0081 line0082 line0083 line0084 line0085 line0086 line0087 line0088 line0089 line0090 line0091 line0092 line0093 line0094 line0095 line0096 line0097 line0098 line0099 line0100 line0101 line0102 line0103 line0104 line0105 line0106 line0107 line0108 line0109 line0110 line0111 line0112 line0113 line0114 line0115 line0116 line0117 line0118 line0119 line0120 line0121 line0122 line0123 line0124 line0125 line0126 line0127 line0128 line0129 line0130 line0131 line0132 line0133 line0134 line0135 line0136 line0137 line0138 line0139 line0140 line0141 line0142 line0143 line0144 line0145 line0146 line0147 line0148 line0149 line0150 line0151 line0152 line0153 line0154 line0155 line0156 line0157 line0158 line0159 line0160 line0161 line0162 line0163 line0164 line0165 line0166 line0167 line0168 line0169 line0170 line0171 line0172 line0173 line0174 line0175 line0176 line0177 line0178 line0179 line0180 line0181 line0182 line0183 line0184 line0185 line0186 line0187 line0188 line0189 line0190 line0191 line0192 line0193 line0194 line0195 line0196 line0197 line0198 line0199 line0200 line0201 line0202 line0203 line0204 line0205 line0206 line0207 line0208 line0209 line0210 line0211 line0212 line0213 line0214 line0215 line0216 line0217 line0218 line0219 line0220 line0221 line0222 line0223 line0224 line0225 line0226 line0227 line0228 line0229 line0230 line0231 line0232 line0233 line0234 line0235 line0236 line0237 line0238 line0239 line0240 line0241 line0242 line0243 line0244 line0245 line0246 line0247 line0248 line0249 line0250 line0251 line0252 line0253 line0254 line0255 line0256 line0257 line0258 line0259 line0260 line0261 line0262 line0263 line0264 line0265 line0266 line0267 line0268 line0269 line0270 line0271 line0272 line0273 line0274 line0275 line0276 line0277 line0278 line0279 line0280 line0281 line0282 line0283 line0284 line0285 line0286 line0287 line0288 line0289 line0290 line0291 line0292 line0293 line0294 line0295 line0296 line0297 line0298 line0299 line0300 line0301 line0302 line0303 line0304 line0305 line0306 line0307 line0308 line0309 line0310 line0311 line0312 line0313 line0314 line0315 line0316 line0317 line0318 line0319 line0320 line0321 line0322 line0323 line0324 line0325 line0326 line0327 line0328 line0329 line0330 line0331 line0332 line0333 line0334 line0335 line0336 line0337 line0338 line0339 line0340 line0341 line0342 line0343 line0344 line0345 line0346 line0347 line0348 line0349 line0350 line0351 line0352 line0353 line0354 line0355 line0356 line0357 line0358 line0359 line0360 line0361 line0362 line0363 line0364 line0365 line0366 line0367 line0368 line0369 line0370 line0371 line0372 line0373 line0374 line0375 line0376 line0377 line0378 line0379 line0380 line0381 line0382 line0383 line0384 line0385 line0386 line0387 line0388 line0389 line0390 line0391 line0392 line0393 line0394 line0395 line0396 line0397 line0398 line0399 END-OF-THE-LOG", author: someone}
+run: {role: product-owner, event: schedule, ai: fake:refine-scope-from-answer}
+expect:
+  run-files:
+    in/task.md:
+      contains:
+        - "Logs pasted by an outsider: line0000"
+        - "(cut at 3000 characters; the rest is on #9's page on the forge, which you cannot read here: if your judgement needs it, say so)"
+      not-contains: ["END-OF-THE-LOG"]

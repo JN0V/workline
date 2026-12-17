@@ -1,0 +1,12 @@
+# The answer to "docs/sessions.md seems too big for its reader" in the
+# `untidy` fixture, docs/signing-out.md saying already how a session ends:
+# that part is cut, a link to the page saying it left in its place.
+- patch: |
+    --- a/docs/sessions.md
+    +++ b/docs/sessions.md
+    @@ -8,4 +8,2 @@
+     
+    -## Signing out
+    -
+    -Signing out ends the session.
+    +How a session ends is on [its own page](signing-out.md).

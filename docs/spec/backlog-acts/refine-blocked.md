@@ -2,7 +2,7 @@
 type: reference
 sources: [roles/product-owner/code/acts/blocked.go, internal/line/issue/record/backlog.go, internal/line/issue/record/guard.go]
 status: draft
-checked: d2a94979c
+checked: eccf903f1
 verified: agent:claude-code
 ---
 # A blocked issue

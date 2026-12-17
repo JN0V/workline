@@ -47,6 +47,12 @@ func patchOf(diff string) []intent.Intention {
 	return []intent.Intention{{Kind: "patch", Value: diff}}
 }
 
+// splitOf is a split's answer: its patch, and the note naming its reader's
+// reason.
+func splitOf(diff string) []intent.Intention {
+	return append(patchOf(diff), intent.Intention{Kind: "note", Value: "a developer reads the moved part alone"})
+}
+
 // Condense: a new page in a subfolder of the doc's own folder passes, though
 // its paragraph is over the reader budget: the doc's folder is no user page.
 func TestCondenseNewPageWhereDocLives(t *testing.T) {
@@ -60,7 +66,7 @@ func TestCondenseNewPageWhereDocLives(t *testing.T) {
 		"--- /dev/null\n+++ b/docs/dev/a/moved.md\n@@ -0,0 +1,3 @@\n+## Moved\n+\n+" + twentyWords + "\n"
 	c := &splitTask{Doc: "docs/dev/a.md", Keys: []string{"doc-too-long docs/dev/a.md"}}
 	repo := readerRepo(t, map[string]string{"docs/dev/a.md": doc})
-	found, _, _, err := judgeSplit(repo, readerSettings(), c, patchOf(diff), nil)
+	found, _, _, err := judgeSplit(repo, readerSettings(), c, splitOf(diff), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -82,7 +88,7 @@ func TestCondenseLeavesUserPagesAlone(t *testing.T) {
 		"diff --git a/docs/dev/a/moved.md b/docs/dev/a/moved.md\nnew file mode 100644\n" +
 		"--- /dev/null\n+++ b/docs/dev/a/moved.md\n@@ -0,0 +1,3 @@\n+## Moved\n+\n+Moved text here.\n"
 	c := &splitTask{Doc: "docs/dev/a.md", Keys: []string{"doc-too-long docs/dev/a.md"}}
-	found, _, _, err := judgeSplit(repo, readerSettings(), c, patchOf(diff), nil)
+	found, _, _, err := judgeSplit(repo, readerSettings(), c, splitOf(diff), nil)
 	if err != nil {
 		t.Fatal(err)
 	}

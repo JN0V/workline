@@ -1596,9 +1596,9 @@ func (r *preRun) rewriteWaits(key string, resolves func(verdict.Finding) bool) b
 }
 
 // askRewrite asks, when gardening with nothing else asked, one rewrite:
-// merge a repeated passage (two copies drift apart), else split the doc
-// most over its budget into linked pages (in a round of its own if another
-// task comes first). Never on a merge request or a push.
+// merge a repeated passage (two copies drift apart), else weigh the doc
+// most past its size for its reader (in a round of its own if another task
+// comes first). Never on a merge request or a push.
 func (r *preRun) askRewrite() error {
 	problems, tree, s, runDir := r.problems, r.tree, r.s, r.runDir
 	if r.asksNothing() && r.gardening {
@@ -1614,6 +1614,14 @@ func (r *preRun) askRewrite() error {
 	}
 	if r.gardening && (r.then == "" || r.then == "budget") {
 		for _, c := range splitCandidates(problems) {
+			if leftWhole(tree.Docs[c.Doc]) { // its reason given once, recorded: the next doc goes
+				for i := range r.findings {
+					if c.resolves(r.findings[i]) && !strings.HasSuffix(r.findings[i].Message, weighedNote) {
+						r.findings[i].Message += weighedNote
+					}
+				}
+				continue
+			}
 			if r.rewriteWaits(c.key(), c.resolves) {
 				continue
 			}
@@ -2081,9 +2089,12 @@ func Post(runDir, repo string) int {
 		}
 	}
 	patched, partly := map[string]bool{}, map[string]bool{}
-	resolved := map[string]bool{}    // "rule where" of budget problems a split patch resolves
-	stillOver := map[string]string{} // those it was for and leaves standing, as they stand once it is applied
-	var mergedPair []string          // the two docs a duplicates patch merged
+	resolved := map[string]bool{}  // "rule where" of budget problems a split patch resolves
+	var sizeDoc *splitTask         // the doc that seems too big, when it is the task
+	var sizeSaid string            // why the agent left it whole, or changed it, in its notes
+	var sizeLeft map[string]string // "rule where" of its sizes the patch accepted leaves it past, as they stand once it is applied
+	sizePatched := false           // the agent answered its size with a patch
+	var mergedPair []string        // the two docs a duplicates patch merged
 	// A task moving text between docs judges the agent's patches as git
 	// applies them, their hunks placed by the engine (placedPatches), and
 	// the engine applies them so once none is refused (#592).
@@ -2104,17 +2115,15 @@ func Post(runDir, repo string) int {
 		if err != nil {
 			return fail(err)
 		}
-		var standing map[string]string
-		if refused, weighed, standing, err = judgeSplit(repo, s, &c, placedIn, fallback); err != nil {
+		if refused, weighed, sizeLeft, err = judgeSplit(repo, s, &c, placedIn, fallback); err != nil {
 			return fail(err)
 		}
+		sizePatched = proposedPatch(intents, fallback)
 		for _, k := range c.Keys {
-			_, stands := standing[k]
-			resolved[k] = len(refused) == 0 && proposedPatch(intents, fallback) && !stands
+			_, left := sizeLeft[k]
+			resolved[k] = len(refused) == 0 && sizePatched && !left
 		}
-		for k, now := range standing {
-			stillOver[k] = now
-		}
+		sizeDoc, sizeSaid = &c, notesSaid(intents, fallback, c.Doc)
 	} else if data, err := os.ReadFile(filepath.Join(runDir, "in", "reader.yaml")); err == nil {
 		// The pages read for their reader: what the agent answers never
 		// blocks; what cannot be checked is withheld, said (#256).
@@ -2179,6 +2188,24 @@ func Post(runDir, repo string) int {
 	}
 	if len(refused) == 0 && asPlaced != nil {
 		intents = asPlaced
+		if err := writeIntents(filepath.Join(runDir, "out", "intentions.yaml"), intents); err != nil {
+			return fail(err)
+		}
+	}
+	// A doc left whole, its reason said: its header records the body it
+	// was weighed as, so that the next gardening weighs the next doc, and
+	// this one again once it changes.
+	if len(refused) == 0 && sizeDoc != nil && !sizePatched && sizeSaid != "" {
+		data, err := os.ReadFile(filepath.Join(repo, filepath.FromSlash(sizeDoc.Doc)))
+		if err != nil {
+			return fail(err)
+		}
+		was := string(data)
+		d, err := unifiedDiff(sizeDoc.Doc, was, withHeaderRecord(was, weighedKey, readerHash(was)), 3)
+		if err != nil {
+			return fail(err)
+		}
+		intents = append(intents, intent.Intention{Kind: "patch", Value: d})
 		if err := writeIntents(filepath.Join(runDir, "out", "intentions.yaml"), intents); err != nil {
 			return fail(err)
 		}
@@ -2277,8 +2304,17 @@ func Post(runDir, repo string) int {
 		if judgedFix.countFixed(f) {
 			f.Message += " (fixed in this run)"
 		}
-		if now, ok := stillOver[f.Rule+" "+f.Where]; ok {
-			f.Message += "\n(split in this run, as the agent judged it; once applied, still: " + now + "; the next gardening asks again)"
+		if key := f.Rule + " " + f.Where; sizeDoc != nil && slices.Contains(sizeDoc.Keys, key) {
+			switch now, left := sizeLeft[key]; {
+			case sizePatched && left:
+				f.Message += "\n(weighed in this run's merge request, which leaves it past this size; once applied, still: " + now + ")"
+			case sizePatched:
+				f.Message += "\n(weighed in this run's merge request, which leaves it past this size)"
+			case sizeSaid != "":
+				f.Message += "\nLeft as it is, the agent's judgement: " + sizeSaid
+			case os.Getenv("WORKLINE_AGENT_ANSWERED") == "true":
+				f.Message += "\nLeft as it is: the agent gave no reason, and is asked again at the next gardening"
+			}
 		}
 		switch {
 		case f.Level == "block" && informs() && notRun[f.Rule]:
@@ -2313,6 +2349,12 @@ func Post(runDir, repo string) int {
 		}
 		if readerOutcome != nil {
 			outcome = readerOutcome
+		}
+		switch {
+		case sizeDoc != nil && sizePatched && sizeSaid != "":
+			outcome[sizeDoc.Doc] = sizeSaid
+		case sizeDoc != nil && sizeSaid != "":
+			outcome[sizeDoc.Doc] = "left whole, the agent's judgement: " + sizeSaid
 		}
 		mr := mergeRequest(runDir, judged, inParts, proposedPatch(intents, fallback), withheld, outcome)
 		if list := readerList(readerClaims); list != "" {
@@ -2992,7 +3034,7 @@ func mergeRequest(runDir string, judged map[string]map[string]string, inParts ma
 	case "split":
 		var c splitTask
 		if data, err := os.ReadFile(filepath.Join(runDir, "in", "split.yaml")); err == nil && yaml.Unmarshal(data, &c) == nil {
-			docs, key, title = []string{c.Doc}, c.key(), "docs: split "+c.Doc+" into linked pages"
+			docs, key, title = []string{c.Doc}, c.key(), "docs: weigh "+c.Doc+" for its reader"
 		}
 	case "duplicates":
 		var d dedupeTask

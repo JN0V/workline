@@ -1,0 +1,20 @@
+# The answer to "docs/sessions.md seems too big for its reader" in the
+# `untidy` fixture: how a session ends belongs with signing in and out, on
+# docs/auth.md; it moves there as written, a link left in its place.
+- patch: |
+    --- a/docs/sessions.md
+    +++ b/docs/sessions.md
+    @@ -8,4 +8,2 @@
+     
+    -## Signing out
+    -
+    -Signing out ends the session.
+    +How a session ends is with [authentication](auth.md#signing-out).
+    --- a/docs/auth.md
+    +++ b/docs/auth.md
+    @@ -5 +5,5 @@
+     Also [a missing part](sessions.md#no-such-part) and [the project site](https://example.com/workline).
+    +
+    +## Signing out
+    +
+    +Signing out ends the session.

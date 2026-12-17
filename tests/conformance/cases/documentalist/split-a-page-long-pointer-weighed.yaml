@@ -10,7 +10,7 @@ given:
 run: {role: documentalist, event: schedule, ai: "fake:split-a-page-long-pointer"}
 expect:
   status: pass
-  applied: [patch]
+  applied: [patch, note]
   findings:
     - {rule: written-anew, where: docs/sessions.md, level: warn, message: "past the 30 the task says"}
     - {rule: judged, level: warn, message: "yes: the paragraph names what the moved part says"}

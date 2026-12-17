@@ -6,8 +6,6 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/JN0V/workline/internal/base/intent"
 )
 
 // New page among user pages:
@@ -54,8 +52,7 @@ func TestNewPageAmongUserPages(t *testing.T) {
 		},
 	}
 	c := &splitTask{Doc: "docs/dev/a.md", Keys: []string{"doc-too-long docs/dev/a.md"}}
-	intents := []intent.Intention{{Kind: "patch", Value: diff}}
-	refused, w, _, err := judgeSplit(repo, s, c, intents, nil)
+	refused, w, _, err := judgeSplit(repo, s, c, splitOf(diff), nil)
 	if err != nil {
 		t.Fatal(err)
 	}

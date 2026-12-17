@@ -1,6 +1,9 @@
 package committer
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func TestTrailers(t *testing.T) {
 	msg := "fix: x\n\nBody line.\n\nRefs: AC-3\nCo-Authored-By: A <a@b.c>\n"
@@ -22,5 +25,21 @@ func TestTrailersMustStayOnTheirOwnLines(t *testing.T) {
 		if tr == "Co-Authored-By: A <a@b.c>" {
 			t.Fatal("a trailer glued to another line must not count as kept")
 		}
+	}
+}
+
+// A cut points to the rest
+// Given a staged diff past the agent's cap,
+// When its task is written,
+// Then the cut says the command that reads the rest, and that the agent
+// cannot; a diff within the cap is given whole.
+func TestDiffCutPointsToTheRest(t *testing.T) {
+	long := strings.Repeat("+a line\n", maxDiff)
+	got := capText(long, maxDiff)
+	if !strings.Contains(got, "`git diff --cached` reads whole") || !strings.Contains(got, "you cannot read it") {
+		t.Errorf("the cut does not say where the rest is: %q", got[len(got)-300:])
+	}
+	if got := capText("+short\n", maxDiff); got != "+short\n" {
+		t.Errorf("a short diff changed: %q", got)
 	}
 }

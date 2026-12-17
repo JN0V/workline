@@ -1,0 +1,27 @@
+case: engine/inputs-diff-cut-points-to-the-rest
+about: >
+  A role declaring `inputs: [commits]`, run on a range whose diff is far
+  past the input's cap, with an agent that reads no file: the task says
+  what was left out (the file cut, the file after it) and how to read it,
+  a `git diff` of the range; it tells the agent it cannot read the rest.
+  The run's verdict says the cut, where the rest lies, and that the
+  agent's judgement did not see it.
+given:
+  repo: basic
+  setup:
+    - "git checkout -qb feature"
+    - "seq 1 400000 | sed 's/^/line-/' > big.txt && echo after-the-cut > zz.txt && git add big.txt zz.txt && git commit -qm 'feat: add a very large file'"
+run:
+  role: reads-commits
+  event: merge-request
+  input: {range: "main..feature"}
+  ai: "cmd:echo '[]'"
+expect:
+  status: pass
+  findings:
+    - {rule: input-cut, level: warn, message: "`git diff main..feature -- <path>` reads a file's diff"}
+    - {rule: input-cut, message: "the agent reads no file: its judgement did not see the rest"}
+  run-files:
+    in/task.md:
+      contains: ["## Left out", "`big.txt` (cut)", "`zz.txt`", "`git diff main..feature -- <path>`", "You cannot read what was left out"]
+      not-contains: ["after-the-cut", "your working directory"]

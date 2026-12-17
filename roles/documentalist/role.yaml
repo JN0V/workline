@@ -73,18 +73,15 @@ settings:
     - {from: "docs/tech/**", to: "docs/product/**", when: schedule}
   # Sizes are indicators, not limits; the key keeps its name, `budgets`,
   # which a project's config sets. Past one, the page or the set is asked
-  # what its reader needs, and the answer is a judgement: leave it (say
-  # why), cut, delete, regroup, or split for a reader's reason. Today the
-  # finding asks the question, but gardening proposes a split only, and
-  # refuses one that leaves the page past its size or a part under
-  # `page-words`: planned before 1.0, a size task with the five answers
-  # replaces the split and its refusals. A fix or a dedupe that makes a
-  # page cross one is said, never refused; one set to 0 is said, a warning,
-  # never a block: there is no size to weigh.
+  # what its reader needs, and the answer is a judgement: when gardening,
+  # the agent leaves it (saying why), cuts, deletes, regroups, or splits
+  # it for a reader's reason (task `split`); no size refuses an answer. A
+  # fix or a dedupe that makes a page cross one is said, never refused; one
+  # set to 0 is said, a warning, never a block: there is no size to weigh.
   budgets:
     doc-lines: 200                   # a page seems too big
     section-words: 400               # a section seems too big
-    page-words: 80                   # a page seems too small; today a split leaving a part under it is refused
+    page-words: 80                   # a page seems too small: a part a split leaves under it is weighed, never refused
     folder-lines: 2000               # a folder's pages seem too many together
     root-agent-file-lines: 200       # AGENTS.md / CLAUDE.md seem to hold what they could route to
   freshness:                         # on schedule: a doc confirmed longer ago is stale

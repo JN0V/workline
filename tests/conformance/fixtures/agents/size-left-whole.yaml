@@ -1,0 +1,4 @@
+# The answer to "docs/sessions.md seems too big for its reader" in the
+# `untidy` fixture: it reads best whole, so nothing is patched, and a note
+# says why.
+- note: {doc: docs/sessions.md, text: "A reader reads how long a session lasts and how it ends together, on one short page."}

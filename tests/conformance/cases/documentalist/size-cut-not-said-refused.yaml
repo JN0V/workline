@@ -1,0 +1,14 @@
+case: documentalist/size-cut-not-said-refused
+about: "A part cut from a page past its size, with a link to a page that holds its words but not the passage, is refused (`rewritten`): what a cut takes out is found as written on the page its pointer links to, and the page stays as it was."
+given:
+  repo: untidy
+  setup:
+    - "printf '      freshness: {stale-after-days: 3650}\\n' >> .workline/config.yaml && git add .workline && git rm -q docs/faq.md && git commit -qam 'docs: drop the faq; ten years fresh'"
+    - "printf '# Signing out\\n\\nThe session never ends when you are signing out: it waits for its timeout.\\n' > docs/signing-out.md && git add docs && git commit -qm 'docs: a page on signing out'"
+run: {role: documentalist, event: schedule, ai: "fake:size-cuts-a-repeated-part"}
+expect:
+  status: pass   # refused, said as a warning, not failed: on schedule
+  applied: []
+  findings: [{rule: rewritten, where: docs/sessions.md, message: "Signing out ends the session."}]
+  files:
+    docs/sessions.md: {contains: "Signing out ends the session."}

@@ -2,7 +2,8 @@ case: committer/diff-cut-said
 about: >
   A rejected message rewritten by the agent on a staged change of about
   20,000 characters: the agent reads the diff cut at 8,000, and the run
-  says so to the person, not to the agent alone (#1159). A small change
+  says so to the person, not to the agent alone (#1159), with where the
+  rest is and that the agent's judgement did not see it. A small change
   is not cut, and nothing is said.
 given:
   repo: basic
@@ -13,4 +14,4 @@ expect:
   agent-calls: 1
   findings:
     - {rule: input-cut, level: warn, message: "the staged diff given to the committer's agent is cut from "}
-    - {rule: input-cut, message: " to 8000 characters, a cap no setting changes: the stat above it lists every file"}
+    - {rule: input-cut, message: " to 8000 characters, a cap no setting changes: the stat above it lists every file; left out: the rest of the diff, which `git diff --cached` reads whole; the agent reads no file: its judgement did not see the rest"}

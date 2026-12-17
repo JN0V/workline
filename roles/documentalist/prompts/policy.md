@@ -23,7 +23,7 @@
   show.
 - Only documentation paths. Never code, never generated blocks between
   `workline:derive` markers.
-- Keep every rule written as MUST or SHOULD; a split never drops a rule.
+- Keep every rule written as MUST or SHOULD; an answer to a size never drops one.
 - A patch is a unified diff with context lines, citing the doc's lines by the
   numbers the task shows: what it replaces is checked against them.
 - Say what the code now does; never pad. A fix growing a doc past a tenth
