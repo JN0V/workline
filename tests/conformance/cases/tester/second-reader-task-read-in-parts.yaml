@@ -1,0 +1,31 @@
+case: tester/second-reader-task-read-in-parts
+about: >
+  A Scope of 1500 lines past the tester's context budget: the tester's
+  task, and its second reader's, the tester's task with its answer, are
+  read in parts, never cut. The reader is asked on the whole, the
+  tester's answer in it; it objects, and the tester's last answer,
+  sending 601 bytes, is the Draft (#2326).
+given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
+  repo: tested
+  setup:
+    - "mkdir -p src && awk 'BEGIN { for (i = 1; i <= 1500; i++) printf \"# %047d\\n\", i }' > src/long.sh && git add src && git commit -qm 'src' && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+  forge:
+    issues:
+      - id: 3
+        title: "Refuse a long payload"
+        labels: ["workline:needs-tests"]
+        body: "## Need\n\nWhen I send a payload, I want one over 600 bytes refused, so the line is not flooded.\n\n## Validation\n\n- **Over the limit:** Given a payload over 600 bytes, When I check it, Then it is refused.\n\n---\n\n## Verification\n\nA test a scenario, in tests/.\n\n## Scope\n\n- `lib.sh`: a `refused` function beside `add`.\n- `src/long.sh`\n"
+run: {test: [write, --issue, "3"], ai: "cmd:sh $FIXTURES/agents/tester-second-reader-on-a-large-scope.sh"}
+expect:
+  status: pass
+  agent-calls: 7
+  findings: [{rule: read-in-parts, message: "over the role's budget of 60000: read in"}]
+  run-files:
+    second-reader/in/task.md: {contains: ["Over the limit", "refused 900"], not-contains: ["(cut here: "]}
+    second-reader/out/task-in-parts.md: {contains: ["# The rest of your task, read in parts"]}
+  pushed:
+    workline/tester/issue-3:
+      tests/test_over_600_refused.sh: "refused 601"

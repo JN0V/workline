@@ -80,20 +80,15 @@ var machineKinds = map[string]string{
 // lacked, read at its next run: the engine gives it then.
 const NeedsCode = "needs-code"
 
-// The findings a run too big for its role leaves: its agent not asked for
-// its prompt's size, on the first call alone (a call asked again over the
-// budget with its feedback is prompt-over-budget-asked-again, not this);
-// its token cap reached.
-const (
-	overBudgetRule = "prompt-over-budget"
-	tokenCapRule   = "ai-max-tokens"
-)
+// tokenCapRule is the finding a run leaves at its token cap, a guard
+// of spend. A task over its role's context budget is read in parts, its
+// verdict the role's own: never a size crossed (read-in-parts).
+const tokenCapRule = "ai-max-tokens"
 
 // OutcomeOf is the outcome of a run that ended with status and findings
 // (docs/adr/0063-every-open-issue-is-due-waiting-or-done.md, §6; docs/adr/0064-size-is-a-target-not-a-wall.md, §2):
-//   - the product owner asked on its size when its agent was not asked
-//     for its prompt's size, whatever the status says: it judged nothing;
-//     or when it blocked at its token cap;
+//   - the product owner asked on its size when it blocked at its token
+//     cap;
 //   - else a machine error by the first finding whose code is one, a run
 //     blocked for it;
 //   - a needs-input of the engine when a finding says the code it needs;
@@ -102,9 +97,6 @@ const (
 //     its agent read is said, never a size crossing (docs/adr/0064-size-is-a-target-not-a-wall.md, §2,
 //     amended 2026-11-08), for cuts happen on nearly every call.
 func OutcomeOf(status string, findings []Finding) Outcome {
-	if o, ok := sized(findings, overBudgetRule); ok {
-		return o
-	}
 	if status == Block {
 		if o, ok := sized(findings, tokenCapRule); ok {
 			return o

@@ -1,0 +1,170 @@
+case: product-owner/wl-1881-ci-refusals-in-the-log
+about: 'JN0V/workline issue #1881, a bug: a CI run that refuses or fails says why only in its step summary
+  and keeps no files. Its Scope names the GitHub workflows, their templates, and GitLab and Forgejo jobs; its
+  Validation names no check, and the spec reviewer holds it on that. The line blocked it after a refine that
+  drafted nothing. The product owner reads it again.'
+given:
+  clone:
+    repo: JN0V/workline
+    head: 98030d9c34c70b53fb6972632b12844eb89758d1
+  forge:
+    issues:
+    - id: 1881
+      title: 'Silent refusals, CI: reason in the log, files kept on failure'
+      author: JN0V
+      insider: true
+      labels:
+      - bug
+      - workline:priority/1
+      - workline:blocked
+      body: |-
+        ## Need
+
+        The person on the loop needs a CI run that refuses or fails to say why in its log, and to keep its files, so no run fails silently.
+
+        ## Example
+
+        - A tester's answer to an objection was refused three times on 2026-11-16.
+        - Its reason went to the step summary only, and the run folder was not kept: it was lost.
+
+        ## Validation
+
+        - **Said in the log:** Given a CI run of any role that ends with a status not 0, When its Verdict step ends, Then the log shows the summary as an error line.
+        - **Kept when it fails:** Given the same run, When it blocked before it left a pending step, Then its result file and run folder are kept as an artifact.
+        - **Both copies:** Given a workflow and its template, When either is read, Then both say the reason and keep the files the same way.
+
+        ---
+
+        ## Scope
+
+        Slice 2 of [#1669](https://github.com/JN0V/workline/issues/1669) (closed). [#1781](https://github.com/JN0V/workline/pull/1781) did slice 1 (the engine prints the reason with `--json`); this is the workflows' part.
+
+        - **The list is frozen** (the owner's answer on #1669 (closed), 2026-11-19): the places below are the done criterion. New silent places are for the line's checkers, as new issues.
+        - **Answer workflow: done.** Both `.github/workflows/workline-answer.yml` and `defaults/ci/github/workline-answer.yml` already print `::error title=workline::` in the Verdict step, write the reason to `answer-summary.txt`, and upload with `if: always() && steps.answer.outputs.status != ''`. They are not part of this work, except to stay identical to each other on those lines.
+        - **Reason in the step summary only** (`jq -r '.summary' … >> "$GITHUB_STEP_SUMMARY"`): `workline-bounds.yml`, `workline-develop.yml` (review round, `round.json`), `workline-gardening.yml` (curate, `curate.json`). Wanted: the reason also in the log, as an error line.
+        - **Artifacts kept only on a pending run** (`if: steps.<x>.outputs.run != ''`): the same three. Wanted: `if: failure() || steps.<x>.outputs.status != '0'`.
+        - **Verdict steps that exit with no line** (`exit "${STATUS:-…}"`, no `::error`): `workline-develop.yml` (review round), `workline-bounds.yml`, `workline-warn.yml`, `workline.yml` (gates).
+        - **GitLab and Forgejo**: `defaults/ci/gitlab/workline.gitlab-ci.yml` keeps most artifacts `when: always`; check each job the same way. `defaults/ci/forgejo/` not read yet.
+
+        Files:
+
+        - `.github/workflows/workline*.yml`
+        - `defaults/ci/github/workline*.yml`
+        - `defaults/ci/gitlab/workline.gitlab-ci.yml`
+        - `defaults/ci/forgejo/**`
+      comments:
+      - body: |-
+          **The product owner**, on 2026-11-19:
+
+          - Added: —. Changed: Scope. Dropped: the Scope line naming `.github/workflows/X.yml`, not in the repository. Dropped: the Scope line naming `defaults/ci/github/X.yml`, not in the repository. See the issue's edit history.
+
+          <!-- What workline knows of this issue, edited by the engine, not by hand.
+          ```yaml
+          sources: [defaults/ci/github/workline-answer.yml, .github/workflows/workline-answer.yml, defaults/ci/gitlab/workline.gitlab-ci.yml]
+          confirmed: 2cdd807f
+          judged: "00461e31"
+          body: 35c1eba74fb7
+          sections:
+              Need: The person on the loop needs a CI run that refuses or fails to say why in its log, and to keep its files, so no run fails silently.
+              Scope: |-
+                  Slice 2 of [#1669](https://github.com/JN0V/workline/issues/1669) (closed). [#1781](https://github.com/JN0V/workline/pull/1781) did slice 1 (the engine prints the reason with `--json`); this is the workflows' part.
+
+                  - **The list is frozen** (the owner's answer on #1669 (closed), 2026-11-19): the places below are the done criterion. New silent places are for the line's checkers, as new issues.
+                  - **Answer workflow: done.** Both `.github/workflows/workline-answer.yml` and `defaults/ci/github/workline-answer.yml` already print `::error title=workline::` in the Verdict step, write the reason to `answer-summary.txt`, and upload with `if: always() &amp;&amp; steps.answer.outputs.status != ''`. They are not part of this work, except to stay identical to each other on those lines.
+                  - **Reason in the step summary only** (`jq -r '.summary' … >> "$GITHUB_STEP_SUMMARY"`): `workline-bounds.yml`, `workline-develop.yml` (review round, `round.json`), `workline-gardening.yml` (curate, `curate.json`). Wanted: the reason also in the log, as an error line.
+                  - **Artifacts kept only on a pending run** (`if: steps.<x>.outputs.run != ''`): the same three. Wanted: `if: failure() || steps.<x>.outputs.status != '0'`.
+                  - **Verdict steps that exit with no line** (`exit "${STATUS:-…}"`, no `::error`): `workline-develop.yml` (review round), `workline-bounds.yml`, `workline-warn.yml`, `workline.yml` (gates).
+                  - **GitLab and Forgejo**: `defaults/ci/gitlab/workline.gitlab-ci.yml` keeps most artifacts `when: always`; check each job the same way. `defaults/ci/forgejo/` not read yet.
+
+                  Files:
+
+                  - `.github/workflows/workline*.yml`
+                  - `defaults/ci/github/workline*.yml`
+                  - `defaults/ci/gitlab/workline.gitlab-ci.yml`
+                  - `defaults/ci/forgejo/**`
+          wrote:
+              Scope: 7fadf131172b
+          answered: 35c1eba74fb7
+          did:
+              - act: refine
+                level: normal
+                day: "2026-11-19"
+                at: 3bab3240
+                model: claude:claude-sonnet-5-5
+                body: 3af90acbc763
+                line: 'Added: —. Changed: Scope. Dropped: the Scope line naming `.github/workflows/X.yml`, not in the repository. Dropped: the Scope line naming `defaults/ci/github/X.yml`, not in the repository. See the issue''s edit history.'
+          heard: 0
+          rules: 2
+          ```
+          -->
+
+          <!-- workline:sticky=product-owner/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-19T10:48:44Z'
+        id: '7006912463'
+        app: '5138140'
+      - body: |-
+          **workline reviewer**, its spec — 4 findings on the spec; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 28393 in, 3369 out (5 calls), of 450000 a run (ai-max-tokens).
+
+          **Holds it from ready**: 1 important finding open, round 2 of 5. Validation, a person's: the product owner never rewrites it and asks its reporter; a person answers, editing it, or accepts the issue as it reads with `workline:accepted`. The reviewer then reads the spec again.
+
+          | | | Where | Finding |
+          |---|---|---|---|
+          | warns | input-cut | `#1881` | the code the spec names given to the reviewer's agent is cut past code-lines-max (600 lines): 302 of the 10490 lines of the files named given (`.github/workflows/workline-answer.yml` 103 of 222 lines, `defaults/ci/github/workline-answer.yml` 75 of 230 lines, `defaults/ci/gitlab/workline.gitlab-ci.yml` 46 of 1231 lines, `internal/engine/engine.go` 78 of 4107 lines, `internal/forge/cli.go` 0 of 294 lines, and 8 more files); raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+          | warns | unverifiable | `#1881:14` | Important: Verification has no test or command — The three scenarios name no test, command or check. The step summary and the log of a real CI run cannot be asserted without a stated method, such as a lint of the YAML or a run. The 'Both copies' check could pass with a loose comparison. Fix: Name a test, such as one that parses each workflow and asserts the error line and the artifact condition. (also found on this line — ambiguous: 'Said the same way' and 'both copies' are loose) (verified, independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | unverifiable | `#1881:27` | Nit: GitLab and Forgejo have no check — The Validation covers only 'a workflow and its template'. The GitLab jobs and Forgejo files named in the Scope have no scenario, so they would pass with the Need unmet there. Fix: Add a scenario per forge, or drop them from the Scope. |
+          | warns | out-of-scope | `#1881:34` | Nit: Scope's files lists tests and docs are not named — The Verification needs a test, and the changed behaviour may need a doc. The Files list holds only workflow files. Fix: Add the test file and any doc to the Files. |
+          | warns | contradicted | `#1881:23` | Nit: Answer workflow said identical, yet the two files differ — The spec says both answer files print the same lines and must stay identical. They differ in places, such as the Verdict and tally steps: only the one has the `timeout-minutes` and an extra tally step, and the line numbers differ. Fix: Name the exact lines that must match. (shows at defaults/ci/github/workline-answer.yml) |
+          | warns | finding-judged-no |  | dropped, from the ambiguous lens: "Artifact condition mixes two readings of 'failure'" at #1881:25 — the judge: the Scope line 'Wanted: `if: failure() \|\| steps.<x>.outputs.status != '0'`' gives the exact condition to build, and the Validation case 'blocked before it left a pending step' is one case that condition covers, not a rival reading; the empty-status edge is the finding's own guess, not two readings of the spec's words. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the ambiguous lens: "Status 3 (agent unreachable) treatment unspecified" at #1881:12 — the judge: the Validation says 'any role that ends with a status not 0' shows 'an error line', which includes status 3, and the spec never mentions a warning exception; it says the answer workflow 'already print[s] `::error title=workline::`', so the finding's warning reading comes from outside the spec. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the out-of-scope lens: "Exit-with-no-line steps asked, with no Validation or Scope for the engine" at #1881:26 — the judge: the Need's 'a CI run that refuses or fails to say why in its log' asks for the warn and gates Verdict-step lines, and the Scope covers those files by name and through '.github/workflows/workline*.yml'; the finding's 'no Scope for the engine' only guesses that engine work is needed. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+
+          The reviewer never edits the issue nor moves it: the product owner answers, a person decides.
+
+          <!-- workline:spec-review body=35c1eba74fb7 round=2 open=1 in=Validation -->
+
+          <!-- workline:sticky=reviewer/spec -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-19T12:49:27Z'
+        id: '7009595501'
+        app: '5138140'
+      - body: |-
+          **workline's line** blocks this issue.
+
+          - **Why**: the product owner read it in refine on this same text, code and comments and drafted nothing: read again, it would get the same; a person completes it, or names the files it is about in a comment; its state was refine.
+          - **Next**: the product owner reads it again when someone comments, its body changes or an issue it waits on closes, else in 7 days, and sends it back or says why it stays; a person may move it back by its label at any time, as the board's Blocked column shows.
+
+          **workline's line** keeps this record while the issue is blocked, 1 state step before; moved out of Blocked, its count starts again. 58.8k fresh tokens spent on it so far. Edited by the engine, not by hand.
+
+          <!-- workline:line-record {"state":"blocked","body":"35c1eba74fb7","labeled":"2026-11-19T14:06:40Z","hops":1,"reached":"refine","spec":"a41c1f805176","asked":"35c1eba74fb7","revise":"a41c1f805176","from":"refine","why":"the product owner read it in refine on this same text, code and comments and drafted nothing: read again, it would get the same; a person completes it, or names the files it is about in a comment","since":"2026-11-19T14:24:32Z","last-run":{"product-owner":{"state":"refine","body":"35c1eba74fb7","labels":"-","spec":"a41c1f805176","given":".github/workflows/workline-answer.yml\ndefaults/ci/github/workline-answer.yml\ndefaults/ci/gitlab/workline.gitlab-ci.yml","idle":true}},"v":1,"given":".github/workflows/workline-answer.yml\ndefaults/ci/github/workline-answer.yml\ndefaults/ci/gitlab/workline.gitlab-ci.yml","ran":"2026-11-19T14:20:08Z","spent":{"product-owner":[12709,15422],"reviewer":[30630]},"labels":"-"} -->
+
+          <!-- workline:sticky=line/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-19T14:18:08Z'
+        id: '7011724862'
+        app: '5138140'
+run:
+  role: product-owner
+  event: schedule
+provenance:
+  source: https://github.com/JN0V/workline/issues/1881#issuecomment-7017086426
+  at: '2026-11-19T17:41:19Z'
+  start: '2026-11-19T17:25:54Z'
+  run: 20261119T172554.372190773-product-owner
+output:
+  text: |
+    Labels as the role left them: bug, workline:priority/1, workline:blocked
+
+    ## Its comment
+
+    **The product owner**, on 2026-11-19:
+
+    - Added: —. Changed: Scope. Dropped: the Scope line naming `.github/workflows/X.yml`, not in the repository. Dropped: the Scope line naming `defaults/ci/github/X.yml`, not in the repository. See the issue's edit history.
+    - Asked the reporter a question, in the comment below.
+
+    ## Its comment
+
+    @JN0V, to refine this issue: @JN0V, the reviewer still finds the Validation hard to check. Could you edit it so (1) the GitLab and Forgejo jobs named in the Scope each have a scenario, or are dropped from the Scope, and (2) each scenario says how it is checked, such as a test that reads each workflow and its template and asserts the error line and the artifact condition?

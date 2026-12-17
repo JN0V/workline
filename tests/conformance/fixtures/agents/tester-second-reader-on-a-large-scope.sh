@@ -1,10 +1,15 @@
 #!/bin/sh
-# A cmd: agent on a Scope that fills the tester's context budget: its
-# second reader's call carries the tester's task and its answer. The
-# reader objects to a test of 900 bytes; told so, the tester sends 601.
-# Each test file carries 400 lines of notes: the answer is long too.
+# A cmd: agent on a Scope past the tester's context budget: its task,
+# and its second reader's, the tester's task and its answer, are read in
+# parts; a part asked apart notes nothing. The reader objects to a test
+# of 900 bytes; told so, the tester sends 601. Each test file carries
+# 400 lines of notes: the answer is long too.
 prompt=$(cat)
-if printf '%s\n' "$prompt" | grep -q "^# The tester's answer"; then
+if printf '%s\n' "$prompt" | grep -q '^# Part [0-9]* of [0-9]* of your task'; then
+	echo '[]'
+	exit 0
+fi
+if printf '%s\n' "$prompt" | grep -q "^# The tester's task"; then
 	echo '- note: "OBJECTION: a limit of 700 bytes in place of 600 still passes this test, which sends 900 bytes: send 601 bytes, the first one over."'
 	exit 0
 fi

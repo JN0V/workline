@@ -1,0 +1,17 @@
+case: documentalist/judged-on-its-diff-wide-sources-read-in-all-parts
+about: "When gardening, a doc judged on what changed in its sources, which are too large to go whole and take more parts than the eight once allowed, is read in all the parts they need, against its sources as they are now: never left on its change alone for its width (#462)."
+given:
+  repo: documented
+  setup:
+    - "seq 1 20000 | sed 's/^/var b/' > src/auth/big.go && sed -i 's#^sources: \\[src/auth/token.go\\]#sources: [src/auth/token.go, src/auth/big.go]#' docs/tech/auth.md && git add -A && git commit -qm 'feat(auth): add the big table'"
+    - "C=$(git rev-parse --short HEAD) && sed -i \"s/^checked: .*/checked: $C/\" docs/tech/auth.md && git commit -qam 'docs: confirm the auth doc'"
+    - "echo 'var extra' >> src/auth/big.go && git commit -qam 'feat(auth): add a row to the big table'"
+    - "C=$(git rev-parse --short HEAD) && sed -i \"s/^checked: .*/&\\njudged: $C/\" docs/tech/auth.md && git commit -qam 'docs: judge the auth doc on what changed'"
+run: {role: documentalist, event: schedule, ai: "fake:parts-nothing-found"}
+expect:
+  status: pass
+  agent-calls: 10   # ten parts, past the eight once allowed
+  findings: [{rule: suspect, where: docs/tech/auth.md, message: "parts, 0 claims kept, nothing found wrong"}]
+  no-findings:
+    - {rule: sources-too-wide}
+    - {rule: suspect, where: docs/tech/auth.md, message: "not put before an agent again until one changes"}

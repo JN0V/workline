@@ -87,12 +87,10 @@ func (r *Ref) UnmarshalJSON(data []byte) error {
 var ErrNotInClone = errors.New("a commit this clone does not have")
 
 // SampleView is what the weekly sample reads of the role's settings: the
-// sample's own, the docs' globs, and the characters a doc's sources may
-// take to be judged whole.
+// sample's own and the docs' globs.
 type SampleView struct {
-	Sample   SampleSettings
-	Docs     []string
-	WholeCap int
+	Sample SampleSettings
+	Docs   []string
 }
 
 // IsDoc says whether a path is one of the docs the settings name.

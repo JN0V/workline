@@ -1,0 +1,159 @@
+case: product-owner/wl-1647-shared-act-record
+about: 'JN0V/workline issue #1647: every act a role applies carries one shared record, so the weekly sample
+  reads a new role''s acts with no code of its own. The spec reviewer finds no Validation case showing a role
+  with only `role.yaml` and prompts drawn by the weekly sample. The product owner refines it.'
+given:
+  clone:
+    repo: JN0V/workline
+    head: 61cacae9655566ab693bb0ac27ca6f7a1a09e859
+  forge:
+    issues:
+    - id: 1647
+      title: Every act a role applies carries one shared record
+      author: JN0V
+      insider: true
+      labels:
+      - enhancement
+      - workline:priority/1
+      body: |-
+        ## Need
+
+        The auditor needs every role's acts written in one form, so a new role is re-checked like the others with no code of its own.
+
+        ## Example
+
+        The weekly sample draws a role's acts with code written for that role: about 130 lines for the developer, 300 for the tester. A role with no such code is never sampled.
+
+        ## Validation
+
+        - **An act recorded:** Given a prompt-only role whose proposal is applied as a comment, When the apply step writes it, Then the comment holds a hidden record: role, kind, run, day, commit, models, and the ids it read.
+        - **A kind not declared:** Given a role with `acts: [triage]`, When its agent proposes an act of kind `merge`, Then it is refused, `merge` named.
+        - **No kinds declared:** Given a role with no `acts`, When it acts, Then the record's kind is the intention's.
+        - **A forged record:** Given an agent proposal holding a hidden record line, When the run ends, Then the proposal is refused, said.
+        - **Another account's record:** Given a record line on the forge written by a person's account, When the records are read, Then it is ignored.
+        - **No forge:** Given a run with no forge, When it acts, Then nothing is recorded, and the run says the act cannot be sampled.
+
+        ---
+
+        ## Scope
+
+        - The record is a hidden line on the forge item, read only from workline's own account (`forge.OwnAccount`).
+        - `role.yaml` gains `acts`.
+        - `internal/engine/**`: the apply step.
+        - `internal/forge/own.go`
+        - `internal/role/role.go`
+        - `docs/spec/role-contract.md`
+        - `tests/conformance/cases/engine/**`
+
+        Blocked by #1641.
+
+        Part of [ADR-0070](https://github.com/JN0V/workline/blob/main/docs/adr/0070-a-new-role-runs-from-its-files-on-a-shared-pre-and-post.md#3-acts-recorded-once-judged-against-criteria) §3, slice 4 of [#1630](https://github.com/JN0V/workline/issues/1630).
+      comments:
+      - body: |-
+          What workline knows of this issue is kept in this comment, out of sight; edited by the engine, not by hand.
+
+          <!-- What workline knows of this issue, edited by the engine, not by hand.
+          ```yaml
+          sources: []
+          confirmed: 54cb048d
+          ```
+          -->
+
+          <!-- workline:sticky=product-owner/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-16T10:12:00Z'
+        id: '6913511999'
+        app: '5138140'
+      - body: |-
+          **workline reviewer**, its spec — 4 findings on the spec; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 23914 in, 3651 out (6 calls), of 450000 a run (ai-max-tokens).
+
+          **Holds it from ready**: 1 important finding open, round 1 of 5. Need, a person's: the product owner never rewrites it and asks its reporter; a person answers, editing it, or accepts the issue as it reads with `workline:accepted`. The reviewer then reads the spec again.
+
+          | | | Where | Finding |
+          |---|---|---|---|
+          | warns | input-cut | `#1647` | the code the spec names given to the reviewer's agent is cut past code-lines-max (600 lines): 232 of the 1143 lines of the files named given (`internal/role/role.go` 196 of 565 lines, `docs/spec/role-contract.md` 36 of 578 lines); raise roles.reviewer.settings.code-lines-max in .workline/config.yaml |
+          | warns | contradicted | `#1647:22` | Nit: The record is said to be read only from OwnAccount, but reads also require no foreign edit — The Scope says the record is read only from the own account. ReadKept and Kept.Each also drop an own comment last edited by someone else, so a record in such a comment is ignored too. Fix: State that a comment of its own account edited by another is ignored as well. (shows at internal/forge/own.go) |
+          | warns | unverifiable | `#1647:3` | Important: No validation shows a new role needs no code of its own — The Need is that a new role is re-checked with no code of its own. No case adds a role and has the sampler draw it. All cases check the record's write, so they would pass with the sampler still role-specific. Fix: Add a case where a role with only role.yaml and prompts is drawn by the sample. (verified, independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | ambiguous | `#1647:14` | Nit: 'Forged record' detection is vague — Refused 'when the run ends' and 'said' leave open when the check happens and who is told. It could also be read as any proposal text containing a marker-like line, or only a well-formed record. Fix: Say what is matched, where the refusal is reported, and whether the whole proposal is dropped. |
+          | warns | out-of-scope | `#1647:25` | Nit: Scope names own.go with nothing in the Need asking for a change — own.go already has OwnAccount and Kept.Each, which read the own account's comments. Nothing in the Need says what must change there. Fix: Say what changes in own.go, or drop it from the Scope. |
+          | warns | finding-unfounded |  | dropped, from the ambiguous lens: "Which acts count as 'acts' is undefined" — its cause is not found in #1647, as the lenses were given it |
+          | warns | finding-judged-no |  | dropped, from the ambiguous lens: "The hidden record's form is unspecified" at #1647:11 — the judge: 'a hidden line' holding 'role, kind, run, day, commit, models, and the ids it read' names the record's content and place; the marker, encoding and field names are details the builder picks once for both the apply step's writer and the reader in `internal/forge/own.go`, so the finding asks for detail rather than showing two readings that build different things. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the ambiguous lens: "What 'the intention's' kind means when no acts are declared" at #1647:13 — the judge: 'the record's kind is the intention's' names the intention as the source of the kind, so the finding's other reading (the act type, comment or label) is not a reading of these words but a guess the text rules out. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the ambiguous lens: "Records on acts that are not comments" at #1647:22 — the judge: the title 'Every act a role applies carries one shared record' and the Need's 'every role's acts' already settle that every act is recorded, not only comments, so the finding's two readings do not both stand; where a non-comment act's line sits on 'the forge item' is a placement detail the builder can choose. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the out-of-scope lens: "The sampler that reads the records is outside the Scope" at #1647:24 — the judge: the Need only asks that acts be 'written in one form', the spec never says where the sampler code lives (it may sit under `internal/engine/**` or belong to another slice of #1630), and the Need the finding paraphrases, 'draws any role's acts from the shared record', is not in the spec, so the finding guesses. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+
+          The reviewer never edits the issue nor moves it: the product owner answers, a person decides.
+
+          <!-- workline:spec-review body=3a9cbf5ebff5 round=1 open=1 in=Need -->
+
+          <!-- workline:sticky=reviewer/spec -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-16T18:11:49Z'
+        id: '6924925540'
+        app: '5138140'
+      - body: 'Raised to `workline:priority/1` (was `workline:priority/2`): the owner keeps every ADR-0070
+          layout move in the 1.0 bar (D1), [the decision](https://github.com/JN0V/workline/issues/1266#issuecomment-6958764564).'
+        author: JN0V
+        insider: true
+        created: '2026-11-17T19:37:20Z'
+        id: '6958805110'
+run:
+  role: product-owner
+  event: schedule
+provenance:
+  source: https://github.com/JN0V/workline/issues/1647#issuecomment-6966571275
+  at: '2026-11-18T01:50:39Z'
+  start: '2026-11-17T19:37:21Z'
+output:
+  text: |
+    Labels as the role left them: enhancement, workline:priority/1, workline:to-refine
+
+    ## The issue body as the role left it
+
+    ## Need
+
+    The auditor needs every role's acts written in one form, so a new role is re-checked like the others with no code of its own.
+
+    ## Example
+
+    The weekly sample draws a role's acts with code written for that role: about 130 lines for the developer, 300 for the tester. A role with no such code is never sampled.
+
+    ## Validation
+
+    - **An act recorded:** Given a prompt-only role whose proposal is applied as a comment, When the apply step writes it, Then the comment holds a hidden record: role, kind, run, day, commit, models, and the ids it read.
+    - **A kind not declared:** Given a role with `acts: [triage]`, When its agent proposes an act of kind `merge`, Then it is refused, `merge` named.
+    - **No kinds declared:** Given a role with no `acts`, When it acts, Then the record's kind is the intention's.
+    - **A forged record:** Given an agent proposal holding a hidden record line, When the run ends, Then the proposal is refused, said.
+    - **Another account's record:** Given a record line on the forge written by a person's account, When the records are read, Then it is ignored.
+    - **No forge:** Given a run with no forge, When it acts, Then nothing is recorded, and the run says the act cannot be sampled.
+
+    ---
+
+    ## Scope
+
+    - The record is a hidden line on the forge item, written by the apply step and read only from workline's own account (`forge.OwnAccount`).
+    - A comment of that account last edited by someone else is ignored too, as `forge.ReadKept` already does.
+    - A forged record is a proposal whose text holds a line in the record's form. The whole proposal is refused when the run ends, and the refusal is said as a finding on the run.
+    - `role.yaml` gains `acts`.
+    - `internal/engine/**`: the apply step.
+    - `internal/role/role.go`
+    - `docs/spec/role-contract.md`
+    - `tests/conformance/cases/engine/**`
+    - `internal/forge/own.go` is reused for the account and the reading; it changes only if the reader needs a new function.
+
+    Blocked by #1641.
+
+    Part of [ADR-0070](https://github.com/JN0V/workline/blob/main/docs/adr/0070-a-new-role-runs-from-its-files-on-a-shared-pre-and-post.md#3-acts-recorded-once-judged-against-criteria) §3, slice 4 of [#1630](https://github.com/JN0V/workline/issues/1630).
+
+    ## Its comment
+
+    **The product owner**, on 2026-11-18:
+
+    - Added: —. Changed: Scope. See the issue's edit history.
+    - Asked the reporter a question, in the comment below.
+
+    ## Its comment
+
+    @JN0V, to refine this issue: The reviewer found that no Validation case shows a role with only `role.yaml` and prompts being drawn by the weekly sample. #1648 holds that case, 'A new role drawn'. Is it enough there, or should this issue also have a case that proves a new role is sampled? If it is enough there, please say so, or accept the issue as it reads.

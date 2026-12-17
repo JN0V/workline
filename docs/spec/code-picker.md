@@ -191,8 +191,9 @@ A binary file gives nothing: no line, and `logo.png` names neither
 - **Bytes**: a line of 120 bytes weighs three of 40 in a task, one in
   lines; the product owner bounds both
   ([#1152](https://github.com/JN0V/workline/issues/1152): a task of
-  87 KB on `begin()` and `shutdown()`), the bytes each issue's, the
-  context budget bounding the run. A file given weighs 400 bytes more,
+  87 KB on `begin()` and `shutdown()`), the bytes each issue's,
+  `issues-per-run` bounding the run; a task past the context budget is
+  read in parts ([role contract](role-contract.md#past-the-context-budget)). A file given weighs 400 bytes more,
   its heading and last commits; a file none of whose lines fit is one
   line of a list. The tester and the reviewer, by lines alone.
 - **Same everywhere**: the same picker on a person's machine and in CI,

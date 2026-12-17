@@ -31,7 +31,6 @@ sources:
   - roles/documentalist/role.yaml#settings.max-open-merge-requests
   - roles/documentalist/role.yaml#settings.ai-max-tokens
   - roles/documentalist/role.yaml#settings.judge-in-parts
-  - roles/documentalist/role.yaml#settings.parts-max
   - roles/documentalist/role.yaml#settings.parts-max-per-run
   - internal/runner/agent/agent.go#Parse
   - cmd/workline/main.go#initCmd
