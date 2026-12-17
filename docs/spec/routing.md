@@ -373,7 +373,7 @@ whose result moves the issue to the next. The table is the routing's
 | State | Label | Wakes | Its result moves it to |
 |---|---|---|---|
 | blocked | `workline:blocked` | nobody: its reason on the issue; the product owner reads it again on news ([below](#blocked-read-again)), at once for a developer's Scope ask, a run too big for its role or its runs at their backstop | — |
-| doing | `workline:developing` | nobody: the developer's claim; one with no pull request wakes the developer to let it go, past `claim-hours` or on a change to its body, the day said until then ([#1084](https://github.com/JN0V/workline/issues/1084)); one whose agent wrote no code on the body it still has is let go past `claim-hours` and waits on a person, named, never taken again on that body; one whose pull request merged as part of it or a person closed is weighed by the product owner past `claim-hours` — back to refine, kept, or blocked for a person —, never run again on that input (`no-code-spent`, [#1120](https://github.com/JN0V/workline/issues/1120)), and so on a forge that cannot say how its pull request ended, a close workline is confirmed to have made alone waking the developer ([#2294](https://github.com/JN0V/workline/issues/2294)); one with its pull request open waits on it, said, naming who acts next: a Draft the developer's, its round woken by its checks' end or a red one, a person's only past a cap, its agent's failure or its last round; a change a person made to its body since the code (the engine's own `Blocked by` line aside) is the developer's review round on it ([#1271](https://github.com/JN0V/workline/issues/1271)) | — |
+| doing | `workline:developing` | nobody: the developer's claim; one with no pull request wakes the developer to let it go, past `claim-hours` or on a change to its body, the day said until then ([#1084](https://github.com/JN0V/workline/issues/1084)); one whose agent wrote no code on the body it still has is let go past `claim-hours` and waits on a person, named, never taken again on that body; one whose pull request merged as part of it or a person closed is weighed by the product owner past `claim-hours` — back to refine, kept, or blocked for a person —, never run again on that input (`no-code-spent`, [#1120](https://github.com/JN0V/workline/issues/1120)), and so on a forge that cannot say how its pull request ended, a close workline is confirmed to have made alone waking the developer ([#2294](https://github.com/JN0V/workline/issues/2294)); one with its pull request open waits on it, said, naming who acts next, a count its run passed far asked of the product owner first ([weighed](#weighed-never-counted)): a Draft the developer's, its round woken by its checks' end or a red one, a person's only past a cap, its agent's failure or its last round; a change a person made to its body since the code (the engine's own `Blocked by` line aside) is the developer's review round on it ([#1271](https://github.com/JN0V/workline/issues/1271)) | — |
 | ready | `workline:ready` | the developer | doing |
 | tests | `workline:needs-tests` | the tester | ready |
 | refine | `workline:to-refine` | the product owner | tests |
@@ -1018,8 +1018,8 @@ a step starts only when the state it moves the issue to has room.
 The owner's decision of 2026-12-16: a count or a clock opens a
 judgement, never an act on its own. Where one crosses on an issue — a
 state at its WIP number, a state's age, a bug's reporter silent past
-the delay, a claim's pull request spent on its body — the line moves,
-readies, blocks nothing on the number.
+the delay, a claim's pull request spent on its body, a count a run
+passed far — the line moves, readies, blocks nothing on the number.
 
 - **Asked once**: the line wakes the product owner on the issue
   (`state-weigh`), its question given whole (`--input weigh=…`), once
@@ -1040,7 +1040,16 @@ readies, blocks nothing on the number.
   then a person decides, the failure said.
 - **A person** only on that answer, or its runs failed past the
   budget, blocked with its reason (`weighed-for-a-person`,
-  `not-reproduced`, `no-code-spent`).
+  `not-reproduced`, `no-code-spent`, `count-weighed`).
+- **A count far past** ([#3079](https://github.com/JN0V/workline/issues/3079),
+  [the role contract](role-contract.md#counts)): a state step's run
+  that passed a count far writes it in its `out/counts.yaml`; the line
+  keeps it in the record's `count` (`count-far-past`) and asks at the
+  issue's next step, its key the count and its crossing. A claim with
+  its pull request open is asked on before it waits on it. `go`: its
+  reason said on the pull request, the question dropped; a person:
+  Blocked, both reasons said (`count-weighed`). The issue's own steps
+  go on meanwhile.
 
 ### Staleness
 
