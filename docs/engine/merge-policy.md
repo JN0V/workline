@@ -139,6 +139,8 @@ back, but for the pushes that add nothing a person must read.
   trailer alone. Any other push, a person's or a docs fix changing a
   doc's text, needs a yes; when the yes is taken off, the comment names
   the added commit or the file that caused it.
+- **A rewritten message**: a commit whose message the committer rewrote
+  (`Workline-Role: committer`) is a person's push: it takes the yes back.
 
 ### Held by the forge, not by a race
 
@@ -324,6 +326,8 @@ A fix alone, a feature with a yes.
   person's yes, kept on it and edited at each head.
 - **A feature or a task waits for a person's yes**, said once on it: a
   `task` is a label an agent may put.
+  A config listing `merge: {alone: [task]}` or `shadow: [task]` stops the
+  run: take them out.
 - **The comment that asks for the yes says what the label alone will
   not mend**: a red verdict on the head, or a conflict with main. The
   pull request merges once the line passes on a new head, or once it is
