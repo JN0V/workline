@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/JN0V/workline/internal/forge"
@@ -29,5 +30,27 @@ func TestWeeksReplies(t *testing.T) {
 	}
 	if fmt.Sprint(ws[0].Contested) != "map[1:true]" || fmt.Sprint(ws[1].Contested) != "map[2:true]" {
 		t.Errorf("W40 contested %v (want 1), W41 %v (want 2)", ws[0].Contested, ws[1].Contested)
+	}
+}
+
+// A comment holding no rows line is not a week the count reads; one whose
+// rows line does not read (edited, cut) is said, never dropped in silence.
+func TestWeeksUnreadRows(t *testing.T) {
+	file := filepath.Join(t.TempDir(), "forge.json")
+	state := `{"issues": [{"id": 1, "title": "t", "labels": [], "comments": [
+		"no rows\n\n<!-- workline:sample:2026-W39 -->",
+		"cut <!-- workline:rows [{\"n\":1, -->\n\n<!-- workline:sample:2026-W40 -->",
+		"rows <!-- workline:rows [{\"n\":1,\"verdict\":\"true\"}] -->\n\n<!-- workline:sample:2026-W41 -->"]}],
+		"merge-requests": []}`
+	if err := os.WriteFile(file, []byte(state), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	ws, err := weeks(&forge.Fake{Path: file, Repo: t.TempDir()}, 1)
+	if err != nil || len(ws) != 2 || ws[0].Name != "2026-W40" || !ws[0].Unread || ws[1].Unread {
+		t.Fatalf("weeks: %+v %v", ws, err)
+	}
+	c := countComment(ws)
+	if !strings.Contains(c, "Weeks whose rows do not read, not counted: 2026-W40.") || strings.Contains(c, "2026-W39") {
+		t.Errorf("count:\n%s", c)
 	}
 }

@@ -75,8 +75,8 @@ var (
 	weekName = regexp.MustCompile(`\b\d{4}-W\d{2}\b`)
 )
 
-// parseRows reads a week's hidden rows; false for a comment holding none
-// that read: not a week the count reads.
+// parseRows reads a week's hidden rows; false for a comment holding no
+// rows line, or one whose JSON does not read.
 func parseRows(body string) ([]Row, bool) {
 	m := rowsLine.FindStringSubmatch(body)
 	if m == nil {
@@ -91,6 +91,7 @@ func parseRows(body string) ([]Row, bool) {
 type week struct {
 	Name      string
 	Rows      []Row
+	Unread    bool         // its rows line is there but does not read: said, not counted
 	Up, Down  []string     // who agreed, who contested: people who may write
 	Contested map[int]bool // the rows a 👎's reply names
 	Unnamed   bool         // a 👎 and no reply naming rows
@@ -127,11 +128,15 @@ func weeks(f forge.Forge, issue int) ([]week, error) {
 		if m == nil {
 			continue
 		}
+		if !rowsLine.MatchString(n.Body) {
+			continue // a comment holding no rows: not a week the count reads
+		}
 		rows, ok := parseRows(n.Body)
-		if !ok {
+		w := week{Name: m[1], Rows: rows, Unread: !ok, Contested: map[int]bool{}}
+		if w.Unread {
+			out = append(out, w) // edited or cut: said, never dropped in silence
 			continue
 		}
-		w := week{Name: m[1], Rows: rows, Contested: map[int]bool{}}
 		if reacted != nil && n.ID != "" {
 			rs, err := reacted.Reactions(issue, n.ID)
 			if err != nil {
@@ -196,7 +201,7 @@ const countKey = "sample:count"
 
 // countComment is the count, written again from every week: per role and
 // kind of act, the verdicts and the maintainer's answers; a line a week;
-// the weeks that read nothing.
+// the weeks that read nothing, and those whose rows do not read.
 func countComment(ws []week) string {
 	type tally struct {
 		drawn                            int
@@ -205,12 +210,16 @@ func countComment(ws []week) string {
 	}
 	counts := map[string]*tally{}
 	var keys []string
-	var nothing []string
+	var nothing, unread []string
 	var b strings.Builder
 	b.WriteString("### The count, every week\n\n")
 	b.WriteString("Written again each week from every week's rows, never added to; a rerun writes the same. A 👍 on a week's comment agrees with all its rows; a 👎 and a reply naming rows (`not 3, 7`) contests those, the rest agreed.\n\n")
 	var weekLines strings.Builder
 	for _, w := range ws {
+		if w.Unread {
+			unread = append(unread, w.Name)
+			continue
+		}
 		read, falseOnes := 0, 0
 		for _, r := range w.Rows {
 			k := r.Role + "\x00" + r.Kind
@@ -295,6 +304,9 @@ func countComment(ws []week) string {
 	}
 	if len(nothing) > 0 {
 		fmt.Fprintf(&b, "\nWeeks that read nothing: %s.\n", strings.Join(nothing, ", "))
+	}
+	if len(unread) > 0 {
+		fmt.Fprintf(&b, "\nWeeks whose rows do not read, not counted: %s.\n", strings.Join(unread, ", "))
 	}
 	return b.String()
 }

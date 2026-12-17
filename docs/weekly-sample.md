@@ -100,7 +100,8 @@ roles:
   week from every week
   ([ADR-0046](adr/0046-the-auditor-re-checks-every-roles-acts.md#kept-and-counted-with-the-maintainers-agreement)),
   with how the issues the auditor opened fared: one closed as not
-  planned is a false alarm of its own.
+  planned is a false alarm of its own. A week whose hidden rows no
+  longer read (its comment edited or cut) is named there, not counted.
 
 ### The week's tokens
 
