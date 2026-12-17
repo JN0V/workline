@@ -262,19 +262,34 @@ func TestHoldsOnlyAValueSet(t *testing.T) {
 
 const splitChildren = `split-children: {kind: indicator, unit: children, past: "the split kept, said with the agent's reason"}`
 
-// Given a count of 6, its far the default 2, When 6, 7, 12 and 13 are
-// checked, Then 6 is within, 7 and 12 past, 13 far past.
-func TestCheckSaysHowFarPast(t *testing.T) {
+// Given a count of 6, its far the default 2, When 0, 6, 7, 12 and 13 are
+// checked, Then 0 and 6 are within, no overrun, 7 and 12 past, 13 far
+// past; with a far of 3, 13 is past.
+func TestOverSaysHowFarPast(t *testing.T) {
 	d := decls(t, splitChildren)["split-children"]
-	for value, want := range map[int]Level{0: Within, 6: Within, 7: Past, 12: Past, 13: FarPast} {
-		if got := d.Check(6, value).Level; got != want {
-			t.Errorf("%d against 6: level %d, want %d", value, got, want)
+	for value, want := range map[int]Level{0: 0, 6: 0, 7: Past, 12: Past, 13: FarPast} {
+		o, past := d.Over(6, value)
+		if past != (want != 0) || o.Level != want {
+			t.Errorf("%d against 6: level %d past %v, want level %d", value, o.Level, past, want)
 		}
 	}
 	three := 3.0
 	d.FarTimes = &three
-	if got := d.Check(6, 13).Level; got != Past {
-		t.Errorf("far 3: 13 against 6 is level %d, want past", got)
+	if o, _ := d.Over(6, 13); o.Level != Past {
+		t.Errorf("far 3: 13 against 6 is level %d, want past", o.Level)
+	}
+}
+
+// Given a count a project set to 0, or below, When any value is checked
+// against it, Then none is past: 0 turns the count off.
+func TestOverAtZeroIsOff(t *testing.T) {
+	d := decls(t, splitChildren)["split-children"]
+	for _, count := range []int{0, -1} {
+		for _, value := range []int{0, 1, 1000} {
+			if o, past := d.Over(count, value); past {
+				t.Errorf("%d against %d: said %+v", value, count, o)
+			}
+		}
 	}
 }
 
@@ -295,7 +310,7 @@ func TestFindingSaysOneSentence(t *testing.T) {
 		{13, "", Unweighed, "split-children: 13 children, far past about 6 (over 2 times it); kept, no agent weighed it"},
 		{8, `in the part "Export"`, "", `split-children: 8 children in the part "Export", past about 6`},
 	} {
-		o := d.Check(6, c.value)
+		o, _ := d.Over(6, c.value)
 		o.Of = c.of
 		f := o.Finding("split-size", "#9", c.then)
 		if f.Message != c.want || f.Rule != "split-size" || f.Where != "#9" || f.Level != "warn" {

@@ -14,7 +14,6 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/JN0V/workline/internal/base/count"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/runner/role"
 )
@@ -85,10 +84,10 @@ func Check(message string, s Settings) ([]verdict.Finding, error) {
 	if !format.MatchString(subject) {
 		add("format", fmt.Sprintf("the subject must read `type(scope): summary`, with a type among %s", strings.Join(s.Types, ", ")))
 	}
-	if o := role.Counted("committer", "subject-chars").Check(s.SubjectChars, utf8.RuneCountInString(subject)); s.SubjectChars > 0 && o.Level > count.Within {
+	if o, past := role.Counted("committer", "subject-chars").Over(s.SubjectChars, utf8.RuneCountInString(subject)); past {
 		out = append(out, o.Finding("subject-length", "subject", ""))
 	}
-	if o := role.Counted("committer", "body-lines").Check(s.BodyLines, len(body)); s.BodyLines > 0 && o.Level > count.Within {
+	if o, past := role.Counted("committer", "body-lines").Over(s.BodyLines, len(body)); past {
 		out = append(out, o.Finding("body-length", "body", ""))
 	}
 	codes, err := internalCodes(subject, s)

@@ -218,8 +218,8 @@ func budgets(t Tree, b Budgets) []Problem {
 	}
 	// budget is a size checked against its budget, said past it in the
 	// count's sentence with the question it asks of the page.
-	budget := func(name string, value, n int) count.Overrun {
-		return role.Counted("documentalist", "budgets."+name).Check(value, n)
+	budget := func(name string, value, n int) (count.Overrun, bool) {
+		return role.Counted("documentalist", "budgets."+name).Over(value, n)
 	}
 	folders := map[string]int{}
 	for p, content := range t.Docs {
@@ -228,39 +228,33 @@ func budgets(t Tree, b Budgets) []Problem {
 		}
 		n := BodyLines(content)
 		folders[path.Dir(p)] += n
-		if o := budget("doc-lines", b.DocLines, n); b.DocLines > 0 && o.Level > count.Within {
+		if o, past := budget("doc-lines", b.DocLines, n); past {
 			out = append(out, Problem{Rule: "doc-too-long", Where: p, Key: "doc-too-long " + p, Size: n,
 				Message: o.Finding("doc-too-long", p, "does its reader need all of it at one time?").Message})
 		}
-		if b.SectionWords > 0 {
-			for _, s := range sections(scan(content)) {
-				if o := budget("section-words", b.SectionWords, words(s.text)); o.Level > count.Within {
-					where := p
-					if s.slug != "" {
-						where += "#" + s.slug
-					}
-					out = append(out, Problem{Rule: "section-too-long", Where: where, Key: "section-too-long " + where, Size: o.Value,
-						Message: o.Finding("section-too-long", where, "does its reader need the whole section here?").Message})
+		for _, s := range sections(scan(content)) {
+			if o, past := budget("section-words", b.SectionWords, words(s.text)); past {
+				where := p
+				if s.slug != "" {
+					where += "#" + s.slug
 				}
+				out = append(out, Problem{Rule: "section-too-long", Where: where, Key: "section-too-long " + where, Size: o.Value,
+					Message: o.Finding("section-too-long", where, "does its reader need the whole section here?").Message})
 			}
 		}
 	}
-	if b.FolderLines > 0 {
-		for dir, n := range folders {
-			if o := budget("folder-lines", b.FolderLines, n); o.Level > count.Within {
-				o.Of = "in its docs"
-				out = append(out, Problem{Rule: "folder-too-long", Where: dir, Key: "folder-too-long " + dir, Size: n,
-					Message: o.Finding("folder-too-long", dir, "which of them does one reader need together?").Message})
-			}
+	for dir, n := range folders {
+		if o, past := budget("folder-lines", b.FolderLines, n); past {
+			o.Of = "in its docs"
+			out = append(out, Problem{Rule: "folder-too-long", Where: dir, Key: "folder-too-long " + dir, Size: n,
+				Message: o.Finding("folder-too-long", dir, "which of them does one reader need together?").Message})
 		}
 	}
-	if b.RootAgentFileLines > 0 {
-		for _, f := range rootAgentFiles {
-			if content, ok := t.Docs[f]; ok && !archived(content) {
-				if o := budget("root-agent-file-lines", b.RootAgentFileLines, lineCount(content)); o.Level > count.Within {
-					out = append(out, Problem{Rule: "agent-file-too-long", Where: f, Key: "agent-file-too-long " + f, Size: o.Value,
-						Message: o.Finding("agent-file-too-long", f, "does an agent's entry point hold what it could route to?").Message})
-				}
+	for _, f := range rootAgentFiles {
+		if content, ok := t.Docs[f]; ok && !archived(content) {
+			if o, past := budget("root-agent-file-lines", b.RootAgentFileLines, lineCount(content)); past {
+				out = append(out, Problem{Rule: "agent-file-too-long", Where: f, Key: "agent-file-too-long " + f, Size: o.Value,
+					Message: o.Finding("agent-file-too-long", f, "does an agent's entry point hold what it could route to?").Message})
 			}
 		}
 	}

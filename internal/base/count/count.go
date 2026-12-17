@@ -275,20 +275,19 @@ func (s Set) Into(settings map[string]any) map[string]any {
 	return out
 }
 
-// Level is how far a value is past the count it is checked against.
+// Level is how far past the count it is checked against a value is.
 type Level int
 
-// The levels a value may be at.
+// The levels an overrun may be at (Decl.Over): a value within its count
+// is no overrun.
 const (
-	// Within: at the count or under it; nothing is said.
-	Within Level = iota
 	// Past: above the count; said, the role works differently.
-	Past
+	Past Level = iota + 1
 	// FarPast: above the count's far (Decl.Far); said as far past.
 	FarPast
 )
 
-// Overrun is a value checked against the count it runs with (Check).
+// Overrun is a value past the count it runs with (Decl.Over).
 type Overrun struct {
 	Decl         Decl
 	Count, Value int
@@ -298,17 +297,21 @@ type Overrun struct {
 	Of string
 }
 
-// Check is value checked against count, the value the count runs with:
-// within at count or under, past above it, far past above Far(count).
-func (d Decl) Check(count, value int) Overrun {
+// Over is value checked against count, the value the count runs with:
+// the overrun and true above it, past, or far past above Far(count);
+// false at count or under, and for a count of 0 or less, which a project
+// sets to turn it off.
+func (d Decl) Over(count, value int) (Overrun, bool) {
 	o := Overrun{Decl: d, Count: count, Value: value}
 	switch {
+	case count <= 0 || value <= count:
+		return Overrun{}, false
 	case float64(value) > d.Far(count):
 		o.Level = FarPast
-	case value > count:
+	default:
 		o.Level = Past
 	}
-	return o
+	return o, true
 }
 
 // Unweighed is what is said after an overrun no agent weighed: the act

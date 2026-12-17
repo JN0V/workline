@@ -528,9 +528,10 @@ func squashed(repo, rng string, s commitmsg.Settings) (found []verdict.Finding, 
 		found[i].Where = where
 		switch found[i].Rule {
 		case "subject-length": // an indicator, said: no agent weighs a title
-			o := role.Counted("committer", "subject-chars").Check(s.SubjectChars, utf8.RuneCountInString(subject+how.Suffix))
-			o.Of = fmt.Sprintf("in %q (the subject the squash lands)", subject+how.Suffix)
-			found[i] = o.Finding(found[i].Rule, where, count.Unweighed+": shorten the title if it reads better")
+			if o, past := role.Counted("committer", "subject-chars").Over(s.SubjectChars, utf8.RuneCountInString(subject+how.Suffix)); past {
+				o.Of = fmt.Sprintf("in %q (the subject the squash lands)", subject+how.Suffix)
+				found[i] = o.Finding(found[i].Rule, where, count.Unweighed+": shorten the title if it reads better")
+			}
 		case "possible-internal-code":
 			found[i].Level = "warn" // as on commits already made: said
 		}

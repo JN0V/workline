@@ -89,7 +89,7 @@ func growthReasons(intents []intent.Intention) map[string]string {
 // to the judge, with the agent's reason. A propagation (mayGrow) says what
 // the product gained: not weighed; percent unset, none is.
 func grown(w *weighing, before, after map[string]string, reasons map[string]string, percent int, mayGrow bool) error {
-	if mayGrow || percent <= 0 {
+	if mayGrow {
 		return nil
 	}
 	for _, p := range slices.Sorted(maps.Keys(after)) {
@@ -98,8 +98,8 @@ func grown(w *weighing, before, after map[string]string, reasons map[string]stri
 		// The share grown, rounded up: past percent exactly where the
 		// lines added are past percent of the doc's.
 		o1 := max(o, 1)
-		g := role.Counted("documentalist", "budgets.growth-percent").Check(percent, ((n-o)*100+o1-1)/o1)
-		if now == was || n <= o || g.Level == count.Within {
+		g, past := role.Counted("documentalist", "budgets.growth-percent").Over(percent, ((n-o)*100+o1-1)/o1)
+		if !past {
 			continue
 		}
 		d, err := unifiedDiff(p, was, now, 3)

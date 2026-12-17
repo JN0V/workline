@@ -275,9 +275,10 @@ its value stays in `settings`, where a project sets it as before
   the engine when the role does not; the run's caps are read from them
   (`Set.Int`).
 - **Past an indicator**, a role's code checks a value against the count
-  it runs with (`Decl.Check`, the declaration read by `role.Counted`):
-  at the count or under, nothing is said; above it, past; above its
-  `far`, far past. Past either way, the act or the text is kept, and
+  it runs with in one call (`Decl.Over`, the declaration read by
+  `role.Counted`, or by `role.CountOf` on those the engine holds): at
+  the count or under, or with a count of 0, which turns it off, nothing
+  is said; above it, past; above its `far`, far past. Past either way, the act or the text is kept, and
   said once in one sentence for every role (`Overrun.Finding`), a
   warning under the role's own rule name, which a project's
   `enforcement` still names: `split-children: 7 children, past about 6;

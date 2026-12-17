@@ -119,10 +119,11 @@ func Parse(note string) (Analysis, error) {
 	case !slices.Contains(Kinds, a.Kind):
 		return a, fmt.Errorf("the action's kind %q is none of %s", a.Kind, strings.Join(Kinds, ", "))
 	}
-	for _, o := range []count.Overrun{whysCount.Check(Whys, len(a.Whys)), charsCount.Check(Chars, utf8.RuneCountInString(text))} {
-		if o.Level > count.Within {
-			a.Past = append(a.Past, o)
-		}
+	if o, past := whysCount.Over(Whys, len(a.Whys)); past {
+		a.Past = append(a.Past, o)
+	}
+	if o, past := charsCount.Over(Chars, utf8.RuneCountInString(text)); past {
+		a.Past = append(a.Past, o)
 	}
 	return a, nil
 }
