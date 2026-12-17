@@ -9,7 +9,7 @@ given:
 run: {role: documentalist, event: schedule, ai: "fake:split-a-page-reference-link"}
 expect:
   status: pass
-  applied: [patch]
+  applied: [patch, note]
   files:
     docs/sessions.md: {lacks: "A session lasts"}
     docs/auth.md: {contains: "[s]: sessions-length.md#how-long-a-session-lasts"}

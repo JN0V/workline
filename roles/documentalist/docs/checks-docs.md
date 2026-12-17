@@ -13,8 +13,7 @@ describe; no AI. The other six, and how much each finding weighs:
 At a push and on a merge request, they read only the docs its commits
 touched or made suspect, and passages written twice are not looked for:
 main's run after a merge and gardening read every doc
-([ADR-0050](../../../docs/adr/0050-each-act-has-its-moment-and-a-wait-budget.md),
-[main after a merge](../../../docs/main-after-merge.md)).
+([main after a merge](../../../docs/main-after-merge.md)).
 
 ## Budgets
 
@@ -22,9 +21,9 @@ main's run after a merge and gardening read every doc
   nothing), per folder, and of the agents' entry points at the root
   (`AGENTS.md`, `CLAUDE.md`).
 - Words per section (its own text, up to the next heading).
-- Words of a page a split creates, at least `page-words`: today a split
-  leaving a part under it is refused
-  ([splitting](gardening-split.md#splitting)).
+- Words of a page, `page-words`: under it, a page a split leaves seems
+  too small, a question the agent weighs
+  ([a doc that seems too big](gardening-split.md)).
 - Each is an indicator: past it, the finding asks what the reader needs,
   and the answer is a judgement.
 - On a merge request, a user page it takes past a lines or words budget

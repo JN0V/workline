@@ -6,6 +6,6 @@ expect:
   status: pass
   agent-calls: 2
   calls: [{task: duplicates}, {task: split}]
-  applied: [patch]
+  applied: [patch, note]
   files:
     docs/cards/signing-out.md: {contains: "Signing out ends the session."}
