@@ -1,6 +1,8 @@
 package role
 
 import (
+	"fmt"
+	"io"
 	"os"
 	"sync"
 
@@ -8,26 +10,54 @@ import (
 )
 
 // declared are the counts each role declares, by WORKLINE_ROLES_DIR and
-// role name, read once a process.
+// role name, read once a process: the declarations, or why none read.
 var declared sync.Map
+
+// counts is a role's declarations as Counted read them, or why it could
+// not.
+type counts struct {
+	decls map[string]count.Decl
+	why   error
+}
+
+// unread are the counts Counted said it could not read, once each a
+// process; saidTo is where it says so.
+var (
+	unread sync.Map
+	saidTo io.Writer = os.Stderr
+)
 
 // Counted is the declaration of the count name the role declares in its
 // role.yaml, read through WORKLINE_ROLES_DIR as a role's process reads
 // its own, its Name set: for a role's code to check a value against it
 // (count.Decl.Check). A role.yaml that does not read (a unit test, no
 // roles folder) or declares no such count gives name alone, its far the
-// default and no unit: the cases asserting a finding's unit catch it.
+// default and no unit, and says so on stderr once a process: a finding
+// said without its unit is never silent.
 func Counted(roleName, name string) count.Decl {
-	key := os.Getenv("WORKLINE_ROLES_DIR") + "\x00" + roleName
-	decls, ok := declared.Load(key)
+	dir := os.Getenv("WORKLINE_ROLES_DIR")
+	key := dir + "\x00" + roleName
+	c, ok := declared.Load(key)
 	if !ok {
-		var m map[string]count.Decl
-		if r, err := Load(os.Getenv("WORKLINE_ROLES_DIR"), roleName); err == nil {
-			m = r.Counts
+		var read counts
+		if r, err := Load(dir, roleName); err != nil {
+			read.why = err
+		} else {
+			read.decls = r.Counts
 		}
-		decls, _ = declared.LoadOrStore(key, m)
+		c, _ = declared.LoadOrStore(key, read)
 	}
-	d := decls.(map[string]count.Decl)[name]
+	read := c.(counts)
+	d, found := read.decls[name]
+	if !found {
+		why := fmt.Sprintf("its role.yaml declares no count %s", name)
+		if read.why != nil {
+			why = read.why.Error()
+		}
+		if _, said := unread.LoadOrStore(key+"\x00"+name, true); !said {
+			fmt.Fprintf(saidTo, "workline: %s: the count %s is said with no unit: %s\n", roleName, name, why)
+		}
+	}
 	d.Name = name
 	return d
 }
