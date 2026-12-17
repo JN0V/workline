@@ -7,7 +7,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/base/count"
 	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/record"
@@ -40,43 +40,42 @@ func (p *Plan) splitAfterTests(is forge.Issue, c record.Proposal) string {
 	return ""
 }
 
-// splitChildren is about how many children a split makes: past it, the
-// split is kept, said with the agent's reason (a count is an indicator,
-// never a refusal on its own).
-const splitChildren = 6
+// SplitChildren is the default of `split-children`, about how many
+// children a split makes: past it, the split is kept, said with the
+// agent's reason (a count is an indicator, never a refusal on its own).
+const SplitChildren = 6
 
 // titleChars is the longest title a forge takes, an issue's or a
 // milestone's: GitLab's 255, GitHub's issue 256. Past it the act cannot
 // land: it is dropped, the agent told to reword it.
 const titleChars = 255
 
-// titleSaid and milestoneSaid are about how long an issue's title and a
-// milestone's read well: past them, the act is kept, said with the
-// agent's reason.
-const titleSaid, milestoneSaid = 120, 60
+// TitleChars and MilestoneChars are the defaults of `title-chars` and
+// `milestone-chars`, about how long an issue's title and a milestone's
+// read well: past them, the act is kept, said with the agent's reason.
+const TitleChars, MilestoneChars = 120, 60
 
 // titleRefused is said of a title that cannot land: empty, of several
 // lines, or past what a forge takes.
 var titleRefused = fmt.Sprintf("a title is one line, %d characters at most, what a forge takes: reword it shorter", titleChars)
 
-// past notes a count of an act past its indicator, said in the run's
-// findings with the agent's reason once the act passes its checks
-// (Decide): never dropped on the count, whatever its mode or a cap
-// then makes of it.
-func (p *Plan) past(c *record.Proposal, rule, what string) {
-	why := strings.TrimSpace(c.Why)
-	if why == "" {
-		why = "none given"
+// past checks value against the count name runs with, at, as role.yaml
+// declares it (record.Config.Counts): past it, the act is noted, said in the count's sentence with
+// the agent's reason once the act passes its checks (Decide); never
+// dropped on the count, whatever its mode or a cap then makes of it. of
+// says what was counted where the act's issue does not.
+func (p *Plan) past(c *record.Proposal, rule, name string, at, value int, of string) {
+	d := p.config.Counts[name]
+	d.Name = name
+	if o := d.Check(at, value); o.Level > count.Within {
+		o.Of = of
+		p.pastSaid = append(p.pastSaid, o.Finding(rule, c.Where(), count.Kept(c.Why)))
 	}
-	p.pastSaid = append(p.pastSaid, verdict.Finding{Rule: rule, Level: "warn", Where: c.Where(),
-		Message: fmt.Sprintf("%s: not dropped on the count, the agent's reason: %s", what, why)})
 }
 
-// pastTitle notes a title past about limit characters.
-func (p *Plan) pastTitle(c *record.Proposal, rule, title string, limit int) {
-	if n := utf8.RuneCountInString(title); n > limit {
-		p.past(c, rule, fmt.Sprintf("%q is %d characters, past about %d", title, n, limit))
-	}
+// pastTitle checks a title against the count name, its characters.
+func (p *Plan) pastTitle(c *record.Proposal, rule, name, title string, at int) {
+	p.past(c, rule, name, at, utf8.RuneCountInString(title), fmt.Sprintf("in %q", title))
 }
 
 // checkSplitRename checks a split or a rename against the issue as it is
@@ -99,7 +98,7 @@ func (p *Plan) checkSplitRename(repo string, c *record.Proposal) (rule, why stri
 		case t == strings.TrimSpace(is.Title):
 			return "title-same", "it has this title already"
 		}
-		p.pastTitle(c, "rename-title", t, titleSaid)
+		p.pastTitle(c, "rename-title", "title-chars", t, p.config.TitleChars)
 		return "", ""
 	}
 	if c.TooBig && (c.Issue != p.config.Sized || !p.config.SizeAsked && !slices.Contains(is.Labels, record.LabelToRefine)) {
@@ -138,15 +137,13 @@ func (p *Plan) checkSplitRename(repo string, c *record.Proposal) (rule, why stri
 	if len(c.Into) < 2 {
 		return "split-size", "a split makes 2 issues or more"
 	}
-	if len(c.Into) > splitChildren {
-		p.past(c, "split-size", fmt.Sprintf("a split of %d children, past about %d", len(c.Into), splitChildren))
-	}
+	p.past(c, "split-size", "split-children", p.config.SplitChildren, len(c.Into), "")
 	keys := map[string]bool{}
 	for i, ch := range c.Into {
 		if !oneLine(strings.TrimSpace(ch.Title)) {
 			return "split-title", "each child's " + titleRefused
 		}
-		p.pastTitle(c, "split-title", strings.TrimSpace(ch.Title), titleSaid)
+		p.pastTitle(c, "split-title", "title-chars", strings.TrimSpace(ch.Title), p.config.TitleChars)
 		if key := SplitKey(c.Issue, ch.Title); keys[key] {
 			return "split-title", fmt.Sprintf("%q: two children have this title; each is a need of its own", ch.Title)
 		} else {
@@ -163,9 +160,7 @@ func (p *Plan) checkSplitRename(repo string, c *record.Proposal) (rule, why stri
 		if len(ch.Sources) == 0 {
 			return "sources-unknown", fmt.Sprintf("not split: the part %q names no file of the repository for its %s", ch.Title, worktext.Name(worktext.Scope))
 		}
-		if len(ch.Sources) > maxSources {
-			p.past(c, "sources-unknown", fmt.Sprintf("the part %q names %d files, past about %d", ch.Title, len(ch.Sources), maxSources))
-		}
+		p.past(c, "sources-unknown", "sources-named", p.config.SourcesNamed, len(ch.Sources), fmt.Sprintf("in the part %q", ch.Title))
 		for _, k := range ch.After {
 			if k < 1 || k > len(c.Into) || k == i+1 {
 				return "split-after", fmt.Sprintf("%q: `after` names the other children it waits on, by their place in the split, 1 to %d", ch.Title, len(c.Into))

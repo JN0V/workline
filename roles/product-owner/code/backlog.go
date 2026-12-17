@@ -880,6 +880,7 @@ func planFrom(from contract.PlanFrom) (contract.ActsPlan, error) {
 	if _, err := acts.BoundRenamed(&cfg, from.Counts); err != nil { // said in pre
 		return nil, err
 	}
+	cfg.Counts = from.Counts
 	// The reviewer after the role in a line: ready waits on its spec
 	// review (#128).
 	line, err := routing.Load(from.Repo)

@@ -10,9 +10,10 @@ import (
 	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
-// maxBlockers is about how many blockers one act names: past it, the act
-// is kept, said with the agent's reason.
-const maxBlockers = 5
+// BlockersNamed is the default of `blockers-named`, about how many
+// blockers one act names: past it, the act is kept, said with the
+// agent's reason.
+const BlockersNamed = 5
 
 // WithBlockers is a body with the engine's line naming these blockers too:
 // the line there rewritten with them added, or added after the text. A
@@ -55,7 +56,7 @@ func CycleText(c []int) string {
 
 // checkDepend checks a depend act against the backlog as it is (ADR-0028):
 // the issue and each blocker open, not itself, one at least (past
-// maxBlockers, said); only those not there already kept; none that would
+// blockers-named, said); only those not there already kept; none that would
 // close a cycle.
 func (p *Plan) checkDepend(c *record.Proposal) (rule, why string) {
 	if c.Do != "depend" {
@@ -68,9 +69,7 @@ func (p *Plan) checkDepend(c *record.Proposal) (rule, why string) {
 	if len(c.BlockedBy) == 0 {
 		return "depend-issue", "an issue waits on one issue at least (blocked-by)"
 	}
-	if len(c.BlockedBy) > maxBlockers {
-		p.past(c, "depend-issue", fmt.Sprintf("%d blockers, past about %d", len(c.BlockedBy), maxBlockers))
-	}
+	p.past(c, "depend-issue", "blockers-named", p.config.BlockersNamed, len(c.BlockedBy), "")
 	have := append(record.Blockers(is), p.added[c.Issue]...)
 	closing := p.closedInRun()
 	var add []int
@@ -240,9 +239,7 @@ func (p *Plan) checkUndepend(c *record.Proposal) (rule, why string) {
 	if len(c.BlockedBy) == 0 {
 		return "undepend-issue", "a link is taken off one blocker at least (blocked-by)"
 	}
-	if len(c.BlockedBy) > maxBlockers {
-		p.past(c, "undepend-issue", fmt.Sprintf("%d blockers, past about %d", len(c.BlockedBy), maxBlockers))
-	}
+	p.past(c, "undepend-issue", "blockers-named", p.config.BlockersNamed, len(c.BlockedBy), "")
 	have, own := record.Blockers(is), p.ledger.OwnBlockers(is)
 	var left []int
 	for _, b := range c.BlockedBy {

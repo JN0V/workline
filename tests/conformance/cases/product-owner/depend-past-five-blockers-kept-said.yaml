@@ -17,7 +17,7 @@ given:
 run: {role: product-owner, event: schedule, ai: fake:depend-six}
 expect:
   findings:
-    - {rule: depend-issue, level: warn, where: "#12", message: "6 blockers, past about 5: not dropped on the count, the agent's reason: The export's rewrite stands on each"}
+    - {rule: depend-issue, level: warn, where: "#12", message: "blockers-named: 6 issues, past about 5; kept, the agent's reason: The export's rewrite stands on each"}
   forge:
     issues:
       - {id: 12, blocked-by: [13, 14, 15, 16, 17, 18]}

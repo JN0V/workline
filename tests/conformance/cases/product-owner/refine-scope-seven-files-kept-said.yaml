@@ -17,7 +17,7 @@ run: {role: product-owner, event: schedule, ai: fake:refine-scope-seven-files}
 expect:
   agent-calls: 1
   findings:
-    - {rule: sources-unknown, level: warn, where: "#9", message: "7 files named, past about 5: not dropped on the count, the agent's reason: Each file writes one column of the report."}
+    - {rule: sources-unknown, level: warn, where: "#9", message: "sources-named: 7 files, past about 5; kept, the agent's reason: Each file writes one column of the report."}
   forge:
     issues:
       - id: 9

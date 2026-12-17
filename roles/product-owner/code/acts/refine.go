@@ -130,9 +130,7 @@ func (p *Plan) checkRefining(f forge.Backlog, repo, role string, c *record.Propo
 			} else {
 				delete(p.widenDropped, c.Issue) // a later widening kept: the unblock stands
 			}
-			if len(c.Sources) > maxSources {
-				p.past(c, "sources-unknown", fmt.Sprintf("%d files named, past about %d", len(c.Sources), maxSources))
-			}
+			p.past(c, "sources-unknown", "sources-named", p.config.SourcesNamed, len(c.Sources), "")
 		}
 		unread := p.scopeUnread(repo, *c)
 		if unread != "" {
@@ -637,7 +635,7 @@ func refined(c record.Proposal) string {
 	}
 	if len(c.SourcesLeft) > 0 {
 		said = append(said, fmt.Sprintf("Not read for it again: `%s`, past the first %d files its %s names, kept as the code its runs read.",
-			strings.Join(c.SourcesLeft, "`, `"), maxSources, worktext.Name(worktext.Scope)))
+			strings.Join(c.SourcesLeft, "`, `"), SourcesNamed, worktext.Name(worktext.Scope)))
 	}
 	if c.CloseDropped {
 		said = append(said, "Not proposed: a close of it as done, "+closeBesideRefine+".")
