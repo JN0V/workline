@@ -78,8 +78,9 @@ func (g *github) Holding() ([]Issue, error) {
 
 // tipQuery asks a branch's tip for its check suites, each with the event
 // and the workflow that started it when GitHub Actions ran it, and its
-// commit statuses.
-const tipQuery = `query($owner: String!, $name: String!, $ref: String!) { repository(owner: $owner, name: $name) { ref(qualifiedName: $ref) { target { ... on Commit { oid checkSuites(first: 100) { nodes { status conclusion app { slug } workflowRun { event workflow { name } } checkRuns(first: 100, filterBy: {checkType: LATEST}) { nodes { __typename name status conclusion } } } } status { contexts { __typename context state } } } } } } }`
+// commit statuses: a hundred suites a page after $endCursor, gh
+// following the pages.
+const tipQuery = `query($owner: String!, $name: String!, $ref: String!, $endCursor: String) { repository(owner: $owner, name: $name) { ref(qualifiedName: $ref) { target { ... on Commit { oid checkSuites(first: 100, after: $endCursor) { ` + suiteFields + ` } status { contexts { __typename context state } } } } } } }`
 
 // Tip of an open pull request's branch is kept by its head commit once
 // its checks are settled (keptTip): every suite counted completed, no
@@ -113,52 +114,43 @@ func (g *github) tipRead(branch string) (t Tip, done bool, err error) {
 		}
 		branch = strings.TrimSpace(string(out))
 	}
-	out, err := g.api("graphql", "-f", "query="+tipQuery, "-F", "owner={owner}", "-F", "name={repo}", "-f", "ref=refs/heads/"+branch)
+	out, err := g.api("graphql", "--paginate", "-f", "query="+tipQuery, "-F", "owner={owner}", "-F", "name={repo}", "-f", "ref=refs/heads/"+branch)
 	if err != nil {
 		return Tip{}, false, err
 	}
-	var v struct {
+	answers, err := lines[struct {
 		Data struct {
 			Repository struct {
 				Ref *struct {
 					Target struct {
-						OID    string `json:"oid"`
-						Suites struct {
-							Nodes []struct {
-								Status     string `json:"status"`
-								Conclusion string `json:"conclusion"`
-								App        *struct {
-									Slug string `json:"slug"`
-								} `json:"app"`
-								Run *struct {
-									Event    string `json:"event"`
-									Workflow struct {
-										Name string `json:"name"`
-									} `json:"workflow"`
-								} `json:"workflowRun"`
-								Runs struct {
-									Nodes []checkContext `json:"nodes"`
-								} `json:"checkRuns"`
-							} `json:"nodes"`
-						} `json:"checkSuites"`
-						Status *struct {
-							Contexts []checkContext `json:"contexts"`
-						} `json:"status"`
+						OID    string        `json:"oid"`
+						Suites checkSuites   `json:"checkSuites"`
+						Status *commitStatus `json:"status"`
 					} `json:"target"`
 				} `json:"ref"`
 			} `json:"repository"`
 		} `json:"data"`
-	}
-	if err := decode(out, &v); err != nil {
+	}](out)
+	if err != nil {
 		return Tip{}, false, err
 	}
-	ref := v.Data.Repository.Ref
-	if ref == nil {
+	if len(answers) == 0 || answers[0].Data.Repository.Ref == nil {
 		return Tip{}, false, fmt.Errorf("%w: no branch %q on GitHub", errNotFound, branch)
+	}
+	ref := answers[0].Data.Repository.Ref
+	var pages []checkSuites
+	for _, a := range answers {
+		if a.Data.Repository.Ref != nil {
+			pages = append(pages, a.Data.Repository.Ref.Target.Suites)
+		}
+	}
+	suites, err := g.allSuites(pages)
+	if err != nil {
+		return Tip{}, false, err
 	}
 	var all []checkContext
 	done = true
-	for _, s := range ref.Target.Suites.Nodes {
+	for _, s := range suites {
 		if s.Run != nil && s.Run.Event != "push" {
 			continue
 		}
@@ -237,7 +229,7 @@ func (g *gitlab) Tip(branch string) (Tip, error) {
 		return Tip{}, err
 	}
 	t := Tip{Branch: branch, Commit: b.Commit.ID}
-	out, err = g.api("projects/:id/pipelines?per_page=100&sha=" + b.Commit.ID + "&ref=" + url.QueryEscape(branch))
+	out, err = g.api("--paginate", "projects/:id/pipelines?per_page=100&sha="+b.Commit.ID+"&ref="+url.QueryEscape(branch))
 	if err != nil {
 		return t, err
 	}

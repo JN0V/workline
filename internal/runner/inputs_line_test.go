@@ -53,8 +53,8 @@ func bugIssue(id int, title string) forge.FakeItem {
 // Issues by label
 // Given a role declaring `issues`,
 // When it runs,
-// Then its task holds the open issues, of any label (#2633), one page at
-// most, the cut said.
+// Then its task holds the open issues, of any label (#2633), every page
+// read, the cut said.
 func TestInputsIssuesByLabel(t *testing.T) {
 	read := func(state forge.FakeState) (string, []string) {
 		t.Helper()
@@ -140,14 +140,15 @@ func TestInputsIssuesByLabel(t *testing.T) {
 		t.Errorf("the cut keeps the oldest issue #1 over newer ones: %q", out)
 	}
 
-	// One page at most: more open bugs than a page are not all read.
+	// Every page: more open bugs than a page, all within the cap, are
+	// all read.
 	many = nil
 	for i := 1; i <= 150; i++ {
 		many = append(many, bugIssue(i, "pgx"))
 	}
-	out, _ = read(forge.FakeState{Issues: many})
-	if n := strings.Count(out, "pgx"); n < 1 || n > 100 {
-		t.Errorf("the task holds %d of 150 open bug issues, want one page (100 at most, not none)", n)
+	out, cuts = read(forge.FakeState{Issues: many})
+	if n := strings.Count(out, "pgx"); n != 150 || len(cuts) != 0 {
+		t.Errorf("the task holds %d of 150 open bug issues, cuts %v: want them all, none cut", n, cuts)
 	}
 }
 

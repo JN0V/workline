@@ -1,9 +1,12 @@
 package forge
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
+	"strings"
 	"testing"
 )
 
@@ -49,5 +52,60 @@ func TestGitHubTip(t *testing.T) {
 			!slices.Equal(got.Failing, c.failing) || !slices.Equal(got.Pending, c.pending) {
 			t.Errorf("%s: %+v, %v; want %s, failing %v, pending %v", c.name, got, err, c.state, c.failing, c.pending)
 		}
+	}
+}
+
+// A commit's check suites past a page, and a suite's check runs past a
+// page, are each read to their last page: a red run on a later page
+// still makes the tip red, and the project's checks hold it.
+func TestGitHubChecksPastAPage(t *testing.T) {
+	bin := t.TempDir()
+	green := func(from, to int) string {
+		var b []string
+		for i := from; i <= to; i++ {
+			b = append(b, `{"__typename":"CheckRun","name":"t`+strconv.Itoa(i)+`","status":"COMPLETED","conclusion":"SUCCESS","databaseId":`+strconv.Itoa(i)+`}`)
+		}
+		return strings.Join(b, ",")
+	}
+	suite := func(id string, runs string, next bool) string {
+		page := `{"hasNextPage":false}`
+		if next {
+			page = `{"hasNextPage":true,"endCursor":"r1"}`
+		}
+		return `{"id":"` + id + `","status":"COMPLETED","conclusion":"SUCCESS","workflowRun":{"event":"push","workflow":{"name":"ci"}},"checkRuns":{"pageInfo":` + page + `,"nodes":[` + runs + `]}}`
+	}
+	first := `{"pageInfo":{"hasNextPage":true,"endCursor":"s1"},"nodes":[` + suite("S1", green(1, 100), true) + `]}`
+	second := `{"pageInfo":{"hasNextPage":false},"nodes":[` + suite("S2", green(201, 201), false) + `]}`
+	more := `{"data":{"node":{"checkRuns":{"pageInfo":{"hasNextPage":false},"nodes":[` + green(101, 101) +
+		`,{"__typename":"CheckRun","name":"late","status":"COMPLETED","conclusion":"FAILURE","databaseId":102}]}}}}`
+	write := func(name, body string) {
+		if err := os.WriteFile(filepath.Join(bin, name), []byte(body+"\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, q := range []struct{ name, wrap string }{
+		{"tip", `{"data":{"repository":{"ref":{"target":{"oid":"abc","checkSuites":%s,"status":null}}}}}`},
+		{"head", `{"data":{"repository":{"object":{"checkSuites":%s,"status":null}}}}`},
+	} {
+		write(q.name, fmt.Sprintf(q.wrap, first)+"\n"+fmt.Sprintf(q.wrap, second))
+	}
+	write("more", more)
+	script := "#!/bin/sh\nd=" + bin + "\ncase \"$*\" in\n" +
+		"*--paginate*CheckSuite*id=S1*endCursor=r1*) cat $d/more ;;\n" +
+		"*--paginate*ref=refs/heads/main*) cat $d/tip ;;\n" +
+		"*--paginate*oid=abc*) cat $d/head ;;\n" +
+		"*) exit 1 ;;\nesac\n"
+	if err := os.WriteFile(filepath.Join(bin, "gh"), []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
+	g := &github{repo: t.TempDir()}
+	tip, err := g.Tip("main")
+	if err != nil || tip.State != "failure" || !slices.Equal(tip.Failing, []string{"late"}) {
+		t.Errorf("Tip = %+v, %v: want red, for the run past the suite's first page", tip, err)
+	}
+	checks, err := g.ProjectChecks("abc")
+	if err != nil || len(checks) != 103 || checks[101].Name != "late" || checks[102].Name != "t201" {
+		t.Errorf("ProjectChecks = %d checks, %v: want 103, the suite's past its page and the second page's suite", len(checks), err)
 	}
 }
