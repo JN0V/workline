@@ -48,12 +48,13 @@ func TestSetIssueHookSaysABrokenHook(t *testing.T) {
 	}
 }
 
-// A trigger token is workline's by one of the two names it gave one,
-// exactly: a person's token whose name only starts alike is theirs.
+// A trigger token is workline's by its name, exactly: a person's token
+// whose name only starts alike is theirs, and an older engine's name is
+// not read.
 func TestIsTrigger(t *testing.T) {
 	for name, want := range map[string]bool{
 		"workline: the issue webhook":            true,
-		"workline: the issue webhook (ADR-0059)": true,
+		"workline: the issue webhook (ADR-0059)": false,
 		"workline: the issue webhook (staging)":  false,
 		"workline: the issue webhook ":           false,
 		"workline: the issue webhooks":           false,
