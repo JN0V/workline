@@ -528,6 +528,7 @@ repro-waits	engine	internal/line/states/repro.go
 repro-weighed	engine	internal/line/states/repro.go
 state-blocked-quiet	engine	internal/line/states/revisit.go
 state-blocked-seen	engine	internal/line/states/revisit.go
+state-record-old	engine	internal/line/states/record.go
 state-revisit	engine	internal/line/states/revisit.go
 state-wakes-none	engine	internal/line/states/revisit.go
 reconcile-left	engine	internal/line/states/room.go

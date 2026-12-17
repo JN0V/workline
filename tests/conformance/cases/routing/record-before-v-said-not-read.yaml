@@ -1,11 +1,10 @@
-case: routing/blocked-by-machine-read-again
+case: routing/record-before-v-said-not-read
 about: >
-  A block the line made of a tester's run before runs had typed
-  outcomes may be the machine's error (ADR-0063, migration): #37, its
-  tests refused for a patch that did not apply, blocked an hour ago, is
-  read again by the product owner at once, not in a week. #38, blocked
-  as much by a line that types outcomes (its record's version), waits
-  for news as any block.
+  A line record an engine before v0.73.0 wrote has no `v`: it is not
+  read. #37, blocked under such a record, is said, a warning naming it,
+  and decided as an issue with no record: first seen blocked, its record
+  written anew with its version. #38, its record with a version, waits
+  for news as any block, nothing said of its record.
 given:
   repo: tested
   env: {WORKLINE_CLOCK: "2026-11-05T08:00:00Z"}
@@ -27,8 +26,12 @@ run: {route: reconcile, ai: none}
 expect:
   agent-calls: 0
   findings:
-    - {rule: state-revisit, level: info, where: "#37", message: "before runs had typed outcomes"}
+    - {rule: state-record-old, level: warn, where: "#37", message: "from an engine before v0.73.0"}
+    - {rule: state-blocked-seen, level: info, where: "#37"}
     - {rule: state-blocked-quiet, level: info, where: "#38"}
+  no-findings:
+    - {rule: state-revisit, where: "#37"}
+    - {rule: state-record-old, where: "#38"}
   forge:
     issues:
-      - {id: 37, comment-contains: ["\"v\":1"]}
+      - {id: 37, comment-contains: ["\"v\":1", "\"since\":\"2026-11-05T08:00:00Z\""]}

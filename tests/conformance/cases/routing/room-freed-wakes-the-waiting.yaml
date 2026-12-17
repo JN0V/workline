@@ -19,13 +19,13 @@ given:
         labels: ["workline:needs-tests"]
         body: "## Need\n\nI want to divide.\n"
         labeled: {"workline:needs-tests": "2026-11-03T15:47:00Z"}
-        comments: ["**workline's line** waits to start this issue's next step.\n\n<!-- workline:line-record {\"state\":\"\",\"body\":\"\",\"hops\":0,\"waits\":\"ready\"} -->\n<!-- workline:sticky=line/state -->"]
+        comments: ["**workline's line** waits to start this issue's next step.\n\n<!-- workline:line-record {\"v\":1,\"state\":\"\",\"body\":\"\",\"hops\":0,\"waits\":\"ready\"} -->\n<!-- workline:sticky=line/state -->"]
       - id: 6
         title: "Multiply"
         labels: ["workline:needs-tests"]
         body: "## Need\n\nI want to multiply.\n"
         labeled: {"workline:needs-tests": "2026-11-03T15:43:00Z"}
-        comments: ["**workline's line** waits to start this issue's next step.\n\n<!-- workline:line-record {\"state\":\"\",\"body\":\"\",\"hops\":0,\"waits\":\"ready\"} -->\n<!-- workline:sticky=line/state -->"]
+        comments: ["**workline's line** waits to start this issue's next step.\n\n<!-- workline:line-record {\"v\":1,\"state\":\"\",\"body\":\"\",\"hops\":0,\"waits\":\"ready\"} -->\n<!-- workline:sticky=line/state -->"]
 run: {route: issue, target: {issue: 1}, open-merge-request: true, ai: "fake:tester-two-scenarios", input: {reconcile: list, room: "true"}}
 expect:
   status: pass

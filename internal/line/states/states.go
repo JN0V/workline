@@ -196,6 +196,7 @@ func stepOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, o
 		return nil, nil, err
 	}
 	comments := forge.Bodies(notes)
+	oldRecordSaid(res, is.ID, comments)
 	trail, err := b.Trail(is.ID, s.Label)
 	if err != nil {
 		return nil, nil, err
@@ -565,7 +566,7 @@ func runStateStep(res *Result, cfg *routing.Config, f forge.Forge, spec string, 
 			Talk: talkHash(comments), Said: said, Times: times, Idle: idle})
 	}
 	same := st.rec.State == w.State && st.rec.Body == w.Body && st.rec.Labeled == w.Labeled && sameLabels(st.rec, w) // the same input
-	st.write.Record.Errors, st.write.Record.Lost, st.write.Record.Needs = nil, "", nil
+	st.write.Record.Errors, st.write.Record.Needs = nil, nil
 	// blockNow moves the issue to Blocked in this step, said at once.
 	blockNow := func(rule, why string) {
 		var comments []string
@@ -587,7 +588,7 @@ func runStateStep(res *Result, cfg *routing.Config, f forge.Forge, spec string, 
 		// same input, which crosses the same; the product owner asked first.
 		crossed(&st, out, blockNow, sameState(f, cfg, st), cfg, func() { tierLabels(res, f, o.NoApply) })
 	case out.Machine():
-		prev := errorsOf(st.rec)
+		prev := st.rec.Errors
 		if !same {
 			prev = nil
 		}

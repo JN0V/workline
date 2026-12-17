@@ -8,7 +8,7 @@
 # above the one main records at the merge base. A judgement left
 # unlisted is caught by review, not by the test.
 # Written anew, lines no longer written dropped: WORKLINE_INVENTORY=write go test ./tests -run TestPersonVisibleInventory
-# judgements: 48
+# judgements: 47
 question	internal/runner/agent/prompt.go	(package)	" a person's\"}  # too-big: true on a bug the task says is past its size, its tests not yet written: they go first, then its split is asked"
 question	internal/runner/agent/prompt.go	(package)	" this part delivers\", scope: \"the part of the code\", sources: [\"src/file.go\"]}, {title: \"…\", …}], why: \"why it is several needs\"}  # 2 children or more, about 6: past that, why says why each is a need of its own; each its need, validation and scope; too-big: true when the task says the issue is past its size (on even where split is off; a part never split again)"
 question	internal/runner/agent/prompt.go	(package)	"- ask: {issue: 12, questions: \"what its reporter should say\", why: \"why the issue cannot be refined without it\"}"
@@ -81,7 +81,6 @@ judgement	internal/line/states/localreview.go	askSilent	"had no word on either s
 judgement	internal/line/states/localreview.go	localAnswers	"the tester lacks code to answer the objection here, given what it named: "
 judgement	internal/line/states/localreview.go	localAnswers	"the tester lacks code, and that is not said on the Draft: "
 judgement	internal/line/states/outcome.go	retry	"its patch did not apply on %d runs in a row (%s): %s; the line does not compare heads: a person restarts it, worth doing once its tester's Draft or `main` has moved"
-judgement	internal/line/states/outcome.go	retry	"its task is too big for its context (%s): %s"
 question	internal/line/states/repro.go	repro	"The line asks you on #%d, a bug: %s. The delay is a sign, not the verdict: what the issue and its comments say may be enough to rewrite its steps, or its reporter may still answer. "
 question	internal/line/states/repro.go	repro	"it waits no longer: it goes back to refine, where you rewrite its steps to reproduce from what is known"
 question	internal/line/states/repro.go	repro	"its reporter's answer is still worth waiting for: it stays, its tests written again once they answer"

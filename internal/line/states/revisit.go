@@ -124,6 +124,7 @@ func revisit(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, 
 		return nil, nil, err
 	}
 	rec, had := recordIn(comments)
+	oldRecordSaid(res, is.ID, comments)
 	closed, err := closedBlockers(b, is, open)
 	if err != nil {
 		return nil, nil, err
@@ -187,9 +188,6 @@ func revisit(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, 
 	if len(fresh) > 0 {
 		news = append(news, fmt.Sprintf("%s, which it waits on, %s", refs(fresh), wording.Plural(len(fresh), "is closed", "are closed")))
 	}
-	if machineBlocked(rec) {
-		news = append(news, "the line blocked it for a run it read as a verdict, before runs had typed outcomes: it may have been the machine's error")
-	}
 	last := rec.Since
 	if rec.Revisited != "" {
 		last = rec.Revisited
@@ -221,16 +219,6 @@ const (
 	refusedWhy   = "the tester wrote no tests for it in its state "
 	unsettledWhy = "the tester found no test possible, and the product owner's run picked no proof nor rewrote its text"
 )
-
-// machineBlocked says whether the line blocked an issue, in a record from
-// before runs had typed outcomes (V 0), for a tester's run it read as a
-// verdict: a test that did not build, a patch that did not apply, a
-// tester short of code (#1048, #1075, #1047). Read again at once, not in
-// a week (ADR-0063, migration): the record then written has a version,
-// so once.
-func machineBlocked(rec Record) bool {
-	return rec.V == 0 && rec.State == BlockedState && (strings.HasPrefix(rec.Why, refusedWhy) || strings.HasPrefix(rec.Why, unsettledWhy))
-}
 
 // refs names issues: #3, #4 and #5.
 func refs(ids []int) string {

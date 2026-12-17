@@ -18,6 +18,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/record"
@@ -100,10 +101,6 @@ type Record struct {
 	// over for an overlap the line woke it again for, that overlap gone
 	// (#998): once for that comment, never again while it stands.
 	Unheld string `json:"unheld,omitempty"`
-	// Lost: when the developer's run the line woke ended with no verdict
-	// read, its work lost (#953), in a record from before Errors: read as
-	// one machine error of kind run (errorsOf), never written again.
-	Lost string `json:"lost,omitempty"`
 	// Errors: the machine errors of the step's runs on its input
 	// (ADR-0063, §5; outcome.go): run again after a back-off within
 	// ErrorBudget, then a person. Never a hop.
@@ -117,8 +114,7 @@ type Record struct {
 	// them, so the role is never run on that same input again as if anew.
 	Last map[string]LastRun `json:"last-run,omitempty"`
 	// V: the record's version: 1 since runs have typed outcomes; 0, a
-	// record from before, whose block a machine error may have made
-	// (revisit.go).
+	// record from an engine before v0.73.0, not read (oldRecord).
 	V int `json:"v,omitempty"`
 	// Given: in refine, the code the product owner's state named when
 	// the line last woke it, its sources ("-" for none): read again on
@@ -347,8 +343,34 @@ func PersonReady(comments []string) bool {
 	return had && r.Person != "" && r.Person == r.Labeled
 }
 
-// recordIn is the line's record among an issue's comments.
+// recordIn is the line's record among an issue's comments; one from an
+// engine before v0.73.0 is none (oldRecord).
 func recordIn(comments []string) (Record, bool) {
+	if r, had := lastRecord(comments); had && r.V >= recordV {
+		return r, true
+	}
+	return Record{}, false
+}
+
+// oldRecord says whether the line's record among an issue's comments is
+// from an engine before v0.73.0, with no version: not read.
+func oldRecord(comments []string) bool {
+	r, had := lastRecord(comments)
+	return had && r.V < recordV
+}
+
+// oldRecordSaid warns that issue id's record among comments is from an
+// engine before v0.73.0: not read, the issue decided as one with none.
+func oldRecordSaid(res *Result, id int, comments []string) {
+	if oldRecord(comments) {
+		res.Findings = append(res.Findings, verdict.Finding{Rule: "state-record-old", Level: "warn", Where: fmt.Sprintf("#%d", id),
+			Message: "the line's record on it is from an engine before v0.73.0, with no `v`: not read, the issue decided as one with no record"})
+	}
+}
+
+// lastRecord is the last record among an issue's comments, whatever its
+// version.
+func lastRecord(comments []string) (Record, bool) {
 	sticky := forge.Marker("sticky=" + recordKey)
 	for _, c := range slices.Backward(comments) {
 		if !strings.Contains(c, sticky) {

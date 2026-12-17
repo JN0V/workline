@@ -20,7 +20,7 @@ given:
         labels: [workline:blocked, bug]
         body: "## Need\n\nA user exporting rows loses the last one.\n\n## Validation\n\n- **Three rows:** Given three rows, When I export them, Then the file holds three.\n"
         comments:
-          - "**workline's line** blocks this issue.\n\n<!-- workline:line-record {\"state\":\"blocked\",\"body\":\"8a05ec2b42f7\",\"hops\":2,\"from\":\"ready\",\"since\":\"2026-11-01T00:00:00Z\",\"backstop\":1600000,\"spent\":{\"product-owner\":[500000],\"tester\":[500000],\"developer\":[700000]}} -->\n<!-- workline:sticky=line/state -->"
+          - "**workline's line** blocks this issue.\n\n<!-- workline:line-record {\"v\":1,\"state\":\"blocked\",\"body\":\"8a05ec2b42f7\",\"hops\":2,\"from\":\"ready\",\"since\":\"2026-11-01T00:00:00Z\",\"backstop\":1600000,\"spent\":{\"product-owner\":[500000],\"tester\":[500000],\"developer\":[700000]}} -->\n<!-- workline:sticky=line/state -->"
           - "Any news on this one?"
 run: {route: reconcile, ai: "cmd:sh $FIXTURES/agents/costly.sh 1000", then: again}
 expect:

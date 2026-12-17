@@ -18,7 +18,7 @@ given:
         insider: true
         body: "## Need\n\nI want to multiply.\n"
         comments:
-          - "**workline's line** blocks this issue.\n\n<!-- workline:line-record {\"state\":\"blocked\",\"body\":\"8a828a06be19\",\"hops\":9,\"from\":\"ready\",\"why\":\"9 state steps\",\"since\":\"2026-10-30T09:00:00Z\"} -->\n<!-- workline:sticky=line/state -->"
+          - "**workline's line** blocks this issue.\n\n<!-- workline:line-record {\"v\":1,\"state\":\"blocked\",\"body\":\"8a828a06be19\",\"hops\":9,\"from\":\"ready\",\"why\":\"9 state steps\",\"since\":\"2026-10-30T09:00:00Z\"} -->\n<!-- workline:sticky=line/state -->"
           - {body: "The objection was settled in the pull request: the test stays as it is.", author: ann, insider: true}
 run: {route: reconcile, open-merge-request: true, ai: "fake:unblock-three"}
 expect:

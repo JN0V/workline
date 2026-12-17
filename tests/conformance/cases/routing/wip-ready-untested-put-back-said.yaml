@@ -16,7 +16,7 @@ given:
         labels: ["workline:ready"]
         labeled: {"workline:ready": "2026-11-01T09:00:00Z"}
         body: "## Need\n\nI want to add.\n\n## Validation\n\n- **Two and three:** Given the library, When I add 2 and 3, Then I get 5.\n"
-        comments: ["**workline's line** moves this issue to tests, for its tests.\n\n<!-- workline:line-record {\"state\":\"tests\",\"body\":\"0\",\"labeled\":\"2026-10-31T09:00:00Z\",\"hops\":2,\"retest\":\"ready\"} -->\n<!-- workline:sticky=line/state -->"]
+        comments: ["**workline's line** moves this issue to tests, for its tests.\n\n<!-- workline:line-record {\"v\":1,\"state\":\"tests\",\"body\":\"0\",\"labeled\":\"2026-10-31T09:00:00Z\",\"hops\":2,\"retest\":\"ready\"} -->\n<!-- workline:sticky=line/state -->"]
 run: {route: reconcile, open-merge-request: true, ai: "fake:tester-two-scenarios"}
 expect:
   status: pass
