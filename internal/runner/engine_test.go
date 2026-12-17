@@ -5,6 +5,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"unicode/utf8"
 )
 
 func TestAskAgain(t *testing.T) {
@@ -61,13 +62,39 @@ func TestClaimsOneByOneMended(t *testing.T) {
 	}
 }
 
-func TestOverBudgetSummary(t *testing.T) {
-	const head = "the task was over the role's context budget and nobody judged it: a person does"
-	if got := overBudgetSummary(""); got != head {
+func TestInPartsSummary(t *testing.T) {
+	const how = "its task read in 3 parts, past the role's context budget"
+	if got := inPartsSummary("", 3); got != how {
 		t.Errorf("empty: got %q", got)
 	}
-	if got := overBudgetSummary("docs to check"); got != head+" (docs to check)" {
+	if got := inPartsSummary("docs to check", 3); got != "docs to check ("+how+")" {
 		t.Errorf("said: got %q", got)
+	}
+}
+
+// A task is cut on line ends, the first part at most its own size, a line
+// longer than a part on a rune, never through one; every character kept.
+func TestCutInParts(t *testing.T) {
+	text := "ab\ncd\nef\n"
+	got := cutInParts(text, 3, 6)
+	if len(got) != 2 || got[0].text != "ab\n" || got[0].from != 1 || got[0].to != 1 ||
+		got[1].text != "cd\nef\n" || got[1].from != 2 || got[1].to != 3 {
+		t.Fatalf("cut: %+v", got)
+	}
+	long := "x\n" + strings.Repeat("é", 5) + "\n"
+	parts := cutInParts(long, 2, 4)
+	var back strings.Builder
+	for _, p := range parts {
+		if !utf8.ValidString(p.text) || len(p.text) > 4 {
+			t.Errorf("a part through a rune or past its size: %q", p.text)
+		}
+		back.WriteString(p.text)
+	}
+	if back.String() != long || parts[len(parts)-1].to != 2 {
+		t.Errorf("parts %+v do not make the text back", parts)
+	}
+	if cutInParts(text, 0, 6) != nil {
+		t.Error("a first part that holds nothing gives parts")
 	}
 }
 

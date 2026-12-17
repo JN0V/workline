@@ -197,7 +197,7 @@ func TestWriteCodeSaysTheFilesLeftOut(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(runDir, "in"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := sayCuts(runDir, Settings{CodeLinesMax: 1500}, 1500, cuts, left); err != nil {
+	if err := sayCuts(runDir, 1500, cuts, left); err != nil {
 		t.Fatal(err)
 	}
 	want := "the code given to the tester's agent leaves out the files named past the 12 given, none of them shown: `f13.go`"

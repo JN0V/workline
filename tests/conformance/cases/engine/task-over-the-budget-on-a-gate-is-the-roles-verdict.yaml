@@ -1,0 +1,10 @@
+case: engine/task-over-the-budget-on-a-gate-is-the-roles-verdict
+about: "On an event that fails closed — a gate, here a push — a task over the role's context budget is read in parts and judged by the role: its verdict stands, never turned into a person's decision for the task's size."
+given:
+  repo: basic
+run: {role: asks-too-much, event: pre-push, ai: "cmd:sh $FIXTURES/agents/reads-in-parts.sh"}
+expect:
+  status: pass
+  findings: [{rule: read-in-parts}]
+  no-findings: [{rule: prompt-over-budget}, {rule: engine-error}]
+  summary: "its task read in"

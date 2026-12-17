@@ -215,9 +215,9 @@ step 1):
   The tester's wait is an ask it may not use: refused whole, a machine
   error, as a named trace too
   ([#1124](https://github.com/JN0V/workline/issues/1124)).
-  A task over its context budget, the agent not asked, is a named
-  trace alone ([#1017](https://github.com/JN0V/workline/issues/1017)),
-  as is the developer's new test file beside its Scope, alone
+  A task over its context budget, which the engine then reads in
+  parts ([role contract](role-contract.md#past-the-context-budget)), is
+  a named trace alone, as is the developer's new test file beside its Scope, alone
   ([#1061](https://github.com/JN0V/workline/issues/1061)). Asked by the
   developer for files outside the Scope, the product owner's progress
   widens it with them, its own files kept, and readies it.

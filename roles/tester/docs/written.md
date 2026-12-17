@@ -52,10 +52,11 @@ of 700; one sending 601 does not.
 - **Once a run**, on the first answer that reads and holds a test: one
   that could not be read, asked again, leaves the reader to the answer
   that follows; an answer asked again for a refusal is not read again.
-- **Within the context budget**: its task is the tester's and its
+- **Past the context budget**: its task is the tester's and its
   answer, which together may pass the tester's `context.budget` on a
-  large Scope; the tester's task is then cut from its end, where its
-  code lies, the answer kept whole, said in its task where it is cut.
+  large Scope. Nothing is cut then: the reader reads its task in parts
+  and answers once on the whole
+  ([past the context budget](../../../docs/spec/role-contract.md#past-the-context-budget)).
 - **An answer it cannot read**, prose in place of its `- note:` list,
   is never taken for no objection: the reader is asked again once, told
   why (`second-reader/out/feedback.md`), its first answer kept

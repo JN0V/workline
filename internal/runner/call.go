@@ -19,8 +19,14 @@ import (
 // failed for a passing overload (agent.Transient: a 529, a 5xx) is asked
 // again once, after a pause: one burst never leaves a run, or a lens, not
 // done, its failure read as an answer of nothing.
+//
+// A prompt over the role's context budget is read in parts (inParts):
+// the budget sizes a reading, it never refuses one.
 func callAgent(ag agent.Agent, req agent.Request, task, runDir string, res *Result) error {
 	err := callAgentOnce(ag, req, task, runDir, res)
+	if errors.Is(err, agent.ErrOverBudget) && !req.PastBudget {
+		return inParts(ag, req, task, runDir, res, err)
+	}
 	if !errors.Is(err, agent.ErrUnavailable) || !agent.Transient(err) || res.overBudget() {
 		return err // the run's tokens spent: no pause for a call it may not make
 	}

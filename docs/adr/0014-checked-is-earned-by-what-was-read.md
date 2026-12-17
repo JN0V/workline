@@ -52,10 +52,13 @@ the next is built.
   right four times in five, and each lands on a merge request a person
   merges (ADR-0011); the doc it fixes stays suspect for a person.
 - **The damage already done is undone.** Every `checked` moved since
-  adoption — by the bot or by a person — on a doc whose sources could not
-  have been read whole at that commit is put back to `judged` at that
-  commit, in one reviewed commit per repository: the doc shows as suspect
-  again, for a person.
+  adoption — by the bot or by a person — on a doc whose sources were not
+  read whole at that commit is read against them, however large, and put
+  back to `judged` at that commit when found false, in one reviewed
+  commit per repository: the doc shows as suspect again, for a person. A
+  size alone never says a `checked` was not earned.
+  *Amended 2026-12-16: the owner's decision that a size never refuses
+  nor blocks on its own; sources past `whole-chars` are read all the same.*
 - Shipped in a release; projects take it by moving their pinned version.
 
 ### 1. The ground truth and the evaluation, before any new mechanism
