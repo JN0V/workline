@@ -24,7 +24,8 @@ import (
 // reviewer's lens, findings — which inform and are never applied: a part that
 // fails, or answers anything else, is said, and its answer never given back
 // as one; why is written beside it, in/parts/<name>/unanswered, its first
-// word the kind of failure (unavailable, spent, invalid, refused). Without
+// word the kind of failure (unavailable, spent, invalid, refused). A part
+// over the role's context budget is read in parts itself (inParts). Without
 // an agent, no part is asked.
 func askParts(r *role.Role, o Options, ag agent.Agent, runDir string, tasks []string, res *Result) error {
 	if ag == nil {
@@ -84,10 +85,6 @@ func askParts(r *role.Role, o Options, ag agent.Agent, runDir string, tasks []st
 			return err.Error()
 		}
 		switch {
-		case errors.Is(err, agent.ErrOverBudget):
-			// Over the context budget, this part alone: the others may fit.
-			unanswered("over-budget", err.Error())
-			continue
 		case errors.Is(err, agent.ErrUnavailable), errors.Is(err, errTokensSpent), errors.Is(err, errTimeSpent):
 			gone, goneKind = err.Error(), "unavailable"
 			if errors.Is(err, errTokensSpent) || errors.Is(err, errTimeSpent) {

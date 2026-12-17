@@ -1,0 +1,17 @@
+case: routing/asked-again-past-the-budget-whole
+about: >
+  An answer asked again is asked whole past the budget, never refused
+  for its size: a role whose refused answer is asked again (`promote-after`
+  1) has a task of a few lines, well within its context budget of 3,000
+  tokens. Its first answer is refused with a finding of about 4,300
+  characters; asked again with that finding, the prompt is past the
+  budget. That call is made, whole — what the answer needs mended is what
+  the agent needs — and said; never a size crossed, nor a machine error.
+given:
+  repo: basic
+run: {role: refused-past-its-budget, event: schedule, ai: "cmd:cat > /dev/null; echo '[]'"}
+expect:
+  agent-calls: 2
+  findings:
+    - {rule: asked-past-the-budget, level: info, message: "over the role's budget of 3000: asked again whole, with what its first answer needs mended"}
+  no-findings: [{rule: read-in-parts}, {rule: prompt-over-budget-asked-again}]

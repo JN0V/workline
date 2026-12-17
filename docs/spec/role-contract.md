@@ -146,13 +146,11 @@ context:
   skills: []                    # shared skills a run may load, when its pre
                                 # names them (see "Shared skills"); none by default
   budget: 16000                 # tokens, estimated 711 + 0.82 a character
-                                # (agent.Tokens); the engine refuses a larger prompt:
-                                # the agent is not asked, the run goes on without it,
-                                # and says so (`prompt-over-budget`, a part's
-                                # `part-unanswered`), never an engine error; on a
-                                # gate's event the run then ends `human` (a part:
-                                # as the role treats a part not answered); on
-                                # schedule, reported only (ADR-0037)
+                                # (agent.Tokens): the size of one reading, never
+                                # a refusal. A larger prompt is read in parts, one
+                                # answer on the whole (`read-in-parts`, see
+                                # "Past the context budget"); the model's context
+                                # window is the one limit
 
 duties:
   reads: ["**"]                 # paths the role may read (not built: no role
@@ -328,7 +326,9 @@ token), **apply** (trusted, no AI key).
    (`part-unanswered`), never read as an answer, and why is written beside
    its task, `in/parts/<name>/unanswered`, its first word the kind of
    failure (`unavailable`, `spent`, `invalid`, `refused`); a lens proposing
-   anything but findings is refused besides (`intention-refused`). An answer
+   anything but findings is refused besides (`intention-refused`). A part
+   past the role's context budget is read in parts itself
+   ([Past the context budget](#past-the-context-budget)). An answer
    that reads not at all is asked for again once, as the main question's
    (step 3), when the role asks again at all (`promote-after`): the call
    counted like any other, said (`part-asked-again`), the answer not read
@@ -388,9 +388,7 @@ token), **apply** (trusted, no AI key).
    made ([#761](https://github.com/JN0V/workline/issues/761)). The answer
    not read is kept as `out/unread-answer.txt`; `post` is told why it did
    not read, `WORKLINE_AGENT_UNREAD`; why the engine refused the answer's
-   proposals whole, `WORKLINE_AGENT_REFUSED`; why the agent was not asked,
-   its prompt over the role's context budget, `WORKLINE_AGENT_OVER_BUDGET`
-   ([#1017](https://github.com/JN0V/workline/issues/1017)); else, the
+   proposals whole, `WORKLINE_AGENT_REFUSED`; else, the
    agent asked and its answer read, `WORKLINE_AGENT_ANSWERED=true`: what
    it holds, or lacks, is the agent's word.
    A block whose verdict says `again: true`, one the answer can mend
@@ -406,8 +404,10 @@ token), **apply** (trusted, no AI key).
    reads it (a patch by its files, one with an empty content dropping
    its file, a covers entry by its scenario, any other proposal added),
    `out/delta` naming that answer meanwhile;
-   such a re-ask is never refused for the context budget, which measured
-   the first call's input.
+   such a re-ask is never measured against the context budget, which
+   measured the first call's input. Any other re-ask past the budget is
+   asked whole, its first reading kept when it was read in parts
+   (`asked-past-the-budget`).
    An item holding several keys where one kind goes, or none, is refused
    so too, the keys named: several kinds, an item each; a key no kind is
    named by, the role's kind whose shape holds it, under which it goes (a
@@ -619,6 +619,42 @@ token), **apply** (trusted, no AI key).
    answer; out of one, a call that stopped before it wrote its answer is
    an answer unread, its cap said, asked again once
    ([#1194](https://github.com/JN0V/workline/issues/1194)).
+
+### Past the context budget
+
+`context.budget` is the size of one reading, never a refusal: a prompt
+over it is read in parts (`internal/runner/inparts.go`). The model's
+context window is the one limit.
+
+- **Cut on line ends**: part 1, about half of what the budget leaves the
+  task once the rest of the prompt is in, is kept whole for the call
+  that answers; each other part takes up to what the budget leaves.
+- **Each other part asked apart**, read-only, on the tier
+  `model.tasks.part` names, answering `note`s alone: what it holds that
+  bears on the answer. It runs in the call's `reading/part-<n>-of-<N>/`.
+- **One answer on the whole**: the role's agent reads part 1 whole and
+  the notes on the others, told it read in parts, and answers what the
+  task asks. What it read is kept in `out/task-in-parts.md`;
+  `in/task.md` stays as `pre` wrote it.
+- **Said**: `read-in-parts` (info); the run's summary adds "its task
+  read in N parts". Its verdict is the role's, on a gate as on
+  schedule: never turned `human`, never a size crossing
+  ([routing](routing.md)).
+- **A part whose notes do not read** is said (`part-unanswered`), and
+  the answer is told to weigh what it may hold.
+- **A part past the model's context window** is not read
+  (`part-past-window`, warn). The answering call is told which part and
+  judges what to do, its reason said: read it in smaller pieces, or from
+  the repository, when it has the tools; answer naming what it left; or
+  ask a person, saying why only a person can.
+- **Asked whole**, past the budget, the window its one limit
+  (`asked-past-the-budget`): an answer asked again with what it needs
+  mended (with part 1 and the notes when it was read in parts); a budget
+  the rest of the prompt fills alone, so no part would fit.
+- **The agent gone, the run's tokens or time spent** on a part: the
+  parts left are not asked, as for any call.
+- **A part of a question** ([In parts](#one-run), a lens, a
+  documentalist's part) past the budget is read in parts the same way.
 
 ### When apply stops half-way
 

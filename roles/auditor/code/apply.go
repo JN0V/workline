@@ -82,7 +82,7 @@ func Apply(file, repo string, f forge.Forge) *Result {
 	}
 	falseOnes, standing, moved := []Read{}, []Read{}, []Read{}
 	for _, r := range res.Reads {
-		if r.Verdict != "false" && r.Verdict != "unearned" {
+		if r.Verdict != "false" {
 			continue
 		}
 		falseOnes = append(falseOnes, r)
@@ -520,7 +520,9 @@ func docLines(r Read) string {
 			fmt.Fprintf(&b, "  - %q — %s\n", p.Passage, p.Why)
 		}
 	case "unearned":
-		fmt.Fprintf(&b, "- **%s**, unearned: %s\n", r.Doc, r.Why)
+		// Said by a sample drawn before a size stopped saying so: listed,
+		// never acted on (ADR-0014, amended).
+		fmt.Fprintf(&b, "- **%s**, said unearned by a sample drawn on an earlier version, on the size of its sources alone: a size no longer says a `checked` was not earned, so nothing is put back; a later sample reads it against its sources\n", r.Doc)
 	case "not-read":
 		fmt.Fprintf(&b, "- **%s**, not read: %s\n", r.Doc, r.Why)
 	}

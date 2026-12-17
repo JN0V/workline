@@ -1,0 +1,18 @@
+case: documentalist/condense-gives-a-doc-past-the-budget
+about: "When gardening, the doc most over its budget is given to the agent to split however large it is: its task past the role's context budget is read in parts by the engine, and the agent answers once on the whole. workline's docs/spec/backlog-acts.md, 58,000 characters, was once left to a person for its size alone (2026-10-07)."
+given:
+  repo: untidy
+  setup:
+    - "git rm -q docs/faq.md && git commit -qm 'docs: drop the faq'"
+    - "printf '# A long doc\\n\\n' > docs/a-long.md && for i in $(seq 1 1200); do echo \"Line $i of a doc far over its budget, too long to give whole.\"; done >> docs/a-long.md && git add docs/a-long.md && git commit -qm 'docs: a long doc'"
+# A command agent: its prompt is built, and measured against the budget.
+run: {role: documentalist, event: schedule, ai: "cmd:sh $FIXTURES/agents/reads-in-parts.sh"}
+expect:
+  status: pass
+  agent-calls: 6   # its other parts, then the answer on the whole
+  findings: [{rule: read-in-parts, level: info}, {rule: doc-too-long, where: docs/a-long.md}]
+  no-findings: [{rule: too-large-to-split}, {rule: engine-error}]
+  notes: ["read in parts: one answer on the whole task"]
+  run-files:
+    in/split.yaml: {contains: "docs/a-long.md"}
+    in/task.md: {contains: ["docs/a-long.md is over its budget", "Line 1200 of a doc far over its budget"]}

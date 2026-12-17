@@ -226,8 +226,8 @@ Cases in `tests/conformance/cases/tester/`:
   of 700 where the scenario says 600, a test sending 900 bytes); naming
   one, the tester answers once more, that answer the Draft, no third
   round; it reads only, no edit, no command; with no agent, none
-  ([how](written.md#a-second-reader)); its task cut to the context
-  budget on a large Scope; its answer in prose, unread, asked again
+  ([how](written.md#a-second-reader)); its task read in parts past the
+  context budget on a large Scope, never cut; its answer in prose, unread, asked again
   once, then said: a reader not read is never silent. On 15 replayed issues, 17, 17 and
   17 of 22 scenarios proved in three runs, against 12, 14 and 13, at
   ×1.9 the tokens and ×2.0 the agent's time

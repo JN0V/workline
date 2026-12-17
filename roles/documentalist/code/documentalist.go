@@ -69,10 +69,9 @@ type Settings struct {
 	// doc names in its sources is reported.
 	Documented []string `json:"documented"`
 	// JudgeInParts judges a doc whose sources do not fit a task in parts,
-	// instead of leaving it to a person (ADR-0009); PartsMax caps the parts
-	// of one doc, PartsMaxPerRun those asked in one run.
+	// instead of leaving it to a person (ADR-0009), in as many parts as it
+	// needs; PartsMaxPerRun paces the parts asked in one run.
 	JudgeInParts   bool `json:"judge-in-parts"`
-	PartsMax       int  `json:"parts-max"`
 	PartsMaxPerRun int  `json:"parts-max-per-run"`
 	// PartsMoveChecked moves the `checked` of a doc judged in parts when
 	// they found nothing wrong and every line stating something is
@@ -97,8 +96,9 @@ type Settings struct {
 		Pattern string   `json:"pattern"`
 		Files   []string `json:"files"`
 	} `json:"versions"`
-	// WholeChars caps the characters a doc's sources may take to be judged
-	// whole; past it, a person judges the doc, or it is judged in parts.
+	// WholeChars is the characters a doc's sources may take to be judged
+	// whole; past it, the doc is judged in parts, or by a person when the
+	// project turned parts off.
 	WholeChars int `json:"whole-chars"`
 	// Sample: who reads the weekly sample of the docs vouched for
 	// (ADR-0014, step 4; workline sample).
@@ -705,6 +705,10 @@ func (r readScope) String() string {
 	return "read: " + read + "; not read: " + strings.Join(r.NotRead, ", ")
 }
 
+// readInParts is said of a doc whose sources were given whole in a task
+// the engine read in parts: never "nothing found wrong" of the whole.
+const readInParts = "read: its sources, in a task read in parts past the role's context budget; not read: the doc against all its sources in one call"
+
 // readUnrecorded is said of a doc not given whole when the run did not
 // record what it gave: never "nothing found wrong" of the rest.
 const readUnrecorded = "read: only part of its sources, not recorded by this run; not read: the rest"
@@ -738,10 +742,13 @@ func (sd *suspectDoc) evidenceFor(dir, checked, rev, path, anchor string) string
 	return e
 }
 
-// taskMaxChars keeps the task inside the role's context budget (48000
-// tokens, about 57000 characters at agent.Tokens' ratio, facets included).
-// Docs left out stay suspect, and are judged by a person or by a later run.
-const taskMaxChars = 40000
+// readingChars is what one reading holds within the role's context budget
+// (48000 tokens, about 57000 characters at agent.Tokens' ratio, facets
+// included). It sizes a reading — a part of a doc judged in parts, a doc
+// read where it lies, the docs one task puts together — and refuses no
+// doc: one alone past it is given all the same, the engine reading its
+// task in parts.
+const readingChars = 40000
 
 // Pre finds suspect and pending docs, runs the hygiene checks, and writes the
 // suspect docs into task.md for the agent to judge. It exits 3 when a source
@@ -857,9 +864,6 @@ func newPreRun(runDir, repo string) (*preRun, error) {
 	if err := useVersions(s); err != nil {
 		return nil, err
 	}
-	if err := checkWholeChars(s); err != nil {
-		return nil, err
-	}
 	tree, err := loadTree(repo, s.Docs)
 	if err != nil {
 		return nil, err
@@ -911,7 +915,32 @@ func newPreRun(runDir, repo string) (*preRun, error) {
 	for _, d := range docs {
 		r.byPath[d.Path] = d
 	}
-	return r, nil
+	gone, err := goneSaid(runDir)
+	r.findings = append(r.findings, gone...)
+	return r, err
+}
+
+// goneSettings are the settings the documentalist no longer reads, each
+// with why: a project still setting one is told, never silently ignored.
+var goneSettings = map[string]string{
+	"parts-max": "a doc judged in parts takes the parts it needs; parts-max-per-run paces the parts of a run",
+}
+
+// goneSaid is a warning for each setting of goneSettings the project
+// still sets.
+func goneSaid(runDir string) ([]verdict.Finding, error) {
+	var set map[string]any
+	if err := jsonfile.Read(filepath.Join(runDir, "in", "settings.json"), &set); err != nil {
+		return nil, err
+	}
+	var out []verdict.Finding
+	for _, name := range slices.Sorted(maps.Keys(goneSettings)) {
+		if _, ok := set[name]; ok {
+			out = append(out, verdict.Finding{Rule: "setting-gone", Level: "warn",
+				Message: name + " is no longer read: " + goneSettings[name] + "; take it off the project's settings"})
+		}
+	}
+	return out, nil
 }
 
 // findSuspects finds each doc one of whose own sources changed since it was
@@ -1437,7 +1466,7 @@ func (r *preRun) inPartsTask(docs map[string]*suspectDoc) error {
 		}
 	}
 	if !r.partsNow {
-		return leftForGardening(docs, r.repo, r.s, &r.findings)
+		return leftForGardening(docs, r.repo, r.s)
 	}
 	if r.task != "" {
 		return nil
@@ -1588,11 +1617,9 @@ func (r *preRun) askRewrite() error {
 			if r.rewriteWaits(c.key(), c.resolves) {
 				continue
 			}
+			// However large the doc, its task is given: past the role's
+			// context budget, the engine reads it in parts.
 			t := writeSplitTask(c, problems, tree, s.Budgets)
-			if len(t) > taskChars(s) {
-				r.findings = append(r.findings, tooLargeToRewrite("split", c.Doc, len(t), taskChars(s)))
-				continue
-			}
 			if !r.asksNothing() && r.then == "" {
 				r.next = "budget" // a doc over its budget, whatever task answers it
 				break
@@ -1715,7 +1742,7 @@ func (r *preRun) leaveForNextRound() error {
 		}
 	}
 	r.findings = slices.DeleteFunc(r.findings, func(f verdict.Finding) bool {
-		return f.Rule == "" || r.then != "" && !slices.Contains(readerShown, f.Rule) && f.Rule != "too-large-to-read" && f.Rule != "reader-declined-unread"
+		return f.Rule == "" || r.then != "" && !slices.Contains(readerShown, f.Rule) && f.Rule != "reader-declined-unread"
 	})
 	said.keepUndecided()
 	if err := said.write(runDir); err != nil {
@@ -1867,7 +1894,7 @@ func docTask(header string, suspects map[string]*suspectDoc, s Settings, pl *pla
 		// A doc too long to share a task with its sources is read where it
 		// lies by an agent that reads, never left to a person for its length.
 		shown := len(numberedDoc(p, string(content)))
-		byName := agent.ReadsFiles(os.Getenv("WORKLINE_AI")) && shown > taskMaxChars*3/4 &&
+		byName := agent.ReadsFiles(os.Getenv("WORKLINE_AI")) && shown > readingChars*3/4 &&
 			(sd.tooLarge || len(header)+shown+len(strings.Join(sd.evidence, "\n")) > taskChars(s))
 		if sd.tooLarge && !byName || sd.note != "" {
 			continue // a person judges it, or it is judged in parts
@@ -1940,11 +1967,11 @@ func docTask(header string, suspects map[string]*suspectDoc, s Settings, pl *pla
 			}
 			entry.WriteString("```\n\n")
 		}
-		if len(header)+entry.Len() > taskChars(s) {
-			sd.tooLarge = true
-			continue
-		}
-		if b.Len()+entry.Len() > taskChars(s) {
+		// One reading a task (ADR-0014): a doc that would take the task past
+		// what a reading holds waits for the next round, never cut from its
+		// sources by the engine's parts. A doc alone past it is given still:
+		// the engine reads it in parts, and Post then moves no `checked`.
+		if len(judged) > 0 && b.Len()+entry.Len() > taskChars(s) {
 			break
 		}
 		b.WriteString(entry.String())
@@ -1989,6 +2016,17 @@ func Post(runDir, repo string) int {
 			whole[p] = true
 		}
 	}
+	// The engine read the task in parts, past the role's context budget:
+	// no one call read a doc against all its sources, so `checked` moves
+	// for none (ADR-0014). Such a doc stays in whole, false: its sources
+	// were given whole, in a task read in parts.
+	_, err = os.Stat(filepath.Join(runDir, "out", "task-in-parts.md"))
+	taskInParts := err == nil
+	if taskInParts {
+		for p := range whole {
+			whole[p] = false
+		}
+	}
 	// What the others were given, and not given: "nothing found wrong" is
 	// said of what was read, never of the rest (#120).
 	notWhole := map[string]readScope{}
@@ -1998,8 +2036,10 @@ func Post(runDir, repo string) int {
 		}
 	}
 	readOf := func(p string) string {
-		if whole[p] {
+		if given, ok := whole[p]; given {
 			return ""
+		} else if ok {
+			return readInParts
 		}
 		if r, ok := notWhole[p]; ok {
 			return r.String()
@@ -2013,9 +2053,6 @@ func Post(runDir, repo string) int {
 	useRecords(s)
 	useLanguage(s)
 	if err := useVersions(s); err != nil {
-		return fail(err)
-	}
-	if err := checkWholeChars(s); err != nil {
 		return fail(err)
 	}
 	fallback, err := intent.Read(filepath.Join(runDir, "in", "fallback.yaml"))
@@ -2043,8 +2080,9 @@ func Post(runDir, repo string) int {
 		}
 	}
 	patched, partly := map[string]bool{}, map[string]bool{}
-	resolved := map[string]bool{} // "rule where" of budget problems a split patch resolves
-	var mergedPair []string       // the two docs a duplicates patch merged
+	resolved := map[string]bool{}    // "rule where" of budget problems a split patch resolves
+	stillOver := map[string]string{} // those it was for and leaves standing, as they stand once it is applied
+	var mergedPair []string          // the two docs a duplicates patch merged
 	// A task moving text between docs judges the agent's patches as git
 	// applies them, their hunks placed by the engine (placedPatches), and
 	// the engine applies them so once none is refused (#592).
@@ -2065,11 +2103,16 @@ func Post(runDir, repo string) int {
 		if err != nil {
 			return fail(err)
 		}
-		if refused, err = judgeSplit(repo, s, &c, placedIn, fallback); err != nil {
+		var standing map[string]string
+		if refused, standing, err = judgeSplit(repo, s, &c, placedIn, fallback); err != nil {
 			return fail(err)
 		}
 		for _, k := range c.Keys {
-			resolved[k] = len(refused) == 0 && proposedPatch(intents, fallback)
+			_, stands := standing[k]
+			resolved[k] = len(refused) == 0 && proposedPatch(intents, fallback) && !stands
+		}
+		for k, now := range standing {
+			stillOver[k] = now
 		}
 	} else if data, err := os.ReadFile(filepath.Join(runDir, "in", "reader.yaml")); err == nil {
 		// The pages read for their reader: what the agent answers never
@@ -2232,6 +2275,9 @@ func Post(runDir, repo string) int {
 		}
 		if judgedFix.countFixed(f) {
 			f.Message += " (fixed in this run)"
+		}
+		if now, ok := stillOver[f.Rule+" "+f.Where]; ok {
+			f.Message += "\n(split in this run, as the agent judged it; once applied, still: " + now + "; the next gardening asks again)"
 		}
 		switch {
 		case f.Level == "block" && informs() && notRun[f.Rule]:

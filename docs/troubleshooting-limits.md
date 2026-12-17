@@ -24,11 +24,21 @@ Part of [troubleshooting](troubleshooting.md).
   it, if any. An agent that reads files (`claude`) may read the files
   left out itself; when the agent could not, the line says its judgement
   did not see the rest.
+- "Its task read in N parts" in the summary: the task passed the
+  role's context budget, so the agent read it in parts and answered
+  once on the whole. Nothing is refused for it; a smaller task costs
+  fewer calls. Each part spends about one context budget of tokens: a
+  task in more parts than the role's `ai-max-tokens` holds stops at that
+  cap, as `size-crossed` below says.
+- `part-past-window` (a warning): a part of the task is past the
+  model's context window, so it was not read. The agent's answer says
+  what it chose: read it in pieces, answer without it, naming it, or ask
+  you. A smaller task, or a model with a larger window, avoids it.
 ## An issue too big
 
-- `size-crossed`: a role's run on an issue was too big for it: its task
-  over the context budget, or its token cap reached; a cut alone is not
-  one. Never run again on the same input: the issue goes to
+- `size-crossed`: a role's run on an issue was too big for it: it
+  blocked at its token cap (`ai-max-tokens`). A task past the context
+  budget is read in parts, never one; a cut alone is not one either. Never run again on the same input: the issue goes to
   Blocked, and the product owner reads it at once, to narrow its Scope,
   grant it `workline:size/large`, or leave it to you
   ([routing](spec/routing.md#the-line-of-states)).

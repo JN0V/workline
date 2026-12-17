@@ -1,0 +1,27 @@
+case: routing/size-product-owner-at-its-cap-not-blocked
+about: >
+  The product owner's own run at its token cap is no size to hand a
+  person: refining #9, its agent spends 4,700 tokens, past its
+  ai-max-tokens of 1,000, and its answer does not read. Its run passes
+  having decided nothing: the cap is said, #9 stays in refine and waits,
+  never moved to Blocked for a person on the count alone.
+given:
+  repo: backlog
+  config:
+    roles:
+      product-owner: {settings: {ai-max-tokens: 1000}}
+    routing: {events: {issue: [product-owner]}}
+  forge:
+    issues:
+      - {id: 9, title: "Huge", body: "Rows lost in `src/huge.go`.", labels: ["workline:to-refine"], author: ann, insider: true}
+run: {route: reconcile, open-merge-request: true, ai: 'cmd:cat > /dev/null; printf "tokens-in: 4500\ntokens-out: 200\n" > "$WORKLINE_CALL"; echo "not: [read"', then: again}
+expect:
+  agent-calls: 1
+  findings:
+    - {rule: ai-max-tokens, level: warn, message: "4700 tokens spent, the run allows 1000"}
+  no-findings: [{rule: size-crossed-own}, {rule: size-crossed}, {rule: state-revisit}]
+  forge:
+    issues:
+      - id: 9
+        labels: ["workline:to-refine"]
+        comment-lacks: ["too big for its context"]

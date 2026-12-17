@@ -32,11 +32,10 @@ import (
 // sees every line stating something supported (vouchFor, #482); a fix
 // never moves it: the agent fixing saw only the parts' excerpts.
 
-// Defaults, when the project sets none.
-const (
-	partsMaxDefault       = 8  // parts a doc may take; past it, its sources are too wide
-	partsMaxPerRunDefault = 16 // parts asked in one run; the other docs wait for the next
-)
+// partsMaxPerRunDefault paces the parts asked in one run, when the project
+// sets none: the other docs wait for the next. A doc takes as many parts as
+// its sources need; one needing more than a run asks is asked alone, first.
+const partsMaxPerRunDefault = 16
 
 // partFile is the share of a source file one part holds: lines from to to.
 type partFile struct {
@@ -135,40 +134,28 @@ them is refused.
 // nothing changed).
 const partsFixAsked = "what they found wrong goes to the fix in this run"
 
-// tooWide is the finding of a doc whose sources would take more than
-// parts-max parts, and tooWideNote what its suspect finding says.
-func tooWide(doc string, parts, max int) verdict.Finding {
-	return verdict.Finding{Rule: "sources-too-wide", Where: doc,
-		Message: fmt.Sprintf("judging it in parts would take %d parts, past parts-max (%d): its sources name more than a doc can be judged against; narrow them to the files it describes, or split the doc", parts, max)}
-}
-
-const tooWideNote = "(too large to be judged whole, and its sources too wide to be judged in parts: " + personJudges + ")"
-
 // partsLater is what a doc too large to be judged whole says on a merge
 // request: it waits for the next gardening, which judges it in parts.
 const partsLater = "(too large to be judged whole: left for the next gardening, which judges it in parts)"
 
 // leftForGardening says, on any run but gardening, what becomes of each doc
 // too large to be judged whole (#458): left for the next gardening, which
-// judges it in parts, or, past parts-max, for a person, as gardening would
-// say. No part is asked: judged on each merge request touching its sources,
-// such a doc cost 6 or 7 calls a merge request, and as many again on the next.
-func leftForGardening(docs map[string]*suspectDoc, repo string, s Settings, findings *[]verdict.Finding) error {
-	partsMax := orInt(s.PartsMax, partsMaxDefault)
+// judges it in as many parts as it needs, or for a person when no part
+// could judge it, as gardening would say. No part is asked: judged on each
+// merge request touching its sources, such a doc cost 6 or 7 calls a merge
+// request, and as many again on the next.
+func leftForGardening(docs map[string]*suspectDoc, repo string, s Settings) error {
 	for _, p := range slices.Sorted(maps.Keys(docs)) {
 		sd := docs[p]
 		if !sd.tooLarge || sd.note != "" {
 			continue
 		}
-		plans, why, err := planParts(sd.doc, repo, s.PartChars)
+		_, why, err := planParts(sd.doc, repo, s.PartChars)
 		switch {
 		case err != nil:
 			return err
 		case why != "":
 			sd.note = why
-		case len(plans) > partsMax:
-			*findings = append(*findings, tooWide(sd.doc.Path, len(plans), partsMax))
-			sd.note = tooWideNote
 		default:
 			sd.note = partsLater
 		}
@@ -185,7 +172,7 @@ func leftForGardening(docs map[string]*suspectDoc, repo string, s Settings, find
 // doc's finding says what became of it (sd.note).
 func partsFor(runDir, repo string, cands []*suspectDoc, s Settings, total *int, findings *[]verdict.Finding) (task string, judged map[string]map[string]string, fallback []intent.Intention, inParts, vouched map[string]string, err error) {
 	answered := os.Getenv("WORKLINE_PARTS") == "answered"
-	partsMax, perRun := orInt(s.PartsMax, partsMaxDefault), orInt(s.PartsMaxPerRun, partsMaxPerRunDefault)
+	perRun := orInt(s.PartsMaxPerRun, partsMaxPerRunDefault)
 	head, err := gitcmd.Trimmed(repo, "rev-parse", "HEAD")
 	if err != nil {
 		return "", nil, nil, nil, nil, err
@@ -213,11 +200,10 @@ func partsFor(runDir, repo string, cands []*suspectDoc, s Settings, total *int, 
 		case why != "":
 			sd.note = why
 			continue
-		case len(plans) > partsMax:
-			*findings = append(*findings, tooWide(sd.doc.Path, len(plans), partsMax))
-			sd.note = tooWideNote
-			continue
-		case *total+len(plans) > perRun:
+		case *total > 0 && *total+len(plans) > perRun:
+			// The run's pace: the doc waits for a later round. One needing
+			// more parts than a run asks is asked first, alone, in all of
+			// them: a doc is never too wide to be judged.
 			sd.deferred = true
 			sd.note = fmt.Sprintf("(to be judged in parts, %d parts, in a later round: past parts-max-per-run, %d)", len(plans), perRun)
 			continue
@@ -313,11 +299,7 @@ func partsFor(runDir, repo string, cands []*suspectDoc, s Settings, total *int, 
 			sd.note = "(" + summary + ", nothing found wrong. `checked` stays: " + why + ". It is not put before an agent again until one of them changes; a person reads it whole, then moves `checked`)"
 		case entry == "":
 			sd.note = "(" + summary + ", nothing found wrong. `checked` stays: nobody read it whole against its sources. It is not put before an agent again until one of them changes; a person reads it whole, then moves `checked`)"
-		case fixes.Len()+len(entry)+len(fixTaskHeader)+len(citeTask)+len(reading()) > taskMaxChars:
-			sd.deferred = true
-			sd.note = "(" + summary + "; what they found wrong does not fit this round's fix: judged in parts again in a later round)"
-			continue
-		default:
+		default: // however much they found, the fix asks it all: past the budget, the engine reads it in parts
 			fixes.WriteString(entry)
 			judged[sd.doc.Path] = map[string]string{"": head}
 			found[sd.doc.Path] = verdictOf.foundSaid(string(content))
@@ -420,17 +402,16 @@ func rangeText(r lineRange) string {
 }
 
 // partsRoom is the room a part leaves for a doc's sources, or why the doc
-// cannot be judged in parts whatever its sources hold: too long itself, or
-// sources in another repository.
+// cannot be judged in parts whatever its sources hold: sources in another
+// repository. A doc too long itself to leave a part much room still gets a
+// quarter of a reading for its sources: such a part is past the role's
+// context budget, and the engine reads it in parts.
 func partsRoom(d *docmark.Doc, repo string) (room int, why string, err error) {
 	content, err := os.ReadFile(filepath.Join(repo, d.Path))
 	if err != nil {
 		return 0, "", err
 	}
-	room = taskMaxChars - len(partsTaskHeader) - (len(partsSupportedWhole) - len(partsSupported)) - len(numberedDoc(d.Path, string(content)))
-	if room < taskMaxChars/4 {
-		return 0, "(too large to be judged whole, and too long itself to be judged in parts: it leaves less than a quarter of a task for its sources; split it first, or " + personJudges + ")", nil
-	}
+	room = max(readingChars/4, readingChars-len(partsTaskHeader)-(len(partsSupportedWhole)-len(partsSupported))-len(numberedDoc(d.Path, string(content))))
 	for _, src := range d.Sources {
 		if name, _, _ := splitSource(src); name != "" {
 			return 0, "(too large to be judged whole; its sources in another repository are not judged in parts yet: " + personJudges + ")", nil
@@ -1319,11 +1300,10 @@ func vouched(content, at string) (string, bool) {
 // them does (#462). Judged on that change alone, its other claims go unread,
 // and its `judged` keeps them so until a source changes: on DomoticsCore,
 // five claims outside every diff were false. A doc judged in parts since
-// its sources last changed waits, as any; one no part could judge — too
-// long itself, a source in another repository, past parts-max, no code
-// among its sources — is judged on what changed, as before.
+// its sources last changed waits, as any; one no part could judge — a
+// source in another repository, no code among its sources — is judged on
+// what changed, as before.
 func restInParts(docs map[string]*suspectDoc, repo string, s Settings) error {
-	partsMax := orInt(s.PartsMax, partsMaxDefault)
 	for _, p := range slices.Sorted(maps.Keys(docs)) {
 		sd := docs[p]
 		if !sd.overWhole || sd.tooLarge || sd.note != "" || held(sd.doc, sd.doc.JudgedInParts, repo) {
@@ -1333,7 +1313,7 @@ func restInParts(docs map[string]*suspectDoc, repo string, s Settings) error {
 		if err != nil {
 			return err
 		}
-		if why != "" || len(plans) == 0 || len(plans) > partsMax {
+		if why != "" || len(plans) == 0 {
 			continue
 		}
 		sd.tooLarge, sd.rest, sd.evidence, sd.read = true, true, nil, nil
