@@ -459,7 +459,8 @@ in the same run:
 - **An estimate wrong**: `refine` its Scope with the new estimate,
   its number alone: its pull request goes on as it is, where any other
   word changed is a change the developer's next round brings to the
-  code. Or `split` it. Then `weigh` with `go: true`.
+  code. Or `split` it, where the project turns `split` on. Then
+  `weigh` with `go: true`.
 - **A person**: `person: true` when your answer would change its Need
   or its Validation, or the role's guess and yours still disagree.
 

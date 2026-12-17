@@ -1,0 +1,20 @@
+# The product owner asked whether #3, far past its Scope's estimate, was
+# misread or misestimated: the estimate was wrong, two needs in one; it
+# splits #3 in two, and the pull request goes on.
+- split:
+    issue: 3
+    into:
+      - title: "Multiply two numbers with mul"
+        need: "I want to multiply two numbers."
+        verification: "A test multiplies 2 by 3 and reads 6."
+        validation: "The maintainer runs mul 2 3."
+        scope: "- `lib.sh`: a `mul` function beside `add`, about 2 lines."
+        sources: [lib.sh]
+      - title: "Square, cube, twice and thrice a number"
+        need: "I want the helpers the Validation names, each from mul or add."
+        verification: "A test reads square 3, cube 2, twice 4 and thrice 2."
+        validation: "The maintainer runs each helper once."
+        scope: "- `lib.sh`: `square`, `cube`, `twice` and `thrice` beside `mul`, about 4 lines."
+        sources: [lib.sh]
+    why: "The estimate counted mul alone; its helpers are another need."
+- weigh: {issue: 3, go: true, why: "the estimate was wrong: two needs, split in two."}

@@ -1,0 +1,42 @@
+case: routing/count-far-past-misestimate-split
+about: >
+  A misestimate, split: the product owner, asked on #3's count far past,
+  finds two needs in one, the estimate counting the first alone. In a
+  project that turns `split` on (it is off unless set), it splits #3 in
+  the same run, each part with its own estimate, and answers that the
+  pull request goes on: the answer kept for the line to say on it. Where
+  `split` stays off, the product owner's prompt leaves it the new
+  estimate.
+given:
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git checkout -q -b workline/developer/3 && git push -q origin main workline/developer/3 && git checkout -q main"
+  config:
+    routing: {events: {issue: [product-owner, developer]}}
+    roles: {product-owner: {settings: {acts: {split: {mode: act}}}}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        author: ann
+        insider: true
+        labels: ["workline:developing"]
+        body: "## Need\n\nI want to multiply.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`, about 2 lines.\n"
+        comments: ["<!-- workline:line-record {\"state\":\"ready\",\"body\":\"0\",\"hops\":1,\"v\":1,\"count\":{\"name\":\"estimate\",\"unit\":\"non-test lines\",\"count\":2,\"value\":5,\"far\":2,\"set-by\":\"the product owner, in the issue's Scope\",\"why\":\"The estimate was wrong, I think: mul alone is one line, but the Validation asks for squares and cubes too.\"}} -->\n<!-- workline:sticky=line/state -->"]
+    merge-requests:
+      - {id: 2, branch: workline/developer/3, title: "feat: multiply two numbers", body: "Closes #3"}
+run: {route: issue, target: {issue: 3}, open-merge-request: true, ai: "fake:weigh-count-split"}
+expect:
+  status: pass
+  agent-calls: 1
+  findings:
+    - {rule: state-weigh, level: info, where: "#3", message: "estimate: 5 non-test lines, far past about 2 (over 2 times it); set by the product owner, in the issue's Scope"}
+    - {rule: done, level: info, where: "#3", message: "Split #3 into 2 issues: \"Multiply two numbers with mul\", \"Square, cube, twice and thrice a number\". The estimate counted mul alone; its helpers are another need."}
+    - {rule: state-weighed, level: info, where: "#3", message: "the product owner weighed it: it goes on, the estimate was wrong: two needs, split in two"}
+  forge:
+    issues:
+      - id: 3
+        labels: ["workline:developing"]
+        comment-contains: ['"weigh":{"key":"count:estimate:2"', '"answer":"go"']
+      - {id: 4, title: "Multiply two numbers with mul", labels: [workline:to-refine, workline:draft], body-contains: ["Part of #3.", "about 2 lines"]}
+      - {id: 5, title: "Square, cube, twice and thrice a number", labels: [workline:to-refine, workline:draft], body-contains: ["Part of #3.", "about 4 lines"]}
