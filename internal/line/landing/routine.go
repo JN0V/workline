@@ -525,8 +525,13 @@ func ownNote(notes []forge.Note, key, app string, local bool) (string, bool) {
 }
 
 // aloneKey keys the state comment saying workline's own merge request
-// merges with no person's yes, its kind after it.
-const aloneKey = "merged-alone="
+// merges with no person's yes, its kind after it. aloneKeyPre98, the
+// comment of its own an engine before v0.98.0 wrote, is never read for
+// its kind: only said on a revert, and counted where no mark fails closed.
+const (
+	aloneKey      = "merged-alone="
+	aloneKeyPre98 = "merge-alone="
+)
 
 // alone sums up, for the run's summary, what merges with no person's yes
 // at `normal`, what waits again since a revert, and what waits until the

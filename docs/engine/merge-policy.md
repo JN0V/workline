@@ -299,7 +299,8 @@ too; everything else waits for a yes, as at `cautious`.
   that pull request: no kind waits again for it, a person decides.
 - **What it read is the App's mark** on the base, a status only the App's
   counts. None found, while its history holds a merge workline made
-  alone: every kind waits, in an issue, until such a person closes it.
+  alone, one before v0.98.0 too: every kind waits, in an issue, until
+  such a person closes it.
   None found and no such merge on the base's last 1000 commits — a first
   install —: the App marks the base read, and nothing waits; a merge
   request whose comments it cannot read counts as such a merge.

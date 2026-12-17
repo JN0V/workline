@@ -314,7 +314,7 @@ func demotions(f forge.Forge, o FollowOptions, baseTip, app string, local bool, 
 			case ok && slices.Contains(mergeKinds, alone):
 				kind = alone
 			case err == nil:
-				if _, before := ownNote(notes, "merge-alone=", app, local); before {
+				if _, before := ownNote(notes, aloneKeyPre98, app, local); before {
 					// Merged with no person's yes by an engine before
 					// v0.98.0, whose record is not read: said, never a
 					// person's yes in silence.
@@ -393,7 +393,9 @@ func demotions(f forge.Forge, o FollowOptions, baseTip, app string, local bool, 
 
 // mergedAlone says whether the base's last mergeWindow commits hold a merge
 // workline made with no person's yes: a merge request they name carrying
-// its App's merge-alone record. With no mark, only such a history leaves
+// its App's merged-alone record, or the merge-alone one an engine before
+// v0.98.0 wrote: its kind is not read, but it was one. With no mark, only
+// such a history leaves
 // a revert unread that may undo one (#1018). A merge request whose
 // comments cannot be read — refused, not answered — may be one: it counts
 // as one, failing closed; only one the forge says is not there (another
@@ -420,8 +422,10 @@ func mergedAlone(b forge.Backlog, repo, baseTip, app string, local bool) (bool, 
 		case err != nil:
 			return true, nil // unread: it may be one
 		}
-		if _, ok := ownNote(notes, aloneKey, app, local); ok {
-			return true, nil
+		for _, key := range []string{aloneKey, aloneKeyPre98} {
+			if _, ok := ownNote(notes, key, app, local); ok {
+				return true, nil
+			}
 		}
 	}
 	return false, nil
