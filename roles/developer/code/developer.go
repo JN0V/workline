@@ -639,15 +639,16 @@ func taskText(is forge.Issue, b Bounds, test string, testErr error, s Settings) 
 
 // estimateTask is what the question says of the Scope's estimate, when
 // it gives one: the engine measures the change against it; far past it,
-// the agent's guess of why goes in its note, which the product owner is
-// shown.
+// as far as its role.yaml declares (estimateCount), the agent's guess of
+// why goes in its note, which the product owner is shown.
 func estimateTask(b Bounds) string {
 	if b.Estimate <= 0 {
 		return ""
 	}
+	times := strconv.FormatFloat(estimateCount().Times(), 'f', -1, 64)
 	return fmt.Sprintf("The %s estimates about %d lines of code, tests apart: the engine counts the lines your change adds and removes in code. "+
-		"Past it, deliver the whole all the same: never cut the change to fit. More than twice it, the product owner is asked whether the target was misread or the estimate wrong: "+
-		"your last message is then one note on the issue in place of `[]`, your guess of which and why, in one line: `- note: {issue: %d, body: \"...\"}`.\n", scopeName, b.Estimate, b.Issue)
+		"Past it, deliver the whole all the same: never cut the change to fit. Far past it, more than %s times it, the product owner is asked whether the target was misread or the estimate wrong: "+
+		"your last message is then one note on the issue in place of `[]`, your guess of which and why, in one line: `- note: {issue: %d, body: \"...\"}`.\n", scopeName, b.Estimate, times, b.Issue)
 }
 
 // testsBeside tells the agent the tests that are beside the Scope, by

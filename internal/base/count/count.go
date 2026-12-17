@@ -5,6 +5,7 @@
 package count
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -72,6 +73,12 @@ type Decl struct {
 	Tier bool `yaml:"tier"`
 	// Past is what the role does past the count, in a few words.
 	Past string `yaml:"past"`
+	// SetBy is who sets the count's value where it is no setting: the
+	// product owner in an issue's Scope, the role's context.budget. Load
+	// reads no setting for it; its value is given where it is checked
+	// (Over), and its far past is asked of SetBy (Overrun.Ask). "" for a
+	// setting, which the project sets.
+	SetBy string `yaml:"set-by"`
 }
 
 // fields are the fields a declaration may write, as Decl names them.
@@ -100,13 +107,18 @@ func (d *Decl) UnmarshalYAML(n *yaml.Node) error {
 	return n.Decode((*plain)(d))
 }
 
-// Far is the value past which the count is far past: FarTimes the value.
+// Far is the value past which the count is far past: Times the value.
 func (d Decl) Far(value int) float64 {
-	t := DefaultFar
+	return d.Times() * float64(value)
+}
+
+// Times is how many times its value the count is far past: FarTimes,
+// DefaultFar where it writes none.
+func (d Decl) Times() float64 {
 	if d.FarTimes != nil {
-		t = *d.FarTimes
+		return *d.FarTimes
 	}
-	return t * float64(value)
+	return DefaultFar
 }
 
 // Set is a role's counts, each with the value it runs with.
@@ -119,7 +131,8 @@ type Set struct {
 // Load reads decls against settings: each declaration must read (a kind
 // of Kinds, a unit, a range from low to high, a far a finite number
 // above 1, what the role does past it), its name a setting holding a
-// whole number; a nested setting is named dotted, `budgets.doc-lines`.
+// whole number, but for one whoever SetBy names sets, none read here; a
+// nested setting is named dotted, `budgets.doc-lines`.
 // A value out of its range is said (Said) and run with: below it, its
 // low; a share past 100, 100; above it, as set. A size tier multiplies
 // each count with `tier`: apply is the factor settings are still to be
@@ -139,6 +152,9 @@ func Load(decls map[string]Decl, settings map[string]any, apply, applied int) (S
 		d.Name = name
 		if err := d.check(); err != nil {
 			return Set{}, fmt.Errorf("count %s: %w", name, err)
+		}
+		if d.SetBy != "" {
+			continue // no setting: its value is given where it is checked
 		}
 		v, err := value(settings, name)
 		if err != nil {
@@ -207,6 +223,8 @@ func (d Decl) check() error {
 		return fmt.Errorf("far %v is not a finite number above 1: far past is past the value", *d.FarTimes)
 	case strings.TrimSpace(d.Past) == "":
 		return fmt.Errorf("no past: say what the role does past it")
+	case d.SetBy != "" && d.Tier:
+		return fmt.Errorf("tier, and set-by %q: a size tier multiplies a setting, not a value set elsewhere", d.SetBy)
 	}
 	return nil
 }
@@ -347,11 +365,7 @@ func (o Overrun) Finding(rule, where, done, asks string) verdict.Finding {
 	}
 	past := fmt.Sprintf("past about %d", o.Count)
 	if o.Level == FarPast {
-		times := DefaultFar
-		if o.Decl.FarTimes != nil {
-			times = *o.Decl.FarTimes
-		}
-		past = fmt.Sprintf("far past about %d (over %s times it)", o.Count, strconv.FormatFloat(times, 'f', -1, 64))
+		past = fmt.Sprintf("far past about %d (over %s times it)", o.Count, strconv.FormatFloat(o.Decl.Times(), 'f', -1, 64))
 	}
 	msg := fmt.Sprintf("%s: %s, %s", o.Decl.Name, value, past)
 	for _, then := range []string{done, asks} {
@@ -383,8 +397,9 @@ type Asked struct {
 }
 
 // Ask adds o to AskedFile in out, a run's out/ folder, when it is far
-// past: setBy, who set the count; why, the agent's own guess, "" for
-// none. An overrun only past is said, never asked: nothing written.
+// past: setBy, who set the count, its declaration's SetBy when ""; why,
+// the agent's own guess, "" for none. An overrun only past is said,
+// never asked: nothing written.
 func (o Overrun) Ask(out, setBy, why string) error {
 	if o.Level != FarPast {
 		return nil
@@ -394,12 +409,8 @@ func (o Overrun) Ask(out, setBy, why string) error {
 	if err != nil {
 		return err
 	}
-	far := DefaultFar
-	if o.Decl.FarTimes != nil {
-		far = *o.Decl.FarTimes
-	}
-	asked = append(asked, Asked{Name: o.Decl.Name, Unit: o.Decl.Unit, Of: o.Of, Count: o.Count, Value: o.Value, Far: far,
-		SetBy: setBy, Why: strings.TrimSpace(why)})
+	asked = append(asked, Asked{Name: o.Decl.Name, Unit: o.Decl.Unit, Of: o.Of, Count: o.Count, Value: o.Value, Far: o.Decl.Times(),
+		SetBy: cmp.Or(setBy, o.Decl.SetBy), Why: strings.TrimSpace(why)})
 	data, err := yaml.Marshal(asked)
 	if err != nil {
 		return err
@@ -436,5 +447,9 @@ func (a Asked) Key() string {
 func (a Asked) Said() string {
 	far := a.Far
 	o := Overrun{Decl: Decl{Name: a.Name, Unit: a.Unit, FarTimes: &far}, Count: a.Count, Value: a.Value, Level: FarPast, Of: a.Of}
-	return o.Finding("", "", "", "set by "+a.SetBy).Message
+	by := ""
+	if a.SetBy != "" {
+		by = "set by " + a.SetBy
+	}
+	return o.Finding("", "", "", by).Message
 }

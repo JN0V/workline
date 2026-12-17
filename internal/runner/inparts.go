@@ -12,6 +12,7 @@ import (
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/runner/agent"
+	"github.com/JN0V/workline/internal/runner/role"
 )
 
 // A task over its role's context budget is read in parts, never refused
@@ -23,11 +24,19 @@ import (
 // the others. A part past the model's window is not read: the answer
 // is told so, and judges what to do with it, its reason said.
 
-// budgetCount is a role's context budget as a count: how much one call
-// reads, its far the default. Past it, the task is read in parts; far
-// past, still read whole in parts, and asked of who set the budget.
-var budgetCount = count.Decl{Name: "context.budget", Kind: count.Reading, Unit: "tokens",
-	Past: "read in parts; far past, the product owner is asked whether it is one task"}
+// budgetCount is r's context budget as a count, as its role.yaml
+// declares it in `counts:`, its far written there: how much one call
+// reads. Past it, the task is read in parts; far past, still read whole
+// in parts, and asked of who set the budget. A role that declares none,
+// a project's own, has the engine's, its far the default.
+func budgetCount(r *role.Role) count.Decl {
+	if d, ok := r.Counts["context.budget"]; ok {
+		d.Name = "context.budget"
+		return d
+	}
+	return count.Decl{Name: "context.budget", Kind: count.Reading, Unit: "tokens", SetBy: "the " + r.Name + "'s role.yaml (context.budget)",
+		Past: "read in parts; far past, the product owner is asked whether it is one task"}
+}
 
 // readingDir is where the parts of a task read in parts run, in the
 // call's own folder.
@@ -68,10 +77,10 @@ func inParts(ag agent.Agent, req agent.Request, task, runDir string, res *Result
 		return err
 	}
 	tokens, budget := agent.Tokens(len(text)), req.Role.Context.Budget
-	if o, past := budgetCount.Over(budget, tokens); past {
+	if o, past := budgetCount(req.Role).Over(budget, tokens); past {
 		// Far past, read all the same: whoever set the budget is asked,
 		// once the run ends, whether the task is one (count.Overrun.Ask).
-		if err := o.Ask(filepath.Join(runDir, "out"), "the "+req.Role.Name+"'s role.yaml (context.budget)", ""); err != nil {
+		if err := o.Ask(filepath.Join(runDir, "out"), "", ""); err != nil {
 			return err
 		}
 	}

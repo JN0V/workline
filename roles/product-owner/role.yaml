@@ -166,6 +166,7 @@ counts:
   milestone-chars: {kind: indicator, unit: characters, range: [1, 255], past: "the milestone kept, said with the agent's reason"}
   sources-named: {kind: indicator, unit: files, range: [1], past: "every file kept as a source, said with the agent's reason"}
   blockers-named: {kind: indicator, unit: issues, range: [1], past: "every link set, said with the agent's reason"}
+  context.budget: {kind: reading, unit: tokens, set-by: "the product owner's role.yaml (context.budget)", past: "the task read in parts, one answer on the whole; far past, on an issue, the product owner is asked whether it is one task"}
 
 # What each autonomy level lays over the settings above, before the
 # project's own (docs/spec/backlog-acts/autonomy.md). normal is

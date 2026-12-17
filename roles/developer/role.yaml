@@ -99,12 +99,15 @@ settings:
   autonomy: normal
 
 # Its counts (docs/spec/role-contract.md, "Counts"): each a whole
-# number, or the run stops, said.
+# number, or the run stops, said. `estimate` is no setting: the product
+# owner sets it in each issue's Scope ("about N lines"); its far, 2
+# unwritten, may be written beside it (`far:`).
 counts:
   claim-hours: {kind: guard, unit: hours, past: "the claim is let go, why said on its issue"}
   flaky-runs: {kind: pace, unit: runs, past: "the proof is green N runs of N"}
   review-rounds: {kind: guard, unit: rounds, past: "its issue goes workline:blocked, the reason on it"}
   proof-seconds: {kind: guard, unit: seconds, past: "the tests are stopped, said"}
+  estimate: {kind: indicator, unit: non-test lines, set-by: "the product owner, in the issue's Scope", past: "said on the pull request, the change delivered whole; far past, the product owner is asked whether the target was misread or the estimate wrong"}
 
 # What each autonomy level lays over the settings above, before the
 # project's own: the review rounds it runs alone before its issue is

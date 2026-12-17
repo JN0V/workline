@@ -198,3 +198,5 @@ counts:
   budgets.root-agent-file-lines: {kind: indicator, unit: lines, past: "the entry point asked what it could route to"}
   budgets.growth-percent: {kind: indicator, unit: percent grown, range: [1], past: "the fix kept, its added lines put to a judge against the sources"}
   budgets.pointer-words: {kind: indicator, unit: words, range: [1], past: "the pointer kept, put to a judge: does it only point"}
+  # context.budget, above, how much one call reads: past it, read in parts.
+  context.budget: {kind: reading, unit: tokens, set-by: "the documentalist's role.yaml (context.budget)", past: "the task read in parts, one answer on the whole; far past, on an issue, the product owner is asked whether it is one task"}

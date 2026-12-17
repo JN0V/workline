@@ -257,3 +257,4 @@ settings:
 # out of its range is said and run with, below it its low.
 counts:
   curator-removals: {kind: indicator, unit: tests, range: [1], past: "the removals said in the pull request, each with its reason"}
+  context.budget: {kind: reading, unit: tokens, set-by: "the tester's role.yaml (context.budget)", past: "the task read in parts, one answer on the whole; far past, on an issue, the product owner is asked whether it is one task"}

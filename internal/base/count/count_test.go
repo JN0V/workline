@@ -363,3 +363,27 @@ func TestAskWritesAFarOverrunOnly(t *testing.T) {
 		t.Errorf("no file: %v, %v; want none, no error", none, err)
 	}
 }
+
+// A count set elsewhere than in the settings reads with none
+// Given a count whoever `set-by` names sets, an estimate in an issue's
+// Scope, and no setting of that name,
+// When the role's counts load,
+// Then it reads, its declaration kept, no value run with; one a size
+// tier would multiply does not read.
+func TestLoadReadsACountSetElsewhere(t *testing.T) {
+	ds := decls(t, "estimate: {kind: indicator, unit: lines, set-by: the product owner, past: said}\n")
+	s, err := Load(ds, map[string]any{}, 1, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v, ok := s.Int("estimate"); ok {
+		t.Errorf("estimate runs with %d, want no value: who set it gives it", v)
+	}
+	if ds["estimate"].SetBy != "the product owner" {
+		t.Errorf("set-by %q, want the product owner", ds["estimate"].SetBy)
+	}
+	tiered := decls(t, "estimate: {kind: indicator, unit: lines, set-by: the product owner, tier: true, past: said}\n")
+	if _, err := Load(tiered, map[string]any{}, 1, 1); err == nil || !strings.Contains(err.Error(), "set-by") {
+		t.Errorf("err %v, want a tier on a count set elsewhere refused", err)
+	}
+}

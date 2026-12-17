@@ -85,6 +85,8 @@ settings:
 counts:
   subject-chars: {kind: indicator, unit: characters, past: "the agent shortens the message or keeps it with its reason, said"}
   body-lines: {kind: indicator, unit: lines, past: "the agent shortens the message or keeps it with its reason, said"}
+  # context.budget, above, how much one call reads: past it, read in parts.
+  context.budget: {kind: reading, unit: tokens, set-by: "the committer's role.yaml (context.budget)", past: "the task read in parts, one answer on the whole; far past, on an issue, the product owner is asked whether it is one task"}
 
 # What a person may set for themselves, in their own config's
 # roles.committer.settings: the rewrite and its wait, which are theirs, and

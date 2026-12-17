@@ -155,7 +155,9 @@
   under `counts:`, by its settings key (dotted when nested,
   `budgets.doc-lines`): its kind, its unit, its range, what the role
   does past it. The value stays in `settings`, where a project sets it
-  as before ([role contract](../spec/role-contract.md#counts)).
+  as before ([role contract](../spec/role-contract.md#counts)); a value
+  set elsewhere, an issue's estimate, a role's context budget, names who
+  sets it (`set-by`) beside the count, never a setting.
 - **Four kinds**, each a way of working past the count:
   - **reading**: how much is read at once; past it, the rest is read
     another way (in parts, from the repository), named;

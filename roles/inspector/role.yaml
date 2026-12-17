@@ -68,3 +68,4 @@ settings:
 # out of its range is said and run with, below it its low.
 counts:
   lines-around: {kind: reading, unit: lines, range: [0, 50], past: "the code further off is not shown"}
+  context.budget: {kind: reading, unit: tokens, set-by: "the inspector's role.yaml (context.budget)", past: "the task read in parts, one answer on the whole; far past, on an issue, the product owner is asked whether it is one task"}

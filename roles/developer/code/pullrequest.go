@@ -28,6 +28,7 @@ import (
 	"github.com/JN0V/workline/internal/checks/testdef"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/record"
+	"github.com/JN0V/workline/internal/runner/role"
 )
 
 // written are the files its patches touch, its code and its tests apart,
@@ -556,14 +557,13 @@ func patchStats(repo, base string, v any) []stat {
 	return []stat{{file: file, lines: added + removed}}
 }
 
-// estimateCount is a Scope's estimate as a count: an indicator in lines
-// of code, tests apart, its far the default. Its value is the issue's,
-// not a setting: who wrote the Scope set it.
-var estimateCount = count.Decl{Name: "estimate", Kind: count.Indicator, Unit: "non-test lines",
-	Past: "said on the pull request, delivered whole; far past, the product owner is asked whether the target was misread or the estimate wrong"}
-
-// estimateSetBy is who sets a Scope's estimate.
-const estimateSetBy = "the product owner, in the issue's Scope"
+// estimateCount is a Scope's estimate as a count, as the developer's
+// role.yaml declares it (`counts: estimate`): an indicator in lines of
+// code, tests apart, its far written there. Its value is the issue's,
+// no setting: who wrote the Scope set it (its set-by).
+func estimateCount() count.Decl {
+	return role.Counted("developer", "estimate")
+}
 
 // sized checks its change's code against the Scope's estimate: the lines
 // its patches add and remove in files that are not tests, by the
@@ -581,7 +581,7 @@ func sized(runDir, repo, base, where string, estimate int, patches []intent.Inte
 			}
 		}
 	}
-	o, past := estimateCount.Over(estimate, lines)
+	o, past := estimateCount().Over(estimate, lines)
 	if !past {
 		return "", nil, nil
 	}
@@ -590,7 +590,7 @@ func sized(runDir, repo, base, where string, estimate int, patches []intent.Inte
 	asks := ""
 	if o.Level == count.FarPast {
 		asks = "the product owner is asked whether the target was misread or the estimate wrong"
-		if err := o.Ask(filepath.Join(runDir, "out"), estimateSetBy, guess); err != nil {
+		if err := o.Ask(filepath.Join(runDir, "out"), "", guess); err != nil {
 			return "", nil, err
 		}
 	}

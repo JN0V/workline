@@ -228,7 +228,8 @@ levels: {}                      # named sets of settings a project picks with
 A count is a number the role works by: how much it reads, how much one
 run does, a target, a bound on a loop or spend. `counts:` declares each
 one once, by its settings key, dotted when nested (`budgets.doc-lines`);
-its value stays in `settings`, where a project sets it as before
+its value stays in `settings`, where a project sets it as before; one
+whose value is no setting names who sets it (`set-by`)
 ([ADR-0080 §7](../adr/0080-a-count-makes-a-role-work-differently.md#7-one-declaration-per-count)).
 
 | Field | What it says |
@@ -239,10 +240,11 @@ its value stays in `settings`, where a project sets it as before
 | `far` | how many times the value is far past; 2 when unset, a finite number above 1 |
 | `tier` | `true`: an issue's size tier multiplies it; its range bounds it before the tier |
 | `past` | what the role does past it, in a few words |
+| `set-by` | who sets its value where it is no setting: `the product owner, in the issue's Scope` for the developer's `estimate`, the role's `context.budget`; no setting is read for it, its value given where it is checked, and its far past asked of them; never with `tier` |
 
 - **Read at load** (`internal/base/count`, `count.Load`): a declaration
   that does not read refuses the role, the count named (a field, its
-  line): a field none of the six above, a kind none of the four (the
+  line): a field none of the seven above, a kind none of the four (the
   four said), no unit, a range upside down, a `far` not a finite number
   above 1, no `past`, a name that is no whole-number setting, the
   role's own value out of its range, a `tier` that is not what a size
@@ -312,12 +314,14 @@ its value stays in `settings`, where a project sets it as before
 
   No answer yet, or no product owner routed on `issue`: said, for the
   person who labels; nothing waits on it, the issue's own steps and the
-  other issues go on. Two counts write it today: the developer's change
-  against its Scope's estimate ("about N lines", read by code, its
-  lines of code counted, tests apart), and a task read in parts past
-  twice its role's `context.budget`. A count's `far` is written beside
-  it in `counts:`, only where the default of 2 does not fit; none does
-  yet.
+  other issues go on. Two counts write it today, each declared in
+  `counts:` with its `set-by`: the developer's `estimate`, its change
+  against its Scope's "about N lines" (read by code, its lines of code
+  counted, tests apart), and `context.budget`, declared by each role
+  that sets one, a task read in parts far past it (a role that
+  declares none has the engine's). A count's `far` is written beside
+  it, only where the default of 2 does not fit; none does yet. The
+  developer's task says the far its declaration holds.
 
 ## Facets
 
