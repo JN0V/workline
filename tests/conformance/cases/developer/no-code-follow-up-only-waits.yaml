@@ -1,0 +1,26 @@
+case: developer/no-code-follow-up-only-waits
+about: >
+  Its agent writes no code and lists only a follow-up for the product
+  owner in .workline/left.yaml: a follow-up keeps nothing open, so it
+  is no reason for a person. The run is a silent no-code: the claim
+  waits claim-hours, the issue is not blocked; the follow-up is still
+  sent once to the product owner.
+given:
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  forge:
+    issues:
+      - {id: 2, title: "Release on a tag", labels: ["workline:ready"], body: "## Need\n\nI want a release on each tag.\n\n## Scope\n\n- `lib.sh`: nothing to change here.\n"}
+run: {develop: [], ai: "fake:developer-follow-up-only"}
+expect:
+  agent-calls: 1
+  findings:
+    - {rule: no-code, level: warn, where: "#2", message: "let go after 24 hours on the same body (claim-hours)"}
+  not-pushed: [workline/developer/2]
+  forge:
+    issues:
+      - id: 2
+        labels: ["workline:developing"]
+        comment-contains: ["- **Why no pull request**: its agent wrote no code.", "24 hours after it was taken", "**For the product owner**, an issue to open:\n\n- cache the parsed config: found on the way"]
+        comment-lacks: ["**The developer** blocks this issue.", "lists why in `.workline/left.yaml`"]

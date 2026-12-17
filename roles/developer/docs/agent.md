@@ -8,13 +8,12 @@ sources:
   - roles/developer/code/words.go
   - internal/line/issue/devmark
   - roles/developer/code/thread.go
-checked: 7c650fc50
+checked: cd2e26ebb
 verified: agent:claude-code
 ---
 # The agent: where it works, what it gets
 
-Part of [the developer](../README.md). Its design:
-[ADR-0056](../../../docs/adr/0056-the-developers-agent-works-in-a-sandbox-with-tools.md).
+Part of [the developer](../README.md).
 
 The agent is a choice: none, `claude`, or `cmd:<any command>`.
 
@@ -45,8 +44,7 @@ The agent is a choice: none, `claude`, or `cmd:<any command>`.
 
 - **The issue**: its title, its body, then its comments, oldest
   first, each with who wrote it, where they stand and when.
-- **The comments, by the product owner's trust rules**
-  ([ADR-0038](../../../docs/adr/0038-the-product-owner-proposes-on-the-issue-a-person-answers-there.md#who-counts)):
+- **The comments, by the product owner's trust rules**:
   - workline's own records left out, their count said: a comment
     whose last line is workline's marker, written by workline's
     account or a bot;
@@ -95,10 +93,8 @@ Checked against Claude Code 2.1.314; each flag in its `--help`:
   command boxed by bubblewrap, its network through socat. Either
   missing, no command runs: the engine does not ask the agent, its
   finding `agent-unavailable` names what to install. The GitHub
-  template installs both with the agent, in about 7 s
-  ([#900](https://github.com/JN0V/workline/issues/900)); the GitLab
-  image holds both
-  ([#906](https://github.com/JN0V/workline/issues/906)).
+  template installs both with the agent, in about 7 s; the GitLab
+  image holds both.
 - **Its sandbox started once first**: a container the runner does not
   let create a namespace refuses bubblewrap, installed or not (Docker's
   default profile). The engine starts it once; refused, the agent is
@@ -109,8 +105,7 @@ Checked against Claude Code 2.1.314; each flag in its `--help`:
   empty files where its folder lacks them (`.env*`, `package.json`,
   lock files) and lists them in `.git/info/exclude`, which a worktree
   cannot hold. Once it ran, the engine removes each one it created
-  that is still empty
-  ([#745](https://github.com/JN0V/workline/issues/745)).
+  that is still empty.
 - **What it used**: `--output-format stream-json --verbose`; its
   turns, fresh tokens, cache reads and the tools it used, one count a
   tool, go in the claim's record.
@@ -161,8 +156,7 @@ It names the code, never pastes it; the agent reads it in its worktree:
   could not be read;
 - its bounds: turns, seconds, no commit nor push.
 
-It answers with its edits; its diff is its code
-([#746](https://github.com/JN0V/workline/issues/746)):
+It answers with its edits; its diff is its code:
 
 - **An objection goes in a file**, `.workline/objections.yaml` in its
   worktree, a YAML list the question shows: the engine reads it, then
@@ -181,12 +175,11 @@ It answers with its edits; its diff is its code
   person may do, a try it could not run that no linked issue holds)
   is an item of `.workline/left.yaml` in its worktree, `- what is
   left: why`. The engine reads the file and takes it out of the diff;
-  it reads no prose for it
-  ([ADR-0078 §2](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only)).
-- **What it cannot do goes to who can**
-  ([#2573](https://github.com/JN0V/workline/issues/2573)): an item's
-  `to` field names who does it, `product-owner` (an issue to open, or
-  this one to change) or `person`, the default.
+  it reads no prose for it.
+- **What it cannot do goes to who can**: an item's `to` field names
+  who does it, `person`, the default: the part keeps the issue open.
+  - `product-owner`: a follow-up, an issue to open, the one place for
+    a fix found on the way; it keeps nothing open.
   - Each item new since the last list is posted once, in one new
     comment on the issue, which the forge mails, under its owner.
   - The engine routes by the field, never by the item's words.
@@ -203,8 +196,8 @@ It answers with its edits; its diff is its code
     lost; with no pull request, in its claim on the issue.
   - Words keep nothing open: a note goes under "Noted by its agent",
     closing words that did not read under "Its agent's words, unread".
-    Only an item of `.workline/left.yaml`, or a file refused as a
-    person's, makes the pull request `Part of #n`
+    Only an item of `.workline/left.yaml` for a person, or a file
+    refused as a person's, makes the pull request `Part of #n`
     ([its body](pull-request.md#its-body)). A list that does not read
     as YAML keeps the issue open too, shown as it came.
   - A closing word in them (`Closes #12`) is broken: a merge closes no
@@ -218,9 +211,6 @@ It answers with its edits; its diff is its code
 - **Its shell boxed in its worktree, settings of ours**: Claude Code's
   sandbox boxes its commands on GitHub's runner (tried there), with its
   own defaults; workline sets no `allowWrite` nor `allowedDomains`
-  yet, and a container runner may not give the user namespaces it needs
-  ([#719](https://github.com/JN0V/workline/issues/719),
-  [ADR-0056](../../../docs/adr/0056-the-developers-agent-works-in-a-sandbox-with-tools.md#amendment-the-agents-settings-and-its-shell)).
+  yet, and a container runner may not give the user namespaces it needs.
 
-- **Tokens and time a run, measured** with a real agent: step 7 of
-  [ADR-0056](../../../docs/adr/0056-the-developers-agent-works-in-a-sandbox-with-tools.md).
+- **Tokens and time a run, measured** with a real agent.

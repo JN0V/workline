@@ -3,6 +3,7 @@ sources:
   - scripts/seeds.sh
   - scripts/round-l.sh
   - tests/evaluation/round/main.go#prepareCopy
+  - tests/evaluation/round/main.go#doctorSays
   - tests/evaluation/round/main.go#seedsOf
   - tests/evaluation/round/main.go#lineConfig
   - tests/evaluation/round/copies.yaml
@@ -16,7 +17,7 @@ sources:
   - tests/simulator/check_test.go#seeds
   - tests/evaluation/fingerprint/fingerprint.go#New
   - tests/evaluation/fingerprint/apart_test.go#roundApart
-checked: eccf903f1
+checked: 10dd995f0
 verified: agent:claude-code
 ---
 # The tooling of the V1 rounds: seeds, Round L, the chain scorer (2026-12-14)
@@ -97,7 +98,11 @@ scripts/round-l.sh score ~/round-l --judge claude:opus@medium
     numbers, so the cases' checks and the roles' branches name them
     alike;
   - `workline doctor` kept in `doctor.txt`; what the copy's suite needs
-    and the machine lacks said (`pio`, `$ANDROID_HOME`).
+    and the machine lacks said (`pio`, `$ANDROID_HOME`, `javac`).
+  - `doctor: ok` unless the doctor finds a problem, or the copy's test
+    command cannot run here (not set, or failing on HEAD): its issues
+    would never get past their tests. Its other warnings, a lint tool
+    missing, leave it ok.
   - One candidate a round folder: a folder prepared on another is
     refused before anything is built, its engine left as it was.
 - **drive**: each pass, on each copy, `workline route reconcile` then
@@ -105,6 +110,16 @@ scripts/round-l.sh score ~/round-l --judge claude:opus@medium
   ([#1266](https://github.com/JN0V/workline/issues/1266)). Each run's
   result is kept in `<copy>/log/`. The person answers on the copies,
   as on any local line: `workline issues label`, `comment`.
+  - **A person's yes**: a task's or an enhancement's proposal waits
+    on it (`workline:proposed`), and each pass says which issue waits.
+    The person gives it by hand at any pass, on that copy:
+    `workline issues label <n> --add workline:accepted --repo <dir>/<copy>/repo`.
+  - **Or the drive gives it**, when the person starts it with
+    `--accept` for a round left to run alone: at the pass it sees
+    `workline:proposed` on an issue not a bug, the same command; the
+    pass says so, and `<copy>/log/accepted.tsv` keeps it (when, the
+    issue, the pass). Never a bug's: the bar counts bugs merged with
+    no person's yes.
   - The engine drops a repository's run folders past its last 50:
     each pass copies them into `<copy>/runs/`, and the scorer reads
     both. A run the engine's tally names and neither folder holds fails
@@ -118,10 +133,11 @@ scripts/round-l.sh score ~/round-l --judge claude:opus@medium
     list could not be read says so, its error kept in `<copy>/log/`.
   - **Idle passes**: a pass where every copy's reconcile said `nothing
     due` and neither sent a stale issue back to refine nor brought a
-    merge request's head up to date. A step that fails, or a copy
-    skipped, is never idle. After `--idle` of them in a row (6, 25 min
-    apart at 300 s), the drive says so once, until a pass moves again;
-    with `--stop-idle` it ends there. `--idle 0` says nothing.
+    merge request's head up to date, and the drive gave no yes
+    (`--accept`). A step that fails, or a copy skipped, is never idle.
+    After `--idle` of them in a row (6, 25 min apart at 300 s), the
+    drive says so once, until a pass moves again; with `--stop-idle` it
+    ends there. `--idle 0` says nothing.
 - **round.yaml** records the engine, its commit, and each copy: its
   commit, the `main` the chains start from, each issue with the replay
   cases that hold it.
@@ -156,7 +172,8 @@ scripts/round-l.sh score ~/round-l --judge claude:opus@medium
   count for the bars, not against judgements. The Python copy of
   2026-11-11 was another project; its issues are not kept.
 - **Bugs**: 10 of 12. A task and an enhancement wait for a person's
-  yes, as they would anywhere, whatever the wait.
+  yes, as they would anywhere, whatever the wait: by hand, or the
+  drive's `--accept`.
 
 ## 3. The chain scorer: `round-l.sh score`
 
@@ -170,9 +187,11 @@ round's folder, then the meaning scorer on the reviewer's findings.
   (`tests/evaluation/meaning`) and its points.
 - **The judge**, `--judge`: `claude:<model>@<effort>` or
   `cmd:<command>`, the forms the meaning scorer reads
-  (`claude:opus@medium` is its own default); another is refused at
-  once, exit 3, before a test runs. With none, the default, the points
-  are skipped, said so.
+  (`claude:opus@medium` is its own default), its effort one the engine
+  reads (`none` to `max`). The script asks the scorer's own check
+  (`-check`): another judge, a blank command among them, is refused at
+  once, exit 3, before a test runs, saying why. With none, the
+  default, the points are skipped, said so.
 - **A chain in the place of a replay run**:
   - the run scored, picked by the case's `run`:
     - the reviewer's: its last run on the developer's merge request,
@@ -212,6 +231,9 @@ round's folder, then the meaning scorer on the reviewer's findings.
   - reviewed and green: the developer's merge request, the line's
     verdict `pass` on its last head (the bar: 11 of 12);
   - bugs merged with no person's yes (the bar: every bug);
+  - the drive's yes: the issues it accepted (`accepted.tsv`), shown
+    apart (`drive's yes` in `chains.tsv`), never counted as a person's
+    yes: that one is read on a merge request alone;
   - silent stalls and blocks after a person's answer (the bars: 0 and
     0) are **not counted**: each chain not merged is listed with its
     state and the line's last words on its issue, for the person to
@@ -224,8 +246,8 @@ round's folder, then the meaning scorer on the reviewer's findings.
   variable nor method on a harness type in it, none of its names used
   by another harness file.
 - **Files**: `score/chains.tsv` (a row a chain: state, merge request,
-  verdict, merged, a person's yes, fresh tokens), `score/cases.tsv`,
-  `score/meaning/` with a judge.
+  verdict, merged, a person's yes, the drive's yes, fresh tokens),
+  `score/cases.tsv`, `score/meaning/` with a judge.
 
 ## What none of this does
 
