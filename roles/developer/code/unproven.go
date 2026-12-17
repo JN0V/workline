@@ -1,7 +1,7 @@
 package developer
 
 // The scenarios the tester said no test proves, as its pull request lists
-// them under `## Unproven` for the reviewer's tests lens.
+// them under `## Unproven` for the person who accepts it.
 
 import (
 	"github.com/JN0V/workline/internal/line/issue/devmark"
@@ -9,10 +9,10 @@ import (
 )
 
 // UnprovenHeading heads the scenarios the tester said no test proves, on
-// its pull request: the reviewer's tests lens reads them there.
+// its pull request: the person who accepts it weighs them there.
 const UnprovenHeading = "Unproven"
 
-const unprovenLead = "Scenarios of the issue no test proves, as the tester said, each with its reason: the reviewer's tests lens weighs whether a test can prove it."
+const unprovenLead = "Scenarios of the issue no test proves, as the tester said, each with its reason: the person who accepts this pull request weighs each."
 
 // unprovenLines are the scenarios its pull request lists, inert: a
 // name's @ pings no one.

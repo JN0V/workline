@@ -105,7 +105,7 @@ type Bounds struct {
 	RedUnproven string `json:"red-unproven,omitempty"`
 	// Unproven: the scenarios no test of the Draft proves, each with the
 	// tester's reason, as its record says them: its pull request lists
-	// them for the reviewer's tests lens.
+	// them for the person who accepts it.
 	Unproven []testmark.Unproven `json:"unproven,omitempty"`
 	// Proof: the kind of proof the tester recorded in place of a Draft
 	// (ADR-0059, decision 4), when it did.
@@ -479,7 +479,7 @@ func unionBeyond(a, b []devmark.Beyond) []devmark.Beyond {
 // the commit the rules are read at, and its code's folder (Def.Home) a
 // Scope path's folder, in one, or holding one. A test the definition
 // misses is beyond the Scope, listed. One named like a class of the main
-// code is the reviewer's to judge (its `tests` lens).
+// code is the reviewer's to judge.
 func (c checker) newTestBeside(p string) bool {
 	tests := c.b.tests()
 	if !tests.Test(p) || kindAt(c.repo, c.at, p) != "" && !slices.Contains(c.b.Beside, p) {
