@@ -3,6 +3,8 @@ sources:
   - roles/documentalist/role.yaml#settings.ai-max-tokens
   - roles/committer/role.yaml#settings.ai-max-seconds
   - internal/line/states/size.go#issueSeed
+  - internal/forge/retry.go#retry
+  - internal/line/states/budget.go#BudgetWaitMax
 checked: e81df7b34
 verified: agent:claude-code
 ---
