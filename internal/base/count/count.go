@@ -5,9 +5,13 @@
 package count
 
 import (
+	"errors"
 	"fmt"
+	"io/fs"
 	"maps"
 	"math"
+	"os"
+	"path/filepath"
 	"reflect"
 	"slices"
 	"sort"
@@ -356,4 +360,79 @@ func (o Overrun) Finding(rule, where, done, asks string) verdict.Finding {
 		}
 	}
 	return verdict.Finding{Rule: rule, Level: "warn", Where: where, Message: msg}
+}
+
+// AskedFile, in a run's out/ folder, lists the counts the run passed
+// far, each for the line to ask of who set it once the run ends: was the
+// target misread, or the count wrong (docs/spec/role-contract.md,
+// "Counts").
+const AskedFile = "counts.yaml"
+
+// Asked is a count far past, as AskedFile keeps it: the count's name,
+// what it measures, its value and the value counted, its far, who set
+// it, and the agent's own guess of why.
+type Asked struct {
+	Name  string  `yaml:"name" json:"name"`
+	Unit  string  `yaml:"unit,omitempty" json:"unit,omitempty"`
+	Of    string  `yaml:"of,omitempty" json:"of,omitempty"`
+	Count int     `yaml:"count" json:"count"`
+	Value int     `yaml:"value" json:"value"`
+	Far   float64 `yaml:"far" json:"far"`
+	SetBy string  `yaml:"set-by" json:"set-by"`
+	Why   string  `yaml:"why,omitempty" json:"why,omitempty"`
+}
+
+// Ask adds o to AskedFile in out, a run's out/ folder, when it is far
+// past: setBy, who set the count; why, the agent's own guess, "" for
+// none. An overrun only past is said, never asked: nothing written.
+func (o Overrun) Ask(out, setBy, why string) error {
+	if o.Level != FarPast {
+		return nil
+	}
+	file := filepath.Join(out, AskedFile)
+	asked, err := AskedIn(out)
+	if err != nil {
+		return err
+	}
+	far := DefaultFar
+	if o.Decl.FarTimes != nil {
+		far = *o.Decl.FarTimes
+	}
+	asked = append(asked, Asked{Name: o.Decl.Name, Unit: o.Decl.Unit, Of: o.Of, Count: o.Count, Value: o.Value, Far: far,
+		SetBy: setBy, Why: strings.TrimSpace(why)})
+	data, err := yaml.Marshal(asked)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(file, data, 0o644)
+}
+
+// AskedIn is what AskedFile in out lists; none when there is no file.
+func AskedIn(out string) ([]Asked, error) {
+	data, err := os.ReadFile(filepath.Join(out, AskedFile))
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	var asked []Asked
+	if err := yaml.Unmarshal(data, &asked); err != nil {
+		return nil, fmt.Errorf("%s: %w", AskedFile, err)
+	}
+	return asked, nil
+}
+
+// Key is what a's question is asked once on: the count and its
+// crossing, a new value a new question.
+func (a Asked) Key() string {
+	return fmt.Sprintf("count:%s:%d/%d", a.Name, a.Value, a.Count)
+}
+
+// Said is a in the one sentence every overrun is said in
+// (Overrun.Finding), with who set the count.
+func (a Asked) Said() string {
+	far := a.Far
+	o := Overrun{Decl: Decl{Name: a.Name, Unit: a.Unit, FarTimes: &far}, Count: a.Count, Value: a.Value, Level: FarPast, Of: a.Of}
+	return o.Finding("", "", "", "set by "+a.SetBy).Message
 }

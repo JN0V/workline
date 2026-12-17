@@ -323,3 +323,38 @@ func TestFindingSaysOneSentence(t *testing.T) {
 		}
 	}
 }
+
+// A count far past is written for the line to ask, once a crossing
+// Given an estimate of 200 lines, its far the default,
+// When a change of 230 lines and one of 459 are checked against it,
+// Then only the far one is written in out/counts.yaml: its name, what it
+// measures, the value, its far, who set it and the agent's guess, said
+// in the one sentence with who set it; read back as written.
+func TestAskWritesAFarOverrunOnly(t *testing.T) {
+	out := t.TempDir()
+	d := Decl{Name: "estimate", Kind: Indicator, Unit: "non-test lines", Past: "said"}
+	near, _ := d.Over(200, 230)
+	far, _ := d.Over(200, 459)
+	for _, o := range []Overrun{near, far} {
+		if err := o.Ask(out, "the product owner", " the target was wider \n"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	asked, err := AskedIn(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := Asked{Name: "estimate", Unit: "non-test lines", Count: 200, Value: 459, Far: 2, SetBy: "the product owner", Why: "the target was wider"}
+	if len(asked) != 1 || asked[0] != want {
+		t.Fatalf("asked %+v, want only %+v", asked, want)
+	}
+	if k := asked[0].Key(); k != "count:estimate:459/200" {
+		t.Errorf("key %q, want the count and its crossing", k)
+	}
+	if s, w := asked[0].Said(), "estimate: 459 non-test lines, far past about 200 (over 2 times it); set by the product owner"; s != w {
+		t.Errorf("said %q, want %q", s, w)
+	}
+	if none, err := AskedIn(t.TempDir()); err != nil || none != nil {
+		t.Errorf("no file: %v, %v; want none, no error", none, err)
+	}
+}
