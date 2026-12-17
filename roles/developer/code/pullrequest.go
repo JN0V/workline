@@ -586,6 +586,7 @@ func sized(runDir, repo, base, where string, estimate int, patches []intent.Inte
 		return "", nil, nil
 	}
 	guess, _, _ = strings.Cut(strings.TrimSpace(guess), "\n")
+	guess = strings.TrimSuffix(strings.TrimSpace(guess), ".")
 	asks := ""
 	if o.Level == count.FarPast {
 		asks = "the product owner is asked whether the target was misread or the estimate wrong"

@@ -36,6 +36,6 @@ expect:
     issues:
       - id: 3
         labels: ["workline:developing"]
-        comment-contains: ['"count":{"name":"estimate","unit":"non-test lines","count":2,"value":5,"far":2,"set-by":"the product owner, in the issue''s Scope","why":"The estimate was wrong, I think: mul alone is one line, but the Validation asks for squares and cubes too."}']
+        comment-contains: ['"count":{"name":"estimate","unit":"non-test lines","count":2,"value":5,"far":2,"set-by":"the product owner, in the issue''s Scope","why":"The estimate was wrong, I think: mul alone is one line, but the Validation asks for squares and cubes too"}']
     merge-requests:
       - {id: 2, branch: workline/developer/3, draft: false}
