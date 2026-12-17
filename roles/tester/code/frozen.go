@@ -39,8 +39,7 @@ type draftRecord struct {
 	// Tests: the ids of the tests the red proof found new; the green proof
 	// requires each on the code (ADR-0065, change 2): a report's id,
 	// file:name for a test whose build broke on the base, or the file
-	// alone when its ecosystem names no test (#1293). None in a record
-	// written before.
+	// alone when its ecosystem names no test (#1293).
 	Tests []string `json:"tests,omitempty"`
 	// Errored: those of Tests the red run wrote with no class, failed —
 	// maybe the runner's record of a file it could not collect, not a
