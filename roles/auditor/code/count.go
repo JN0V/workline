@@ -75,8 +75,8 @@ var (
 	weekName = regexp.MustCompile(`\b\d{4}-W\d{2}\b`)
 )
 
-// parseRows reads a week's hidden rows; false for a comment written before
-// they were kept.
+// parseRows reads a week's hidden rows; false for a comment holding none
+// that read: not a week the count reads.
 func parseRows(body string) ([]Row, bool) {
 	m := rowsLine.FindStringSubmatch(body)
 	if m == nil {
@@ -91,7 +91,6 @@ func parseRows(body string) ([]Row, bool) {
 type week struct {
 	Name      string
 	Rows      []Row
-	Kept      bool         // its rows are kept: written since ADR-0046
 	Up, Down  []string     // who agreed, who contested: people who may write
 	Contested map[int]bool // the rows a 👎's reply names
 	Unnamed   bool         // a 👎 and no reply naming rows
@@ -128,8 +127,11 @@ func weeks(f forge.Forge, issue int) ([]week, error) {
 		if m == nil {
 			continue
 		}
-		w := week{Name: m[1], Contested: map[int]bool{}}
-		w.Rows, w.Kept = parseRows(n.Body)
+		rows, ok := parseRows(n.Body)
+		if !ok {
+			continue
+		}
+		w := week{Name: m[1], Rows: rows, Contested: map[int]bool{}}
 		if reacted != nil && n.ID != "" {
 			rs, err := reacted.Reactions(issue, n.ID)
 			if err != nil {
@@ -203,16 +205,12 @@ func countComment(ws []week) string {
 	}
 	counts := map[string]*tally{}
 	var keys []string
-	var nothing, before []string
+	var nothing []string
 	var b strings.Builder
 	b.WriteString("### The count, every week\n\n")
 	b.WriteString("Written again each week from every week's rows, never added to; a rerun writes the same. A 👍 on a week's comment agrees with all its rows; a 👎 and a reply naming rows (`not 3, 7`) contests those, the rest agreed.\n\n")
 	var weekLines strings.Builder
 	for _, w := range ws {
-		if !w.Kept {
-			before = append(before, w.Name)
-			continue
-		}
 		read, falseOnes := 0, 0
 		for _, r := range w.Rows {
 			k := r.Role + "\x00" + r.Kind
@@ -297,9 +295,6 @@ func countComment(ws []week) string {
 	}
 	if len(nothing) > 0 {
 		fmt.Fprintf(&b, "\nWeeks that read nothing: %s.\n", strings.Join(nothing, ", "))
-	}
-	if len(before) > 0 {
-		fmt.Fprintf(&b, "\nWeeks written before their rows were kept, not counted: %s.\n", strings.Join(before, ", "))
 	}
 	return b.String()
 }

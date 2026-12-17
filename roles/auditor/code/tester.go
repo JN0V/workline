@@ -196,15 +196,14 @@ func (rd *reader) testerMaterial(a *Act, m *material) string {
 		if !t.recorded {
 			return fmt.Sprintf("the tester's record of its tests on %s cannot be read", a.Ref)
 		}
-		scen, about := t.record.Scenarios, "The scenarios as the tester read them"
+		if len(t.record.Scenarios) == 0 {
+			return fmt.Sprintf("the tester's record of its tests on %s keeps no scenarios", a.Ref)
+		}
 		is, err := rd.o.Forge.Issue(t.record.Issue)
 		if err != nil {
 			return fmt.Sprintf("#%d cannot be read: %v", t.record.Issue, err)
 		}
-		if len(scen) == 0 {
-			scen, about = worktext.Scenarios(worktext.ByMeaning(is.Body)[worktext.Validation].Text), "The scenarios as the issue reads now (its record, older, keeps none)"
-		}
-		m.items = append(m.items, scenariosItem(scen))
+		m.items = append(m.items, scenariosItem(t.record.Scenarios))
 		files := slices.Sorted(maps.Keys(t.record.Files))
 		for _, file := range files {
 			content, err := git(repo, "show", a.Commit+":"+file)
@@ -220,7 +219,7 @@ func (rd *reader) testerMaterial(a *Act, m *material) string {
 		}
 		m.items = append(m.items, code...)
 		m.act = fmt.Sprintf("The tests the tester wrote for #%d's scenarios, in commit %.7s, proven red on the base %.7s before any code was written.", t.record.Issue, a.Commit, t.record.Base)
-		m.about = about + "; each test file at the tester's commit; the code the issue's " + worktext.Name(worktext.Scope) + " names, at the base (`(base)`)."
+		m.about = "The scenarios as the tester read them; each test file at the tester's commit; the code the issue's " + worktext.Name(worktext.Scope) + " names, at the base (`(base)`)."
 	case "kept", "rewritten", "whys":
 		ans := t.answered
 		m.items = append(m.items, scenariosItem([]worktext.Scenario{ans.Scenario}), item{name: "objection", text: threadText(t.thread), full: threadText(t.thread)})
