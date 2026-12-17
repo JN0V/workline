@@ -5,18 +5,20 @@ choice is settled against this page.
 
 ## Above all
 
-0. **Keep it simple.** The simplest change that meets the need wins; a
-   change is weighed by what it adds, not by what it covers.
+0. **Keep it simple.** Among changes that keep principles 1–15, the
+   simplest that meets the need wins; a change is weighed by what it adds
+   to the code, not by how much it claims to handle.
    - **Agents read, the engine measures.** Between two agents the engine
-     carries text and a key, nothing else: no prose parsed, no sentence
-     composed in code for an agent to read.
-   - **Nothing new without a real case.** A new rule, setting, state,
-     field or file comes with the case it fixes; its issue says why
-     something simpler fails.
-   - **A footprint is a ceiling.** An issue's Scope names the result and
-     its size, never files nor mechanism. Past the size, the design is
-     rethought, not finished.
-   - **When a change breaks something elsewhere, remove before adding.**
+     passes text through untouched; it decides on what it measures and on
+     keys (labels, markers, fields), never on prose it parsed or composed.
+   - **Nothing new without a real case** (principle 7): a new rule,
+     setting, state, field or file says in its issue why something
+     simpler fails.
+   - **A footprint is an estimate and an alarm.** Well past it, the
+     builder stops and says so on the issue; the design is rethought,
+     not finished.
+   - **When a change breaks something elsewhere, remove code before
+     adding more**; the case principle 7 asks for is still added.
 
 ## Who decides, who works
 
