@@ -27,16 +27,25 @@ func unreadOverrides(r *Report, o Options) {
 		for i, base := range folders {
 			dir := filepath.Join(base, e.Name())
 			read := map[string]bool{"prompts": true, "criteria": i == 0 && e.Name() == "auditor"}
-			_ = filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
-				rel, _ := filepath.Rel(dir, p)
+			// WalkDir does not follow a symlink given as its root, as a
+			// folder a dotfile manager links: resolve it, and name paths
+			// under the folder as given.
+			root := dir
+			if r, err := filepath.EvalSymlinks(dir); err == nil {
+				root = r
+			}
+			_ = filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
+				rel, _ := filepath.Rel(root, p)
 				switch {
 				case err != nil || rel == ".":
 					return nil
-				case d.IsDir() && read[rel]:
+				case read[rel] && d.IsDir():
 					return fs.SkipDir
-				case d.IsDir():
+				case read[rel], d.IsDir():
+					// A folder read, or a symlink to one the engine reads through.
 					return nil
 				}
+				p = filepath.Join(dir, rel)
 				r.add(Check{Area: "repository", Rule: "override-unread", Where: p, Level: Warn,
 					Message: p + ": no role reads this file: the " + e.Name() + " reads its overrides under prompts/, and its shipped prompts run",
 					Fix:     "move it under " + filepath.Join(dir, "prompts") + "/, or remove it"})

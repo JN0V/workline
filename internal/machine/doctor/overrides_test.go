@@ -9,8 +9,9 @@ import (
 
 // Each file no role reads: Given a reviewer and an auditor whose prompts
 // are under prompts/, and override files in and out of the folders they
-// read, the project's and the person's, When a person runs `workline
-// doctor`, Then each file outside them is named, and none inside.
+// read, the project's and the person's, some through a symlinked folder,
+// When a person runs `workline doctor`, Then each file outside them is
+// named, at its path under the folder as given, and none inside.
 func TestDoctorNamesEachOverrideNoRoleReads(t *testing.T) {
 	isolate(t)
 	cfgDir, err := os.UserConfigDir()
@@ -26,7 +27,7 @@ func TestDoctorNamesEachOverrideNoRoleReads(t *testing.T) {
 		}
 	}
 	roles := t.TempDir()
-	for _, name := range []string{"reviewer", "auditor"} {
+	for _, name := range []string{"reviewer", "auditor", "developer", "committer"} {
 		write(filepath.Join(roles, name, "role.yaml"), "contract: 1\nname: "+name+"\n")
 		write(filepath.Join(roles, name, "prompts", "instruction.md"))
 	}
@@ -52,6 +53,24 @@ func TestDoctorNamesEachOverrideNoRoleReads(t *testing.T) {
 	for _, p := range append(append([]string{}, unread...), read...) {
 		write(p)
 	}
+	// The developer's prompts/ and the committer's whole folder are
+	// symlinks, as a dotfile manager makes them: the engine reads through.
+	shared := t.TempDir()
+	write(filepath.Join(shared, "prompts", "policy.md"))
+	write(filepath.Join(shared, "policy.md"))
+	if err := os.MkdirAll(filepath.Join(project, "developer"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for link, target := range map[string]string{
+		filepath.Join(project, "developer", "prompts"): filepath.Join(shared, "prompts"),
+		filepath.Join(project, "committer"):            shared,
+	} {
+		if err := os.Symlink(target, link); err != nil {
+			t.Fatal(err)
+		}
+	}
+	unread = append(unread, filepath.Join(project, "committer", "policy.md"))
+	read = append(read, filepath.Join(project, "developer", "prompts"), filepath.Join(project, "committer", "prompts", "policy.md"))
 	named := map[string]bool{}
 	for _, c := range Run(Options{Repo: repo, RolesDir: roles}).Checks {
 		if c.Rule == "override-unread" {
