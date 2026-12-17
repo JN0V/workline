@@ -128,8 +128,8 @@ nothing. Until V1, sessions build workline, not the line.**
   person-visible sentence is a mechanical fact, or a question put to
   the role. First the five that block or route: "drafted nothing",
   "lacks Need", "Sent to the product owner", "a dispute", `Part of`
-  read by a regexp. An inventory test classes each person-visible
-  template fact or judgement; the judgement count only goes down.
+  read by a regexp. An inventory test lists each person-visible
+  judgement and question template; the judgement count only goes down.
 - **One role at a time, each arm against the baseline**: reviewer
   (`free2` against lenses plus verifier), product owner (one issue a
   call; refused, see
@@ -1187,18 +1187,19 @@ Decided by the maintainer on 2026-12-14.
 
 ## Amendment 2026-12-17: the inventory lists judgements and questions only
 
-Proposed in [#3098](https://github.com/JN0V/workline/issues/3098);
-decided when its pull request merges.
+Proposed in [#3098](https://github.com/JN0V/workline/issues/3098),
+decided when [#3101](https://github.com/JN0V/workline/pull/3101)
+merges: a change to a fact had to edit the inventory, which watches
+only judgements and questions.
 
 - **§2's inventory test lists judgements and questions only**: a fact
   has no line. A change to a fact the engine prints needs no edit of
-  the inventory; 32 of the 62 commits on `main` that changed it, up to
-  `ca21ce722`, changed facts alone.
+  the inventory. §2 says so in place.
 - **What it no longer catches**: a new sentence not listed passes. A
-  judgement left unlisted is caught by review, not by the test.
+  judgement left unlisted is caught by review, not by the test; one
+  reworded and left unlisted lowers the count.
 - **What it still catches**: a listed line the code no longer writes,
   and a judgement count above main's; the count still only goes down.
-- **§2** keeps its text as written.
 
 ## Gate log
 
