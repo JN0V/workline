@@ -1,0 +1,12 @@
+case: engine/unknown-role-settings-said
+about: "A config still holds settings for `release-manager`, a role that no longer exists: any role's run says no role of that name exists, naming those that do, and runs."
+given:
+  repo: released
+  config: {roles: {release-manager: {settings: {flow: direct}}}}
+run: {role: documentalist, event: merge-request, ai: none}
+expect:
+  status: pass
+  findings:
+    - {rule: setting-gone, level: warn, message: "roles.release-manager: no role release-manager exists; the roles are "}
+    - {rule: setting-gone, level: warn, message: "auditor, committer, "}
+  no-findings: [{rule: config-invalid}]

@@ -109,8 +109,9 @@ pull request is a merge request as any other; each role is told its
 branch (`release.branches`). A role routed on `release` that does not run
 there, the documentalist in a routing written before
 [ADR-0051](../adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md), is
-skipped, said (`step-skipped`, a warning). A routing that still
-names the retired `release-manager` is refused, saying which tool to use.
+skipped, said (`step-skipped`, a warning). A step naming a role that
+does not exist, the retired `release-manager`, stops the line
+(`engine-error`, the role not found).
 
 On the release — `release`, or `merge-request` from a release tool's
 branch — the line also reads what holds it on the forge, once, beside its

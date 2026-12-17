@@ -2,7 +2,6 @@
 sources:
   - internal/runner/role/config.go#config
   - internal/runner/role/config.go#CheckConfig
-  - internal/runner/role/config.go#Retired
   - internal/runner/role/config.go#asWritten
   - internal/runner/role/role.go#ProjectConfig
   - internal/runner/role/role.go#LoadProjectConfig
@@ -120,13 +119,6 @@ A commented example of every key, and what its comments point to: [a config exam
 - **A level the top-level `autonomy` does not know**, the levels named.
 - **A level `merge:` does not know**, the levels named; in `alone`, a
   kind other than `reader` or `contributor`, or `alone` at `cautious`.
-- **`task` in `merge.alone`, or `merge.shadow`**: removed on 2026-12-14,
-  the message naming
-  [ADR-0073's amendment](adr/0073-a-task-that-changes-no-behaviour-may-merge-alone.md#amendment-2026-12-14-task-merges-by-the-judge-removed);
-  a task waits for a person's yes.
-- **A role retired**, named in `roles:` or `routing:`: the release manager
-  is gone, and the message names the release tool to use instead
-  ([ADR-0017](adr/0017-the-release-manager.md)).
 - **A value YAML reads otherwise than written** — a leading zero
   (`0123456`, octal), an `e` between digits (`1234e56`, a float) — saying
   to quote it. A commit written unquoted is a number to YAML when all

@@ -338,9 +338,7 @@ A fix alone, a feature with a yes.
   tester's Draft, whose tests failed on the base; else it waits for a
   person's yes, kept on it and edited at each head.
 - **A feature or a task waits for a person's yes**, said once on it: a
-  `task` is a label an agent may put.
-  A config listing `merge: {alone: [task]}` or `shadow: [task]` stops the
-  run: take them out.
+  `task` is a label an agent may put; `merge.alone` does not take it.
 - **The comment that asks for the yes says what the label alone will
   not mend**: a red verdict on the head, or a conflict with main. The
   pull request merges once the line passes on a new head, or once it is
