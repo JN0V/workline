@@ -84,7 +84,7 @@ settings:
     page-words: 80                   # a page seems too small: a part a split leaves under it is weighed, never refused
     folder-lines: 2000               # a folder's pages seem too many together
     root-agent-file-lines: 200       # AGENTS.md / CLAUDE.md seem to hold what they could route to
-    growth-percent: 10               # a fix growing a doc past this share of it seems to pad it: weighed by a judge
+    growth-percent: 10               # a fix growing a doc by more than this percent of it, 100 or more too, seems to pad it: weighed by a judge
     pointer-words: 30                # a pointer a split writes seems to say more than where the part went: weighed by a judge
   freshness:                         # on schedule: a doc confirmed longer ago is stale
     stale-after-days: 180
@@ -196,5 +196,5 @@ counts:
   budgets.section-words: {kind: indicator, unit: words, past: "the section asked what its reader needs, weighed with its page"}
   budgets.folder-lines: {kind: indicator, unit: lines, past: "the folder asked which pages one reader needs together"}
   budgets.root-agent-file-lines: {kind: indicator, unit: lines, past: "the entry point asked what it could route to"}
-  budgets.growth-percent: {kind: indicator, unit: percent, range: [1, 100], past: "the fix kept, its added lines put to a judge against the sources"}
+  budgets.growth-percent: {kind: indicator, unit: percent grown, range: [1], past: "the fix kept, its added lines put to a judge against the sources"}
   budgets.pointer-words: {kind: indicator, unit: words, range: [1], past: "the pointer kept, put to a judge: does it only point"}

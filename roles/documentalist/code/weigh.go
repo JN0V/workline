@@ -106,7 +106,7 @@ func grown(w *weighing, before, after map[string]string, reasons map[string]stri
 		if err != nil {
 			return err
 		}
-		g.Of = fmt.Sprintf("of it, %d lines added to %d", n-o, o)
+		g.Of = fmt.Sprintf("(%d lines added to %d)", n-o, o)
 		f := g.Finding("patch-grows", p, count.Kept(reasons[p])+"; its added lines put to a judge against the sources the task gave")
 		w.weigh(f, fmt.Sprintf("%s grows: %s. Does each line it adds say what the sources show, and nothing they do not?\n\n```diff\n%s```", p, f.Message, d))
 	}

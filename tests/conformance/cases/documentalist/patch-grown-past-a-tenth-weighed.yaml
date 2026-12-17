@@ -10,7 +10,7 @@ expect:
   applied: [patch, note]
   calls: [{agent: fake, model: doc-fixed-and-grown-true}, {agent: fake, task: judge, model: judge-growth-yes}]
   findings:
-    - {rule: patch-grows, where: docs/tech/auth.md, level: warn, message: "budgets.growth-percent: 40 percent of it, 2 lines added to 5, far past about 10 (over 2 times it); kept, the agent's reason: the doc did not say where the lifetime is set"}
+    - {rule: patch-grows, where: docs/tech/auth.md, level: warn, message: "budgets.growth-percent: 40 percent grown (2 lines added to 5), far past about 10 (over 2 times it); kept, the agent's reason: the doc did not say where the lifetime is set"}
     - {rule: judged, level: warn, message: "yes: src/auth/token.go sets const TokenTTL = 7200"}
   no-findings: [{rule: suspect, where: docs/tech/auth.md}]
   files: {docs/tech/auth.md: {contains: "Their lifetime is `TokenTTL`"}}
