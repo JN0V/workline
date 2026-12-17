@@ -192,6 +192,16 @@
   declarations are read and checked; no role reads them yet. A role's
   own process reads them through its `role.yaml`, as it already loads
   it, and their values from `in/settings.json`; no new file.
+- **Out of its range, said by the engine**
+  ([#3081](https://github.com/JN0V/workline/issues/3081)): at each run,
+  on the run's settings, once for every role, in one sentence
+  (`setting-out-of-range`); run with its low below the range, 100 for a
+  share past 100, as set above it, that value written in
+  `in/settings.json`; not a whole number, the run stops. A role's code
+  checks no range: a check in each role's process would need each to
+  load its declarations and say them, four wordings again, and a role
+  with no code of its own would say none. The engine's caps
+  (`ai-max-*`) are read as counts of every role that sets them.
 
 ## Not chosen
 
