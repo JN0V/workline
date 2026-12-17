@@ -3,6 +3,21 @@
 The rules every role, spec and line of engine code follows; an unclear
 choice is settled against this page.
 
+## Above all
+
+0. **Keep it simple.** The simplest change that meets the need wins; a
+   change is weighed by what it adds, not by what it covers.
+   - **Agents read, the engine measures.** Between two agents the engine
+     carries text and a key, nothing else: no prose parsed, no sentence
+     composed in code for an agent to read.
+   - **Nothing new without a real case.** A new rule, setting, state,
+     field or file comes with the case it fixes; its issue says why
+     something simpler fails.
+   - **A footprint is a ceiling.** An issue's Scope names the result and
+     its size, never files nor mechanism. Past the size, the design is
+     rethought, not finished.
+   - **When a change breaks something elsewhere, remove before adding.**
+
 ## Who decides, who works
 
 1. **People at both ends, the machine in between.** People state the need, how
