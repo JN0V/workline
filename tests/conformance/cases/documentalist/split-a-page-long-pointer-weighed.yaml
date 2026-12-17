@@ -12,7 +12,7 @@ expect:
   status: pass
   applied: [patch, note]
   findings:
-    - {rule: written-anew, where: docs/sessions.md, level: warn, message: "past the 30 the task says"}
+    - {rule: written-anew, where: docs/sessions.md, level: warn, message: "budgets.pointer-words: 41 words, past about 30; kept, put to a judge: does it only point?"}
     - {rule: judged, level: warn, message: "yes: the paragraph names what the moved part says"}
   files:
     docs/sessions.md: {contains: "is on [its own page](sessions-length.md).", lacks: "A session lasts"}

@@ -9,8 +9,10 @@ import (
 	"strings"
 	"time"
 
+	"github.com/JN0V/workline/internal/base/count"
 	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/line/issue/docmark"
+	"github.com/JN0V/workline/internal/runner/role"
 	"go.yaml.in/yaml/v3"
 )
 
@@ -21,6 +23,11 @@ type Budgets struct {
 	PageWords          int `json:"page-words"` // the fewest a page a split creates holds
 	FolderLines        int `json:"folder-lines"`
 	RootAgentFileLines int `json:"root-agent-file-lines"`
+	// GrowthPercent: a fix growing a doc past it, a share of its body,
+	// is weighed; PointerWords: a pointer a split writes past it is. A
+	// project setting either to null weighs none.
+	GrowthPercent int `json:"growth-percent"`
+	PointerWords  int `json:"pointer-words"`
 }
 
 // Duplicates says which repeated passages are worth reporting.
@@ -209,6 +216,11 @@ func budgets(t Tree, b Budgets) []Problem {
 			missing(name)
 		}
 	}
+	// budget is a size checked against its budget, said past it in the
+	// count's sentence with the question it asks of the page.
+	budget := func(name string, value, n int) count.Overrun {
+		return role.Counted("documentalist", "budgets."+name).Check(value, n)
+	}
 	folders := map[string]int{}
 	for p, content := range t.Docs {
 		if archived(content) {
@@ -216,37 +228,38 @@ func budgets(t Tree, b Budgets) []Problem {
 		}
 		n := BodyLines(content)
 		folders[path.Dir(p)] += n
-		if b.DocLines > 0 && n > b.DocLines {
+		if o := budget("doc-lines", b.DocLines, n); b.DocLines > 0 && o.Level > count.Within {
 			out = append(out, Problem{Rule: "doc-too-long", Where: p, Key: "doc-too-long " + p, Size: n,
-				Message: fmt.Sprintf("%d lines, past %d (`budgets.doc-lines`): does its reader need all of it at one time?", n, b.DocLines)})
+				Message: o.Finding("doc-too-long", p, "does its reader need all of it at one time?").Message})
 		}
 		if b.SectionWords > 0 {
 			for _, s := range sections(scan(content)) {
-				if w := words(s.text); w > b.SectionWords {
+				if o := budget("section-words", b.SectionWords, words(s.text)); o.Level > count.Within {
 					where := p
 					if s.slug != "" {
 						where += "#" + s.slug
 					}
-					out = append(out, Problem{Rule: "section-too-long", Where: where, Key: "section-too-long " + where, Size: w,
-						Message: fmt.Sprintf("%d words, past %d (`budgets.section-words`): does its reader need the whole section here?", w, b.SectionWords)})
+					out = append(out, Problem{Rule: "section-too-long", Where: where, Key: "section-too-long " + where, Size: o.Value,
+						Message: o.Finding("section-too-long", where, "does its reader need the whole section here?").Message})
 				}
 			}
 		}
 	}
 	if b.FolderLines > 0 {
 		for dir, n := range folders {
-			if n > b.FolderLines {
+			if o := budget("folder-lines", b.FolderLines, n); o.Level > count.Within {
+				o.Of = "in its docs"
 				out = append(out, Problem{Rule: "folder-too-long", Where: dir, Key: "folder-too-long " + dir, Size: n,
-					Message: fmt.Sprintf("its docs hold %d lines, past %d (`budgets.folder-lines`): which of them does one reader need together?", n, b.FolderLines)})
+					Message: o.Finding("folder-too-long", dir, "which of them does one reader need together?").Message})
 			}
 		}
 	}
 	if b.RootAgentFileLines > 0 {
 		for _, f := range rootAgentFiles {
 			if content, ok := t.Docs[f]; ok && !archived(content) {
-				if n := lineCount(content); n > b.RootAgentFileLines {
-					out = append(out, Problem{Rule: "agent-file-too-long", Where: f, Key: "agent-file-too-long " + f, Size: n,
-						Message: fmt.Sprintf("%d lines, past %d (`budgets.root-agent-file-lines`): does an agent's entry point hold what it could route to?", n, b.RootAgentFileLines)})
+				if o := budget("root-agent-file-lines", b.RootAgentFileLines, lineCount(content)); o.Level > count.Within {
+					out = append(out, Problem{Rule: "agent-file-too-long", Where: f, Key: "agent-file-too-long " + f, Size: o.Value,
+						Message: o.Finding("agent-file-too-long", f, "does an agent's entry point hold what it could route to?").Message})
 				}
 			}
 		}

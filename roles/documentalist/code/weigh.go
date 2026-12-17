@@ -8,8 +8,10 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/count"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
+	"github.com/JN0V/workline/internal/runner/role"
 )
 
 // A size is an indicator a judgement answers, never a refusal on its own: a
@@ -82,34 +84,31 @@ func growthReasons(intents []intent.Intention) map[string]string {
 	return out
 }
 
-// reasonSaid is the agent's reason for a point, as a finding says it.
-func reasonSaid(why string) string {
-	if why == "" {
-		return "the agent gave no reason"
-	}
-	return fmt.Sprintf("the agent's reason: %q", why)
-}
-
-// grown weighs each doc a fix makes longer than a tenth of it: its body,
-// the frontmatter aside. The diff goes to the judge, with the agent's
-// reason. A propagation (mayGrow) says what the product gained: not weighed.
-func grown(w *weighing, before, after map[string]string, reasons map[string]string, mayGrow bool) error {
-	if mayGrow {
+// grown weighs each doc a fix makes longer than percent of it
+// (budgets.growth-percent): its body, the frontmatter aside. The diff goes
+// to the judge, with the agent's reason. A propagation (mayGrow) says what
+// the product gained: not weighed; percent unset, none is.
+func grown(w *weighing, before, after map[string]string, reasons map[string]string, percent int, mayGrow bool) error {
+	if mayGrow || percent <= 0 {
 		return nil
 	}
 	for _, p := range slices.Sorted(maps.Keys(after)) {
 		was, now := before[p], after[p]
 		n, o := len(scan(now)), len(scan(was))
-		if now == was || n <= o+o/10 {
+		// The share grown, rounded up: past percent exactly where the
+		// lines added are past percent of the doc's.
+		o1 := max(o, 1)
+		g := role.Counted("documentalist", "budgets.growth-percent").Check(percent, ((n-o)*100+o1-1)/o1)
+		if now == was || n <= o || g.Level == count.Within {
 			continue
 		}
 		d, err := unifiedDiff(p, was, now, 3)
 		if err != nil {
 			return err
 		}
-		w.weigh(verdict.Finding{Rule: "patch-grows", Where: p,
-			Message: fmt.Sprintf("the fix makes the doc %d lines longer, past a tenth of it (%d); kept, said, its added lines put to a judge against the sources the task gave; %s", n-o, o/10, reasonSaid(reasons[p]))},
-			fmt.Sprintf("%s grows by %d lines, past a tenth of it (%d); %s. Does each line it adds say what the sources show, and nothing they do not?\n\n```diff\n%s```", p, n-o, o/10, reasonSaid(reasons[p]), d))
+		g.Of = fmt.Sprintf("of it, %d lines added to %d", n-o, o)
+		f := g.Finding("patch-grows", p, count.Kept(reasons[p])+"; its added lines put to a judge against the sources the task gave")
+		w.weigh(f, fmt.Sprintf("%s grows: %s. Does each line it adds say what the sources show, and nothing they do not?\n\n```diff\n%s```", p, f.Message, d))
 	}
 	return nil
 }

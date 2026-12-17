@@ -1,0 +1,11 @@
+case: documentalist/budget-enforcement-keeps-its-rule-and-level
+about: "A project that lowers doc-too-long to a warning in its enforcement (its level unset otherwise, as the rule goes): a page past budgets.doc-lines is said in the count's sentence, every role's, under its own rule name, doc-too-long, at the level the project set."
+given:
+  repo: documented
+  config: {roles: {documentalist: {settings: {budgets: {doc-lines: 4}}, enforce: {doc-too-long: warn}}}}
+  setup:
+    - "git mv docs/tech/auth.md docs/tech/authentication.md && sed -i 's#docs/tech/auth.md#docs/tech/authentication.md#' docs/product/sign-in.md && git commit -qam 'docs(auth): rename the page'"
+run: {role: documentalist, event: merge-request, input: {range: "HEAD~1..HEAD"}, ai: none}
+expect:
+  findings:
+    - {rule: doc-too-long, where: docs/tech/authentication.md, level: warn, message: "budgets.doc-lines: 5 lines, past about 4; does its reader need all of it at one time?"}

@@ -13,7 +13,7 @@ given:
   config:
     routing: {events: {merge-request: [committer, documentalist, "gate:merge"]}}
     gates: {merge: {checks: [{id: lint, run: "golangci-lint run --output.sarif.path={out}/lint.sarif", output: sarif, max: {error: 0}}]}}
-    roles: {documentalist: {settings: {budgets: {doc-lines: 3}}}}
+    roles: {documentalist: {settings: {budgets: {doc-lines: 4}}}}
 run:
   route: main
   input: {range: "HEAD^1..HEAD"}
@@ -28,5 +28,5 @@ expect:
     - {rule: main-issue, message: "nothing new nor gone on the default branch: issue #1 left as it is"}
   forge:
     issues:
-      - {id: 1, edits: 0, comments: 0, body-contains: ["5 lines, past 3", "line 5 links to guide.md"]}
+      - {id: 1, edits: 0, comments: 0, body-contains: ["budgets.doc-lines: 5 lines, past about 4", "line 5 links to guide.md"]}
       - {id: 2, absent: true}
