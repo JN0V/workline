@@ -296,7 +296,8 @@ its value stays in `settings`, where a project sets it as before
   line reads that file after a state step on an issue, keeps the count
   in the issue's record, and asks the product owner once, at the
   issue's next step, through its `weigh` act, keyed by the count and
-  its crossing (`internal/line/states/overrun.go`). The product owner
+  the value it was set to, never the value counted, which moves at
+  each run (`internal/line/states/overrun.go`). The product owner
   answers in the same run:
   - **it fits**: `go`, its reason said on the issue's pull request;
   - **clarify**, a target misread: `refine` the Scope to the target,

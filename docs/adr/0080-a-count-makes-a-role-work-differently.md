@@ -168,8 +168,9 @@
   unwritten. Far past, whoever set the count is asked whether it was
   misread or misestimated
   ([#3079](https://github.com/JN0V/workline/issues/3079)):
-  - **who is asked**: the product owner, once a count and its
-    crossing, at the issue's next step, through its `weigh` act; the
+  - **who is asked**: the product owner, once a count and the value
+    it was set to, never again as the value counted moves, at the
+    issue's next step, through its `weigh` act; the
     role's own guess shown. An overrun only past asks nobody;
   - **three answers**, in the same run: it **fits** (`go`, its reason
     said on the pull request); **clarify**, a target misread (`refine`

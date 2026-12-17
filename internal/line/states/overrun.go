@@ -4,8 +4,8 @@ package states
 // issue that passed a count far writes it in its out/ (count.AskedFile);
 // the line keeps it in the issue's record (Record.Count) and asks the
 // product owner once, through its `weigh` act, keyed by the count and
-// its crossing (count.Asked.Key): was the target misread, or the count
-// wrong? It answers by its own acts in the same run (a Scope narrowed
+// the value it was set to (count.Asked.Key): was the target misread, or
+// the count wrong? It answers by its own acts in the same run (a Scope narrowed
 // or a new estimate, `refine`; a `split`) and one `weigh`: it fits, or
 // its estimate was wrong, `go`, its reason said on the pull request; the
 // target was misread, `wait`, the developer's next round bringing the
@@ -17,6 +17,7 @@ package states
 import (
 	"fmt"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/count"
@@ -28,7 +29,8 @@ import (
 
 // overrunsRead keeps in st's record the first count its runs, steps,
 // passed far, said: asked at the issue's next step. One asked already on
-// the same crossing is not asked again; a list that does not read is
+// the same count, set to the same value, is not asked again, whatever
+// value its run counted; a list that does not read is
 // said, nothing asked.
 func overrunsRead(res *Result, st *stateStep, steps []Step) {
 	where := fmt.Sprintf("#%d", st.write.Issue)
@@ -43,8 +45,8 @@ func overrunsRead(res *Result, st *stateStep, steps []Step) {
 			continue
 		}
 		for _, a := range asked {
-			if w := st.write.Record.Weigh; w != nil && w.Key == a.Key() {
-				continue // asked on that crossing already
+			if w := st.write.Record.Weigh; w != nil && w.Key == a.Key() || slices.Contains(st.write.Record.CountsAnswered, a.Key()) {
+				continue // asked on that count already
 			}
 			st.write.Record.Count = &a
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "count-far-past", Level: "info", Where: where,
@@ -90,14 +92,12 @@ func overrunStep(res *Result, cfg *routing.Config, rec Record, had bool, s routi
 	case w.Answer == WeighPerson:
 		why := personWhy(crossed, w)
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "count-weighed", Level: "warn", Where: where, Message: why + ": moved to " + BlockedState})
-		now := rec
-		now.Count = nil
+		now := answered(rec)
 		return nil, &StateWrite{Issue: is.ID, Record: blocking(now, s.Name, why, comments, clock()), Blocked: why}, true
 	case w.Answer == WeighGo:
 		why := judgedWhy(crossed, w)
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "count-weighed", Level: "info", Where: where, Message: why})
-		now := rec
-		now.Count = nil
+		now := answered(rec)
 		write := &StateWrite{Issue: is.ID, Record: now}
 		if mr > 0 {
 			write.MergeRequest, write.MergeRequestSaid = mr, "**workline's line**: "+why+"."
@@ -106,4 +106,14 @@ func overrunStep(res *Result, cfg *routing.Config, rec Record, had bool, s routi
 	}
 	res.Findings = append(res.Findings, verdict.Finding{Rule: "count-weighed", Level: "info", Where: where, Message: judgedWhy(crossed, w)})
 	return nil, nil, false
+}
+
+// answered is rec once the product owner's answer on its count is acted
+// on: the question dropped, its key kept, never asked again.
+func answered(rec Record) Record {
+	if !slices.Contains(rec.CountsAnswered, rec.Count.Key()) {
+		rec.CountsAnswered = append(slices.Clone(rec.CountsAnswered), rec.Count.Key())
+	}
+	rec.Count = nil
+	return rec
 }

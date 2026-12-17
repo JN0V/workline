@@ -173,6 +173,10 @@ type Record struct {
 	// too big for its role (SizeOf): kept through every state until its
 	// answer is acted on.
 	Count *count.Asked `json:"count,omitempty"`
+	// CountsAnswered: the keys of the counts far past the product owner answered
+	// on (count.Asked.Key), kept through every state: never asked again,
+	// whatever the issue's edits or its runs count next.
+	CountsAnswered []string `json:"counts-answered,omitempty"`
 	// Weigh: the product owner's judgement the line asked where a count
 	// or a clock crossed on the issue (weigh.go): asked once on its key,
 	// its answer acted on then, never the number alone.
@@ -487,7 +491,7 @@ func afterWrite(r *Record, is forge.Issue) {
 // before — one, a count started again, for a state further on the line
 // (cfg) than any it reached (#1068).
 func due(cfg *routing.Config, s routing.State, is forge.Issue, labeled, spec string, rec Record, had bool) (Record, bool) {
-	now := Record{State: s.Name, Body: bodyHash(is.Body), Labeled: labeled, Hops: rec.Hops, Judged: rec.Judged, Spec: spec, Reached: rec.Reached, Spent: rec.Spent, Counted: rec.Counted, Sized: rec.Sized, Count: rec.Count, Parts: rec.Parts, Heard: rec.Heard, HeardLast: rec.HeardLast, AnswerHeld: rec.AnswerHeld, Labels: inputLabels(is.Labels), Last: rec.Last}
+	now := Record{State: s.Name, Body: bodyHash(is.Body), Labeled: labeled, Hops: rec.Hops, Judged: rec.Judged, Spec: spec, Reached: rec.Reached, Spent: rec.Spent, Counted: rec.Counted, Sized: rec.Sized, Count: rec.Count, CountsAnswered: rec.CountsAnswered, Parts: rec.Parts, Heard: rec.Heard, HeardLast: rec.HeardLast, AnswerHeld: rec.AnswerHeld, Labels: inputLabels(is.Labels), Last: rec.Last}
 	if had && rec.State == now.State && rec.Body == now.Body && rec.Labeled == now.Labeled && rec.Spec == now.Spec && sameLabels(rec, now) {
 		return rec, false
 	}

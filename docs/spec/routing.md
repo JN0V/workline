@@ -1045,7 +1045,10 @@ passed far — the line moves, readies, blocks nothing on the number.
   [the role contract](role-contract.md#counts)): a state step's run
   that passed a count far writes it in its `out/counts.yaml`; the line
   keeps it in the record's `count` (`count-far-past`) and asks at the
-  issue's next step, its key the count and its crossing. A claim with
+  issue's next step, its key the count and the value it was set to:
+  a value counted again, a spec edited, asks nothing new; once
+  answered, the key stays in the record (`counts-answered`) through
+  every state. A claim with
   its pull request open is asked on before it waits on it. `go`: its
   reason said on the pull request, the question dropped; a person:
   Blocked, both reasons said (`count-weighed`). The issue's own steps

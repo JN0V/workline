@@ -34,4 +34,4 @@ expect:
     issues:
       - id: 3
         labels: ["workline:developing"]
-        comment-contains: ['"weigh":{"key":"count:estimate:5/2"', '"answer":"go"']
+        comment-contains: ['"weigh":{"key":"count:estimate:2"', '"answer":"go"']

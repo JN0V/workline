@@ -423,10 +423,12 @@ func AskedIn(out string) ([]Asked, error) {
 	return asked, nil
 }
 
-// Key is what a's question is asked once on: the count and its
-// crossing, a new value a new question.
+// Key is what a's question is asked once on: the count and the value it
+// was set to, never the value counted, which moves with every run (a
+// spec's tokens at each edit): a new question only once the count is set
+// again, an estimate re-planned.
 func (a Asked) Key() string {
-	return fmt.Sprintf("count:%s:%d/%d", a.Name, a.Value, a.Count)
+	return fmt.Sprintf("count:%s:%d", a.Name, a.Count)
 }
 
 // Said is a in the one sentence every overrun is said in

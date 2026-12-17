@@ -348,8 +348,13 @@ func TestAskWritesAFarOverrunOnly(t *testing.T) {
 	if len(asked) != 1 || asked[0] != want {
 		t.Fatalf("asked %+v, want only %+v", asked, want)
 	}
-	if k := asked[0].Key(); k != "count:estimate:459/200" {
-		t.Errorf("key %q, want the count and its crossing", k)
+	if k := asked[0].Key(); k != "count:estimate:200" {
+		t.Errorf("key %q, want the count and the value it was set to", k)
+	}
+	again := asked[0]
+	again.Value = 612
+	if again.Key() != asked[0].Key() {
+		t.Errorf("key %q of another value counted, want %q: asked once on a count", again.Key(), asked[0].Key())
 	}
 	if s, w := asked[0].Said(), "estimate: 459 non-test lines, far past about 200 (over 2 times it); set by the product owner"; s != w {
 		t.Errorf("said %q, want %q", s, w)

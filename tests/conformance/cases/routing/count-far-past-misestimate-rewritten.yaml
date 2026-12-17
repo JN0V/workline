@@ -35,4 +35,4 @@ expect:
       - id: 3
         labels: ["workline:developing"]
         body-contains: ["`thrice`, about 6 lines."]
-        comment-contains: ['"weigh":{"key":"count:estimate:5/2"', '"answer":"go"']
+        comment-contains: ['"weigh":{"key":"count:estimate:2"', '"answer":"go"']

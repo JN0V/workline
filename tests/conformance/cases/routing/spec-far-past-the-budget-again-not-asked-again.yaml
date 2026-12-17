@@ -1,0 +1,37 @@
+case: routing/spec-far-past-the-budget-again-not-asked-again
+about: >
+  Asked once on a count, whatever it counts next: the product owner
+  already answered `go` on #9's spec far past the reviewer's context
+  budget of 100,000 tokens. Its spec edited since, the reviewer reads it
+  in parts again, at another number of tokens, its record rebuilt for
+  the new body: the key is the count and the value it was set to, kept
+  answered through every state, so nothing is kept to ask again.
+given:
+  repo: backlog
+  setup:
+    - |
+      awk 'BEGIN { for (i = 1; i <= 1600; i++) printf "// %0396d\n", i }' > src/export/csv.go
+      git add src && git commit -qm 'chore: a long file'
+  config:
+    routing: {events: {issue: [product-owner, reviewer]}}
+  forge:
+    issues:
+      - id: 9
+        title: "workline version --verbose=false"
+        author: ann
+        insider: true
+        labels: [workline:to-refine, workline:proposed]
+        body: "## Need\n\nWhen I run `workline version --verbose=false`, I want the plain line, so my scripts read it.\n\n## Validation\n\n<!-- workline:draft -->\n\n- **Plain line:** Given workline installed, When I run `workline version --verbose=false`, Then it prints one line.\n\n---\n\n## Verification\n\nA test runs the command and reads one line.\n\n## Scope\n\nsrc/export/csv.go"
+        comments:
+          - {body: "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nbody: 1cf7c41e922f\n```\n\n<!-- workline:sticky=product-owner/state -->", created: "2099-01-01T09:00:00Z"}
+          - "**workline's line** last woke the product owner on this issue, in its state refine (1 state step so far).\n\n<!-- workline:line-record {\"state\":\"refine\",\"body\":\"0a1b2c3d4e5f\",\"hops\":1,\"asked\":\"0a1b2c3d4e5f\",\"counts-answered\":[\"count:context.budget:100000\"]} -->\n<!-- workline:sticky=line/state -->"
+run: {route: issue, target: {issue: 9}, open-merge-request: true, ai: "cmd:cat > /dev/null; echo '[]'"}
+expect:
+  findings:
+    - {rule: read-in-parts, message: "over the role's budget of 100000: read in"}
+  no-findings: [{rule: count-far-past}, {rule: spec-over-budget}, {rule: lens-failed}]
+  forge:
+    issues:
+      - id: 9
+        comment-contains: ["**workline reviewer**, its spec", '"counts-answered":["count:context.budget:100000"]']
+        comment-lacks: ['"count":{"name":"context.budget"']
