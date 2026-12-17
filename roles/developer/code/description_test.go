@@ -58,19 +58,6 @@ func TestDescriptionKeepsAPersonsEditApart(t *testing.T) {
 	}
 }
 
-// A record from before its description was kept: the engine's own
-// description is rewritten, a person's kept apart.
-func TestDescriptionFromAnOlderRecord(t *testing.T) {
-	a := devmark.Act{Act: "code", Issue: 3}
-	old := "Closes #3\n\nThe developer's code for #3, **a Draft**: not proven green.\n\n## Tried\n\n- Not tried: the commands the issue names to verify it.\n"
-	if p := personPart(a, old); p != "" {
-		t.Errorf("the engine's own older description is read as a person's: %q", p)
-	}
-	if p := personPart(a, "My own words on it."); p != "My own words on it." {
-		t.Errorf("a person's description is not kept: %q", p)
-	}
-}
-
 // Marked ready, its description says so: no Draft, every check green, a
 // person's part kept (#2572); a record keeping none rewrites nothing.
 func TestReadyDescriptionSaysReady(t *testing.T) {

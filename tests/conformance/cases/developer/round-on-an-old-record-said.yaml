@@ -1,0 +1,46 @@
+case: developer/round-on-an-old-record-said
+about: >
+  A pull request whose code record an engine before v0.103.0 wrote, with
+  no `wrote-mark`: the engine cannot tell its own text from a person's.
+  The round runs and pushes its fix; its description is left as it is,
+  never copied under `## From a person`, and the run warns, naming the
+  pull request.
+given:
+  repo: tested-draft
+  setup:
+    - "git checkout -q -b workline/developer/3 && printf 'add() { echo $(($1 + $2)); }\\nmul() { echo $(($1 + $2)); }\\n' > lib.sh && git commit -qam 'feat: mul for #3' -m 'Workline-Role: developer' && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-3 workline/developer/3"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        labels: ["workline:ready", "workline:developing"]
+        body: "## Need\n\nI want to multiply.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n"
+    merge-requests:
+      - id: 1
+        branch: workline/tester/issue-3
+        draft: true
+        comments: ["The tests of #3, frozen.\n\n<!-- workline:tester-record {\"issue\":3,\"base\":\"main\",\"files\":{\"tests/test_mul_by_zero.sh\":\"8f123a0bacbd681063880b867df38dd216784b97\",\"tests/test_mul_two_by_three.sh\":\"2dee0641bd7a79057ade7bff5af43b603125f543\"}} -->\n<!-- workline:sticky=tester/tests -->"]
+      - id: 2
+        branch: workline/developer/3
+        title: "Multiply two numbers"
+        body: "Closes #3\n\nThe developer's code for #3, **a Draft**: not proven green, a cap reached, or its agent failed. A person takes it from here, or removes the claim on the issue.\n\n## Changes\n\n- Code: `lib.sh`.\n\n## Tried\n\n- Draft: yes: its code not proven green.\n- Its code on the project's tests, on a fresh checkout, before this opened: 1 test red: test_mul_two_by_three.\n- The project's checks on the forge at this head: pending as this is written: they run on its push.\n- Not tried: the commands the issue names to verify it, nor a person's use of it.\n\nKeep the GitLab side in mind, by hand.\n"
+        comments:
+          - "**The developer**'s record of this pull request, for its next runs and the auditor.\n\n<!-- workline:developer-act {\"act\":\"code\",\"issue\":3,\"acceptance\":[\"tests/test_mul_by_zero.sh\",\"tests/test_mul_two_by_three.sh\"],\"code\":[\"lib.sh\"],\"proof\":{\"result\":\"red\",\"passed\":1,\"red\":[\"test_mul_two_by_three\"]}} -->\n<!-- workline:sticky=developer/code -->"
+          - "**workline reviewer**\n\n| | | Where | Finding |\n|---|---|---|---|\n| **blocks** | correctness | `lib.sh:2` | Important: mul adds its operands — mul 2 3 gives 5, not 6. Fix: multiply. |\n\n<!-- workline:findings [{\"lens\":\"correctness\",\"holds\":\"blocks\",\"where\":\"lib.sh:2\",\"severity\":\"Important\",\"text\":\"mul adds its operands — mul 2 3 gives 5, not 6. Fix: multiply.\"}] -->\n<!-- workline:record reviewed=1111111 runs=1 -->\n<!-- workline:sticky=reviewer/summary -->"
+run: {develop: [--merge-request, "2"], ai: "fake:developer-writes-mul"}
+expect:
+  status: pass
+  agent-calls: 1
+  findings:
+    - {rule: proof-green, where: "merge request 2"}
+    - {rule: record-before-description, level: warn, where: "merge request 2", message: "its record is from an engine before v0.103.0, which kept no description: its description is left as it is"}
+  pushed:
+    workline/developer/3:
+      lib.sh: "$1 * $2"
+  forge:
+    merge-requests:
+      - id: 2
+        body-contains: ["- Draft: yes: its code not proven green.", "Keep the GitLab side in mind, by hand."]
+        body-lacks: ["## From a person", "at review round 1"]
