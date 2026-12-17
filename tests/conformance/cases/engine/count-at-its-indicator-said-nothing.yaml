@@ -1,0 +1,8 @@
+case: engine/count-at-its-indicator-said-nothing
+about: "A count of 6 a project set, an indicator, and a value of 6: within it, nothing is said and no agent is asked. Shown through the committer's subject-chars; every role's indicator is checked the same way."
+given: {repo: basic, config: {roles: {committer: {settings: {subject-chars: 6}}}}}
+run: {role: committer, event: commit-msg, input: {message: "fix: a"}, ai: "fake:keeps-a-long-subject"}
+expect:
+  status: pass
+  agent-calls: 0
+  no-findings: [{rule: subject-length}]

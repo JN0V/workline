@@ -79,6 +79,13 @@ settings:
   rewrite: true
   ai-max-seconds: 30
 
+# The lengths above, each an indicator: past it, said in one sentence
+# with what was done of it (docs/spec/role-contract.md, "Counts"); 0 or
+# unset, not checked.
+counts:
+  subject-chars: {kind: indicator, unit: characters, past: "the agent shortens the message or keeps it with its reason, said"}
+  body-lines: {kind: indicator, unit: lines, past: "the agent shortens the message or keeps it with its reason, said"}
+
 # What a person may set for themselves, in their own config's
 # roles.committer.settings: the rewrite and its wait, which are theirs, and
 # the names they let through, added to the project's list. A project's

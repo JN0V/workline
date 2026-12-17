@@ -1,0 +1,9 @@
+case: engine/count-far-past-its-indicator-kept-said
+about: "A count of 6, its far the default 2, and a value of 13, past 12: kept, said as far past in the same sentence, its name, the value, the count and the agent's reason. Shown through the committer's subject-chars."
+given: {repo: basic, config: {roles: {committer: {settings: {subject-chars: 6}}}}}
+run: {role: committer, event: commit-msg, input: {message: "fix: abcdefgh"}, ai: "fake:keeps-a-long-subject"}
+expect:
+  status: pass
+  agent-calls: 1
+  findings:
+    - {rule: subject-length, level: warn, where: subject, message: "subject-chars: 13 characters, far past about 6 (over 2 times it); kept, the agent's reason: the subject names the parser"}

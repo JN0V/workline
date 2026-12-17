@@ -6,6 +6,7 @@ import (
 	"go/parser"
 	"go/token"
 	"io/fs"
+	"maps"
 	"os"
 	"path"
 	"path/filepath"
@@ -32,7 +33,8 @@ import (
 //     named rule (the backlog's `check…` functions, `(rule, why string)`),
 //     or in a function named rule;
 //   - the `rule` argument of a helper that puts its parameter rule in a
-//     rule field, or hands it to such a helper: a function, a method, a
+//     rule field, or hands it to such a helper: a function, a method (of
+//     any package, called on a value: `o.Finding(rule, …)`), a
 //     func literal in a variable (`refuse := func(rule, where, msg
 //     string)`), or a func-typed parameter or field (`say func(rule,
 //     level, msg string)`). A helper that only reads its rule (`toldOf`)
@@ -125,6 +127,7 @@ func ruleSites(root string) (map[ruleSite]bool, error) {
 		dir, name string
 		at        int
 		body      *ast.BlockStmt
+		method    bool
 	}
 	var helpers []helper
 	for _, pf := range files {
@@ -153,7 +156,7 @@ func ruleSites(root string) (map[ruleSite]bool, error) {
 			switch n := n.(type) {
 			case *ast.FuncDecl:
 				if i := ruleParam(n.Type); i >= 0 && n.Body != nil {
-					helpers = append(helpers, helper{dir, n.Name.Name, i, n.Body})
+					helpers = append(helpers, helper{dir, n.Name.Name, i, n.Body, n.Recv != nil})
 				}
 			case *ast.Field:
 				// A func-typed parameter or field has no body: what it is
@@ -170,7 +173,7 @@ func ruleSites(root string) (map[ruleSite]bool, error) {
 					if fl, ok := r.(*ast.FuncLit); ok && len(n.Lhs) == len(n.Rhs) {
 						if id, ok := n.Lhs[i].(*ast.Ident); ok {
 							if p := ruleParam(fl.Type); p >= 0 {
-								helpers = append(helpers, helper{dir, id.Name, p, fl.Body})
+								helpers = append(helpers, helper{dir, id.Name, p, fl.Body, false})
 							}
 						}
 					}
@@ -182,11 +185,22 @@ func ruleSites(root string) (map[ruleSite]bool, error) {
 	// A helper takes a rule when its parameter rule is put in a rule field,
 	// or handed to a helper that does; one that only reads it (`toldOf`,
 	// `sized`) decides nothing.
+	// methods: a method that takes a rule, by its name, for a call on a
+	// value of another package (`o.Finding("subject-length", …)`).
+	methods := map[string]int{}
 	for more := true; more; {
 		more = false
 		for _, h := range helpers {
-			if _, ok := takes[h.dir][h.name]; !ok && passesRule(h.body, takes[h.dir]) {
+			if _, ok := takes[h.dir][h.name]; ok {
+				continue
+			}
+			known := maps.Clone(methods)
+			maps.Copy(known, takes[h.dir])
+			if passesRule(h.body, known) {
 				takes[h.dir][h.name] = h.at
+				if h.method {
+					methods[h.name] = h.at
+				}
 				more = true
 			}
 		}
@@ -280,8 +294,8 @@ func ruleSites(root string) (map[ruleSite]bool, error) {
 				case *ast.SelectorExpr:
 					if x, isPkg := f.X.(*ast.Ident); isPkg && imports[x.Name] != "" {
 						at, ok = takes[imports[x.Name]][f.Sel.Name]
-					} else {
-						at, ok = takes[dir][f.Sel.Name]
+					} else if at, ok = takes[dir][f.Sel.Name]; !ok {
+						at, ok = methods[f.Sel.Name]
 					}
 				}
 				if ok && at < len(n.Args) {

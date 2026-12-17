@@ -274,6 +274,16 @@ its value stays in `settings`, where a project sets it as before
   `ai-max-turns`) are counts of every role that sets them, declared by
   the engine when the role does not; the run's caps are read from them
   (`Set.Int`).
+- **Past an indicator**, a role's code checks a value against the count
+  it runs with (`Decl.Check`, the declaration read by `role.Counted`):
+  at the count or under, nothing is said; above it, past; above its
+  `far`, far past. Past either way, the act or the text is kept, and
+  said once in one sentence for every role (`Overrun.Finding`), a
+  warning under the role's own rule name, which a project's
+  `enforcement` still names: `split-children: 7 children, past about 6;
+  kept, the agent's reason: …`, or `far past about 6 (over 2 times it)`;
+  with no agent, `kept, no agent weighed it`. Who is asked when far past
+  is a later step ([#3079](https://github.com/JN0V/workline/issues/3079)).
 
 ## Facets
 

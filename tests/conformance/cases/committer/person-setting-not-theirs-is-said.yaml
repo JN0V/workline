@@ -8,5 +8,5 @@ run: {role: committer, event: commit-msg, input: {message: "fix: stop crashing o
 expect:
   status: pass
   findings:
-    - {rule: subject-length, level: warn, message: "past the indicator of 72"}
+    - {rule: subject-length, level: warn, message: "past about 72"}
     - {rule: personal-setting-ignored, level: warn, message: "roles.committer.settings.subject-chars, left out: a person cannot set it for themselves; you may set rewrite, ai-max-seconds, internal-codes-allow; the project's stands"}

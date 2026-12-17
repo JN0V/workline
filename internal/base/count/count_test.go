@@ -259,3 +259,47 @@ func TestHoldsOnlyAValueSet(t *testing.T) {
 		}
 	}
 }
+
+const splitChildren = `split-children: {kind: indicator, unit: children, past: "the split kept, said with the agent's reason"}`
+
+// Given a count of 6, its far the default 2, When 6, 7, 12 and 13 are
+// checked, Then 6 is within, 7 and 12 past, 13 far past.
+func TestCheckSaysHowFarPast(t *testing.T) {
+	d := decls(t, splitChildren)["split-children"]
+	for value, want := range map[int]Level{0: Within, 6: Within, 7: Past, 12: Past, 13: FarPast} {
+		if got := d.Check(6, value).Level; got != want {
+			t.Errorf("%d against 6: level %d, want %d", value, got, want)
+		}
+	}
+	three := 3.0
+	d.FarTimes = &three
+	if got := d.Check(6, 13).Level; got != Past {
+		t.Errorf("far 3: 13 against 6 is level %d, want past", got)
+	}
+}
+
+// Given a count past, then far past, When each is said with the agent's
+// reason, with none, and with no agent, Then each reads in one sentence:
+// the name, the value and its unit, the count, then what was done.
+func TestFindingSaysOneSentence(t *testing.T) {
+	d := decls(t, splitChildren)["split-children"]
+	d.Name = "split-children"
+	for _, c := range []struct {
+		value int
+		of    string
+		then  string
+		want  string
+	}{
+		{7, "", Kept("Seven needs"), "split-children: 7 children, past about 6; kept, the agent's reason: Seven needs"},
+		{7, "", Kept(" "), "split-children: 7 children, past about 6; kept, the agent gave no reason"},
+		{13, "", Unweighed, "split-children: 13 children, far past about 6 (over 2 times it); kept, no agent weighed it"},
+		{8, `in the part "Export"`, "", `split-children: 8 children in the part "Export", past about 6`},
+	} {
+		o := d.Check(6, c.value)
+		o.Of = c.of
+		f := o.Finding("split-size", "#9", c.then)
+		if f.Message != c.want || f.Rule != "split-size" || f.Where != "#9" || f.Level != "warn" {
+			t.Errorf("said %+v\nwant message %q", f, c.want)
+		}
+	}
+}

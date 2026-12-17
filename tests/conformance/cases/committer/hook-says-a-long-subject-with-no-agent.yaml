@@ -9,8 +9,7 @@ expect:
   exit: 0
   stderr:
     - "workline committer: pass — the message passes; its length is said, no agent weighed it"
-    - "subject-length subject (warn): the subject is 73 characters, past the indicator of 72 (subject-chars)"
-    - "; no agent weighed it"
+    - "subject-length subject (warn): subject-chars: 73 characters, past about 72; kept, no agent weighed it"
   stderr-lacks: ["commit aborted", "instead of yours"]
   files:
     .git/COMMIT_EDITMSG: {contains: "fix(parser): stop crashing on an empty input file, and name the file read"}
