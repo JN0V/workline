@@ -12,12 +12,12 @@ verified: agent:documentalist
 ---
 # The weekly sample
 
-Every week, the auditor re-checks one in ten of every role's acts, per
-kind of act
-([ADR-0046](adr/0046-the-auditor-re-checks-every-roles-acts.md)):
+Every week, the [auditor](../roles/auditor/README.md) re-checks one in
+ten of every role's acts, per kind of act:
 
-- **The documentalist**: the docs it vouched for, read whole against
-  their sources ([ADR-0014](adr/0014-checked-is-earned-by-what-was-read.md), step 4).
+- **The [documentalist](../roles/documentalist/README.md)**: the docs
+  whose `checked` it moved (vouched for), read whole against their
+  sources.
 - **The product owner**: its acts done alone.
 - **The reviewer**: the findings its judge kept or dropped on every run
   ([a line each in its summary comment](../roles/reviewer/docs/verdict.md#every-finding-judged-kept-for-the-weekly-sample),
@@ -81,8 +81,7 @@ roles:
 - **A true finding the judge dropped**, still in the code, is opened as an
   issue, `needs-triage`, each one.
 - **The product owner's acts**: each one a person undid is said, and the
-  level its acts done alone suggest, never set
-  ([ADR-0033](adr/0033-the-weekly-sample-draws-the-product-owners-acts.md)).
+  [autonomy level](autonomy.md) its acts done alone suggest, never set.
 - **What could not be drawn** is listed, with why: the findings judged
   whose lines a merge request's summary comment no longer holds, past its
   size; a comment written before the lines, none of its findings.
@@ -90,16 +89,13 @@ roles:
   reply naming rows (`not 3, 7`) contests those, the rest agreed. A reply
   answers the week it follows, or the week it names (`2026-W41: not 3`).
   It is yours: an assistant puts it only on three conditions, never
-  for a panel of agents
-  ([ADR-0068 §7](adr/0068-the-line-steps-back-on-its-own-drift.md#7-a-persons-yes-is-assisted-never-delegated)):
+  for a panel of agents:
   - your instruction for that item, now (that week);
   - an independent analysis: a run other than the one that drew the
     sample, not briefed with its conclusion;
   - the act traced in a comment.
 - **The count**, one comment on the same issue, is written again each
-  week from every week
-  ([ADR-0046](adr/0046-the-auditor-re-checks-every-roles-acts.md#kept-and-counted-with-the-maintainers-agreement)),
-  with how the issues the auditor opened fared: one closed as not
+  week from every week, with how the issues the auditor opened fared: one closed as not
   planned is a false alarm of its own. A week whose hidden rows no
   longer read (its comment edited or cut) is named there, not counted.
 
@@ -113,10 +109,8 @@ roles:
     request, and the sample's own judge calls (a run named `sample`).
   - Releases apart; a run on neither (no type, another type) is unknown,
     and said.
-- **The upkeep share** is the measure of
-  [ADR-0052](adr/0052-v1-0-when-the-core-roles-are-out-of-beta.md)'s
-  third criterion, moved after 1.0 ([#610](https://github.com/JN0V/workline/issues/610)).
-  The builder's own sessions are not counted: no record of the line
+- **The upkeep share**: upkeep's part of the week's tokens, beside
+  product's, each a percentage of the whole. The builder's own sessions are not counted: no record of the line
   holds them.
 - **In CI**, a job's run folders go with its short-lived artifacts:
   - each job calling an agent keeps its runs' tally (`workline sample
@@ -131,9 +125,7 @@ roles:
 - **A run folder dropped after 50 runs** leaves its line in the runs
   folder's tally, written with the rest.
 - **The sample's job gathers them** as its runs folder's tally, this
-  project's own only, never a fork's
-  ([ADR-0019](adr/0019-the-line-evaluates-itself.md#amendment-2026-11-12-a-runs-tally-is-a-ci-artifact)),
-  and only the sampled week's: those made from its Monday 00:00 UTC to
+  project's own only, never a fork's, and only the sampled week's: those made from its Monday 00:00 UTC to
   the next Monday's 02:00. A tally is made when its job ends, and a run
   started late on the Sunday ends after midnight; the sample counts a run
   by its start, so the next week's runs in those 2 hours are left out.
@@ -145,9 +137,8 @@ roles:
 
 ## What it costs
 
-- **One call an act**; what a call and a busy week spent:
-  [measures](research/token-costs-measured.md#auditor),
-  [ADR-0046](adr/0046-the-auditor-re-checks-every-roles-acts.md#cost-a-week).
+- **One call an act**, about 4k to 12k tokens; about 380k on a busy
+  week, estimated ([measures](research/token-costs-measured.md#auditor)).
 - **The cap**: `sample: {ai-max-tokens: 400000}` by default; the acts
   left past it are listed unread.
 
