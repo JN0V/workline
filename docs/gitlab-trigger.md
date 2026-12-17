@@ -16,7 +16,7 @@ sources:
   - internal/line/issue/record/depend.go#Blockers
   - roles/product-owner/code/acts/depend.go#WithBlockers
   - roles/product-owner/code/acts/depend.go#blockedByLine
-checked: 3f432ab14
+checked: d2a94979c
 judged: 9a88170
 verified: agent:documentalist
 ---
@@ -59,7 +59,8 @@ GitLab is needed:
   request too. The engine exits at once on any other event than a
   state's label put on an issue, the reviewer's comment on a spec in
   refine, or a person's comment or body edit on an issue on the line; a
-  chain of the engine's labels stops at the hop cap.
+  chain of the engine's labels reaches `max-hops`, where the product
+  owner weighs it.
 
 ### The line of states on it
 
