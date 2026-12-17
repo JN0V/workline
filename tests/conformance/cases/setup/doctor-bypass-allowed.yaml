@@ -15,6 +15,6 @@ expect:
   status: pass
   checks:
     - {rule: bypass-allowed, where: main, level: warn, message: "this token can bypass main's ruleset \"main: pull requests with green checks\" on a pull request", fix: "bypass_actors"}
-    - {rule: bypass-allowed, fix: "docs/merge-policy.md#nobody-bypasses-main"}
+    - {rule: bypass-allowed, fix: "docs/engine/merge-policy.md#nobody-bypasses-main"}
   no-checks:
     - {rule: no-bypass}

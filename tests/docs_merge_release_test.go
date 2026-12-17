@@ -13,15 +13,11 @@ import (
 	"go.yaml.in/yaml/v3"
 )
 
-// mergeReleasePages are the seventeen user pages on the merge policy, the
-// merge queue, release holds, the weekly sample and the release.
+// mergeReleasePages are the six user pages on the merge policy and its
+// queue, release holds, the weekly sample and the release.
 var mergeReleasePages = []string{
-	"merge-policy", "merge-queue", "release-holds", "weekly-sample",
-	"merge-policy-code", "merge-policy-no-bypass", "merge-policy-normal",
-	"merge-policy-reverts", "merge-policy-routine", "merge-queue-commands",
-	"release", "release-candidate",
-	"merge-policy-holds", "merge-policy-one-head", "merge-policy-verdict",
-	"merge-policy-setup", "merge-policy-summary",
+	"engine/merge-policy", "release-holds", "weekly-sample",
+	"merge-queue-commands", "release", "release-candidate",
 }
 
 // suspectLine is how `workline docs` lists a doc made suspect.
@@ -44,7 +40,7 @@ func mergeReleaseHeader(t *testing.T, page string) (sources []string, checked, b
 }
 
 // mergeReleaseWorkspace builds the engine from this tree and clones this
-// repository, git isolated from the machine. With move, the seventeen pages'
+// repository, git isolated from the machine. With move, the six pages'
 // `checked` name the clone's HEAD, in one commit on top of it. It returns
 // the binary, the clone, that HEAD, a git runner in the clone and a
 // runner of `workline docs --ai none --since <rev>` in the clone.
@@ -119,10 +115,10 @@ func suspectPages(out string) map[string]bool {
 	return found
 }
 
-// Scenario: Twelve pages not suspect
-// Given the seventeen pages, each with the commit its `checked` names,
+// Scenario: The pages not suspect
+// Given the six pages, each with the commit its `checked` names,
 // When `workline docs --ai none` runs on the commits since the oldest of them,
-// Then none of the seventeen is listed as suspect.
+// Then none of the six is listed as suspect.
 func TestMergeReleasePagesNotSuspect(t *testing.T) {
 	docsTestsOnly(t)
 	_, _, _, git, docs := mergeReleaseWorkspace(t, false)
@@ -144,31 +140,32 @@ func TestMergeReleasePagesNotSuspect(t *testing.T) {
 }
 
 // Scenario: Narrow sources, related change
-// Given docs/merge-queue.md checked at a commit, When the next commit changes
-// internal/line/states/seconds.go#Measure, Then the page is listed as suspect.
+// Given docs/engine/merge-policy.md checked at a commit, When the next
+// commit changes the queue's budget in defaults/routing.yaml, Then the page
+// is listed as suspect.
 func TestNarrowSourcesRelatedChange(t *testing.T) {
 	_, dir, base, git, docs := mergeReleaseWorkspace(t, true)
-	file := filepath.Join(dir, "internal", "line", "states", "seconds.go")
+	file := filepath.Join(dir, "defaults", "routing.yaml")
 	data, err := os.ReadFile(file)
 	if err != nil {
 		t.Fatal(err)
 	}
-	changed := strings.Replace(string(data), "\tr.Moment = m\n}", "\tr.Moment = m\n\t_ = m.Budget\n}", 1)
+	changed := strings.Replace(string(data), "\n  queue: 60 ", "\n  queue: 90 ", 1)
 	if changed == string(data) {
-		t.Fatal("Measure does not end as the test expects")
+		t.Fatal("routing.yaml's queue budget is not as the test expects")
 	}
 	if err := os.WriteFile(file, []byte(changed), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	git("commit", "-q", "-am", "line: change Measure")
+	git("commit", "-q", "-am", "routing: change the queue's budget")
 	out := docs(base)
-	if !suspectPages(out)["docs/merge-queue.md"] {
-		t.Errorf("docs/merge-queue.md is not listed as suspect after Measure changed:\n%s", out)
+	if !suspectPages(out)["docs/engine/merge-policy.md"] {
+		t.Errorf("docs/engine/merge-policy.md is not listed as suspect after the queue's budget changed:\n%s", out)
 	}
 }
 
 // Scenario: Sources are narrow and named
-// Given each of the seventeen pages, When I read its `sources` header, Then every
+// Given each of the six pages, When I read its `sources` header, Then every
 // entry is a file path or a `file#symbol` (no folder), and its file name or
 // symbol name appears in the page's text.
 func TestMergeReleaseSourcesNarrowAndNamed(t *testing.T) {
