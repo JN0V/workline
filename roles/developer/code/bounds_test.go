@@ -569,8 +569,8 @@ func TestNewTestFileByTheDefinition(t *testing.T) {
 }
 
 // A held issue holds the files its pull request lists beyond its Scope
-// (ADR-0065, change 2); an old Scope saying no code was given holds no
-// path of its own (#998).
+// (ADR-0065, change 2); a Scope saying no code was given holds its paths
+// as any other: prose is no mark.
 func TestHeldReadsBeyondTheScope(t *testing.T) {
 	issues := []forge.Issue{
 		{ID: 1, Labels: []string{"workline:developing"}, Body: "## Scope\n\n- `src/lib.sh`.\n"},
@@ -584,8 +584,8 @@ func TestHeldReadsBeyondTheScope(t *testing.T) {
 	if !slices.Equal(held[1], []string{"go.mod", "src/lib.sh"}) {
 		t.Errorf("held[1] = %v, want its Scope and go.mod", held[1])
 	}
-	if p, ok := held[2]; !ok || len(p) != 0 {
-		t.Errorf("held[2] = %v, %v: want held, with no path", p, ok)
+	if !slices.Equal(held[2], []string{"src/other.sh"}) {
+		t.Errorf("held[2] = %v, want its Scope", held[2])
 	}
 }
 
