@@ -5,7 +5,7 @@ verified: agent:documentalist
 
 # Importing a file on GitHub Actions
 
-The workflow [ci-github.md](../ci-github.md#importing-a-file) tells of, run by hand:
+The workflow [install on GitHub Actions](../install/github.md#the-roles-and-the-schedules-workflows) tells of, run by hand:
 
 ```yaml
 on: {workflow_dispatch: {inputs: {file: {required: true}}}}

@@ -5,7 +5,11 @@
 # They hold the write token, and the GitHub App's key in the environment
 # workline-app, so they never run in a pull request's own run: they read
 # its run as data. Jobs: apply, verdict, queue, main and follow, no AI key.
-# Why each: docs/github/templates.md#workline-applyyml.
+# workflow_run and push run this file as the default branch holds it, never
+# as a branch changed it; the environment's branch rule keeps the key there.
+# With the App, what it commits runs the checks by itself; with the job's
+# own token, GitHub waits for someone to approve them. Set up:
+# docs/install/github.md#the-app.
 name: workline apply
 on:
   workflow_run: {workflows: [workline, workline warn], types: [completed]}

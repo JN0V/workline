@@ -34,4 +34,4 @@ The rules are those of GitLab's own Go client, which tries again a 429,
 a 5xx and a call that could not be sent, with two changes: a read that
 timed out is tried again (the case seen), and a write answered with a 5xx
 is not. GitHub's calls, through `gh`, go by the same rule
-([on GitHub](../github/calls.md)).
+([troubleshooting](../troubleshooting-limits.md#a-call-tried-again)).

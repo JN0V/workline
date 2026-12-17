@@ -21,22 +21,19 @@ func docsTestsOnly(t *testing.T) {
 	}
 }
 
-// userPages are the seventeen user pages on the commands and CI.
+// userPages are the thirteen user pages on the commands, install and CI.
 var userPages = []string{
 	"docs/commands.md",
-	"docs/commands-setup.md",
 	"docs/commands-work.md",
 	"docs/commands-follow.md",
 	"docs/commands-reconcile.md",
 	"docs/ci.md",
 	"docs/ci-product-owner.md",
-	"docs/ci-github.md",
+	"docs/install.md",
+	"docs/install/github.md",
 	"docs/ci-gitlab.md",
 	"docs/gitlab-trigger.md",
 	"docs/gitlab/without-template.md",
-	"docs/github/heartbeat.md",
-	"docs/github/own-workflows.md",
-	"docs/ci-github-app.md",
 	"docs/ci-gitlab-self-managed.md",
 	"docs/ci-other-forges.md",
 }
@@ -167,7 +164,7 @@ func userPageDocsRun(t *testing.T, edit bool) string {
 //
 // Given the commit of this run,
 // When `workline docs --ai none` runs on it,
-// Then none of the seventeen pages is listed as suspect.
+// Then none of the thirteen pages is listed as suspect.
 func TestUserPagesNoneSuspect(t *testing.T) {
 	docsTestsOnly(t)
 	out := userPageDocsRun(t, false)
@@ -180,7 +177,7 @@ func TestUserPagesNoneSuspect(t *testing.T) {
 
 // Narrow sources
 //
-// Given each of the seventeen pages,
+// Given each of the thirteen pages,
 // When each `sources` entry is checked,
 // Then it is a file path, or `path#name`: never a directory, never a path
 // holding a glob character (`*`, `?`, `[`).
@@ -209,7 +206,7 @@ func TestUserPagesSourcesAreNarrow(t *testing.T) {
 // Given a commit that edits only `internal/machine/doctor/doctor.go`, which no page
 // names in its `sources`,
 // When `workline docs --ai none` runs on it,
-// Then none of the seventeen pages is listed as suspect.
+// Then none of the thirteen pages is listed as suspect.
 func TestUserPagesNoneSuspectAfterAnOutsideCommit(t *testing.T) {
 	docsTestsOnly(t)
 	out := userPageDocsRun(t, true)

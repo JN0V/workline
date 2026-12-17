@@ -33,7 +33,7 @@ Part of [troubleshooting](troubleshooting.md).
 - `findings-not-annotated`, on GitHub: the check `workline findings` was
   refused. Give `workline-apply.yml`'s `apply` job `checks: write`, and a
   GitHub App the permission **Checks**, read and write
-  ([the App](ci-github-app.md)). The findings stay in the propose job
+  ([the App](install/github.md#the-app)). The findings stay in the propose job
   summary.
 - `gates-not-shown`, on GitHub: the check `workline gates` or the gates'
   summary comment was refused, the same rights; the findings stay in the

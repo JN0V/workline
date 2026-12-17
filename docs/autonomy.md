@@ -55,7 +55,7 @@ The first that holds:
 - **Set it**: `workline init --autonomy <level>` writes the project's
   default; `--human-po yes` writes the product owner's own as `cautious`,
   `--human-po no` as `normal` when the project sets no default
-  ([commands](commands-setup.md)).
+  ([adopt a repository](install.md#5-adopt-a-repository)).
 
 ## What each level changes
 

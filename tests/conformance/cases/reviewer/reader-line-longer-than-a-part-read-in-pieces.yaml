@@ -1,0 +1,25 @@
+case: reviewer/reader-line-longer-than-a-part-read-in-pieces
+about: "A line longer than a part is read, never refused: one new file holding a single line of 300,000 characters, as a minified script or an embedded blob is, past what one call of the reviewer's agent holds. The agent's prompt is built and measured by the engine (a `cmd:` agent). The file's first lines are read in one part; the line is cut in three marked pieces, each in a part of its own within the context budget, and every part answers: no part refused as over the budget, no `review-not-whole`."
+given:
+  repo: reviewed
+  setup:
+    - "(echo 'package calc'; echo; printf 'var blob = \"%s\"\\n' \"$(head -c 300000 /dev/zero | tr '\\0' 'a')\") > calc/blob.go && git add calc && git commit -qm 'feat: an embedded blob'"
+  forge:
+    issues: []
+    merge-requests: [{id: 5, labels: [], comments: []}]
+run: {role: reviewer, event: merge-request, input: {range: main..HEAD}, target: {merge-request: 5}, ai: "cmd:sh $FIXTURES/agents/reader-in-parts.sh"}
+expect:
+  status: pass
+  summary: "the reader, in 4 parts: 0 blocking, 0 warnings"
+  no-findings:
+    - {rule: review-not-whole}
+    - {rule: part-unanswered}
+    - {rule: change-size}
+  run-files:
+    in/parts/reader-1/task.md:
+      contains: ["This is part 1 of 4", "+package calc"]
+      not-contains: ["cut for its length"]
+    in/parts/reader-2/task.md:
+      contains: ["This is part 2 of 4", "@@ -0,0 +3,1 @@", "+var blob = \"aaa", "\\ added line 3 of calc/blob.go, 300013 characters, cut for its length: piece 1 of 3; it goes on in the next piece", "read them as one line"]
+    in/parts/reader-4/task.md:
+      contains: ["This is part 4 of 4", "aaa\"\n\\ added line 3 of calc/blob.go, 300013 characters, cut for its length: piece 3 of 3\n"]

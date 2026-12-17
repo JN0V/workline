@@ -13,6 +13,12 @@ calls, its callers, its tests, the CI that runs them, the docs that
 describe it. The diff alone is never enough: what is wrong is most
 often what is not in it.
 
+When the task says it holds one part of the change, the change was too
+large for one call: each part is read by a call of its own, and every
+part's answer together is the review. Review your part's diff whole;
+the other parts' files are named, read them where your part needs them,
+and never call missing what one of them may hold.
+
 ## Look for what is missing
 
 Do not only check what the change does; look for what it should have

@@ -39,9 +39,8 @@ with [workline-develop.yml](../../../defaults/ci/github/workline-develop.yml).
   most `reconcile-max` issues a run, the one waiting longest first, each
   its own run. [The loop's tick](../../../docs/tick.md) starts it, each
   `routing.timed.reconcile` gap after the last ended; where no loop
-  runs, the hourly schedule does. No reconcile starts the next one: [no
-  heartbeat](../../../docs/github/heartbeat.md)
-  ([#2420](https://github.com/JN0V/workline/issues/2420)).
+  runs, the hourly schedule does. No reconcile starts the next one: [the
+  loop](../../../docs/install/github.md#the-loop).
 - **The runs the API quota killed**: in the same run, the
   `quota-rerun` job runs again, once, the failed jobs of a run of the
   line the forge's quota killed, after its reset, recorded and, given

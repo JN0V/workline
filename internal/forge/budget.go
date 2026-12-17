@@ -59,7 +59,7 @@ func (b Budget) Dose(n int) int {
 
 // Budgeted is a forge that says the token's API budget at no cost to it:
 // GitHub's rate_limit, which counts against no limit
-// (docs/github/calls.md); GitLab, which has no such call, the RateLimit-*
+// (docs/spec/routing.md, the API budget); GitLab, which has no such call, the RateLimit-*
 // headers of its last answer (gitlabBudget).
 type Budgeted interface {
 	Budget() (Budget, error)

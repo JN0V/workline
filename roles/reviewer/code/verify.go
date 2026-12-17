@@ -75,7 +75,9 @@ func (st *state) verifierReads(runDir, repo string, s Settings) error {
 // from a commit before the head, the lenses asked or not (verifierReads),
 // so that no such point is carried to a head the verifier did not read
 // (#2736); never in the run of only the warning lenses (input `warn:
-// only`, see warnOnly), which gives no verdict.
+// only`, see warnOnly), which gives no verdict. The task holds the whole
+// change: one that does not fit one call pre had read in parts
+// (readInParts), and post reads their answers instead (partsRead).
 func askVerifier(runDir, repo string, v *Review) {
 	st, ai := state{}, os.Getenv("WORKLINE_AI")
 	s, err := settings(runDir)
@@ -83,55 +85,67 @@ func askVerifier(runDir, repo string, v *Review) {
 		return
 	}
 	diff, err2 := wholeChange(repo, s, st.Base, st.Head)
-	dir, where := filepath.Join(runDir, "out", "shadow"), "You have no files but this task."
+	dir := filepath.Join(runDir, "out", "shadow")
 	err3 := os.MkdirAll(filepath.Join(dir, "in"), 0o755)
-	if agent.ReadsFiles(ai) && errors.Join(err2, err3) == nil {
-		where, err3 = "Your working directory holds the repository at the change's head.", worktree.RunTree(repo, st.Head, dir, agent.ReadTreeDir)
+	in := readerInput{st: st, canRead: agent.ReadsFiles(ai), left: leftSaid(s)}
+	if in.canRead && errors.Join(err2, err3) == nil {
+		err3 = worktree.RunTree(repo, st.Head, dir, agent.ReadTreeDir)
 	}
-	ignored, errIgnored := ignoredFiles(repo, s, st.Base, st.Head)
-	if errIgnored != nil { // said, never read as none
-		v.Findings = append(v.Findings, verdict.Finding{Rule: "ignored-unlisted", Level: "warn",
-			Message: "the files the change touches that `ignore` keeps out of the reader's diff could not be listed (" + errIgnored.Error() + "): the reader was not told which they are"})
-	}
-	canRead := strings.HasPrefix(where, "Your working directory")
-	taskOf := func(chars, names int) (string, int, string, []string, string) {
-		shownDiff, all, left, past := cutChange(diff, s.DiffLinesMax, chars)
-		task := fmt.Sprintf("# The change to review\n\nThe commits %s..%s. %s\n\n%s\n%s\n%s\n%s\n## The change\n\n```diff\n%s```\n",
-			wording.Short(st.Base), wording.Short(st.Head), where, st.Testimony, whatFor(st.Issues, st.Beyond), st.People, st.Roles, shownDiff)
-		task += ignoredSaid(ignored, errIgnored, names, canRead) + leftSaid(s)
-		if all > 0 { // what is not shown whole is named
-			read := "Read each in the repository at the head, against the base."
-			if !canRead {
-				read = "You cannot read them: what you were not shown is not reviewed, so never answer that it holds nothing."
-			}
-			task += "\n## Files the change touches, not shown whole above\n\nThe change is past what one task shows. " + read + "\n\n- " + strings.Join(left, "\n- ") + "\n"
-		}
-		return task, all, shownDiff, left, past
-	}
-	// The diff within diff-lines-max and three quarters of the room the
-	// context budget leaves (diffRoom, as notWhole says it). The code comes
-	// first: past the room, the names of the files ignore keeps out go,
-	// their count said, before the diff is cut again to fit, said.
-	room, names := readerRoom(runDir, repo), min(len(ignored), ignoredNamesMax)
-	task, _, shownDiff, _, _ := taskOf(room*3/4, names)
-	if room > 0 && len(task) > room && names > 0 {
+	in.ignored, in.errIgnored = ignoredFiles(repo, s, st.Base, st.Head)
+	ignoredUnlisted(v, in.errIgnored)
+	// The diff whole; past the room the context budget leaves, the names
+	// of the files ignore keeps out go first, counted.
+	room, names := readerRoom(runDir, repo), min(len(in.ignored), ignoredNamesMax)
+	if room > 0 && len(in.task(diff, names, "")) > room {
 		names = 0
-		task, _, shownDiff, _, _ = taskOf(room*3/4, names)
 	}
-	if over := len(task) - room; room > 0 && over > 0 {
-		var all int
-		var left []string
-		var past string
-		if task, all, shownDiff, left, past = taskOf(max(len(shownDiff)-over-1024, 1), names); all > 0 && !slices.ContainsFunc(v.Findings, func(f verdict.Finding) bool { return f.Rule == "review-not-whole" }) {
-			v.Findings = append(v.Findings, notWholeSaid(all, strings.Count(shownDiff, "\n")-2, len(left), past))
-		}
-	}
+	task := in.task(diff, names, "")
 	if err = errors.Join(err2, err3); err == nil {
 		err = errors.Join(os.WriteFile(filepath.Join(dir, "in", "task-kind"), []byte("verify\n"), 0o644), os.WriteFile(filepath.Join(dir, "in", "task.md"), []byte(task), 0o644))
 	}
 	if v.Verifier = (&Verified{}); err != nil {
 		notRead(v, st, err.Error())
 	}
+}
+
+// ignoredUnlisted says that the files ignore keeps out of the reader's
+// diff could not be listed: never read as none.
+func ignoredUnlisted(v *Review, err error) {
+	if err != nil {
+		v.Findings = append(v.Findings, verdict.Finding{Rule: "ignored-unlisted", Level: "warn",
+			Message: "the files the change touches that `ignore` keeps out of the reader's diff could not be listed (" + err.Error() + "): the reader was not told which they are"})
+	}
+}
+
+// readerInput is what the reader's task holds beside the change's diff:
+// what the change is for and what is said of it, whether the agent reads
+// the repository, the files ignore keeps out of the diff.
+type readerInput struct {
+	st         state
+	canRead    bool
+	ignored    []File
+	errIgnored error
+	left       string // how many findings a review usually holds (leftSaid)
+}
+
+// task is the reader's task on diff, the first names of the files ignore
+// keeps out named; part, when the change is read in parts, says which.
+func (in readerInput) task(diff string, names int, part string) string {
+	where := "You have no files but this task."
+	if in.canRead {
+		where = "Your working directory holds the repository at the change's head."
+	}
+	st := in.st
+	return fmt.Sprintf("# The change to review\n\nThe commits %s..%s. %s\n\n%s\n%s\n%s\n%s\n%s## The change\n\n```diff\n%s```\n",
+		wording.Short(st.Base), wording.Short(st.Head), where, st.Testimony, whatFor(st.Issues, st.Beyond), st.People, st.Roles, part, diff) +
+		ignoredSaid(in.ignored, in.errIgnored, names, in.canRead) + in.left
+}
+
+// fits says whether the reader's task on the whole change fits one call
+// within room characters, the names of the files ignore keeps out
+// dropped if need be.
+func (in readerInput) fits(diff string, room int) bool {
+	return room <= 0 || len(in.task(diff, 0, "")) <= room
 }
 
 // notRead says that the reader gave no answer, and why: the change is not
@@ -183,10 +197,23 @@ func verified(runDir, why string) int {
 	case len(vf.Added)+len(vf.Warned) == 0 && !clean:
 		why = "refused, in none of its forms: " + wording.OneLineCut(said, 200)
 	}
-	line := fmt.Sprintf("the reader: %d blocking, %d %s", len(vf.Added), len(vf.Warned), wording.Plural(len(vf.Warned), "warning", "warnings"))
+	who := "the reader"
+	if n := len(readerParts(runDir)); n > 0 {
+		who = fmt.Sprintf("the reader, in %d parts", n)
+		unread := 0
+		for _, p := range partsAsRead(runDir) {
+			if p.Unread != "" {
+				unread++
+			}
+		}
+		if unread > 0 {
+			who += fmt.Sprintf(" (%d %s unread)", unread, wording.Plural(unread, "part", "parts"))
+		}
+	}
+	line := fmt.Sprintf("%s: %d blocking, %d %s", who, len(vf.Added), len(vf.Warned), wording.Plural(len(vf.Warned), "warning", "warnings"))
 	if s, err := settings(runDir); err == nil && !s.readerBlocks() && len(vf.Added) > 0 {
 		n := len(vf.Added) + len(vf.Warned)
-		line = fmt.Sprintf("the reader: 0 blocking, %d %s (%d it would block on, ai-findings: warn)", n, wording.Plural(n, "warning", "warnings"), len(vf.Added))
+		line = fmt.Sprintf("%s: 0 blocking, %d %s (%d it would block on, ai-findings: warn)", who, n, wording.Plural(n, "warning", "warnings"), len(vf.Added))
 	}
 	if why != "answered" {
 		*vf, line = Verified{NoAnswer: why}, "the reader gave no answer: "+wording.OneLineCut(why, 200)
@@ -383,6 +410,7 @@ func applied(runDir, repo string) int {
 		return written(runDir, v)
 	}
 	v.Summary = strings.TrimPrefix(v.Summary+"; "+strings.TrimSpace(string(said)), "; ")
+	partsUnread(runDir, st, &v) // read in parts: what no part read is said, and the review not whole
 	if err := applyVerifier(runDir, repo, &v); err != nil {
 		return fail(err)
 	}
@@ -414,8 +442,14 @@ func applyVerifier(runDir, repo string, v *Review) error {
 	// (Stood, the count it was written with). A block of a lens it
 	// replaced, recorded on a merge request open before one reader read
 	// changes (docs/adr/0078 §2), no lens reads again: the reader read the
-	// head whole, its answer now holds or not in its place.
+	// head whole, its answer now holds or not in its place. Read in parts,
+	// a file of a part no agent read is not read again: what stands on it
+	// stands (unreadFiles).
+	unread := unreadFiles(runDir)
 	read := func(lens, where string) bool {
+		if path, _, ok := fileLine(where); slices.Contains(unread, where) || ok && slices.Contains(unread, path) {
+			return false
+		}
 		return lens == verifierLens || s.standsFor(lens) && slices.ContainsFunc(st.Standing, func(b Block) bool { return b.Lens == lens && b.Where == where })
 	}
 	gone, found := len(v.Record.Blocks), len(v.Findings)
@@ -432,6 +466,9 @@ func applyVerifier(runDir, repo string, v *Review) error {
 	}
 	for _, a := range vf.Added {
 		where, reason := addedOf(a)
+		if slices.ContainsFunc(v.Record.Blocks, func(b Block) bool { return b.Lens == verifierLens && b.Where == where }) {
+			continue // stands already, on a file of a part no agent read: said once
+		}
 		if !s.readerBlocks() { // ai-findings warns: shown as an Important, holds nothing, not kept
 			v.Findings = append(v.Findings, verdict.Finding{Rule: verifierLens, Where: where, Level: "warn", Message: "Important: " + reason})
 			changed = true
@@ -552,7 +589,7 @@ func afterProse(path string) []intent.Intention {
 }
 
 // wholeChange is the change base..head, its code files only, as the
-// reader's task gives it before any cut.
+// reader's task gives it, whole or in parts.
 func wholeChange(repo string, s Settings, base, head string) (string, error) {
 	files, err := codeFiles(repo, s, base, head)
 	if err != nil {
@@ -585,7 +622,7 @@ func ignoredFiles(repo string, s Settings, base, head string) ([]File, error) {
 // ignoredSaid is the part of the reader's task naming the files ignore
 // keeps out of the diff: the first names of them, each deleted one said
 // so, the rest counted; or why they could not be listed. Never inlined:
-// their diff would push the code past the cut.
+// they are prose for people, not the code under review.
 func ignoredSaid(files []File, err error, names int, canRead bool) string {
 	const head = "\n## Files the change touches, not in the diff above\n\n"
 	if err != nil {
@@ -611,31 +648,6 @@ func ignoredSaid(files []File, err error, names int, canRead bool) string {
 		fmt.Fprintf(&b, "- and %d more, not named here\n", rest)
 	}
 	return b.String()
-}
-
-// notWhole says a change past diff-lines-max, or past what the context
-// budget leaves the diff (diffRoom), on every run of its head, the reader
-// asked or not (a re-run reads nothing new): the review may not be whole,
-// and the merge policy holds on it.
-func notWhole(runDir, repo string, s Settings, base, head string) []verdict.Finding {
-	diff, err := wholeChange(repo, s, base, head)
-	shown, all, left, past := cutChange(diff, s.DiffLinesMax, diffRoom(runDir, repo))
-	if err != nil || all == 0 {
-		return nil
-	}
-	return []verdict.Finding{notWholeSaid(all, strings.Count(shown, "\n")-2, len(left), past)}
-}
-
-// notWholeSaid is review-not-whole: the change of all lines cut to shown,
-// past what cut it, files not shown whole.
-func notWholeSaid(all, shown, files int, past string) verdict.Finding {
-	raise := verdict.Setting("reviewer", "diff-lines-max")
-	if past != "diff-lines-max" {
-		raise = "the role's context budget (context.budget in its role.yaml)"
-	}
-	return verdict.Finding{Rule: "review-not-whole", Level: "warn",
-		Message: fmt.Sprintf("the change given to the reviewer's agent is cut from %d to %d lines, past %s: %d %s not shown whole, named to it: the review may not be whole; raise %s, or split the change",
-			all, shown, past, files, wording.Plural(files, "file", "files"), raise)}
 }
 
 // readerRoom is the characters the reader's task may hold for its call
@@ -664,13 +676,6 @@ func readerRoom(runDir, repo string) int {
 		return 0
 	}
 	return max(charsWithin(budget)-len(system)-len(user), 1)
-}
-
-// diffRoom is the characters of the diff the reader's task holds: three
-// quarters of its room, the rest left to what the author says, the issue,
-// the comments and the files named. 0: no limit known.
-func diffRoom(runDir, repo string) int {
-	return readerRoom(runDir, repo) * 3 / 4
 }
 
 // charsWithin is the most characters a prompt holds within so many
@@ -703,49 +708,6 @@ func diffPathOf(l string) string {
 	}
 	_, name, _ := strings.Cut(rest, " b/")
 	return name
-}
-
-// cutChange is the change as the reader's task shows it, cut past max
-// lines or, chars above 0, past that many characters, whichever comes
-// first: the diff shown, the lines the change holds (0: not cut), the
-// files not shown whole, the one the cut falls in first, and what cut it.
-func cutChange(diff string, max, chars int) (shown string, all int, left []string, past string) {
-	lines := strings.SplitAfter(diff, "\n")
-	if lines[len(lines)-1] == "" { // the newline ending the last line opens none
-		lines = lines[:len(lines)-1]
-	}
-	at, size, past := len(lines), 0, "diff-lines-max"
-	for i, l := range lines {
-		if size += len(l); max > 0 && i >= max || chars > 0 && size > chars {
-			at = i
-			if max <= 0 || i < max {
-				past = "what the reviewer's context budget leaves it"
-			}
-			break
-		}
-	}
-	if at == len(lines) {
-		return diff, 0, nil, ""
-	}
-	midway := ""
-	for i, l := range lines {
-		name := diffPathOf(strings.TrimSuffix(l, "\n"))
-		if name == "" {
-			continue
-		}
-		if i < at {
-			midway = name + " (cut midway)"
-		} else {
-			if i == at {
-				midway = "" // the cut falls between two files
-			}
-			left = append(left, name)
-		}
-	}
-	if midway != "" {
-		left = append([]string{midway}, left...)
-	}
-	return strings.Join(lines[:at], "") + "\n(the change is cut here, past " + past + ": the files named below are not shown whole)\n", len(lines), left, past
 }
 
 // leftSaid tells the reader how many findings a review usually holds:

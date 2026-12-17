@@ -3,7 +3,7 @@
 # nothing but the simulator's seeds, unless the variable
 # WORKLINE_LOOP_DISPATCH is true: then it dispatches exactly that list
 # (docs/tick.md#the-github-loop). Its pin is
-# the line's (docs/github/own-workflows.md#the-engine-they-run): tick
+# the line's (CONTRIBUTING.md#worklines-own-workflows): tick
 # ships in v0.79.0. Restarted by any pull request's check (workline.yml,
 # workline-bounds.yml, workline-warn.yml) and by a person's workline:
 # label on an issue or a pull request when no loop runs; the schedule a

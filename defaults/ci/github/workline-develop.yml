@@ -4,8 +4,11 @@
 # the role its state wakes; on its own pull request, a verdict, a gates'
 # report, a comment or a red workflow runs a review round. Jobs: propose and
 # review (agent, read token), apply and review-apply (the App's key, no AI
-# key), reconcile (started by the loop's tick or hourly).
-# Why each part: docs/github/templates-roles.md#workline-developyml.
+# key), reconcile (started by the loop's tick or hourly, never by a run of
+# its own). Your setup steps run first in propose and review, from
+# .github/actions/workline-setup/action.yml when you have it. More: the
+# developer's triggers (roles/developer/README.md); set up:
+# docs/install/github.md.
 name: workline develop
 # A run of an issue's step named for it, `workline develop #<n>`: a start
 # of that issue's run is skipped while one is queued or running.
@@ -379,8 +382,9 @@ jobs:
           # The schedule keeps the line's gap, `routing.timed.reconcile.gap`
           # minutes since the last reconcile ended, as the tick does; the gap
           # unread: reconciled, as before. Within it, the run cancels itself,
-          # never a success the lookup above would count; the cancel refused,
-          # it fails. Why: docs/github/templates-roles.md#the-reconciles-gap.
+          # never a success the lookup above would count: ended a success, it
+          # would restart the gap each hour, and a gap above the hour would
+          # starve the schedule's reconcile. The cancel refused, it fails.
           if [ "${GITHUB_EVENT_NAME:-}" = schedule ] && [ -n "$LAST" ] && [ -f .workline/config.yaml ]; then
             gap=$(yq '(.routing.timed.reconcile | select(tag == "!!map") | .gap) // 0' .workline/config.yaml 2>/dev/null) || gap=0
             printf '%s' "$gap" | grep -Eqx '[0-9]+' || gap=0
