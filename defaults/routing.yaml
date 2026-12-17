@@ -33,8 +33,11 @@ states:
   - {name: ready,   label: "workline:ready",       role: developer, next: doing, needs: tests}
   - {name: tests,   label: "workline:needs-tests", role: tester,    next: ready}
   - {name: refine,  label: "workline:to-refine",   role: product-owner, next: tests}
-# The state steps run on one issue, at most: past it, Blocked, the count
-# said on it. A state step is not a handoff: it is a new run.
+# The state steps run on one issue before a role weighs it: past it, the
+# product owner is woken first, the count said each time, and sends it
+# on, changes its course, or asks a person; the guard comes again this
+# many steps after. Where it is not routed on `issue`, or has no agent,
+# Blocked. A state step is not a handoff: it is a new run.
 max-hops: 8
 # The steps one run of the reconciler (`workline route reconcile`, hourly)
 # starts at most: it catches what an event missed, never a flood of agent

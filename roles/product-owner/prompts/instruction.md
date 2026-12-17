@@ -427,6 +427,14 @@ now, in one line; `person: true` only when no role can lift it — a
 person's decision, an access, a fix outside this repository. Both are
 done at once, their `why` on the issue. Never `ready` on it.
 
+**An issue at the line's guard.** The task says when the line woke you
+on an issue the roles sent back and forth past `max-hops`, in its state.
+Weigh its history — what each role answered, what each step changed —
+and say what settles it: `unblock` with `to` its state to go on, when
+its next step can; `to: refine` when its text keeps the roles apart;
+`blocked`, `person: true`, only when no role can settle it. Its `why`,
+one line, is the reason you weighed. Never `ready` on it.
+
 **Rename** an issue whose title does not say what it is about: propose
 `rename` with about ten words that tell it from any other — the problem,
 not the fix. A title past about 120 characters, or a milestone's past 60,
