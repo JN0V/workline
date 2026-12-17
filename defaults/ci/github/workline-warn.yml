@@ -5,7 +5,11 @@
 # The reviewer's lenses that only warn (--warn-only), and the inspector's
 # triage when routed; workline-apply.yml posts what they found. Never a
 # verdict, never holding one. The pull request's own run: no write token;
-# with CLAUDE_CODE_OAUTH_TOKEN. Why: docs/github/templates.md#workline-warnyml.
+# with CLAUDE_CODE_OAUTH_TOKEN. A lens that fails is said, the job green;
+# only the engine's own error fails it. The inspector's triage reads
+# workline.yml's gates result: the gates never run here, beside the
+# agent's token. Without the reviewer, with every lens blocking, without
+# the token or on a fork, it ends at once.
 name: workline warn
 on:
   pull_request: {types: [opened, synchronize, reopened, ready_for_review]}
@@ -52,7 +56,7 @@ jobs:
           if ! grep -qswE 'reviewer|inspector' .workline/config.yaml; then
             echo "no reviewer nor inspector in .workline/config.yaml, nothing reads apart"
           elif ! grep -qsE 'workflows: \[.*workline warn' .github/workflows/*.yml; then
-            echo "::warning title=workline::no workflow applies what the lenses that warn propose, so they do not read; copy workline-apply.yml of this release beside workline-warn.yml (https://github.com/JN0V/workline/blob/v0.109.0/docs/ci-github.md#the-pull-requests-workflows)"  # x-release-please-version
+            echo "::warning title=workline::no workflow applies what the lenses that warn propose, so they do not read; copy workline-apply.yml of this release beside workline-warn.yml (https://github.com/JN0V/workline/blob/v0.109.0/docs/install/github.md#workflows)"  # x-release-please-version
           else
             echo "any=true" >> "$GITHUB_OUTPUT"
             ! grep -qsw inspector .workline/config.yaml || echo "triage=true" >> "$GITHUB_OUTPUT"
@@ -167,7 +171,7 @@ jobs:
   # on the default branch; one there, it starts nothing. Never the check's
   # verdict: unread or refused, said, the job
   # green. Not on a fork's pull request, whose token cannot dispatch.
-  # Why: docs/github/loop-restarts.md#restarts.
+  # docs/install/github.md#restarts.
   loop:
     name: workline loop, restarted
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository

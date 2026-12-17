@@ -5,7 +5,7 @@
 # last resort. A dry run by default: it logs what it would start, and starts
 # nothing; the variable WORKLINE_LOOP_DISPATCH=true dispatches exactly
 # tick's list. Why and what it costs: docs/tick.md#the-github-loop,
-# docs/github/templates-roles.md#workline-loopyml.
+# docs/install/github.md#the-loop.
 name: workline loop
 run-name: workline loop
 on:
@@ -51,7 +51,7 @@ jobs:
           # Only an older run, alive or about to be, ends this one: of runs
           # started together, the oldest goes on, so exactly one survives.
           # A run for another label, its alive job skipped, is no loop; its
-          # jobs unread, it counts. Why: docs/github/templates-roles.md#one-loop-survives.
+          # jobs unread, it counts.
           others=""
           if [ -z "$AFTER" ]; then
             for s in queued in_progress pending waiting; do
