@@ -113,31 +113,44 @@ func TestGitLabTrail(t *testing.T) {
 
 // An issue's timeline is read to its last page: a label set past the
 // first hundred events is read. Read with others, one with more than a
-// page is not kept from that call, and is read again on its own.
+// page has the rest read then, from where its page ended, and is kept
+// whole: no batch sent again for it, nor its first page read twice.
 func TestGitHubTrailPastAPage(t *testing.T) {
 	bin := t.TempDir()
 	event := `{"__typename":"ReferencedEvent","createdAt":"2026-10-01T08:00:00Z","commit":{"abbreviatedOid":"1a2b3c4"}}`
-	first := `{"data":{"repository":{"issue":{"timelineItems":{"pageInfo":{"hasNextPage":true,"endCursor":"e"},"nodes":[` + event + `]}}}}}`
 	second := `{"data":{"repository":{"issue":{"timelineItems":{"pageInfo":{"hasNextPage":false},"nodes":[{"__typename":"LabeledEvent","createdAt":"2026-10-05T09:02:26Z","label":{"name":"workline:ready"}}]}}}}}`
 	batch := `{"data":{"repository":{"i79":{"timelineItems":{"pageInfo":{"hasNextPage":true,"endCursor":"e"},"nodes":[` + event + `]}},` +
 		`"i80":{"timelineItems":{"pageInfo":{"hasNextPage":false},"nodes":[]}}}}}`
-	for name, body := range map[string]string{"pages": first + "\n" + second, "batch": batch} {
+	for name, body := range map[string]string{"rest": second, "batch": batch} {
 		if err := os.WriteFile(filepath.Join(bin, name), []byte(body+"\n"), 0o644); err != nil {
 			t.Fatal(err)
 		}
 	}
 	calls := filepath.Join(bin, "calls")
-	script := "#!/bin/sh\necho \"$*\" >> " + calls + "\ncase \"$*\" in\n*--paginate*) cat " + filepath.Join(bin, "pages") + " ;;\n*) cat " + filepath.Join(bin, "batch") + " ;;\nesac\n"
+	script := "#!/bin/sh\necho \"$*\" >> " + calls + "\ncase \"$*\" in\n*--paginate*endCursor=e*) cat " + filepath.Join(bin, "rest") + " ;;\n*--paginate*) exit 1 ;;\n*) cat " + filepath.Join(bin, "batch") + " ;;\nesac\n"
 	if err := os.WriteFile(filepath.Join(bin, "gh"), []byte(script), 0o755); err != nil {
 		t.Fatal(err)
 	}
 	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
+	ReadIncrementally(true)
+	t.Cleanup(func() {
+		ReadIncrementally(false)
+		answers.m, answers.repo, answers.path = nil, "", ""
+	})
 	g := &github{repo: t.TempDir()}
-	if _, ok := g.trails([]int{79, 80}); ok {
-		t.Errorf("trails gave #79's first page as its whole timeline")
+	keptAnswers(g.repo)
+	answers.moved[79], answers.moved[80] = "2026-10-05T09:02:26Z", "2026-10-01T00:00:00Z"
+	for _, id := range []int{79, 80, 79} {
+		tr, err := g.Trail(id, "workline:ready")
+		if id == 79 && (err != nil || tr.Labeled != "2026-10-05T09:02:26Z" || len(tr.Links) != 1) {
+			t.Errorf("#79's trail = %+v, %v; want the label set on the second page, and the commit on the first", tr, err)
+		}
+		if id == 80 && (err != nil || tr.Labeled != "" || len(tr.Links) != 0) {
+			t.Errorf("#80's trail = %+v, %v; want none", tr, err)
+		}
 	}
-	tr, err := g.Trail(79, "workline:ready")
-	if err != nil || tr.Labeled != "2026-10-05T09:02:26Z" || len(tr.Links) != 1 {
-		t.Errorf("trail = %+v, %v; want the label set on the second page, and the commit on the first", tr, err)
+	data, _ := os.ReadFile(calls)
+	if sent := strings.Split(strings.TrimSpace(string(data)), "\n"); len(sent) != 2 || !strings.Contains(sent[0], "i80: issue") || !strings.Contains(sent[1], "endCursor=e") {
+		t.Errorf("calls %q: want the batch, then #79's rest from its cursor, nothing else", sent)
 	}
 }

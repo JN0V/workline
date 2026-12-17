@@ -334,8 +334,10 @@ func (g *github) Trail(id int, label string) (Trail, error) {
 // trails reads the timelines of ids in one GraphQL call, each issue under
 // its own alias, a page each, and keeps each as trailQuery's answer
 // would be (#2443): ids[0]'s answer, and whether the call was answered.
-// One that failed keeps nothing, each read again on its own; an issue
-// with more than a page is not kept, read again on its own, every page.
+// One that failed keeps nothing, each read again on its own. An issue
+// with more than a page has the rest read then, from where its page
+// ended, every page, and kept with it; one whose rest fails is not kept,
+// read again on its own.
 func (g *github) trails(ids []int) ([]byte, bool) {
 	q := "query($owner: String!, $name: String!) { repository(owner: $owner, name: $name) {"
 	for _, id := range ids {
@@ -360,20 +362,22 @@ func (g *github) trails(ids []int) ([]byte, bool) {
 		if len(issue) == 0 {
 			issue = json.RawMessage("null") // an answer saying no timeline: as one asked alone
 		}
+		one, err := json.Marshal(map[string]any{"data": map[string]any{"repository": map[string]json.RawMessage{"issue": issue}}})
+		if err != nil {
+			return nil, false
+		}
 		var more struct {
 			Timeline struct {
 				Page pageInfo `json:"pageInfo"`
 			} `json:"timelineItems"`
 		}
 		if json.Unmarshal(issue, &more) == nil && more.Timeline.Page.HasNextPage {
-			if i == 0 {
-				first = nil
+			rest, err := g.api("graphql", "--paginate", "-f", "query="+trailQuery, "-F", "owner={owner}", "-F", "name={repo}",
+				"-F", fmt.Sprintf("number=%d", id), "-f", "endCursor="+more.Timeline.Page.EndCursor)
+			if err != nil {
+				continue
 			}
-			continue
-		}
-		one, err := json.Marshal(map[string]any{"data": map[string]any{"repository": map[string]json.RawMessage{"issue": issue}}})
-		if err != nil {
-			return nil, false
+			one = append(append(one, '\n'), rest...)
 		}
 		g.keepRead("trail", id, one)
 		if i == 0 {
