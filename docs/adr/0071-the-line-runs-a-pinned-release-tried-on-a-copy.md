@@ -140,7 +140,7 @@ what follows comes after 1.0.
   pull request reverts the pin, on the person's label.
 - **The rollback itself goes through judge and merge**. When the
   pinned release breaks either, nothing lands: only
-  [the emergency](../merge-policy-no-bypass.md#the-emergency) remains,
+  [the emergency](../engine/merge-policy.md#the-emergency) remains,
   the person's own, by hand. No bypass is added ([ADR-0068 §6]).
 
 ## Not chosen

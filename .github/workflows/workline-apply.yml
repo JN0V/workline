@@ -57,7 +57,7 @@
 #          With the merge policy, also after verdict: auto-merge turned on
 #          for what a person accepted, each merging once its own head is
 #          green; workline-merge.yml runs it on a label. Only with the App's token
-#          (docs/merge-policy.md).
+#          (docs/engine/merge-policy.md).
 name: workline apply
 on:
   workflow_run: {workflows: [workline, workline warn], types: [completed]}

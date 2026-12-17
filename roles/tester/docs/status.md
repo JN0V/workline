@@ -356,7 +356,7 @@ Cases in `tests/conformance/cases/tester/`:
   Blocked as not reproduced by the line
   ([how](proof-kinds.md#a-bug-not-reproduced)). Cases
   `tester/bug-green-on-base-asks-its-reporter`,
-  `routing/bug-not-reproduced-blocked-after-the-delay`. Tried on
+  `routing/bug-not-reproduced-weighed-after-the-delay`. Tried on
   [#876](https://github.com/JN0V/workline/pull/876#tried).
 - **Its code by the shared picker**
   ([the code picker](../../../docs/spec/code-picker.md)): what the

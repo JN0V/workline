@@ -134,8 +134,9 @@ func Describe(c Proposal, verb string) string {
 			tail += fmt.Sprintf(", proved by %s in place of new tests (%s)", c.Proof.Kind, strings.TrimSuffix(strings.TrimSpace(c.Proof.Reason), "."))
 		}
 		if len(c.Assumed) > 0 {
-			// Drafts no person accepted past the delay (ADR-0060).
-			tail += fmt.Sprintf(", its %s taken as written after no answer, said under %s", And(c.Assumed), AssumptionsName)
+			// Drafts no person accepted past the delay, weighed by the
+			// role's agent (ADR-0060, amended).
+			tail += fmt.Sprintf(", its %s taken as written after no answer, on the role's judgement, said under %s", And(c.Assumed), AssumptionsName)
 		}
 		return fmt.Sprintf("%s #%d to ready%s: %s", map[bool]string{true: "Moved", false: "Move"}[done], c.Issue, tail, strings.TrimSpace(c.Why))
 	case "unready":
@@ -149,6 +150,8 @@ func Describe(c Proposal, verb string) string {
 			return fmt.Sprintf("Moved #%d out of Blocked, to %s (%s off, %s on; put %s back to undo): %s", c.Issue, c.To, LabelBlocked, label, LabelBlocked, strings.TrimSpace(c.Why))
 		}
 		return fmt.Sprintf("Move #%d out of Blocked, to %s (%s off, %s on): %s", c.Issue, c.To, LabelBlocked, label, strings.TrimSpace(c.Why))
+	case "weigh":
+		return fmt.Sprintf("Weighed #%d, as the line asked: %s: %s", c.Issue, map[string]string{"go": "it goes on", "wait": "it waits", "person": "a person decides"}[Weighed(c)], strings.TrimSpace(c.Why))
 	case "blocked":
 		who := ""
 		if c.Person {

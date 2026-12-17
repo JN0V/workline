@@ -24,7 +24,7 @@ workline issues          # #1 closed, !1 and !2 merged
 
 - **A bug's fix merges alone**: its tests red on `main` first, every
   gate passed, the reviewer's verdict on its head, no Important finding
-  ([what each gets](../roles/developer/docs/merge.md#what-each-gets-at-normal)).
+  ([what each gets](engine/merge-policy.md#the-developers-code)).
 - **A feature or a task waits for your yes**, said on `!2`:
   `workline issues label !2 --add workline:accepted`, then `follow`.
 - **Only the head that passed**: a commit since waits for the next

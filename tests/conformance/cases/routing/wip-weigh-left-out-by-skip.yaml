@@ -1,0 +1,36 @@
+case: routing/wip-weigh-left-out-by-skip
+about: >
+  A run told to leave the product owner out runs no product owner, even
+  on a step of another role. Given Ready at its WIP number and #6's
+  tests' step due, When the reconcile runs with the product owner and
+  the developer left out (--input skip), Then it does not wake the
+  product owner on #6 to weigh it: no agent is called, it says the
+  product owner is left out of this run, and #6 keeps its labels, its
+  tester not run.
+given:
+  repo: tested
+  config:
+    routing: {events: {issue: [product-owner, tester, developer]}}
+  forge:
+    issues:
+      - {id: 1, title: "Add", labels: ["workline:ready"], body: "## Need\n\nI want to add.\n"}
+      - {id: 2, title: "Subtract", labels: ["workline:ready"], body: "## Need\n\nI want to subtract.\n"}
+      - {id: 3, title: "Divide", labels: ["workline:ready"], body: "## Need\n\nI want to divide.\n"}
+      - {id: 4, title: "Round", labels: ["workline:ready"], body: "## Need\n\nI want to round.\n"}
+      - {id: 5, title: "Negate", labels: ["workline:ready"], body: "## Need\n\nI want to negate.\n"}
+      - id: 6
+        title: "Multiply"
+        labels: ["workline:needs-tests"]
+        labeled: {"workline:needs-tests": "2026-10-01T09:00:00Z"}
+        body: "## Need\n\nI want to multiply.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n"
+run: {route: reconcile, open-merge-request: true, ai: "fake:weigh-wip-waits", input: {skip: "product-owner,developer"}}
+expect:
+  status: pass
+  agent-calls: 0
+  findings:
+    - {rule: weigh-unasked, level: info, where: "#6", message: "its step would move it to ready, and ready holds 5 open issues, its WIP number 5 (routing.wip); the product owner is left out by --input skip, who would weigh it: it stays as it is, nothing done on the number alone"}
+  no-findings: [{rule: state-weigh, where: "#6"}, {rule: state-weighed, where: "#6"}, {rule: state-wakes, where: "#6", message: "wakes the tester"}]
+  forge:
+    issues:
+      - id: 6
+        labels: ["workline:needs-tests"]

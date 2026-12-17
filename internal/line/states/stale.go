@@ -188,13 +188,16 @@ func (x *scopeIndex) holds(w string) (bool, error) {
 }
 
 // stale checks issue is, in state s, for staleness: its Scope first, then
-// its age, then the line's record. A write moving it back to refine; or,
-// when a person put it back after the line's move, one saying it once
-// and leaving it; nil when it is not stale, or that was said.
-func stale(res *Result, cfg *routing.Config, b forge.Backlog, x *scopeIndex, is forge.Issue, s routing.State) (*StateWrite, error) {
+// its age, then the line's record. Past its age with code gone, the
+// product owner weighs whether it is stale (weigh.go): the step asking
+// it; its answer read, a write moving it back to refine, or blocking it
+// for a person, or nothing as it stays. When a person put it back after
+// the line's move, a write saying it once and leaving it; nil when it is
+// not stale, or that was said.
+func stale(res *Result, cfg *routing.Config, b forge.Backlog, x *scopeIndex, is forge.Issue, s routing.State) (*stateStep, *StateWrite, error) {
 	days := cfg.StaleDays(s.Name)
 	if _, ok := cfg.State(refineState); days == 0 || s.Name == refineState || !ok || x == nil {
-		return nil, nil
+		return nil, nil, nil
 	}
 	where := fmt.Sprintf("#%d", is.ID)
 	gone, err := x.gone(is.Body)
@@ -204,44 +207,65 @@ func stale(res *Result, cfg *routing.Config, b forge.Backlog, x *scopeIndex, is 
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "stale-unchecked", Level: "warn", Where: where,
 				Message: err.Error() + ": staleness not checked this run"})
 		}
-		return nil, nil
+		return nil, nil, nil
 	}
 	if len(gone) == 0 {
-		return nil, nil
+		return nil, nil, nil
 	}
 	t, err := b.Trail(is.ID, s.Label)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	at, known := labeledAt(t.Labeled)
 	if !known {
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "stale-unknown", Level: "info", Where: where,
 			Message: fmt.Sprintf("its %s names %s, no longer in the code, but the forge does not say when it got %s: not said stale", worktext.Name(worktext.Scope), said(gone), s.Label)})
-		return nil, nil
+		return nil, nil, nil
 	}
 	if clock().Sub(at) < time.Duration(days)*24*time.Hour {
-		return nil, nil
+		return nil, nil, nil
 	}
 	rec, had, _, _, err := readRecordSpec(b, is.ID)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	why := fmt.Sprintf("in %s since %s, past its limit of %d days (routing.stale), and its %s names %s, no longer in the code",
+	why := fmt.Sprintf("in %s since %s, past its age of %d days (routing.stale), and its %s names %s, no longer in the code",
 		s.Name, at.UTC().Format("2006-01-02"), days, worktext.Name(worktext.Scope), said(gone))
 	if had && rec.Stale == s.Name {
 		// Moved out as stale once, and a person put it back: the move
 		// undone is theirs to make again (ADR-0059, amended).
 		if rec.Kept == t.Labeled {
-			return nil, nil
+			return nil, nil, nil
 		}
 		why = fmt.Sprintf("a person put %s back after the line moved it out as stale; %s", s.Label, why)
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "state-stale-kept", Level: "info", Where: where, Message: why + ": left as it is"})
 		rec.Kept = t.Labeled
-		return &StateWrite{Issue: is.ID, Record: rec, Kept: why}, nil
+		return nil, &StateWrite{Issue: is.ID, Record: rec, Kept: why}, nil
 	}
-	res.Findings = append(res.Findings, verdict.Finding{Rule: "state-stale", Level: "warn", Where: where, Message: why + ": back to refine"})
+	// Its age and the code gone are signs, not the verdict: the product
+	// owner weighs whether it is stale.
+	w, ask := weighOn(res, cfg, rec, had, s, is.ID, is.Body, weighFacts{key: "stale:" + s.Name + ":" + t.Labeled, crossed: why,
+		question: fmt.Sprintf("The line asks you on #%d: it has been %s. Age and gone names are signs, not the verdict: a name may have moved or been renamed, the need may still hold as written. Is it stale? ", is.ID, why) +
+			weighAsk("it is stale: it goes back to refine, where you rewrite it against the code as it is", fmt.Sprintf("it still holds as written: it stays in %s", s.Name))})
 	now := Record{State: s.Name, Body: bodyHash(is.Body), Labeled: t.Labeled, Hops: rec.Hops, Judged: rec.Judged, Reached: rec.Reached, Stale: s.Name, Spent: rec.Spent, Counted: rec.Counted, Sized: rec.Sized, Last: rec.Last}
-	return &StateWrite{Issue: is.ID, Record: now, Stale: why}, nil
+	switch {
+	case ask != nil:
+		return ask, nil, nil
+	case w == nil:
+		return nil, nil, nil // said: it stays as it is
+	case w.Answer == WeighPerson:
+		why = personWhy(why, w)
+		res.Findings = append(res.Findings, verdict.Finding{Rule: "weighed-for-a-person", Level: "warn", Where: where, Message: why + ": moved to " + BlockedState})
+		now.Stale = ""
+		now.Weigh = w // asked once on this labelling: a person moving it out starts afresh
+		return nil, &StateWrite{Issue: is.ID, Record: blocking(now, s.Name, why, nil, clock()), Blocked: why}, nil
+	case w.Answer != WeighGo:
+		res.Findings = append(res.Findings, verdict.Finding{Rule: "state-stale-weighed", Level: "info", Where: where, Message: judgedWhy(why, w) + ": left in " + s.Name})
+		return nil, nil, nil
+	}
+	why = judgedWhy(why, w)
+	res.Findings = append(res.Findings, verdict.Finding{Rule: "state-stale", Level: "warn", Where: where, Message: why + ": back to refine"})
+	return nil, &StateWrite{Issue: is.ID, Record: now, Stale: why}, nil
 }
 
 // labeledAt reads a label's date as the forge gives it, RFC 3339 or

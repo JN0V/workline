@@ -206,7 +206,7 @@ func (g *GatesShown) Comment(url string, entries int) string {
 		b.WriteString("- " + e.line() + "\n")
 	}
 	if rest > 0 {
-		fmt.Fprintf(&b, "- %d more %s, %d %s, not listed here: the reviewer's `findings-max` (%d); %s\n", rest, wording.Plural(rest, "rule", "rules"),
+		fmt.Fprintf(&b, "- %d more %s, %d %s, not listed here: the reviewer's `findings-weigh-at` (%d); %s\n", rest, wording.Plural(rest, "rule", "rules"),
 			restN, wording.Plural(restN, "finding", "findings"), entries, gatesListAll)
 	}
 	if len(g.Notes) > 0 && url != "" {

@@ -105,8 +105,10 @@ settings:
     references: []
     # With an agent, last in a gardening run, it reads the pages these checks
     # flagged — what a reader would miss or skip — and proposes a patch on a
-    # merge request (#256): at most this many pages a run, within one task;
-    # a page is not read again until it changes. 0: no page is read.
+    # merge request (#256): at most this many pages a run, within one task,
+    # a guard on what one merge request asks a person to review; the pages
+    # left are said read in a later run. A page is not read again until it
+    # changes. 0: no page is read.
     agent-pages: 4
   duplicates:
     min-words: 40                    # shorter repeats are not worth merging
@@ -147,8 +149,8 @@ settings:
   # The docs' language, whose glue and fact words the removal rule reads
   # (docs/judge.md): en or fr. Unset, each doc's own, told by its frequent words.
   language: ""
-  max-open-merge-requests: 5         # backpressure: with --open-merge-request, no gardening while this many wait
-  ai-max-calls: 10                   # suspect docs per call; the rest wait for the next round
+  max-open-merge-requests: 5         # a guard against a flood of merge requests: with --open-merge-request, no gardening while this many wait, said
+  ai-max-calls: 10                   # suspect docs per call, a guard on one call's size; the rest go to the run's next round, said
   # Tokens one run may spend, all calls together (in, cache included, and
   # out); past it the agent is asked nothing more and the rest waits. 0: no
   # cap. A doc judged whole cost 13k to 26k on DomoticsCore; 16 parts, more:
@@ -171,8 +173,9 @@ settings:
   # gardening (#458): a merge request, the push or the release leaves such a
   # doc for the next gardening. Turned off, such a doc goes to a person.
   judge-in-parts: true
-  # Parts asked in one run; the other docs wait for the next round. A doc
-  # needing more is asked first, alone, in all its parts.
+  # Parts asked in one run, a guard on a run's calls; the other docs wait
+  # for the next round, said. A doc needing more is asked first, alone, in
+  # all its parts.
   parts-max-per-run: 16
   # A doc judged in parts whose parts found nothing wrong, and quote each
   # word of every line stating something in a support from the code: its

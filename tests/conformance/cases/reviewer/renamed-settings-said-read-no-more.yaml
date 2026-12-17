@@ -1,0 +1,19 @@
+case: reviewer/renamed-settings-said-read-no-more
+about: >
+  The reviewer's counts that read as a cut are renamed: findings-max is
+  findings-weigh-at, questions-max questions-weigh-at, finder-floor
+  finder-hint. A project still setting an old name is told it is read
+  no more, with its new name, never silently ignored, and the review
+  runs.
+given:
+  repo: reviewed
+  setup: ["sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count'"]
+  config: {roles: {reviewer: {settings: {findings-max: 1, questions-max: 2, finder-floor: false}}}}
+run: {role: reviewer, event: review, input: {range: main..HEAD}, ai: "fake:reader-blocks-and-warns"}
+expect:
+  status: pass
+  agent-calls: 1
+  findings:
+    - {rule: setting-gone, level: warn, message: "renamed, the old name read no more: `finder-floor` is now `finder-hint`, `findings-max` is now `findings-weigh-at`, `questions-max` is now `questions-weigh-at`"}
+    - {rule: verifier, where: "calc/calc.go:11"}
+    - {rule: verifier, where: "calc/calc.go:9"}

@@ -72,7 +72,7 @@ up on GitHub.
    `workline/accepted` from the App too. Leave "Require branches to be up
    to date" off: main's run says a red main. A merge queue, on an
    organisation's repository: "Require merge queue" beside them
-   ([a merge queue](../merge-queue.md)).
+   ([a merge queue](../engine/merge-policy.md#merge-queue)).
 5. **A private repository** without GitHub Advanced Security: remove the
    `upload-sarif` step of workline.yml, code scanning being paid there.
 
@@ -113,7 +113,7 @@ pushed to its branch.
     pushed to the branch, and after each `warn`, the comment of the
     lenses that warn;
   - `main` after main's run: what it found, in one issue;
-  - with the [merge policy](../merge-policy.md), `verdict` and `follow` run
+  - with the [merge policy](../engine/merge-policy.md), `verdict` and `follow` run
     after `propose`, and `queue` after a merge queue's group;
   - rename `main` in its `push:` for another default branch.
 - [workline-merge.yml](../../defaults/ci/github/workline-merge.yml), with the merge
@@ -127,7 +127,7 @@ pushed to its branch.
   pull request, which gets no secret and no right to write
   ([its gates](../gates-fork.md)). With the merge policy, `follow` merges
   it on a person's yes, its checks green, never past
-  [a fork's limits](../merge-policy.md#never-without-a-persons-yes).
+  [a fork's limits](../engine/merge-policy.md#never-without-a-persons-yes).
 - [workline-release.yml](../../defaults/ci/github/workline-release.yml), with a
   release tool: runs the release pull request's check again when the
   label `workline:hold-release` changes, or main's runs end; list
@@ -186,7 +186,7 @@ pushed to its branch.
 ## The App
 
 The GitHub App commits workline's fixes, opens its pull requests and sets the
-[merge policy](../merge-policy.md)'s statuses; the checks of what it pushes
+[merge policy](../engine/merge-policy.md)'s statuses; the checks of what it pushes
 run by themselves. Its key reaches only the jobs running the default
 branch's workflow.
 

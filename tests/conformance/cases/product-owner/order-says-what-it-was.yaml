@@ -5,7 +5,7 @@ given:
   config:
     roles:
       product-owner:
-        settings: {moved-percent-max: 100, acts: {milestone: {mode: act}, order: {mode: act}}}
+        settings: {moved-percent-weigh-at: 100, acts: {milestone: {mode: act}, order: {mode: act}}}
   forge:
     milestones: [v1.0.0, v1.1.0]
     issues:

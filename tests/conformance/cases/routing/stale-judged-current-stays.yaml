@@ -1,0 +1,29 @@
+case: routing/stale-judged-current-stays
+about: >
+  The product owner's judgement stands for the issue's stay in its
+  state. Given #4 in Ready past its age, its Scope naming a function
+  gone, which the product owner judged still current, When the
+  reconciler reads it, Then it stays in Ready, the judgement said, no
+  agent asked again, nothing moved.
+given:
+  repo: tested
+  config:
+    routing: {events: {issue: [product-owner]}}
+  forge:
+    issues:
+      - id: 4
+        title: "Multiply a list"
+        labels: ["workline:ready"]
+        labeled: {"workline:ready": "2026-09-01T09:00:00Z"}
+        body: "## Need\n\nI want to multiply a list.\n\n## Scope\n\n- `lib.sh`: `multiply_all()` beside `add()`.\n"
+        comments: ["<!-- workline:line-record {\"state\":\"ready\",\"body\":\"0\",\"hops\":1,\"v\":1,\"weigh\":{\"key\":\"stale:ready:2026-09-01T09:00:00Z\",\"asked\":\"2026-10-02T09:00:00Z\",\"answer\":\"wait\",\"why\":\"Still current.\"}} -->\n<!-- workline:sticky=line/state -->"]
+run: {route: reconcile, open-merge-request: true, ai: "fake:proposes-nothing"}
+expect:
+  status: pass
+  agent-calls: 0
+  findings:
+    - {rule: state-stale-weighed, level: info, where: "#4", message: "the product owner judged it waits: Still current: left in ready"}
+  no-findings: [{rule: state-stale, where: "#4"}, {rule: state-weigh, where: "#4"}]
+  forge:
+    issues:
+      - {id: 4, labels: ["workline:ready"]}

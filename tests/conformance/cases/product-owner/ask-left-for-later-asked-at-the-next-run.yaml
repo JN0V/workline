@@ -1,0 +1,27 @@
+case: product-owner/ask-left-for-later-asked-at-the-next-run
+about: "Four questions in a run with ask weighed past 3 a run: the role asks three and leaves the fourth for a later run, its why said — never a proposal to a person: no label, nothing proposed on the issue, not among those waiting on a person —; its issue is read again first at the next run, told what it left, and the question is asked then (#430)."
+given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
+  repo: backlog
+  forge:
+    issues:
+      - {id: 9, title: "Rows lost", body: "Some rows are lost.", author: ann, insider: true, labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {id: 10, title: "Export wrong", body: "The export is wrong.", author: bob, insider: true, labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {id: 11, title: "Totals off", body: "Totals are off.", author: cid, insider: true, labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {id: 12, title: "Duplicates after restart", body: "Duplicates after a restart.", author: dee, insider: true, labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+run: {role: product-owner, event: schedule, ai: fake:ask-four-one-later, then: again, again-ai: fake:ask-four}
+expect:
+  status: pass
+  findings:
+    - {rule: left-for-later, where: "#12", message: "ask left for a later run by the role: a restart is rare; the three others lose data today; its issue is read again first"}
+    - {rule: done, where: "#12"}
+  no-findings: [{rule: proposed, where: "#12"}]
+  run-files:
+    in/task.md: {contains: ["## #12 Duplicates after restart", "Left for this run: `ask` — a restart is rare; the three others lose data today. Weigh it again now"]}
+  forge:
+    issues:
+      - {id: 9, comment-contains: "@ann, to refine this issue: Which rows are lost"}
+      - {id: 12, labels: [], comment-contains: "@dee, to refine this issue: What is seen today after a restart?", comment-lacks: ["**Proposes**", "label: workline:proposed"]}

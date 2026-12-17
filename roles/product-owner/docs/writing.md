@@ -159,9 +159,11 @@ amended; [worked case](proposed-headings.md#each-thing-said-once)):
 - **Your text on top is the Need**, when no Need heading follows: the
   product owner adds Validation and the builder's part, never a Need
   restating it.
-- **A draft that copies what is above it is not written**: past
-  `repeated-percent-max` ([settings](settings.md)), 90% of its words
-  already said. A paraphrase that adds a fact is written. Validation is never measured: it restates the case.
+- **A draft that copies what is above it waits**: past
+  `repeated-percent-weigh-at` ([settings](settings.md)), 90% of its words
+  already said, it is not written in that run; the role reads the issue
+  again first the next time, told so, and writes it only if it adds. A
+  paraphrase that adds a fact is written. Validation is never measured: it restates the case.
 - **What you said yes to is written whole**: a proposal you accepted, a
   text you agreed to.
 - **Who decides whose text it is**: the engine, from the digest it kept
@@ -193,7 +195,9 @@ the product owner goes on with its best answer, written plainly.
   Validation are never rewritten; the assumption sits beside them.
 - **Said in its comment** too: "Assumption taken on #844: …. Answer
   here, or edit its line under Assumptions in the issue, to change it."
-- **A draft unanswered** is taken as written, its line saying so.
+- **A draft unanswered** past the delay is weighed by the product
+  owner: taken as written, its line saying so, or rewritten, or asked
+  again. Never taken on the delay alone.
 - **To correct one**: answer on the issue, or edit its line. Your answer
   marks the line "Answered by @you", and the product owner reworks what
   it built on it, back to refine if it was ready.

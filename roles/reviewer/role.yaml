@@ -51,11 +51,12 @@ duties:
 
 # A lens answers findings, each its cause quoted; the engine finds the quote
 # again. The intent lens answers each
-# scenario of the issue too: the code doing it quoted, or a finding. What it then proposes is the
+# scenario of the issue too: the code doing it quoted, or a finding; a
+# note says what a lens left past the counts it weighs. What it then proposes is the
 # engine's own: one summary comment on the merge request carrying each
 # finding on its line, in the forge's own review (#277). Never a patch,
 # never an approval.
-part-intentions: [finding, scenario]
+part-intentions: [finding, scenario, note]
 intentions: [comment, note]
 # A finding that blocks is when the author most needs the comment: a
 # blocked run still applies these, which only say what was found, the
@@ -87,7 +88,10 @@ settings:
   # .workline/, and these paths, for a pipeline that runs scripts from
   # elsewhere: [ci/, scripts/ci/].
   pipeline-paths: []
-  findings-max: 10      # findings on the change checked and shown a run; the rest counted
+  # Findings a review usually holds, holds and warnings together: past it,
+  # the reader of a change, or a spec's lens, weighs which matter most,
+  # gives those and says what it left and why. Nothing it gives is cut.
+  findings-weigh-at: 10
   diff-lines-max: 1500  # lines of the change the reader's task shows; past them, the files not shown are named and the review says it may not be whole (review-not-whole)
   code-lines-max: 600   # lines of the code a spec names given to its lenses, and of the whole change a judge is shown
   # A code internal to the project (the committer's list) in a comment the
@@ -106,9 +110,10 @@ settings:
   # On a merge request: each finding on its line, and the summary
   # comment. false: both only in the verdict.
   forge-writes: true
-  # Each lens looks for a number of candidates before it stops, from the
-  # change's size; nothing found is ever required to be shown (ADR-0020).
-  finder-floor: true
+  # Each spec lens is told about how many candidates a spec of its size
+  # holds: a hint, never a quota; it stops sooner when nothing more is
+  # there, and nothing found is ever required to be shown.
+  finder-hint: true
   # Lines of code one judge is shown, all together: the function the
   # cause lies in, whole; then the functions the finding names, those it
   # calls and those calling it, each whole while they fit; the rest named
@@ -121,9 +126,11 @@ settings:
   # change, whole, and the merge request's title and body. A far cap, a
   # guardrail only: past it, cut, said.
   testimony-lines-max: 1000
-  # Decisions put to a person a run (#126): no defect, a choice only a
-  # person makes; never judged, never blocking. The rest counted.
-  questions-max: 3
+  # Decisions a spec's review usually puts to a person (#126): no defect,
+  # a choice only a person makes; never judged, never blocking. Past it,
+  # the lens weighs which a person must decide and says what it left;
+  # none it gives is cut.
+  questions-weigh-at: 3
   # The issues the change closes (`Closes #4`), read from the forge: their
   # Need, Example, Steps to reproduce, Validation, Verification and Scope,
   # for a lens that `needs: issue` (intent).

@@ -49,7 +49,8 @@ claim, in what the author said.
   - Its cause found again, in the change or its issue, else dropped,
     said.
   - Never important, never judged, never blocking; one a line (in an
-    issue, one a quote); `questions-max` a run, the rest counted.
+    issue, one a quote); past `questions-weigh-at` a run, the lens weighs which a person
+    must decide and says what it left; none it gives is cut.
   - Asked in the summary comment under **Questions for a person**, one
     line each, its cause quoted; locally, `decision` (`question`).
   - A reply on the merge request is enough: the reviewer does not wait.

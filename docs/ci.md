@@ -67,7 +67,7 @@ then one that applies, with the write token and no AI key
 |---|---|---|---|
 | merge request | each one | the line on its commits | the doc fixes as a diff in a comment, nothing pushed to its branch; the doc findings beside their lines |
 | main after a merge | a push to the default branch | the gates, every finding kept as the next base; the whole repository's checks; no agent | one issue, edited when what it lists changes ([how](main-after-merge.md)) |
-| follow | a push to the default branch; with the merge policy, after each propose job and when a label changes | — | auto-merge on for what a person accepted ([merge policy](merge-policy.md)) |
+| follow | a push to the default branch; with the merge policy, after each propose job and when a label changes | — | auto-merge on for what a person accepted ([merge policy](engine/merge-policy.md)) |
 | gardening | weekly, Sunday evening; nightly to catch up a backlog | the `schedule` line | one merge request a task ([ADR-0006](adr/0006-gardening-opens-one-merge-request-per-task.md)); then those the branch moved under, rebuilt or closed ([ADR-0034](adr/0034-the-release-fix-follows-its-base.md#amendment-2026-10-12-gardenings-merge-requests-follow-too-or-are-closed)) |
 | test corpus | with the gardening, opt-in, experimental | the tester's curator: each test's time, red and flaky ones over time, coverage; with an agent, a few redundant tests removed, proven | the job's summary, a history artifact ([how](../roles/tester/docs/curator.md)); a pull request ([how](../roles/tester/docs/removals.md)) |
 | an issue's state | a state's label on an issue, opt-in; hourly, a reconciler for what an event missed | the role its state wakes: the tester's tests, the developer's code, proven | the Draft or the pull request, the issue's next state; its next step started ([how](../roles/developer/docs/triggers.md)) |
@@ -100,7 +100,7 @@ With the gardening, or by hand:
   ([how](../roles/reviewer/docs/ready.md)).
 - **A merge queue or train runs the gates alone** on the merged result,
   no agent; the checks it requires report there
-  ([how](merge-queue.md)).
+  ([how](engine/merge-policy.md#merge-queue)).
 - **A propose job that fails still hands over**: the applying job runs whatever
   the propose job's outcome, and the pipeline fails by the propose job's. It applies
   what the steps that passed proposed, and what a blocked role says why

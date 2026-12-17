@@ -56,7 +56,7 @@ Whatever the agent, a person's assistant works the way the line does
   Sign-offs agent panels posted in a person's name are not counted.
 - **The line broken**: the person's pull request fixes it, on their
   label; when no head can get `workline/accepted`,
-  [the emergency](docs/merge-policy-no-bypass.md#the-emergency) is the
+  [the emergency](docs/engine/merge-policy.md#the-emergency) is the
   person's own, by hand.
 
 ## How we work
@@ -198,7 +198,7 @@ own line (.workline/config.yaml):
   pull request (ADR-0011): `main` takes pull requests only, the checks
   green and `workline/accepted` set by workline's App; its bypass list is
   empty, the person included
-  ([nobody bypasses `main`](docs/merge-policy.md#nobody-bypasses-main)).
+  ([nobody bypasses `main`](docs/engine/merge-policy.md#nobody-bypasses-main)).
   Push a branch and open the pull request when the person asks; the
   person accepts it with the label, and the forge merges it, or by the
   project's merge policy with no label (ADR-0042).

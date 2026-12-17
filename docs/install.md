@@ -275,7 +275,7 @@ thing missing; it changes nothing.
 - **CI**: each workflow pinning a release older than this engine, and each
   event routed that no workflow runs, with the template to copy.
 - **The forge**: on GitHub, the branch rules, who can bypass `main`
-  ([nobody should](merge-policy-no-bypass.md)), the event policy of a
+  ([nobody should](engine/merge-policy.md#nobody-bypasses-main)), the event policy of a
   public repository ([how](install/github.md#public-repositories)); on
   GitLab, the tokens' environment and the issue webhook
   ([how](gitlab-trigger.md#a-label-or-a-comment-with-gitlab-alone)).

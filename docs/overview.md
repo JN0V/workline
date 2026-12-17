@@ -5,7 +5,7 @@ sources:
   - docs/spec/role-contract.md#one-run
   - docs/spec/routing.md#the-line-of-states
   - docs/triggers.md
-  - docs/merge-policy.md
+  - docs/engine/merge-policy.md
   - docs/ci.md#the-jobs
   - roles/committer/role.yaml#events
   - roles/documentalist/role.yaml#events
@@ -182,7 +182,7 @@ Each role runs the same four steps:
 
 - **People state the need and accept the result**; workline never
   approves.
-- **With the project's [merge policy](merge-policy.md)**, a person
+- **With the project's [merge policy](engine/merge-policy.md)**, a person
   accepts a merge request with the label `workline:accepted`, and
   `workline follow` turns the forge's auto-merge on; the policy also says
   what merges with no label. Without a policy, the person merges.

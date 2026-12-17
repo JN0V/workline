@@ -33,12 +33,16 @@ when the issue is read for another reason. An act whose quote is found
 only in a comment of someone who does not count is proposed, never done
 alone (`outsider-evidence`).
 
-**Slowing down**: from `proposals-max` issues waiting on a person, a run
-reads only the issues a person commented on (`proposals-waiting`).
-Silence is never a yes. Nor does a run put more than `proposals-max`
-issues on a person: the label goes on those it decided on first, then by
-number, while fewer wait; the others keep their proposal, said
-(`proposal-held`), labelled once fewer wait (`Plan.labelWithin`, #428).
+**Weighing past a number**: from `proposals-weigh-at` issues waiting on
+a person, a run still reads every issue; the agent is told how many wait
+(`weighSays`, `proposals-waiting`) and weighs each new proposal: what a
+person must decide now is proposed, the rest left with `later`. Silence
+is never a yes. The label goes on those decided on first, then by
+number: one the agent weighed in this run is labelled past the number,
+said (`proposal-past`); one no agent weighed now — drafts carried from
+an earlier run — keeps its proposal, said (`proposal-held`), labelled
+once fewer wait: a guard against a flood of mails to a person
+(`Plan.labelWithin`, #428).
 Each issue labelled is named in the summary (`proposed`), whether this
 run proposed on it or an earlier one, a draft or a migrated report's
 record.

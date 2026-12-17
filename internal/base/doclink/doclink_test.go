@@ -158,7 +158,7 @@ func TestURL(t *testing.T) {
 		"v0.0.0-SNAPSHOT-abc1234":              "main",
 	} {
 		Version = v
-		if got := URL(NoBypass); got != "https://github.com/JN0V/workline/blob/"+want+"/docs/merge-policy.md#nobody-bypasses-main" {
+		if got := URL(NoBypass); got != "https://github.com/JN0V/workline/blob/"+want+"/docs/engine/merge-policy.md#nobody-bypasses-main" {
 			t.Errorf("%q: %s", v, got)
 		}
 	}

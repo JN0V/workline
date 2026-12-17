@@ -1,8 +1,9 @@
 case: developer/round-three-five-whys
 about: >
-  A finding still there at round three: the round loads the shared five
-  whys skill, the analysis is posted with the fix on the pull request,
-  and the record says the whys ran (ADR-0054, review rounds).
+  A finding still there at round three: the round offers the shared
+  five whys skill, its agent weighing whether the root cause was missed;
+  given, the analysis is posted with the fix on the pull request, and
+  the record says the whys ran (ADR-0054, review rounds).
 given:
   repo: tested-draft
   setup:

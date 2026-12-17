@@ -21,7 +21,7 @@ Part of [what the GitLab template does](template.md).
   `workline:base`, before it, reads the merge base's findings
   ([the environment](environment.md)). In a merge train's
   pipeline, they are workline's only jobs; a merged results pipeline
-  runs them all ([a merge train](../merge-queue.md#gitlab-a-merge-train)).
+  runs them all ([a merge train](../engine/merge-policy.md#gitlab-a-merge-train)).
 - **The reviewer's lenses that only warn** read apart from the verdict
   ([apart](../../roles/reviewer/docs/apart.md)):
   - `workline:propose` asks those that block (`--warn-apart`; without

@@ -1,0 +1,34 @@
+case: reviewer/spec-lens-weighs-past-findings-weigh-at
+about: >
+  findings-weigh-at and questions-weigh-at are numbers a spec's lens is
+  told, never a cut: past them it weighs which matter most, and its note
+  says what it left. Every finding it gives is judged and shown, the
+  count past the number said; the hint on candidates is a hint, never a
+  quota.
+given:
+  repo: reviewed
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-yes.yaml"}
+  config: {roles: {reviewer: {settings: {findings-weigh-at: 1}}}}
+  forge:
+    issues:
+      - id: 4
+        title: The mean of no values
+        body: "## Need\n\nAverage gives 0 for an empty list, and the README tells the users.\n\n## Verification\n\nA test of Average on [] expects 0.\n\n## Validation\n\nThe maintainer reads the test.\n\n## Scope\n\ncalc/calc.go\n"
+        labels: []
+        comments: []
+    merge-requests: []
+run: {review: [--issue, "4"], ai: "fake:review-spec-two-findings-and-left"}
+expect:
+  status: pass
+  calls: [{task: part, for: 1-lenses}, {task: judge, for: judge/01}]
+  findings:
+    - {rule: out-of-scope, where: "#4:3", message: "verified"}
+    - {rule: ambiguous, where: "#4:11"}
+    - {rule: findings-past-weigh-at, message: "2 findings, past findings-weigh-at (1): the lenses weighed them, each one checked and shown"}
+    - {rule: lens-left, message: "I left a third point, the word 'gives' in the Need"}
+  run-files:
+    in/parts/1-lenses/task.md:
+      contains:
+        - "usually holds no more than 1 findings and 3 questions for a person (findings-weigh-at, questions-weigh-at)"
+        - "then one `note` saying what you left and why. None you give is cut."
+        - "candidates for each lens: a hint, never a quota."

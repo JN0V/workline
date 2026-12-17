@@ -1,0 +1,28 @@
+case: product-owner/undone-weigh-at-weighs-the-kind
+about: 'A kind of act undone undone-weigh-at times across the issues — three by default, counted from the issues'' states, no record of the backlog anywhere — is said in the summary and to the agent, its mode kept: the role weighs each act of it, moving one where the evidence is plain and putting another to a person with its reason; none is proposed on the count alone (ADR-0038, amended).'
+given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
+  repo: backlog
+  forge:
+    issues:
+      - {id: 9, title: "Rows lost", body: "## Need\n\nA.\n\n## Verification\n\nB.\n\n## Validation\n\nC.\n\n## Scope\n\nD.", author: ann, insider: true, labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {id: 10, title: "Totals wrong", body: "## Need\n\nA.\n\n## Verification\n\nB.\n\n## Validation\n\nC.\n\n## Scope\n\nD.", author: ann, insider: true, labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {id: 11, title: "A", body: "A.", author: ann, insider: true, labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nundone:\n  - {act: ready, evidence: x, day: \"2026-10-01\"}\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {id: 12, title: "B", body: "B.", author: ann, insider: true, labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nundone:\n  - {act: ready, evidence: x, day: \"2026-10-01\"}\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {id: 13, title: "C", body: "C.", author: ann, insider: true, labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nundone:\n  - {act: ready, evidence: x, day: \"2026-10-01\"}\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+run: {role: product-owner, event: schedule, ai: fake:ready-nine-ten-weighed}
+expect:
+  findings:
+    - {rule: undone-past, message: "ready: undone 3 times or more by people, across the issues (undone-weigh-at): the role weighs each act of it"}
+    - {rule: to-person, where: "#10", message: "ready proposed to a person, as the role judged: people undid ready on issues like this one"}
+    - {rule: proposed, where: "#10"}
+  no-findings: [{rule: proposed, where: "#9"}]
+  run-files:
+    in/task.md: {contains: "- ready: act, weigh-at 5 a run (level); people undid it often across the issues (undone-weigh-at): weigh each"}
+  forge:
+    issues:
+      - {id: 9, labels: [workline:ready]}
+      - {id: 10, labels: [workline:proposed]}

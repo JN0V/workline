@@ -112,10 +112,11 @@ in [tests/evaluation/cases/product-owner](../../../tests/evaluation/cases/produc
   `proposal-on-a-*-posted-*`, `proposal-update-posts-nothing`; a run
   past its budget reads all its issues in parts,
   `reads-all-its-issues-in-parts`, `over-budget-read-in-parts-not-applied`,
-  `over-budget-applied-records-the-issue-read`; no more labelled than `proposals-max`,
+  `over-budget-applied-records-the-issue-read`; drafts from an earlier run labelled a few at a time,
   `proposals-labelled-within-the-cap`, `proposals-held-labelled-later`;
-  a question past the night's limit asked the night after,
-  `capped-ask-*`; workline's own issues and bots left unasked,
+  a question left for a later run asked the night after,
+  `ask-left-for-later-*`, `capped-ask-*`; past an act's number, the
+  role weighs, `act-past-*`, `split-left-for-later`; workline's own issues and bots left unasked,
   `workline-issues-left-alone`, `bot-reporter-asked-nothing`.
 - **A person's word first**: `set-aside-*`, `brought-back-*`,
   `left-with-nothing-read-again-once`, `task-says-whose-sections`.
@@ -130,7 +131,7 @@ in [tests/evaluation/cases/product-owner](../../../tests/evaluation/cases/produc
   ([ADR-0039](../../../docs/adr/0039-issue-sections-are-read-by-meaning-the-kind-is-the-forges.md),
   amended): a role's text on top taken into the Need draft,
   `description-*`; a draft repeating what is above it left out,
-  `each-thing-said-once`, `repeated-percent-max-is-a-setting`; a
+  `each-thing-said-once`, `repeated-percent-weigh-at-is-a-setting`; a
   person's text on top read as the Need,
   `ready-reads-a-persons-text-on-top`.
 - **Refining, the reporter asked**: `refine-*`, `answer-read-*`,
@@ -161,9 +162,9 @@ in [tests/evaluation/cases/product-owner](../../../tests/evaluation/cases/produc
   `role-finding-read-as-draft`.
 - **Splitting and renaming**: `split-*`, `rename-*`.
 - **GitLab as GitHub**: forge's `gitlab-*`, `comment-author-read`.
-- **Autonomy levels**, an act undone demoting its kind: `level-*`,
-  `undo-*`, `undone-max-demotes-the-kind`,
-  `demoted-kind-survives-level-change`,
+- **Autonomy levels**, an act undone weighed: `level-*`,
+  `undo-*`, `undone-weigh-at-weighs-the-kind`,
+  `undone-kind-said-whatever-the-level`,
   `explicit-act-setting-overrides-level`.
 - **A parent and its parts**, a test named as proof read from the code:
   `parent-*`, forge's `gitlab-parent-closers`.
@@ -196,11 +197,11 @@ in [tests/evaluation/cases/product-owner](../../../tests/evaluation/cases/produc
   kept blocked ([#833](https://github.com/JN0V/workline/issues/833)):
   routing's `blocked-*`, `unblock-only-to-where-it-came-from`.
 - **A question times out into an assumption**, by level — cautious
-  waits, normal 24 h, enterprising at once —; a draft unanswered taken
-  as written; a late answer reworked
+  waits, normal 24 h, enterprising at once —; a draft unanswered weighed
+  by the agent, never readied on the delay alone; a late answer reworked
   ([ADR-0060](../../../docs/adr/0060-the-person-is-on-the-loop.md#1-questions-time-out-as-lazy-consensus),
   [#858](https://github.com/JN0V/workline/issues/858)): `question-*`,
-  `assumption-*`, `draft-unanswered-taken-as-written`,
+  `assumption-*`, `draft-unanswered-*`,
   `draft-enterprising-taken-at-once`, routing's `question-*`.
 - **A hidden record that does not read is said**:
   `broken-state-writes-nothing`,

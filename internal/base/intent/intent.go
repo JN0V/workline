@@ -39,6 +39,7 @@ var Catalogue = map[string]bool{
 	"ready":          true, // an issue moved to ready, once the engine finds it so (docs/spec/backlog-acts.md)
 	"unready":        true, // a ready issue moved back to refine: done, its reason on the issue (docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md, amended)
 	"unblock":        true, // a blocked issue read again, sent back to the state it came from or to refine (docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md, amended)
+	"weigh":          true, // what crossed on an issue the line asked it to weigh, a count or a clock: go, wait, or a person
 	"blocked":        true, // a blocked issue read again, kept blocked, its reason said afresh (docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md, amended)
 	"ask":            true, // the reporter asked what is missing (docs/spec/backlog-acts.md)
 	"assume":         true, // a question left unanswered past the delay taken as the role's assumption, written on the issue (docs/adr/0060-the-person-is-on-the-loop.md)
@@ -219,7 +220,7 @@ func Marshal(in []Intention) ([]byte, error) {
 // applyOrder is the order intentions are applied in, whatever order they were
 // proposed in: files first, then what depends on them, then what only informs.
 var applyOrder = map[string]int{
-	"commit-message": 0, "patch": 1, "label": 2, "comment": 3, "verification": 3, "open": 4, "sources": 5, "close": 6, "keep": 6, "milestone": 7, "order": 8, "effort": 8, "kind": 8, "size": 9, "refine": 9, "ready": 10, "unready": 10, "unblock": 10, "blocked": 10, "ask": 11, "assume": 11, "split": 12, "rename": 13, "depend": 13, "undepend": 13, "issue": 14, "handoff": 15, "note": 16,
+	"commit-message": 0, "patch": 1, "label": 2, "comment": 3, "verification": 3, "open": 4, "sources": 5, "close": 6, "keep": 6, "milestone": 7, "order": 8, "effort": 8, "kind": 8, "size": 9, "refine": 9, "ready": 10, "unready": 10, "unblock": 10, "blocked": 10, "weigh": 10, "ask": 11, "assume": 11, "split": 12, "rename": 13, "depend": 13, "undepend": 13, "issue": 14, "handoff": 15, "note": 16,
 }
 
 // SortForApply puts intentions in apply order, keeping the proposed order within a kind.

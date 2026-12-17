@@ -189,7 +189,7 @@ guard", becomes:
   on its bypass list, an allow-list of who pushes there.
 - **Nothing legitimate needs a bypass**: the App's merges, releases,
   gardening, a labelled pull request ([the forge read](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/nobody-bypasses.md)).
-- **The emergency, written** in [the merge policy](../merge-policy.md)
+- **The emergency, written** in [the merge policy](../engine/merge-policy.md)
   (step 1): when no head can get `workline/accepted` (say `follow`
   broken on `main`, so its own fix cannot merge), the person
   deliberately edits the ruleset: adds themself, merges, removes

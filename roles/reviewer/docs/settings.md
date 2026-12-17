@@ -39,7 +39,7 @@ run goes on.
 | `ai-findings` | `warn` | `block`: the reader's holds block; by lens, `{verifier: block}` (the rule on each of the reader's findings) or one of a change's former lenses set to block does too (`{correctness: block}`); a lens of the project's own is said read no more: set to block, it makes the reader's holds block, the reader standing in for it, and a block it recorded before goes once the reader reads the head ([#2811](https://github.com/JN0V/workline/issues/2811)) |
 | `judge-at-least` | `context` | `model` or `provider`: the judge's independence |
 | `forge-writes` | `true` | `false`: no comment, on a line or the summary, nor issue: the verdict only |
-| `finder-floor` | `true` | each lens looks for a number of candidates first; never a floor on what is shown |
+| `finder-hint` | `true` | each spec lens is told about how many candidates a spec of its size holds: a hint, never a quota nor a floor on what is shown |
 
 - **`ai-findings` by lens**: a lens not named warns; of findings on one
   line, a verified one from a blocking lens leads. A lens saying
@@ -54,8 +54,8 @@ issue, the issue's size tier multiplies `diff-lines-max`,
 
 | Key | Default | |
 |---|---|---|
-| `findings-max` | `10` | the reader's findings shown a run, its holds never cut; the rest counted |
-| `questions-max` | `3` | questions put to a person a run; the rest counted |
+| `findings-weigh-at` | `10` | the findings a review usually holds: past it, the reader, or a spec's lens, weighs which matter most, gives those and says what it left and why; nothing it gives is cut |
+| `questions-weigh-at` | `3` | the questions for a person a spec's review usually holds: past it, the lens weighs which a person must decide and says what it left; none it gives is cut |
 | `diff-lines-max` | `1500` | lines of the change the reader's task shows; past them, or past three quarters of what the context budget leaves the task, the files not shown whole named and `review-not-whole` said |
 | `code-lines-max` | `600` | lines of changed files a lens is given whole; the others by their hunks |
 | `judge-lines-max` | `200` | lines of code a judge is shown, the rest named; `0`: the 31 lines around the cause |

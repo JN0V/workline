@@ -32,7 +32,7 @@ agent, the reviewer's two runs included.
   again rewrites only its record ([below](#the-run-on-ready)).
 - **The verdict**: a review to come (`waits`), never a pass: GitHub's
   `workline/verdict` pending, and the merge policy waits for the run on
-  ready ([merge policy](../../../docs/merge-policy.md)).
+  ready ([merge policy](../../../docs/engine/merge-policy.md)).
 - **Why nothing gets through**: a draft never merges
   ([ADR-0042](../../../docs/adr/0042-the-engine-merges-by-the-projects-policy.md)),
   and the run on ready reads the whole change, the draft's commits too.

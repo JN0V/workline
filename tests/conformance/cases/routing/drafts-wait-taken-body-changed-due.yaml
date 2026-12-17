@@ -1,6 +1,6 @@
 case: routing/drafts-wait-taken-body-changed-due
 about: >
-  Drafts past the delay, taken as written once on this body already
+  Drafts past the delay, weighed once on this body already
   (the record's timeout), and the body changed since the line's last
   step (#1127): nothing waits on a person any more, so the step is due
   on the new body as before, never left silent.

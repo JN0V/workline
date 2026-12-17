@@ -11,7 +11,7 @@ about: >
   counted neither for nor against.
 given:
   clone: {repo: JN0V/workline, head: f45f6b2940eb719a27e8db77990797466b413e6e}
-  config: {roles: {product-owner: {settings: {autonomy: normal, issues-per-run: 15, acts: {refine: {max: 10}, ready: {max: 10}}, archived: [docs/BACKLOG.md]}}}}
+  config: {roles: {product-owner: {settings: {autonomy: normal, issues-per-run: 15, acts: {refine: {weigh-at: 10}, ready: {weigh-at: 10}}, archived: [docs/BACKLOG.md]}}}}
   forge:
     issues:
       - id: 2092

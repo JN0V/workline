@@ -1,0 +1,38 @@
+case: routing/wip-weigh-failed-asked-again
+about: >
+  A failed weighing answers nothing, and spends no question. Given Ready
+  at its WIP number and #6's tests' step due, When the product owner's
+  run on #6 fails (its agent's command fails), Then the line counts the
+  error with its question, says it, and asks again after the back-off:
+  the same run again, inside the back-off, waits, said with the time,
+  calling no agent, never "gave no answer" for good.
+given:
+  repo: tested
+  env: {WORKLINE_CLOCK: "2026-11-05T08:00:00Z"}
+  config:
+    routing: {events: {issue: [product-owner, tester, developer]}}
+  forge:
+    issues:
+      - {id: 1, title: "Add", labels: ["workline:ready"], body: "## Need\n\nI want to add.\n"}
+      - {id: 2, title: "Subtract", labels: ["workline:ready"], body: "## Need\n\nI want to subtract.\n"}
+      - {id: 3, title: "Divide", labels: ["workline:ready"], body: "## Need\n\nI want to divide.\n"}
+      - {id: 4, title: "Round", labels: ["workline:ready"], body: "## Need\n\nI want to round.\n"}
+      - {id: 5, title: "Negate", labels: ["workline:ready"], body: "## Need\n\nI want to negate.\n"}
+      - id: 6
+        title: "Multiply"
+        labels: ["workline:needs-tests"]
+        labeled: {"workline:needs-tests": "2026-10-01T09:00:00Z"}
+        body: "## Need\n\nI want to multiply.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n"
+run: {route: issue, target: {issue: 6}, open-merge-request: true, ai: "cmd:cat > /dev/null; exit 3", then: again, again-ai: "fake:weigh-wip-waits"}
+expect:
+  agent-calls: 1
+  findings:
+    - {rule: state-weigh, level: info, where: "#6", message: "the product owner weighs it"}
+    - {rule: weigh-failed, level: warn, where: "#6", message: "the product owner's run on it failed (run), which answered nothing: asked again after the back-off"}
+    - {rule: state-waits, level: info, where: "#6", message: "the product owner's last run on it failed (run): asked again from 2026-11-05 08:10 UTC"}
+  no-findings: [{rule: weigh-unanswered, where: "#6"}, {rule: state-weighed, where: "#6"}]
+  forge:
+    issues:
+      - id: 6
+        labels: ["workline:needs-tests"]
+        comment-contains: ["\"weigh\":{\"key\":\"wip:ready:2026-10-01T09:00:00Z\"", "\"errors\":{\"by\":{\"run\":1}"]

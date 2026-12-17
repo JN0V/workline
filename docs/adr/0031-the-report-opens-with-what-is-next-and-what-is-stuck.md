@@ -23,12 +23,16 @@ what is stuck").
 
 ## Decision
 
+*Amended 2026-12-16: the owner decided that a count opens a judgement,
+never a cut ([#3015](https://github.com/JN0V/workline/issues/3015)).*
+
 ### Next
 
-The report opens with the first `next-max` (5) issues of the backlog's
+The report opens with the first `next-listed` (5) issues of the backlog's
 order (`backlog.Order`) bearing `workline:ready`, waiting on no open issue
 and with no parts — the issue offered first (`next-ready`) at their head
-—, each with its milestone and priority. The "Waiting" part keeps the
+—, each with its milestone and priority; the others ready are counted
+after them ("and N more"). The "Waiting" part keeps the
 issues waiting and the cycles.
 
 ### Stuck
@@ -75,7 +79,7 @@ not said stuck — it cannot be measured —, and the run says so once
   their day.
 - The report is rewritten once a run while something is stuck: one more
   edit of its body a run, which the person's ticks are read before.
-- `next-max` 0 to 20 (0: no Next list), `stuck-days` 1 to 365; another
+- `next-listed` 0 to 20 (0: no Next list), `stuck-days` 1 to 365; another
   value stops the run, as `ignored-runs-max`.
 - Not decided now: closing or pinging on what is stuck — the report says,
   a person acts.
