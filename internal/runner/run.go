@@ -155,6 +155,26 @@ func branchFiles(repo, branch string, local bool) ([]string, error) {
 	return files, nil
 }
 
+// AgentOf is the agent spec a run of o uses: its own, else its project's
+// (.workline/config.yaml), else the person's default; "" or "none" when
+// it has none.
+func AgentOf(o Options) string {
+	cfg, err := role.LoadProjectConfig(o.Repo)
+	if err != nil {
+		cfg = &role.ProjectConfig{} // unread, the run says why
+	}
+	return agentOf(o, cfg)
+}
+
+func agentOf(o Options, cfg *role.ProjectConfig) string {
+	for _, spec := range []string{o.AI, cfg.AI, o.DefaultAI} {
+		if spec != "" {
+			return spec
+		}
+	}
+	return ""
+}
+
 func run(o Options, res *Result) error {
 	// 1. Check.
 	r, err := role.Load(o.RolesDir, o.Role)
@@ -173,12 +193,7 @@ func run(o Options, res *Result) error {
 	if err != nil {
 		return err
 	}
-	if o.AI == "" {
-		o.AI = cfg.AI
-	}
-	if o.AI == "" {
-		o.AI = o.DefaultAI
-	}
+	o.AI = agentOf(o, cfg)
 	if o.Inputs[inputname.DraftInput] == "true" && o.AI != "" && o.AI != "none" {
 		o.AI, o.aiWaits, res.AIWaits = "none", AIWaitsReady, AIWaitsReady
 	} else if v, said := o.Inputs[inputname.ReadyInput]; said && v != "true" && o.Event == "merge-request" && r.MergeRequestAI == "ready" && o.AI != "" && o.AI != "none" {

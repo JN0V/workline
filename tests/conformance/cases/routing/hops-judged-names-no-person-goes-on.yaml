@@ -1,0 +1,38 @@
+case: routing/hops-judged-names-no-person-goes-on
+about: >
+  At max-hops the product owner answers #3's guard with `blocked`,
+  naming no person (`person: false`): no person is asked and the issue
+  is not blocked. It is read as going on in its state, its reason said:
+  the tester's step runs in the same run.
+given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    routing: {events: {issue: [product-owner, tester, developer]}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply"
+        labels: ["workline:needs-tests"]
+        author: ann
+        insider: true
+        body: "## Need\n\nWhen I total an order, I want to multiply a price by a count, so I need not add it up by hand.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n- **By zero:** Given the library, When I multiply 5 by 0, Then I get 0.\n\n---\n\n## Verification\n\nA test a scenario, in tests/.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n"
+        comments: ["**workline's line** last woke the developer.\n\n<!-- workline:line-record {\"state\":\"ready\",\"body\":\"8a828a06be19\",\"hops\":8} -->\n<!-- workline:sticky=line/state -->"]
+run: {route: issue, target: {issue: 3}, open-merge-request: true, ai: "cmd:sh $FIXTURES/agents/hops-judge.sh noperson"}
+expect:
+  status: pass
+  agent-calls: 4 # the product owner once, the tester three times as its own step
+  findings:
+    - {rule: hops-capped, level: warn, where: "#3", message: "9 state steps on this issue, past max-hops (8): roles sent it back and forth; its state was tests: the product owner weighs it"}
+    - {rule: hops-judged, level: info, where: "#3", message: "the product owner weighed it and sends it on: the tester runs"}
+    - {rule: done, level: info, where: "#3", message: "Weighed #3 at its guard and sent it on, in tests, naming no person"}
+  no-findings: [{rule: hops-blocked}, {rule: dropped}]
+  forge:
+    issues:
+      - id: 3
+        labels: ["workline:ready"]
+        comment-contains: ["the next run can settle it", "naming no person", "\"judged\":9", "\"hops\":9"]
+        comment-lacks: ["blocks this issue", "the line blocked this issue", "for a person to lift", "@ann"]
