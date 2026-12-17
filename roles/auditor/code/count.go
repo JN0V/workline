@@ -184,11 +184,14 @@ func weeks(f forge.Forge, issue int) ([]week, error) {
 		out = append(out, w)
 	}
 	sort.SliceStable(out, func(i, j int) bool { return out[i].Name < out[j].Name })
-	// A week written again keeps one comment: the last read stands.
+	// A week written again keeps one comment: the last that reads stands;
+	// one whose rows do not read never hides one that does.
 	var unique []week
 	for _, w := range out {
 		if len(unique) > 0 && unique[len(unique)-1].Name == w.Name {
-			unique[len(unique)-1] = w
+			if !w.Unread || unique[len(unique)-1].Unread {
+				unique[len(unique)-1] = w
+			}
 			continue
 		}
 		unique = append(unique, w)

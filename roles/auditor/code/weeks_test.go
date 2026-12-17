@@ -54,3 +54,22 @@ func TestWeeksUnreadRows(t *testing.T) {
 		t.Errorf("count:\n%s", c)
 	}
 }
+
+// A week written twice keeps the last copy that reads: a later copy whose
+// rows do not read never hides one that does.
+func TestWeeksUnreadCopyKeepsTheRead(t *testing.T) {
+	file := filepath.Join(t.TempDir(), "forge.json")
+	state := `{"issues": [{"id": 1, "title": "t", "labels": [], "comments": [
+		"rows <!-- workline:rows [{\"n\":1,\"verdict\":\"true\"}] -->\n\n<!-- workline:sample:2026-W41 -->",
+		"cut <!-- workline:rows [{\"n\":1, -->\n\n<!-- workline:sample:2026-W41 -->",
+		"cut <!-- workline:rows [{\"n\":1, -->\n\n<!-- workline:sample:2026-W42 -->",
+		"cut again <!-- workline:rows [{\"n\":2, -->\n\n<!-- workline:sample:2026-W42 -->"]}],
+		"merge-requests": []}`
+	if err := os.WriteFile(file, []byte(state), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	ws, err := weeks(&forge.Fake{Path: file, Repo: t.TempDir()}, 1)
+	if err != nil || len(ws) != 2 || ws[0].Name != "2026-W41" || ws[0].Unread || len(ws[0].Rows) != 1 || ws[1].Name != "2026-W42" || !ws[1].Unread {
+		t.Fatalf("weeks: %+v %v", ws, err)
+	}
+}
