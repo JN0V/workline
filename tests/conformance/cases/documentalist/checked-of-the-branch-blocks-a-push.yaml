@@ -1,0 +1,12 @@
+case: documentalist/checked-of-the-branch-blocks-a-push
+about: "A doc whose `checked` names a commit of the branch blocks the push, even when that commit was pushed before: the tip the push replaces holds it, origin's main does not, and a squash merge drops it."
+given:
+  repo: documented
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+    - "git checkout -qb auth && sed -i 's/3600/7200/' src/auth/token.go && git commit -qam 'feat(auth): keep users signed in for two hours' && git push -q origin auth"
+    - "sed -i \"s/one hour/two hours/; s/^checked: .*/checked: $(git rev-parse --short HEAD)/\" docs/tech/auth.md && git commit -qam 'docs: follow tokens lasting two hours'"
+run: {role: documentalist, event: pre-push, input: {range: "HEAD~1..HEAD"}, ai: none}
+expect:
+  status: block
+  findings: [{rule: checked-not-ancestor, where: docs/tech/auth.md, message: "the base origin/main does not hold"}]

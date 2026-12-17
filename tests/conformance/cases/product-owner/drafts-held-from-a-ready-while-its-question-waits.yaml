@@ -6,6 +6,10 @@ about: >
   assumes is settled first: #12's drafts are taken as written, and it
   goes on.
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

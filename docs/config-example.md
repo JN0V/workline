@@ -7,7 +7,8 @@ sources:
   - roles/documentalist/role.yaml#settings.whole-chars
   - roles/reviewer/role.yaml#settings.ai-findings
   - defaults/routing.yaml#budgets
-checked: e81df7b34
+  - docs/autonomy.md#which-level-a-role-runs-at
+checked: cd2e26ebb
 verified: agent:claude-code
 ---
 # A config example
@@ -18,7 +19,7 @@ Part of [the configuration](config.md#worklineconfigyaml).
 
 ```yaml
 ai: claude                  # the project's agent, one choice: none (default), claude, cmd:<command>…
-autonomy: normal            # each role's level unless it sets its own: cautious | normal (default) | enterprising
+autonomy: normal            # each role's level unless it sets its own: cautious | normal | enterprising; unset, each role's own (the product owner's cautious)
 forge: github               # github | gitlab | local | none (default)
 roles:
   committer:
@@ -28,7 +29,7 @@ roles:
     settings:
       derive: {cases: "ls tests/*.yaml | wc -l"}   # fills <!-- workline:derive cases -->…<!-- workline:end --> in a doc
       history: ["docs/journal/**"]                 # records, beside changelogs and release notes (role.yaml)
-      whole-chars: 25000                           # sources judged whole up to this (25000 at most); more docs judged whole, more tokens
+      whole-chars: 25000                           # sources judged whole up to this; more docs judged whole, more tokens; a task past the budget is read in parts
       versions: {pattern: '\d{2}\.\d+', files: [pyproject.toml]}   # calendar versions, and where the version is said
       language: fr                                 # the docs' language, for the removal rule; unset, read from each doc
       sample: {judge: "claude:opus", at-least: model, after: v1.4.0, ai-max-tokens: 400000}   # who reads the weekly sample, the least independence, nothing vouched for before your tag, the week's tokens; `panel: [three --ai values]` settles a dispute
@@ -85,9 +86,10 @@ project's choice, never a default
 ## Where the comments point
 
 Where the comments point: `sample`'s independence,
-[ADR-0005](adr/0005-independence-takes-the-best-level-available.md);
-`diff-alone`, [#126](https://github.com/JN0V/workline/issues/126); the
-reviewer on `schedule`, [#128](https://github.com/JN0V/workline/issues/128);
+[the auditor](../roles/auditor/README.md); `diff-alone`,
+[the reviewer's settings](../roles/reviewer/docs/settings.md); the
+reviewer on `schedule`, [a spec](../roles/reviewer/docs/spec-forge.md);
 `gates`, [gates](spec/gates.md); `repos`, [multi-repo](spec/multi-repo.md);
-`release`, [ADR-0017](adr/0017-the-release-manager.md).
+`release`, [the release](release.md); each level,
+[autonomy](autonomy.md).
 

@@ -145,14 +145,8 @@ func readSecond(ag agent.Agent, req agent.Request, runDir string, res *Result) (
 	reader := secondReaderRole(req.Role)
 	rreq := req
 	rreq.RunDir, rreq.Role, rreq.ReadOnly = dir, &reader, true
-	// A task cut to the budget says so in itself, where it was cut, and
-	// in the log on CI.
-	cut, err := writeReaderTask(rreq, string(task), string(answer))
-	if err != nil {
+	if err := writeReaderTask(rreq, string(task), string(answer)); err != nil {
 		return "", err.Error(), ""
-	}
-	if cut != "" {
-		phase("tester", cut)
 	}
 	// An answer that cannot be read, prose in place of its list, is asked
 	// again once, told why; read neither time, it is said, never taken
@@ -162,13 +156,6 @@ func readSecond(ag agent.Agent, req agent.Request, runDir string, res *Result) (
 		if ask == 2 {
 			if err := readyNextAsk(dir, readerAgain(unread), secondReaderKept); err != nil {
 				return "", err.Error(), ""
-			}
-			// The feedback is in its prompt now: the task cut again to fit.
-			if cut, err = writeReaderTask(rreq, string(task), string(answer)); err != nil {
-				return "", err.Error(), ""
-			}
-			if cut != "" {
-				phase("tester", cut)
 			}
 		}
 		err := callAgent(ag, rreq, "second-reader", runDir, res)
@@ -236,63 +223,11 @@ func readerTask(task, answer string) string {
 		strings.TrimRight(answer, "\n") + "\n````\n"
 }
 
-// readerCutNote closes the tester's task where it was cut for the reader.
-const readerCutNote = "\n\n(cut here: the rest of the tester's task, the code it was given, is over the context budget; read the code in the project)\n"
-
-// writeReaderTask writes the second reader's task in rreq's run. The
-// tester's task fitted the role's context budget, its answer and the
-// reader's prompt added to it may not: the tester's task is then cut
-// from its end, where the code it was given lies, the issue and its
-// scenarios first, and the answer kept whole, so the reader's call is never
-// refused for its size alone (#2326). cut says what was cut, "" when
-// nothing was; an error, a task that does not fit even cut whole.
-func writeReaderTask(rreq agent.Request, task, answer string) (cut string, err error) {
-	file := filepath.Join(rreq.RunDir, "in", "task.md")
-	text := readerTask(task, answer)
-	if err := os.WriteFile(file, []byte(text), 0o644); err != nil {
-		return "", err
-	}
-	budget := rreq.Role.Context.Budget
-	if budget <= 0 {
-		return "", nil
-	}
-	// The prompt as it would be, measured whole, and what the budget
-	// holds of it in characters (agent.Tokens, inverted).
-	measured := rreq
-	measured.Role = unbudgeted(rreq.Role)
-	system, user, err := agent.Prompt(measured)
-	if err != nil {
-		return "", nil // refused for another reason than its size: said by the call
-	}
-	fits := (budget-711)*100/82 - 1
-	over := len(system) + len(user) - fits
-	if over <= 0 {
-		return "", nil
-	}
-	whole := len(text)
-	keep := len(task) - over - len(readerCutNote)
-	if keep <= 0 {
-		return "", fmt.Errorf("%w: about %d tokens, over the role's budget of %d even with no word of the tester's task: its answer alone is too long", agent.ErrOverBudget, agent.Tokens(len(system)+len(user)-len(task)), budget)
-	}
-	// Cut on a line's end, a rune never split.
-	kept := task[:keep]
-	if i := strings.LastIndexByte(kept, '\n'); i > 0 {
-		kept = kept[:i]
-	}
-	text = readerTask(kept+readerCutNote, answer)
-	if err := os.WriteFile(file, []byte(text), 0o644); err != nil {
-		return "", err
-	}
-	return fmt.Sprintf("the second reader's task was over the tester's context budget (%d characters, the tester's task and its answer): "+
-		"the tester's task cut from its end to its first %d of %d characters, the answer whole; a reader with read tools reads the rest in the project", whole, len(kept), len(task)), nil
-}
-
-// unbudgeted is r without a context budget: its prompt measured, never
-// refused.
-func unbudgeted(r *role.Role) *role.Role {
-	c := *r
-	c.Context.Budget = 0
-	return &c
+// writeReaderTask writes the second reader's task in rreq's run: the
+// tester's task whole, then its answer. Past the role's context budget,
+// the call reads it in parts (inParts), never cut.
+func writeReaderTask(rreq agent.Request, task, answer string) error {
+	return os.WriteFile(filepath.Join(rreq.RunDir, "in", "task.md"), []byte(readerTask(task, answer)), 0o644)
 }
 
 // noteOf is a note's text: the value itself, or its text.

@@ -190,14 +190,16 @@ Need, Validation, example or steps are theirs to change.
 
 **Correct rather than ask.** A person's section the repository
 contradicts — a schedule, a number, a name the code or a workflow shows
-otherwise —, or a person's Validation with no scenario a test can name:
+otherwise —, or a person's Validation nothing in it a test can check:
 give the corrected text whole in `refine` and name it in `correct`
 (`correct: [validation]`), the fact it rests on in `why`. It is proposed
 on the issue, never written over theirs: their yes (`workline:accepted`)
 writes it. Correct only a fact the repository shows (a value, a name, a
 schedule the code or config settles); a choice of what to build stays a
 question to the reporter; never drop or rewrite a scenario a person
-wrote — propose, they decide. A finding asking a person's section to
+wrote — propose, they decide. A person's Validation in prose stays as
+they wrote it: the tester names its scenarios from their words;
+propose no rewrite of it only to name them. A finding asking a person's section to
 restate what their own Example states (a figure, where it was seen)
 is answered in the Scope: no `correct`. Ask only what neither the issue, its
 comments nor the repository settles.
@@ -423,6 +425,14 @@ now, in one line; `person: true` only when no role can lift it — a
 person's decision, an access, a fix outside this repository. Both are
 done at once, their `why` on the issue. Never `ready` on it.
 
+**An issue at the line's guard.** The task says when the line woke you
+on an issue the roles sent back and forth past `max-hops`, in its state.
+Weigh its history — what each role answered, what each step changed —
+and say what settles it: `unblock` with `to` its state to go on, when
+its next step can; `to: refine` when its text keeps the roles apart;
+`blocked`, `person: true`, only when no role can settle it. Its `why`,
+one line, is the reason you weighed. Never `ready` on it.
+
 **Rename** an issue whose title does not say what it is about: propose
 `rename` with about ten words that tell it from any other — the problem,
 not the fix. A title the task says is a person's is kept.
@@ -449,10 +459,12 @@ the issue.
 **A person's comment on any other issue** — one with nothing proposed
 waiting — is their word: the task says so, and it is read first. Do
 what it asks or allows. What it settles that the body leaves open — a
-value, a bound, a choice, an answer to the reviewer's question —, write
-into the Scope with a `refine`, its whole new text: the tester and the
-developer build from the body, never from the comments. Their latest
-word decides: never a `close`, `ready` or `ask` it contradicts.
+value, a bound, a choice, an answer to the reviewer's question —, you
+write into the Scope with a `refine`, its whole new text. The tester
+reads the body alone; until it is there, the developer takes the
+comment over the body, and between two such comments the newer one.
+Their latest word decides: never a `close`, `ready` or `ask` it
+contradicts.
 
 **An issue brought back by a comment** (the task says who, when, and
 quotes it): treat it as any issue at your level — complete what it

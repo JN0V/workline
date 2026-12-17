@@ -6,6 +6,10 @@ about: >
   child moves to ready, the assumption written on it; never a proposal
   waiting for a person's yes.
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

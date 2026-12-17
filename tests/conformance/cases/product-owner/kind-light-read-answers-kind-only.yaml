@@ -4,6 +4,10 @@ about: >
   read the issue by its title and its whole body, never its code.
   A closing it proposes all the same is dropped, said; its kind stands.
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

@@ -1,7 +1,12 @@
 #!/bin/sh
-# A task of 4,000 characters: about 4,000 tokens, over the budget of 1,000.
+# A task of 12,000 characters: about 10,000 tokens, over the budget of
+# 3,000, which the instruction fits. WORKLINE_WIDE_LINE, when set, puts a
+# line of its own in its middle.
 i=0
-while [ $i -lt 100 ]; do
+while [ $i -lt 300 ]; do
   echo "A line of the task, forty characters." >> "$WORKLINE_RUN_DIR/in/task.md"
   i=$((i + 1))
+  if [ $i -eq 150 ] && [ -n "$WORKLINE_WIDE_LINE" ]; then
+    echo "$WORKLINE_WIDE_LINE" >> "$WORKLINE_RUN_DIR/in/task.md"
+  fi
 done

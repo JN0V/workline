@@ -104,6 +104,9 @@ type stateStep struct {
 	// what it found is its comment on the issue.
 	first       string
 	firstInputs map[string]string
+	// judge: why the issue is at max-hops (decide.go), the product owner
+	// woken first to weigh it (hopsJudged); "" for none.
+	judge string
 }
 
 // never is a step's since when how long it waited is not known: a re-try
@@ -464,6 +467,27 @@ func runStateStep(res *Result, cfg *routing.Config, f forge.Forge, spec string, 
 	}
 	before, steps, pend := len(res.Findings), len(res.Steps), len(res.Pending)
 	first := steps // the step's runs, counted in its record (ADR-0064)
+	if st.judge != "" {
+		// At max-hops: the product owner weighs it first (judged.go).
+		if unjudged(res, f, o, &st) {
+			keepState(res, cfg, f, spec, o, st.write, st.role)
+			return
+		}
+		if st.role == record.Keeper {
+			o.Inputs = judgeInputs(st, o.Inputs) // its own run weighs it
+		} else {
+			on, js := hopsJudged(res, cfg, f, o, &st)
+			if js == verdict.BlockedExternal {
+				res.Status = worst(res.Status, js)
+				return
+			}
+			if !on {
+				keepRun(res, cfg, f, spec, o, &st, first, pend)
+				return
+			}
+			steps = len(res.Steps)
+		}
+	}
 	_, status := runRole(res, cfg, o, 0)
 	out, given := outcomeOf(res.Steps[steps:], status), st.inputs[inputname.NeedsInput] != "" // given what it lacked on its input (#1157)
 	if needsCode(out) && !given && status != verdict.BlockedExternal && sameState(f, cfg, st) {
@@ -597,12 +621,15 @@ func runStateStep(res *Result, cfg *routing.Config, f forge.Forge, spec string, 
 		// It had what it needed on its state's input: nothing lacked now.
 		st.write.Record.Last = withLast(w.Last, st.role, nil)
 	}
+	if st.judge != "" && st.role == record.Keeper && status == verdict.Pass && !out.Machine() {
+		refineJudged(res, f, &st, res.Findings[before:]) // its own run weighed it at the guard
+	}
 	if st.role == record.Keeper {
 		// Held for its spec review: said on the issue with the record,
 		// not in the job's log alone (#840).
 		where := fmt.Sprintf("#%d", st.write.Issue)
 		for _, f := range res.Findings[before:] {
-			if (f.Rule == "spec-not-reviewed" || f.Rule == record.SpecOverBudget) && f.Where == where {
+			if f.Rule == "spec-not-reviewed" && f.Where == where {
 				st.write.Holds = f.Message
 			}
 		}
@@ -627,6 +654,13 @@ func runStateStep(res *Result, cfg *routing.Config, f forge.Forge, spec string, 
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "state-ready-held", Level: "warn", Where: fmt.Sprintf("#%d", st.write.Issue),
 			Message: "the move to ready with no agent did not happen: the product owner's agent reads the review at the next run"})
 	}
+	keepRun(res, cfg, f, spec, o, &st, first, pend)
+}
+
+// keepRun keeps the record of st's step once its runs ended: the fresh
+// tokens of its runs from res.Steps[first:], its backstop checked, its
+// pending runs from res.Pending[pend:].
+func keepRun(res *Result, cfg *routing.Config, f forge.Forge, spec string, o runner.Options, st *stateStep, first, pend int) {
 	spentBefore := st.write.Record.Spent
 	st.write.Record.Spent = spend(spentBefore, res.Steps[first:])
 	for role, ns := range st.write.Record.Spent {
@@ -637,7 +671,7 @@ func runStateStep(res *Result, cfg *routing.Config, f forge.Forge, spec string, 
 			st.write.Own[role] = n
 		}
 	}
-	passed(res, f, cfg, &st) // its run took the issue to its backstop: a person's (ADR-0064, §5)
+	passed(res, f, cfg, st) // its run took the issue to its backstop: a person's (ADR-0064, §5)
 	st.write.Runs = slices.Clone(res.Pending[pend:])
 	st.write.After = true // its body and labels as its run left them (ADR-0063, §3)
 	st.write.Parent = st.parent

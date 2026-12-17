@@ -38,10 +38,20 @@ func Transient(err error) bool {
 // can read. Its answer is dropped, as if it had proposed nothing.
 var ErrInvalidOutput = errors.New("agent answered without valid proposals")
 
-// ErrOverBudget means the prompt is over the role's context budget: the
-// agent was not asked. What the task held is judged by no one this run, a
-// finding for a person, never an error that stops the line.
-var ErrOverBudget = errors.New("prompt too large")
+// ErrOverBudget means the prompt is over the role's context budget, and
+// was not put before the agent as it is: the run reads the task in parts
+// then, or asks it whole (Request.PastBudget). A size never stops a call.
+var ErrOverBudget = errors.New("prompt over the context budget")
+
+// pastWindow is how an agent says its prompt is past its model's context
+// window: the one limit no setting moves.
+var pastWindow = regexp.MustCompile(`(?i)prompt is too long|input is too long|context[ _-]?(window|length)|maximum context|too many (input )?tokens|exceeds? the model'?s? (context|maximum)`)
+
+// PastWindow says whether a call failed because its prompt is past the
+// model's context window, as the agent said it.
+func PastWindow(err error) bool {
+	return errors.Is(err, ErrUnavailable) && pastWindow.MatchString(err.Error())
+}
 
 // waitAfterTimeout is how long a call ended at its time still waits for a
 // child of the agent's left holding its output: the wait ends then, and the
@@ -72,6 +82,24 @@ type Request struct {
 	// its run holds: never a worktree; read tools alone in its read tree
 	// (ReadTreeDir), none elsewhere (the tester's second reader, #2326).
 	ReadOnly bool
+	// PastBudget: the prompt is put before the agent whatever its size
+	// against the role's context budget, the run having read its task in
+	// parts or chosen to ask it whole; only the model's window bounds it.
+	PastBudget bool
+	// Task, when set, is the task the agent reads in place of the run's
+	// in/task.md, which stays as it was prepared: a task read in parts,
+	// its answering call given the first part and the notes on the others.
+	Task string
+}
+
+// TaskOf is the task req puts before the agent: req.Task, else the
+// run's in/task.md.
+func TaskOf(req Request) (string, error) {
+	if req.Task != "" {
+		return req.Task, nil
+	}
+	data, err := os.ReadFile(filepath.Join(req.RunDir, "in", "task.md"))
+	return string(data), err
 }
 
 // tier is the tier asked of the agent: the role's, unless a retry stepped up.

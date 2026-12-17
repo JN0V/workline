@@ -1,0 +1,14 @@
+case: engine/task-over-the-budget-read-in-parts
+about: "A task over the role's context budget is read in parts, never refused for its size: its first part is kept whole for the call that answers, each other part is asked apart for notes, and the role's agent answers once on the whole, told it read in parts. The run's summary says so, and its verdict is the role's."
+given:
+  repo: basic
+run: {role: asks-too-much, event: schedule, ai: "cmd:sh $FIXTURES/agents/reads-in-parts.sh"}
+expect:
+  status: pass
+  findings: [{rule: read-in-parts, level: info, message: "over the role's budget of 3000: read in"}]
+  no-findings: [{rule: prompt-over-budget}, {rule: engine-error}, {rule: part-unanswered}]
+  summary: "its task read in"
+  notes: ["read in parts: one answer on the whole task"]
+  run-files:
+    out/task-in-parts.md: {contains: ["# The rest of your task, read in parts", "Say in your answer that you read it in parts", "this part repeats the line of the task"]}
+    in/task.md: {contains: "A line of the task, forty characters.", not-contains: "read in parts"}

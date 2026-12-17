@@ -1,6 +1,10 @@
 case: product-owner/role-top-folded-cause-kept
 about: "Refining a role's issue keeps what it folded on top (#841): the text on top, a role's no person edited, is taken into the Need draft, and the block it folded there — a finding's cause in the code and its fix, `<details>` … `</details>` — moves whole, by the engine, below the line, to the end of the last builder's section the refine writes. Nothing the role wrote is left to the edit history."
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

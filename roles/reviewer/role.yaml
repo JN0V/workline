@@ -43,6 +43,7 @@ context:
   # Estimated tokens, 711 + 0.82 a character (#235): a spec lens's call or
   # a judge's. The reader of a change is given the change up to
   # diff-lines-max and reads the rest in the repository.
+  # Past it, the task is read in parts, one answer on the whole: never refused.
   budget: 100000
 
 duties:

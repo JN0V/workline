@@ -4,15 +4,16 @@ sources:
   - internal/line/landing/contributor.go#weighContributor
   - internal/line/landing/routine.go#admit
   - internal/line/issue/devmark/merge.go#ReadReview
-checked: d59c845ae
+  - roles/reviewer/role.yaml#settings.ai-findings
+  - roles/reviewer/docs/apart-ci.md
+checked: 10dd995f0
 verified: agent:claude-code
 ---
 # A contributor's pull request at `normal`
 
 Part of [the merge policy at `normal`](merge-policy-normal.md): where the
 project lets it, a pull request a person's account opened merges with no
-label once an independent review judged its head ready
-([ADR-0079](adr/0079-a-contributors-pull-request-merges-on-an-independent-review.md)).
+label once an independent review judged its head ready.
 
 ```yaml
 merge: {autonomy: normal, alone: [contributor]}   # off unless listed
@@ -34,6 +35,26 @@ merge: {autonomy: normal, alone: [contributor]}   # off unless listed
   - no finding of it open that blocks or is Important; a nit holds
     nothing.
 - **Its checks**: none red; pending ones, the forge waits for them.
+
+## What the reviewer holds by default
+
+Before you list `contributor`, know what the review holds:
+
+- **The reviewer's default only warns** (`ai-findings: warn`): what it
+  would block on is shown, an Important that holds nothing in its
+  verdict.
+- **With the CI templates**, those findings are read apart from the
+  verdict: the policy merges on the head's verdict, and they may post
+  after the merge ([apart](../roles/reviewer/docs/apart.md)).
+- **Read in the verdict's own run** (`workline route` with no
+  `--warn-apart`), an Important finding open waits, as above.
+- **To have it hold**: `ai-findings: block`, or one kind at a time
+  (`{correctness: block}`), in the reviewer's settings
+  ([settings](../roles/reviewer/README.md#settings)).
+- **How far to trust it**: on changes a maintainer had judged, it scored
+  about 6 of 10, and raised about a third of what the maintainer had sent
+  back, often as a warning only
+  ([its measured score](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/phase2-measures-2026-12.md#reviewer)).
 
 ## What still waits for the label
 

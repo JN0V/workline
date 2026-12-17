@@ -1,0 +1,13 @@
+case: setup/init-human-po-no-keeps-the-roles-own-level
+about: With --human-po no, a project whose default is enterprising and whose product owner sets cautious of its own keeps both; `workline init` reports the role's own level, which wins over the project's, never the project's default.
+given:
+  repo: basic
+  config:
+    autonomy: enterprising
+    roles: {product-owner: {settings: {autonomy: cautious}}}
+run: {init: true, init-options: [--human-po, "no"], ai: none}
+expect:
+  status: pass
+  stdout-lacks: ["the product owner runs at the project's autonomy"]
+  files:
+    .workline/config.yaml: {contains: ["autonomy: enterprising", "autonomy: cautious"], lacks: "autonomy: normal"}

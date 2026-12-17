@@ -27,6 +27,7 @@ context:
   # Estimated tokens, 711 + 0.82 a character (#235): eight issues, their
   # code (code-lines-max) and refining's instruction; real calls up to 97.6k
   # tokens in (DomoticsCore, a task of 126k characters).
+  # Past it, the task is read in parts, one answer on the whole: never refused.
   budget: 120000
 
 duties:
@@ -37,7 +38,9 @@ duties:
 # effort: split by the engine from an order carrying one (ADR-0040); the
 # agent is told of it only where the project keeps an effort.
 # unblock, blocked: a blocked issue the line wakes it on, read again
-# (ADR-0059, amended): sent back, or kept blocked with a fresh reason.
+# (ADR-0059, amended): sent back, or kept blocked with a fresh reason;
+# an issue at the line's guard (max-hops), weighed: on in its state, to
+# refine, or blocked for a person.
 # size: an issue granted the tier large, ×2 its runs' size targets
 # (ADR-0064).
 intentions: [open, skip, close, keep, sources, milestone, order, effort, kind, size, refine, ready, unready, unblock, blocked, ask, assume, split, rename, depend, undepend, comment, note]
@@ -55,8 +58,9 @@ settings:
   # completes, and moves evident issues to ready alone; enterprising does
   # the same, more a run. `levels`, at the end, what each changes; a kind
   # set here wins over the level, field by field. Unset, the project's
-  # top-level `autonomy`, else normal (ADR-0060).
-  autonomy: normal
+  # top-level `autonomy`, else cautious (ADR-0060, #3024): a team turning
+  # the role on reads its proposals before it acts alone.
+  autonomy: cautious
   # A person undoing an act done alone has that kind proposed on that issue
   # from then on; undone this many times across the issues (1 to 20), the
   # kind is proposed on every issue (ADR-0038, amended).
@@ -131,8 +135,8 @@ settings:
 
 # What each autonomy level lays over the settings above, before the
 # project's own (docs/spec/backlog-acts.md, "Autonomy and caps"). normal is
-# the settings as they are. cautious notes and proposes: the code named,
-# the Scope written, the rest proposed, a question waits for
+# the settings as they are. cautious, the default, notes and proposes: the
+# code named, the Scope written, the rest proposed, a question waits for
 # its answer; enterprising raises the caps, and goes on at once with its
 # assumption.
 levels:

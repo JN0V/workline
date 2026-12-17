@@ -90,8 +90,9 @@ type Config struct {
 	Scope []int
 	// RevisitFrom: on a blocked issue the line woke the role on, the
 	// state it was blocked from, "" unknown: where an unblock may send it
-	// besides refine (ADR-0059, amended). Set by the caller, from the
-	// run's input.
+	// besides refine (ADR-0059, amended); on an issue not blocked, the
+	// state the line's guard (max-hops) woke it on, the issue weighed
+	// there (Proposal.Guard). Set by the caller, from the run's input.
 	RevisitFrom string
 	// Wait: how long a question to a person, or a draft no person
 	// accepted, waits before the role goes on with its assumption

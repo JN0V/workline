@@ -8,13 +8,12 @@ sources:
   - internal/runner/apply.go
   - internal/runner/agent/claude.go
   - internal/line/issue/devmark
-checked: 8891b61fc
+checked: cd2e26ebb
 verified: agent:claude-code
 ---
 # The pull request
 
-Part of [the developer](../README.md). Step 4 of
-[ADR-0054's plan](../../../docs/adr/0054-the-developer-takes-a-ready-issue-to-a-pull-request.md#build-plan).
+Part of [the developer](../README.md).
 
 ```mermaid
 flowchart LR
@@ -50,14 +49,13 @@ flowchart LR
 ## Who opens it
 
 - **The engine, at apply**, with the forge's token the job holds: in CI
-  the App's ([ADR-0044](../../../docs/adr/0044-the-apps-key-stays-with-the-default-branchs-runs.md)).
+  the App's ([the GitHub App](../../../docs/ci-github-app.md)).
 - **No forge token in its environment**: the engine calls every agent
   with the forge's tokens, the App's key, the signing key and what a CI
   job holds that mints or carries one (GitHub's OIDC request token,
   GitLab's job token in its registry password and clone URL) taken out
   of its environment; its own login passes.
-- **The forge guards the project, not the agent's environment**
-  ([ADR-0058](../../../docs/adr/0058-the-forge-guards-the-project-not-the-agents-environment.md)):
+- **The forge guards the project, not the agent's environment**:
   - on a machine, the agent has the person's rights, their git
     credentials included, as their own coding agent has; nothing is
     refused;
@@ -75,11 +73,10 @@ flowchart LR
   `latest.go`, nor a hidden file like `.env.test`), or in a test
   folder, goes in a commit of its own; its
   code in another.
-- **Subjects the project's commit check passes**: `type(scope): summary`
-  ([#736](https://github.com/JN0V/workline/issues/736)):
+- **Subjects the project's commit check passes**: `type(scope): summary`:
   - type: `test` for its tests; for its code, the issue's kind: `fix`
     (bug), `feat` (feature, or no kind); a task by what its code
-    changes ([#2198](https://github.com/JN0V/workline/issues/2198)):
+    changes:
     - `fix` when it changes shipped code, so that release tools list it
       and bump its package; its body asks a person to mark a breaking
       change when it removes or renames a public name (`fix!:` in its
@@ -97,8 +94,7 @@ flowchart LR
   - a review round's fix: `fix: the review's findings on #<n>, round <r>`.
 - **Its title is its code's subject**, a Draft's too: checked where a
   squash lands it, with the forge's ` (#N)` and a `Draft: ` prefix (the
-  engine allows for it on every forge)
-  ([ADR-0051](../../../docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md));
+  engine allows for it on every forge);
   an agent's summary refused is said (`subject-refused`).
 - **Each carries `Workline-Role: developer`** and the model that wrote
   it, as every commit workline makes.
@@ -107,12 +103,13 @@ flowchart LR
 
 | Section | What it says |
 |---|---|
-| first line | `Closes #<n>`; `Part of #<n>` only when a part is left for a person: merged, the issue stays open. A path the issue's Scope names that only a person changes, untouched and not refused, is a mention: it leaves nothing ([#2645](https://github.com/JN0V/workline/issues/2645)) |
-| `## Left for a person` | on top, only when a part is left: each file refused as only a person's to change (a gate's, the CI's, a steering file, not text); each item its agent lists in `.workline/left.yaml`, as it wrote it, led by the owner its `to` field names ([the agent](agent.md)). The engine reads no prose for it ([the agent](agent.md)) |
+| first line | `Closes #<n>`; `Part of #<n>` only when a part is left for a person: merged, the issue stays open. A follow-up for the product owner keeps nothing open. A path the issue's Scope names that only a person changes, untouched and not refused, is a mention: it leaves nothing |
+| `## Left for a person` | on top, only when a part is left: each file refused as only a person's to change (a gate's, the CI's, a steering file, not text); each item its agent lists in `.workline/left.yaml` for a person, as it wrote it ([the agent](agent.md)). The engine reads no prose for it |
 | its one line | "proven on the project's tests" only when nothing is left and no scenario is unproven; else the tests green, and what they do not prove |
 | `## Changes` | its code, its tests, the tester's acceptance tests it starts from |
-| `## Unproven` | each scenario the tester said no test proves, with its reason, for [the reviewer's tests lens](../../reviewer/docs/run-lenses.md#4-the-lenses); only when one is |
+| `## Unproven` | each scenario the tester said no test proves, with its reason: the person who accepts the pull request weighs each ([who accepts](../../../docs/merge-policy.md)); only when one is |
 | `## Beyond the Scope` | each file changed beyond the issue's Scope, its agent's reason; only when one was ([the bounds](bounds.md#beyond-the-scope)) |
+| `## For the product owner` | each follow-up its agent lists in `.workline/left.yaml` for the product owner, an issue to open, such as a fix found on the way: posted on the issue, it keeps nothing open; only when one is |
 | `## Left out` | each other file refused at apply (a frozen test, a path out of the worktree), and why; only when one was |
 | `## Noted by its agent` | its agent's note, as it wrote it: shown, it keeps the issue open not; only when one is, at its opening |
 | `## Verification` | with whose rights its agent ran; what ran and its result, each cap reached ([the proof](proof.md)) |
@@ -122,14 +119,13 @@ flowchart LR
 ### Rewritten at each head
 
 The description says what is true at its pull request's head, not at
-its opening ([#2572](https://github.com/JN0V/workline/issues/2572)):
+its opening:
 
 - **Each review round** writes it again at the round's end, a new head
   pushed or not: its first line (`Closes`, or `Part of` and what is
   left, by the rule above), its proof, its Draft state, its tries. A
-  round's `.workline/left.yaml` replaces its agent's earlier list under
-  `## Left for a person`, an empty one clears it; a round with none
-  keeps it.
+  round's `.workline/left.yaml` replaces its agent's earlier list, an
+  empty one clears it; a round with none keeps it.
 - **Marked ready** once every project check at its head is green, its
   Draft state and its checks are said again there.
 - **The engine's last description is kept in its record**, whole up to
@@ -149,8 +145,7 @@ its opening ([#2572](https://github.com/JN0V/workline/issues/2572)):
 
 ## A Draft behind the default branch
 
-The default branch moved after the tester pushed its Draft
-([#1941](https://github.com/JN0V/workline/issues/1941)):
+The default branch moved after the tester pushed its Draft:
 
 - **It merges clean**: the default branch is merged into the Draft, in
   the run's clone only. Its agent starts there, on the default branch's
@@ -165,8 +160,7 @@ The default branch moved after the tester pushed its Draft
 ## When it does not open
 
 A conflict on the Draft, a forge that refuses it: the engine applies at
-once what the developer asked for that case
-([#856](https://github.com/JN0V/workline/issues/856)).
+once what the developer asked for that case.
 
 - **The first time on the issue**: the claim given back, `workline:ready`
   back on; the claim's comment says
@@ -190,7 +184,7 @@ once what the developer asked for that case
   wrote and its agent's last list of what is left.
 - **For its next runs** (the review loop, step 6) and **the auditor**,
   whose weekly sample draws its code once merged
-  ([ADR-0046](../../../docs/adr/0046-the-auditor-re-checks-every-roles-acts.md#amendment-2026-10-29-the-developers-row)).
+  ([the auditor](../../auditor/README.md)).
 
 ## How it is judged
 

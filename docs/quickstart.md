@@ -1,17 +1,19 @@
 ---
 sources:
   - cmd/workline/cli.go#topHelp
-  - cmd/workline/main.go#setupCmd
-  - cmd/workline/main.go#doctorPrint
-  - cmd/workline/main.go#initCmd
-  - cmd/workline/main.go#docsCmd
-  - cmd/workline/main.go#reviewCmd
+  - cmd/workline/setup.go#setupCmd
+  - cmd/workline/doctor.go#doctorPrint
+  - cmd/workline/init.go#initCmd
+  - cmd/workline/docs.go#docsCmd
+  - cmd/workline/review.go#reviewCmd
   - cmd/workline/main.go#report
   - roles/committer/role.yaml#settings.internal-codes
+  - roles/committer/role.yaml#settings.internal-codes-allow-patterns
   - roles/committer/role.yaml#settings.rewrite
   - roles/committer/role.yaml#settings.ai-max-seconds
   - roles/committer/role.yaml#personal
-checked: e81df7b34
+  - roles/reviewer/role.yaml#settings.ai-findings
+checked: 10dd995f0
 verified: agent:claude-code
 ---
 # Quickstart
@@ -44,11 +46,16 @@ git commit --allow-empty -m "AC-3 fix the thing"
 
 - **With an agent**, it is rewritten, 30 s at most (`fix: fix the thing`,
   `Refs: AC-3`), and printed
-  ([as install shows](install.md#4-every-commit-checked))
-  ([ADR-0050](adr/0050-each-act-has-its-moment-and-a-wait-budget.md)).
+  ([as install shows](install.md#4-every-commit-checked)).
 - **Without AI**, or with `rewrite: false` in the committer's settings,
   the project's or your own, it blocks in about a second and says why,
   your message kept.
+- **A ticket key**, such as `PROJ-123 add login`, is refused the same
+  way: a code means nothing to a newcomer in a subject. Keep it in a
+  trailer (`Refs: PROJ-123`), or let your keys through for everyone: add
+  `'PROJ-[0-9]+'` to the committer's `internal-codes-allow-patterns` in
+  `.workline/config.yaml`, with the role's own patterns, since a list
+  replaces them ([settings](../roles/committer/README.md#settings)).
 - An empty `.workline/off` file turns workline off for a repository
   ([install](install.md#4-every-commit-checked)).
 
@@ -72,9 +79,15 @@ workline docs            # the agent judges them; you keep or drop each change
 workline review          # the reviewer reads this branch before you push
 ```
 
-`workline init --review` also puts the reviewer on each merge request;
-`--human-po yes` says a person is the Product Owner; `--autonomy` sets how
-far the roles go alone ([autonomy](autonomy.md)).
+- `workline init --review` also puts the reviewer on each merge request.
+  By default it only warns (`ai-findings: warn`): what it would block on
+  is shown, an Important that holds nothing. `ai-findings: block` in its
+  settings makes it hold the merge
+  ([the reviewer's settings](../roles/reviewer/README.md#settings)).
+- `--human-po yes` says a person is the Product Owner, `no` that nobody
+  is, so the product owner acts alone unless the project sets a default
+  level; `--autonomy` sets that default, how far the roles go alone
+  ([autonomy](autonomy.md)).
 
 ### Try each role once, on a real repository
 

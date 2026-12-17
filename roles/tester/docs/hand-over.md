@@ -14,14 +14,14 @@ sources:
   - roles/tester/code/green.go#greenRuns
   - roles/tester/code/green.go#judge
   - internal/line/landing/done.go
-checked: 624716770
-verified: agent:documentalist
+checked: 10dd995f0
+verified: agent:claude-code
 ---
 # The hand-over: what whoever builds finds
 
-Part of [the tester](../README.md). The contract the developer
-([ADR-0054](../../../docs/adr/0054-the-developer-takes-a-ready-issue-to-a-pull-request.md))
-or a person reads before building a ready issue.
+Part of [the tester](../README.md). The contract
+[the developer](../../developer/README.md) or a person reads before
+building a ready issue.
 
 ```mermaid
 flowchart LR
@@ -47,9 +47,8 @@ flowchart LR
     and its words: never the engine's judgement of them. Kept in its
     record, unproven, with its reason; a rewrite that covers one takes
     it off.
-    The developer's pull request lists them for the reviewer's tests
-    lens, which asks for a test where one can prove the scenario
-    ([the lenses](../../reviewer/docs/run-lenses.md#4-the-lenses)).
+    The developer's pull request lists them: the person who accepts it
+    weighs each ([who accepts](../../../docs/merge-policy.md)).
   - What the proof said: each test red on the base, but a guard of a
     scenario kept as today, green there; red by an assertion,
     a missing name the issue names, or a broken build the judge read.
@@ -61,7 +60,7 @@ flowchart LR
   - Where it ran: with `draft-command` naming `{packages}`, the folders
     holding the tests alone, or their build modules with
     `module-files` set, said as `proof-scope`; else the whole
-    suite ([#979](https://github.com/JN0V/workline/issues/979)).
+    suite.
 - **The record**: workline's own comment on the Draft, marked
   `workline:tester-record`. It holds the issue, the base, each test
   file with its git blob, the test ids the red proof found new, and
@@ -99,8 +98,7 @@ flowchart LR
   round takes the rewrite ([tests in a round](../../developer/docs/review-tests.md)).
 - **Closes**: once the tests are green, the description says
   `Closes #<n>`, and the Draft is marked ready. It then merges by the
-  project's policy
-  ([ADR-0042](../../../docs/adr/0042-the-engine-merges-by-the-projects-policy.md)):
+  project's [merge policy](../../../docs/merge-policy.md):
   at `normal`, a reproduced bug's fix alone, a feature or a task once a
   person says yes ([the merge](../../developer/docs/merge.md)).
 - **Green on the head**: once marked ready, each new test passes on
@@ -110,8 +108,7 @@ flowchart LR
 - **Once merged**: the next push to the base runs `workline follow`, no
   agent. It closes the Draft of the closed issue, its comment naming the
   pull request that closed it (`draft-closed`), and takes the states'
-  labels off the issue (`state-cleared`,
-  [#999](https://github.com/JN0V/workline/issues/999)).
+  labels off the issue (`state-cleared`).
 
 ## Not yet
 

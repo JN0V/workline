@@ -30,9 +30,9 @@ Part of [the documentalist](../README.md).
   - A page only out of reach is fixed on another page: it is not read for
     that.
 - Each page whole, its lines numbered, under what the checks found.
-- At most `reader.agent-pages` pages (4), within one task (40,000
-  characters). The rest wait for a later run, said on their findings.
-- A page too large for a task alone: `too-large-to-read`, for a person.
+- At most `reader.agent-pages` pages (4), whatever their size: a task
+  past the role's context budget is read in parts by the engine. The
+  rest wait for a later run, said on their findings.
 - A page is not read again until it changes, nor while a merge request
   changing it waits for review, nor after a person closed one without
   merging (below).

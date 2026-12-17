@@ -5,6 +5,10 @@ about: >
   (ADR-0078). That issue gets its kind, and its state loses `judged`:
   a later run reads it in full. The other keeps its state as it was.
 given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
   repo: backlog
   forge:
     issues:

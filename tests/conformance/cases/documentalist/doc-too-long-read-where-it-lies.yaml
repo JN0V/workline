@@ -1,5 +1,5 @@
 case: documentalist/doc-too-long-read-where-it-lies
-about: "A suspect doc too long to be shown in a task, even alone with what changed in its sources, is not left to a person when the agent reads files itself (claude): its task names the doc, to be read whole in a copy of the repository at HEAD, with what changed, and holds none of its lines. Its fix is applied, `checked` stays (nothing was given whole) and `judged` is set. A command agent, which reads nothing, still leaves it to a person (suspect-doc-too-large)."
+about: "A suspect doc too long to be shown in a task, even alone with what changed in its sources, is not left to a person when the agent reads files itself (claude): its task names the doc, to be read whole in a copy of the repository at HEAD, with what changed, and holds none of its lines. Its fix is applied, `checked` stays (nothing was given whole) and `judged` is set. A command agent, which reads nothing, is shown it all the same, its task read in parts past the role's context budget (suspect-doc-too-large-read-in-parts)."
 given:
   repo: documented
   setup:

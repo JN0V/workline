@@ -1,0 +1,15 @@
+case: documentalist/parts-a-doc-past-the-run-pace-asked-alone
+about: "parts-max-per-run paces the parts a run asks; a doc needing more parts than that alone is asked first, in all of them, rather than wait for a round that could never hold it."
+given:
+  repo: documented
+  setup:
+    - "seq 1 3000 | sed 's/^/var b/' > src/auth/big.go && sed -i 's#^sources: \\[src/auth/token.go\\]#sources: [src/auth/token.go, src/auth/big.go]#' docs/tech/auth.md && git add -A && git commit -qm 'feat(auth): add the big table'"
+    - "C=$(git rev-parse --short HEAD) && sed -i \"s/^checked: .*/checked: $C/\" docs/tech/auth.md && git commit -qam 'docs: confirm the auth doc'"
+    - "seq 1 3000 | sed 's/^/const b/' > src/auth/big.go && sed -i 's/3600/7200/' src/auth/token.go && git commit -qam 'feat(auth): keep users signed in for two hours'"
+  config: {roles: {documentalist: {settings: {judge-in-parts: true, parts-max-per-run: 1}}}}
+run: {role: documentalist, event: schedule, ai: "fake:parts-nothing-found"}
+expect:
+  status: pass
+  agent-calls: 2
+  findings: [{rule: suspect, where: docs/tech/auth.md, message: "2 parts, 0 claims kept, nothing found wrong"}]
+  no-findings: [{rule: suspect, where: docs/tech/auth.md, message: "past parts-max-per-run"}]
