@@ -146,12 +146,16 @@ Built first, whatever else.
 
 ### 7. Staleness, per state
 
-- **One limit per state** in `.workline/config.yaml`, counted from when
+- **One age per state** in `.workline/config.yaml`, counted from when
   the state's label was set: GitHub's issue timeline, GitLab's
   `resource_label_events`. Never `updated_at`, which any comment moves.
 - **First a check with no agent**: the age; the Scope's paths and names
   still in the code. The product owner is woken only for what it flags.
-- **Stale goes back to Refine**, with the reason.
+- **The product owner judges whether it is stale**: back to Refine, or
+  left, a person only when it says so, the reason said. Never moved on
+  the date alone.
+- *Amended 2026-12-16: the owner's decision that a count or a clock
+  opens a judgement, never an act on its own.*
 
 ### 8. Event-driven, the night for upkeep
 
@@ -201,9 +205,10 @@ minutes.
 
 ### 9. Pull, and room in the next state
 
-- **A role starts only when the next state has room**: a WIP limit per
-  state in the config. A full Ready keeps the tester waiting, said on
-  the issue. It counts what the developer can take
+- **A WIP number per state** in the config, a sign, not a wall: a step
+  into a state at it wakes the product owner, which weighs whether this
+  issue goes now or waits for room, said on the issue; a person only
+  when it says so. It counts what the developer can take
   ([amended](#amendment-2026-11-02-a-limit-counts-what-can-be-pulled),
   [and again](#amendment-2026-11-03-a-claim-with-no-code-holds-no-scope)).
   Room freed wakes the issues waiting on it
@@ -213,6 +218,8 @@ minutes.
     named scenarios, Scope paths that exist, and fits one developer
     run;
   - to Ready: a proof kind, and for `new-tests` the checks of §3.
+- *Amended 2026-12-16: the owner's decision that a count or a clock
+  opens a judgement, never an act on its own.*
 
 ### 10. Tracked apart, not fixed by states
 

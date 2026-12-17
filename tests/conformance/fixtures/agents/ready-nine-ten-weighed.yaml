@@ -1,0 +1,9 @@
+# Told people undid ready often across the issues: #9 moved, its four
+# sections plain; #10 put to a person, the role judging one should decide.
+- ready:
+    issue: 9
+    why: "Its four sections are there, each a person's."
+- ready:
+    issue: 10
+    why: "Its four sections are there."
+    to-person: "people undid ready on issues like this one; its totals rule may not be settled"

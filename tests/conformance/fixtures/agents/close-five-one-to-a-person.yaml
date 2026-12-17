@@ -1,0 +1,7 @@
+# Five duplicates in a run, close-duplicate weighed past 3: the fourth put
+# to a person, the role judging one must decide; the fifth closed.
+- close: {issue: 8, reason: duplicate, duplicate-of: 7, quote: {issue: 7, text: "the export drops the last row"}, why: "same row"}
+- close: {issue: 9, reason: duplicate, duplicate-of: 7, quote: {issue: 7, text: "the export drops the last row"}, why: "same row"}
+- close: {issue: 10, reason: duplicate, duplicate-of: 7, quote: {issue: 7, text: "the export drops the last row"}, why: "same row"}
+- close: {issue: 11, reason: duplicate, duplicate-of: 7, quote: {issue: 7, text: "the export drops the last row"}, why: "same row", to-person: "its reporter is the customer who asked for this export: closing it is theirs to hear from a person"}
+- close: {issue: 12, reason: duplicate, duplicate-of: 7, quote: {issue: 7, text: "the export drops the last row"}, why: "same row"}

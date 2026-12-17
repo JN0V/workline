@@ -116,6 +116,10 @@ func (p *Plan) checkBlocked(c *record.Proposal) (rule, why string) {
 		return "unblock-to", fmt.Sprintf("#%d goes back to %s only, not %q", c.Issue, orList(UnblockTo(p.config.RevisitFrom)), c.To)
 	case (c.Do == "unblock" || c.Do == "blocked") && p.revisited[c.Issue] != "":
 		return "once-a-run", fmt.Sprintf("#%d: one decision on a blocked issue a run; the %s before it is kept", c.Issue, p.revisited[c.Issue])
+	case c.Do == "weigh" && (!p.config.WeighAsked || p.config.Sized != c.Issue):
+		return "weigh-without-question", fmt.Sprintf("#%d: the line asked no weighing on it in this run; a `weigh` answers only its question", c.Issue)
+	case c.Do == "weigh" && p.revisited[c.Issue] != "":
+		return "once-a-run", fmt.Sprintf("#%d: one answer to the line's question a run; the first is kept", c.Issue)
 	case c.Do == "ready" && blocked:
 		return "blocked-first", fmt.Sprintf("#%d is %s: `unblock` it, to the state it came from or to refine, rather than ready", c.Issue, record.LabelBlocked)
 	case c.Do == "unblock" && p.narrowDropped[c.Issue]:
@@ -123,7 +127,7 @@ func (p *Plan) checkBlocked(c *record.Proposal) (rule, why string) {
 	case c.Do == "unblock" && len(p.widenDropped[c.Issue]) > 0:
 		return "scope-not-widened", fmt.Sprintf("not moved out of Blocked: the developer asked to widen its %s with %s, and its %[1]s did not change", worktext.Name(worktext.Scope), strings.Join(p.widenDropped[c.Issue], ", "))
 	}
-	if c.Do == "unblock" || c.Do == "blocked" {
+	if c.Do == "unblock" || c.Do == "blocked" || c.Do == "weigh" {
 		if p.revisited == nil {
 			p.revisited = map[int]string{}
 		}

@@ -125,7 +125,7 @@ Values hidden: the fields are visible to organization members only.
 | set a value the role did not set | keeps it |
 | changed the role's effort from Medium to High | keeps High; never writes that issue's effort again; counts it as corrected |
 | cleared the role's priority | leaves it empty; never writes that issue's priority again |
-| corrected the role's effort on 3 issues (`undone-max`) | proposes effort on every issue instead of setting it |
+| corrected the role's effort on 3 issues (`undone-weigh-at`) | weighs each effort it sets from then on, and asks you where it judges you should decide |
 | added `workline:accepted` to a proposal, at `cautious` | sets the values proposed |
 
 - **One axis at a time**: a corrected effort says nothing of the

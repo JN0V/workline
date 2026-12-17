@@ -73,10 +73,11 @@ changes. A light read gives it a kind
   (`workline:developing`), then ready or at its tests
   (`workline:needs-tests`); then the backlog's order.
   Gardening runs only, never a run woken for one issue.
-- **How many**: the act's cap, less the issues read in full this run
-  with no kind; those past it are named in the summary, for a later
-  run. None while the act is `off`; none at `cautious` once
-  `proposals-max` issues wait on a person.
+- **How many**: a pace on reading, never a cut on the kinds it sets:
+  the act's `weigh-at`, less the issues read in full this run with no
+  kind, is what one run's task holds; the others, named in the summary,
+  are read at the next runs, first those a merge waits on. None while
+  the act is `off`.
 - **One call**: beside the full read when there is one; else a task of
   its own, `kind`, with a short instruction
   ([prompts/tasks/kind.md](../prompts/tasks/kind.md)). It answers `kind` or
@@ -111,5 +112,5 @@ changes. A light read gives it a kind
 ## Not yet
 
 - **GitHub's issue types** are not read: the labels only.
-- **`undone-max`** does not count a kind a person changed.
+- **`undone-weigh-at`** does not count a kind a person changed.
 - **The merge** reads the names above, not the project's `kinds`.

@@ -21,7 +21,7 @@ run: {route: issue, target: {issue: 6}, open-merge-request: true, ai: "fake:test
 expect:
   status: pass
   agent-calls: 0
-  findings: [{rule: state-waits, level: info, where: "#6", message: "ready holds 2 open issues, its limit 2"}]
+  findings: [{rule: state-waits, level: info, where: "#6", message: "ready holds 2 open issues, its WIP number 2"}]
   forge:
     issues:
       - id: 6

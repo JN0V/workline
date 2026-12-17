@@ -17,8 +17,8 @@ The backlog's order puts an issue that waits on an open issue after it,
 whatever its priority; a cycle is said, never followed. Every run says,
 in the job's summary:
 
-- the first `next-max` (5) ready issues, not blocked nor parked, waiting on
-  nothing (`next-ready`),
+- the first `next-listed` (5) ready issues, not blocked nor parked,
+  waiting on nothing (`next-ready`), the others counted (`next-more`),
   each with its milestone and priority; never a split need;
 - each issue waiting (`waiting`) and each cycle (`dependency-cycle`);
 - each issue waiting on a person for more than `stuck-days` (14), with
@@ -47,8 +47,9 @@ Each act done alone a person may undo is kept in its issue's state:
   claim, whoever took it off; one an older engine kept so is taken off
   the state
   ([ADR-0059](../../../docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md));
-- undone `undone-max` (3) times across the open issues: proposed on every
-  issue (`demoted`), until fewer are; a run woken for one issue counts
+- undone `undone-weigh-at` (3) times across the open issues: said
+  (`undone-past`), and the role weighs each act of that kind, asking a
+  person where it judges one should decide; a run woken for one issue counts
   that issue's alone, reading no other's state
   ([#804](https://github.com/JN0V/workline/issues/804)).
 

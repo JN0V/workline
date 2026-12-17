@@ -226,7 +226,7 @@ func waits(cfg *routing.Config, b forge.Backlog, s routing.State, is forge.Issue
 	if n < limit {
 		return "", "", nil
 	}
-	holds := fmt.Sprintf("%s holds %d open %s, its limit %d (routing.wip)", s.Next, n, wording.Plural(n, "issue", "issues"), limit)
+	holds := fmt.Sprintf("%s holds %d open %s, its WIP number %d (routing.wip)", s.Next, n, wording.Plural(n, "issue", "issues"), limit)
 	urgent := func(x forge.Issue) bool { return record.Priority(x) == 1 }
 	pass := next.Role == developerRole && urgent(is) && !slices.ContainsFunc(in, urgent)
 	for _, x := range *open { // one on its way there, its step not done (under way, from a run before too), waiting longer
@@ -240,13 +240,28 @@ func waits(cfg *routing.Config, b forge.Backlog, s routing.State, is forge.Issue
 		}
 	}
 	if pass {
-		return "", ": " + holds + ", its limit passed for an issue of priority " + scale.PriorityName(1) + ", one at a time", nil
+		return "", ": " + holds + ", its WIP number passed for an issue of priority " + scale.PriorityName(1) + ", one at a time", nil
 	}
 	if left > 0 {
-		holds = fmt.Sprintf("%s holds %d open %s the %s can take, its limit %d (routing.wip), and %d waiting for %s tests, another issue or paths taken, not counted",
+		holds = fmt.Sprintf("%s holds %d open %s the %s can take, its WIP number %d (routing.wip), and %d waiting for %s tests, another issue or paths taken, not counted",
 			s.Next, n, wording.Plural(n, "issue", "issues"), next.Role, limit, left, wording.Plural(left, "its", "their"))
 	}
-	return holds + fmt.Sprintf(": the %s starts when it has room", s.Role), "", nil
+	return holds + roomSuffix(s), "", nil
+}
+
+// roomSuffix ends what waits says of a step waiting for room.
+func roomSuffix(s routing.State) string {
+	return fmt.Sprintf(": the %s starts when it has room", s.Role)
+}
+
+// wipFacts is what the product owner weighs on an issue whose step
+// would move it into a state at its WIP number: holds, what that state
+// holds against it (waits). Asked once for its stay in its state.
+func wipFacts(s routing.State, is forge.Issue, labeled, holds string) weighFacts {
+	crossed := fmt.Sprintf("its step would move it to %s, and %s", s.Next, holds)
+	return weighFacts{key: "wip:" + s.Next + ":" + labeled, crossed: crossed,
+		question: fmt.Sprintf("The line asks you on #%d: %s. The WIP number is a sign to weigh, not a wall: does this issue go to %s now — its priority, how current it is, what the issues already there are and when they will be taken — or wait for room? ", is.ID, crossed, s.Next) +
+			weighAsk(fmt.Sprintf("it goes to %s now, past the number: the %s's step starts", s.Next, s.Role), fmt.Sprintf("it waits for room in %s: the %s's step starts when there is", s.Next, s.Role))}
 }
 
 // pullable is what state next holds against its limit: in, the open
@@ -323,12 +338,12 @@ func retest(res *Result, cfg *routing.Config, b forge.Backlog, t *tally, s routi
 	if had && rec.Retest == s.Name {
 		if rec.RetestKept == labeled {
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "state-untested-left", Level: "info", Where: where,
-				Message: fmt.Sprintf("it waits for its tests, left to a person, who put %s back: the %s is not woken, nor is it counted in %s's limit", s.Label, s.Role, s.Name)})
+				Message: fmt.Sprintf("it waits for its tests, left to a person, who put %s back: the %s is not woken, nor is it counted in %s's WIP number", s.Label, s.Role, s.Name)})
 			return nil, true, nil
 		}
 		why = fmt.Sprintf("a person put %s back after the line moved it to %s; %s", s.Label, to.Name, why)
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "state-untested-kept", Level: "info", Where: where,
-			Message: why + ": left as it is, not counted in " + s.Name + "'s limit"})
+			Message: why + ": left as it is, not counted in " + s.Name + "'s WIP number"})
 		rec.RetestKept = labeled
 		return &StateWrite{Issue: is.ID, Record: rec, RetestKept: why}, true, nil
 	}
@@ -366,7 +381,7 @@ func retestBody(f forge.Forge, cfg *routing.Config, t forge.Target, w StateWrite
 	to, _ := testsState(cfg, left)
 	if w.RetestKept != "" {
 		return record.Said("workline's line", "finds this issue without its tests, and leaves it", w.RetestKept,
-			fmt.Sprintf("a person decides: moves it to %s by its label `%s`, or writes its tests; meanwhile it is not counted in %s's limit", to.Name, to.Label, left.Name)) +
+			fmt.Sprintf("a person decides: moves it to %s by its label `%s`, or writes its tests; meanwhile it is not counted in %s's WIP number", to.Name, to.Label, left.Name)) +
 			"\n\n" + recordMarker(w.Record), nil
 	}
 	add, remove, err := cfg.Move(to.Name)

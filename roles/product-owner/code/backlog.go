@@ -963,6 +963,10 @@ func planFrom(from contract.PlanFrom) (contract.ActsPlan, error) {
 	if data, err := os.ReadFile(filepath.Join(runDir, "in", "input", inputname.SizeInput)); err == nil {
 		cfg.SizeAsked = strings.TrimSpace(string(data)) != ""
 	}
+	// What crossed on it, a count or a clock, the line asks it to weigh.
+	if data, err := os.ReadFile(filepath.Join(runDir, "in", "input", inputname.WeighInput)); err == nil {
+		cfg.WeighAsked = strings.TrimSpace(string(data)) != ""
+	}
 	// A run again for the code its agent said it lacked (docs/adr/0063-every-open-issue-is-due-waiting-or-done.md, §6):
 	// the files it named given this time (#1146).
 	if data, err := os.ReadFile(filepath.Join(runDir, "in", "input", inputname.NeedsInput)); err == nil {
@@ -1213,6 +1217,8 @@ func (a *acting) act(kind string, d *acts.Decision) error {
 			return err
 		}
 		return a.forge.Label(forge.Target{Kind: "issue", ID: d.Act.Issue}, add, remove)
+	case "weigh":
+		return nil // the line's question answered: said in the role's one comment, the line acts on it
 	case "assume":
 		// A question unanswered past the delay (docs/adr/0060-the-person-is-on-the-loop.md): the assumption
 		// under the issue's Assumptions, said in the role's one comment

@@ -45,10 +45,12 @@ assumption, written on the issue, and the issue goes on.
 - **A draft is a question too**: a Need or Validation draft no person
   accepted, all that keeps the issue from ready (`record.OnlyDrafts`),
   waits the same delay, from when the forge says the issue got
-  `workline:draft`, or a person's later comment. Past it, the engine
-  moves the issue to ready with no agent, its draft marks out, a line
-  under Assumptions saying the draft was taken as written; an agent's
-  `ready` passes so too. At `cautious`, `ready` still needs a person;
+  `workline:draft`, or a person's later comment. Past it, the agent is
+  told once a wait (`State.DraftsTold`) and weighs them: its `ready`
+  takes them as written, its draft marks out, a line under Assumptions
+  saying so; or it rewrites them, or asks again, its `why` the reason.
+  The engine readies nothing on the delay alone; with no agent it says
+  the drafts wait for one (`drafts-wait-judgement`). At `cautious`, `ready` still needs a person;
   so does a draft whose issue's question waits with no answer nor
   assumption, but one the same run assumes: the question decides first
   (`assumable`; a `ready` is decided after the run's asks and assumptions).

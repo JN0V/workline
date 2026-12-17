@@ -5,7 +5,7 @@ about: >
   changed since the line's last step, and the reviewer read the body as
   it is with no important finding. Nothing the product owner could
   write moves it before a person's answer or the delay: the line says
-  the drafts wait, and the day they are taken as written. No agent call.
+  the drafts wait, and the day the product owner weighs them. No agent call.
 given:
   repo: backlog
   config:
@@ -30,7 +30,7 @@ expect:
   status: pass
   agent-calls: 0
   findings:
-    - {rule: state-waits, level: info, where: "#9", message: "its drafts wait on a person's yes: the product owner takes them as written on 2099-01-02 09:00 UTC (acts.ask.wait: 24 h)"}
+    - {rule: state-waits, level: info, where: "#9", message: "its drafts wait on a person's yes: the product owner weighs them on 2099-01-02 09:00 UTC (acts.ask.wait: 24 h)"}
   no-findings: [{rule: state-wakes}, {rule: state-timeout}]
   forge:
     issues:

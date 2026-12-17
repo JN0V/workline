@@ -38,7 +38,7 @@ func TestBoardSettingsWhole(t *testing.T) {
 			t.Errorf("stuck-days %v read", v)
 		}
 	}
-	if c, err := ReadConfig(map[string]any{"next-max": 3.0, "stuck-days": 7}); err != nil || c.NextMax != 3 || c.StuckDays != 7 {
+	if c, err := ReadConfig(map[string]any{"next-listed": 3.0, "stuck-days": 7}); err != nil || c.NextListed != 3 || c.StuckDays != 7 {
 		t.Errorf("whole numbers: %+v %v", c, err)
 	}
 }
@@ -56,7 +56,7 @@ func TestBoardStuck(t *testing.T) {
 		{Issue: 3, Waits: WaitsObsolete, Since: "2026-10-04"},
 		{Issue: 9, Waits: WaitsAsked, Since: "2026-01-01"},
 	}
-	b := MakeBoard(open, 0, waits, nil, record.Config{NextMax: 5, StuckDays: 14}, now)
+	b := MakeBoard(open, 0, waits, nil, record.Config{NextListed: 5, StuckDays: 14}, now)
 	var got []int
 	for _, w := range b.Stuck {
 		got = append(got, w.Issue)

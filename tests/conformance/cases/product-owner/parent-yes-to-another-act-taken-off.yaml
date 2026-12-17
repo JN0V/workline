@@ -6,7 +6,7 @@ given:
     roles:
       product-owner:
         settings:
-          acts: {rename: {mode: propose, max: 5}}
+          acts: {rename: {mode: propose, weigh-at: 5}}
   forge:
     sub-issues: true
     issues:

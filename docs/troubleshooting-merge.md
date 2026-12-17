@@ -19,8 +19,9 @@ The line of states says why on the issue and in the run's summary
 
 - `state-wakes-none`: no state label, or its state's role is not routed
   on `issue`; the reason follows.
-- `state-waits`: the next state is full (`routing.wip`); it starts when
-  room appears. Or a claim's agent wrote no code on the issue's body,
+- `state-waits`: the next state is at its WIP number (`routing.wip`)
+  and the product owner judged it waits, or none weighed it; it starts
+  when room appears. Or a claim's agent wrote no code on the issue's body,
   nor said why: it waits on a person, named, to change the body.
 - `hops-capped`: past `max-hops` steps, the product owner weighs it:
   on, back to refine, or Blocked for a person, its reason in its comment

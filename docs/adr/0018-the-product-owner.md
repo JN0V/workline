@@ -45,6 +45,9 @@ below.
 
 ## Decision
 
+*Amended 2026-12-16: the owner decided that a count opens a judgement,
+never a cut ([#3015](https://github.com/JN0V/workline/issues/3015)).*
+
 ### The role and its freedom
 
 **A role, the product owner** (`product-owner`), of its own, sharing the
@@ -117,10 +120,12 @@ what it proposes, each with its quote and how to undo it; one comment,
 "N new", so it notifies. A box ticked there is read only from someone with
 write access.
 
-**Caps** per run and per kind of act — closings low at first (three),
-raised as trust is earned — and on the share of the backlog moved in one
-run (a fifth, `moved-percent-max`: milestones and priorities together, an
-issue moved twice counted once); the order before a run — each moved
+**Numbers to weigh at** per run and per kind of act (`weigh-at`) —
+closings low at first (three), raised as trust is earned — and on the
+share of the backlog moved in one run (a fifth, `moved-percent-weigh-at`:
+milestones and priorities together, an issue moved twice counted once):
+past one, the role is told the count and weighs which acts matter most,
+saying what it left and why; none is cut on the count alone. The order before a run — each moved
 issue's priority and milestone — is written in the report, to put it
 back. **Autonomy is a setting per kind of act** (act, propose, off), as
 Linear's per property; the default is the list above, but closing as

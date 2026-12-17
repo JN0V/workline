@@ -376,7 +376,7 @@ func TestDecideUnreadBodyAgainAfterTheBackoff(t *testing.T) {
 }
 
 func TestDecideWaitsForRoom(t *testing.T) {
-	a := &answers{full: "doing holds 2 issues, its limit"}
+	a := &answers{full: "doing holds 2 issues, its WIP number 2"}
 	res := &Result{}
 	st, w, err := decide(res, factsIn(t, "ready", a))
 	if err != nil || st != nil || w == nil {
@@ -385,12 +385,62 @@ func TestDecideWaitsForRoom(t *testing.T) {
 	if w.Waits != a.full || w.Record.Waits != "doing" {
 		t.Errorf("write = %+v, want it waiting on doing", w)
 	}
-	if got := rulesOf(res); !slices.Equal(got, []string{"state-waits"}) ||
-		res.Findings[0].Message != "its state, ready, waits to wake the developer: "+a.full {
+	if got := rulesOf(res); !slices.Equal(got, []string{"weigh-unasked", "state-waits"}) ||
+		res.Findings[1].Message != "its state, ready, waits to wake the developer: "+a.full {
 		t.Errorf("findings = %v", res.Findings)
 	}
 	if want := []string{"round", "room"}; !slices.Equal(a.asked, want) {
 		t.Errorf("asked %v, want %v: not woken while it waits", a.asked, want)
+	}
+}
+
+// Given its next state at its WIP number and the product owner routed
+// on issue, When the line reads the issue, Then the product owner is
+// asked to weigh it, once for its stay in its state; its answer read,
+// the step starts past the number, waits with its reason, or the issue
+// is blocked for a person.
+func TestDecideWeighsAFullState(t *testing.T) {
+	weighing := func(t *testing.T, w *Weigh) (*stateStep, *StateWrite, *Result) {
+		t.Helper()
+		a := &answers{full: "doing holds 2 issues, its WIP number 2 (routing.wip)"}
+		f := factsIn(t, "ready", a)
+		if f.cfg.Events == nil {
+			f.cfg.Events = map[string][]string{}
+		}
+		f.cfg.Events[IssueEvent] = append(f.cfg.Events[IssueEvent], record.Keeper)
+		if w != nil {
+			f.had = true
+			f.rec = Record{State: "refine", Body: bodyHash(f.is.Body), Weigh: w}
+		}
+		res := &Result{}
+		st, wr, err := decide(res, f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return st, wr, res
+	}
+	key := "wip:doing:2026-12-10T09:00:00Z"
+	st, w, _ := weighing(t, nil)
+	if w != nil || st == nil || st.role != record.Keeper || !st.weigh || st.write.Record.Weigh == nil || st.write.Record.Weigh.Key != key ||
+		!strings.Contains(st.inputs[inputname.WeighInput], "doing holds 2 issues") {
+		t.Fatalf("asked: step %+v, write %+v; want the product owner asked on %s", st, w, key)
+	}
+	st, w, res := weighing(t, &Weigh{Key: key, Answer: WeighGo, Why: "Urgent for the release."})
+	if w != nil || st == nil || st.role != developerRole || !st.judged ||
+		!strings.Contains(res.Findings[len(res.Findings)-1].Message, "the product owner judged it goes on: Urgent for the release") {
+		t.Errorf("go: step %+v, write %+v, findings %v; want the developer woken past the number", st, w, res.Findings)
+	}
+	st, w, _ = weighing(t, &Weigh{Key: key, Answer: WeighWait, Why: "Two older issues come first."})
+	if st != nil || w == nil || w.Record.Waits != "doing" || !strings.Contains(w.Waits, "judged it waits: Two older issues come first") {
+		t.Errorf("wait: step %+v, write %+v; want it waiting, the reason said", st, w)
+	}
+	st, w, _ = weighing(t, &Weigh{Key: key, Answer: WeighPerson, Why: "Only the owner can reorder the release."})
+	if st != nil || w == nil || w.Record.State != BlockedState || !strings.Contains(w.Blocked, "a person decides: Only the owner can reorder the release") {
+		t.Errorf("person: step %+v, write %+v; want it blocked for a person, the reason said", st, w)
+	}
+	st, w, _ = weighing(t, &Weigh{Key: "wip:doing:2026-11-01T09:00:00Z", Answer: WeighGo, Why: "An older stay."})
+	if w != nil || st == nil || !st.weigh {
+		t.Errorf("a stay before: step %+v, write %+v; want it asked again", st, w)
 	}
 }
 

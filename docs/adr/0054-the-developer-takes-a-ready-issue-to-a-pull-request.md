@@ -135,11 +135,14 @@ one.
 ### Review rounds: five, the five whys at three
 
 - **Up to five rounds**, the pull request saying which.
-- **A finding still there at round three**: the developer runs the five
-  whys — the shared skill any role loads
+- **A finding still there at round three**: the developer is offered
+  the five whys — the shared skill any role loads
   ([role-adapting.md](../spec/role-adapting.md#defects-become-guards),
-  [backlog-parked.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/backlog-parked.md)) — writes them in the pull
-  request, and fixes the cause, not the symptom.
+  [backlog-parked.md](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/backlog-parked.md)) — and weighs
+  whether the root cause was missed: run, they go in the pull request
+  and the fix aims at the cause; not run, its note says why.
+  - Amended 2026-12-16: a count opens a judgement, never a forced act
+    (the owner's decision, [#3015](https://github.com/JN0V/workline/issues/3015)).
 - **Past five**: the pull request goes to a person (`human`).
 
 ### A person on the loop, not in it

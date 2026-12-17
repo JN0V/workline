@@ -29,6 +29,9 @@
 
 ## Decision
 
+*Amended 2026-12-16: the owner decided that a count opens a judgement,
+never a cut ([#3015](https://github.com/JN0V/workline/issues/3015)).*
+
 ### (a) Section names, borrowed
 
 | Meaning | Written | Also read | Borrowed from |
@@ -94,14 +97,15 @@ are read; the ids (`need`, `example`, `steps`, `validation`,
 
 - **A new act, `kind`**: bug, feature or task, only on an issue with no
   type and no kind label, checked again before applying; it never
-  removes nor swaps a label. `normal` sets it, 10 a run at most;
-  `enterprising`, 20; `cautious` says it in its line only.
+  removes nor swaps a label. `normal` sets it, weighing past 10 a run;
+  `enterprising`, past 20; `cautious` says it in its line only.
 - **The project's own label**, the first of `kinds` that exists; GitHub
   issue types read, never set; issues already read get one light read
   ([how, and the settings](../../roles/product-owner/docs/proposed-headings.md#the-kind-the-role-sets)).
 - **A person's correction holds**: a kind a person removed or changed is
-  never set again on that issue, as Go's bot does; `undone-max` stops the
-  act everywhere when it is often wrong.
+  never set again on that issue, as Go's bot does; past
+  `undone-weigh-at`, the role is told the act is often wrong and weighs
+  each one, asking a person where it judges one should decide.
 
 ### What the engine checks, what the agent judges
 
@@ -194,9 +198,10 @@ case known ([worked case](../../roles/product-owner/docs/proposed-headings.md#ea
   common words out ([research](../research/issue-formats.md#a-draft-that-repeats)).
   Compared: a Problem draft with a person's text on top; an Example or
   Steps to reproduce with all above; never Acceptance criteria, which
-  restate the case by design. Past `repeated-percent-max` (40 by
-  default), not written; the role's line: "Not written: an Example that
-  said the Problem again." A person's text is only read, never touched.
+  restate the case by design. Past `repeated-percent-weigh-at` (90 by
+  default), not written in that run: the role is told the share at its
+  next read and writes it again only if it adds what is above does not.
+  A person's text is only read, never touched.
 
 | Words already said above | #103 | #104 | #111 | Examples kept |
 |---|---|---|---|---|

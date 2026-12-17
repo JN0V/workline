@@ -42,6 +42,12 @@ var refineOldHeadings = []string{
 // refineRewritten maps a line of the old refine.md, rewritten on purpose
 // since the split, to the line of a page that now stands in its place.
 var refineRewritten = map[string]string{
+	// #3015: drafts past the wait are the agent's to weigh, never readied
+	// by the engine on the delay alone.
+	"  `workline:draft`, or a person's later comment. Past it, the engine":  "  `workline:draft`, or a person's later comment. Past it, the agent is",
+	"  moves the issue to ready with no agent, its draft marks out, a line": "  told once a wait (`State.DraftsTold`) and weighs them: its `ready`",
+	"  under Assumptions saying the draft was taken as written; an agent's": "  takes them as written, its draft marks out, a line under Assumptions",
+	"  `ready` passes so too. At `cautious`, `ready` still needs a person;": "  the drafts wait for one (`drafts-wait-judgement`). At `cautious`, `ready` still needs a person;",
 	// #2569: the late-answer mark is written with the login bare, never an @.
 	"  (`assumed-at`) marks each line \"Answered by @x on <day>: their answer": "  \"Answered by <login> on <day>: their answer stands over it\", the",
 	"  stands over it\", with no agent, and is read as a person's comment on":  "  agent, and is read as a person's comment on",
@@ -94,7 +100,16 @@ var refineRewritten = map[string]string{
 	"  too while it has no Draft of the tester's open nor a proof kind": "  too while its Validation names scenarios and it has no Draft of the",
 	"  recorded; otherwise its labels stay":                             "  tester's open nor a proof kind recorded; otherwise its labels stay,",
 	// Only a near copy is dropped.
-	"    design. Past `repeated-percent-max` (40 by default, 1 to 100), the": "    design. Past `repeated-percent-max` (90 by default, 1 to 100: a near copy), the",
+	"    design. Past `repeated-percent-max` (40 by default, 1 to 100), the": "    design. Past `repeated-percent-weigh-at` (90 by default, 1 to 100: a near copy), the",
+	// A count opens a judgement (2026-12-16): a repeat waits for the
+	// role's next read; a kind undone often is weighed, not proposed
+	// everywhere.
+	"    draft is left out, the rest of the refine kept (`repeated`, said),":  "    draft is not written in that run, the rest of the refine kept (`repeated`, said),",
+	"    again what is above it.\" A person's text is only read; what a":      "    then is written as it weighed. A person's text is only read; what a",
+	"  proposed only where a person undid one on that issue, or `undone-max`": "  proposed only where a person undid one on that issue (ADR-0038). One",
+	"  across the issues (ADR-0038). One proposed before, still waiting, is":  "  proposed only where a person undid one on that issue (ADR-0038). One",
+	"  done at the next run with no agent. One bearing neither label is":      "  proposed before, still waiting, is done at the next run with no agent.",
+	"  dropped (`unready-not-ready`). No quote; the state must read.":         "  One bearing neither label is dropped (`unready-not-ready`). No quote;",
 	// #2947: `large` doubles the backstop, the product owner asked first.
 	"- **Never the backstop**: the issue's runs in all still stop at 4× its": "- **`large` doubles the backstop too**: the issue's runs in all stop",
 	"  normal, for a person": "  at 8× its normal. At its backstop, the product owner is asked once to",
@@ -475,7 +490,8 @@ func TestRefineSplitIndexTableRow(t *testing.T) {
 		t.Fatal("docs/spec/backlog-acts.md has no `Refining to ready` row")
 	}
 	want := "| [Refining to ready]() | `refine`, `ready`, `unready`, `ask`; [a question nobody answers](), `assume`; " +
-		"[a blocked issue read again](), `unblock`, `blocked`; [a body's footer](); [naming its sources](). |"
+		"[a blocked issue read again](), `unblock`, `blocked`; [a count or a clock, weighed](), `weigh`; " +
+		"[a body's footer](); [naming its sources](). |"
 	if got := refineLinkTarget.ReplaceAllString(row, "]()"); got != want {
 		t.Errorf("the row's wording changed:\n got: %s\nwant: %s", got, want)
 	}

@@ -1,0 +1,29 @@
+case: product-owner/obsolete-past-its-number
+about: Announcements and closings as obsolete share one number a run, the engine's closings first — past it, the role's announcement is done as it weighed, said, never proposed on the count alone; an issue announced already is not announced again (ADR-0024).
+given:
+  repo: backlog
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-yes.yaml"}
+  config:
+    roles:
+      product-owner:
+        settings:
+          acts: {close-obsolete: {mode: act, weigh-at: 1}}
+  forge:
+    issues:
+      - id: 7
+        title: "Export drops the last row"
+        body: "Every CSV file: the export drops the last row."
+        author: zed
+        labels: [workline:obsolete]
+        comments:
+          - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"
+          - "@zed, this issue looks obsolete.\n\n<details><summary>As the engine reads it</summary>\n\n```yaml\nquote: {path: src/export/csv.go, text: \"for i := 0; i < len(rows); i++ {\"}\nwhy: WriteRows now loops to the last row.\ncommit: d8c4dff\nannounced: \"2026-01-01\"\n```\n</details>\n\n<!-- workline:product-owner/obsolete -->"
+      - {id: 9, title: "Last row missing", body: "The last row is missing.", labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+run: {role: product-owner, event: schedule, ai: fake:close-obsolete-nine-and-seven}
+expect:
+  findings: [{rule: act-past, where: "#9", message: "close-obsolete: past 1 this run (acts.close-obsolete.weigh-at): done as the role weighed it"}, {rule: announced, where: "#7"}]
+  no-findings: [{rule: proposed, where: "#9"}]
+  forge:
+    issues:
+      - {id: 7, closed: true}
+      - {id: 9, closed: false, labels: [workline:obsolete], comment-contains: "this issue looks obsolete"}

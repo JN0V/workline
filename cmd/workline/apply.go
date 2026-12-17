@@ -536,7 +536,7 @@ func nothingToApply(noted []verdict.Finding, summaryFiles []string, asJSON bool)
 // showGates shows on the merge request what its gates found the change
 // adds, from the result a run of the gates alone printed in its own CI
 // run: data that run's code could have written, capped and defused. The
-// summary comment lists as many rules as the reviewer's `findings-max`
+// summary comment lists as many rules as the reviewer's `findings-weigh-at`
 // lets it list findings (docs/adr/0049-the-inspector-judges-the-new-findings-of-the-projects-tools.md).
 func showGates(from runner.FromMergeRequest, file string) ([]verdict.Finding, error) {
 	data, err := os.ReadFile(file)
@@ -552,7 +552,7 @@ func showGates(from runner.FromMergeRequest, file string) ([]verdict.Finding, er
 	if cfg, err := role.LoadProjectConfig(from.Repo); err == nil {
 		// A whole number from 1, however it was read: YAML's int, JSON's
 		// float; any other value leaves the default.
-		switch n := cfg.Roles["reviewer"].Settings["findings-max"].(type) {
+		switch n := cfg.Roles["reviewer"].Settings["findings-weigh-at"].(type) {
 		case int:
 			if n >= 1 {
 				entries = n

@@ -129,7 +129,8 @@ the link checker: it names the lychee page and stops.
   and no Problem restating it.
 - **An Example kept** adds a fact: the feature's above shares 17% of its
   words with its Problem, the bug's steps 3%. Only a near copy, past
-  90% (`repeated-percent-max`), is not written.
+  90% (`repeated-percent-weigh-at`), waits for the role's next read,
+  which writes it only if it adds.
 
 ## A bug with no steps
 

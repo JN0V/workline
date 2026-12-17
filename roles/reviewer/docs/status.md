@@ -146,8 +146,9 @@ and the held-out set.
   `reader-change-past-diff-lines-max-not-whole-on-a-re-run`,
   `reader-change-over-the-budget-cut-and-said`,
   `reader-ignored-names-capped-code-whole`,
-  `reader-ignored-names-go-before-the-code`,
-  `reader-findings-max-cuts-its-warnings`.
+  `reader-ignored-names-go-before-the-code`.
+- **Findings past `findings-weigh-at`**, weighed by the reader, each
+  one shown, what it left said: `reader-findings-past-weigh-at-all-shown`.
 - **The rule on the comments a change adds** (`internal-code`), a
   warning by default, no agent while it blocks: `ticket-code-in-comment`,
   `internal-code-in-a-file-git-quotes`,

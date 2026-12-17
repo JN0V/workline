@@ -104,6 +104,13 @@ type stateStep struct {
 	// what it found is its comment on the issue.
 	first       string
 	firstInputs map[string]string
+	// weigh: the product owner asked to weigh what crossed on the issue
+	// (weigh.go): its answer kept in the record, nothing else of its run
+	// read as the issue's step.
+	weigh bool
+	// judged: its next state at its WIP number, the product owner judged
+	// it goes now: no count of the run holds it after.
+	judged bool
 	// judge: why the issue is at max-hops (decide.go), the product owner
 	// woken first to weigh it (hopsJudged); "" for none.
 	judge string
@@ -164,8 +171,8 @@ func stepOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, o
 	}
 	where := fmt.Sprintf("#%d", is.ID)
 	s, name, why := cfg.Wakes(is.Labels, IssueEvent)
-	if w, err := stale(res, cfg, b, x, is, s); err != nil || w != nil {
-		return nil, w, err
+	if st, w, err := stale(res, cfg, b, x, is, s); err != nil || st != nil || w != nil {
+		return st, w, err
 	}
 	if _, on := cfg.StateOf(is.Labels); !on || (s.Name == BlockedState && name == "") {
 		// A parent its state wakes nobody on: told as its parts close
@@ -200,10 +207,11 @@ func stepOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, o
 		}
 	}
 	if s.Role == "tester" && slices.Contains(is.Labels, record.LabelNeedsRepro) {
-		// A bug its tests did not show: its reporter's answer, or the
-		// delay, moves it; with no agent (ADR-0060).
-		if w, held, err := repro(res, b, t, s, is, rec, had, trail.Labeled, notes); err != nil || held {
-			return nil, w, err
+		// A bug its tests did not show: its reporter's answer moves it,
+		// with no agent; past the delay, the product owner weighs it
+		// (ADR-0060, amended).
+		if st, w, held, err := repro(res, cfg, b, t, s, is, rec, had, trail.Labeled, notes); err != nil || held {
+			return st, w, err
 		}
 	}
 	f := stepFacts{cfg: cfg, is: is, s: s, name: name, rec: rec, had: had, spec: spec, refused: refused,
@@ -409,6 +417,9 @@ func byState(res *Result, cfg *routing.Config, o runner.Options, event string, s
 	case step == nil:
 		res.Summary = fmt.Sprintf("%s: %s wakes no role: %s", event, where, res.Findings[len(res.Findings)-1].Message)
 	case !slices.Contains(steps, step.role):
+		if step.weigh {
+			weighSkipped(res, step)
+		}
 		res.Summary = fmt.Sprintf("%s: %s's step, the %s, left out by --input %s", event, where, step.role, SkipInput)
 	case o.Inputs[ReconcileInput] == "list":
 		// Asked only whether its step is due: the job that moved its state
@@ -520,6 +531,15 @@ func runStateStep(res *Result, cfg *routing.Config, f forge.Forge, spec string, 
 	}
 	res.Status = worst(res.Status, status)
 	if status == verdict.BlockedExternal {
+		return
+	}
+	if st.weigh {
+		// Asked to weigh what crossed: its answer is all the line reads
+		// of its run, acted on at the issue's next step. Its agent failed,
+		// or its answer did not read: the question stands (ADR-0063, I3).
+		weighed(res, &st, res.Steps[steps:], unanswered(out, res.Findings[before:]))
+		st.write.Record.Spent = spend(st.write.Record.Spent, res.Steps[first:])
+		keepState(res, cfg, f, spec, o, st.write, st.role)
 		return
 	}
 	// A machine error moves nothing (ADR-0063, I3): its count kept in the
@@ -778,7 +798,7 @@ func reconcile(res *Result, cfg *routing.Config, o runner.Options) *Result {
 		var block *StateWrite
 		var err error
 		if left { // its staleness alone checked
-			block, err = stale(res, cfg, b, x, is, s)
+			step, block, err = stale(res, cfg, b, x, is, s)
 		} else {
 			step, block, err = stateOf(res, cfg, b, is, &issues, x, t)
 		}
@@ -790,6 +810,12 @@ func reconcile(res *Result, cfg *routing.Config, o runner.Options) *Result {
 			res.Status = worst(res.Status, verdict.Block)
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "state-unread", Where: where, Message: err.Error()})
 			continue
+		}
+		if step != nil && step.weigh && leftOut(o, step.role) {
+			// Its question is the product owner's, left out of this run:
+			// not asked, as the event path refuses it.
+			weighSkipped(res, step)
+			step = nil
 		}
 		if step == nil && block == nil {
 			if !left {
