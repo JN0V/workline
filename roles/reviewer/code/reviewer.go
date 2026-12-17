@@ -52,31 +52,29 @@ const (
 
 // Settings are the role's settings, as merged by the engine.
 type Settings struct {
-	Base            string   `json:"base"`                 // where a review on a machine starts from, when no range is given
-	Ignore          []string `json:"ignore"`               // files that are not code: a change touching only these asks nobody
-	FindingsMax     int      `json:"findings-max"`         // the reader's findings shown a run, its holds never cut; the rest counted
-	DiffLinesMax    int      `json:"diff-lines-max"`       // lines of the change the reader's task shows; past them, or past what the context budget leaves, the files not shown whole are named and review-not-whole said
-	CodeLinesMax    int      `json:"code-lines-max"`       // lines of the code a spec names given to its lenses, and of the whole change a judge is shown
-	InternalCode    string   `json:"internal-code"`        // a code internal to the project in a comment added: warn, or block, which holds the review until it is reworded
-	AIFindings      Gate     `json:"ai-findings"`          // warn, until measured (#90); block: a verified important finding blocks; or one of the two by lens
-	JudgeAtLeast    string   `json:"judge-at-least"`       // the independence a verification needs: context, model, provider
-	ForgeWrites     bool     `json:"forge-writes"`         // on a merge request: the comments on lines, the summary comment and the issues
-	FinderFloor     bool     `json:"finder-floor"`         // ask each lens to look for a number of candidates before it stops
-	Tests           []string `json:"-"`                    // the test files, the project's one definition (docs/adr/0065): left out of the code a judge is shown
-	JudgeLinesMax   int      `json:"judge-lines-max"`      // lines of code a judge is shown: the cause's function, then those it reaches; 0: 31 lines around the cause
-	JudgeReadRounds int      `json:"judge-read-rounds"`    // rounds of reads a judge of the code may ask before it answers (docs/adr/0045); 0: it reads none
-	JudgeReadMax    int      `json:"judge-read-lines-max"` // lines read for one judge, all its rounds together
-	LensesTogether  bool     `json:"lenses-together"`      // the lenses of a run asked in one call, the change given once
-	AIMaxTokens     int      `json:"ai-max-tokens"`        // what a run may spend, all calls together; the engine stops asking
-	IssueLinesMax   int      `json:"issue-lines-max"`      // lines of the issues the change closes the lenses are given, all together
-	TestimonyLines  int      `json:"testimony-lines-max"`  // lines of what the author says (commit messages, the merge request) the lenses are given
-	QuestionsMax    int      `json:"questions-max"`        // decisions put to a person a run; the rest counted
-	SpecLenses      []string `json:"spec-lenses"`          // the lenses a spec is read through (#128)
-	Gone            []string `json:"-"`                    // what the project still sets that one reader replaced: read no more, said
-	PipelinePaths   []string `json:"pipeline-paths"`       // besides .github/, .gitlab-ci.yml and .workline/, what the pipeline runs: a change to them skips no commit (docs/adr/0051, cut 5)
-	SpecLinesMax    int      `json:"spec-lines-max"`       // lines of a spec the lenses are given; the rest cut, said
-	SpecRounds      int      `json:"spec-rounds"`          // on the forge: reviews in a row with a finding open, then a person (#128)
-	SpecsPerRun     int      `json:"specs-per-run"`        // on the forge: the specs a run reads; the rest wait for the next (#433)
+	Base           string   `json:"base"`                // where a review on a machine starts from, when no range is given
+	Ignore         []string `json:"ignore"`              // files that are not code: a change touching only these asks nobody
+	FindingsMax    int      `json:"findings-max"`        // the reader's findings shown a run, its holds never cut; the rest counted
+	DiffLinesMax   int      `json:"diff-lines-max"`      // lines of the change the reader's task shows; past them, or past what the context budget leaves, the files not shown whole are named and review-not-whole said
+	CodeLinesMax   int      `json:"code-lines-max"`      // lines of the code a spec names given to its lenses, and of the whole change a judge is shown
+	InternalCode   string   `json:"internal-code"`       // a code internal to the project in a comment added: warn, or block, which holds the review until it is reworded
+	AIFindings     Gate     `json:"ai-findings"`         // warn, until measured (#90); block: a verified important finding blocks; or one of the two by lens
+	JudgeAtLeast   string   `json:"judge-at-least"`      // the independence a verification needs: context, model, provider
+	ForgeWrites    bool     `json:"forge-writes"`        // on a merge request: the comments on lines, the summary comment and the issues
+	FinderFloor    bool     `json:"finder-floor"`        // ask each lens to look for a number of candidates before it stops
+	Tests          []string `json:"-"`                   // the test files, the project's one definition (docs/adr/0065): left out of the code a judge is shown
+	JudgeLinesMax  int      `json:"judge-lines-max"`     // lines of code a judge is shown: the cause's function, then those it reaches; 0: 31 lines around the cause
+	LensesTogether bool     `json:"lenses-together"`     // the lenses of a run asked in one call, the change given once
+	AIMaxTokens    int      `json:"ai-max-tokens"`       // what a run may spend, all calls together; the engine stops asking
+	IssueLinesMax  int      `json:"issue-lines-max"`     // lines of the issues the change closes the lenses are given, all together
+	TestimonyLines int      `json:"testimony-lines-max"` // lines of what the author says (commit messages, the merge request) the lenses are given
+	QuestionsMax   int      `json:"questions-max"`       // decisions put to a person a run; the rest counted
+	SpecLenses     []string `json:"spec-lenses"`         // the lenses a spec is read through (#128)
+	Gone           []string `json:"-"`                   // what the project still sets that one reader replaced: read no more, said
+	PipelinePaths  []string `json:"pipeline-paths"`      // besides .github/, .gitlab-ci.yml and .workline/, what the pipeline runs: a change to them skips no commit (docs/adr/0051, cut 5)
+	SpecLinesMax   int      `json:"spec-lines-max"`      // lines of a spec the lenses are given; the rest cut, said
+	SpecRounds     int      `json:"spec-rounds"`         // on the forge: reviews in a row with a finding open, then a person (#128)
+	SpecsPerRun    int      `json:"specs-per-run"`       // on the forge: the specs a run reads; the rest wait for the next (#433)
 }
 
 // Finding is one defect a lens reported, once its quotes were found again.
@@ -145,11 +143,11 @@ type state struct {
 
 // candidates is what the lenses answered, its quotes checked, before the judge.
 type candidates struct {
-	Related    []Finding
-	Questions  []Finding         // decisions for a person: never judged (#126)
-	Logged     []verdict.Finding // dropped, each said
-	Failed     []string          // lenses with no answer that reads
-	Asked      []string          // the questions put to the judge, by finding
+	Related   []Finding
+	Questions []Finding         // decisions for a person: never judged (#126)
+	Logged    []verdict.Finding // dropped, each said
+	Failed    []string          // lenses with no answer that reads
+	Asked     []string          // the questions put to the judge, by finding
 }
 
 // Review is what the run found, as post reads it and out/review.json gives

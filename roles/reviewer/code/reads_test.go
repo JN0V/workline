@@ -103,9 +103,8 @@ func TestQuoted(t *testing.T) {
 // What a judge reads is bounded by its rounds and its lines, said in the
 // question it is asked.
 func TestReadingLeft(t *testing.T) {
-	s := Settings{JudgeReadRounds: 2, JudgeReadMax: 400}
 	r := reading{Rounds: []readRound{{Lines: 150}}}
-	if rounds, lines := r.left(s); rounds != 1 || lines != 250 {
+	if rounds, lines := r.left(2, 400); rounds != 1 || lines != 250 {
 		t.Errorf("left: %d rounds, %d lines", rounds, lines)
 	}
 	for in, want := range map[string][2]int{"": {1, 12}, "4": {4, 4}, "4-90": {4, 12}, "40-50": {40, 12}} {
