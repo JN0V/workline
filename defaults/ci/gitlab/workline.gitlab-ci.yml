@@ -537,7 +537,7 @@ workline:merge:
     - if: $CI_PIPELINE_SOURCE == "schedule" && $WORKLINE_TASK != "sample" && $WORKLINE_TASK != "reconcile"
   before_script:                    # one shell with the script: a job without the bot's token stops here
     # A schedule whose WORKLINE_TASK no job knows fails here, rather than garden a second time.
-    - 'if [ -n "$WORKLINE_TASK" ]; then echo "ERROR: this schedule sets WORKLINE_TASK=$WORKLINE_TASK, which no job of the template runs: fix or delete it (docs/ci-gitlab.md)"; exit 1; fi'
+    - 'if [ -n "$WORKLINE_TASK" ]; then echo "ERROR: this schedule sets WORKLINE_TASK=$WORKLINE_TASK, which no job of the template runs: fix or delete it (https://github.com/JN0V/workline/blob/v0.109.0/docs/ci-gitlab.md#3-gardening)"; exit 1; fi'  # x-release-please-version
     - *bot-token
     - *trust
     - workline version
