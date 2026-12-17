@@ -601,8 +601,9 @@ func StripDrafts(body string) string {
 // the sections added, those it rewrote, its description
 // rewritten in plain words, and where the text before is — the forge's edit history, which no forge links to.
 // A Verification or Scope a person wrote, rewritten, is in that history too
-// (ADR-0060): never quoted here.
-func refined(c record.Proposal) string {
+// (ADR-0060): never quoted here. Sources left past sourcesNamed, the
+// count the run's settings give, are named.
+func refined(c record.Proposal, sourcesNamed int) string {
 	var added, changed []string
 	var said []string
 	for _, n := range c.Added {
@@ -635,7 +636,7 @@ func refined(c record.Proposal) string {
 	}
 	if len(c.SourcesLeft) > 0 {
 		said = append(said, fmt.Sprintf("Not read for it again: `%s`, past the first %d files its %s names, kept as the code its runs read.",
-			strings.Join(c.SourcesLeft, "`, `"), SourcesNamed, worktext.Name(worktext.Scope)))
+			strings.Join(c.SourcesLeft, "`, `"), sourcesNamed, worktext.Name(worktext.Scope)))
 	}
 	if c.CloseDropped {
 		said = append(said, "Not proposed: a close of it as done, "+closeBesideRefine+".")
