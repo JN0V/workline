@@ -17,7 +17,7 @@ Part of [Acts on the backlog](../backlog-acts.md): putting an issue in a milesto
 
 Puts an open issue in the milestone of a release, created when none with
 that title is open: one line a forge takes, 255 characters at most
-(`milestone-title`, dropped otherwise); past about 60, kept, said with
+(`milestone-title`, dropped otherwise); past `milestone-chars`, about 60, kept, said with
 the agent's `why` (`milestone-title`, warn). Ordering says nothing of an issue's truth: no quote,
 but its state must read as for any act. The task gives the last release
 tag and the milestones open, in the milestones' order
