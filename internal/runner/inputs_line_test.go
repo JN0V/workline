@@ -63,7 +63,7 @@ func TestInputsIssuesByLabel(t *testing.T) {
 		if err != nil {
 			t.Fatalf("readInputs: %v", err)
 		}
-		return out, cuts
+		return out, cutLines(cuts)
 	}
 
 	// The open issues only, of any label, one line each with number,
@@ -114,6 +114,9 @@ func TestInputsIssuesByLabel(t *testing.T) {
 	m := regexp.MustCompile(`issues cut from (\d+) to (\d+) bytes`).FindStringSubmatch(strings.Join(cuts, "\n"))
 	if m == nil {
 		t.Fatalf("the cut is not said as `issues cut from N to M bytes`: %v", cuts)
+	}
+	if !strings.Contains(strings.Join(cuts, "\n"), "left out: the oldest open issues, on the forge's list of open issues") {
+		t.Errorf("the cut does not say where the rest is: %v", cuts)
 	}
 	before, _ := strconv.Atoi(m[1])
 	after, _ := strconv.Atoi(m[2])

@@ -55,3 +55,17 @@ func TestDryRunPartKeptInMainIssue(t *testing.T) {
 		t.Errorf("said already that nothing holds: changed")
 	}
 }
+
+// A display list says where the rest is
+// Given a dry run with more holds than the issue's part shows,
+// When a person reads it,
+// Then it says how many more and where they are: the dry run's summary.
+func TestDryRunSaysWhereTheRestIs(t *testing.T) {
+	d := &states.DryRun{Head: "abcdef1234"}
+	for range dryRunShown + 2 {
+		d.Holds = append(d.Holds, states.Hold{Step: "documentalist", Rule: "suspect", Where: "docs/a.md"})
+	}
+	if got, want := dryRunText(d), "- and 2 more, not listed here: the dry run lists every one, in its job's summary\n"; !strings.Contains(got, want) {
+		t.Errorf("the part lacks %q:\n%s", want, got)
+	}
+}

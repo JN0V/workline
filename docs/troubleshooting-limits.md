@@ -3,7 +3,8 @@ sources:
   - roles/documentalist/role.yaml#settings.ai-max-tokens
   - roles/committer/role.yaml#settings.ai-max-seconds
   - internal/line/states/size.go#issueSeed
-checked: e81df7b34
+  - internal/runner/inputs.go#sayInputCuts
+checked: d2a94979c
 verified: agent:claude-code
 ---
 # Troubleshooting: token caps and the agent
@@ -19,8 +20,12 @@ Part of [troubleshooting](troubleshooting.md).
   size each run (each role's page). The reviewer reads a change whole,
   in parts past one call: its size is a question to the author
   (`change-size`, [in parts](../roles/reviewer/docs/parts.md)), never a cut.
-- `input-cut` (a warning): the agent read part of what the run gives it;
-  the line says what, how much of it, and the setting that raises it.
+- `input-cut` (a warning): the agent was given part of what the run
+  reads; the line says what, how much of it, where the rest lies (a file,
+  a `git` command, an item on the forge), and the setting that raises
+  it, if any. An agent that reads files (`claude`) may read the files
+  left out itself; when the agent could not, the line says its judgement
+  did not see the rest.
 - "Its task read in N parts" in the summary: the task passed the
   role's context budget, so the agent read it in parts and answered
   once on the whole. Nothing is refused for it; a smaller task costs

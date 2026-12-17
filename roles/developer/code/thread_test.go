@@ -14,7 +14,7 @@ func TestThreadCutsOthersNotPersons(t *testing.T) {
 		{Body: long, Author: "o"},
 		{Body: strings.Repeat("a", saidMax+10), Author: "alice", Insider: true},
 	}, forge.Issue{ID: 3}, false, nil)
-	if !strings.Contains(got, strings.Repeat("é", saidMax)+"… (cut at 3000 characters)") {
+	if !strings.Contains(got, strings.Repeat("é", saidMax)+"… (cut at 3000 characters; the rest of it is on #") {
 		t.Errorf("an outsider's long comment is not cut and said:\n%.200s", got)
 	}
 	if !strings.Contains(got, strings.Repeat("a", saidMax+10)+"\n") {
@@ -62,7 +62,7 @@ func TestThreadBound(t *testing.T) {
 	if strings.Contains(got, big("b")) || strings.Contains(got, big("a")) {
 		t.Error("the thread is not bounded")
 	}
-	if !strings.Contains(got, "(2 earlier comments left out past 40000 characters for all the comments, 2 of them a person's of the project)") {
+	if !strings.Contains(got, "(2 earlier comments left out past 40000 characters for all the comments, 2 of them a person's of the project; they are on #") {
 		t.Errorf("what is left out is not said:\n%.400s", got)
 	}
 	// The latest person's comment alone over the bound is given all the

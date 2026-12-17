@@ -8,8 +8,10 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/JN0V/workline/internal/runner/agent"
 	"github.com/JN0V/workline/internal/runner/contract"
 	"github.com/JN0V/workline/internal/runner/role"
+	"github.com/JN0V/workline/internal/runner/worktree"
 	"go.yaml.in/yaml/v3"
 )
 
@@ -55,7 +57,18 @@ func sharedPre(r *role.Role, env []string) error {
 	if err != nil {
 		return err
 	}
-	task += given
+	ai := envValue(env, "WORKLINE_AI")
+	task += given + leftOut(cuts, ai)
+	// The files a cut left out, read where they stand by an agent that
+	// reads files: a checkout of the range's head.
+	for _, c := range cuts {
+		if readsRest(c, ai) {
+			if err := worktree.RunTree(envValue(env, "WORKLINE_REPO"), c.head, runDir, agent.ReadTreeDir); err != nil {
+				return fmt.Errorf("the files left out of the diff not checked out: %w", err)
+			}
+			break
+		}
+	}
 	if err := os.WriteFile(filepath.Join(runDir, "in", "task.md"), []byte(task), 0o644); err != nil {
 		return err
 	}
@@ -65,7 +78,7 @@ func sharedPre(r *role.Role, env []string) error {
 			return err
 		}
 	}
-	if err := sayInputCuts(runDir, cuts); err != nil {
+	if err := sayInputCuts(runDir, cuts, ai); err != nil {
 		return err
 	}
 	if len(r.Context.Skills) > 0 {

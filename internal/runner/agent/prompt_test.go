@@ -55,6 +55,54 @@ func TestPromptOfAKindOfTask(t *testing.T) {
 	}
 }
 
+// A kind of task's own rules end its message in place of the role's
+// policy.md (#3027), a refused answer's re-ask included; a kind naming
+// none ends on the role's; one naming a facet that is not there stops.
+func TestPromptOfAKindOfTaskEndsOnItsOwnRules(t *testing.T) {
+	dir, run := t.TempDir(), t.TempDir()
+	for _, err := range []error{
+		os.WriteFile(filepath.Join(dir, "instruction.md"), []byte("Find what a spec leaves out."), 0o644),
+		os.WriteFile(filepath.Join(dir, "policy.md"), []byte("A lens answers findings only."), 0o644),
+		os.MkdirAll(filepath.Join(dir, "tasks"), 0o755),
+		os.WriteFile(filepath.Join(dir, "tasks", "read.md"), []byte("Read the change."), 0o644),
+		os.WriteFile(filepath.Join(dir, "tasks", "read-policy.md"), []byte("Your answer is one note."), 0o644),
+		os.MkdirAll(filepath.Join(run, "in"), 0o755),
+		os.MkdirAll(filepath.Join(run, "out"), 0o755),
+		os.WriteFile(filepath.Join(run, "in", "task.md"), []byte("The change."), 0o644),
+	} {
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	ask := func(r *role.Role) string {
+		t.Helper()
+		system, user, err := Prompt(Request{RunDir: run, Repo: t.TempDir(), Role: r})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return system + user
+	}
+	reader := &role.Role{Name: "reviewer", Dir: dir, Intentions: []string{"note"},
+		InstructionFacet: "tasks/read.md", PolicyFacet: "tasks/read-policy.md"}
+	if p := ask(reader); !strings.HasSuffix(p, "# Rules\n\nYour answer is one note.") || strings.Contains(p, "lens") {
+		t.Errorf("the task does not end on its own rules alone:\n%s", p)
+	}
+	if err := os.WriteFile(filepath.Join(run, "out", "feedback.md"), []byte("Refused: no note."), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if p := ask(reader); !strings.HasSuffix(p, "# Rules\n\nYour answer is one note.") || strings.Contains(p, "lens") {
+		t.Errorf("asked again, the task does not end on its own rules alone:\n%s", p)
+	}
+	lens := &role.Role{Name: "reviewer", Dir: dir, Intentions: []string{"finding"}}
+	if p := ask(lens); !strings.HasSuffix(p, "# Rules\n\nA lens answers findings only.") {
+		t.Errorf("the role's call does not end on policy.md:\n%s", p)
+	}
+	reader.PolicyFacet = "tasks/gone-policy.md"
+	if _, _, err := Prompt(Request{RunDir: run, Repo: t.TempDir(), Role: reader}); err == nil || !strings.Contains(err.Error(), "tasks/gone-policy.md") {
+		t.Errorf("a task's rules not there: %v, want the run stopped, naming them", err)
+	}
+}
+
 // An intention the engine applies but the agent is never shown the shape
 // of is one no agent proposes: the product owner's refine went unproposed
 // on DomoticsCore for that.

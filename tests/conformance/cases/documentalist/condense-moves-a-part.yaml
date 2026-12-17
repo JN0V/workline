@@ -9,7 +9,7 @@ expect:
   status: pass
   agent-calls: 1
   calls: [{task: split, tier: frontier, effort: medium}]
-  applied: [patch]
+  applied: [patch, note]
   files:
     docs/cards/signing-out.md: {contains: "Signing out ends the session."}
     docs/sessions.md: {contains: "(cards/signing-out.md)"}
