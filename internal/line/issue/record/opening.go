@@ -196,13 +196,10 @@ func (o *Openings) finish(t forge.Target, op Opening, body string) error {
 // GitLab project or group bot. Nobody there answers a question (#429).
 func Bot(author string) bool { return forge.Bot(author) }
 
-// trackingTitles are the issues workline's weekly sample keeps, now and
-// before (roles/auditor/code): every role's acts, the docs' sample it was,
-// the product owner's own acts.
+// trackingTitles are the issues workline keeps by title: the weekly
+// sample of every role's acts (roles/auditor/code), and those below.
 var trackingTitles = []string{
 	"workline: the weekly sample of every role's acts",
-	"workline: the weekly sample of the docs vouched for",
-	"workline: the weekly sample of the product owner's acts",
 	"workline: the normal size of an issue",    // the line's normals
 	"workline: where the line may be drifting", // the wake script's, edited after each merge
 }

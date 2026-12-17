@@ -14,15 +14,10 @@ import (
 // The product owner's acts in the weekly sample of every role's (ADR-0046,
 // folding in ADR-0033's issue of its own): drawn one in ten per kind like
 // any role's, each saying when a person undid it, and the level its acts
-// done alone suggest, said in the week's comment and never set. Its former
-// tracking issue, still open, is told where the weeks went, and closed.
+// done alone suggest, said in the week's comment and never set.
 
 // productOwner is the role whose acts and level are read.
 const productOwner = "product-owner"
-
-// formerActsTitle is the product owner's own tracking issue, before it
-// was folded into every role's: closed, never opened again.
-const formerActsTitle = "workline: the weekly sample of the product owner's acts"
 
 // Autonomy is what the product owner's acts done alone suggest of its
 // level (ADR-0033): over those at the level of its last act, up to the
@@ -73,32 +68,6 @@ func olderWords(refs []string) string {
 		return fmt.Sprintf("the product owner's act on %s, read on its issue as it reads now and the last commit of its day, the model that acted unknown: an older engine kept no `at`, `model` nor `body` in its record", refs[0])
 	}
 	return fmt.Sprintf("the product owner's acts on %s, read on their issues as they read now and the last commit of their day, the model that acted unknown: an older engine kept no `at`, `model` nor `body` in their record", strings.Join(refs, ", "))
-}
-
-// foldedSays is what the product owner's former tracking issue is told.
-const foldedSays = "The product owner's acts are folded into #%d, the weekly sample of every role's acts: " +
-	"drawn there each week, one in ten of each kind, each re-checked by the auditor and saying when a person undid it, " +
-	"with the level they suggest. This issue gets no more weeks.\n\nWritten by `workline sample --apply`, with no AI."
-
-// foldActs closes the product owner's former tracking issues still open,
-// each told once where the weeks went (ADR-0046).
-func foldActs(res *Result, f forge.Forge, former []int, id int) error {
-	b, ok := f.(forge.Backlog)
-	if !ok {
-		return nil
-	}
-	for _, n := range former {
-		if err := f.Sticky(forge.Target{Kind: "issue", ID: n}, fmt.Sprintf(foldedSays, id), forge.Marker("sample-folded"), true); err != nil {
-			return err
-		}
-		if err := b.Close(n, 0); err != nil {
-			return err
-		}
-		res.Applied = append(res.Applied, "close")
-		res.Findings = append(res.Findings, verdict.Finding{Rule: "sample-folded", Level: "info", Where: fmt.Sprintf("#%d", n),
-			Message: fmt.Sprintf("the product owner's own weekly issue, folded into #%d: told so, and closed", id)})
-	}
-	return nil
 }
 
 // ownDraw are the roles that still have a draw of their own: the shared

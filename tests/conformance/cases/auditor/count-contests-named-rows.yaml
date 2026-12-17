@@ -5,7 +5,7 @@ given:
   forge:
     issues:
       - id: 1
-        title: "workline: the weekly sample of the docs vouched for"
+        title: "workline: the weekly sample of every role's acts"
         body: "Each week…"
         labels: []
         comments:

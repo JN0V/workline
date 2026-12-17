@@ -22,10 +22,6 @@ import (
 // and the count (ADR-0046).
 const IssueTitle = "workline: the weekly sample of every role's acts"
 
-// formerTitle is the tracking issue's before every role's acts were
-// sampled: renamed, never opened again.
-const formerTitle = "workline: the weekly sample of the docs vouched for"
-
 // StepZeroLabel marks the tracking issue once a `checked` is found false:
 // the documentalist is set back to step 0 (ADR-0014), until a person takes
 // the label off.
@@ -100,19 +96,12 @@ func Apply(file, repo string, f forge.Forge) *Result {
 		}
 		res.Applied = append(res.Applied, "merge-request")
 	}
-	former, err := renameFormer(f)
-	if err != nil {
-		return failed(res, err)
-	}
 	if err := openDefects(res, repo, f); err != nil {
 		return failed(res, fmt.Errorf("the true findings dropped: %w", err))
 	}
 	id, err := f.KeepIssue(IssueTitle, issueIntro, true)
 	if err != nil {
 		return failed(res, err)
-	}
-	if err := foldActs(res, f, former, id); err != nil {
-		return failed(res, fmt.Errorf("the product owner's former issue: %w", err))
 	}
 	issue := forge.Target{Kind: "issue", ID: id}
 	if err := f.Sticky(issue, report(res, falseOnes, moved, mr), forge.Marker("sample:"+res.Week), true); err != nil {
@@ -361,39 +350,6 @@ func panelLine(p *Panel) string {
 		return "no panel: the auditor's reading, for a person"
 	}
 	return "the panel " + p.Words()
-}
-
-// renameFormer gives the tracking issue its title widened to every role's
-// acts, when it still has its former one: one issue, never a second. It
-// says the product owner's own tracking issues still open, to fold in
-// (ADR-0046).
-func renameFormer(f forge.Forge) ([]int, error) {
-	b, ok := f.(forge.Backlog)
-	if !ok {
-		return nil, nil
-	}
-	open, err := b.Issues()
-	if err != nil {
-		return nil, err
-	}
-	former, kept := 0, false
-	var acts []int
-	for _, is := range open {
-		switch is.Title {
-		case IssueTitle:
-			kept = true
-		case formerTitle:
-			if former == 0 {
-				former = is.ID
-			}
-		case formerActsTitle:
-			acts = append(acts, is.ID)
-		}
-	}
-	if former == 0 || kept {
-		return acts, nil
-	}
-	return acts, b.SetTitle(former, IssueTitle)
 }
 
 // tokensSection is what the week's comment says of the line's tokens, by
