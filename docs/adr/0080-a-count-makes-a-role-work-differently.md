@@ -180,8 +180,8 @@
 - **`tier`**: a size tier
   ([ADR-0064 §3](0064-size-is-a-target-not-a-wall.md)) multiplies it.
 - **A declaration that does not read refuses the role** at load: an
-  unknown kind, no unit, a range upside down, a `far` not above 1, no
-  `past`, a name that is no whole-number setting, or the role's own
+  unknown kind, no unit, a range upside down, a `far` not a finite
+  number above 1, no `past`, a name that is no whole-number setting, or the role's own
   value out of its range ([principle 12](../PRINCIPLES.md)).
 - **Built first alone**
   ([#3080](https://github.com/JN0V/workline/issues/3080)): the

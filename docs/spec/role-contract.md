@@ -227,14 +227,14 @@ its value stays in `settings`, where a project sets it as before
 | `kind` | `reading` (past it, the rest is read another way), `pace` (the rest waits a run), `indicator` (said, worked differently, never a stop), `guard` (the loop stops) |
 | `unit` | what is counted: lines, specs, tokens |
 | `range` | `[low, high]`, both in: the values read as meant; unset, any |
-| `far` | how many times the value is far past; 2 when unset, above 1 |
+| `far` | how many times the value is far past; 2 when unset, a finite number above 1 |
 | `tier` | `true`: an issue's size tier multiplies it |
 | `past` | what the role does past it, in a few words |
 
 - **Read at load** (`internal/base/count`, `count.Load`): a declaration
   that does not read refuses the role, the count named: a kind none of
   the four (the four said), no unit, a range upside down, a `far` not
-  above 1, no `past`, a name that is no whole-number setting, the
+  a finite number above 1, no `past`, a name that is no whole-number setting, the
   role's own value out of its range.
 - **No role reads them yet**
   ([#3080](https://github.com/JN0V/workline/issues/3080)): a role's

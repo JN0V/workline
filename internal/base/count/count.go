@@ -46,9 +46,9 @@ type Decl struct {
 	// Range is the values the count reads as meant, both ends in; none,
 	// any whole number.
 	Range []int `yaml:"range"`
-	// FarTimes is how many times the value a count is far past; 0, unset,
-	// DefaultFar.
-	FarTimes float64 `yaml:"far"`
+	// FarTimes is how many times the value a count is far past; nil,
+	// unwritten, DefaultFar.
+	FarTimes *float64 `yaml:"far"`
 	// Tier: a size tier multiplies the count's value.
 	Tier bool `yaml:"tier"`
 	// Past is what the role does past the count, in a few words.
@@ -57,9 +57,9 @@ type Decl struct {
 
 // Far is the value past which the count is far past: FarTimes the value.
 func (d Decl) Far(value int) float64 {
-	t := d.FarTimes
-	if t == 0 {
-		t = DefaultFar
+	t := DefaultFar
+	if d.FarTimes != nil {
+		t = *d.FarTimes
 	}
 	return t * float64(value)
 }
@@ -76,9 +76,9 @@ type Set struct {
 }
 
 // Load reads decls against settings: each declaration must read (a kind
-// of Kinds, a unit, a range from low to high, a far above 1, what the role
-// does past it), its name a setting holding a whole number within its
-// range; a nested setting is named dotted, `budgets.doc-lines`. factor is
+// of Kinds, a unit, a range from low to high, a far a finite number
+// above 1, what the role does past it), its name a setting holding a
+// whole number within its range; a nested setting is named dotted, `budgets.doc-lines`. factor is
 // the size tier not yet applied to settings: it multiplies each count
 // with `tier`, after its range is read; settings a tier already
 // multiplied are read with 1.
@@ -123,8 +123,8 @@ func (d Decl) check() error {
 		return fmt.Errorf("no unit: say what it counts")
 	case len(d.Range) != 0 && (len(d.Range) != 2 || d.Range[0] > d.Range[1]):
 		return fmt.Errorf("range %v is not [low, high], low at most high", d.Range)
-	case d.FarTimes != 0 && d.FarTimes <= 1:
-		return fmt.Errorf("far %v is not above 1: far past is past the value", d.FarTimes)
+	case d.FarTimes != nil && (!(*d.FarTimes > 1) || math.IsInf(*d.FarTimes, 1)): // NaN is not above 1
+		return fmt.Errorf("far %v is not a finite number above 1: far past is past the value", *d.FarTimes)
 	case strings.TrimSpace(d.Past) == "":
 		return fmt.Errorf("no past: say what the role does past it")
 	}
