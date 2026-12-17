@@ -2,7 +2,7 @@ case: tester/write-kept-as-today-said
 about: >
   A scenario of behaviour kept as it is today, said not tested, its
   reason as the agent wrote it: the Draft lists it unproven, for the
-  reviewer's tests lens to weigh whether a guard test can prove it; the
+  person who accepts the pull request to weigh, no lens named; the
   other scenario's test is proven red, the Draft opened, the issue ready.
 given:
   env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
@@ -28,5 +28,5 @@ expect:
     merge-requests:
       - id: 1
         draft: true
-        body-contains: ["**No new test**", "Add unchanged: the tester says: kept as today: the existing suite guards it.", "for the reviewer's tests lens"]
-        body-lacks: ["no test can check it", "**Unproven**"]
+        body-contains: ["**No new test**", "Add unchanged: the tester says: kept as today: the existing suite guards it.", "the person who accepts that pull request weighs each."]
+        body-lacks: ["no test can check it", "**Unproven**", "lens"]
