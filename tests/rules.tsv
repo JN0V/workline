@@ -81,6 +81,7 @@ merge-request-unread	engine	internal/runner/run.go
 merge-requests-unread	engine	internal/runner/run.go
 personal-config-invalid	engine	internal/runner/run.go
 personal-setting-ignored	engine	internal/runner/run.go
+setting-gone	engine	internal/runner/run.go
 size-tier	engine	internal/runner/run.go
 assume-early	product-owner	roles/product-owner/code/acts/assume.go
 assume-empty	product-owner	roles/product-owner/code/acts/assume.go

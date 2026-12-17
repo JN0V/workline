@@ -3,6 +3,9 @@ package role
 import (
 	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 
@@ -220,4 +223,71 @@ func unknown(k *yaml.Node, s *shape, path, pattern []string) error {
 	}
 	sort.Strings(known)
 	return &ConfigError{fmt.Sprintf("%s (known: %s)", msg, strings.Join(known, ", "))}
+}
+
+// Unread says each setting the project gives that no role reads, one
+// line each, sorted: settings under `roles` for a role rolesDir has not,
+// and a setting of r's that its role.yaml declares neither in `settings`
+// nor in a level, at every depth where the role's own value names its keys
+// (the product owner's acts.<kind>.max). The run warns of each and goes
+// on as without it (principle 12).
+func (r *Role) Unread(rolesDir string, c *ProjectConfig) []string {
+	var out, roles []string
+	if entries, err := os.ReadDir(rolesDir); err == nil {
+		for _, e := range entries {
+			if _, err := os.Stat(filepath.Join(rolesDir, e.Name(), "role.yaml")); err == nil {
+				roles = append(roles, e.Name())
+			}
+		}
+	}
+	for name := range c.Roles {
+		if len(roles) > 0 && !slices.Contains(roles, name) {
+			out = append(out, fmt.Sprintf("roles.%s: no role %s exists; the roles are %s; take it off the project's config", name, name, strings.Join(roles, ", ")))
+		}
+	}
+	declared := r.Settings
+	for _, levels := range r.Levels {
+		for _, over := range levels {
+			declared = union(declared, over)
+		}
+	}
+	for _, path := range undeclared(c.Roles[r.Name].Settings, declared, "roles."+r.Name+".settings") {
+		out = append(out, fmt.Sprintf("%s: the %s does not read it, its role.yaml declares no such setting; take it off the project's settings", path, strings.ReplaceAll(r.Name, "-", " ")))
+	}
+	slices.Sort(out)
+	return out
+}
+
+// undeclared lists the keys of set that declared has not, by their path.
+func undeclared(set, declared map[string]any, path string) []string {
+	var out []string
+	for k, v := range set {
+		d, ok := declared[k]
+		if !ok {
+			out = append(out, path+"."+k)
+			continue
+		}
+		dm, _ := d.(map[string]any)
+		if vm, isMap := v.(map[string]any); isMap && len(dm) > 0 {
+			out = append(out, undeclared(vm, dm, path+"."+k)...)
+		}
+	}
+	return out
+}
+
+// union is every key a or b has, maps joined at every depth.
+func union(a, b map[string]any) map[string]any {
+	out := make(map[string]any, len(a)+len(b))
+	for k, v := range a {
+		out[k] = v
+	}
+	for k, v := range b {
+		am, _ := out[k].(map[string]any)
+		if bm, ok := v.(map[string]any); ok && am != nil {
+			out[k] = union(am, bm)
+		} else if _, has := out[k]; !has {
+			out[k] = v
+		}
+	}
+	return out
 }

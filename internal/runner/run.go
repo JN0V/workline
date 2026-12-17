@@ -210,6 +210,9 @@ func run(o Options, res *Result) error {
 	}
 	res.RunDir = runDir
 	defer dropWorktree(o.Repo, runDir)
+	for _, said := range r.Unread(o.RolesDir, cfg) {
+		res.Findings = append(res.Findings, verdict.Finding{Rule: "setting-gone", Level: "warn", Message: said})
+	}
 	settings := personalSettings(r, r.MergedSettings(cfg), res)
 	tier := o.Inputs[inputname.SizeTierInput]
 	if n := record.TierFactor(tier); n > 1 {

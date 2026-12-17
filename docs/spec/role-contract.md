@@ -364,7 +364,11 @@ token), **apply** (trusted, no AI key).
    writes the merged settings to `in/settings.json` — a level laid over the
    defaults first, picked by the role's own setting, else the project's
    `autonomy`, else the role's default; `by-level` and `level-from` beside
-   them ([role-adapting.md, "Levels"](role-adapting.md#settings)).
+   them ([role-adapting.md, "Levels"](role-adapting.md#settings)). A
+   setting the project gives that `settings` and `levels` do not declare,
+   at every depth where the role's own value names its keys, or settings
+   for a role the roles' folder has not, is said, a warning
+   (`setting-gone`), and the run goes on without it.
 2. **Prepare — `pre`.** Gathers what the role needs into `in/`. If a decision
    needs judgement, it writes the question to `in/task.md`. No `task.md`, no AI
    call: the AI is paid for decisions, not for routine. It may also write
