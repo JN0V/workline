@@ -54,3 +54,41 @@ func TestPartOf(t *testing.T) {
 		}
 	}
 }
+
+// A pull request with more comments or commits than the page asks has
+// every one read, gh following the pages: none older lost to the counts.
+func TestGitHubChangesReadsEveryCommentAndCommit(t *testing.T) {
+	answer := `{"data":{"repository":{"pullRequests":{"pageInfo":{"hasNextPage":false},"nodes":[` +
+		`{"number":7,"headRefName":"workline/developer/7","createdAt":"2026-01-02T08:00:00Z","closedAt":null,"merged":false,"updatedAt":"2026-01-02T10:00:00Z",` +
+		`"author":{"__typename":"Bot","login":"workline-x"},"comments":{"pageInfo":{"hasPreviousPage":true},"nodes":[{"createdAt":"2026-01-02T09:30:00Z","author":{"__typename":"User","login":"bob"}}]},` +
+		`"commits":{"pageInfo":{"hasPreviousPage":true},"nodes":[{"commit":{"oid":"c2","committedDate":"2026-01-02T10:00:00Z"}}]}}]}}}}`
+	notes := `{"data":{"repository":{"pullRequest":{"comments":{"pageInfo":{"hasNextPage":true,"endCursor":"n"},"nodes":[{"createdAt":"2026-01-02T09:00:00Z","author":{"__typename":"User","login":"ann"}}]}}}}}` + "\n" +
+		`{"data":{"repository":{"pullRequest":{"comments":{"pageInfo":{"hasNextPage":false},"nodes":[{"createdAt":"2026-01-02T09:30:00Z","author":{"__typename":"User","login":"bob"}}]}}}}}`
+	commits := `{"data":{"repository":{"pullRequest":{"commits":{"pageInfo":{"hasNextPage":true,"endCursor":"m"},"nodes":[{"commit":{"oid":"c1","committedDate":"2026-01-02T09:00:00Z"}}]}}}}}` + "\n" +
+		`{"data":{"repository":{"pullRequest":{"commits":{"pageInfo":{"hasNextPage":false},"nodes":[{"commit":{"oid":"c2","committedDate":"2026-01-02T10:00:00Z"}}]}}}}}`
+	log := ghStub(t, "*--paginate*comments*) echo '"+notes+"' ;;\n*--paginate*commits*) echo '"+commits+"' ;;\n*graphql*) echo '"+answer+"' ;;\n")
+	got, err := (&github{repo: t.TempDir()}).Changes(countedSince)
+	calls, _ := os.ReadFile(log)
+	if err != nil || len(got) != 1 || len(got[0].Comments) != 2 || got[0].Comments[0].Author != "ann" || len(got[0].Pushes) != 2 || got[0].Pushes[0].Head != "c1" {
+		t.Errorf("%+v, %v: want #7's 2 comments and 2 commits, the oldest first; calls:\n%s", got, err, calls)
+	}
+}
+
+// No guard stops the read: past forty pages of pull requests all
+// updated since, Changes reads on to the forge's last page, no error.
+func TestGitHubChangesPastFortyPages(t *testing.T) {
+	bin := t.TempDir()
+	count := filepath.Join(bin, "count")
+	page := `{"data":{"repository":{"pullRequests":{"pageInfo":{"hasNextPage":%s,"endCursor":"c"},"nodes":[` +
+		`{"number":%s,"headRefName":"x","createdAt":"2026-01-02T08:00:00Z","closedAt":null,"merged":false,"updatedAt":"2026-01-02T10:00:00Z","comments":{"nodes":[]},"commits":{"nodes":[]}}]}}}}`
+	script := "#!/bin/sh\nn=$(cat " + count + " 2>/dev/null || echo 0)\nn=$((n+1))\necho $n > " + count + "\n" +
+		"next=true\n[ $n -ge 45 ] && next=false\nprintf '" + page + "\\n' $next $n\n"
+	if err := os.WriteFile(filepath.Join(bin, "gh"), []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
+	got, err := (&github{repo: t.TempDir()}).Changes(countedSince)
+	if err != nil || len(got) != 45 || got[0].ID != 1 || got[44].ID != 45 {
+		t.Errorf("%d changes, %v: want the 45 of the 45 pages, no error", len(got), err)
+	}
+}
