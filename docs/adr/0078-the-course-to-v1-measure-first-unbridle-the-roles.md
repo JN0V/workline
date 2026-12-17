@@ -24,7 +24,9 @@
   2026-12-13, [step 2 decided, shorter gates, V1 on 12-18 at the
   earliest](#amendment-2026-12-13-step-2-decided-shorter-gates-v1-on-12-18-at-the-earliest);
   2026-12-14, [the tester on Opus, under the
-  bar](#amendment-2026-12-14-the-tester-on-opus-under-the-bar)
+  bar](#amendment-2026-12-14-the-tester-on-opus-under-the-bar);
+  2026-12-17, [the inventory lists judgements and questions
+  only](#amendment-2026-12-17-the-inventory-lists-judgements-and-questions-only)
 - **Amends, until the V1 decision:**
   [ADR-0068 §5](0068-the-line-steps-back-on-its-own-drift.md#5-the-persons-assistant-goes-through-the-line):
   a body of work on workline is built by sessions as contributor pull
@@ -126,8 +128,8 @@ nothing. Until V1, sessions build workline, not the line.**
   person-visible sentence is a mechanical fact, or a question put to
   the role. First the five that block or route: "drafted nothing",
   "lacks Need", "Sent to the product owner", "a dispute", `Part of`
-  read by a regexp. An inventory test classes each person-visible
-  template fact or judgement; the judgement count only goes down.
+  read by a regexp. An inventory test lists each person-visible
+  judgement and question template; the judgement count only goes down.
 - **One role at a time, each arm against the baseline**: reviewer
   (`free2` against lenses plus verifier), product owner (one issue a
   call; refused, see
@@ -1182,6 +1184,22 @@ Decided by the maintainer on 2026-12-14.
   asked +1 point at most 2 times the fresh tokens. Chosen anyway: the
   same fresh tokens, better on two cases.
 - **Decision 17** keeps its text as written.
+
+## Amendment 2026-12-17: the inventory lists judgements and questions only
+
+Proposed in [#3098](https://github.com/JN0V/workline/issues/3098),
+decided when [#3101](https://github.com/JN0V/workline/pull/3101)
+merges: a change to a fact had to edit the inventory, which watches
+only judgements and questions.
+
+- **§2's inventory test lists judgements and questions only**: a fact
+  has no line. A change to a fact the engine prints needs no edit of
+  the inventory. §2 says so in place.
+- **What it no longer catches**: a new sentence not listed passes. A
+  judgement left unlisted is caught by review, not by the test; one
+  reworded and left unlisted lowers the count.
+- **What it still catches**: a listed line the code no longer writes,
+  and a judgement count above main's; the count still only goes down.
 
 ## Gate log
 
