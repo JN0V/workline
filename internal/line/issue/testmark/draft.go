@@ -34,7 +34,7 @@ type Draft struct {
 }
 
 // Unproven is a scenario no test proves, and why, as the tester said it:
-// the reviewer's tests lens weighs whether a test can prove it.
+// the person who accepts the pull request that builds it weighs it.
 type Unproven struct {
 	Scenario string `json:"scenario"`
 	Why      string `json:"why,omitempty"`

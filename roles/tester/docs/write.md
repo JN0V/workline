@@ -82,13 +82,13 @@ workline test write --issue 42 --ai claude
     all its rows.
   - Each id must be one of the new tests red on the base, or, the build
     broken with no report, a test a new file declares, or that file
-    alone where no `test-name` names its tests; nothing is
-    read from a test's name.
+    alone where no `test-name` names its tests; nothing is read from a
+    test's name.
   - The declaration is the agent's word, never a block
     ([principle 15](../../../docs/PRINCIPLES.md)): a scenario with no
     entry is asked again once; still none, or an id that is none of the
-    new tests, the Draft opens and lists it under **Not proven**, for
-    the reviewer's tests lens.
+    new tests, the Draft opens and lists it under **Not proven**: the
+    person who accepts the pull request that builds it weighs it.
   - A scenario kept as today gets a guard: its test, its entry's reason
     "kept as today", green on the base, not red.
   - A scenario a reader checks better than a test (a fact a doc states
@@ -98,8 +98,8 @@ workline test write --issue 42 --ai claude
     place (a doc names a flag beside a macro) is tested exactly.
   - A scenario that allows several outcomes (fix it, or document the
     bound): its test passes on each, or it has none and a reason; never
-    a test red by design on an allowed one. The Draft says it as the tester's, under No new test, for
-    a builder to object to.
+    a test red by design on an allowed one. The Draft says it as the
+    tester's, under No new test, for a builder to object to.
 - **Where the project keeps its tests**: what `test-paths` names, never
   the code. A new file, or one already there, as the agent judges: to
   that one it only adds lines, none changed nor removed.

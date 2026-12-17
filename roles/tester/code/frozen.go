@@ -63,7 +63,7 @@ type draftRecord struct {
 	// Unproven: the scenarios no test proves — no test can check them, or
 	// kept as today with no existing test found to guard them —, each
 	// with its reason: the developer's pull request lists them for the
-	// reviewer's tests lens. A rewrite covering one takes it off
+	// person who accepts it. A rewrite covering one takes it off
 	// (recovered). None in a record written before.
 	Unproven []testmark.Unproven `json:"unproven,omitempty"`
 }
