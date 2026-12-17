@@ -38,8 +38,9 @@ project's top-level `autonomy`, else `cautious`; the task says which
 
 A number out of the range in brackets is said in the run
 (`setting-out-of-range`, a warning), and the run goes on: with the value
-as set where it can run; under the least it needs (a count under 1, or
-`next-max` under 0), with that least; a share past 100, with 100. A value
+as set where it can run; under the least it needs (its low: 2 for
+`split-children`, 0 for `next-listed`, 1 for the others), with that
+least; a share past 100, with 100. A value
 that is not a whole number stops the run.
 
 No longer read, each said by the run:
