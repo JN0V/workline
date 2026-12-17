@@ -3,6 +3,9 @@ package acts
 import (
 	"slices"
 	"testing"
+
+	"github.com/JN0V/workline/internal/base/count"
+	"github.com/JN0V/workline/internal/base/verdict"
 )
 
 // Three of workline's own issues as a night of the role left them on
@@ -112,5 +115,43 @@ func TestMovedPercentSetting(t *testing.T) {
 	}
 	if c, _ := ReadConfig(map[string]any{"acts": map[string]any{"ready": map[string]any{"mode": "act", "max": 3.0}}}); !slices.Contains(c.Gone, "acts.ready.max") || c.Acts["ready"].WeighAt != 0 {
 		t.Errorf("an act's max: gone %v, weigh-at %d", c.Gone, c.Acts["ready"].WeighAt)
+	}
+}
+
+// Given moved-percent-max set alone, out of moved-percent-weigh-at's
+// range 1 to 100 percent, When it is bounded by that declaration, Then
+// it runs with the low below the range and 100 past it, said in the
+// engine's sentence under the old name; within the range, nothing said;
+// the new name set, nothing bounded here: the engine did.
+func TestMovedPercentOldNameBounded(t *testing.T) {
+	decls := map[string]count.Decl{"moved-percent-weigh-at": {Kind: count.Indicator, Unit: count.Share, Range: []int{1, 100}, Past: "weighed"}}
+	for _, c := range []struct {
+		set  any
+		run  int
+		said string
+	}{
+		{150, 100, "moved-percent-max: 150 is out of its range, 1 to 100 percent; run with 100, a share being 100 percent at most"},
+		{0, 1, "moved-percent-max: 0 is out of its range, 1 to 100 percent; run with 1, the least it runs with"},
+		{50.0, 50, ""},
+	} {
+		cfg, err := ReadConfig(map[string]any{"moved-percent-max": c.set})
+		if err != nil {
+			t.Fatal(err)
+		}
+		said, err := BoundRenamed(&cfg, decls)
+		if err != nil || cfg.MovedPercent != c.run {
+			t.Errorf("%v: runs with %d, %v; want %d", c.set, cfg.MovedPercent, err, c.run)
+		}
+		want := []verdict.Finding{}
+		if c.said != "" {
+			want = append(want, verdict.Finding{Rule: count.Rule, Level: "warn", Where: "moved-percent-max", Message: c.said})
+		}
+		if !slices.Equal(said, want) && len(said)+len(want) > 0 {
+			t.Errorf("%v: said %+v, want %+v", c.set, said, want)
+		}
+	}
+	cfg, _ := ReadConfig(map[string]any{"moved-percent-weigh-at": 150})
+	if said, err := BoundRenamed(&cfg, decls); err != nil || len(said) != 0 || cfg.MovedPercent != 150 {
+		t.Errorf("the new name: %d, said %+v, %v", cfg.MovedPercent, said, err)
 	}
 }

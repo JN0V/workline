@@ -160,6 +160,10 @@ func Pre(runDir, repo string) int {
 	if err != nil {
 		return fail(fmt.Errorf("settings: %v", err))
 	}
+	renamedSaid, err := boundRenamed(&cfg, role)
+	if err != nil {
+		return fail(fmt.Errorf("settings: %v", err))
+	}
 	// The reviewer after the role in a line reads each spec before it is
 	// ready (#128): its findings given to the agent, ready held on them.
 	line, err := routing.Load(repo)
@@ -178,6 +182,7 @@ func Pre(runDir, repo string) int {
 		findings = append(findings, verdict.Finding{Rule: "setting-renamed", Level: "warn",
 			Message: name + " is read as " + acts.ReadRenamed[name] + ", its new name, its value used: " + acts.GoneSaid(name) + "; rename it in the project's settings"})
 	}
+	findings = append(findings, renamedSaid...)
 	// Where the project keeps each axis, when its settings ask (ADR-0040):
 	// read there for the whole run, and said once. A family the setting
 	// names and the project lacks stops the run, said.
@@ -2407,6 +2412,20 @@ func Post(runDir, repo string) int {
 	}
 	v.Status, v.Summary = verdict.Pass, "the acts are checked as they are applied"
 	return write(runDir, *v)
+}
+
+// boundRenamed is acts.BoundRenamed on the counts role declares, its
+// role.yaml read through WORKLINE_ROLES_DIR: read only when a count is
+// set under its old name alone.
+func boundRenamed(cfg *record.Config, name string) ([]verdict.Finding, error) {
+	if len(cfg.Renamed) == 0 {
+		return nil, nil
+	}
+	r, err := role.Load(os.Getenv("WORKLINE_ROLES_DIR"), name)
+	if err != nil {
+		return nil, err
+	}
+	return acts.BoundRenamed(cfg, r.Counts)
 }
 
 func writeFindings(runDir string, findings []verdict.Finding) int {

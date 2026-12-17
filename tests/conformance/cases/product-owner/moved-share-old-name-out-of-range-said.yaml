@@ -1,0 +1,19 @@
+case: product-owner/moved-share-old-name-out-of-range-said
+about: "moved-percent-max set alone is read as moved-percent-weigh-at, so with its range, 1 to 100 percent: a project setting 150 has its product owner run with 100, a share being 100 percent at most, said in the same sentence as any count out of its range, the old name in it; the run goes on."
+given:
+  repo: backlog
+  config:
+    roles: {product-owner: {settings: {moved-percent-max: 150}}}
+  forge:
+    issues:
+      - {id: 1, title: "Issue 1", body: "Something 1.", labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {id: 2, title: "Issue 2", body: "Something 2.", labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+run: {role: product-owner, event: schedule, ai: "cmd:echo '[]'"}
+expect:
+  status: pass
+  findings:
+    - {rule: setting-renamed, level: warn, message: "moved-percent-max is read as moved-percent-weigh-at, its new name, its value used"}
+    - {rule: setting-out-of-range, level: warn, where: moved-percent-max, message: "moved-percent-max: 150 is out of its range, 1 to 100 percent; run with 100, a share being 100 percent at most"}
+  no-findings: [{rule: engine-error}]
+  run-files:
+    in/task.md: {contains: "(moved-percent-weigh-at: 100%)", not-contains: "150%"}

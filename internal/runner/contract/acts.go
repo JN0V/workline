@@ -3,6 +3,7 @@ package contract
 import (
 	"fmt"
 
+	"github.com/JN0V/workline/internal/base/count"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
@@ -29,6 +30,7 @@ type PlanFrom struct {
 	Role     string
 	Keeps    bool // the role keeps a backlog: its record read on every run, acts or not
 	Settings map[string]any
+	Counts   map[string]count.Decl // the role's, as its role.yaml declares them
 	Repo     string
 	RunDir   string
 	Target   *forge.Target

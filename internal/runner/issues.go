@@ -185,7 +185,7 @@ func planActs(f forge.Forge, r *role.Role, settings map[string]any, st runState,
 			notes = append(notes, noteText(in.Value))
 		}
 	}
-	return acts.Plan(contract.PlanFrom{Forge: f, Role: r.Name, Keeps: keepsBacklog(r), Settings: settings, Repo: st.Repo, RunDir: runDir,
+	return acts.Plan(contract.PlanFrom{Forge: f, Role: r.Name, Keeps: keepsBacklog(r), Settings: settings, Counts: r.Counts, Repo: st.Repo, RunDir: runDir,
 		Target: st.Target, Intents: intents, Notes: notes, Models: st.Models, Unasked: st.Unasked})
 }
 
