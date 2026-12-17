@@ -64,11 +64,21 @@ Part of [troubleshooting](troubleshooting.md).
   failed by a passing overload (a 529, a 5xx) is asked again once first,
   after a pause (`agent-asked-again`, `WORKLINE_RETRY_PAUSE`). The CI templates
   turn it into a warning, the docs listed for a person. A GitHub or
-  GitLab call is tried again first (which: [GitHub](github/calls.md),
-  [GitLab](gitlab/calls.md)).
+  GitLab call is tried again first ([which](#a-call-tried-again)).
 - `agent-unavailable`: the agent named cannot be called; doctor says why.
   The developer's `claude` on Linux: bubblewrap or socat missing, or a
   runner that refuses its sandbox; the finding names which
   ([its agent](../roles/developer/docs/agent.md#claude)).
 - `model-changed`: another model answered an alias than last time on this
   machine; said once, never blocking.
+
+## A call tried again
+
+- **A forge's rate limit, or a call that fails for a moment**: a read is
+  tried again, 3 times in all, the wait the forge asks waited up to 60 s. A write is sent again only when the
+  forge certainly did not take it; else the failure says "a write: not
+  sent again", and you run it again later.
+- `api-budget-low`, `api-budget-deferred` (GitHub): the job token's
+  quota is nearly spent. A run of the line waits for a reset within 5
+  minutes; further off, it reads and runs nothing, says the reset's time,
+  and the reconciler runs the step after it.

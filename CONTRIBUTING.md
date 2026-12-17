@@ -77,6 +77,42 @@ real cases, and costs tokens, so it runs only when asked:
 - Never commit a secret nor a forbidden term: the committer scans each
   commit with gitleaks.
 
+## workline's own workflows
+
+workline's [.github/workflows/](.github/workflows/) are the
+[templates](docs/install/github.md), but for a gate, the engine and their
+triggers:
+
+- **The pinned release**: gates, propose, the loop and every job with a
+  write token run the release `WORKLINE_VERSION` names in their `env:`,
+  downloaded and checked by [the engine's action](.github/actions/engine/action.yml),
+  so a defect on `main` never runs the merge of its own fix. No
+  release-please marker: the pin moves only in its own pull request, on
+  the person's label, after `scripts/try-release.sh <version>`
+  ([ADR-0071](docs/adr/0071-the-line-runs-a-pinned-release-tried-on-a-copy.md#1-the-line-runs-a-pinned-release)).
+- **The head's engine**: warn alone runs the engine built from the pull
+  request's commit. The check "workline: the pinned release reads the
+  head" runs the pinned release on the head's config and docs headers.
+- **No `merge_group`, no cron where the loop dispatches the job**:
+  gardening, the sample and test.yml's seeds are started by
+  [the loop](docs/install/github.md#the-loop), at the times
+  `routing.timed` gives in [the config](.workline/config.yaml); develop,
+  answer and objection start on no event, the reconcile starts each step.
+  The nightly, the Sunday docs, merge's hourly run and the sample are
+  `off` until V1
+  ([ADR-0078 §6](docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#6-the-line-stops-working-on-workline-until-v1)).
+- **The tests' tools** (gitleaks, golangci-lint) come from
+  [one action](.github/actions/tests/action.yml); test.yml's `rest` job
+  fails on code no main package reaches, but the hooks in
+  `tests/deadcode-kept.tsv`.
+- **A release**: release-please.yml, with the App's token, keeps the pull
+  request "chore(main): release X" open, with [CHANGELOG.md](CHANGELOG.md)
+  and the templates' `WORKLINE_VERSION`; `propose` holds it while an issue
+  is labelled `workline:hold-release` or main's tip is not green. The
+  person merges it; release-please tags it, release.yml builds the
+  binaries with GoReleaser and pushes the image. A failed publish is run
+  again, never tagged again.
+
 ## Releases
 
 - **release-please cuts them**, from the pull request it keeps open; the
