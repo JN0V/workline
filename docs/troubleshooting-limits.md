@@ -58,7 +58,7 @@ Part of [troubleshooting](troubleshooting.md).
   task; the files not shown whole are named to the reader. Split it, or
   raise what the message names. Read whole
   by a person, `workline:accepted-whole` lets it merge
-  ([merge policy](merge-policy.md#what-it-does)).
+  ([merge policy](engine/merge-policy.md#what-it-does)).
 - `blocked-external` (exit 3): the agent's quota, a timeout, the forge or a
   repository failed. Never a verdict: run it again later. An agent call
   failed by a passing overload (a 529, a 5xx) is asked again once first,

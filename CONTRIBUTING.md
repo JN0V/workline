@@ -68,7 +68,7 @@ real cases, and costs tokens, so it runs only when asked:
   issue or pull request.
 - **Pull requests** only reach `main`, the checks green; a person accepts
   yours with a label, and the forge merges it
-  ([the merge policy](docs/merge-policy.md)). The CI runs the committer, the documentalist, golangci-lint
+  ([the merge policy](docs/engine/merge-policy.md)). The CI runs the committer, the documentalist, golangci-lint
   and the reviewer on each one: a lint finding the change adds blocks,
   those on `main` before it do not; the inspector triages the new ones.
 - **A try for real** is told in the pull request's description, under

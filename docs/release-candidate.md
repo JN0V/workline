@@ -37,11 +37,11 @@ merge: {autonomy: enterprising}
 
 - **A feature or a task merges alone** once every gate passes and the
   reviewer read its head, as a fix does at `normal`
-  ([the developer's merge](../roles/developer/docs/merge.md)).
+  ([the developer's merge](engine/merge-policy.md#the-developers-code)).
 - **It goes into a milestone** named by a version, `v1.4`: the product
   owner puts a feature there when it makes the issue ready; a task, or
   a feature readied before, `workline follow` before it merges
-  ([at `enterprising`](../roles/developer/docs/merge.md#at-enterprising)). The next open milestone
+  ([at `enterprising`](engine/merge-policy.md#enterprising-features-too-the-yes-on-the-candidate)). The next open milestone
   whose candidate is not cut, its version not out yet; none, the next
   minor version, opened.
 - **Its issues all closed**, `workline follow` cuts `release/v1.4` from
@@ -87,8 +87,8 @@ merge: {autonomy: enterprising}
 - **Close the candidate's issue** to refuse it.
 - **Features and tasks then wait** for a person's yes on each pull request, as at
   `normal`, until a person who may push and merge closes the issue that
-  says it (as a revert's, [at `normal`](merge-policy-normal.md);
-  [the developer's merge](../roles/developer/docs/merge.md#at-enterprising)).
+  says it (as a revert's, [at `normal`](engine/merge-policy.md#normal-routine-work-with-no-yes);
+  [the developer's merge](engine/merge-policy.md#enterprising-features-too-the-yes-on-the-candidate)).
 - **Fixes still merge alone.** Once the milestone's new issues are
   merged and copied, the next candidate's issue opens.
 

@@ -44,19 +44,19 @@ The line of states says why on the issue and in the run's summary
   resolves its own once the code answers them
   ([how](../roles/reviewer/docs/lines-again.md#not-repeated-found-again)),
   and `follow` on a person's yes
-  ([holds](merge-policy-holds.md#open-conversations-said)); a person
+  ([holds](engine/merge-policy.md#open-conversations-said)); a person
   resolves the rest. `workline follow` lists the open ones that
   hold an auto-merge.
 - **`gh pr merge --admin` refused**, "Repository rule violations": by
   design, nobody bypasses `main`. Put `workline:accepted` on it; in an
   emergency, the written way round
-  ([nobody bypasses `main`](merge-policy-no-bypass.md#the-emergency)).
+  ([nobody bypasses `main`](engine/merge-policy.md#the-emergency)).
 
 ## Nothing merges
 
-The [merge policy](merge-policy.md) acts only with `merge:` in
+The [merge policy](engine/merge-policy.md) acts only with `merge:` in
 `.workline/config.yaml`; `workline follow` says why in the job's summary
-([each word](merge-policy.md#what-the-summary-says)):
+([each word](engine/merge-policy.md#what-the-summary-says)):
 
 - `label-ignored`: the label was put by someone who may not push nor
   merge; one who may puts it again.
@@ -75,7 +75,7 @@ The [merge policy](merge-policy.md) acts only with `merge:` in
 - `merge-unsupported`, `merge-token`, `merge-unguarded`: nothing is
   turned on — a forge with no auto-merge, a GitHub job's own token, a
   base that does not require `workline/accepted`
-  ([set up](merge-policy.md#set-up)). The local forge merges itself
+  ([set up](engine/merge-policy.md#set-up)). The local forge merges itself
   ([the merge](local-line-merge.md)).
 - `auto-merge-refused` on the local forge: `main` checked out with
   uncommitted changes, a conflict, or a branch moved since it was

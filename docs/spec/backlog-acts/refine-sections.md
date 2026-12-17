@@ -44,7 +44,7 @@ Part of [Refining to ready](refine.md): the sections a `refine` adds, the Scope 
   there to pick; only who may triage sets a label, so it is a person of the
   project's. Its description (`record.AcceptedSays`) names its other use:
   on a pull request, a yes to merge it, by the
-  [merge policy](../../merge-policy.md), which creates it too. The engine then takes the draft marks out and moves the issue
+  [merge policy](../../engine/merge-policy.md), which creates it too. The engine then takes the draft marks out and moves the issue
   to ready, with no agent. **Editing a draft makes it a person's too**:
   its text no longer the one the role wrote (the state's `wrote`, a
   digest per section), the mark left in it or not (`record.IsDraft`). A

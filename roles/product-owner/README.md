@@ -97,7 +97,7 @@ build, between the need a person states and the result they accept.
   never brings an issue back.
 - Accepting many issues from the list is quick: read what you accept.
 - **The same label on a pull request** is a yes to merge it, where the
-  project sets a [merge policy](../../docs/merge-policy.md).
+  project sets a [merge policy](../../docs/engine/merge-policy.md).
 
 ## Alone or proposed
 

@@ -42,7 +42,7 @@ Part of [the developer](../README.md), which says it in one line a step.
   passed, the reviewer's verdict on its head, a bug once a test that
   failed on the base showed it; a feature waits for a person's yes. The
   issue's labels tell which, never the
-  agent ([the merge](merge.md)).
+  agent ([the merge](../../../docs/engine/merge-policy.md#the-developers-code)).
 - **Behind main, in conflict**: one round merges `main` in, settling
   the markers only; never a rebase ([behind main](conflict.md)).
 - **A Draft behind main**: the default branch merged into it in the

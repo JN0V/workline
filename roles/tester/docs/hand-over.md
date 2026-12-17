@@ -102,7 +102,7 @@ flowchart LR
   project's policy
   ([ADR-0042](../../../docs/adr/0042-the-engine-merges-by-the-projects-policy.md)):
   at `normal`, a reproduced bug's fix alone, a feature or a task once a
-  person says yes ([the merge](../../developer/docs/merge.md)).
+  person says yes ([the merge](../../../docs/engine/merge-policy.md#the-developers-code)).
 - **Green on the head**: once marked ready, each new test passes on
   the head, run again when red; red in one run only is flaky
   (`test-flaky`), red in both is `test-red-on-head`, and both block

@@ -392,7 +392,7 @@ hold:
   person's yes ([#937](https://github.com/JN0V/workline/issues/937),
   [tried](https://github.com/JN0V/workline/pull/942)). Each decision
   recorded on the pull request, read by the auditor with its code
-  ([the merge](merge.md)). Cases
+  ([the merge](../../../docs/engine/merge-policy.md#the-developers-code)). Cases
   `developer/merge-normal-admits-developer-fix`,
   `merge-normal-holds-developer-feature`,
   `merge-normal-holds-developer-task`,
@@ -564,7 +564,7 @@ either, until a person takes the label off):
   [#715](https://github.com/JN0V/workline/issues/715)).
 - **The issue's kind from the forge's types and the project's labels**:
   read from a fixed list of labels only
-  ([the merge](merge.md#not-yet); parked,
+  ([the merge](../../../docs/engine/merge-policy.md#the-developers-code); parked,
   [#1383](https://github.com/JN0V/workline/issues/1383)).
 - **A finding the developer holds wrong**: said in its round's
   comment; no thread with the reviewer, who decides on its next run

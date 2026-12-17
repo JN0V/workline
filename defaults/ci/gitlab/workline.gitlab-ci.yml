@@ -490,7 +490,7 @@ workline:warn:apply:
 # succeeds, none brought up to date first. A label starts no
 # pipeline: it waits for that merge request's own next one. The target
 # branch checked out, for its config; never a fork's. Without `merge:`,
-# it stops at once (docs/merge-policy.md).
+# it stops at once (docs/engine/merge-policy.md).
 workline:merge:
   image: $WORKLINE_IMAGE:$WORKLINE_VERSION
   stage: deploy

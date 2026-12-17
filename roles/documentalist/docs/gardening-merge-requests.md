@@ -36,7 +36,7 @@ there, not committed
   commit>` (or `judged-in-parts`, as the record says) goes in
   `workline/documentalist/records`, which only records
   when docs were read: it merges alone at `normal`
-  ([the merge policy](../../../docs/merge-policy-normal.md)).
+  ([the merge policy](../../../docs/engine/merge-policy.md#normal-routine-work-with-no-yes)).
 - **Otherwise the doc is judged again**, its finding naming the file no
   longer as judged.
 - **Not for a doc read in parts that night**: its sources too large to go

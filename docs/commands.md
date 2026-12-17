@@ -75,7 +75,7 @@ order; the first that does not pass stops the line.
   ([apart](../roles/reviewer/docs/apart.md),
   [the inspector](../roles/inspector/README.md#set-it-up)). Both flags,
   or one and an `--input warn=` naming the other run, are misuse.
-- **`--input queue=true`**: a [merge queue's or train's](merge-queue.md)
+- **`--input queue=true`**: a [merge queue's or train's](engine/merge-policy.md#merge-queue)
   run, the gates alone on the merged result; `--verdict`, `--warn-only` refused.
 - **`route main`**, after a merge: the merge request's gates, then the
   event's own steps; `--gates-kept <folder>` keeps the gates'

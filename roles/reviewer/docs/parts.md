@@ -54,7 +54,7 @@ A change that fits is asked in one call, as before.
   merge request, the summary comment says so too.
 - **Not split**: a person who read it whole puts
   `workline:accepted-whole`; the merge policy takes their reading for the
-  review ([merge policy](../../../docs/merge-policy.md#what-it-does)).
+  review ([merge policy](../../../docs/engine/merge-policy.md#what-it-does)).
 - **`1`**: never in parts; a change past one call is not reviewed whole,
   said.
 
