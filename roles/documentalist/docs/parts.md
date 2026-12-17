@@ -1,7 +1,6 @@
 ---
 sources:
   - roles/documentalist/role.yaml#settings.judge-in-parts
-  - roles/documentalist/role.yaml#settings.parts-max
   - roles/documentalist/role.yaml#settings.parts-max-per-run
   - roles/documentalist/code/documentalist.go#preRun.giveSourcesNow
   - roles/documentalist/code/documentalist.go#preRun.holdJudged
@@ -17,7 +16,6 @@ sources:
   - roles/documentalist/code/parts.go#planParts
   - roles/documentalist/code/parts.go#partsRoom
   - roles/documentalist/code/parts.go#partsTaskHeader
-  - roles/documentalist/code/parts.go#tooWide
   - roles/documentalist/code/parts.go#readLongestAgoFirst
 checked: 90c564b2f
 verified: agent:documentalist
@@ -30,8 +28,9 @@ Part of [the agent's tasks](tasks.md), in
 on by default since
 [#82](https://github.com/JN0V/workline/issues/82#issuecomment-6163487736):
 a suspect or stale doc whose sources, as they are now, do not fit a task
-is judged in parts instead of going to a person. `judge-in-parts: false`
-sends it to a person; `parts-max-per-run` (16) caps the parts a run asks.
+is judged in parts instead of going to a person, in as many parts as its
+sources need. `judge-in-parts: false` sends it to a person;
+`parts-max-per-run` (16) paces the parts a run asks.
 
 - **Only when gardening**
   ([#458](https://github.com/JN0V/workline/issues/458)): on a merge
@@ -67,7 +66,9 @@ More on other pages:
 ## The parts
 
 - Each part holds the doc whole, then a share of its source files packed
-  to fill the task.
+  to fill the task. A doc too long to leave a part much room still gets a
+  quarter of a task for its sources: such a part is past the role's
+  context budget, and the engine reads it in parts.
 - A file larger than a part is cut into consecutive pieces, each read, so
   no line goes unread.
 - Sources that are docs are left out: following a doc is propagation, not
@@ -91,11 +92,8 @@ More on other pages:
 
 Left to a person, saying why:
 
-- a doc leaving less than a quarter of a task for its sources: split it
-  first;
-- one with sources in another repository;
-- one needing more than `parts-max` parts (8), reported `sources-too-wide`
-  with how many it would take: narrow its sources or split the doc;
+- a doc with sources in another repository;
+- one none of whose sources is a file of code to judge it against;
 - one whose parts did not all answer
   ([the parts' answers](parts-claims.md#asked-and-answered)).
 

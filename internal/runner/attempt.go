@@ -87,8 +87,6 @@ type attemptResult struct {
 	unread        string             // why the agent's answer could not be read, if it could not
 	refused       string             // why the engine refused the answer's proposals whole, if it did
 	said          []intent.Intention // what post said of its block (out/on-block.yaml)
-	overBudget    bool               // the task was not put before the agent: over the context budget
-	overBudgetWhy string             // the refusal of the prompt, said to post
 }
 
 // attempt asks the agent (when there is a question and an agent), merges the
@@ -116,20 +114,6 @@ func attempt(r *role.Role, o Options, ag agent.Agent, hasTask bool, tier, runDir
 		case err == nil:
 		case errors.Is(err, errTokensSpent), errors.Is(err, errTimeSpent):
 			a.askedAgent = false // not asked, or not waited for: no answer to refuse, none to ask again
-		case errors.Is(err, agent.ErrOverBudget) && res.askedAgain:
-			// Over only with what the first answer added (its feedback):
-			// not the input's size, which fitted. A machine error a run
-			// again may mend, never one of size (#1160).
-			a.askedAgent = false
-			a.findings = append(a.findings, verdict.Finding{Rule: "prompt-over-budget-asked-again", Level: "warn",
-				Message: err.Error() + ": the task with what its first answer needs mended; not asked again"})
-		case errors.Is(err, agent.ErrOverBudget):
-			// A task too large for the role's context is the role's to
-			// shrink, not a block of the line: the run goes on as without
-			// an agent, and what the task held waits for a person.
-			a.askedAgent, a.overBudget, a.overBudgetWhy = false, true, err.Error()
-			a.findings = append(a.findings, verdict.Finding{Rule: "prompt-over-budget", Level: "warn",
-				Message: err.Error() + " (context.budget in its role.yaml): the agent was not asked; what this task held is judged by no one this run, a person reads it (in/task.md of the run)"})
 		case errors.Is(err, agent.ErrUnavailable):
 			a.external = true
 			a.findings = append(a.findings, verdict.Finding{Rule: "agent-unavailable", Message: err.Error()})
@@ -213,9 +197,6 @@ func attempt(r *role.Role, o Options, ag agent.Agent, hasTask bool, tier, runDir
 		postEnv = append(env[:len(env):len(env)], "WORKLINE_AGENT_UNREAD="+a.unread)
 	} else if a.refused != "" {
 		postEnv = append(env[:len(env):len(env)], "WORKLINE_AGENT_REFUSED="+a.refused)
-	} else if a.overBudget {
-		// Not asked: post says the budget, not an empty answer (#1017).
-		postEnv = append(env[:len(env):len(env)], "WORKLINE_AGENT_OVER_BUDGET="+a.overBudgetWhy)
 	} else if a.askedAgent && !a.external {
 		// Its answer read and kept: what it holds, or lacks, is the
 		// agent's word (#794).
@@ -278,13 +259,10 @@ func attempt(r *role.Role, o Options, ag agent.Agent, hasTask bool, tier, runDir
 		a.said = said
 	}
 	v.Findings = append(a.findings, v.Findings...)
-	// On an event that fails closed — a gate: commit-msg, pre-push, a merge
-	// request, the release — a task nobody judged never passes: a person
-	// decides. On one whose steps all run (schedule, docs/adr/0037-the-schedule-runs-every-step.md), it is upkeep
-	// left for later: reported, and the line goes on.
-	if a.overBudget && v.Status == verdict.Pass && (line == nil || line.StopsAtFirst(o.Event)) {
-		v.Status = verdict.Human
-		v.Summary = overBudgetSummary(v.Summary)
+	// Its task read in parts, past the role's context budget: its
+	// verdict is the role's, on the whole, and says so.
+	if res.inParts > 0 && a.askedAgent {
+		v.Summary = inPartsSummary(v.Summary, res.inParts)
 	}
 	a.verdict = v
 	return a, nil
@@ -460,12 +438,12 @@ func invalid(r *role.Role, in []intent.Intention, line *routing.Config) ([]strin
 	return bad, strings.Join(why, "; ")
 }
 
-// overBudgetSummary is the summary of a gate's run whose task was over the
-// role's context budget: what post said follows, when it said anything.
-func overBudgetSummary(said string) string {
-	s := "the task was over the role's context budget and nobody judged it: a person does"
-	if said != "" {
-		s += " (" + said + ")"
+// inPartsSummary is the summary of a run whose task was read in n
+// parts: what post said, then how it was read.
+func inPartsSummary(said string, n int) string {
+	how := fmt.Sprintf("its task read in %d parts, past the role's context budget", n)
+	if said == "" {
+		return how
 	}
-	return s
+	return said + " (" + how + ")"
 }

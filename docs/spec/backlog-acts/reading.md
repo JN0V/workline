@@ -2,7 +2,7 @@
 type: reference
 sources: [roles/product-owner/code/productowner.go, roles/product-owner/code/acts/ledger.go, internal/line/issue/record/opening.go]
 status: draft
-checked: 624716770
+checked: c86531454
 verified: agent:documentalist
 judged-in-parts: 87b34bc
 ---
@@ -13,16 +13,14 @@ Part of [Acts on the backlog](../backlog-acts.md): which issues a run reads, in 
 A run reads at most `issues-per-run` issues, with at most `code-lines-max`
 lines of the code they name, and `code-bytes-max` bytes each (ADR-0018,
 amended by ADR-0038; bytes:
-[#1152](https://github.com/JN0V/workline/issues/1152)), and no more
-than its prompt holds within the role's context budget: pre measures the
-prompt as the engine does (`agent.Prompt`, `agent.Tokens`, room kept for
-an answer asked again) and leaves out the last issue to read while it is
-over, said (`issues-cut`); those left out are recorded as nothing, so
-read first at the next run. One issue alone over it goes to the engine,
-which does not ask the agent (`prompt-over-budget`): then no issue is
-taken as read (`unasked` in the run's state) — no "read and left", no
-person's comment answered, the summary saying the agent was not asked
-(#427). An issue workline keeps for its own work (`record.Tracking`:
+[#1152](https://github.com/JN0V/workline/issues/1152)). No issue is
+left out for the role's context budget: a task past it, its issues
+together or one alone, is read in parts by the engine, one answer on the
+whole (`read-in-parts`,
+[role contract](../role-contract.md#past-the-context-budget)), and each
+issue it held is taken as read once that answer is. No agent reached,
+or its answer not read, leaves no issue taken as read (`unasked` in the run's state) — no
+"read and left", no person's comment answered. An issue workline keeps for its own work (`record.Tracking`:
 the old report, the weekly sample's issue under its titles, the line's
 "workline: the normal size of an issue" (`workline size`), "workline:
 where the line may be drifting" (`workline wake --issue`), a role's

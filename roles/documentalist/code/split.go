@@ -32,7 +32,8 @@ type splitTask struct {
 }
 
 // splitCandidates are the docs a gardening run may weigh, the first with the
-// strongest size first: the run takes the first whose task fits.
+// strongest size first: the run takes the first not left whole as it is nor
+// waiting on a merge request, however large its task.
 // One doc a run keeps each change reviewable. A history doc is never one:
 // moving its parts away rewrites the record (WaterMeter's CHANGELOG.md,
 // chosen and refused two nights running); its budget is
@@ -68,16 +69,6 @@ func leftWhole(content string) bool {
 
 // weighedNote is said on the sizes of a doc left whole as it is now.
 const weighedNote = "\n(left whole by the agent as it is now, its reason in the merge request recording it: not weighed again until it changes)"
-
-// tooLargeToRewrite says why a doc was not given to the agent whole, to be
-// split or read: its task would not fit the role's context budget
-// (workline's docs/spec/backlog-acts.md, 58,000 characters, 2026-10-07).
-// The doc's budget problems stay, for a person, who moves whole parts of
-// it out by hand.
-func tooLargeToRewrite(kind, doc string, chars, max int) verdict.Finding {
-	return verdict.Finding{Rule: "too-large-to-" + kind, Where: doc, Level: "warn",
-		Message: fmt.Sprintf("not given to the agent to %s: its task would be %d characters, over the %d a task holds to fit the role's context budget; a person moves whole parts of it into docs of their own", kind, chars, max)}
-}
 
 // inbound lists, by doc, the lines of the other docs linking to a part of
 // doc: a part that moves takes these links with it.
@@ -195,8 +186,9 @@ var rule = regexp.MustCompile(`\b(MUST|SHOULD)\b`)
 // linked from the doc; a new page named for its reader's reason, in a note;
 // no new problem anywhere. No size refuses an answer: a page may stay past
 // its size, and a part may be short. left are the task's sizes an answer
-// accepted leaves the doc past.
-func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []intent.Intention) (refused []verdict.Finding, left []string, err error) {
+// accepted leaves the doc past, each with its size once applied: the
+// problem stays reported, for the next gardening.
+func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []intent.Intention) (refused []verdict.Finding, left map[string]string, err error) {
 	if !proposedPatch(intents, fallback) {
 		return nil, nil, nil // no agent, or a note leaving the doc as it is: the findings are reported as they are
 	}
@@ -477,7 +469,10 @@ func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []inten
 	}
 	for _, p := range Hygiene(Tree{Docs: after, Files: files}, s.Budgets, s.Duplicates) {
 		if slices.Contains(c.Keys, p.Key) {
-			left = append(left, p.Key)
+			if left == nil {
+				left = map[string]string{}
+			}
+			left[p.Key] = p.Message
 		}
 		switch prev, was := old[p.Key]; {
 		case budgetRule[p.Rule] || slices.Contains(splittable, p.Rule):

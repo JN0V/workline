@@ -47,9 +47,9 @@ a question the agent weighs.
   [reader's](reader.md). Suspect docs do not starve it, but the round is
   dropped once `ai-max-tokens` is spent, or while
   `max-open-merge-requests` of its merge requests wait.
-- A doc whose task would not fit the role's context budget is not given
-  to the agent (`too-large-to-split`): a person weighs it, and the next
-  doc is asked.
+- A doc is given to the agent however large: a task past the role's
+  context budget is read in parts by the engine, then the agent answers
+  once on the whole.
 - A history doc (a changelog, a decision record, a tried or research
   record) is never the task: moving its parts away rewrites the record;
   its size stays reported, for a person.

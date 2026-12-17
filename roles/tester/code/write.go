@@ -270,13 +270,13 @@ func Pre(runDir, repo string) int {
 		var cuts []string
 		var left string
 		var lines int
-		text, lines = fitTask(runDir, repo, s, func(s Settings) string {
+		text, lines = fitTask(s, func(s Settings) string {
 			var b strings.Builder
 			b.WriteString(intro)
 			cuts, left = writeCode(&b, repo, is.Title+"\n"+is.Body, sections[worktext.Scope].Text, sources, needs, s)
 			return b.String()
 		})
-		if err := sayCuts(runDir, s, lines, cuts, left); err != nil {
+		if err := sayCuts(runDir, lines, cuts, left); err != nil {
 			return fail(err)
 		}
 	}
@@ -483,13 +483,7 @@ func Post(runDir, repo string) int {
 					Message: "writing a scenario's test is judgement: with no agent, nothing is written; a person writes them, or the tester runs with one (`--ai`)"}}})
 		}
 		msg, rule := "no test file the tester may write was proposed for the issue's scenarios", "no-test-written"
-		if why := os.Getenv("WORKLINE_AGENT_OVER_BUDGET"); why != "" {
-			// Not asked: no word of the agent's, the budget's (#1017); a
-			// size, never run again on the same input (#1160).
-			rule = "prompt-over-budget"
-			msg = "the agent was not asked, its prompt over the tester's context budget (prompt-over-budget: " + why +
-				"): raise context.budget in the tester's role.yaml, or narrow the issue's " + worktext.Name(worktext.Scope)
-		} else if why := os.Getenv("WORKLINE_AGENT_UNREAD"); why != "" {
+		if why := os.Getenv("WORKLINE_AGENT_UNREAD"); why != "" {
 			msg = "the agent's answer could not be read, asked again once with the error: " + why
 		} else if why := os.Getenv("WORKLINE_AGENT_REFUSED"); why != "" {
 			msg = "the agent's answer was refused whole: " + why

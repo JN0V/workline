@@ -478,7 +478,8 @@ func checkedMatches(content string, want map[string]string) bool {
 // nobody read it whole, so it stays suspect; a quote its parts judged
 // partial (partial) is no proof that its words are wrong (#467). So is a doc whose sources did
 // not all go whole into the task (not in whole, ADR-0014): the agent cannot
-// vouch for what it was not given. Nor may `checked` move while the doc
+// vouch for what it was not given; nor one in whole but false, its sources
+// given whole in a task the engine read in parts, which no one call read. Nor may `checked` move while the doc
 // states a line count off (ADR-0014, step 2). What the patches accepted do
 // is returned too, for the checks on the docs as they will be. Every word a
 // fix takes out of a body is cited, never by a comment alone (cite.go); a
@@ -556,13 +557,17 @@ func judgePatches(repo string, s Settings, judged map[string]map[string]string, 
 			return fileVerdict{now: now, inParts: true}
 		}
 		full := want[""]
-		if moved && !whole[f.path] {
+		if given, ok := whole[f.path]; moved && !given {
 			msg := "the patch moves `checked`, but not every source of the doc was given whole in the task: nobody can vouch for what was not read, so `checked` stays where it is"
+			person := "`checked` not moved: not every source of the doc was given whole in the task, so nobody could vouch for it; `judged` set instead"
+			if ok {
+				msg = "the patch moves `checked`, but the task was read in parts, past the role's context budget: no one call read the doc against all its sources, so `checked` stays where it is"
+				person = "`checked` not moved: the task was read in parts, so no one call read the doc against all its sources; `judged` set instead"
+			}
 			if full != "" {
 				msg += fmt.Sprintf("; fix what you found wrong, and set `judged: %s` instead", full[:7])
 			}
-			return fileVerdict{rule: "checked-unread", why: msg, header: true,
-				person: "`checked` not moved: not every source of the doc was given whole in the task, so nobody could vouch for it; `judged` set instead"}
+			return fileVerdict{rule: "checked-unread", why: msg, header: true, person: person}
 		}
 		if moved {
 			d, _ := docmark.ParseDoc(f.path, []byte(now))

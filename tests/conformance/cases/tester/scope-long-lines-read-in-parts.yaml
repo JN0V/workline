@@ -1,10 +1,10 @@
-case: tester/scope-long-lines-fit-the-budget
+case: tester/scope-long-lines-read-in-parts
 about: >
   A Scope file of 1500 lines at 50 characters each, code-lines-max at its
   default: the lines pass the tester's context budget of 60,000 tokens.
-  The tester gives fewer lines, the prompt within the budget, and the
-  agent is asked — never left unasked, the issue blocked for a test not
-  proposed (#1017).
+  The tester gives them all, cut at code-lines-max alone, never lowered
+  to fit the budget: the engine reads the task in parts, and the agent
+  is asked on the whole (#1017).
 given:
   repo: tested
   setup:
@@ -20,14 +20,12 @@ given:
         body: "## Need\n\nI want to multiply.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n\n---\n\n## Scope\n\n- `src/long.sh`\n"
 run: {route: issue, target: {issue: 3}, open-merge-request: true, ai: "cmd:cat > /dev/null; echo '[]'"}
 expect:
-  agent-calls: 1
+  agent-calls: 2
   findings:
-    - {rule: input-cut, level: warn, message: "the code given to the tester's agent is cut past code-lines-max ("}
-    - {rule: input-cut, message: "of the 1500 lines of the files named given (`src/long.sh` "}
-    - {rule: input-cut, message: "code-lines-max (1500) was lowered to "}
-    - {rule: input-cut, message: "lines to fit the tester's context budget: raise context.budget in its role.yaml, or narrow the issue's Scope"}
-  no-findings: [{rule: prompt-over-budget}]
+    - {rule: input-cut, level: warn, message: "the code given to the tester's agent is cut past code-lines-max (1500 lines)"}
+    - {rule: read-in-parts, message: "over the role's budget of 60000: read in 2 parts"}
+  no-findings: [{rule: input-cut, message: "was lowered to"}, {rule: prompt-over-budget}]
   run-files:
     in/task.md:
-      contains: ["### `src/long.sh`", "(cut: the first "]
-      not-contains: ["(cut: the first 1500 lines given)"]
+      contains: ["### `src/long.sh`"]
+      not-contains: ["to fit the tester's context budget"]

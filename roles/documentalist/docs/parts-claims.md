@@ -17,7 +17,9 @@ Part of [judged in parts](parts.md).
 ## Asked and answered
 
 - At most `parts-max-per-run` parts (16) are asked in a run; a doc past
-  it waits for the next round.
+  it waits for the next round. A doc needing more parts than that alone
+  is asked first in its round, in all of them: a doc is never too wide to
+  be judged.
 - A doc whose parts did not all answer is left to a person: nothing they
   found is kept, it is judged again later.
 
