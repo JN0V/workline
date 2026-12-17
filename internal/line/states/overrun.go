@@ -22,6 +22,7 @@ import (
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/count"
+	"github.com/JN0V/workline/internal/base/inputname"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/forge"
@@ -89,7 +90,8 @@ func overrunStep(res *Result, cfg *routing.Config, rec Record, had bool, s routi
 		is.ID, crossed, scope, worktext.Name(worktext.Need), worktext.Name(worktext.Validation)) +
 		weighAsk("the size fits, or the estimate was wrong and you wrote the new one or the split: your reason is said on the issue and on its pull request, and nothing waits on it",
 			"the target was misread and you narrowed its "+scope+": the developer's next round brings the change to it")
-	w, ask := weighOn(res, cfg, rec, had, s, is.ID, is.Body, weighFacts{key: a.Key(), crossed: crossed, question: question})
+	w, ask := weighOn(res, cfg, rec, had, s, is.ID, is.Body, weighFacts{key: a.Key(), crossed: crossed, question: question,
+		inputs: map[string]string{inputname.CountInput: a.Name}})
 	switch {
 	case ask != nil:
 		return ask, nil, true

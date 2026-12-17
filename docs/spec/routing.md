@@ -1053,7 +1053,9 @@ passed far — the line moves, readies, blocks nothing on the number.
   or `wait` (a target misread, the Scope narrowed): final, said on the
   issue with its record, and on its pull request when one is open,
   with no agent, outside `reconcile-max`; the question dropped, the
-  issue's own step at its next run. A person: Blocked, both reasons
+  issue's own step at its next run. Its run is given the count's name
+  (the input `count`): asked on it, and on nothing else it weighs, the
+  product owner may rewrite the issue's Scope, as on its size. A person: Blocked, both reasons
   said (`count-weighed`). The issue's own steps go on meanwhile.
 
 ### Staleness

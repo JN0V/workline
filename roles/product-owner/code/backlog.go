@@ -971,6 +971,9 @@ func planFrom(from contract.PlanFrom) (contract.ActsPlan, error) {
 	if data, err := os.ReadFile(filepath.Join(runDir, "in", "input", inputname.WeighInput)); err == nil {
 		cfg.WeighAsked = strings.TrimSpace(string(data)) != ""
 	}
+	if data, err := os.ReadFile(filepath.Join(runDir, "in", "input", inputname.CountInput)); err == nil {
+		cfg.CountAsked = cfg.WeighAsked && strings.TrimSpace(string(data)) != ""
+	}
 	// A run again for the code its agent said it lacked (docs/adr/0063-every-open-issue-is-due-waiting-or-done.md, §6):
 	// the files it named given this time (#1146).
 	if data, err := os.ReadFile(filepath.Join(runDir, "in", "input", inputname.NeedsInput)); err == nil {

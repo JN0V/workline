@@ -221,11 +221,12 @@ func (p *Plan) checkRefining(f forge.Backlog, repo, role string, c *record.Propo
 					c.Revise = append(c.Revise, s)
 				}
 			}
-			if (p.sizeAsked(c.Issue) || p.config.WeighAsked && p.config.Sized == c.Issue) && !c.ToReporter {
-				// Asked on its size (ADR-0064, step 3), or to weigh what
-				// crossed on it, a count far past among them: the Scope,
-				// the role's at every level, rewritten to narrow it
-				// (#1193), to the target meant or a new estimate.
+			if (p.sizeAsked(c.Issue) || p.config.CountAsked && p.config.Sized == c.Issue) && !c.ToReporter {
+				// Asked on its size (ADR-0064, step 3), or on a count far
+				// past on it: the Scope, the role's at every level,
+				// rewritten to narrow it (#1193), to the target meant or
+				// a new estimate. Asked to weigh anything else, a WIP, an
+				// age, it is not.
 				if s := worktext.ByMeaning(is.Body)[worktext.Scope].Heading; s != "" && !slices.Contains(c.Revise, s) {
 					c.Revise = append(c.Revise, s)
 				}

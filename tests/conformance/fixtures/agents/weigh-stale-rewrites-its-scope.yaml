@@ -1,0 +1,9 @@
+# The product owner asked whether #3, past its age in Ready with a name
+# gone, is stale: it rewrites its Scope to the new name, and answers it
+# holds. Asked on an age, not on a count, its Scope is not its own here.
+- refine:
+    issue: 3
+    scope: "- `lib.sh`: `mul_all()` beside `add()`."
+    sources: [lib.sh]
+    why: "multiply_all was renamed mul_all."
+- weigh: {issue: 3, go: false, why: "multiply_all was renamed mul_all in lib.sh; the need holds as written."}

@@ -15,6 +15,7 @@ package states
 
 import (
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 	"time"
@@ -59,6 +60,9 @@ type weighFacts struct {
 	key      string
 	question string
 	crossed  string
+	// inputs: what else the step gives the product owner's run, besides
+	// the question (inputname.CountInput).
+	inputs map[string]string
 }
 
 // weighOn is the product owner's answer on what crossed on issue id, as
@@ -113,6 +117,7 @@ func weighOn(res *Result, cfg *routing.Config, rec Record, had bool, s routing.S
 	res.Findings = append(res.Findings, verdict.Finding{Rule: "state-weigh", Level: "info", Where: where,
 		Message: w.crossed + "; the " + roleSaid(record.Keeper) + " weighs it"})
 	inputs := map[string]string{inputname.WeighInput: w.question}
+	maps.Copy(inputs, w.inputs)
 	if errs != nil {
 		inputs[inputname.FailedInput] = errs.Said
 	}

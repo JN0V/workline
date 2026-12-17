@@ -55,3 +55,9 @@ const ReadyInput = "ready"
 // said in it. Its `weigh` act answers; the line acts on that answer,
 // never on the number alone.
 const WeighInput = "weigh"
+
+// CountInput is given with WeighInput where what crossed is a count far
+// past (internal/line/states/overrun.go): its name. Asked on it, the
+// product owner may rewrite the issue's Scope, to the target meant or a
+// new estimate, as on its size; asked on anything else, it may not.
+const CountInput = "count"

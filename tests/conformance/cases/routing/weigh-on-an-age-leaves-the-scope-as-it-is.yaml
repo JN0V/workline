@@ -1,0 +1,37 @@
+case: routing/weigh-on-an-age-leaves-the-scope-as-it-is
+about: >
+  Asked to weigh what is no count, the Scope is not the product
+  owner's to rewrite. #3 is in Ready past its age, its Scope naming a
+  function gone; the product owner, woken to weigh it, also proposes to
+  rewrite its Scope. Only a count far past, or a size, makes the Scope
+  its own in that run: here the rewrite is not applied, the Scope stays
+  as written, and its answer is kept.
+given:
+  repo: tested
+  config:
+    routing: {events: {issue: [product-owner, developer]}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply a list"
+        author: ann
+        insider: true
+        labels: ["workline:ready"]
+        labeled: {"workline:ready": "2026-09-01T09:00:00Z"}
+        body: "## Need\n\nI want to multiply a list.\n\n## Scope\n\n- `lib.sh`: `multiply_all()` beside `add()`.\n"
+run: {route: issue, target: {issue: 3}, open-merge-request: true, ai: "fake:weigh-stale-rewrites-its-scope"}
+expect:
+  status: pass
+  agent-calls: 1
+  findings:
+    - {rule: state-weigh, level: info, where: "#3", message: "in ready since 2026-09-01, past its age of 30 days (routing.stale), and its Scope names `multiply_all()`, no longer in the code; the product owner weighs it"}
+    - {rule: nothing-to-refine, where: "#3", message: "nothing written: the sections it drafted are in the issue already, never rewritten"}
+    - {rule: state-weighed, level: info, where: "#3", message: "the product owner weighed it: it waits, multiply_all was renamed mul_all in lib.sh"}
+  no-findings: [{rule: done, where: "#3", message: "Refined #3"}, {rule: state-stale, where: "#3"}, {rule: state-wakes, where: "#3", message: "developer"}]
+  forge:
+    issues:
+      - id: 3
+        labels: ["workline:ready"]
+        comment-contains: ["\"answer\":\"wait\""]
+        body-contains: ["`multiply_all()` beside `add()`"]
+        body-lacks: ["mul_all()"]

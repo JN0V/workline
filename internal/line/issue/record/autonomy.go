@@ -129,6 +129,10 @@ type Config struct {
 	// its judgement, answered by a `weigh` on that issue alone. Set by
 	// the caller, from the run.
 	WeighAsked bool
+	// CountAsked: what it weighs is a count far past on that issue (the
+	// input `count`): its Scope its own to rewrite, to the target meant
+	// or a new estimate, as asked on its size. Set by the caller.
+	CountAsked bool
 	// Symptom reads the tester's proof of a bug's parent's symptom, on
 	// the issue (ReadSymptom, #1212); nil, none is read. Tested says
 	// whether the tester's Draft of an issue holds its tests: a bug is
