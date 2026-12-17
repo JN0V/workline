@@ -55,8 +55,8 @@ flowchart LR
   is not seen.
 - **Runs from before those names**, `workline gardening` and
   `workline develop heartbeat`, are not seen; `workline doctor` says a
-  workflow that still names a heartbeat run, to copy its template
-  again.
+  workflow that still names a heartbeat run, or a gardening one that
+  names no `run-name`, to copy its template again.
 - **The nightly keeps the backlog**: a `workline gardening nightly` run
   or a `workline gardening docs and backlog` run (the template's full
   Sunday run, the product owner too) counts as a backlog run too, when
