@@ -1,0 +1,26 @@
+case: product-owner/unblock-only-at-a-guard-when-not-blocked
+about: >
+  The product owner's `unblock` and `blocked` answer a blocked issue
+  read again, or the line's guard (max-hops) on the issue it woke it
+  on: on an issue in refine its run was not woken on at a guard, an
+  unblock is dropped, said, the issue left where it is.
+given:
+  repo: tested
+  config:
+    routing: {events: {issue: [product-owner]}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply"
+        labels: ["workline:to-refine"]
+        author: ann
+        insider: true
+        body: "## Need\n\nI want to multiply.\n"
+run: {role: product-owner, event: issue, target: {issue: 3}, ai: "fake:unblock-three-to-tests"}
+expect:
+  status: pass
+  agent-calls: 1
+  findings: [{rule: not-blocked, where: "#3", message: "#3 is not workline:blocked: nothing to unblock nor keep blocked"}]
+  forge:
+    issues:
+      - {id: 3, labels: ["workline:to-refine"]}

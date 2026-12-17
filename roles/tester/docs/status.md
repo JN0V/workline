@@ -118,7 +118,7 @@ Cases in `tests/conformance/cases/tester/`:
   blocks (`report-missing`); a change with no new test says so.
 - **A scenario no test proves, said unproven**: listed on the Draft
   and kept in its record with its reason; the developer's pull request
-  lists it for the reviewer
+  lists it for the person who accepts it
   ([the Draft](hand-over.md#what-is-there)). Cases
   `tester/write-unproven-scenario-said`,
   `developer/pr-says-unproven-scenario`; tried in its pull request.

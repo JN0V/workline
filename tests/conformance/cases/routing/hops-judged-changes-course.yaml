@@ -1,0 +1,35 @@
+case: routing/hops-judged-changes-course
+about: >
+  At max-hops the product owner weighs #3's history and changes its
+  course: back to refine, its reason said. The tester's step, due in
+  the state it left, does not run; no person is asked, the issue is
+  not blocked. Its next step in refine counts on from the hop it was
+  judged at.
+given:
+  repo: tested
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    routing: {events: {issue: [product-owner, tester, developer]}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply"
+        labels: ["workline:needs-tests"]
+        author: ann
+        insider: true
+        body: "## Need\n\nI want to multiply.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n"
+        comments: ["**workline's line** last woke the developer.\n\n<!-- workline:line-record {\"state\":\"ready\",\"body\":\"8a828a06be19\",\"hops\":8} -->\n<!-- workline:sticky=line/state -->"]
+run: {route: issue, target: {issue: 3}, open-merge-request: true, ai: "cmd:sh $FIXTURES/agents/hops-judge.sh refine"}
+expect:
+  status: pass
+  agent-calls: 1
+  findings:
+    - {rule: hops-capped, level: warn, where: "#3", message: "9 state steps on this issue, past max-hops (8)"}
+    - {rule: hops-judged, level: info, where: "#3", message: "the product owner weighed it and moved it to refine: the tester does not run"}
+  no-findings: [{rule: hops-blocked}]
+  forge:
+    issues:
+      - id: 3
+        labels: ["workline:to-refine"]
+        comment-contains: ["its Validation must say", "\"judged\":9"]
+        comment-lacks: ["blocks this issue"]

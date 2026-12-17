@@ -318,6 +318,40 @@ func TestReadFindings(t *testing.T) {
 	}
 }
 
+// Given a judge the engine's parser refuses, When the scorer reads it,
+// Then it is refused naming what is allowed; Given a level the engine
+// reads, When claude is asked, Then it is given the effort the engine
+// gives it.
+func TestAskerOfReadsAsTheEngine(t *testing.T) {
+	cases := map[string]string{
+		"claude:opus@hgih":   `unknown effort "hgih" (known: none, low, medium, high, xhigh, max)`, // an unknown effort
+		"cmd: ":              "name the command to run",                                            // a blank command
+		"claude:@high@x":     `unknown effort "high@x"`,                                            // two at signs
+		"claude:opus@high@x": `unknown effort "high@x"`,
+	}
+	for spec, why := range cases {
+		if _, err := askerOf(spec); err == nil || !strings.Contains(err.Error(), "claude:<model>@<effort> or cmd:<command>") || !strings.Contains(err.Error(), why) {
+			t.Errorf("%q: refused naming the form and %q: %v", spec, why, err)
+		}
+	}
+	bin := t.TempDir()
+	fake := "#!/bin/sh\ncat >/dev/null\nprintf '{\"result\":\"%s\"}' \"$*\"\n"
+	if err := os.WriteFile(filepath.Join(bin, "claude"), []byte(fake), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
+	for level, effort := range map[string]string{"none": "low", "xhigh": "xhigh"} {
+		ask, err := askerOf("claude:opus@" + level)
+		if err != nil {
+			t.Fatal(err)
+		}
+		args, _, err := ask("system", "user", "")
+		if err != nil || !strings.Contains(args, "--model opus --effort "+effort+" ") {
+			t.Errorf("claude:opus@%s: claude is given --effort %s: %q, %v", level, effort, args, err)
+		}
+	}
+}
+
 // TestRun: a scoring writes its table and keeps its judgements under
 // their judge's name; a findings file naming an unknown case is refused
 // and leaves what was written as it was.
