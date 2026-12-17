@@ -1,0 +1,36 @@
+case: engine/inputs-diff-cut-read-by-an-agent-that-reads
+about: >
+  A role declaring `inputs: [commits]`, run on a range whose diff is far
+  past the input's cap, with an agent that reads files (claude): the
+  task names the files left out and says the change's head is in its
+  working directory, a checkout of the range's head with Read, Glob and
+  Grep alone. Its judgement needs the file left out: it reads it there,
+  and what it read is logged with the call. The run's verdict says the
+  cut and where the rest lies, never that the judgement did not see it.
+given:
+  repo: basic
+  setup:
+    - "git checkout -qb feature"
+    - "seq 1 400000 | sed 's/^/line-/' > big.txt && echo after-the-cut > zz.txt && git add big.txt zz.txt && git commit -qm 'feat: add a very large file'"
+    - "git checkout -q main"
+  env: {PATH: "$FIXTURES/claude-reads-the-rest:$PATH"}
+run:
+  role: reads-commits
+  event: merge-request
+  input: {range: "main..feature"}
+  ai: claude
+expect:
+  status: pass
+  agent-calls: 1
+  findings:
+    - {rule: input-cut, level: warn, message: "from `big.txt` (cut) on; `git diff main..feature -- <path>` reads a file's diff"}
+  no-findings:
+    - {rule: input-cut, message: "did not see the rest"}
+    - {rule: agent-unavailable}
+    - {rule: agent-invalid-output}
+  run-files:
+    in/task.md:
+      contains: ["## Left out", "`zz.txt`", "your working directory, a checkout of the range's head"]
+      not-contains: ["after-the-cut", "You cannot read what was left out"]
+    out/calls.jsonl:
+      contains: ['"tools":{"Read":1}', ' zz.txt"']

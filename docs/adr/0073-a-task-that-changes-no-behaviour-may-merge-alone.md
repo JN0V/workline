@@ -31,7 +31,7 @@ changes no behaviour, and only where the project lists it:
 ### The facts that decide it
 
 All of a fix's gates, as they are
-([the developer's code](../merge-policy-code.md)): workline's own
+([the developer's code](../engine/merge-policy.md#the-developers-code)): workline's own
 commits, its head's verdict passed, the reviewer's verdict on its head,
 no finding open that blocks or is Important. Then:
 
@@ -84,7 +84,7 @@ no finding open that blocks or is Important. Then:
   [#2190](https://github.com/JN0V/workline/issues/2190), the tasks and
   the judge's answers counted apart.
 - **A revert demotes it**, as any kind merged alone
-  ([reverts](../merge-policy-reverts.md)).
+  ([reverts](../engine/merge-policy.md#a-revert-demotes-its-kind)).
 
 ## Consequences
 

@@ -10,7 +10,7 @@ func TestGateRowsReadTheGatesComment(t *testing.T) {
 		"- **`go-vet`** did not run: no go\n" +
 		"- **`gofmt`** did not pass; fix: `gofmt -w .`\n" +
 		"- **`errcheck`**, 1 new: `cmd/workline/cli_version_plain_test.go:22`. Error return value of `w.Close` is not checked\n" +
-		"- 2 more rules, 3 findings, not listed here: the reviewer's `findings-max` (10)\n\n" +
+		"- 2 more rules, 3 findings, not listed here: the reviewer's `findings-weigh-at` (10)\n\n" +
 		"Each is beside its line in the check [workline gates](https://example.invalid/runs/1), on the changed files; none is a conversation to resolve.\n\n<!-- workline:sticky=gates/summary -->"
 	head, asked := gateRows(c)
 	if head != "5e59697" {

@@ -1,6 +1,6 @@
 ---
 sources: [internal/runner, internal/base/intent, internal/base/count, internal/runner/role, internal/runner/agent, tests/roles_test.go]
-checked: d0cf43adc
+checked: d2a94979c
 verified: agent:claude-code
 judged: b530b72
 ---
@@ -28,7 +28,7 @@ roles/<name>/
   post              optional; deterministic: validates, decides the verdict
   lenses/*.md       the reviewer's: one facet per lens
   criteria/*.md     optional: what a well-done act of each kind is; the auditor's criteria/<role>/*.md win
-  tasks/*.md        optional: a kind of task's own instruction (model.tasks)
+  tasks/*.md        optional: a kind of task's own instruction or rules (model.tasks)
   skills/<n>/SKILL.md  optional: the role's own copy of a shared skill (see "Shared skills")
   docs/             about the role, never loaded: reference pages, status.md
 ```
@@ -58,15 +58,22 @@ and labels, and a merge request's diff) and `commits` (the messages and diff of
 the run's range), and the line's own records, read on the forge: `runs` (the
 run records of every workflow started in the 7 days before the run's own time,
 a fixed window, not declared, a line each), `issues` (the open issues, of any
-label or none, the newest 100 at most, newest first, a line each: number, title,
+label or none, every page read, newest first, a line each: number, title,
 labels), `wake` (the
 wake script's latest output, the body of its open issue) and `sample` (the
 results of the last weekly sample drawn, its latest week's comment). Any other
 name is refused when the role loads, with the list. Each input has a cap (a diff
 60000 bytes, a text 20000, all the comments together 60000, the oldest left out;
-`issues` 3000, `runs`, `wake` and `sample` 20000 each), cut on a line: a cut is
-kept in the task and said in `in/cuts` with the input's name and its size before
-and after, so as an `input-cut` warning. An input the forge or git does not give
+`issues` 3000, `runs`, `wake` and `sample` 20000 each), cut on a line: a cap is
+an indicator, not a wall. A cut is
+kept in the task and said in `in/cuts` with the input's name, its size before
+and after, and where the rest lies (a diff: the files left out and the `git diff`
+of the range that reads them; a commit list: its `git log`; a text: the
+item on the forge), so as an `input-cut` warning. The task's `## Left out` lists
+the same: an agent that reads files (`claude`) gets a checkout of the range's
+head, the files left out there, and reads one when its judgement needs it,
+saying so in its answer; any other is told it cannot, and the warning says its
+judgement did not see the rest ([#3016](https://github.com/JN0V/workline/issues/3016)). An input the forge or git does not give
 stops the run with the error `input <name> not read`: a wake output never
 written, a sample never drawn, a forge that lists no runs (the local forge) or does not answer its issues among them. On GitLab, `runs` is a gap: its
 pipelines are not read, and a role declaring it stops so. A
@@ -130,6 +137,8 @@ model:                          # what kind of thinking, never a model name
     #   its own instruction facet, read in place of instruction.md, and the
     #   few intentions its agent answers with; any other it answers is
     #   dropped, said. What pre falls back on keeps the role's intentions.
+    #   policy: tasks/kind-policy.md, its own rules, read in place of
+    #   policy.md; one named and missing stops the run.
 
 inputs: []                      # what the shared pre reads for the agent: target,
                                 # commits, runs, issues, wake, sample
@@ -259,7 +268,7 @@ or reused on its own. The engine assembles them in a fixed order:
 | `instruction.md` | the task, in a few lines; a kind of task may name its own (`model.tasks.<kind>.instruction`) | yes |
 | output contract | the schema of `out/intentions.yaml`, restricted to the role's `intentions` | generated |
 | the task | `in/task.md`, then the skills `pre` named, then a refused answer's feedback | written by `pre` |
-| `policy.md` | the rules it must follow | no |
+| `policy.md` | the rules it must follow; a kind of task may name its own (`model.tasks.<kind>.policy`) | no |
 
 A role may keep its facets, and its `knowledge/`, `lenses/`, `tasks/` and
 `skills/` folders, under a `prompts/` folder. A role that has one is read

@@ -64,7 +64,7 @@ func TestGatesShown(t *testing.T) {
 		"- **`vet`** did not pass",
 		"- **`errcheck`**, 4 new: `a.go:1`, `a.go:2`, `a.go:3`, …. Error return value of `os.Remove` is not checked @\u200bsomeone &lt;b&gt;",
 		"- **`rule09`**, 1 new: `b.go:9`",
-		"- 4 more rules, 4 findings, not listed here: the reviewer's `findings-max` (10)",
+		"- 4 more rules, 4 findings, not listed here: the reviewer's `findings-weigh-at` (10); the gates job's summary lists them all",
 		"the check [workline gates](https://github.com/o/r/runs/7)",
 	} {
 		if !strings.Contains(c, want) {
@@ -104,7 +104,35 @@ func TestGatesShownCapped(t *testing.T) {
 		found = append(found, gate.Finding{Check: "lint", Rule: "errcheck", Level: "error", Path: "a.go", Line: i + 1})
 	}
 	g := Gates(gatesRun([]gate.CheckCount{{ID: "lint", Output: "sarif", New: len(found)}}, found), "abc1234")
-	if len(g.Notes) != maxAnnotations || g.Left != 7 || !strings.Contains(g.Summary(), "7 more are not written here") {
+	if len(g.Notes) != maxAnnotations || g.Left != 7 || !strings.Contains(g.Summary(), "7 more are not written here: "+gatesListAll) {
 		t.Errorf("%d notes, %d left; summary %q", len(g.Notes), g.Left, g.Summary())
+	}
+}
+
+// A display list says where the rest is
+// Given a gate whose new findings pass the annotations a check takes and
+// the rules the comment lists,
+// When the gates job writes its summary,
+// Then it lists each new finding, those the check and the comment leave
+// out too, where they point.
+func TestGatesSummaryListsWhatTheyLeaveOut(t *testing.T) {
+	var found []gate.Finding
+	for i := range maxAnnotations + 2 {
+		found = append(found, gate.Finding{Check: "lint", Tool: "golangci-lint", Rule: fmt.Sprintf("rule%03d", i), Level: "error", Path: "a.go", Line: i + 1, Message: "fix\nme"})
+	}
+	r := gatesRun([]gate.CheckCount{{ID: "lint", Output: "sarif", New: len(found)}}, found,
+		verdict.Finding{Rule: "over-threshold", Level: verdict.Block, Message: "lint: 502 new error findings, at most 0 allowed: a.go:1, …"})
+	g := Gates(r, "abc1234")
+	if g.Left != 2 || !strings.Contains(g.Comment("https://github.com/o/r/runs/7", 1), gatesListAll) {
+		t.Fatalf("%d left; comment points elsewhere", g.Left)
+	}
+	sum := LineSummary("route merge-request", r).Markdown()
+	for _, i := range []int{1, 2, maxAnnotations + 2} {
+		if want := fmt.Sprintf("  - new, `lint/rule%03d (golangci-lint)` `a.go:%d` (error): fix me\n", i-1, i); !strings.Contains(sum, want) {
+			t.Errorf("the summary lacks %q", want)
+		}
+	}
+	if n := strings.Count(sum, "  - new, "); n != len(found) {
+		t.Errorf("the summary lists %d of %d new findings", n, len(found))
 	}
 }

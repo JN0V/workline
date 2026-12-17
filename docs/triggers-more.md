@@ -31,7 +31,7 @@ Before your release tool tags; a non-zero exit holds it.
   --forge gitlab` (token, no agent), `user.name` and `user.email` set
   first, as for `apply`. It closes the tester's Draft of a closed
   issue, and takes the states' labels off closed issues. With `merge:`, it runs
-  the [merge policy](merge-policy.md): after each proposing job too, given the
+  the [merge policy](engine/merge-policy.md): after each proposing job too, given the
   head's verdict `route --verdict` wrote (`--verdict <file>`).
 
 ## Weekly sample

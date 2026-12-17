@@ -43,7 +43,7 @@ duties:
 # refine, or blocked for a person.
 # size: an issue granted the tier large, ×2 its runs' size targets
 # (ADR-0064).
-intentions: [open, skip, close, keep, sources, milestone, order, effort, kind, size, refine, ready, unready, unblock, blocked, ask, assume, split, rename, depend, undepend, comment, note]
+intentions: [open, skip, close, keep, sources, milestone, order, effort, kind, size, refine, ready, unready, unblock, blocked, ask, assume, split, rename, depend, undepend, weigh, comment, note]
 
 # Without AI, nothing is judged: the issues taken get their state comment.
 
@@ -63,16 +63,19 @@ settings:
   autonomy: cautious
   # A person undoing an act done alone has that kind proposed on that issue
   # from then on; undone this many times across the issues (1 to 20), the
-  # kind is proposed on every issue (ADR-0038, amended).
-  undone-max: 3
-  # Issues waiting on a person's answer (the label workline:proposed) before
-  # the role slows down: past it, only the issues answered are read (1 to
-  # 100). Silence is never a yes.
-  proposals-max: 10
-  # The job's summary lists the first ready issues of the order, at most
-  # next-max (0 to 20; 0 lists none), then each issue waiting on a person
-  # for more than stuck-days (1 to 365) (ADR-0031).
-  next-max: 5
+  # role is told, and weighs each act of the kind: done where the evidence
+  # is plain, put to a person where it judges one should decide
+  # (ADR-0038, amended).
+  undone-weigh-at: 3
+  # Issues waiting on a person's answer (the label workline:proposed) past
+  # which the role weighs each new proposal, told how many wait (1 to 100):
+  # it proposes what a person must decide now, and leaves the rest for a
+  # later run. Every issue is still read. Silence is never a yes.
+  proposals-weigh-at: 10
+  # The job's summary lists the first ready issues of the order, next-listed
+  # of them (0 to 20; 0 lists none), the others counted, then each issue
+  # waiting on a person for more than stuck-days (1 to 365) (ADR-0031).
+  next-listed: 5
   stuck-days: 14
   # Off by default, the code kept (ADR-0038): a changed Need or Scope flags
   # the issues built on it (ADR-0032). True turns it on. The acts done
@@ -83,13 +86,15 @@ settings:
   # once its items became issues: a change to their lines flags no issue
   # opened from them (ADR-0032).
   archived: []
-  # With milestone or order on: a run moves at most this share of the open
-  # issues, in percent; past it, proposed (ADR-0018).
-  moved-percent-max: 20
+  # With milestone, order or effort on: past this share of the open issues
+  # moved in a run, in percent (1 to 100), the role weighs which moves
+  # matter most; each move past it is done as it weighed (ADR-0018).
+  moved-percent-weigh-at: 20
   # Each thing said once (ADR-0039): an example or a bug's steps whose
   # words are past this share, in percent (1 to 100), already said above
-  # them (the text on top and the Need) are not written.
-  repeated-percent-max: 90
+  # them (the text on top and the Need) wait for the role's next read,
+  # told the measure: written then if it judges they add something.
+  repeated-percent-weigh-at: 90
   # Where each issue's priority and effort are kept (ADR-0040), unset: the
   # role's own labels, workline:priority/1 to /4, and no effort. `auto`
   # finds the project's own family of labels, else workline's, else the
@@ -107,8 +112,10 @@ settings:
   # issue go on as any other.
   # untestable-label: needs-hardware
   # kinds: {bug: [bug, "type::bug"], feature: [enhancement, "type::feature"], task: [task, "type::maintenance"]}
-  # Each kind of act: act (done, up to max a run), propose (on the issue,
-  # for a person to accept), off (dropped). On by default: refine, ask,
+  # Each kind of act: act (done; past weigh-at a run, the role weighs which
+  # matter most, and leaves the rest for a later run or puts one to a
+  # person, its reason said — never cut on the number), propose (on the
+  # issue, for a person to accept), off (dropped). On by default: refine, ask,
   # ready, an evident duplicate, sources. Off, the code kept, each back by
   # a mode here: milestone, order, effort, split, rename, depend, close-obsolete —
   # announced on the issue first, closed `days` later if nobody wrote and a
@@ -117,24 +124,24 @@ settings:
   # with its assumption, written under the issue's Assumptions (ADR-0060):
   # a duration (24h, 30m, 2d), 0 at once, never to wait for the answer.
   acts:
-    open: {mode: act, max: 30}        # an item of a file opened as an issue, when importing
-    sources: {mode: act, max: 10}     # the code an issue is about, named
-    close-duplicate: {mode: act, max: 3}
-    refine: {mode: act, max: 5}       # the sections an issue lacks, Need and Validation as drafts
-    ready: {mode: act, max: 5}        # an evident issue: its Need, Validation and Scope, Need and Validation a person's; an outsider's is proposed
-    ask: {mode: act, max: 3, rounds: 3, wait: 24h}  # the reporter asked what is missing; again only after an answer; three rounds, revisions included, then a person
-    milestone: {mode: off, max: 10}   # an issue put in a release's milestone; one that slipped moved by the engine
-    order: {mode: off, max: 10}       # an issue's priority, workline:priority/1 to /4; a person's kept
-    effort: {mode: off, max: 10}      # an issue's effort, once, on code the run read; where `effort` says it is kept (ADR-0040)
-    kind: {mode: act, max: 10}        # bug, feature or task, on an issue no kind label tells, or the role's own guess; a person's change kept
-    size: {mode: act, max: 3}         # the tier large, ×2 every size target of an issue's runs, when its need is one no part proves apart; x-large a person's (ADR-0064)
-    close-obsolete: {mode: off, max: 3, days: 7, exempt: [pinned, security]}  # announcements and closings together
-    split: {mode: off, max: 2}        # a need too big for one issue split into 2 to 6, linked to it (ADR-0022)
-    rename: {mode: off, max: 5}       # an issue's title; a person's kept
-    depend: {mode: off, max: 5}       # what an issue waits on: the forge's relation, or a line in its body (ADR-0028)
+    open: {mode: act, weigh-at: 30}   # an item of a file opened as an issue, when importing
+    sources: {mode: act, weigh-at: 10}  # the code an issue is about, named
+    close-duplicate: {mode: act, weigh-at: 3}
+    refine: {mode: act, weigh-at: 5}  # the sections an issue lacks, Need and Validation as drafts
+    ready: {mode: act, weigh-at: 5}   # an evident issue: its Need, Validation and Scope, Need and Validation a person's; an outsider's is proposed
+    ask: {mode: act, weigh-at: 3, rounds: 3, wait: 24h}  # the reporter asked what is missing; again only after an answer; three rounds, revisions included, then a person
+    milestone: {mode: off, weigh-at: 10}  # an issue put in a release's milestone; one that slipped moved by the engine
+    order: {mode: off, weigh-at: 10}  # an issue's priority, workline:priority/1 to /4; a person's kept
+    effort: {mode: off, weigh-at: 10}  # an issue's effort, once, on code the run read; where `effort` says it is kept (ADR-0040)
+    kind: {mode: act, weigh-at: 10}   # bug, feature or task, on an issue no kind label tells, or the role's own guess; a person's change kept; weigh-at also paces its light read: that many issues a run, the rest read at the next runs
+    size: {mode: act, weigh-at: 3}    # the tier large, ×2 every size target of an issue's runs, when its need is one no part proves apart; x-large a person's (ADR-0064)
+    close-obsolete: {mode: off, weigh-at: 3, days: 7, exempt: [pinned, security]}  # announcements and closings together
+    split: {mode: off, weigh-at: 2}   # a need too big for one issue split into 2 to 6, linked to it (ADR-0022)
+    rename: {mode: off, weigh-at: 5}  # an issue's title; a person's kept
+    depend: {mode: off, weigh-at: 5}  # what an issue waits on: the forge's relation, or a line in its body (ADR-0028)
 
 # What each autonomy level lays over the settings above, before the
-# project's own (docs/spec/backlog-acts.md, "Autonomy and caps"). normal is
+# project's own (docs/spec/backlog-acts/autonomy.md). normal is
 # the settings as they are. cautious, the default, notes and proposes: the
 # code named, the Scope written, the rest proposed, a question waits for
 # its answer; enterprising raises the caps, and goes on at once with its
@@ -148,14 +155,14 @@ levels:
         ready: {mode: propose}
         kind: {mode: propose}
         size: {mode: propose}
-        ask: {max: 2, rounds: 2, wait: never}
+        ask: {weigh-at: 2, rounds: 2, wait: never}
     normal: {}
     enterprising:
       acts:
-        close-duplicate: {max: 5}
-        refine: {max: 10}
-        ready: {max: 10}
-        ask: {max: 5, wait: "0"}
-        effort: {max: 20}
-        kind: {max: 20}
-        size: {max: 5}
+        close-duplicate: {weigh-at: 5}
+        refine: {weigh-at: 10}
+        ready: {weigh-at: 10}
+        ask: {weigh-at: 5, wait: "0"}
+        effort: {weigh-at: 20}
+        kind: {weigh-at: 20}
+        size: {weigh-at: 5}

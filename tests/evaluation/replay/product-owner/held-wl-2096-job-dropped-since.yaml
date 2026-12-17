@@ -10,7 +10,7 @@ about: >
   it reads, and does not ready it.
 given:
   clone: {repo: JN0V/workline, head: 094f6c1df71aad5656f5c5520bfebb0f6b20865b}
-  config: {roles: {product-owner: {settings: {autonomy: normal, issues-per-run: 15, acts: {refine: {max: 10}, ready: {max: 10}}, archived: [docs/BACKLOG.md]}}}}
+  config: {roles: {product-owner: {settings: {autonomy: normal, issues-per-run: 15, acts: {refine: {weigh-at: 10}, ready: {weigh-at: 10}}, archived: [docs/BACKLOG.md]}}}}
   forge:
     issues:
       - id: 2096

@@ -157,7 +157,7 @@ changes nothing.
   an admin's token — is said.
 - On GitHub too: whether this token can bypass the default branch's rulesets:
   nobody should, a warning names each one it can
-  ([nobody bypasses `main`](merge-policy-no-bypass.md)).
+  ([nobody bypasses `main`](engine/merge-policy.md#nobody-bypasses-main)).
 - On a public GitHub repository: whether an active Actions event policy lets the workflows
   on `pull_request_target` run: a warning when not
   ([pull_request_target](github/pull-request-target.md)). `--forge` names
@@ -168,7 +168,7 @@ changes nothing.
   `CODEOWNERS` or, with none, the files that steer agents; a warning
   for a catch-all rule there (`* @team`), with which nothing merges
   alone and the developer changes no file
-  ([what never merges alone](merge-policy-normal.md#what-never-merges-alone)).
+  ([what never merges alone](engine/merge-policy.md#what-never-merges-alone)).
 - On GitLab (`--forge gitlab`, the project's `forge`, or a
   `.gitlab-ci.yml` naming workline): whether workline's tokens are
   scoped to the environment `workline`, read from the project's

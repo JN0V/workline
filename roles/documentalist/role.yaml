@@ -73,16 +73,13 @@ settings:
     - {from: "docs/tech/**", to: "docs/product/**", when: schedule}
   # Sizes are indicators, not limits; the key keeps its name, `budgets`,
   # which a project's config sets. Past one, the page or the set is asked
-  # what its reader needs, and the answer is a judgement: leave it (say
-  # why), cut, delete, regroup, or split for a reader's reason. Today the
-  # finding asks the question, but gardening proposes a split only, and
-  # refuses one that leaves the page past its size or a part under
-  # `page-words`: planned before 1.0, a size task with the five answers
-  # replaces the split and its refusals.
+  # what its reader needs, and the answer is a judgement: when gardening,
+  # the agent leaves it (saying why), cuts, deletes, regroups, or splits
+  # it for a reader's reason (task `split`); no size refuses an answer.
   budgets:
     doc-lines: 200                   # a page seems too big
     section-words: 400               # a section seems too big
-    page-words: 80                   # a page seems too small; today a split leaving a part under it is refused
+    page-words: 80                   # a page seems too small: a part a split leaves under it is weighed, never refused
     folder-lines: 2000               # a folder's pages seem too many together
     root-agent-file-lines: 200       # AGENTS.md / CLAUDE.md seem to hold what they could route to
   freshness:                         # on schedule: a doc confirmed longer ago is stale
@@ -108,8 +105,10 @@ settings:
     references: []
     # With an agent, last in a gardening run, it reads the pages these checks
     # flagged — what a reader would miss or skip — and proposes a patch on a
-    # merge request (#256): at most this many pages a run, within one task;
-    # a page is not read again until it changes. 0: no page is read.
+    # merge request (#256): at most this many pages a run, within one task,
+    # a guard on what one merge request asks a person to review; the pages
+    # left are said read in a later run. A page is not read again until it
+    # changes. 0: no page is read.
     agent-pages: 4
   duplicates:
     min-words: 40                    # shorter repeats are not worth merging
@@ -150,8 +149,8 @@ settings:
   # The docs' language, whose glue and fact words the removal rule reads
   # (docs/judge.md): en or fr. Unset, each doc's own, told by its frequent words.
   language: ""
-  max-open-merge-requests: 5         # backpressure: with --open-merge-request, no gardening while this many wait
-  ai-max-calls: 10                   # suspect docs per call; the rest wait for the next round
+  max-open-merge-requests: 5         # a guard against a flood of merge requests: with --open-merge-request, no gardening while this many wait, said
+  ai-max-calls: 10                   # suspect docs per call, a guard on one call's size; the rest go to the run's next round, said
   # Tokens one run may spend, all calls together (in, cache included, and
   # out); past it the agent is asked nothing more and the rest waits. 0: no
   # cap. A doc judged whole cost 13k to 26k on DomoticsCore; 16 parts, more:
@@ -174,8 +173,9 @@ settings:
   # gardening (#458): a merge request, the push or the release leaves such a
   # doc for the next gardening. Turned off, such a doc goes to a person.
   judge-in-parts: true
-  # Parts asked in one run; the other docs wait for the next round. A doc
-  # needing more is asked first, alone, in all its parts.
+  # Parts asked in one run, a guard on a run's calls; the other docs wait
+  # for the next round, said. A doc needing more is asked first, alone, in
+  # all its parts.
   parts-max-per-run: 16
   # A doc judged in parts whose parts found nothing wrong, and quote each
   # word of every line stating something in a support from the code: its

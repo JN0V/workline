@@ -268,3 +268,29 @@ func TestDoctorWarnsWhenAPolicyDeniesPullRequestTarget(t *testing.T) {
     t.Errorf("a policy that only denies pull_request_target: want a Warn and no OK, got %d OK, %d Warn: %+v", oks, warns, r.Checks)
   }
 }
+
+// Person told before: Given a public repository whose policy naming
+// pull_request_target is on the second page of its Actions policies, When
+// the person runs `workline doctor`, Then every page is read and the
+// event is reported allowed (OK).
+func TestDoctorReadsEveryPageOfThePolicies(t *testing.T) {
+  isolate(t)
+  repo := eventPolicyRepo(t)
+  other := `{"total_count":2,"policies":[{"name":"other","enforcement":"active",` +
+    `"conditions":{"workflow_path":{"include":[".github/workflows/other.yml"]}},"rules":[]}]}`
+  allow := `{"total_count":2,"policies":[{"name":"allow-events","enforcement":"active",` +
+    `"conditions":{"workflow_path":{"include":[".github/workflows/workline-bounds.yml"]}},` +
+    `"rules":[{"type":"restrict_action_events","parameters":{"allowed_events":["pull_request_target"]}}]}]}`
+  fakeGh(t, "case \"$*\" in\n*--paginate*actions/policies*) echo '"+other+"'; echo '"+allow+"' ;;\n"+
+    "*actions/policies*) echo '"+other+"' ;;\n"+
+    "*rules/branches*|*rulesets*|*default_branch*) exit 1 ;;\n"+
+    "*) echo '{\"visibility\":\"public\",\"private\":false}' ;;\nesac\n")
+
+  r := Run(Options{Repo: repo, RolesDir: rolesDir, Engine: "v0.71.0"})
+  for _, c := range r.Checks {
+    if strings.Contains(c.Message, "pull_request_target") && c.Level == OK {
+      return
+    }
+  }
+  t.Errorf("no OK check says the policy on the second page allows pull_request_target: %+v", r.Checks)
+}

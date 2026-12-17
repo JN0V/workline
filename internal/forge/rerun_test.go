@@ -326,6 +326,11 @@ esac
 	if !strings.Contains(sent, `.jobs[] | select(.conclusion == "failure") | .id`) {
 		t.Errorf("calls %q: the failed jobs not read", sent)
 	}
+	for _, c := range callsIn(t, calls) {
+		if (strings.Contains(c, "/jobs?") || strings.Contains(c, "/annotations")) && !strings.Contains(c, "--paginate") {
+			t.Errorf("call %q: a list read without every page", c)
+		}
+	}
 }
 
 // GitLab: the log (trace) of each of the pipeline's failed line jobs,

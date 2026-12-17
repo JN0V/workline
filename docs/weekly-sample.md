@@ -1,7 +1,7 @@
 ---
 sources:
   - roles/auditor/code/sample.go#OneIn
-  - roles/auditor/code/count.go#defectsMax
+  - roles/auditor/code/count.go#openDefects
   - internal/line/issue/docmark/docmark.go#SampleTokens
   - defaults/ci/github/workline-sample.yml
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:sample:read
@@ -79,7 +79,7 @@ roles:
 - **A `checked` found false** labels it `documentalist-step-0` and opens a
   merge request putting it back, for you to review.
 - **A true finding the judge dropped**, still in the code, is opened as an
-  issue, `needs-triage`, three a week at most.
+  issue, `needs-triage`, each one.
 - **The product owner's acts**: each one a person undid is said, and the
   level its acts done alone suggest, never set
   ([ADR-0033](adr/0033-the-weekly-sample-draws-the-product-owners-acts.md)).

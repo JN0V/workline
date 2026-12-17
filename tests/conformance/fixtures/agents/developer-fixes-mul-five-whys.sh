@@ -2,7 +2,7 @@
 # A cmd: developer in a review round: fixes #3's mul in lib.sh, says what
 # it did, and, when the prompt gives the shared five whys skill after the
 # task, the analysis as its own note; WHYS=six, one of six whys, past
-# the skill's five.
+# the skill's five; WHYS=none, none, its note saying why.
 prompt=$(cat)
 cat <<'YAML'
 - patch:
@@ -14,6 +14,7 @@ cat <<'YAML'
 YAML
 case "$prompt" in
 *"# Skill: five-whys"*)
+	[ "${WHYS:-}" != none ] || { echo '- note: "No five whys: the cause is plain, the operator copied from add; the earlier rounds fixed the call, not mul."'; exit 0; }
 	[ "${WHYS:-}" != six ] || { cat <<'YAML'
 - note: |
     Five whys

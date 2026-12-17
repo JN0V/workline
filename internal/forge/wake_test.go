@@ -45,6 +45,24 @@ func TestGitHubCloses(t *testing.T) {
 	}
 }
 
+// A pull request closing more issues than the call's page has them all
+// read on its own, gh following the pages; an issue with more labels
+// than a page has its labels read, every page: none past a page lost.
+func TestGitHubClosesPastAPage(t *testing.T) {
+	batch := `{"data":{"repository":{"nameWithOwner":"o/r",` +
+		`"p10":{"closingIssuesReferences":{"pageInfo":{"hasNextPage":true,"endCursor":"c"},"nodes":[{"number":1,"state":"OPEN","repository":{"nameWithOwner":"o/r"},"labels":{"pageInfo":{"hasNextPage":false},"nodes":[]}}]}}}}}`
+	pages := `{"data":{"repository":{"pullRequest":{"closingIssuesReferences":{"pageInfo":{"hasNextPage":true,"endCursor":"c"},"nodes":[{"number":1,"state":"OPEN","repository":{"nameWithOwner":"o/r"},"labels":{"pageInfo":{"hasNextPage":false},"nodes":[]}}]}}}}}` + "\n" +
+		`{"data":{"repository":{"pullRequest":{"closingIssuesReferences":{"pageInfo":{"hasNextPage":false},"nodes":[{"number":21,"state":"OPEN","repository":{"nameWithOwner":"o/r"},"labels":{"pageInfo":{"hasNextPage":true},"nodes":[{"name":"a"}]}}]}}}}}`
+	log := ghStub(t, "*--paginate*graphql*|*graphql*--paginate*) echo '"+pages+"' ;;\n"+
+		"*graphql*) echo '"+batch+"' ;;\n"+
+		"*issues/21/labels*) printf 'a\\nb\\nstep-back\\n' ;;\n")
+	got, err := (&github{repo: t.TempDir()}).Closes([]int{10})
+	calls, _ := os.ReadFile(log)
+	if err != nil || len(got[10]) != 2 || got[10][0].ID != 1 || got[10][1].ID != 21 || strings.Join(got[10][1].Labels, ",") != "a,b,step-back" {
+		t.Errorf("%+v, %v; want #1 and #21, #21 with its three labels; calls:\n%s", got, err, calls)
+	}
+}
+
 // The cord is read in one listing, pull requests told from issues.
 func TestGitHubLabelled(t *testing.T) {
 	ghStub(t, "*labels=step-back*) printf '%s\\n%s\\n' '{\"id\":7,\"pr\":false}' '{\"id\":9,\"pr\":true}' ;;\n")

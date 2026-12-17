@@ -11,7 +11,7 @@ run: {role: product-owner, event: schedule, ai: none}
 expect:
   agent-calls: 0
   findings: [{rule: undone, where: "#9", message: "#9 renamed back to \"bug\" by a person; the role had set \"The CSV export drops the last row\""}]
-  no-findings: [{rule: demoted, where: ""}]
+  no-findings: [{rule: undone-past, where: ""}]
   forge:
     issues:
       - {id: 9, comment-contains: ["undone:", "act: rename", "act: order\n      was: \"0\"\n      set: \"1\""]}

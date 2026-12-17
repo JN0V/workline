@@ -276,7 +276,7 @@ func prove(repo, base string, s Settings) proven {
 			out, _ := gitcmd.Output(repo, append([]string{"--literal-pathspecs", "diff", "--no-color", "-U0", ch.base, ch.head, "--"}, ch.other...)...)
 			return changedLines(out)
 		}),
-		test: testFiles(repo, ch.head), tests: ch.tests}
+		test: testFiles(repo, ch.head), at: ch.head, tests: ch.tests}
 	var dbt *doubt
 	if len(errs) > 0 && !reader.fast(errs) {
 		dbt = &doubt{Facts: reader.facts(errs, unrooted(redRun.output, redRun.roots), s.BuildErrors), Base: ch.base}
@@ -1036,6 +1036,16 @@ const (
 	quoteLine = 300
 	quoteMax  = 2000
 )
+
+// clipRest is clipRunes for a judge's material, an indicator: a cut
+// says read, the command that gives the text whole, and that the judge
+// cannot run it.
+func clipRest(s string, max int, read string) string {
+	if utf8.RuneCountInString(s) <= max {
+		return s
+	}
+	return clipRunes(s, max) + fmt.Sprintf("\n(cut: `%s` reads it whole; you cannot read it here: if your judgement needs the rest, say so in your answer)", read)
+}
 
 // clipRunes is s cut at max runes, an ellipsis saying so.
 func clipRunes(s string, max int) string {

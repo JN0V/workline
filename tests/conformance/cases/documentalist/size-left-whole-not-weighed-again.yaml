@@ -1,0 +1,19 @@
+case: documentalist/size-left-whole-not-weighed-again
+about: "When gardening, a doc past its size whose header records it was left whole as it is now (`weighed:`, a hash of its body) is not weighed again until it changes, said on its finding: the next doc past its size is weighed, here docs/aaa.md, though docs/zzz.md is further past."
+given:
+  repo: documented
+  setup:
+    - |
+      for d in aaa:21 zzz:29; do f=docs/${d%%:*}.md; printf '# A page\n' > $f; for i in $(seq 1 ${d##*:}); do echo "Line $i."; done >> $f; done
+      { printf '<!-- workline\nweighed: %s\n-->\n' "$(sha256sum < docs/zzz.md | cut -c1-12)"; cat docs/zzz.md; } > zzz.md && mv zzz.md docs/zzz.md
+      git add docs && git commit -qm 'docs: two long pages, one left whole'
+  config: {roles: {documentalist: {settings: {freshness: {stale-after-days: 100000}, budgets: {doc-lines: 20, section-words: 1000, folder-lines: 1000, root-agent-file-lines: 1000}}}}}
+run: {role: documentalist, event: schedule, ai: 'cmd:p=$(cat); case "$p" in *"Kind: split"*) echo "$p" | grep -q "^docs/aaa.md seems too big for its reader" || exit 1;; esac; echo "[]"'}
+expect:
+  status: pass
+  calls: [{task: split}]
+  findings:
+    - {rule: doc-too-long, where: docs/aaa.md, message: "the agent gave no reason"}
+    - {rule: doc-too-long, where: docs/zzz.md, message: "not weighed again until it changes"}
+  no-findings:
+    - {rule: agent-unavailable}

@@ -23,6 +23,7 @@
 #	*-no-label	roles/product-owner/code/acts/order_acts.go
 #	*-parent	roles/product-owner/code/acts/order_acts.go
 #	*-changed	roles/product-owner/code/backlog.go
+#	weighed-*	roles/product-owner/code/acts/decide.go
 base-red	cmd	cmd/workline/apply.go
 main-issue	cmd	cmd/workline/apply.go
 release-dry-run	cmd	cmd/workline/apply.go
@@ -89,7 +90,7 @@ assume-undated	product-owner	roles/product-owner/code/acts/assume.go
 assume-waits	product-owner	roles/product-owner/code/acts/assume.go
 assumed-already	product-owner	roles/product-owner/code/acts/assume.go
 no-state	product-owner	roles/product-owner/code/acts/assume.go
-act-cap	product-owner	roles/product-owner/code/acts/decide.go
+act-past	product-owner	roles/product-owner/code/acts/decide.go
 already-asked	product-owner	roles/product-owner/code/acts/ask.go
 already-open	product-owner	roles/product-owner/code/acts/decide.go
 already-proposed	product-owner	roles/product-owner/code/acts/ask.go
@@ -102,7 +103,7 @@ bug-tests-first	product-owner	roles/product-owner/code/acts/split.go
 bug-tests-unread	product-owner	roles/product-owner/code/acts/split.go
 close-beside-refine	product-owner	roles/product-owner/code/acts/decide.go
 close-reason	product-owner	roles/product-owner/code/acts/decide.go
-demoted	product-owner	roles/product-owner/code/acts/decide.go
+left-for-later	product-owner	roles/product-owner/code/acts/decide.go
 description-kept	product-owner	roles/product-owner/code/acts/decide.go
 developing	product-owner	roles/product-owner/code/acts/refine.go
 done	product-owner	roles/product-owner/code/acts/decide.go
@@ -116,7 +117,7 @@ effort-unread	product-owner	roles/product-owner/code/acts/decide.go
 exempt	product-owner	roles/product-owner/code/acts/obsolete.go
 kind-missing	product-owner	roles/product-owner/code/acts/decide.go
 milestone-title	product-owner	roles/product-owner/code/acts/decide.go
-moved-cap	product-owner	roles/product-owner/code/acts/decide.go
+moved-past	product-owner	roles/product-owner/code/acts/decide.go
 need-changed	product-owner	roles/product-owner/code/acts/decide.go
 needs-code	product-owner	roles/product-owner/code/acts/decide.go
 no-issue	product-owner	roles/product-owner/code/acts/decide.go
@@ -175,12 +176,14 @@ split-size	product-owner	roles/product-owner/code/acts/split.go
 split-title	product-owner	roles/product-owner/code/acts/split.go
 state-broken	product-owner	roles/product-owner/code/acts/decide.go
 title-kept	product-owner	roles/product-owner/code/acts/decide.go
+to-person	product-owner	roles/product-owner/code/acts/decide.go
 title-same	product-owner	roles/product-owner/code/acts/split.go
 sources-cut	product-owner	roles/product-owner/code/acts/refine.go
 too-big-ready-dropped	product-owner	roles/product-owner/code/acts/refine.go
 too-big-unasked	product-owner	roles/product-owner/code/acts/split.go
 undone	product-owner	roles/product-owner/code/acts/decide.go
 undone-here	product-owner	roles/product-owner/code/acts/decide.go
+undone-past	product-owner	roles/product-owner/code/acts/decide.go
 unready-not-ready	product-owner	roles/product-owner/code/acts/decide.go
 urgent-set	product-owner	roles/product-owner/code/acts/decide.go
 workline-issue	product-owner	roles/product-owner/code/acts/decide.go
@@ -193,6 +196,7 @@ scope-kept	product-owner	roles/product-owner/code/acts/blocked.go
 scope-not-narrowed	product-owner	roles/product-owner/code/acts/blocked.go
 scope-not-widened	product-owner	roles/product-owner/code/acts/blocked.go
 unblock-to	product-owner	roles/product-owner/code/acts/blocked.go
+weigh-without-question	product-owner	roles/product-owner/code/acts/blocked.go
 items-omitted	product-owner	roles/product-owner/code/acts/coverage.go
 no-quote	product-owner	roles/product-owner/code/acts/coverage.go
 skip-unread	product-owner	roles/product-owner/code/acts/coverage.go
@@ -211,6 +215,7 @@ kind-unknown	product-owner	roles/product-owner/code/acts/kind.go
 no-state	product-owner	roles/product-owner/code/acts/kind.go
 answer-unwritten	product-owner	roles/product-owner/code/acts/ledger.go
 proposal-held	product-owner	roles/product-owner/code/acts/ledger.go
+proposal-past	product-owner	roles/product-owner/code/acts/ledger.go
 proposed	product-owner	roles/product-owner/code/acts/ledger.go
 level-unknown	product-owner	internal/line/issue/record/order.go
 values-where	product-owner	internal/line/issue/record/order.go
@@ -463,6 +468,7 @@ quota-rerun	engine	internal/line/states/budget.go
 no-code-spent	engine	internal/line/states/claimwait.go
 state-waits	engine	internal/line/states/claimwait.go
 state-wakes	engine	internal/line/states/claimwait.go
+claim-weighed	engine	internal/line/states/claimwait.go
 size-run-uncounted	engine	internal/line/states/countruns.go
 label-not-made	engine	internal/line/states/crossed.go
 machine-error-spent	engine	internal/line/states/crossed.go
@@ -518,6 +524,7 @@ not-reproduced	engine	internal/line/states/repro.go
 repro-answered	engine	internal/line/states/repro.go
 repro-undated	engine	internal/line/states/repro.go
 repro-waits	engine	internal/line/states/repro.go
+repro-weighed	engine	internal/line/states/repro.go
 state-blocked-quiet	engine	internal/line/states/revisit.go
 state-blocked-seen	engine	internal/line/states/revisit.go
 state-revisit	engine	internal/line/states/revisit.go
@@ -526,6 +533,7 @@ reconcile-left	engine	internal/line/states/room.go
 room-unread	engine	internal/line/states/room.go
 state-room	engine	internal/line/states/room.go
 state-unread	engine	internal/line/states/room.go
+state-wakes	engine	internal/line/states/room.go
 review-round-due	engine	internal/line/states/round.go
 round-unread	engine	internal/line/states/round.go
 state-wakes	engine	internal/line/states/round.go
@@ -537,6 +545,8 @@ stale-unchecked	engine	internal/line/states/stale.go
 stale-unknown	engine	internal/line/states/stale.go
 state-stale	engine	internal/line/states/stale.go
 state-stale-kept	engine	internal/line/states/stale.go
+state-stale-weighed	engine	internal/line/states/stale.go
+weighed-for-a-person	engine	internal/line/states/stale.go
 hops-capped	engine	internal/line/states/decide.go
 hops-judged	engine	internal/line/states/judged.go
 hops-blocked	engine	internal/line/states/judged.go
@@ -568,6 +578,7 @@ state-waits	engine	internal/line/states/decide.go
 state-wakes	engine	internal/line/states/decide.go
 state-wakes-none	engine	internal/line/states/states.go
 tests-refused	engine	internal/line/states/decide.go
+weighed-for-a-person	engine	internal/line/states/decide.go
 state-unsaid	engine	internal/line/states/testerblock.go
 state-untested	engine	internal/line/states/wip.go
 state-untested-kept	engine	internal/line/states/wip.go
@@ -786,19 +797,19 @@ checked-unread	documentalist	roles/documentalist/code/split.go
 header-not-carried	documentalist	roles/documentalist/code/split.go
 link-retargeted	documentalist	roles/documentalist/code/split.go
 not-linked	documentalist	roles/documentalist/code/split.go
-nothing-moved	documentalist	roles/documentalist/code/split.go
-page-too-small	documentalist	roles/documentalist/code/split.go
 patch-does-not-apply	documentalist	roles/documentalist/code/split.go
 patch-introduces	documentalist	roles/documentalist/code/split.go
 patch-not-diff	documentalist	roles/documentalist/code/split.go
 patch-off-task	documentalist	roles/documentalist/code/split.go
 patch-unreadable	documentalist	roles/documentalist/code/split.go
+reason-unsaid	documentalist	roles/documentalist/code/split.go
 rewritten	documentalist	roles/documentalist/code/split.go
 rule-lost	documentalist	roles/documentalist/code/split.go
 sources-not-carried	documentalist	roles/documentalist/code/split.go
 written-anew	documentalist	roles/documentalist/code/split.go
 value-left	documentalist	roles/documentalist/code/values.go
-findings-max	inspector	roles/inspector/code/inspector.go
+findings-past-weigh-at	inspector	roles/inspector/code/inspector.go
+setting-gone	inspector	roles/inspector/code/inspector.go
 gates-not-given	inspector	roles/inspector/code/inspector.go
 gates-unread	inspector	roles/inspector/code/inspector.go
 not-triaged	inspector	roles/inspector/code/inspector.go
@@ -810,6 +821,7 @@ lines-unread	product-owner	roles/product-owner/code/changes.go
 blocker-not-delivered	product-owner	roles/product-owner/code/productowner.go
 closers-unread	product-owner	roles/product-owner/code/productowner.go
 dependency-cycle	product-owner	roles/product-owner/code/productowner.go
+drafts-wait-judgement	product-owner	roles/product-owner/code/productowner.go
 estimates-stuck	product-owner	roles/product-owner/code/productowner.go
 input-cut	product-owner	roles/product-owner/code/productowner.go
 issues-cut	product-owner	roles/product-owner/code/productowner.go
@@ -817,6 +829,7 @@ judge-unavailable	product-owner	roles/product-owner/code/productowner.go
 kinds-cut	product-owner	roles/product-owner/code/productowner.go
 left-to-a-person	product-owner	roles/product-owner/code/productowner.go
 need-changed	product-owner	roles/product-owner/code/productowner.go
+next-more	product-owner	roles/product-owner/code/productowner.go
 next-ready	product-owner	roles/product-owner/code/productowner.go
 next-unestimated	product-owner	roles/product-owner/code/productowner.go
 no-forge	product-owner	roles/product-owner/code/productowner.go
@@ -827,6 +840,7 @@ proposal-unread	product-owner	roles/product-owner/code/productowner.go
 proposals-waiting	product-owner	roles/product-owner/code/productowner.go
 ready-left-open	product-owner	roles/product-owner/code/productowner.go
 setting-gone	product-owner	roles/product-owner/code/productowner.go
+setting-renamed	product-owner	roles/product-owner/code/productowner.go
 state-broken	product-owner	roles/product-owner/code/productowner.go
 stuck	product-owner	roles/product-owner/code/productowner.go
 stuck-unknown	product-owner	roles/product-owner/code/productowner.go
@@ -845,19 +859,20 @@ every-lens-not-whole	reviewer	roles/reviewer/code/reviewer.go
 finding-judged-no	reviewer	roles/reviewer/code/reviewer.go
 finding-lens-unnamed	reviewer	roles/reviewer/code/reviewer.go
 finding-unfounded	reviewer	roles/reviewer/code/reviewer.go
-findings-capped	reviewer	roles/reviewer/code/reviewer.go
 input-cut	reviewer	roles/reviewer/code/reviewer.go
 lens-failed	reviewer	roles/reviewer/code/reviewer.go
 line-changed	reviewer	roles/reviewer/code/reviewer.go
 merge-request-unread	reviewer	roles/reviewer/code/reviewer.go
 not-reviewed	reviewer	roles/reviewer/code/reviewer.go
 patch-ids-unread	reviewer	roles/reviewer/code/reviewer.go
-questions-capped	reviewer	roles/reviewer/code/reviewer.go
 record-not-written	reviewer	roles/reviewer/code/reviewer.go
 record-unread	reviewer	roles/reviewer/code/reviewer.go
 review-not-whole	reviewer	roles/reviewer/code/reviewer.go
 setting-gone	reviewer	roles/reviewer/code/reviewer.go
 setting-invalid	reviewer	roles/reviewer/code/reviewer.go
+findings-past-weigh-at	reviewer	roles/reviewer/code/reviewer.go
+lens-left	reviewer	roles/reviewer/code/reviewer.go
+questions-past-weigh-at	reviewer	roles/reviewer/code/reviewer.go
 internal-code	reviewer	roles/reviewer/code/rules.go
 input-cut	reviewer	roles/reviewer/code/spec.go
 not-reviewed	reviewer	roles/reviewer/code/spec.go
@@ -993,3 +1008,10 @@ state-moved	tester	roles/tester/code/write.go
 test-line-changed	tester	roles/tester/code/write.go
 tests-lint	tester	roles/tester/code/write.go
 tests-lint-gate-not-run	tester	roles/tester/code/write.go
+state-weigh	engine	internal/line/states/weigh.go
+state-retry	engine	internal/line/states/weigh.go
+state-waits	engine	internal/line/states/weigh.go
+state-weighed	engine	internal/line/states/weigh.go
+weigh-unanswered	engine	internal/line/states/weigh.go
+weigh-unasked	engine	internal/line/states/weigh.go
+weigh-failed	engine	internal/line/states/weigh.go

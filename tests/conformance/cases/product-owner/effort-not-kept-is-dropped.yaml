@@ -5,7 +5,7 @@ given:
   config:
     roles:
       product-owner:
-        settings: {moved-percent-max: 100, priority: auto, acts: {order: {mode: act}, effort: {mode: act}}}
+        settings: {moved-percent-weigh-at: 100, priority: auto, acts: {order: {mode: act}, effort: {mode: act}}}
   forge:
     issues:
       - {id: 9, title: "Rows lost", body: "Some rows are lost.\n\n## Scope\n\nsrc/export/csv.go", labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}

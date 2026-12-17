@@ -1,0 +1,12 @@
+case: setup/doctor-language-names-every-tool
+about: "A repository holding Python and the configs of four linters, none of them run: doctor's note names each of the four, in order, never the first three alone with the rest dropped, for the note is the only place doctor names them."
+given:
+  repo: basic
+  env: {WORKLINE_AI: none}
+  setup:
+    - "printf 'print(1)\\n' > a.py && touch .flake8 .pylintrc ruff.toml sourcery.yaml && git add -A && git commit -qm 'build: python and its linters configs'"
+run: {doctor: true}
+expect:
+  status: pass
+  findings:
+    - {rule: language-gaps, where: python, level: warn, message: "lint by nothing: flake8 7.3.0 (configured in .flake8), pylint 4.0.2 (configured in .pylintrc), ruff 0.14.3 (configured in ruff.toml), sourcery 1.40.0 (configured in sourcery.yaml)"}

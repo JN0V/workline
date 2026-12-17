@@ -53,7 +53,7 @@ the findings a change adds go, and how
     fifty a call, 500 at most, the rest counted;
   - one summary comment (`<!-- workline:sticky=gates/summary -->`),
     edited on each push: a row per check, a line per rule with its first
-    three places, as many rules as the reviewer's `findings-max`. On
+    three places, as many rules as the reviewer's `findings-weigh-at`. On
     the developer's pull request, it wakes a review round, which asks
     each line ([the review loop](../../roles/developer/docs/review-loop.md#a-round)).
 - **Never code scanning** on a merge request: `--sarif` leaves the gates'

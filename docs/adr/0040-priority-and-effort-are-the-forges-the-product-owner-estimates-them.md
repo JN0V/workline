@@ -30,6 +30,9 @@
 
 ## Decision
 
+*Amended 2026-12-16: the owner decided that a count opens a judgement,
+never a cut ([#3015](https://github.com/JN0V/workline/issues/3015)).*
+
 ### (a) Two axes, the forge's levels, read by name
 
 | Axis | Levels, in the order's direction | None |
@@ -130,9 +133,11 @@ The engine detects, each run and with no agent, the first that holds:
   not set is a person's or another tool's, kept. One a person changed or
   cleared after the role set it is never written again on that issue:
   [ADR-0038](0038-the-product-owner-proposes-on-the-issue-a-person-answers-there.md)'s
-  undo, that axis proposed there, everywhere past `undone-max`.
+  undo, that axis proposed there; past `undone-weigh-at`, the role weighs
+  each such act everywhere.
 - **Set once**: never re-estimated, so Next does not move on a night its
-  issues did not; `moved-percent-max` bounds a first backfill too.
+  issues did not; past `moved-percent-weigh-at`, the role weighs a
+  first backfill too.
 - **Stuck estimates flagged**: past 10 values set on an axis, one value
   over 60% of them (all "Medium", too many "Urgent" or "High") is said.
 

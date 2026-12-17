@@ -6,7 +6,7 @@ given:
     roles:
       product-owner:
         settings:
-          acts: {close-obsolete: {mode: propose, max: 3}}
+          acts: {close-obsolete: {mode: propose, weigh-at: 3}}
   forge:
     issues:
       - {id: 7, title: "Export drops the last row", body: "The export drops the last row.", labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}

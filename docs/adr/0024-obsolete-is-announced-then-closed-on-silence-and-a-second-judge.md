@@ -20,6 +20,9 @@ with exempt labels and a cap a run; none asks a second judge.
 
 ## Decision
 
+*Amended 2026-12-16: the owner decided that a count opens a judgement,
+never a cut ([#3015](https://github.com/JN0V/workline/issues/3015)).*
+
 ### Announced, on the issue
 
 In mode `act`, an agent's `close` as
@@ -69,12 +72,13 @@ announced again (`obsolete-kept`); another, from code changed since, may
 be. While announced, a second announcement is dropped (`announced`). A
 `keep` act lets the agent do the same, reading a reply.
 
-### Caps and trust
+### Numbers and trust
 
-`acts.close-obsolete.max` (3) counts announcements and
-closings together, the engine's closings first; a closing past it waits
-for the next run, an announcement past it is proposed in the report, as
-any act. A closing leaves the backlog rather than reordering it: not
+`acts.close-obsolete.weigh-at` (3) counts announcements and
+closings together, the engine's closings first; past it the role is
+told the count and weighs which matter most, leaving the rest for a
+later run with why, as any act; the engine's own closings are done as
+they are due. A closing leaves the backlog rather than reordering it: not
 counted in the moved share. An outsider's issue is announced as any other,
 its reporter named.
 

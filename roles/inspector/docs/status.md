@@ -62,8 +62,11 @@ Cases in
   `triaged-once-not-asked-again`; after a push, only the new finding
   asked: `new-finding-after-a-push-asked-alone`; on a machine, the
   record kept there: `on-a-machine-after-the-gates`; past
-  `findings-max`, the rest asked at the next push:
-  `findings-past-the-cap-asked-at-the-next-push`.
+  `findings-weigh-at`, the agent weighs which to triage first and says
+  what it left, asked at the next push:
+  `findings-past-weigh-at-agent-leaves-some`,
+  `findings-past-weigh-at-left-said`; the old name said:
+  `findings-max-said-renamed`.
 - **A push landing before the triage is posted**
   ([#580](https://github.com/JN0V/workline/issues/580)): the triage of
   the head judged still posted, the push's run asking only what is new:

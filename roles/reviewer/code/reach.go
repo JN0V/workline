@@ -331,9 +331,8 @@ func reach(repo, head string, tests []string, f Finding, at int, symptomAt int, 
 		write(w.g, fmt.Sprintf("`%s`, %s", w.g.name, w.why))
 	}
 	if len(cut) > 0 {
-		if len(cut) > 12 {
-			cut = append(cut[:12], fmt.Sprintf("and %d more", len(cut)-12))
-		}
+		// Each named with its place, never "and N more": its place is
+		// where the judge reads it.
 		fmt.Fprintf(&b, "\nNot shown, past %d lines: %s. What would prove or refute the finding may lie in them.\n", limit, strings.Join(cut, "; "))
 	}
 	if len(many) > 0 {

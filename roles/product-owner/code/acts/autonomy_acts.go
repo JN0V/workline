@@ -21,6 +21,33 @@ var GoneSettings = map[string]string{
 	"ignored-runs-max": "the role keeps no report, and never pauses",
 	// Its own weekly issue, folded into every role's (ADR-0046).
 	"weekly-sample": "the weekly sample of every role's acts draws the product owner's, and says the level they suggest",
+	// A count opens the role's judgement, never a cut: each renamed so no
+	// key reads as a limit (the owner's decision of 2026-12-16).
+	"moved-percent-max":    "renamed moved-percent-weigh-at: past that share of the open issues moved in a run, the role weighs which moves matter most",
+	"proposals-max":        "renamed proposals-weigh-at: past that many issues waiting on a person, the role weighs each new proposal; every issue is still read",
+	"undone-max":           "renamed undone-weigh-at: past that many acts of a kind undone by people, the role weighs each act of that kind",
+	"repeated-percent-max": "renamed repeated-percent-weigh-at: a draft past that share of words said above it is weighed by the role",
+	"next-max":             "renamed next-listed: the ready issues the summary lists first, the rest counted",
+}
+
+// ReadRenamed are the renamed settings still read under their new name
+// where a project sets the old one alone, said each run: a project's
+// moved-percent-max was never read before it was renamed, so the value
+// it set takes effect while it is told to rename it. Set beside its new
+// name, the old one is gone.
+var ReadRenamed = map[string]string{"moved-percent-max": "moved-percent-weigh-at"}
+
+// actMaxGone is said of an act's `max` a project still sets: renamed
+// weigh-at, never read.
+const actMaxGone = "renamed weigh-at: past that many acts of the kind in a run, the role weighs which matter most; none is cut"
+
+// GoneSaid is why a gone setting is no longer read: an act's `max`
+// (acts.<kind>.max), or one of GoneSettings.
+func GoneSaid(name string) string {
+	if strings.HasPrefix(name, "acts.") && strings.HasSuffix(name, ".max") {
+		return actMaxGone
+	}
+	return GoneSettings[name]
 }
 
 // byLevel is the setting the engine adds beside a role's own: its settings
@@ -57,8 +84,8 @@ const ReadFile = "read.yaml"
 // default (principle 12).
 func ReadConfig(settings map[string]any) (record.Config, error) {
 	c := record.Config{Level: record.Cautious, Acts: Settings(settings), Origins: map[string]string{},
-		MovedPercent: MovedPercent(settings), NextMax: NextMax, StuckDays: StuckDays,
-		UndoneMax: UndoneMax, ProposalsMax: ProposalsMax, RepeatedPercent: RepeatedPercentMax}
+		MovedPercent: MovedPercent, NextListed: NextListed, StuckDays: StuckDays,
+		UndoneWeighAt: UndoneWeighAt, ProposalsWeighAt: ProposalsWeighAt, RepeatedPercent: RepeatedPercentWeighAt}
 	if v, ok := settings["autonomy"]; ok && v != nil {
 		s, _ := v.(string)
 		if !slices.Contains(AutonomyLevels, s) {
@@ -69,11 +96,31 @@ func ReadConfig(settings map[string]any) (record.Config, error) {
 	if from, ok := settings[levelFrom].(map[string]any); ok {
 		c.LevelFrom, _ = from["autonomy"].(string)
 	}
+	// What the project set itself, the role's defaults aside, when the
+	// engine says it.
+	set, hasSet := settings[projectSet].(map[string]any)
+	if !hasSet {
+		set = settings
+	}
 	for _, name := range slices.Sorted(maps.Keys(GoneSettings)) {
-		if v, ok := settings[name]; ok && v != nil {
+		v, ok := settings[name]
+		switch to := ReadRenamed[name]; {
+		case !ok || v == nil:
+		case to != "" && set[to] == nil:
+			// Read under its new name, below, and said: never silently
+			// ignored, nor silently read (principle 12).
+			c.Renamed = append(c.Renamed, name)
+		default:
 			// A project still setting one is told, never silently ignored
 			// (principle 12).
 			c.Gone = append(c.Gone, name)
+		}
+	}
+	if acts, ok := settings["acts"].(map[string]any); ok {
+		for _, kind := range slices.Sorted(maps.Keys(acts)) {
+			if m, ok := acts[kind].(map[string]any); ok && m["max"] != nil {
+				c.Gone = append(c.Gone, "acts."+kind+".max")
+			}
 		}
 	}
 	var err error
@@ -94,13 +141,19 @@ func ReadConfig(settings map[string]any) (record.Config, error) {
 		name     string
 		min, max int
 		to       *int
-	}{{"next-max", 0, NextMaxLimit, &c.NextMax}, {"stuck-days", 1, StuckDaysLimit, &c.StuckDays},
-		{"undone-max", 1, UndoneMaxLimit, &c.UndoneMax}, {"proposals-max", 1, ProposalsMaxLimit, &c.ProposalsMax},
-		{"repeated-percent-max", 1, 100, &c.RepeatedPercent}} {
-		if v, ok := settings[b.name]; ok && v != nil {
+	}{{"next-listed", 0, NextListedLimit, &c.NextListed}, {"stuck-days", 1, StuckDaysLimit, &c.StuckDays},
+		{"undone-weigh-at", 1, UndoneWeighAtLimit, &c.UndoneWeighAt}, {"proposals-weigh-at", 1, ProposalsWeighAtLimit, &c.ProposalsWeighAt},
+		{"repeated-percent-weigh-at", 1, 100, &c.RepeatedPercent}, {"moved-percent-weigh-at", 1, 100, &c.MovedPercent}} {
+		name := b.name
+		for _, old := range c.Renamed {
+			if ReadRenamed[old] == b.name {
+				name = old // its value set under its old name alone
+			}
+		}
+		if v, ok := settings[name]; ok && v != nil {
 			n, isNumber := whole(v)
 			if !isNumber || n < b.min || n > b.max {
-				return c, fmt.Errorf("%s: %v is not a number from %d to %d", b.name, v, b.min, b.max)
+				return c, fmt.Errorf("%s: %v is not a number from %d to %d", name, v, b.min, b.max)
 			}
 			*b.to = n
 		}
@@ -167,22 +220,26 @@ func same(a, b record.Setting) bool {
 		}
 		return *s.Days
 	}
-	return a.Mode == b.Mode && a.Max == b.Max && a.Rounds == b.Rounds && a.Drafts == b.Drafts &&
+	return a.Mode == b.Mode && a.WeighAt == b.WeighAt && a.Rounds == b.Rounds && a.Drafts == b.Drafts &&
 		days(a) == days(b) && slices.Equal(a.Exempt, b.Exempt)
 }
 
 // KindMode is one kind of act's mode in a run, and where it comes from.
+// WeighAt: the acts of the kind a run past which the role weighs which
+// matter most; Undone, the kind undone by people across the issues past
+// undone-weigh-at: the role weighs each act of it.
 type KindMode struct {
-	Kind   string
-	Mode   string
-	Max    int
-	Drafts string // refine: Need and Validation proposed when "propose"
-	Origin string
+	Kind    string
+	Mode    string
+	WeighAt int
+	Drafts  string // refine: Need and Validation proposed when "propose"
+	Origin  string
+	Undone  bool
 }
 
-// Modes lists each kind of act's mode, the kinds demoted proposed whatever
-// the level or the setting.
-func Modes(c record.Config, demoted []string) []KindMode {
+// Modes lists each kind of act's mode; undone are the kinds people undid
+// past undone-weigh-at, said, their mode kept: the role weighs each act.
+func Modes(c record.Config, undone []string) []KindMode {
 	var out []KindMode
 	for _, kind := range record.ActKinds {
 		if kind == "effort" && !c.Effort.Set() {
@@ -192,23 +249,22 @@ func Modes(c record.Config, demoted []string) []KindMode {
 		if !ok {
 			s = record.Setting{Mode: record.Propose}
 		}
-		m := KindMode{Kind: kind, Mode: s.Mode, Max: s.Max, Drafts: s.Drafts, Origin: c.Origins[kind]}
+		m := KindMode{Kind: kind, Mode: s.Mode, WeighAt: s.WeighAt, Drafts: s.Drafts, Origin: c.Origins[kind]}
 		if m.Origin == "" {
 			m.Origin = record.FromSetting // not in the role's settings: the project removed it
 		}
-		if slices.Contains(demoted, kind) && m.Mode == record.Act {
-			m.Mode, m.Origin = record.Propose, record.FromDemoted
-		}
+		m.Undone = slices.Contains(undone, kind) && m.Mode == record.Act
 		out = append(out, m)
 	}
 	return out
 }
 
-// Say says one kind's mode in a few words: "act, 5 a run (level)".
+// Say says one kind's mode in a few words: "act, weigh-at 5 a run
+// (level)".
 func (m KindMode) Say() string {
 	what := m.Mode
-	if m.Mode == record.Act && m.Max > 0 {
-		what = fmt.Sprintf("act, %d a run", m.Max)
+	if m.Mode == record.Act && m.WeighAt > 0 {
+		what = fmt.Sprintf("act, weigh-at %d a run", m.WeighAt)
 	}
 	if m.Kind == "refine" && m.Mode == record.Act && m.Drafts == record.Propose {
 		what += fmt.Sprintf(", %s and %s drafts proposed", worktext.Name(worktext.Need), worktext.Name(worktext.Validation))
@@ -216,6 +272,9 @@ func (m KindMode) Say() string {
 	what += " (" + m.Origin + ")"
 	if strings.HasPrefix(m.Kind, "close-") && m.Mode == record.Off {
 		what += "; write one all the same when the evidence settles it: said on the issue for a person to close, never closed by the role"
+	}
+	if m.Undone {
+		what += "; people undid it often across the issues (undone-weigh-at): weigh each — act where the evidence is plain, `to-person` with why where a person should decide"
 	}
 	if m.Kind == "split" && m.Mode == record.Off {
 		what += "; on, `too-big: true`, for an issue the task says is past its size"

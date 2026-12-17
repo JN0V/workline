@@ -3,7 +3,7 @@ about: >
   An assumption taken lifts the hold on drafts (ADR-0060, amended): the
   line woke the product owner once for #9's question, it took its
   assumption; its drafts, unaccepted for weeks, then time out as
-  before: the line wakes it to take them as written.
+  before: the line wakes it, its agent to weigh them.
 given:
   repo: backlog
   config:
@@ -29,5 +29,5 @@ expect:
   status: pass
   agent-calls: 0
   findings:
-    - {rule: state-timeout, level: info, where: "#9", message: "its drafts got no answer in 24 h (acts.ask.wait): the product owner takes them as written"}
+    - {rule: state-timeout, level: info, where: "#9", message: "its drafts got no answer in 24 h (acts.ask.wait): the product owner weighs them"}
   no-findings: [{rule: state-waits}]

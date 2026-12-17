@@ -74,6 +74,7 @@ unread: sha256:unread
 assumed: 2
 assumed-at: "2026-12-04T10:00:00Z"
 told: 2
+drafts-told: 1cf7c41e922f@2026-10-01T09:00:00Z
 kind: bug
 size: large
 split-after-tests: true

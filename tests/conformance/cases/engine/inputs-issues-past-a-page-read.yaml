@@ -1,0 +1,166 @@
+case: engine/inputs-issues-past-a-page-read
+about: "A role declaring `inputs: [issues]`, with more open issues than a page of the forge's list holds, and all within the input's cap: the task holds every one, the oldest too, and nothing is said cut."
+given:
+  repo: basic
+  forge:
+    issues:
+      - {id: 1, title: "t1", body: "b", labels: [], comments: []}
+      - {id: 2, title: "t2", body: "b", labels: [], comments: []}
+      - {id: 3, title: "t3", body: "b", labels: [], comments: []}
+      - {id: 4, title: "t4", body: "b", labels: [], comments: []}
+      - {id: 5, title: "t5", body: "b", labels: [], comments: []}
+      - {id: 6, title: "t6", body: "b", labels: [], comments: []}
+      - {id: 7, title: "t7", body: "b", labels: [], comments: []}
+      - {id: 8, title: "t8", body: "b", labels: [], comments: []}
+      - {id: 9, title: "t9", body: "b", labels: [], comments: []}
+      - {id: 10, title: "t10", body: "b", labels: [], comments: []}
+      - {id: 11, title: "t11", body: "b", labels: [], comments: []}
+      - {id: 12, title: "t12", body: "b", labels: [], comments: []}
+      - {id: 13, title: "t13", body: "b", labels: [], comments: []}
+      - {id: 14, title: "t14", body: "b", labels: [], comments: []}
+      - {id: 15, title: "t15", body: "b", labels: [], comments: []}
+      - {id: 16, title: "t16", body: "b", labels: [], comments: []}
+      - {id: 17, title: "t17", body: "b", labels: [], comments: []}
+      - {id: 18, title: "t18", body: "b", labels: [], comments: []}
+      - {id: 19, title: "t19", body: "b", labels: [], comments: []}
+      - {id: 20, title: "t20", body: "b", labels: [], comments: []}
+      - {id: 21, title: "t21", body: "b", labels: [], comments: []}
+      - {id: 22, title: "t22", body: "b", labels: [], comments: []}
+      - {id: 23, title: "t23", body: "b", labels: [], comments: []}
+      - {id: 24, title: "t24", body: "b", labels: [], comments: []}
+      - {id: 25, title: "t25", body: "b", labels: [], comments: []}
+      - {id: 26, title: "t26", body: "b", labels: [], comments: []}
+      - {id: 27, title: "t27", body: "b", labels: [], comments: []}
+      - {id: 28, title: "t28", body: "b", labels: [], comments: []}
+      - {id: 29, title: "t29", body: "b", labels: [], comments: []}
+      - {id: 30, title: "t30", body: "b", labels: [], comments: []}
+      - {id: 31, title: "t31", body: "b", labels: [], comments: []}
+      - {id: 32, title: "t32", body: "b", labels: [], comments: []}
+      - {id: 33, title: "t33", body: "b", labels: [], comments: []}
+      - {id: 34, title: "t34", body: "b", labels: [], comments: []}
+      - {id: 35, title: "t35", body: "b", labels: [], comments: []}
+      - {id: 36, title: "t36", body: "b", labels: [], comments: []}
+      - {id: 37, title: "t37", body: "b", labels: [], comments: []}
+      - {id: 38, title: "t38", body: "b", labels: [], comments: []}
+      - {id: 39, title: "t39", body: "b", labels: [], comments: []}
+      - {id: 40, title: "t40", body: "b", labels: [], comments: []}
+      - {id: 41, title: "t41", body: "b", labels: [], comments: []}
+      - {id: 42, title: "t42", body: "b", labels: [], comments: []}
+      - {id: 43, title: "t43", body: "b", labels: [], comments: []}
+      - {id: 44, title: "t44", body: "b", labels: [], comments: []}
+      - {id: 45, title: "t45", body: "b", labels: [], comments: []}
+      - {id: 46, title: "t46", body: "b", labels: [], comments: []}
+      - {id: 47, title: "t47", body: "b", labels: [], comments: []}
+      - {id: 48, title: "t48", body: "b", labels: [], comments: []}
+      - {id: 49, title: "t49", body: "b", labels: [], comments: []}
+      - {id: 50, title: "t50", body: "b", labels: [], comments: []}
+      - {id: 51, title: "t51", body: "b", labels: [], comments: []}
+      - {id: 52, title: "t52", body: "b", labels: [], comments: []}
+      - {id: 53, title: "t53", body: "b", labels: [], comments: []}
+      - {id: 54, title: "t54", body: "b", labels: [], comments: []}
+      - {id: 55, title: "t55", body: "b", labels: [], comments: []}
+      - {id: 56, title: "t56", body: "b", labels: [], comments: []}
+      - {id: 57, title: "t57", body: "b", labels: [], comments: []}
+      - {id: 58, title: "t58", body: "b", labels: [], comments: []}
+      - {id: 59, title: "t59", body: "b", labels: [], comments: []}
+      - {id: 60, title: "t60", body: "b", labels: [], comments: []}
+      - {id: 61, title: "t61", body: "b", labels: [], comments: []}
+      - {id: 62, title: "t62", body: "b", labels: [], comments: []}
+      - {id: 63, title: "t63", body: "b", labels: [], comments: []}
+      - {id: 64, title: "t64", body: "b", labels: [], comments: []}
+      - {id: 65, title: "t65", body: "b", labels: [], comments: []}
+      - {id: 66, title: "t66", body: "b", labels: [], comments: []}
+      - {id: 67, title: "t67", body: "b", labels: [], comments: []}
+      - {id: 68, title: "t68", body: "b", labels: [], comments: []}
+      - {id: 69, title: "t69", body: "b", labels: [], comments: []}
+      - {id: 70, title: "t70", body: "b", labels: [], comments: []}
+      - {id: 71, title: "t71", body: "b", labels: [], comments: []}
+      - {id: 72, title: "t72", body: "b", labels: [], comments: []}
+      - {id: 73, title: "t73", body: "b", labels: [], comments: []}
+      - {id: 74, title: "t74", body: "b", labels: [], comments: []}
+      - {id: 75, title: "t75", body: "b", labels: [], comments: []}
+      - {id: 76, title: "t76", body: "b", labels: [], comments: []}
+      - {id: 77, title: "t77", body: "b", labels: [], comments: []}
+      - {id: 78, title: "t78", body: "b", labels: [], comments: []}
+      - {id: 79, title: "t79", body: "b", labels: [], comments: []}
+      - {id: 80, title: "t80", body: "b", labels: [], comments: []}
+      - {id: 81, title: "t81", body: "b", labels: [], comments: []}
+      - {id: 82, title: "t82", body: "b", labels: [], comments: []}
+      - {id: 83, title: "t83", body: "b", labels: [], comments: []}
+      - {id: 84, title: "t84", body: "b", labels: [], comments: []}
+      - {id: 85, title: "t85", body: "b", labels: [], comments: []}
+      - {id: 86, title: "t86", body: "b", labels: [], comments: []}
+      - {id: 87, title: "t87", body: "b", labels: [], comments: []}
+      - {id: 88, title: "t88", body: "b", labels: [], comments: []}
+      - {id: 89, title: "t89", body: "b", labels: [], comments: []}
+      - {id: 90, title: "t90", body: "b", labels: [], comments: []}
+      - {id: 91, title: "t91", body: "b", labels: [], comments: []}
+      - {id: 92, title: "t92", body: "b", labels: [], comments: []}
+      - {id: 93, title: "t93", body: "b", labels: [], comments: []}
+      - {id: 94, title: "t94", body: "b", labels: [], comments: []}
+      - {id: 95, title: "t95", body: "b", labels: [], comments: []}
+      - {id: 96, title: "t96", body: "b", labels: [], comments: []}
+      - {id: 97, title: "t97", body: "b", labels: [], comments: []}
+      - {id: 98, title: "t98", body: "b", labels: [], comments: []}
+      - {id: 99, title: "t99", body: "b", labels: [], comments: []}
+      - {id: 100, title: "t100", body: "b", labels: [], comments: []}
+      - {id: 101, title: "t101", body: "b", labels: [], comments: []}
+      - {id: 102, title: "t102", body: "b", labels: [], comments: []}
+      - {id: 103, title: "t103", body: "b", labels: [], comments: []}
+      - {id: 104, title: "t104", body: "b", labels: [], comments: []}
+      - {id: 105, title: "t105", body: "b", labels: [], comments: []}
+      - {id: 106, title: "t106", body: "b", labels: [], comments: []}
+      - {id: 107, title: "t107", body: "b", labels: [], comments: []}
+      - {id: 108, title: "t108", body: "b", labels: [], comments: []}
+      - {id: 109, title: "t109", body: "b", labels: [], comments: []}
+      - {id: 110, title: "t110", body: "b", labels: [], comments: []}
+      - {id: 111, title: "t111", body: "b", labels: [], comments: []}
+      - {id: 112, title: "t112", body: "b", labels: [], comments: []}
+      - {id: 113, title: "t113", body: "b", labels: [], comments: []}
+      - {id: 114, title: "t114", body: "b", labels: [], comments: []}
+      - {id: 115, title: "t115", body: "b", labels: [], comments: []}
+      - {id: 116, title: "t116", body: "b", labels: [], comments: []}
+      - {id: 117, title: "t117", body: "b", labels: [], comments: []}
+      - {id: 118, title: "t118", body: "b", labels: [], comments: []}
+      - {id: 119, title: "t119", body: "b", labels: [], comments: []}
+      - {id: 120, title: "t120", body: "b", labels: [], comments: []}
+      - {id: 121, title: "t121", body: "b", labels: [], comments: []}
+      - {id: 122, title: "t122", body: "b", labels: [], comments: []}
+      - {id: 123, title: "t123", body: "b", labels: [], comments: []}
+      - {id: 124, title: "t124", body: "b", labels: [], comments: []}
+      - {id: 125, title: "t125", body: "b", labels: [], comments: []}
+      - {id: 126, title: "t126", body: "b", labels: [], comments: []}
+      - {id: 127, title: "t127", body: "b", labels: [], comments: []}
+      - {id: 128, title: "t128", body: "b", labels: [], comments: []}
+      - {id: 129, title: "t129", body: "b", labels: [], comments: []}
+      - {id: 130, title: "t130", body: "b", labels: [], comments: []}
+      - {id: 131, title: "t131", body: "b", labels: [], comments: []}
+      - {id: 132, title: "t132", body: "b", labels: [], comments: []}
+      - {id: 133, title: "t133", body: "b", labels: [], comments: []}
+      - {id: 134, title: "t134", body: "b", labels: [], comments: []}
+      - {id: 135, title: "t135", body: "b", labels: [], comments: []}
+      - {id: 136, title: "t136", body: "b", labels: [], comments: []}
+      - {id: 137, title: "t137", body: "b", labels: [], comments: []}
+      - {id: 138, title: "t138", body: "b", labels: [], comments: []}
+      - {id: 139, title: "t139", body: "b", labels: [], comments: []}
+      - {id: 140, title: "t140", body: "b", labels: [], comments: []}
+      - {id: 141, title: "t141", body: "b", labels: [], comments: []}
+      - {id: 142, title: "t142", body: "b", labels: [], comments: []}
+      - {id: 143, title: "t143", body: "b", labels: [], comments: []}
+      - {id: 144, title: "t144", body: "b", labels: [], comments: []}
+      - {id: 145, title: "t145", body: "b", labels: [], comments: []}
+      - {id: 146, title: "t146", body: "b", labels: [], comments: []}
+      - {id: 147, title: "t147", body: "b", labels: [], comments: []}
+      - {id: 148, title: "t148", body: "b", labels: [], comments: []}
+      - {id: 149, title: "t149", body: "b", labels: [], comments: []}
+      - {id: 150, title: "t150", body: "b", labels: [], comments: []}
+run:
+  role: reads-issues
+  event: schedule
+  ai: "cmd:echo '[]'"
+expect:
+  status: pass
+  run-files:
+    in/task.md:
+      contains: ["- #150 t150 []", "- #1 t1 []"]
+      not-contains: "[cut]"

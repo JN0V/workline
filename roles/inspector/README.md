@@ -70,8 +70,10 @@ file. All roles: [the overview](../../docs/overview.md#the-roles).
   ([ADR-0050](../../docs/adr/0050-each-act-has-its-moment-and-a-wait-budget.md#2-an-act-over-its-budget),
   [gates in CI](../../docs/gates-triage.md)).
 - **Cost**: one call a push with new findings; none with no new finding,
-  nor for a finding triaged before. Capped at 20 findings and 100000
-  tokens a run (`findings-max`, `ai-max-tokens`).
+  nor for a finding triaged before; at most 100000 tokens a run
+  (`ai-max-tokens`). Past 20 new findings (`findings-weigh-at`), the
+  agent triages first those that matter most and says which it left;
+  those are asked at the next push.
 - **The agent is your choice**: `none`, `claude`, or any command as
   `cmd:<command>`
   ([the choice](../../docs/install.md#3-the-agent-your-choice)).
@@ -128,7 +130,7 @@ Under `roles: {inspector: {settings: …}}` in `.workline/config.yaml`
 
 | Key | Default | |
 |---|---|---|
-| `findings-max` | `20` | new findings asked a run, in the gates' order; the rest said, asked at the next push; `0`: every one |
+| `findings-weigh-at` | `20` | new findings a triage usually holds: past it, every one is still put to the agent, which triages first those that matter most and says which it left and why, asked at the next push; `0`: no number told |
 | `lines-around` | `8` | lines of the head's code shown above and below each finding, 0 to 50 |
 | `forge-writes` | `true` | `false`: no comment; the triage in the verdict only, the record kept on the machine |
 | `ai-max-tokens` | `100000` | tokens a run may spend, the call asked again included; `0`: no cap |

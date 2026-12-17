@@ -97,3 +97,34 @@ func TestGitLabAutoMergeOffBy(t *testing.T) {
 		}
 	}
 }
+
+// Every page of the auto-merge events is read: one turning it off, past
+// a hundred turned on, names who did.
+func TestGitHubAutoMergeOffByPastAPage(t *testing.T) {
+	on := map[string]any{"__typename": "AutoSquashEnabledEvent", "createdAt": "2026-01-04T09:10:00Z"}
+	var first []map[string]any
+	for range 100 {
+		first = append(first, on)
+	}
+	page := func(nodes []map[string]any, next bool) string {
+		pr := map[string]any{"isDraft": false, "state": "OPEN", "headRefOid": "b2", "mergeStateStatus": "BLOCKED",
+			"timelineItems": map[string]any{"pageInfo": map[string]any{"hasNextPage": next, "endCursor": "e"}, "nodes": nodes}}
+		data, _ := json.Marshal(map[string]any{"data": map[string]any{"repository": map[string]any{"pullRequest": pr}}})
+		return string(data)
+	}
+	nodes := filepath.Join(t.TempDir(), "nodes.json")
+	off := map[string]any{"__typename": "AutoMergeDisabledEvent", "createdAt": "2026-01-04T09:30:00Z", "actor": map[string]any{"login": "dana", "__typename": "User"}}
+	if err := os.WriteFile(nodes, []byte(page(first, true)+"\n"+page([]map[string]any{off}, false)+"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	bin := t.TempDir()
+	script := "#!/bin/sh\ncase \"$*\" in\n*--paginate*mergeStateStatus*) cat " + nodes + " ;;\n*) ;;\nesac\n"
+	if err := os.WriteFile(filepath.Join(bin, "gh"), []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", bin+string(os.PathListSeparator)+os.Getenv("PATH"))
+	st, err := (&github{repo: t.TempDir()}).MergeState(MergeRequest{ID: 7})
+	if err != nil || st.AutoMergeOffBy != "dana" || st.Head != "b2" {
+		t.Errorf("off by %q, head %q, %v; want dana, from the second page", st.AutoMergeOffBy, st.Head, err)
+	}
+}

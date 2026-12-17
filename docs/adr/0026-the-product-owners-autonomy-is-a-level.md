@@ -23,17 +23,21 @@ every depth, which a preset needs.
 
 ## Decision
 
+*Amended 2026-12-16: the owner decided that a count opens a judgement,
+never a cut ([#3015](https://github.com/JN0V/workline/issues/3015)).*
+
 One setting, `autonomy`: `cautious`, `normal` (the default) or
-`enterprising`. It is a preset of the acts' modes and caps
-(docs/spec/backlog-acts.md, "Autonomy and caps"), not a new mechanism:
+`enterprising`. It is a preset of the acts' modes and the numbers the
+role weighs at (docs/spec/backlog-acts/autonomy.md), not a new mechanism:
 the role ships it in its `role.yaml`, as `levels`, laid over its defaults
 before the project's settings (docs/spec/role-adapting.md). `normal` is
 the defaults as they were. `cautious` keeps acts that check facts
 (sources, asking the reporter, announcing what is obsolete, Scope and
 Verification from the code) and proposes the acts that set direction:
 Need and Validation drafts (`refine: {drafts: propose}`), splits,
-renames, milestones, priorities, duplicates. `enterprising` raises the
-caps and the moved share. At every level, `ready` stays the engine's
+renames, milestones, priorities, duplicates. `enterprising` raises
+each kind's `weigh-at`: where the role, told the count, weighs which
+acts matter most; none is cut on the count alone. At every level, `ready` stays the engine's
 check: Need and Validation are a person's.
 
 The level sets what is done with what is read, not how much is read.
@@ -41,15 +45,15 @@ The level sets what is done with what is read, not how much is read.
 budget.
 
 Order of precedence: the level, then an explicit setting of a kind,
-merged field by field; then a kind demoted to `propose`, which only a
-person's tick lifts (ADR-0025), whatever the level; then a person's tick
-on one act. The task and the report say each kind's mode and where it
-comes from: `level`, `setting` or `demoted`.
+merged field by field. The task and the report say each kind's mode
+and where it comes from: `level` or `setting`.
 
-Undoing an act of any kind demotes that kind, found at the next run from
-what the role's record says it set: a title, a priority or a milestone a
-person put back as it was, `ready` taken off, a split's child closed as
-not planned — as a closing reopened does.
+Undoing an act of any kind is found at the next run from what the
+role's record says it set: a title, a priority or a milestone a person
+put back as it was, `ready` taken off, a split's child closed as not
+planned — as a closing reopened does. Past `undone-weigh-at` undos of a
+kind, the task says so beside the kind and the role weighs each act of
+it; the kind's mode is not demoted on the count alone.
 
 `ignored-runs-max` (3; 1 to 20; 0 never pauses, said in every report)
 replaces ADR-0025's fixed three. It does not depend on the level.

@@ -1,8 +1,9 @@
 case: gates/summary-within-the-reviewers-cap
 about: >
   The gates' summary comment lists as many rules as the reviewer's
-  `findings-max` lets it list findings; the rules past it are counted,
-  each finding still beside its line.
+  `findings-weigh-at` lets it list findings; the rules past it are counted,
+  each finding still beside its line, and the comment says where every
+  one is listed: the gates job's summary.
 given:
   repo: linted
   setup:
@@ -13,7 +14,7 @@ given:
   env: {PATH: "$FIXTURES/bin:$PATH"}
   forge: {merge-requests: [{id: 1, branch: change, labels: [], comments: []}]}
   config:
-    roles: {reviewer: {settings: {findings-max: 1}}}
+    roles: {reviewer: {settings: {findings-weigh-at: 1}}}
     routing: {events: {merge-request: ["gate:merge"]}}
     gates: {merge: {checks: [{id: lint, run: "golangci-lint run --output.sarif.path={out}/lint.sarif", output: sarif, max: {error: 0}}]}}
 run:
@@ -29,4 +30,4 @@ expect:
     merge-requests:
       - id: 1
         comments: 1
-        comment-contains: ["### Gates: 2 new findings", "- 1 more rule, 1 finding, not listed here: the reviewer's `findings-max` (1)"]
+        comment-contains: ["### Gates: 2 new findings", "- 1 more rule, 1 finding, not listed here: the reviewer's `findings-weigh-at` (1); the gates job's summary lists them all"]

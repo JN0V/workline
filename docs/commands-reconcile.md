@@ -31,18 +31,19 @@ step due that no event started, run.
 - **`--input room=true`**, with `reconcile=list`: only the issues whose
   next state has room again. GitLab's apply job passes it after a move;
   on GitHub, the next reconcile starts them.
-- **Room first**: a step whose next state is at its limit waits, said
-  once on its issue; one priority-1 issue at a time passes a full Ready
-  ([room in the next state](spec/routing.md#room-in-the-next-state)).
+- **Room first**: a step whose next state is at its WIP number wakes
+  the product owner, which weighs whether the issue goes now or waits,
+  said once on its issue; one priority-1 issue at a time passes a full
+  Ready ([room in the next state](spec/routing.md#room-in-the-next-state)).
 - **Blocked, read again**: news on a blocked issue wakes the product
   owner, else every `revisit` days (7)
   ([blocked, read again](spec/routing.md#blocked-read-again)).
 - **A parent**: a part closed, or a person's yes, wakes the product
   owner on it with no agent, even with no state label
   ([a parent, told as its parts close](spec/routing.md#a-parent-told-as-its-parts-close)).
-- **Stale**: an issue past its state's age limit whose Scope names what
-  the code no longer holds goes back to refine
-  ([staleness](spec/routing.md#staleness)).
+- **Stale**: an issue past its state's age whose Scope names what the
+  code no longer holds wakes the product owner, which judges whether it
+  goes back to refine ([staleness](spec/routing.md#staleness)).
 - **The developer's rounds**: a round due on its open pull requests that
   no event started, counted in `reconcile-max` before the issues' steps.
 - **The tester's answers**: a Draft an objection waits on, listed for

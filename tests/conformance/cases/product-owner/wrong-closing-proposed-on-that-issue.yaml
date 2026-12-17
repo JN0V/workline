@@ -1,5 +1,5 @@
 case: product-owner/wrong-closing-proposed-on-that-issue
-about: An issue the role closed, open again, was a wrong closing (its state keeps the kind it was closed with); that kind of act is proposed on that issue from then on, another issue's closing still done alone — the kind is proposed everywhere only once undone undone-max times (ADR-0038, amended).
+about: An issue the role closed, open again, was a wrong closing (its state keeps the kind it was closed with); that kind of act is proposed on that issue from then on, another issue's closing still done alone — the kind is proposed everywhere only once undone undone-weigh-at times (ADR-0038, amended).
 given:
   config:
     roles:
@@ -14,7 +14,7 @@ given:
 run: {role: product-owner, event: schedule, ai: fake:close-duplicate}
 expect:
   findings: [{rule: wrong-closing, where: "#9"}]
-  no-findings: [{rule: demoted, where: ""}]
+  no-findings: [{rule: undone-past, where: ""}]
   forge:
     issues:
       - {id: 12, closed: true}

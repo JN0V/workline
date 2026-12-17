@@ -1,0 +1,6 @@
+# Four questions in one run, ask weighed past 3 a run at normal: the
+# fourth, on an issue a restart rarely hits, left for a later run.
+- ask: {issue: 9, questions: "Which rows are lost: the last one, or any?", why: "unclear"}
+- ask: {issue: 10, questions: "Which export, CSV or XML?", why: "unclear"}
+- ask: {issue: 11, questions: "Since which version?", why: "unclear"}
+- ask: {issue: 12, questions: "What is seen today after a restart?", why: "unclear", later: "a restart is rare; the three others lose data today"}

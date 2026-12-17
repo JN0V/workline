@@ -87,7 +87,7 @@ func (f lensFinding) shown() bool { return f.Related && f.Judged != "no" }
 // reviewRun is what one review did, read from its run folder.
 type reviewRun struct {
 	Lenses    []string
-	Floor     int            // candidates each lens was asked to look for (finder-floor)
+	Floor     int            // candidates each lens was asked to look for (finder-hint)
 	Answers   map[string]int // findings each lens answered, before any was checked
 	Unfounded map[string]int // dropped: a quote not found again
 	Findings  []lensFinding
@@ -100,7 +100,7 @@ type reviewRun struct {
 }
 
 var (
-	floorRe     = regexp.MustCompile(`Look for at least (\d+) candidates`)
+	floorRe     = regexp.MustCompile(`holds about (\d+) candidates`)
 	unfoundedRe = regexp.MustCompile(`^dropped, from the (\S+) lens:`)
 )
 

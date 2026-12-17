@@ -1,0 +1,14 @@
+case: documentalist/size-short-doc-left-not-refused
+about: "A size is a question, never a refusal: a section moved whole out of a page that holds little else, leaving it under `budgets.page-words`, is applied, the agent having weighed it; the page left short is no reason to refuse it."
+given:
+  repo: untidy
+  # no doc over its line budget: the section over its word budget is the one to split, and nearly all the page holds
+  setup:
+    - "git rm -q docs/faq.md && sed -i 's/sessions.md#how-long-a-session-lasts/sessions.md/' docs/auth.md && sed -i 's/doc-lines: 10/doc-lines: 100/; s/page-words: 3/page-words: 20/; s/root-agent-file-lines: 5/root-agent-file-lines: 10/' .workline/config.yaml && sed -i '/^## Signing out/,$d' docs/sessions.md && git commit -qam 'docs: drop the faq and signing out'"
+run: {role: documentalist, event: schedule, ai: "fake:condense-moves-a-long-section"}
+expect:
+  status: pass
+  applied: [patch, note]
+  no-findings: [{rule: page-too-small}]
+  files:
+    docs/sessions.md: {lacks: "A session lasts"}

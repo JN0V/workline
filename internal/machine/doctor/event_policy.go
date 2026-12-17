@@ -1,7 +1,9 @@
 package doctor
 
 import (
+	"bytes"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"maps"
 	"os"
@@ -76,14 +78,23 @@ func blockedEvent(r *Report, o Options) {
 	}
 	// has_parents is true by default: the organization's and the
 	// enterprise's policies that apply to this repository come too.
-	cmd = exec.Command("gh", "api", "repos/{owner}/{repo}/actions/policies?per_page=100")
+	// Every page, gh following them: an answer a page.
+	cmd = exec.Command("gh", "api", "--paginate", "repos/{owner}/{repo}/actions/policies?per_page=100")
 	cmd.Dir = o.Repo
 	raw, err := cmd.Output()
+	if err == nil && len(bytes.TrimSpace(raw)) == 0 {
+		err = errors.New("gh printed no answer")
+	}
 	var doc struct {
 		Policies []actionsPolicy `json:"policies"`
 	}
-	if err == nil {
-		err = json.Unmarshal(raw, &doc)
+	for dec := json.NewDecoder(bytes.NewReader(raw)); err == nil && dec.More(); {
+		var page struct {
+			Policies []actionsPolicy `json:"policies"`
+		}
+		if err = dec.Decode(&page); err == nil {
+			doc.Policies = append(doc.Policies, page.Policies...)
+		}
 	}
 	if err != nil {
 		r.add(Check{Area: "repository", Rule: "event-policy-unread", Where: where, Level: Note,

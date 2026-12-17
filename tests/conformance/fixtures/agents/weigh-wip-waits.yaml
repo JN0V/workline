@@ -1,0 +1,3 @@
+# The product owner asked whether #6 goes to a full Ready now: it waits,
+# two older issues there come first.
+- weigh: {issue: 6, go: false, why: "Ready holds older issues of the same priority; this one is not urgent."}

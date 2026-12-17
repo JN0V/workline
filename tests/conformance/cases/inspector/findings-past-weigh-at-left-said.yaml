@@ -1,0 +1,38 @@
+case: inspector/findings-past-weigh-at-left-said
+about: >
+  The run of findings-past-weigh-at-agent-leaves-some alone: the comment
+  says which finding the agent left past the number and why, in its own
+  words, and that one stands untriaged, asked at the next push.
+given:
+  repo: linted
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+    - git checkout -q -b change
+    - |
+      sed -i 's|^\tos.Remove("c.tmp")$|&\n\tos.Remove("d.tmp")|' clean.go
+      printf 'package main\n\nimport "os"\n\n// scratch writes a temporary file and removes it on the way out.\nfunc scratch() {\n\tf, _ := os.CreateTemp("", "scratch")\n\tdefer os.Remove(f.Name())\n}\n' > cleanup.go
+      git add . && git commit -qm "feat: clean d too, and a scratch file" && git push -q origin change
+  forge: {merge-requests: [{id: 1, branch: change, labels: [], comments: []}]}
+  config:
+    routing: {events: {merge-request: [committer, "gate:merge", inspector]}}
+    gates: {merge: {checks: [{id: lint, run: "golangci-lint run --output.sarif.path={out}/lint.sarif", output: sarif, max: {error: 0}}]}}
+    roles: {inspector: {settings: {findings-weigh-at: 1}}}
+run:
+  route: merge-request
+  warn-only: true
+  gates-job: {env: {PATH: "$FIXTURES/bin:$PATH"}}
+  input: {range: main..change}
+  target: {merge-request: 1}
+  ai: "cmd:sh $FIXTURES/agents/triage.sh"
+expect:
+  status: pass
+  agent-calls: 1
+  findings:
+    - {rule: findings-past-weigh-at, level: info}
+  forge:
+    merge-requests:
+      - id: 1
+        comments: 1
+        comment-contains:
+          - ": 1 triaged, 0 likely false positives."
+          - "- The agent left: I left t2, past the number: the unchecked removal in clean.go matters more"

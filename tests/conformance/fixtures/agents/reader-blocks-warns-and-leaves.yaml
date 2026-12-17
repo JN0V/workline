@@ -1,0 +1,8 @@
+# The reviewer's one reader, on the `reviewed` fixture once Average
+# divides by one less than the count, told a review usually holds one
+# finding (findings-weigh-at: 1): it blocks on one point, warns of
+# another, and says what it left.
+- note: |
+    BLOCK calc/calc.go:11 — a list of one value divides by zero and nothing guards it
+    WARN calc/calc.go:9 — the comment above Average still says it divides by the count
+    LEFT — one warning on the name of the loop variable, a matter of taste next to the division

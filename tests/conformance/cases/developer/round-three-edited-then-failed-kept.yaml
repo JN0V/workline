@@ -1,9 +1,9 @@
 case: developer/round-three-edited-then-failed-kept
 about: >
-  At round three, the five whys owed, a round whose agent edited a
+  At round three, the five whys offered, a round whose agent edited a
   file and then failed as unavailable did change something: its fix is
-  kept, proven and pushed, the round counted, the five whys missing
-  warned, never a reason to drop the fix (the audit's B9).
+  kept, proven and pushed, the round counted, no five whys given said,
+  never a reason to drop the fix (the audit's B9).
 given:
   repo: tested-draft
   setup:
@@ -32,7 +32,7 @@ given:
 run: {develop: [--merge-request, "2"], ai: 'cmd:sh "$FIXTURES/agents/developer-edits-worktree.sh"'}
 expect:
   status: pass
-  findings: [{rule: five-whys-missing, where: "merge request 2", level: warn, message: "its fix kept all the same"}]
+  findings: [{rule: five-whys-not-given, where: "merge request 2", level: info, message: "its fix kept"}]
   no-findings: [{rule: round-not-run}]
   pushed:
     workline/developer/3:
