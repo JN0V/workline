@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"maps"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -675,15 +674,19 @@ var caps = map[string]count.Decl{
 	"ai-max-turns":   {Kind: count.Guard, Unit: "turns", Past: "the agent's call stops there"},
 }
 
-// countsOf are the counts a run of r reads: its own, then each of caps
-// its settings set that it does not declare itself.
+// countsOf are the counts a run of r reads, each one its settings hold:
+// its own, then each of caps that it does not declare itself. A count a
+// project sets to null is no longer in them (role.MergeSettings): the
+// role reads it as unset, as it always did.
 func countsOf(r *role.Role, settings map[string]any) map[string]count.Decl {
-	out := maps.Clone(r.Counts)
-	if out == nil {
-		out = map[string]count.Decl{}
+	out := map[string]count.Decl{}
+	for name, d := range r.Counts {
+		if count.Holds(settings, name) {
+			out[name] = d
+		}
 	}
 	for name, d := range caps {
-		if _, own := out[name]; !own && settings[name] != nil {
+		if _, own := r.Counts[name]; !own && count.Holds(settings, name) {
 			out[name] = d
 		}
 	}

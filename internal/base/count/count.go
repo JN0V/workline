@@ -205,17 +205,34 @@ func (d Decl) check() error {
 	return nil
 }
 
-// value is the whole number at the dotted name in settings.
-func value(settings map[string]any, name string) (int, error) {
+// Holds says whether settings hold a value at the dotted name: a key a
+// project set to null, removed, holds none.
+func Holds(settings map[string]any, name string) bool {
+	at, ok := lookup(settings, name)
+	return ok && at != nil
+}
+
+// lookup is what settings hold at the dotted name; false where they hold
+// no such key.
+func lookup(settings map[string]any, name string) (any, bool) {
 	var at any = settings
 	for _, key := range strings.Split(name, ".") {
 		m, ok := at.(map[string]any)
 		if !ok {
-			return 0, fmt.Errorf("not one of its settings")
+			return nil, false
 		}
 		if at, ok = m[key]; !ok {
-			return 0, fmt.Errorf("not one of its settings")
+			return nil, false
 		}
+	}
+	return at, true
+}
+
+// value is the whole number at the dotted name in settings.
+func value(settings map[string]any, name string) (int, error) {
+	at, ok := lookup(settings, name)
+	if !ok {
+		return 0, fmt.Errorf("not one of its settings")
 	}
 	switch v := at.(type) {
 	case int:

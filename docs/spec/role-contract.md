@@ -258,6 +258,9 @@ its value stays in `settings`, where a project sets it as before
     the range, as set;
   - **not a whole number**, the run stops before any agent is asked,
     the count and its value named;
+  - **set to `null`** by a project, it is not read: gone from the
+    run's settings ([adapting a role](role-adapting.md)), the role reads
+    it as unset, as before;
   - `in/settings.json` holds the value run with, so a role's process
     reads it as before; the role's code checks no range itself.
 - **The engine's caps** (`ai-max-tokens`, `ai-max-seconds`,

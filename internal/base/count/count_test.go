@@ -246,3 +246,16 @@ func TestLoadNoCounts(t *testing.T) {
 		t.Error("a setting not declared is read as a count")
 	}
 }
+
+// Given settings holding a count, nested or not, one a project set to
+// null and one never set, When each is asked for, Then only a value
+// held is: null and unset hold none.
+func TestHoldsOnlyAValueSet(t *testing.T) {
+	settings := map[string]any{"specs-per-run": 5, "rounds": nil, "budgets": map[string]any{"doc-lines": 400}}
+	for name, want := range map[string]bool{"specs-per-run": true, "budgets.doc-lines": true,
+		"rounds": false, "findings-max": false, "budgets.code-lines": false, "specs-per-run.x": false} {
+		if got := Holds(settings, name); got != want {
+			t.Errorf("%s: holds %v, want %v", name, got, want)
+		}
+	}
+}
