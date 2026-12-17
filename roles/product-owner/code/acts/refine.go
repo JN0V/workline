@@ -600,8 +600,9 @@ func StripDrafts(body string) string {
 // refined says on the issue, in one line, what a refine did to its body:
 // the sections added, those it rewrote, its description
 // rewritten in plain words, and where the text before is — the forge's edit history, which no forge links to.
-// A Verification or Scope a person wrote, rewritten, is in that history too
-// (ADR-0060): never quoted here. Sources left past sourcesNamed, the
+// A Verification or Scope a person wrote, rewritten, is in that history too,
+// the builder's part being the product owner's to rewrite at every level
+// (docs/adr/0060-the-person-is-on-the-loop.md, §2): never quoted here. Sources left past sourcesNamed, the
 // count the run's settings give, are named.
 func refined(c record.Proposal, sourcesNamed int) string {
 	var added, changed []string
