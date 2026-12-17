@@ -48,7 +48,7 @@ flowchart LR
     record, unproven, with its reason; a rewrite that covers one takes
     it off.
     The developer's pull request lists them: the person who accepts it
-    weighs each ([who accepts](../../../docs/merge-policy.md)).
+    weighs each ([who accepts](../../../docs/engine/merge-policy.md)).
   - What the proof said: each test red on the base, but a guard of a
     scenario kept as today, green there; red by an assertion,
     a missing name the issue names, or a broken build the judge read.
@@ -98,7 +98,7 @@ flowchart LR
   round takes the rewrite ([tests in a round](../../developer/docs/review-tests.md)).
 - **Closes**: once the tests are green, the description says
   `Closes #<n>`, and the Draft is marked ready. It then merges by the
-  project's [merge policy](../../../docs/merge-policy.md):
+  project's [merge policy](../../../docs/engine/merge-policy.md):
   at `normal`, a reproduced bug's fix alone, a feature or a task once a
   person says yes ([the merge](../../../docs/engine/merge-policy.md#the-developers-code)).
 - **Green on the head**: once marked ready, each new test passes on
