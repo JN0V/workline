@@ -203,9 +203,10 @@ merge-request-ai: ready         # on a merge request, the agent judges once, on 
 
 settings:                       # defaults, overridable per project
   subject-max: 72
+  specs-per-run: 5
 
 counts:                         # each count it works by, by its settings key
-  subject-max: {kind: indicator, unit: characters, range: [20, 200], past: "said, the message kept"}
+  specs-per-run: {kind: pace, unit: specs, range: [1, 20], past: "the rest waits a run"}
                                 # (see "Counts"); none by default
 
 levels: {}                      # named sets of settings a project picks with
