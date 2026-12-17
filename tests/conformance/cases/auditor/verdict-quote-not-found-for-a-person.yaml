@@ -6,6 +6,7 @@ given:
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git"
     - "git checkout -q -b feat && printf 'package notes\\n\\n// Extra is never a number.\\nconst Extra = 12\\n' > src/notes/extra.go && git add src/notes/extra.go && GIT_AUTHOR_DATE=2026-01-07T09:00:00Z GIT_COMMITTER_DATE=2026-01-07T09:00:00Z git commit -q -m 'feat(notes): add an extra note'"
+    - "sed -i \"s/@head@/$(git rev-parse HEAD)/g\" \"$FORGE_FILE\""
     - "git push -q origin feat:refs/pull/30/head && git checkout -q main && git merge -q --squash feat && GIT_AUTHOR_DATE=2026-01-07T12:00:00Z GIT_COMMITTER_DATE=2026-01-07T12:00:00Z git commit -q -m 'feat(notes): add an extra note (#30)' && git push -q origin main"
   forge:
     issues:
@@ -27,6 +28,8 @@ given:
             | warns | correctness | `src/notes/extra.go:4` | Important: Extra is not a note's number |
 
             <!-- workline:record reviewed=0123456789abcdef0123456789abcdef01234567 runs=1 -->
+            <!-- workline:judged-lines gone=0 -->
+            <!-- workline:judged {"lens":"correctness","where":"src/notes/extra.go:4","at":"@head@","yes":true,"finder":"claude-sonnet-5","judge":"claude-opus-5","title":"Extra is not a note's number"} -->
 
             <!-- workline:sticky=reviewer/summary -->
 run: {sample: [--week, 2026-W02, --judge, 'cmd:sh "$FIXTURES/agents/audit-acts.sh"'], then: apply}

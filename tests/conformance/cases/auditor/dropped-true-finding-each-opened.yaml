@@ -6,6 +6,7 @@ given:
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git"
     - "git checkout -q -b feat && printf 'package notes\\n\\n' > src/notes/extra.go && for i in $(seq 1 31); do printf 'const E%02d = %d\\n' $i $i >> src/notes/extra.go; done && git add src/notes/extra.go && GIT_AUTHOR_DATE=2026-01-07T09:00:00Z GIT_COMMITTER_DATE=2026-01-07T09:00:00Z git commit -q -m 'feat(notes): add the extra notes'"
+    - "sed -i \"s/@head@/$(git rev-parse HEAD)/g\" \"$FORGE_FILE\""
     - "git push -q origin feat:refs/pull/30/head && git checkout -q main && git merge -q --squash feat && GIT_AUTHOR_DATE=2026-01-07T12:00:00Z GIT_COMMITTER_DATE=2026-01-07T12:00:00Z git commit -q -m 'feat(notes): add the extra notes (#30)' && git push -q origin main"
   forge:
     issues: []
@@ -56,6 +57,38 @@ given:
             | warns | finding-judged-no |  | dropped, from the correctness lens: "E31 overflows" at src/notes/extra.go:33 — the judge: it does not (independence: model (claude-sonnet-5 → claude-opus-5)) |
 
             <!-- workline:record reviewed=0123456789abcdef0123456789abcdef01234567 runs=1 -->
+            <!-- workline:judged-lines gone=0 -->
+            <!-- workline:judged {"lens":"correctness","where":"src/notes/extra.go:3","at":"@head@","yes":false,"finder":"claude-sonnet-5","judge":"claude-opus-5","title":"E01 overflows"} -->
+            <!-- workline:judged {"lens":"correctness","where":"src/notes/extra.go:4","at":"@head@","yes":false,"finder":"claude-sonnet-5","judge":"claude-opus-5","title":"E02 overflows"} -->
+            <!-- workline:judged {"lens":"correctness","where":"src/notes/extra.go:5","at":"@head@","yes":false,"finder":"claude-sonnet-5","judge":"claude-opus-5","title":"E03 overflows"} -->
+            <!-- workline:judged {"lens":"correctness","where":"src/notes/extra.go:6","at":"@head@","yes":false,"finder":"claude-sonnet-5","judge":"claude-opus-5","title":"E04 overflows"} -->
+            <!-- workline:judged {"lens":"correctness","where":"src/notes/extra.go:7","at":"@head@","yes":false,"finder":"claude-sonnet-5","judge":"claude-opus-5","title":"E05 overflows"} -->
+            <!-- workline:judged {"lens":"correctness","where":"src/notes/extra.go:8","at":"@head@","yes":false,"finder":"claude-sonnet-5","judge":"claude-opus-5","title":"E06 overflows"} -->
+            <!-- workline:judged {"lens":"correctness","where":"src/notes/extra.go:9","at":"@head@","yes":false,"finder":"claude-sonnet-5","judge":"claude-opus-5","title":"E07 overflows"} -->
+            <!-- workline:judged {"lens":"correctness","where":"src/notes/extra.go:10","at":"@head@","yes":false,"finder":"claude-sonnet-5","judge":"claude-opus-5","title":"E08 overflows"} -->
+            <!-- workline:judged {"lens":"correctness","where":"src/notes/extra.go:11","at":"@head@","yes":false,"finder":"claude-sonnet-5","judge":"claude-opus-5","title":"E09 overflows"} -->
+            <!-- workline:judged {"lens":"correctness","where":"src/notes/extra.go:12","at":"@head@","yes":false,"finder":"claude-sonnet-5","judge":"claude-opus-5","title":"E10 overflows"} -->
+            <!-- workline:judged {"lens":"correctness","where":"src/notes/extra.go:13","at":"@head@","yes":false,"finder":"claude-sonnet-5","judge":"claude-opus-5","title":"E11 overflows"} -->
+            <!-- workline:judged {"lens":"correctness","where":"src/notes/extra.go:14","at":"@head@","yes":false,"finder":"claude-sonnet-5","judge":"claude-opus-5","title":"E12 overflows"} -->
+            <!-- workline:judged {"lens":"correctness","where":"src/notes/extra.go:15","at":"@head@","yes":false,"finder":"claude-sonnet-5","judge":"claude-opus-5","title":"E13 overflows"} -->
+            <!-- workline:judged {"lens":"correctness","where":"src/notes/extra.go:16","at":"@head@","yes":false,"finder":"claude-sonnet-5","judge":"claude-opus-5","title":"E14 overflows"} -->
+            <!-- workline:judged {"lens":"correctness","where":"src/notes/extra.go:17","at":"@head@","yes":false,"finder":"claude-sonnet-5","judge":"claude-opus-5","title":"E15 overflows"} -->
+            <!-- workline:judged {"lens":"correctness","where":"src/notes/extra.go:18","at":"@head@","yes":false,"finder":"claude-sonnet-5","judge":"claude-opus-5","title":"E16 overflows"} -->
+            <!-- workline:judged {"lens":"correctness","where":"src/notes/extra.go:19","at":"@head@","yes":false,"finder":"claude-sonnet-5","judge":"claude-opus-5","title":"E17 overflows"} -->
+            <!-- workline:judged {"lens":"correctness","where":"src/notes/extra.go:20","at":"@head@","yes":false,"finder":"claude-sonnet-5","judge":"claude-opus-5","title":"E18 overflows"} -->
+            <!-- workline:judged {"lens":"correctness","where":"src/notes/extra.go:21","at":"@head@","yes":false,"finder":"claude-sonnet-5","judge":"claude-opus-5","title":"E19 overflows"} -->
+            <!-- workline:judged {"lens":"correctness","where":"src/notes/extra.go:22","at":"@head@","yes":false,"finder":"claude-sonnet-5","judge":"claude-opus-5","title":"E20 overflows"} -->
+            <!-- workline:judged {"lens":"correctness","where":"src/notes/extra.go:23","at":"@head@","yes":false,"finder":"claude-sonnet-5","judge":"claude-opus-5","title":"E21 overflows"} -->
+            <!-- workline:judged {"lens":"correctness","where":"src/notes/extra.go:24","at":"@head@","yes":false,"finder":"claude-sonnet-5","judge":"claude-opus-5","title":"E22 overflows"} -->
+            <!-- workline:judged {"lens":"correctness","where":"src/notes/extra.go:25","at":"@head@","yes":false,"finder":"claude-sonnet-5","judge":"claude-opus-5","title":"E23 overflows"} -->
+            <!-- workline:judged {"lens":"correctness","where":"src/notes/extra.go:26","at":"@head@","yes":false,"finder":"claude-sonnet-5","judge":"claude-opus-5","title":"E24 overflows"} -->
+            <!-- workline:judged {"lens":"correctness","where":"src/notes/extra.go:27","at":"@head@","yes":false,"finder":"claude-sonnet-5","judge":"claude-opus-5","title":"E25 overflows"} -->
+            <!-- workline:judged {"lens":"correctness","where":"src/notes/extra.go:28","at":"@head@","yes":false,"finder":"claude-sonnet-5","judge":"claude-opus-5","title":"E26 overflows"} -->
+            <!-- workline:judged {"lens":"correctness","where":"src/notes/extra.go:29","at":"@head@","yes":false,"finder":"claude-sonnet-5","judge":"claude-opus-5","title":"E27 overflows"} -->
+            <!-- workline:judged {"lens":"correctness","where":"src/notes/extra.go:30","at":"@head@","yes":false,"finder":"claude-sonnet-5","judge":"claude-opus-5","title":"E28 overflows"} -->
+            <!-- workline:judged {"lens":"correctness","where":"src/notes/extra.go:31","at":"@head@","yes":false,"finder":"claude-sonnet-5","judge":"claude-opus-5","title":"E29 overflows"} -->
+            <!-- workline:judged {"lens":"correctness","where":"src/notes/extra.go:32","at":"@head@","yes":false,"finder":"claude-sonnet-5","judge":"claude-opus-5","title":"E30 overflows"} -->
+            <!-- workline:judged {"lens":"correctness","where":"src/notes/extra.go:33","at":"@head@","yes":false,"finder":"claude-sonnet-5","judge":"claude-opus-5","title":"E31 overflows"} -->
 
             <!-- workline:sticky=reviewer/summary -->
 run: {sample: [--week, 2026-W02, --judge, 'cmd:sh "$FIXTURES/agents/audit-acts.sh"'], then: apply}

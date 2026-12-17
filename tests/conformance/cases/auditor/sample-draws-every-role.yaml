@@ -36,6 +36,9 @@ given:
 
             <!-- workline:record reviewed=0123456789abcdef0123456789abcdef01234567 runs=1 -->
             <!-- workline:blocks [{"lens":"correctness","at":"0123456789abcdef0123456789abcdef01234567","where":"src/notes/extra.go:3","title":"Important: Extra is not a note's number","cause":{"path":"src/notes/extra.go","quote":"const Extra = 12"}}] -->
+            <!-- workline:judged-lines gone=0 -->
+            <!-- workline:judged {"lens":"correctness","where":"src/notes/extra.go:3","at":"0123456789abcdef0123456789abcdef01234567","yes":true,"finder":"claude\u002dsonnet\u002d5","judge":"claude\u002dopus\u002d5","title":"Extra is not a note's number"} -->
+            <!-- workline:judged {"lens":"correctness","where":"src/notes/extra.go:3","at":"0123456789abcdef0123456789abcdef01234567","yes":false,"finder":"claude\u002dsonnet\u002d5","judge":"claude\u002dopus\u002d5","title":"Extra shadows N12"} -->
 
             <!-- workline:sticky=reviewer/summary -->
 run: {sample: [--week, 2026-W02, --judge, none], then: apply}
@@ -54,18 +57,17 @@ expect:
     - {rule: sample-not-read, where: "#30 src/notes/extra.go:3", message: "a finding the reviewer's judge dropped on #30"}
     - {rule: sample-not-read, message: "a commit the committer rewrote"}
     - {rule: sample-not-read, message: "on the head of #30: feat(notes): add an extra note;"}
-    - {rule: sample-not-drawn, message: "the reviewer's findings of a run before the last on a merge request"}
   no-findings:
     - {rule: sample-not-read, where: "#24"}
     - {rule: sample-not-read, where: "#30 src/notes/extra.go:1"}
+    - {rule: sample-not-drawn, message: "holds no judged lines"}
   forge:
     issues:
       - {id: 25, title: "workline: the weekly sample of every role's acts", comments: 2, comment-contains: "#### Every role's acts"}
       - {id: 25, comment-contains: "| product owner | `ready` | 3 | 1 |\n| product owner | `rename` | 1 | 1 |\n| reviewer | finding dropped | 1 | 1 |\n| reviewer | finding kept | 1 | 1 |\n| committer | message rewritten | 1 | 1 |"}
       - {id: 25, comment-contains: "| documentalist | `checked` moved | 11 | 2 |"}
       - {id: 25, comment-contains: "| #23 | product owner, `rename` | 2026-01-09, at normal | Did rename on #23 |"}
-      - {id: 25, comment-contains: "| #30 `src/notes/extra.go:3` | reviewer, finding kept | at 0123456 | the correctness lens: Important: Extra is not a note's number |"}
+      - {id: 25, comment-contains: "| #30 `src/notes/extra.go:3` | reviewer, finding kept | at 0123456 | the correctness lens: Important: Extra is not a note's number (claude-sonnet-5 → claude-opus-5) |"}
       - {id: 25, comment-contains: "(claude-sonnet-5 → claude-opus-5)"}
       - {id: 25, comment-contains: "(#30) | committer, message rewritten | 2026-01-07 | feat(notes): add an extra note (claude:claude-haiku-4-5) |"}
-      - {id: 25, comment-contains: "Not drawn:\n\n- the reviewer's findings of a run before the last on a merge request"}
       - {id: 25, comment-lacks: "#24"}

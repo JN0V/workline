@@ -85,7 +85,7 @@ roles:
   ([ADR-0033](adr/0033-the-weekly-sample-draws-the-product-owners-acts.md)).
 - **What could not be drawn** is listed, with why: the findings judged
   whose lines a merge request's summary comment no longer holds, past its
-  size; a comment written before the lines, its last run's alone.
+  size; a comment written before the lines, none of its findings.
 - **Your answer**: 👍 on the week's comment agrees with all of it; 👎 and a
   reply naming rows (`not 3, 7`) contests those, the rest agreed. A reply
   answers the week it follows, or the week it names (`2026-W41: not 3`).
