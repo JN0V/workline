@@ -1,6 +1,6 @@
 ---
 sources: [internal/line/states, internal/line/states/routing, internal/line/issue/work, defaults/routing.yaml]
-checked: 56278a72f
+checked: d2a94979c
 verified: agent:claude-code
 ---
 # Routing — v1 (draft)
@@ -779,13 +779,30 @@ whose result moves the issue to the next. The table is the routing's
   the line's result (`states`) and written by `workline apply --line`,
   after its runs applied.
 - **`max-hops`** (8): each state step on an issue is a hop, counted in
-  its record. The one past the cap is not run: the issue goes
-  `workline:blocked`, the other states' labels off, the count said in
-  that comment (`hops-capped`). A person moving it back to a state by
-  its label starts its count again. A role's move out of Blocked does
-  not: the product owner's, its label put on within an hour of its read
-  again (`revisited`), counts on, so a loop through Blocked ends at the
-  cap too ([#2609](https://github.com/JN0V/workline/issues/2609)). A
+  its record. The number is a guard; what happens at it is a judgement
+  ([#3017](https://github.com/JN0V/workline/issues/3017)). The step past
+  it wakes the product owner first, on the issue in its state, told the
+  count (`hops-capped`, said each time it is reached). It weighs the
+  history and answers with the acts of a blocked issue read again:
+  `unblock` to the state the issue is in, going on, the state's role run
+  in the same step; `unblock` to refine, another course; or `blocked`,
+  `person: true`, the issue Blocked and a person called (`blocked`
+  naming no person goes on). Its reason is in its comment
+  (`hops-judged`). The record keeps the hop it was judged at
+  (`judged`): the guard comes again `max-hops` hops after. Refine's step
+  is the product owner's own: its run weighs it, told the same, and its
+  `blocked` is read back the same, Blocked and a person called. Where no
+  judgement comes (the product owner not routed on `issue`, no agent,
+  its run ending with a status other than pass, or passing with no
+  judgement on the issue), the issue goes `workline:blocked`, the other
+  states' labels off, why said in that comment (`hops-capped`,
+  `hops-blocked`). Its agent failing, or its answer unread, moves
+  nothing: the issue is weighed again at the next run (`hops-judged`).
+  A person moving it back to a state by its label starts its count
+  again. A role's move out of Blocked does not: the product owner's, its
+  label put on within an hour of its read again (`revisited`), counts
+  on, so a loop through Blocked reaches the guard too and is weighed
+  there ([#2609](https://github.com/JN0V/workline/issues/2609)). A
   hop is a new run, not a handoff (`max-handoffs` caps those inside one
   run).
 - **Progress starts the count again**

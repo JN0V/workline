@@ -247,7 +247,7 @@ func stale(res *Result, cfg *routing.Config, b forge.Backlog, x *scopeIndex, is 
 	w, ask := weighOn(res, cfg, rec, had, s, is.ID, is.Body, weighFacts{key: "stale:" + s.Name + ":" + t.Labeled, crossed: why,
 		question: fmt.Sprintf("The line asks you on #%d: it has been %s. Age and gone names are signs, not the verdict: a name may have moved or been renamed, the need may still hold as written. Is it stale? ", is.ID, why) +
 			weighAsk("it is stale: it goes back to refine, where you rewrite it against the code as it is", fmt.Sprintf("it still holds as written: it stays in %s", s.Name))})
-	now := Record{State: s.Name, Body: bodyHash(is.Body), Labeled: t.Labeled, Hops: rec.Hops, Reached: rec.Reached, Stale: s.Name, Spent: rec.Spent, Counted: rec.Counted, Sized: rec.Sized, Last: rec.Last}
+	now := Record{State: s.Name, Body: bodyHash(is.Body), Labeled: t.Labeled, Hops: rec.Hops, Judged: rec.Judged, Reached: rec.Reached, Stale: s.Name, Spent: rec.Spent, Counted: rec.Counted, Sized: rec.Sized, Last: rec.Last}
 	switch {
 	case ask != nil:
 		return ask, nil, nil

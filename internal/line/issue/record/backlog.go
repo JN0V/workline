@@ -459,8 +459,14 @@ type Proposal struct {
 	// act is proposed on its issue, that reason said; a person is never
 	// asked on a number alone.
 	ToPerson string `yaml:"to-person,omitempty"`
-	Quote    *Quote `yaml:"quote"`
-	Why      string `yaml:"why"`
+	// Guard, the engine's: the state of an issue not blocked the line
+	// woke the role on at its guard (max-hops), the unblock or blocked
+	// answering it: on in that state, to refine, or to Blocked for a
+	// person, a blocked naming none on (GuardSaid); "" for a block read
+	// again.
+	Guard string `yaml:"guard,omitempty"`
+	Quote *Quote `yaml:"quote"`
+	Why   string `yaml:"why"`
 	// Refining: the sections written, Need and Validation as drafts, with
 	// a real example of the need or a bug's steps to reproduce, drafts too,
 	// never required; Added, the engine's, says which the body did not have

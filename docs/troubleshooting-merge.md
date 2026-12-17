@@ -4,7 +4,8 @@ sources:
   - internal/line/landing/merge.go#heldByConversations
   - internal/line/states/states.go#roundsDue
   - internal/line/states/decide.go#decide
-checked: 10dd995f0
+  - internal/line/states/judged.go#hopsJudged
+checked: d2a94979c
 verified: agent:documentalist
 ---
 # Troubleshooting: the line and the merge
@@ -22,7 +23,10 @@ The line of states says why on the issue and in the run's summary
   and the product owner judged it waits, or none weighed it; it starts
   when room appears. Or a claim's agent wrote no code on the issue's body,
   nor said why: it waits on a person, named, to change the body.
-- `hops-capped`: past `max-hops` steps, it went Blocked; put a state's
+- `hops-capped`: past `max-hops` steps, the product owner weighs it:
+  on, back to refine, or Blocked for a person, its reason in its comment
+  (`hops-judged`). With no product owner on `issue`, no agent, or no
+  judgement from it, it went Blocked (`hops-blocked`); put a state's
   label back to start again.
 - `reconcile-left`: past `reconcile-max`, it waits for the next run.
 - Blocked: read again on news, else every `revisit` days

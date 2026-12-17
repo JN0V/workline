@@ -34,7 +34,7 @@ func repro(res *Result, cfg *routing.Config, b forge.Backlog, t *tally, s routin
 	if had && rec.State == s.Name && rec.Body != bodyHash(is.Body) {
 		return nil, nil, false, nil // its steps edited: the tester writes its tests again
 	}
-	now := Record{State: s.Name, Body: bodyHash(is.Body), Labeled: labeled, Hops: rec.Hops, Reached: rec.Reached, Spent: rec.Spent, Counted: rec.Counted, Sized: rec.Sized, Last: rec.Last}
+	now := Record{State: s.Name, Body: bodyHash(is.Body), Labeled: labeled, Hops: rec.Hops, Judged: rec.Judged, Reached: rec.Reached, Spent: rec.Spent, Counted: rec.Counted, Sized: rec.Sized, Last: rec.Last}
 	trail, err := b.Trail(is.ID, record.LabelNeedsRepro)
 	if err != nil {
 		return nil, nil, false, err

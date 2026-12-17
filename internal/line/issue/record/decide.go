@@ -92,6 +92,9 @@ func Describe(c Proposal, verb string) string {
 		}
 		return fmt.Sprintf("Settle #%d with its reporter, written to %d times already: answer them, refine it, or close it. The product owner %s", c.Issue, c.Round-1, what)
 	}
+	if c.Guard != "" && (c.Do == "unblock" || c.Do == "blocked") {
+		return GuardSaid(c, done)
+	}
 	switch c.Do {
 	case "size":
 		return fmt.Sprintf("%s #%d `%s`: %s Every size target of its runs ×%d. Wrong? Take the label off; the role does not grant it again.", map[bool]string{true: "Granted", false: "Grant"}[done], c.Issue, TierLabel(c.Tier), strings.TrimSuffix(strings.TrimSpace(c.Why), ".")+".", TierFactor(c.Tier))

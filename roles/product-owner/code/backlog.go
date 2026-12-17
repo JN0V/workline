@@ -1197,7 +1197,26 @@ func (a *acting) act(kind string, d *acts.Decision) error {
 		}
 		return a.forge.Label(forge.Target{Kind: "issue", ID: d.Act.Issue}, add, remove)
 	case "blocked":
-		return nil // kept blocked: said in the role's one comment, nothing moved
+		if d == nil || d.Mode != record.Act || d.Act.Guard == "" || !d.Act.Person {
+			// Kept blocked, or at the line's guard naming no person, on
+			// in its state: said in the role's one comment, nothing moved.
+			return nil
+		}
+		// Weighed at the line's guard, for a person: to Blocked, every
+		// other state's label off, why in the role's one comment.
+		line, err := routing.Load(a.repo)
+		if err != nil {
+			return err
+		}
+		blocked, ok := line.StateOf([]string{record.LabelBlocked})
+		if !ok {
+			return fmt.Errorf("routing.states holds no state labelled %s", record.LabelBlocked)
+		}
+		add, remove, err := line.Move(blocked.Name)
+		if err != nil {
+			return err
+		}
+		return a.forge.Label(forge.Target{Kind: "issue", ID: d.Act.Issue}, add, remove)
 	case "weigh":
 		return nil // the line's question answered: said in the role's one comment, the line acts on it
 	case "assume":

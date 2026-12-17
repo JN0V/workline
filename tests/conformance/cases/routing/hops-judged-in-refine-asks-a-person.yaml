@@ -1,0 +1,34 @@
+case: routing/hops-judged-in-refine-asks-a-person
+about: >
+  #3's loop through Blocked and refine reaches max-hops in refine (10
+  hops). Refine's own role, the product owner, weighs it in its step,
+  told the count, and names a person: `blocked`, `person: true`. The
+  line reads that judgement back as at any other state's guard: its
+  record says Blocked, from refine and why, and a person is called.
+given:
+  repo: tested
+  env: {WORKLINE_CLOCK: "2026-11-12T09:00:00Z"}
+  config:
+    routing: {events: {issue: [product-owner, developer]}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply"
+        labels: ["workline:to-refine"]
+        labeled: {"workline:to-refine": "2026-11-12T08:00:20Z"}
+        author: ann
+        insider: true
+        body: "## Need\n\nI want to multiply.\n"
+        comments: ["<!-- workline:line-record {\"state\":\"blocked\",\"body\":\"8a828a06be19\",\"hops\":9,\"reached\":\"refine\",\"from\":\"refine\",\"why\":\"9 state steps on this issue, past max-hops (8): roles sent it back and forth; its state was refine\",\"since\":\"2026-11-04T08:00:00Z\",\"revisited\":\"2026-11-12T08:00:00Z\"} -->\n<!-- workline:sticky=line/state -->"]
+run: {route: reconcile, open-merge-request: true, ai: "cmd:sh $FIXTURES/agents/hops-judge.sh person"}
+expect:
+  status: pass
+  agent-calls: 1
+  findings:
+    - {rule: hops-capped, level: warn, where: "#3", message: "10 state steps on this issue, past max-hops (8): roles sent it back and forth; its state was refine: the product owner weighs it"}
+    - {rule: hops-judged, level: info, where: "#3", message: "the product owner weighed it in its own run and moved it to blocked, for a person"}
+  forge:
+    issues:
+      - id: 3
+        labels: ["workline:blocked"]
+        comment-contains: ["for a person to lift", "the line blocked this issue", "@ann", "\"state\":\"blocked\"", "\"from\":\"refine\"", "\"judged\":10"]

@@ -1,0 +1,45 @@
+case: routing/hops-judged-again-at-the-guard
+about: >
+  The number stays, said each time it is reached: #3 was judged at its
+  ninth hop and sent on; its tenth runs the tester, no guard said. #4
+  was judged at its ninth too and went on eight more: its eighteenth
+  is past max-hops (8) since that judgement, and the product owner is
+  woken on it again.
+given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    routing: {events: {issue: [product-owner, tester, developer]}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply"
+        labels: ["workline:needs-tests"]
+        author: ann
+        insider: true
+        body: "## Need\n\nWhen I total an order, I want to multiply a price by a count, so I need not add it up by hand.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n- **By zero:** Given the library, When I multiply 5 by 0, Then I get 0.\n\n---\n\n## Verification\n\nA test a scenario, in tests/.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n"
+        comments: ["**workline's line** last woke the developer.\n\n<!-- workline:line-record {\"state\":\"ready\",\"body\":\"8a828a06be19\",\"hops\":9,\"judged\":9} -->\n<!-- workline:sticky=line/state -->"]
+      - id: 4
+        title: "Divide"
+        labels: ["workline:needs-tests"]
+        author: ann
+        insider: true
+        body: "## Need\n\nI want to divide.\n"
+        comments: ["**workline's line** last woke the developer.\n\n<!-- workline:line-record {\"state\":\"ready\",\"body\":\"8a828a06be19\",\"hops\":17,\"judged\":9} -->\n<!-- workline:sticky=line/state -->"]
+run: {route: reconcile, open-merge-request: true, ai: "cmd:sh $FIXTURES/agents/hops-judge.sh person"}
+expect:
+  status: pass
+  findings:
+    - {rule: hops-capped, level: warn, where: "#4", message: "18 state steps on this issue, past max-hops (8): roles sent it back and forth; its state was tests: the product owner weighs it"}
+    - {rule: state-wakes, level: info, where: "#3", message: "its state, tests, wakes the tester"}
+  no-findings: [{rule: hops-capped, where: "#3"}]
+  forge:
+    issues:
+      - id: 3
+        labels: ["workline:ready"]
+        comment-contains: ["\"hops\":10", "\"judged\":9"]
+      - id: 4
+        comment-contains: ["\"judged\":18"]

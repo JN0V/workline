@@ -548,6 +548,8 @@ state-stale-kept	engine	internal/line/states/stale.go
 state-stale-weighed	engine	internal/line/states/stale.go
 weighed-for-a-person	engine	internal/line/states/stale.go
 hops-capped	engine	internal/line/states/decide.go
+hops-judged	engine	internal/line/states/judged.go
+hops-blocked	engine	internal/line/states/judged.go
 needs-spent	engine	internal/line/states/decide.go
 needs-spent	engine	internal/line/states/states.go
 no-test-unsettled	engine	internal/line/states/decide.go

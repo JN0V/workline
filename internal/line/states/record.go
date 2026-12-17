@@ -32,6 +32,10 @@ type Record struct {
 	Body    string `json:"body"`
 	Labeled string `json:"labeled,omitempty"`
 	Hops    int    `json:"hops"`
+	// Judged: the hop at which a role last weighed the issue at max-hops
+	// (decide.go): the guard is reached again max-hops hops after it.
+	// Gone with the count when it starts again.
+	Judged int `json:"judged,omitempty"`
 	// Reached: the furthest state on the line the issue was in (#1068).
 	// A step into a state further still is progress: its count of hops
 	// starts again, so max-hops stops a loop, never the step ending it.
@@ -472,7 +476,7 @@ func afterWrite(r *Record, is forge.Issue) {
 // before — one, a count started again, for a state further on the line
 // (cfg) than any it reached (#1068).
 func due(cfg *routing.Config, s routing.State, is forge.Issue, labeled, spec string, rec Record, had bool) (Record, bool) {
-	now := Record{State: s.Name, Body: bodyHash(is.Body), Labeled: labeled, Hops: rec.Hops, Spec: spec, Reached: rec.Reached, Spent: rec.Spent, Counted: rec.Counted, Sized: rec.Sized, Parts: rec.Parts, Heard: rec.Heard, HeardLast: rec.HeardLast, AnswerHeld: rec.AnswerHeld, Labels: inputLabels(is.Labels), Last: rec.Last}
+	now := Record{State: s.Name, Body: bodyHash(is.Body), Labeled: labeled, Hops: rec.Hops, Judged: rec.Judged, Spec: spec, Reached: rec.Reached, Spent: rec.Spent, Counted: rec.Counted, Sized: rec.Sized, Parts: rec.Parts, Heard: rec.Heard, HeardLast: rec.HeardLast, AnswerHeld: rec.AnswerHeld, Labels: inputLabels(is.Labels), Last: rec.Last}
 	if had && rec.State == now.State && rec.Body == now.Body && rec.Labeled == now.Labeled && rec.Spec == now.Spec && sameLabels(rec, now) {
 		return rec, false
 	}
@@ -485,7 +489,7 @@ func due(cfg *routing.Config, s routing.State, is forge.Issue, labeled, spec str
 		now.Person = rec.Person // a person's ready kept stays known, said once; gone when the issue leaves ready
 	}
 	if rec.State == BlockedState && !roleUnblocked(rec, labeled) {
-		now.Hops = 0 // a person moved it out of Blocked: its count starts again
+		now.Hops, now.Judged = 0, 0 // a person moved it out of Blocked: its count starts again
 	}
 	if !had || rec.State != now.State {
 		now.Hops++
@@ -501,7 +505,7 @@ func due(cfg *routing.Config, s routing.State, is forge.Issue, labeled, spec str
 	case reached == "" || reached == BlockedState:
 		now.Reached = s.Name
 	case had && rec.State != now.State && cfg != nil && cfg.Ahead(reached, s.Name):
-		now.Reached, now.Hops = s.Name, 1 // progress: the count starts again
+		now.Reached, now.Hops, now.Judged = s.Name, 1, 0 // progress: the count starts again
 	default:
 		now.Reached = reached
 	}

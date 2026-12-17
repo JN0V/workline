@@ -426,6 +426,14 @@ now, in one line; `person: true` only when no role can lift it — a
 person's decision, an access, a fix outside this repository. Both are
 done at once, their `why` on the issue. Never `ready` on it.
 
+**An issue at the line's guard.** The task says when the line woke you
+on an issue the roles sent back and forth past `max-hops`, in its state.
+Weigh its history — what each role answered, what each step changed —
+and say what settles it: `unblock` with `to` its state to go on, when
+its next step can; `to: refine` when its text keeps the roles apart;
+`blocked`, `person: true`, only when no role can settle it. Its `why`,
+one line, is the reason you weighed. Never `ready` on it.
+
 **The line asks you to weigh.** Where a count or a clock crossed on an
 issue — a state at its WIP number, an issue past its state's age, a
 reporter silent past the delay, a claim spent on its body —, the line

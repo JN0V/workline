@@ -23,6 +23,9 @@ func Offer(c Proposal) string {
 		}
 		return what + " Why: " + why
 	}
+	if c.Guard != "" && (c.Do == "unblock" || c.Do == "blocked") {
+		return GuardSaid(c, false)
+	}
 	switch c.Do {
 	case "milestone":
 		if c.Milestone != "" {
