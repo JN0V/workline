@@ -155,7 +155,7 @@ pipeline: as the template's `workline:issue` and `workline:reconcile`.
 - On `release`, a proposing job that does not pass holds the release: the
   release's gates, never the docs
   ([ADR-0051](../adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md#cut-1-the-release-weekly)).
-- The [merge policy](../merge-policy.md), with `merge:` in the target
+- The [merge policy](../engine/merge-policy.md), with `merge:` in the target
   branch's `.workline/config.yaml`:
   - `propose:merge-request` writes the head's verdict (`--verdict`);
   - `apply:merge-request` then runs `workline follow --verdict` from the

@@ -52,7 +52,7 @@ file. All roles: [the overview](../../docs/overview.md#the-roles). Where it stan
   schedule ([the triggers](docs/triggers.md)).
 - **Fixes the review** of its pull request ([the review loop](docs/review-loop.md)).
 - **Its fixes merge alone** at the merge policy's `normal`, a feature
-  waits for a person's yes ([the merge](docs/merge.md)).
+  waits for a person's yes ([the merge](../../docs/engine/merge-policy.md#the-developers-code)).
 - **Behind main**: `main` merged in, never a rebase
   ([behind main](docs/conflict.md)).
 - Each step in full: [what it does, step by step](docs/steps.md).

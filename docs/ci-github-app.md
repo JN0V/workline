@@ -31,7 +31,7 @@ flowchart LR
 ```
 
 The App commits workline's fixes, opens its pull requests and sets the
-[merge policy](merge-policy.md)'s statuses; the checks of what it pushes
+[merge policy](engine/merge-policy.md)'s statuses; the checks of what it pushes
 run by themselves. Its key reaches only the jobs running the default
 branch's workflow
 ([ADR-0044](adr/0044-the-apps-key-stays-with-the-default-branchs-runs.md)).

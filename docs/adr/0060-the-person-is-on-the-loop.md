@@ -49,7 +49,7 @@
   reviewer have none.
 - **A feature waits on each pull request.** At `normal`, a fix or a task
   merges alone; a feature, or an issue with no kind, waits for a
-  person's yes ([the developer's merge](../../roles/developer/docs/merge.md)).
+  person's yes ([the developer's merge](../engine/merge-policy.md#the-developers-code)).
   On 2026-11-02, four developer pull requests wait so
   ([#808](https://github.com/JN0V/workline/pull/808),
   [#809](https://github.com/JN0V/workline/pull/809),
@@ -230,8 +230,8 @@ One pull request a step, its cases first in `tests/conformance/cases/`,
 
 Docs to update with each step: [writing.md](../../roles/product-owner/docs/writing.md),
 [refine](../spec/backlog-acts/refine.md), [settings](../../roles/product-owner/docs/settings.md),
-[the developer's merge](../../roles/developer/docs/merge.md),
-[the merge policy](../merge-policy.md) and [at `normal`](../merge-policy-normal.md),
+[the developer's merge](../engine/merge-policy.md#the-developers-code),
+[the merge policy](../engine/merge-policy.md) and [at `normal`](../engine/merge-policy.md#normal-routine-work-with-no-yes),
 [config.md](../config.md); the "Amended by" lines of the ADRs above.
 
 ## Consequences

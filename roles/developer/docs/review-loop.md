@@ -103,7 +103,7 @@ necessarily a fix (the maintainer, 2026-12-10).
   breaks. No push after the answer, no review runs again: the person
   who labels reads it.
 - **The merge waits** while it stands
-  ([the merge](merge.md#a-fix-every-gate-passed)).
+  ([the merge](../../../docs/engine/merge-policy.md#the-developers-code)).
 
 ## A round with no fix pushed
 

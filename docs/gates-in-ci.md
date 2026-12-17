@@ -45,7 +45,7 @@ The templates need the first release after v0.35.0.
 - **No gate in `.workline/config.yaml`**: the job ends at once.
 - **In a merge queue or train**: the same job runs the gates on the
   merged result; on GitHub the propose job gives their verdict, on GitLab the
-  job alone runs ([how](merge-queue.md)).
+  job alone runs ([how](engine/merge-policy.md#merge-queue)).
 - **On main after a merge**: the same job runs them on the new tip,
   every finding kept by the commit where no branch can write it (Actions'
   cache, main's pipeline artifacts on GitLab); red when the

@@ -311,7 +311,7 @@ Step 6, the review loop (2026-10-29,
   role that runs on a review of its own branch is let through.
 
 Step 7, the merge (2026-10-29,
-[the merge](../../roles/developer/docs/merge.md)):
+[the merge](../engine/merge-policy.md#the-developers-code)):
 
 - **Fix or feature, from the issue's labels**: the issue its record
   names, a fixed list of labels until the product owner's `kinds` is

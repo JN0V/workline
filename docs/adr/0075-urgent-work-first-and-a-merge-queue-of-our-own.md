@@ -65,7 +65,7 @@
 
 - **`strict`**: off on workline ([ADR-0051] cut 2), on for DomoticsCore
   and TraceGlass (the maintainer, 2026-11-25). All three are a user's:
-  no [GitHub merge queue](../github/merge-queue.md).
+  no [GitHub merge queue](../engine/merge-policy.md#github-a-merge-queue).
 - **`follow` walks every open pull request**
   (`internal/engine/merge.go:935-945`) and merges the base into each
   accepted one the forge holds behind, its checks green, in the same
@@ -75,7 +75,7 @@
 - **On DomoticsCore since 11-20**: 7 of 40 merged had the base merged
   in, 15 times in all, one 5 times in a day: about N²/2 CI rounds.
 - **The yes survives workline's own merge of the base**: it is no push
-  ([one head](../merge-policy-one-head.md#worklines-own-commit-is-no-push)).
+  ([one head](../engine/merge-policy.md#the-yes-covers-one-head)).
 
 ## Decision
 

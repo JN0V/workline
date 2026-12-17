@@ -25,7 +25,7 @@ import (
 // base (docs/adr/0060-the-person-is-on-the-loop.md); a feature or a task waits for a person's yes, but at
 // `enterprising`, where it goes into a milestone whose release candidate
 // a person tries (candidate.go). The kind is the issue's labels', never
-// the agent's say (roles/developer/docs/merge.md).
+// the agent's say (docs/engine/merge-policy.md#the-developers-code).
 
 // codeRoles are the roles whose commits a developer's branch holds: the
 // tester's acceptance tests, then the developer's code and fixes.

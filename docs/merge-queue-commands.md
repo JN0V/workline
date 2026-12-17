@@ -8,7 +8,7 @@ verified: agent:claude-code
 ---
 # The commands, for another CI
 
-Part of [a merge queue or a merge train](merge-queue.md).
+Part of [a merge queue or a merge train](engine/merge-policy.md#merge-queue).
 
 ```sh
 workline route merge-request --gates-only --forge none --input queue=true \

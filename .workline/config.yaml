@@ -232,14 +232,14 @@ gates:
 
 # The forge merges what a person accepted (ADR-0042): `workline:accepted` on
 # a pull request, its head judged, and `main` requiring `workline/accepted`
-# from the App (docs/merge-policy.md). At `normal`, workline's own routine
+# from the App (docs/engine/merge-policy.md). At `normal`, workline's own routine
 # pull requests (records, derived blocks, docs) merge with no label; the
 # App's key is out of a pull request's run (ADR-0044).
 # `alone: [reader]` lets the documentalist's rewordings merge so too: of
 # its pull requests of the week to 2026-11-23, 21 of 22 (records, derived,
 # docs) already merged alone and only the one `reader` waited for a label,
 # four lines, none reverted. A revert demotes the kind again
-# (docs/merge-policy-reverts.md). This repository only: the shipped default
+# (docs/engine/merge-policy.md). This repository only: the shipped default
 # keeps `reader` waiting for a yes.
 # `contributor` (the maintainer, 2026-12-13, ADR-0079): a session's pull
 # request, under his account, merges with no label once the line's

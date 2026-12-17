@@ -257,7 +257,7 @@ agent, told it waits for ready (the role contract's
 the merge request to be marked ready; a role whose agent would have
 judged says so too (`ai-waits-for-ready`, a warning), and the head's
 verdict is then a review to come, never a pass
-([merge policy](../merge-policy.md)). The rules and gates run as on any
+([merge policy](../engine/merge-policy.md)). The rules and gates run as on any
 push. With no agent set, nothing waits; `draft=false` changes nothing.
 
 ### Steps left out
@@ -306,7 +306,7 @@ with no gate, that nothing was checked. A `--verdict` is refused: the
 head's verdict and the person's yes stay the merge request's
 ([ADR-0042](../adr/0042-the-engine-merges-by-the-projects-policy.md));
 so is `--warn-only`, and any value but `true` or `false`
-([a merge queue or train](../merge-queue.md)).
+([a merge queue or train](../engine/merge-policy.md#merge-queue)).
 
 ### Main after a merge
 

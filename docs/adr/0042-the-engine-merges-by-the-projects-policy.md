@@ -1,7 +1,7 @@
 # ADR-0042: The engine merges by the project's written policy, through the forge's auto-merge
 
 - **Status:** accepted, "For the person" as proposed; `cautious` built by
-  [#321] ([page](../merge-policy.md), [below](#built-2026-10-12-321));
+  [#321] ([page](../engine/merge-policy.md), [below](#built-2026-10-12-321));
   `normal` built for workline's own routine pull requests by [#322]
   ([amendment](#amendment-2026-10-13-322-normal-routine-pull-requests-first)),
   agents' pull requests next; workline's own record commits keep the yes
@@ -208,7 +208,7 @@ Built for workline's own routine pull requests: the
 ## Built (2026-10-12, #321)
 
 `cautious`, as decided; what the build settled
-([page](../merge-policy.md)), an independent review's findings answered:
+([page](../engine/merge-policy.md)), an independent review's findings answered:
 
 - **The yes holds on its head through a required check, not a race**:
   GitHub keeps auto-merge on after a writer's push, and the checks of the
@@ -280,7 +280,7 @@ Built for workline's own routine pull requests: the
 
 The maintainer, 2026-10-13: build `normal` now, workline's own routine
 pull requests first; the agents' pull requests in a second part. What the
-build settled ([page](../merge-policy.md#normal-routine-work-with-no-yes)):
+build settled ([page](../engine/merge-policy.md#normal-routine-work-with-no-yes)):
 
 ### What merges with no person's yes
 
