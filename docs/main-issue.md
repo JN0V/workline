@@ -23,13 +23,14 @@ Part of [main after a merge](main-after-merge.md).
 - its first line counts the findings by kind; then main red, if so,
   with what main gained since; then, folded, each finding the gates
   found main gained, kept while main holds it, and the whole
-  repository's findings. On day one, the old debt is shown once
-  ([ADR-0049](adr/0049-the-inspector-judges-the-new-findings-of-the-projects-tools.md#6-guards)),
-  then only what changes;
+  repository's findings. A list past 100 shows the first 100 and says
+  how many more, and where: the whole repository's are each in the
+  summary of this run's job; a gates' finding is in the summary of the
+  job of the run that found it new, at the commit named. On day one,
+  the old debt is shown once, then only what changes;
 - red mains counted a week, each once, on the run it turned red at:
   above one a week, the forge's queue is worth turning on
-  ([a merge queue or train](merge-queue.md),
-  [ADR-0051](adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md#cut-2-strict-up-to-date-dropped));
+  ([a merge queue or train](merge-queue.md));
 - the product owner leaves it alone, as its other issues;
 - the night's release dry run keeps a part of its own there, *The next release*: what would hold
   it ([the release](release.md)). Each writer leaves the other's part

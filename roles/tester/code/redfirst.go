@@ -27,6 +27,7 @@ type redFirst struct {
 	issue      string              // the issue's text, "" when not known
 	code       func() string       // the lines the change's code adds or removes, "" when tests alone
 	test       func(string) string // a test file of the change, as the head holds it
+	at         string              // the change's head, where a test file cut is read whole
 	tests      []string            // the change's test files
 	inBase     map[string]bool
 }
@@ -125,7 +126,7 @@ func (r *redFirst) head(b *strings.Builder) {
 	b.WriteString("\n## The change's test files\n")
 	left := factsTestsMax
 	for _, f := range r.tests {
-		c := clipRunes(mask.Mask(r.test(f)), max(left, 200))
+		c := clipRest(mask.Mask(r.test(f)), max(left, 200), fmt.Sprintf("git show %.7s:%s", r.at, f))
 		left -= len([]rune(c))
 		fmt.Fprintf(b, "\n### `%s`\n\n````\n%s\n````\n", f, strings.TrimRight(c, "\n"))
 	}

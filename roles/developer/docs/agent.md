@@ -44,7 +44,8 @@ The agent is a choice: none, `claude`, or `cmd:<any command>`.
 
 - **The issue**: its title, its body, then its comments, oldest
   first, each with who wrote it, where they stand and when.
-- **The comments, by the product owner's trust rules**:
+- **The comments, by the product owner's trust rules**
+  ([who counts](../../product-owner/README.md#how-you-answer)):
   - workline's own records left out, their count said: a comment
     whose last line is workline's marker, written by workline's
     account or a bot;
@@ -56,7 +57,9 @@ The agent is a choice: none, `claude`, or `cmd:<any command>`.
   - an outside reporter's comment never a person's.
 - **Bounded**: 40,000 characters for all the comments, the newest
   first; the latest person's comment is always given whole, however
-  long, what is left out said.
+  long. What is left out is said with where it is, the issue's page
+  on the forge; the agent cannot read the forge from its worktree, so
+  it says in its answer when its judgement needed what it did not see.
 - **The latest comment of a person of the project is named**. What it
   weighs against the body, the role's
   [instruction](../prompts/instruction.md) says: what it settles, the

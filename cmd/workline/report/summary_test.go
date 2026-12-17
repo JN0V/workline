@@ -93,7 +93,7 @@ func TestBacklogFindingsGroupedOneLineAnIssue(t *testing.T) {
 		t.Errorf("a code span left open: %q", got)
 	}
 	long := strings.Repeat("a ", 100)
-	for n, suffix := range map[int]string{1: "…", 3: "…", 4: "; and 1 more", 5: "; and 2 more"} {
+	for n, suffix := range map[int]string{1: "…", 3: "…", 4: "; and 1 more in the JSON result", 5: "; and 2 more in the JSON result"} {
 		l := oneLineEach(slices.Repeat([]string{long}, n))
 		if c := len([]rune(l)); c > lineMax || !strings.HasSuffix(l, suffix) || strings.Count(l, "…") != min(n, perLine) {
 			t.Errorf("%d findings on one line: %d characters, %q", n, c, l)
@@ -137,5 +137,21 @@ func TestEveryBacklogGroupHeaded(t *testing.T) {
 		if strings.Contains(got, " #7 (info)") {
 			t.Errorf("a grouped finding also listed alone:\n%s", got)
 		}
+	}
+}
+
+// A display list says where the rest is
+// Given a backlog group with more issues than a summary shows, and no
+// saved filter of its own,
+// When a person reads the summary,
+// Then it says how many more and where they are: the run's JSON result.
+func TestBacklogGroupSaysWhereTheRestIs(t *testing.T) {
+	var fs []verdict.Finding
+	for i := 1; i <= groupMax+3; i++ {
+		fs = append(fs, verdict.Finding{Rule: "done", Level: "info", Where: fmt.Sprintf("#%d", i), Message: "Refined."})
+	}
+	got := Summary{Title: "apply", Status: verdict.Pass, Findings: fs}.Markdown()
+	if want := "  - and 3 more: " + inResult + "\n"; !strings.Contains(got, want) {
+		t.Errorf("the summary lacks %q:\n%s", want, got)
 	}
 }
