@@ -2031,7 +2031,7 @@ func waitSays(w record.Delay) string {
 	case w.Never:
 		return "A question you ask waits for its answer (acts.ask.wait never): write no `assume`.\n\n"
 	case w.D == 0:
-		return fmt.Sprintf("A question you ask does not wait (acts.ask.wait 0): beside each `ask`, give an `assume` for the same issue — your best answer to it, one plain sentence, written on the issue under %s for the person to correct — and go on as if it were the answer: refine, `ready` when evident. Your drafts are taken as written at once. A feature's question is a product choice and waits for its answer, whatever the level (acts.ask.wait never): on a feature, write no `assume`, and no `ready` while it waits.\n\n", record.AssumptionsName)
+		return fmt.Sprintf("A question you ask does not wait (acts.ask.wait 0): beside each `ask`, give an `assume` for the same issue — your best answer to it, in a plain sentence, more only when one cannot hold it, written on the issue under %s for the person to correct — and go on as if it were the answer: refine, `ready` when evident. Your drafts are taken as written at once. A feature's question is a product choice and waits for its answer, whatever the level (acts.ask.wait never): on a feature, write no `assume`, and no `ready` while it waits.\n\n", record.AssumptionsName)
 	}
 	return fmt.Sprintf("A question you ask waits %s for its answer (acts.ask.wait): the task says when one got none; then give an `assume`, your best answer, and go on. Drafts with no answer for as long are taken as written by the engine. A feature's question is a product choice and waits for its answer, whatever the level (acts.ask.wait never): on a feature, write no `assume`, and no `ready` while it waits.\n\n", w.Say())
 }
@@ -2039,7 +2039,7 @@ func waitSays(w record.Delay) string {
 // timedOutSaid tells the agent its question got no answer for the delay:
 // take the best assumption and go on, never on a product choice.
 func timedOutSaid(s record.Silence, w record.Delay) string {
-	return fmt.Sprintf("Unanswered: your question of %s got no answer in %s (acts.ask.wait). Give an `assume` with your best answer to it — one plain sentence, from what the issue, its comments and the code show, written on the issue under %s for the person to correct — then go on as if it were the answer: `refine` what it lacks, `ready` when evident. A product choice the issue says is undecided or open, or a threshold you asked, is never assumed: give no `assume` and no `ready` on it, it waits for the person. Ask nothing more: the question stands. The person's %s and %s are never rewritten.\n",
+	return fmt.Sprintf("Unanswered: your question of %s got no answer in %s (acts.ask.wait). Give an `assume` with your best answer to it — in a plain sentence, more only when one cannot hold it, from what the issue, its comments and the code show, written on the issue under %s for the person to correct — then go on as if it were the answer: `refine` what it lacks, `ready` when evident. A product choice the issue says is undecided or open, or a threshold you asked, is never assumed: give no `assume` and no `ready` on it, it waits for the person. Ask nothing more: the question stands. The person's %s and %s are never rewritten.\n",
 		s.Since.UTC().Format("2006-01-02 15:04 UTC"), w.Say(), record.AssumptionsName, worktext.Name(worktext.Need), worktext.Name(worktext.Validation))
 }
 
