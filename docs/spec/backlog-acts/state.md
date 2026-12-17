@@ -2,7 +2,7 @@
 type: reference
 sources: [internal/line/issue/record/backlog.go#State, roles/product-owner/code/acts/order_acts.go#HiddenLevel, internal/line/issue/record/backlog.go#ReadState, internal/line/issue/record/backlog.go#readBlock, internal/line/issue/record/backlog.go#hidden, internal/line/issue/record/backlog.go#hide, internal/line/issue/record/backlog.go#FenceFor, internal/line/issue/record/backlog.go#YAMLBlock, internal/line/issue/record/backlog.go#openYAML, internal/line/issue/record/backlog.go#Pending, internal/line/issue/record/acts.go#Did, internal/line/issue/record/acts.go#Done, internal/line/issue/record/acts.go#Undo, internal/line/issue/record/autonomy.go#Read, roles/product-owner/code/acts/autonomy_acts.go#ReadFile, internal/line/issue/record/plain.go#DescriptionName, internal/line/issue/record/plain.go#RolesTop, internal/line/issue/record/opening.go#Openings.finish, tests/conformance/cases/product-owner/no-state-no-act.yaml, tests/conformance/cases/product-owner/broken-state-writes-nothing.yaml]
 status: draft
-checked: 624716770
+checked: 15cc5ce09
 verified: agent:documentalist
 ---
 # The issue's state
@@ -18,7 +18,7 @@ confirmed: 1a8e5a4                       # the commit it was last found true at
 judged: 1a8e5a4                          # the commit the role last read it at
 comments: 2                              # an older engine's count of the comments it read; `heard` now (A person's answers)
 body: 3f9a1c0e2b7d                       # a digest of its body, when last read or written
-priority: 2                              # the priority the role last set (Ordering)
+priority: 2                              # the priority the role last set; -1, set in a field whose values are hidden (Ordering)
 effort: 1                                # the effort the role set, once; -1, set in a field whose values are hidden (Ordering)
 title: The CSV export drops the last row  # the title the role last set (Renaming)
 kind: bug                                # the kind label the role set, once: another, or none, is a person's (the kind)
@@ -54,6 +54,7 @@ unread: 3f9a1c0e2b7d                     # the body whose Validation it was told
 assumed: 2                               # the round of the question it took an assumption on (A question nobody answers)
 assumed-at: '2026-10-09T08:00:00Z'       # when: a person's comment after it answers it
 told: 2                                  # the round the agent was told is unanswered past acts.ask.wait
+drafts-told: '3f9a1c0e2b7d@2026-10-09T08:00:00Z'  # the wait its drafts got no answer for, by body and since when, the agent was told to weigh: once, until either changes
 size: large                              # the size tier the role granted, once: taken off, a person's (Split on size)
 split-after-tests: true                  # a bug predicted past its size at refine: split once its tests are written (Split on size)
 answer-held: 1                           # the counted comments it held when its ready, or a question they answered asked again, was held: read once more
