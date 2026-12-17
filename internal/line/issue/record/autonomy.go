@@ -49,10 +49,6 @@ type Config struct {
 	// Gone are the settings the project still sets that the role no
 	// longer reads: said, never silently ignored.
 	Gone []string
-	// OutOfRange says each number set out of the range the role expects:
-	// the key, the value, the range and the value run with; said, the
-	// run going on.
-	OutOfRange []string
 	// Renamed are the old names the project still sets that the role
 	// reads under their new one: said, for the project to rename them.
 	Renamed []string

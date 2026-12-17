@@ -82,7 +82,7 @@ const ReadFile = "read.yaml"
 // share, what the summary lists first, the undoing, the proposals waiting
 // and how much a draft may repeat. A level that is none of them, or a
 // number that does not read, is an error, never read as a default
-// (principle 12); a number out of its range is said (OutOfRange).
+// (principle 12); a count out of its range the engine said.
 func ReadConfig(settings map[string]any) (record.Config, error) {
 	c := record.Config{Level: record.Cautious, Acts: Settings(settings), Origins: map[string]string{},
 		MovedPercent: MovedPercent, NextListed: NextListed, StuckDays: StuckDays,
@@ -138,18 +138,13 @@ func ReadConfig(settings map[string]any) (record.Config, error) {
 		}
 		c.ChangedNeeds = b
 	}
-	// A number out of the range expected is said and run with: as set
-	// where it can run, else the nearest value that does (a count under
-	// the least it needs, a share past 100 percent). Only a value that
-	// does not read as a whole number stops the run.
+	// Its counts as the engine wrote them, run with: it says one out of
+	// its range. One that does not read as a whole number stops the run.
 	for _, b := range []struct {
-		name     string
-		min, max int
-		share    bool // a percent: past 100 cannot run
-		to       *int
-	}{{"next-listed", 0, NextListedLimit, false, &c.NextListed}, {"stuck-days", 1, StuckDaysLimit, false, &c.StuckDays},
-		{"undone-weigh-at", 1, UndoneWeighAtLimit, false, &c.UndoneWeighAt}, {"proposals-weigh-at", 1, ProposalsWeighAtLimit, false, &c.ProposalsWeighAt},
-		{"repeated-percent-weigh-at", 1, 100, true, &c.RepeatedPercent}, {"moved-percent-weigh-at", 1, 100, true, &c.MovedPercent}} {
+		name string
+		to   *int
+	}{{"next-listed", &c.NextListed}, {"stuck-days", &c.StuckDays}, {"undone-weigh-at", &c.UndoneWeighAt},
+		{"proposals-weigh-at", &c.ProposalsWeighAt}, {"repeated-percent-weigh-at", &c.RepeatedPercent}, {"moved-percent-weigh-at", &c.MovedPercent}} {
 		name := b.name
 		for _, old := range c.Renamed {
 			if ReadRenamed[old] == b.name {
@@ -162,17 +157,6 @@ func ReadConfig(settings map[string]any) (record.Config, error) {
 				return c, fmt.Errorf("%s: %v is not a whole number", name, v)
 			}
 			*b.to = n
-			said := fmt.Sprintf("%s: %d is out of the range expected, %d to %d", name, n, b.min, b.max)
-			switch {
-			case n < b.min:
-				*b.to = b.min
-				c.OutOfRange = append(c.OutOfRange, fmt.Sprintf("%s; run with %d, the least it runs with", said, b.min))
-			case n > b.max && b.share:
-				*b.to = b.max
-				c.OutOfRange = append(c.OutOfRange, fmt.Sprintf("%s; run with %d, a share being 100 percent at most", said, b.max))
-			case n > b.max:
-				c.OutOfRange = append(c.OutOfRange, said+"; run with it as set")
-			}
 		}
 	}
 	if v, ok := settings["archived"]; ok && v != nil {

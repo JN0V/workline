@@ -178,9 +178,6 @@ func Pre(runDir, repo string) int {
 		findings = append(findings, verdict.Finding{Rule: "setting-renamed", Level: "warn",
 			Message: name + " is read as " + acts.ReadRenamed[name] + ", its new name, its value used: " + acts.GoneSaid(name) + "; rename it in the project's settings"})
 	}
-	for _, said := range cfg.OutOfRange {
-		findings = append(findings, verdict.Finding{Rule: "setting-out-of-range", Level: "warn", Message: said})
-	}
 	// Where the project keeps each axis, when its settings ask (ADR-0040):
 	// read there for the whole run, and said once. A family the setting
 	// names and the project lacks stops the run, said.

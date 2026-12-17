@@ -25,8 +25,8 @@ expect:
   status: pass
   agent-calls: 1
   findings:
-    - {rule: setting-out-of-range, level: warn, message: "specs-per-run: 0 is below 1, the least it can run with: the review runs with 1, one spec a run"}
-    - {rule: setting-out-of-range, level: warn, message: "spec-rounds: 30 is past the 1 to 20 expected: the review runs with 30, as set"}
+    - {rule: setting-out-of-range, level: warn, where: specs-per-run, message: "specs-per-run: 0 is out of its range, 1 to 20 specs; run with 1, the least it runs with"}
+    - {rule: setting-out-of-range, level: warn, where: spec-rounds, message: "spec-rounds: 30 is out of its range, 1 to 20 rounds; run with 30, as set"}
     - {rule: spec-waits, message: "(specs-per-run 1): #8"}
   no-findings: [{rule: setting-invalid}]
   summary: "0 findings on the spec"

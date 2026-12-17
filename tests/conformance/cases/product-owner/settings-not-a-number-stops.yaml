@@ -1,5 +1,5 @@
 case: product-owner/settings-not-a-number-stops
-about: "A count that does not read as a whole number (text where a number goes) stops the run, never read as the default; only a number out of its range is said and run with (principle 12)."
+about: "A count that does not read as a whole number (text where a number goes) stops the run before the role is run, the count and its value named, never read as the default; only a number out of its range is said and run with (principle 12)."
 given:
   repo: backlog
   config:
@@ -12,5 +12,5 @@ given:
 run: {role: product-owner, event: schedule, ai: none}
 expect:
   status: block
-  findings: [{rule: engine-error, message: "pre exited with code 1"}]
+  findings: [{rule: engine-error, message: "count proposals-weigh-at: its setting ten is not a whole number"}]
   agent-calls: 0

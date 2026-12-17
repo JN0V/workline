@@ -1,9 +1,7 @@
 package acts
 
 import (
-	"fmt"
 	"slices"
-	"strings"
 	"testing"
 )
 
@@ -68,49 +66,24 @@ func TestRepeatedReadsWords(t *testing.T) {
 	}
 }
 
-// The setting reads 1 to 100, 90 when not set; out of range, said and
-// run with the nearest share that runs; one that does not read, an
-// error, never a default (principle 12).
+// The setting reads 90 when not set, as the engine wrote it else (it
+// says a count out of its range); one that does not read, an error,
+// never a default (principle 12).
 func TestRepeatedPercentSetting(t *testing.T) {
-	if c, err := ReadConfig(map[string]any{}); err != nil || c.RepeatedPercent != RepeatedPercentWeighAt || len(c.OutOfRange) != 0 {
-		t.Fatalf("not set: %d, %v, %v", c.RepeatedPercent, c.OutOfRange, err)
+	if c, err := ReadConfig(map[string]any{}); err != nil || c.RepeatedPercent != RepeatedPercentWeighAt {
+		t.Fatalf("not set: %d, %v", c.RepeatedPercent, err)
 	}
-	if c, err := ReadConfig(map[string]any{"repeated-percent-weigh-at": 100}); err != nil || c.RepeatedPercent != 100 || len(c.OutOfRange) != 0 {
-		t.Fatalf("100: %d, %v, %v", c.RepeatedPercent, c.OutOfRange, err)
-	}
-	for v, want := range map[int]int{0: 1, 101: 100} {
-		c, err := ReadConfig(map[string]any{"repeated-percent-weigh-at": v})
-		if err != nil || c.RepeatedPercent != want || len(c.OutOfRange) != 1 || !strings.Contains(c.OutOfRange[0], fmt.Sprintf("run with %d", want)) {
-			t.Errorf("%v: %d, %v, %v", v, c.RepeatedPercent, c.OutOfRange, err)
-		}
+	if c, err := ReadConfig(map[string]any{"repeated-percent-weigh-at": 100}); err != nil || c.RepeatedPercent != 100 {
+		t.Fatalf("100: %d, %v", c.RepeatedPercent, err)
 	}
 	if _, err := ReadConfig(map[string]any{"repeated-percent-weigh-at": "half"}); err == nil {
 		t.Error("half: read")
 	}
 }
 
-// A count past its range runs as set, one under the least it needs with
-// that least; each said, the run going on.
-func TestCountSettingOutOfRange(t *testing.T) {
-	c, err := ReadConfig(map[string]any{"proposals-weigh-at": 500, "undone-weigh-at": 0, "next-listed": -1, "stuck-days": 400})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if c.ProposalsWeighAt != 500 || c.UndoneWeighAt != 1 || c.NextListed != 0 || c.StuckDays != 400 {
-		t.Errorf("run with: %+v", c)
-	}
-	said := strings.Join(c.OutOfRange, "\n")
-	for _, want := range []string{"proposals-weigh-at: 500 is out of the range expected, 1 to 100; run with it as set",
-		"undone-weigh-at: 0 is out of the range expected, 1 to 20; run with 1", "next-listed: -1", "stuck-days: 400"} {
-		if !strings.Contains(said, want) {
-			t.Errorf("%q not said in:\n%s", want, said)
-		}
-	}
-}
-
 // A project's moved share is read, from YAML or JSON: 50 set is 50, never
-// the default fifth; out of range, said and run with the nearest share
-// that runs; one that does not read, an error. The old name is said gone.
+// the default fifth; one that does not read, an error. The old name is
+// said gone.
 func TestMovedPercentSetting(t *testing.T) {
 	if c, err := ReadConfig(map[string]any{}); err != nil || c.MovedPercent != MovedPercent {
 		t.Fatalf("not set: %d, %v", c.MovedPercent, err)
@@ -120,12 +93,6 @@ func TestMovedPercentSetting(t *testing.T) {
 			t.Errorf("%v: %d, %v", v, c.MovedPercent, err)
 		}
 	}
-	for v, want := range map[int]int{0: 1, 101: 100} {
-		c, err := ReadConfig(map[string]any{"moved-percent-weigh-at": v})
-		if err != nil || c.MovedPercent != want || len(c.OutOfRange) != 1 || !strings.Contains(c.OutOfRange[0], fmt.Sprintf("run with %d", want)) {
-			t.Errorf("%v: %d, %v, %v", v, c.MovedPercent, c.OutOfRange, err)
-		}
-	}
 	for _, v := range []any{2.5, "half"} {
 		if _, err := ReadConfig(map[string]any{"moved-percent-weigh-at": v}); err == nil {
 			t.Errorf("%v: read", v)
@@ -133,9 +100,6 @@ func TestMovedPercentSetting(t *testing.T) {
 	}
 	if c, err := ReadConfig(map[string]any{"moved-percent-max": 50.0}); err != nil || c.MovedPercent != 50 || !slices.Contains(c.Renamed, "moved-percent-max") || len(c.Gone) > 0 {
 		t.Errorf("the old name alone: %d, renamed %v, gone %v, %v", c.MovedPercent, c.Renamed, c.Gone, err)
-	}
-	if c, err := ReadConfig(map[string]any{"moved-percent-max": 101}); err != nil || c.MovedPercent != 100 || len(c.OutOfRange) != 1 || !strings.Contains(c.OutOfRange[0], "moved-percent-max") {
-		t.Errorf("the old name alone, out of range: %d, %v, %v", c.MovedPercent, c.OutOfRange, err)
 	}
 	if c, _ := ReadConfig(map[string]any{"moved-percent-max": 50.0, "moved-percent-weigh-at": 30}); c.MovedPercent != 30 || !slices.Contains(c.Gone, "moved-percent-max") || len(c.Renamed) > 0 {
 		t.Errorf("the old name beside the new: %d, renamed %v, gone %v", c.MovedPercent, c.Renamed, c.Gone)

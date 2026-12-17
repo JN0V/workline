@@ -307,3 +307,23 @@ func TestLoadReadsCountsAndTheProjectsValue(t *testing.T) {
 		t.Errorf("a count of kind size: %v", err)
 	}
 }
+
+// Given a role.yaml whose own specs-per-run is 30, out of its range 1 to
+// 20, When the engine loads it, Then the role is refused, the count and
+// its range named: a project's value out of its range is run with, the
+// role's own is a defect of the role.
+func TestLoadRefusesItsOwnCountOutOfRange(t *testing.T) {
+	dir := t.TempDir()
+	body := "contract: 1\nname: r\nintentions: [note]\nsettings: {specs-per-run: 30}\n" +
+		"counts:\n  specs-per-run: {kind: pace, unit: specs, range: [1, 20], past: the rest waits a run}\n"
+	if err := os.MkdirAll(filepath.Join(dir, "r"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "r", "role.yaml"), []byte(body), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	_, err := Load(dir, "r")
+	if err == nil || !strings.Contains(err.Error(), "its own specs-per-run: 30 is out of its range, 1 to 20 specs") {
+		t.Errorf("its own count out of its range: %v", err)
+	}
+}

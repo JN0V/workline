@@ -17,12 +17,11 @@ import (
 // a number of days, with since when — rebuilt at every run from the forge,
 // nothing of it stored but the day a proposal was first made.
 
-// The defaults and bounds of `next-listed` and `stuck-days`.
+// The defaults of `next-listed` and `stuck-days`; their range is in
+// role.yaml, under counts.
 const (
-	NextListed      = 5
-	NextListedLimit = 20
-	StuckDays       = 14
-	StuckDaysLimit  = 365
+	NextListed = 5
+	StuckDays  = 14
 )
 
 // What a stuck issue waits on, in the order an issue is said for the

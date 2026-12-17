@@ -458,6 +458,7 @@ internal-code	kit	internal/checks/commitmsg/commitmsg.go
 possible-internal-code	kit	internal/checks/commitmsg/commitmsg.go
 subject-length	kit	internal/checks/commitmsg/commitmsg.go
 input-cut	kit	internal/base/verdict/cut.go
+setting-out-of-range	kit	internal/base/count/count.go
 backstop-crossed	engine	internal/line/states/backstop.go
 backstop-unread	engine	internal/line/states/backstop.go
 backstop-waits	engine	internal/line/states/backstop.go
@@ -816,7 +817,6 @@ gates-not-given	inspector	roles/inspector/code/inspector.go
 gates-unread	inspector	roles/inspector/code/inspector.go
 not-triaged	inspector	roles/inspector/code/inspector.go
 record-unread	inspector	roles/inspector/code/inspector.go
-setting-out-of-range	inspector	roles/inspector/code/inspector.go
 triage	inspector	roles/inspector/code/inspector.go
 triage-failed	inspector	roles/inspector/code/inspector.go
 triage-refused	inspector	roles/inspector/code/inspector.go
@@ -843,7 +843,6 @@ proposal-unread	product-owner	roles/product-owner/code/productowner.go
 proposals-waiting	product-owner	roles/product-owner/code/productowner.go
 ready-left-open	product-owner	roles/product-owner/code/productowner.go
 setting-gone	product-owner	roles/product-owner/code/productowner.go
-setting-out-of-range	product-owner	roles/product-owner/code/productowner.go
 setting-renamed	product-owner	roles/product-owner/code/productowner.go
 state-broken	product-owner	roles/product-owner/code/productowner.go
 stuck	product-owner	roles/product-owner/code/productowner.go
@@ -917,7 +916,6 @@ test-frozen	tester	roles/tester/code/curate.go
 test-kept	tester	roles/tester/code/curate.go
 many-removed	tester	roles/tester/code/curate.go
 setting-gone	tester	roles/tester/code/curate.go
-setting-out-of-range	tester	roles/tester/code/curate.go
 check-error	tester	roles/tester/code/fresh.go
 drafts-unread	tester	roles/tester/code/frozen.go
 no-forge	tester	roles/tester/code/frozen.go

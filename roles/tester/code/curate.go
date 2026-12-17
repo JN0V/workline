@@ -238,7 +238,7 @@ person reads each removal, so go past it only for tests plainly redundant.
 The engine then proves your change, with no agent: the folder's tests
 run before and after, all green; no covered line lost; no killed mutant
 lost. Unproven, nothing is proposed.
-`, removals(s))
+`, s.Removals)
 	if len(frozen) > 0 {
 		var fs []string
 		for f := range frozen {
@@ -716,10 +716,10 @@ func (p *proof) judge(s Settings, kept []string, notes []string) *verdict.Verdic
 	switch {
 	case len(p.removed) == 0:
 		fs = append(fs, verdict.Finding{Rule: "nothing-removed", Where: strings.Join(p.pkgs, ", "), Message: "the report names no test fewer after the patches"})
-	case len(p.removed) > removals(s):
+	case len(p.removed) > s.Removals:
 		warns = append(warns, verdict.Finding{Rule: "many-removed", Level: "warn", Where: sample(p.removed),
 			Message: fmt.Sprintf("%d tests removed, past curator-removals (%d): each one's reason is the curator's note, "+
-				"in the pull request; a person or the reviewer reads them", len(p.removed), removals(s))})
+				"in the pull request; a person or the reviewer reads them", len(p.removed), s.Removals)})
 	}
 	for _, id := range p.removed {
 		full := p.before.tests[id].name
@@ -746,9 +746,6 @@ func (p *proof) judge(s Settings, kept []string, notes []string) *verdict.Verdic
 		len(p.removed), wording.Plural(len(p.removed), "", "s"), len(p.added)), Findings: warns}
 }
 
-// removals is curator-removals as the curator runs with it: at least 1.
-func removals(s Settings) int { return max(s.Removals, 1) }
-
 // goneSettings are the settings the tester no longer reads, each with
 // why: a project still setting one is told so (principle 12).
 var goneSettings = map[string]string{
@@ -756,7 +753,7 @@ var goneSettings = map[string]string{
 }
 
 // curateSaid are the curator's settings to say on its verdict: one it
-// no longer reads, and curator-removals out of the range it reads.
+// no longer reads (curator-removals out of its range the engine says).
 func curateSaid(runDir string, s Settings) []verdict.Finding {
 	var out []verdict.Finding
 	m := map[string]any{}
@@ -767,10 +764,6 @@ func curateSaid(runDir string, s Settings) []verdict.Finding {
 					Message: name + " is no longer read: " + goneSettings[name] + "; take it off the project's settings"})
 			}
 		}
-	}
-	if s.Removals < 1 {
-		out = append(out, verdict.Finding{Rule: "setting-out-of-range", Level: "warn", Where: "curator-removals",
-			Message: fmt.Sprintf("curator-removals is %d, and a count of tests is 1 or more: the curator runs with 1", s.Removals)})
 	}
 	return out
 }
@@ -893,9 +886,9 @@ func (p *proof) body(t curateTask, s Settings, notes []string) string {
 		fmt.Fprintf(&b, "| Mutants killed | %s | %s |\n", mutationScore(p.before), mutationScore(p.after))
 	}
 	fmt.Fprintf(&b, "\n- **Covered %s lost**: none. **Killed mutants lost**: none.\n", p.before.unit)
-	if len(p.removed) > removals(s) {
+	if len(p.removed) > s.Removals {
 		fmt.Fprintf(&b, "- **Past `curator-removals` (%d)**: %d tests removed; each one's reason is below, for a person or the reviewer to read.\n",
-			removals(s), len(p.removed))
+			s.Removals, len(p.removed))
 	}
 	fmt.Fprintf(&b, "- **The proof**: %s s, `%s`", num(p.seconds), strings.ReplaceAll(p.command, "`", "'"))
 	if p.mutation != "none" {

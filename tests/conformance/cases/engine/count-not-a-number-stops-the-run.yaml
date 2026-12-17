@@ -1,0 +1,10 @@
+case: engine/count-not-a-number-stops-the-run
+about: "A count a project sets to `many`, no whole number: the run stops before the agent is asked, the count and its value named, never read as a default."
+given:
+  repo: basic
+  config: {roles: {count-in-a-range: {settings: {rounds: many}}}}
+run: {role: count-in-a-range, event: schedule, ai: "cmd:echo '[]'"}
+expect:
+  status: block
+  agent-calls: 0
+  findings: [{rule: engine-error, message: "count rounds: its setting many is not a whole number"}]

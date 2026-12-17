@@ -350,18 +350,16 @@ func TestReaderBlocksByAIFindings(t *testing.T) {
 	}
 }
 
-// specs-per-run and spec-rounds read 1 to 20, 5 when unset; out of it
-// the run goes on, said: above, as set; below 1, 1. code-lines-max below
-// 1 reads as 600, the reviewer's default, said.
-func TestCountsOutOfRangeSaidNotRefused(t *testing.T) {
+// specs-per-run and spec-rounds read 5 when unset, as the engine wrote
+// them else (it says a count out of its range, internal/base/count).
+// code-lines-max below 1 reads as 600, the reviewer's default, said.
+func TestCodeLinesBelowOneSaidNotRefused(t *testing.T) {
 	for _, c := range []struct {
 		set         string
 		specs, runs int
 		lines       int
 		said        string
-	}{{"", 5, 5, 600, ""}, {`, "specs-per-run": 1`, 1, 5, 600, ""}, {`, "specs-per-run": 20`, 20, 5, 600, ""},
-		{`, "specs-per-run": 0`, 1, 5, 600, "specs-per-run: 0 is below 1"}, {`, "specs-per-run": 21`, 21, 5, 600, "specs-per-run: 21 is past the 1 to 20 expected: the review runs with 21"},
-		{`, "spec-rounds": 30`, 5, 30, 600, "spec-rounds: 30 is past the 1 to 20"}, {`, "spec-rounds": -2`, 5, 1, 600, "spec-rounds: -2 is below 1"},
+	}{{"", 5, 5, 600, ""}, {`, "specs-per-run": 30, "spec-rounds": 1`, 30, 1, 600, ""},
 		{`, "code-lines-max": 0`, 5, 5, 600, "code-lines-max: 0 is below 1, the least it can run with: the review runs with 600, the reviewer's default"}} {
 		dir := t.TempDir()
 		if err := os.MkdirAll(filepath.Join(dir, "in"), 0o755); err != nil {

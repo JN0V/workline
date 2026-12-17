@@ -1,0 +1,12 @@
+case: engine/count-share-past-100-runs-with-100
+about: "A share declared from 1 to 100 percent, a project setting 150: a share past 100 cannot run, so the role runs with 100, said once with the count's name."
+given:
+  repo: basic
+  config: {roles: {count-in-a-range: {settings: {share: 150}}}}
+run: {role: count-in-a-range, event: schedule, ai: "cmd:echo '[]'"}
+expect:
+  status: pass
+  findings:
+    - {rule: setting-out-of-range, level: warn, where: share, message: "share: 150 is out of its range, 1 to 100 percent; run with 100, a share being 100 percent at most"}
+  run-files:
+    in/settings.json: {contains: ["\"share\": 100"], not-contains: ["\"share\": 150"]}

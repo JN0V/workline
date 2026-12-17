@@ -80,8 +80,9 @@ type Settings struct {
 	SpecRounds       int      `json:"spec-rounds"`          // on the forge: reviews in a row with a finding open, then a person (#128)
 	SpecsPerRun      int      `json:"specs-per-run"`        // on the forge: the specs a run reads; the rest wait for the next (#433)
 
-	// OutOfRange: a count set out of the range expected, said in the
-	// run's findings; the run goes on with the value it reads.
+	// OutOfRange: code-lines-max below 1, said in the run's findings; the
+	// run goes on with the reviewer's default. A declared count out of
+	// its range the engine says.
 	OutOfRange []verdict.Finding `json:"-"`
 }
 
@@ -1819,22 +1820,6 @@ func testsOf(repo string) testdef.Def {
 	return d
 }
 
-// inRange reads a count the project set: from lo to hi, as set; above
-// hi, as set too; below lo, instead, as low says. Out of the range, said
-// in OutOfRange, never a refusal.
-func (s *Settings) inRange(key string, v, lo, hi, instead int, low string) int {
-	switch {
-	case v < lo:
-		s.OutOfRange = append(s.OutOfRange, verdict.Finding{Rule: "setting-out-of-range", Level: "warn",
-			Message: fmt.Sprintf("%s: %d is below %d, the least it can run with: the review runs with %s", key, v, lo, low)})
-		return instead
-	case v > hi:
-		s.OutOfRange = append(s.OutOfRange, verdict.Finding{Rule: "setting-out-of-range", Level: "warn",
-			Message: fmt.Sprintf("%s: %d is past the %d to %d expected: the review runs with %d, as set, its cost with it", key, v, lo, hi, v)})
-	}
-	return v
-}
-
 // settingInvalid is a setting the project gave that does not read: the
 // run is refused, said in its findings (setting-invalid), never read as
 // another value (principle 12).
@@ -1849,12 +1834,13 @@ func settings(runDir string) (Settings, error) {
 	if err := json.Unmarshal(data, &s); err != nil {
 		return s, settingInvalid{fmt.Errorf("settings: %w", err)}
 	}
-	// A count out of the range expected is said and read, never a
-	// refusal: above it, as set; below the 1 it needs, 1.
-	s.SpecRounds = s.inRange("spec-rounds", s.SpecRounds, 1, 20, 1, "1, a person asked after the first review that leaves a finding open")
-	s.SpecsPerRun = s.inRange("specs-per-run", s.SpecsPerRun, 1, 20, 1, "1, one spec a run")
-	// 0 reads as the role's default, as the tester reads its own.
-	s.CodeLinesMax = s.inRange("code-lines-max", s.CodeLinesMax, 1, math.MaxInt, 600, "600, the reviewer's default")
+	// 0 reads as the role's default, as the tester reads its own; a count
+	// out of its range the engine said and wrote as run with.
+	if s.CodeLinesMax < 1 {
+		s.OutOfRange = append(s.OutOfRange, verdict.Finding{Rule: "setting-out-of-range", Level: "warn",
+			Message: fmt.Sprintf("code-lines-max: %d is below 1, the least it can run with: the review runs with 600, the reviewer's default", s.CodeLinesMax)})
+		s.CodeLinesMax = 600
+	}
 	if s.InternalCode != "warn" && s.InternalCode != "block" {
 		return s, settingInvalid{fmt.Errorf("settings: internal-code: %q is not warn nor block", s.InternalCode)}
 	}

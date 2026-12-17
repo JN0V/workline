@@ -22,7 +22,7 @@ expect:
   status: pass
   agent-calls: 1
   findings:
-    - {rule: setting-out-of-range, level: warn, message: "lines-around: 80 is past the 0 to 50 expected: the triage runs with 80, as set"}
+    - {rule: setting-out-of-range, level: warn, where: lines-around, message: "lines-around: 80 is out of its range, 0 to 50 lines; run with 80, as set"}
     - {rule: triage, level: warn, where: "clean.go:10", message: "fix 1 of 1, errcheck (golangci-lint)"}
   run-files:
     in/parts/triage/task.md:

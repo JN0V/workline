@@ -19,18 +19,12 @@ import (
 // UndoneWeighAt is how many acts of a kind done alone people undo, across
 // the issues, before the role weighs each act of that kind, told so; one
 // undone is proposed again on its own issue only (ADR-0038, amended).
-const (
-	UndoneWeighAt      = 3
-	UndoneWeighAtLimit = 20
-)
+const UndoneWeighAt = 3
 
 // ProposalsWeighAt is how many issues may wait on a person at once before
 // the role weighs each new proposal, told how many wait (ADR-0038:
 // silence is never a yes); every issue is still read.
-const (
-	ProposalsWeighAt      = 10
-	ProposalsWeighAtLimit = 100
-)
+const ProposalsWeighAt = 10
 
 // AnswerUnwrittenRule is said of a `ready` held for a person's comment
 // read in its run, nothing of it written into the spec (#1331).

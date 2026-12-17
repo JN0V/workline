@@ -5,6 +5,8 @@ import (
 	"testing"
 
 	"go.yaml.in/yaml/v3"
+
+	"github.com/JN0V/workline/internal/base/verdict"
 )
 
 // decls reads a `counts:` block as a role.yaml writes it.
@@ -87,7 +89,7 @@ func TestLoadRefusesWhatDoesNotRead(t *testing.T) {
 		{"n: {kind: size, unit: lines, past: said}", map[string]any{"n": 3}, []string{"count n", `"size"`, "reading, pace, indicator, guard"}},
 		{"n: {kind: pace, past: said}", map[string]any{"n": 3}, []string{"count n", "no unit"}},
 		{"n: {kind: pace, unit: x, range: [5, 1], past: said}", map[string]any{"n": 3}, []string{"count n", "range"}},
-		{"n: {kind: pace, unit: x, range: [5], past: said}", map[string]any{"n": 5}, []string{"count n", "range"}},
+		{"n: {kind: pace, unit: x, range: [1, 5, 9], past: said}", map[string]any{"n": 5}, []string{"count n", "range", "nor [low]"}},
 		{"n: {kind: indicator, unit: x, far: 1, past: said}", map[string]any{"n": 3}, []string{"count n", "far 1"}},
 		{"n: {kind: indicator, unit: x, far: 0, past: said}", map[string]any{"n": 3}, []string{"count n", "far 0"}},
 		{"n: {kind: indicator, unit: x, far: .nan, past: said}", map[string]any{"n": 3}, []string{"count n", "far NaN"}},
@@ -97,7 +99,6 @@ func TestLoadRefusesWhatDoesNotRead(t *testing.T) {
 		{"a.b: {kind: pace, unit: x, past: said}", map[string]any{"a": 3}, []string{"count a.b", "not one of its settings"}},
 		{"n: {kind: pace, unit: x, past: said}", map[string]any{"n": "many"}, []string{"count n", "many", "not a whole number"}},
 		{"n: {kind: pace, unit: x, past: said}", map[string]any{"n": 2.5}, []string{"count n", "2.5"}},
-		{"n: {kind: pace, unit: x, range: [1, 20], past: said}", map[string]any{"n": 30}, []string{"count n", "30", "1 to 20"}},
 	} {
 		_, err := Load(decls(t, c.decl), c.settings, 1, 1)
 		if err == nil {
@@ -123,13 +124,69 @@ func TestDeclRefusesAnUnknownField(t *testing.T) {
 	}
 }
 
-// Given a count at either end of its range, When it is loaded, Then it
-// reads.
-func TestLoadTakesTheRangeEnds(t *testing.T) {
-	for _, v := range []int{1, 20} {
-		if _, err := Load(decls(t, specsPerRun), map[string]any{"specs-per-run": v}, 1, 1); err != nil {
-			t.Errorf("%d: %v", v, err)
+// Given a count declared from 1 to 20, a share from 1 to 100 percent and
+// a count of 1 or more, When each is set below, at or above its range,
+// Then each runs with its low below it, as set at an edge and above it,
+// a share past 100 with 100; out of its range it is said once, its name
+// in the same sentence for all.
+func TestLoadSaysOutOfRangeAndRuns(t *testing.T) {
+	d := decls(t, specsPerRun+
+		"repeated-percent-weigh-at: {kind: indicator, unit: percent, range: [1, 100], past: weighed}\n"+
+		"curator-removals: {kind: indicator, unit: tests, range: [1], past: said}\n")
+	for _, c := range []struct {
+		name string
+		set  any
+		run  int
+		said string
+	}{
+		{"specs-per-run", 0, 1, "specs-per-run: 0 is out of its range, 1 to 20 specs; run with 1, the least it runs with"},
+		{"specs-per-run", 1, 1, ""},
+		{"specs-per-run", 20, 20, ""},
+		{"specs-per-run", 30, 30, "specs-per-run: 30 is out of its range, 1 to 20 specs; run with 30, as set"},
+		{"repeated-percent-weigh-at", 150.0, 100, "repeated-percent-weigh-at: 150 is out of its range, 1 to 100 percent; run with 100, a share being 100 percent at most"},
+		{"repeated-percent-weigh-at", 100, 100, ""},
+		{"curator-removals", 0, 1, "curator-removals: 0 is out of its range, 1 or more tests; run with 1, the least it runs with"},
+		{"curator-removals", 5000, 5000, ""},
+	} {
+		settings := map[string]any{"specs-per-run": 5, "repeated-percent-weigh-at": 90, "curator-removals": 5}
+		settings[c.name] = c.set
+		s, err := Load(d, settings, 1, 1)
+		if err != nil {
+			t.Fatalf("%s %v: %v", c.name, c.set, err)
 		}
+		if v, _ := s.Int(c.name); v != c.run {
+			t.Errorf("%s %v: runs with %d, want %d", c.name, c.set, v, c.run)
+		}
+		said := s.Said()
+		switch {
+		case c.said == "" && len(said) != 0:
+			t.Errorf("%s %v: said %+v, want nothing", c.name, c.set, said)
+		case c.said != "" && (len(said) != 1 || said[0] != verdict.Finding{Rule: Rule, Level: "warn", Where: c.name, Message: c.said}):
+			t.Errorf("%s %v: said %+v, want %q", c.name, c.set, said, c.said)
+		}
+	}
+	_, err := Load(d, map[string]any{"specs-per-run": "many", "repeated-percent-weigh-at": 90, "curator-removals": 5}, 1, 1)
+	if err == nil || err.Error() != "count specs-per-run: its setting many is not a whole number" {
+		t.Errorf("not a number: %v", err)
+	}
+}
+
+// Given a count out of its range, nested, When its settings are written
+// with the values counts run with, Then the value run with is there, and
+// the settings given are left as they were.
+func TestIntoWritesTheValuesRunWith(t *testing.T) {
+	d := decls(t, specsPerRun+"budgets.doc-lines: {kind: indicator, unit: lines, range: [1, 900], past: said}\n")
+	given := map[string]any{"specs-per-run": 0, "budgets": map[string]any{"doc-lines": -3, "other": 7}, "base": "main"}
+	s, err := Load(d, given, 1, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	out := s.Into(given)
+	if out["specs-per-run"] != 1 || out["budgets"].(map[string]any)["doc-lines"] != 1 || out["budgets"].(map[string]any)["other"] != 7 || out["base"] != "main" {
+		t.Errorf("written %v", out)
+	}
+	if given["specs-per-run"] != 0 || given["budgets"].(map[string]any)["doc-lines"] != -3 {
+		t.Errorf("the settings given changed: %v", given)
 	}
 }
 
@@ -165,9 +222,16 @@ func TestLoadReadsSettingsAlreadyTiered(t *testing.T) {
 	if v, _ := s.Int("specs-per-run"); v != 5 {
 		t.Errorf("untiered %d, want 5", v)
 	}
-	_, err = Load(d, map[string]any{"diff-lines-max": 24000.0, "specs-per-run": 5.0}, 1, 4)
-	if err == nil || !strings.Contains(err.Error(), "24000, tiered by 4, out of its range 1 to 5000") {
-		t.Errorf("past its range, tiered: %v", err)
+	s, err = Load(d, map[string]any{"diff-lines-max": 24000.0, "specs-per-run": 5.0}, 1, 4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if said := s.Said(); len(said) != 1 || said[0].Message != "diff-lines-max: 24000 is out of its range, 1 to 5000, ×4 tiered lines; run with 24000, as set" {
+		t.Errorf("past its range, tiered: %+v", said)
+	}
+	s, err = Load(d, map[string]any{"diff-lines-max": 0.0, "specs-per-run": 5.0}, 1, 4)
+	if v, _ := s.Int("diff-lines-max"); err != nil || v != 4 {
+		t.Errorf("below its range, tiered: %d, %v; want 4, its low tiered", v, err)
 	}
 }
 

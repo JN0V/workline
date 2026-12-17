@@ -1,0 +1,11 @@
+case: engine/count-at-its-low-end-said-nothing
+about: "A count declared from 1 to 20, a project setting 1, its low end: the role runs with 1, and nothing is said."
+given:
+  repo: basic
+  config: {roles: {count-in-a-range: {settings: {rounds: 1}}}}
+run: {role: count-in-a-range, event: schedule, ai: "cmd:echo '[]'"}
+expect:
+  status: pass
+  no-findings: [{rule: setting-out-of-range}]
+  run-files:
+    in/settings.json: {contains: ["\"rounds\": 1,"]}
