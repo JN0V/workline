@@ -13,8 +13,8 @@ run: {role: product-owner, event: schedule, ai: none}
 expect:
   status: pass
   findings:
-    - {rule: setting-out-of-range, level: warn, message: "next-listed: 50 is out of the range expected, 0 to 20; run with it as set"}
-    - {rule: setting-out-of-range, level: warn, message: "stuck-days: 0 is out of the range expected, 1 to 365; run with 1, the least it runs with"}
+    - {rule: setting-out-of-range, level: warn, where: next-listed, message: "next-listed: 50 is out of its range, 0 to 20 issues; run with 50, as set"}
+    - {rule: setting-out-of-range, level: warn, where: stuck-days, message: "stuck-days: 0 is out of its range, 1 to 365 days; run with 1, the least it runs with"}
     - {rule: next-ready, where: "#13"}
   no-findings: [{rule: engine-error}]
   agent-calls: 0

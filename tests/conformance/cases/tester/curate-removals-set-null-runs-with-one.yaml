@@ -1,0 +1,26 @@
+case: tester/curate-removals-set-null-runs-with-one
+about: >
+  A project sets `curator-removals: null`: gone from the tester's
+  settings, it reads unset, 1 as the curator always read it, never 0.
+  Its one removal is at that count: nothing said of it nor of a range,
+  proven and its pull request opened as any.
+given:
+  repo: curated
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}", coverage-report: cover.info, curator-mutation-command: "sh mutate.sh {report} {package}", curator-removals: null}}}
+  forge:
+    merge-requests: []
+run: {test: [curate, --history, curator.json], ai: "fake:tester-curate-duplicate"}
+expect:
+  status: pass
+  agent-calls: 1
+  no-findings: [{rule: many-removed}, {rule: setting-out-of-range}, {rule: engine-error}]
+  run-files:
+    in/task.md: {contains: "remove them: about 1 a run"}
+  forge:
+    merge-requests:
+      - id: 1
+        branch: workline/tester/curate-tests
+        draft: false

@@ -235,7 +235,7 @@ its value stays in `settings`, where a project sets it as before
 |---|---|
 | `kind` | `reading` (past it, the rest is read another way), `pace` (the rest waits a run), `indicator` (said, worked differently, never a stop), `guard` (the loop stops) |
 | `unit` | what is counted: lines, specs, tokens |
-| `range` | `[low, high]`, both in: the values read as meant; unset, any |
+| `range` | `[low, high]`, both in, or `[low]`, no high: the values read as meant; unset, any |
 | `far` | how many times the value is far past; 2 when unset, a finite number above 1 |
 | `tier` | `true`: an issue's size tier multiplies it; its range bounds it before the tier |
 | `past` | what the role does past it, in a few words |
@@ -248,13 +248,32 @@ its value stays in `settings`, where a project sets it as before
   role's own value out of its range, a `tier` that is not what a size
   tier multiplies (`role.TieredSettings`, until a later step moves it
   onto the declarations).
-- **No role reads them yet**
-  ([#3080](https://github.com/JN0V/workline/issues/3080)): a role's
-  process that will reads its `role.yaml` through
-  `WORKLINE_ROLES_DIR`, as some do already, and the values from
-  `in/settings.json`, a tier already applied: it gives `count.Load`
-  that factor (`role.SizeFactor()`) as applied, so a range still bounds
-  a count before its tier.
+- **Read at each run** by the engine, on the run's settings, its tier
+  applied ([#3081](https://github.com/JN0V/workline/issues/3081)):
+  - **out of its range**, a project's value is said once, the same
+    sentence for every role (`setting-out-of-range`, a warning, the
+    count in `where`: `specs-per-run: 0 is out of its range, 1 to 20
+    specs; run with 1, the least it runs with`), and run with: below
+    the range, its low; a share (`unit: percent`) past 100, 100; above
+    the range, as set;
+  - **not a whole number**, the run stops before any agent is asked,
+    the count and its value named;
+  - **set to `null`** by a project, it is not read: gone from the
+    run's settings ([adapting a role](role-adapting.md)), the role reads
+    it as unset, as before;
+  - `in/settings.json` holds the value run with, so a role's process
+    reads it as before; the role's code checks no range itself, but
+    for a count it still reads under an old name (the product owner's
+    `moved-percent-max`): the engine knows only the new one, so the role
+    runs the value through the new name's declaration (`count.Load`),
+    said in the same sentence, the old name in it;
+  - **applied apart** (`workline apply <run>`, a merge request's run
+    applied later), the run is applied with the same values: the
+    counts are read again on its settings, not said again.
+- **The engine's caps** (`ai-max-tokens`, `ai-max-seconds`,
+  `ai-max-turns`) are counts of every role that sets them, declared by
+  the engine when the role does not; the run's caps are read from them
+  (`Set.Int`).
 
 ## Facets
 

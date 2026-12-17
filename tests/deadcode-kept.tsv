@@ -7,7 +7,6 @@
 # function reported and not listed is new dead code, a line whose function
 # is no longer reported is stale. One line a function, tab-separated; the
 # function as deadcode names it, its package path under the module.
-internal/base/count.Set.Int	the role package's tests read a project's count through it; the roles read theirs through it next
 internal/runner/agent.Hook	the simulator's tests hook their agent under hook:<name>
 internal/runner/contract.Registry.Names	tests/ and the runner's tests check the roles joined
 internal/runner/contract.UseForTest	the engine's, the line's and the roles' tests run on fixture roles

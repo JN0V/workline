@@ -1,0 +1,26 @@
+case: tester/curate-removals-out-of-range-said-and-run
+about: >
+  A project sets `curator-removals: 0`, below the 1 or more tests it
+  counts. Nothing stops: it is said in the words every role uses, the
+  curator runs with 1, and its one removal, at that count, is proven and
+  its pull request opened as any.
+given:
+  repo: curated
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}", coverage-report: cover.info, curator-mutation-command: "sh mutate.sh {report} {package}", curator-removals: 0}}}
+  forge:
+    merge-requests: []
+run: {test: [curate, --history, curator.json], ai: "fake:tester-curate-duplicate"}
+expect:
+  status: pass
+  agent-calls: 1
+  findings:
+    - {rule: setting-out-of-range, level: warn, where: curator-removals, message: "curator-removals: 0 is out of its range, 1 or more tests; run with 1, the least it runs with"}
+  no-findings: [{rule: many-removed}]
+  forge:
+    merge-requests:
+      - id: 1
+        branch: workline/tester/curate-tests
+        draft: false

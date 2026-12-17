@@ -132,9 +132,13 @@ type Settings struct {
 	guards []string
 }
 
+// UnsetRemovals is curator-removals where the settings hold none, a
+// project having set it to null: 1, as the curator always read it.
+const UnsetRemovals = 1
+
 // SettingsFrom reads the tester's merged settings.
 func SettingsFrom(m map[string]any) (Settings, error) {
-	var s Settings
+	s := Settings{Removals: UnsetRemovals} // kept where the settings hold none
 	data, err := json.Marshal(m)
 	if err != nil {
 		return s, err

@@ -98,6 +98,14 @@ settings:
   # here wins over the level.
   autonomy: normal
 
+# Its counts (docs/spec/role-contract.md, "Counts"): each a whole
+# number, or the run stops, said.
+counts:
+  claim-hours: {kind: guard, unit: hours, past: "the claim is let go, why said on its issue"}
+  flaky-runs: {kind: pace, unit: runs, past: "the proof is green N runs of N"}
+  review-rounds: {kind: guard, unit: rounds, past: "its issue goes workline:blocked, the reason on it"}
+  proof-seconds: {kind: guard, unit: seconds, past: "the tests are stopped, said"}
+
 # What each autonomy level lays over the settings above, before the
 # project's own: the review rounds it runs alone before its issue is
 # blocked for a person. normal is the settings as they are.

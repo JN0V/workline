@@ -12,6 +12,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/count"
 	"github.com/JN0V/workline/internal/base/inputname"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/release"
@@ -210,20 +211,27 @@ func run(o Options, res *Result) error {
 	res.RunDir = runDir
 	defer dropWorktree(o.Repo, runDir)
 	settings := personalSettings(r, r.MergedSettings(cfg), res)
-	if tier := o.Inputs[inputname.SizeTierInput]; record.TierFactor(tier) > 1 {
+	tier := o.Inputs[inputname.SizeTierInput]
+	if n := record.TierFactor(tier); n > 1 {
 		// Its issue's tier (docs/adr/0064-size-is-a-target-not-a-wall.md, §3): every size target multiplied,
 		// said, never silent.
-		n := record.TierFactor(tier)
 		settings, r.Context.Budget = role.Tiered(settings, n), r.Context.Budget*n
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "size-tier", Level: "info",
 			Message: fmt.Sprintf("its issue's size tier is %s (`%s`): every size target of this run ×%d — context.budget, %s", tier, record.TierLabel(tier), n, strings.Join(role.TieredSettings, ", "))})
 	}
+	// Its counts: one out of its range said and run with, written so in
+	// in/settings.json; one that is no whole number stops the run.
+	counts, settings, err := runWith(r, settings, record.TierFactor(tier))
+	if err != nil {
+		return err
+	}
+	res.Findings = append(res.Findings, counts.Said()...)
 	if err := writeInputs(runDir, o.Inputs, settings); err != nil {
 		return err
 	}
-	res.maxTokens = intSetting(settings, "ai-max-tokens")
-	res.maxSeconds = intSetting(settings, "ai-max-seconds")
-	res.maxTurns = intSetting(settings, "ai-max-turns")
+	res.maxTokens, _ = counts.Int("ai-max-tokens")
+	res.maxSeconds, _ = counts.Int("ai-max-seconds")
+	res.maxTurns, _ = counts.Int("ai-max-turns")
 	if o.Forge == "" {
 		o.Forge = cfg.Forge
 	}
@@ -657,15 +665,43 @@ func personalSettings(r *role.Role, merged map[string]any, res *Result) map[stri
 	return out
 }
 
-// intSetting reads a whole number from the role's settings; 0 when unset.
-func intSetting(settings map[string]any, key string) int {
-	switch v := settings[key].(type) {
-	case int:
-		return v
-	case float64:
-		return int(v)
+// caps are the engine's own counts, which any role may set
+// (docs/spec/role-contract.md): read as the role's counts are.
+var caps = map[string]count.Decl{
+	"ai-max-tokens":  {Kind: count.Guard, Unit: "tokens", Tier: true, Past: "nothing more is asked, said"},
+	"ai-max-seconds": {Kind: count.Guard, Unit: "seconds", Past: "nothing more is asked, said"},
+	"ai-max-turns":   {Kind: count.Guard, Unit: "turns", Past: "the agent's call stops there"},
+}
+
+// runWith reads r's counts in settings, a size tier of tiered already
+// in them: their Set, and settings with each count at the value the run
+// runs with. A run reads them so, and so does applying a run apart
+// (Resume, ResumeFrom): its plan weighs with the values its pre said.
+func runWith(r *role.Role, settings map[string]any, tiered int) (count.Set, map[string]any, error) {
+	counts, err := count.Load(countsOf(r, settings), settings, 1, tiered)
+	if err != nil {
+		return count.Set{}, nil, fmt.Errorf("role %q: settings: %w", r.Name, err)
 	}
-	return 0
+	return counts, counts.Into(settings), nil
+}
+
+// countsOf are the counts a run of r reads, each one its settings hold:
+// its own, then each of caps that it does not declare itself. A count a
+// project sets to null is no longer in them (role.MergeSettings): the
+// role reads it as unset, as it always did.
+func countsOf(r *role.Role, settings map[string]any) map[string]count.Decl {
+	out := map[string]count.Decl{}
+	for name, d := range r.Counts {
+		if count.Holds(settings, name) {
+			out[name] = d
+		}
+	}
+	for name, d := range caps {
+		if _, own := r.Counts[name]; !own && count.Holds(settings, name) {
+			out[name] = d
+		}
+	}
+	return out
 }
 
 func writeInputs(runDir string, inputs map[string]string, settings map[string]any) error {

@@ -142,6 +142,17 @@ settings:
     rename: {mode: off, weigh-at: 5}  # an issue's title; a person's kept
     depend: {mode: off, weigh-at: 5}  # what an issue waits on: the forge's relation, or a line in its body (ADR-0028)
 
+# Its counts (docs/spec/role-contract.md, "Counts"): a project's value
+# out of its range is said and run with, below it its low, a share past
+# 100 with 100.
+counts:
+  next-listed: {kind: reading, unit: issues, range: [0, 20], past: "the other ready issues counted, not listed"}
+  stuck-days: {kind: indicator, unit: days, range: [1, 365], past: "the issue listed as waiting on a person"}
+  undone-weigh-at: {kind: indicator, unit: acts, range: [1, 20], past: "each act of the kind weighed"}
+  proposals-weigh-at: {kind: indicator, unit: issues, range: [1, 100], past: "each new proposal weighed"}
+  moved-percent-weigh-at: {kind: indicator, unit: percent, range: [1, 100], past: "the moves weighed, those that matter most done"}
+  repeated-percent-weigh-at: {kind: indicator, unit: percent, range: [1, 100], past: "the example or steps wait for the role's next read"}
+
 # What each autonomy level lays over the settings above, before the
 # project's own (docs/spec/backlog-acts/autonomy.md). normal is
 # the settings as they are. cautious, the default, notes and proposes: the

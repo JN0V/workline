@@ -247,8 +247,12 @@ func Load(rolesDir, name string) (*Role, error) {
 			return nil, fmt.Errorf("role %q: personal names %q, not one of its settings", name, k)
 		}
 	}
-	if _, err := count.Load(r.Counts, r.Settings, 1, 1); err != nil {
+	own, err := count.Load(r.Counts, r.Settings, 1, 1)
+	if err != nil {
 		return nil, fmt.Errorf("role %q: counts: %w", name, err)
+	}
+	if said := own.Said(); len(said) > 0 { // a project's is run with, said; the role's own is a defect
+		return nil, fmt.Errorf("role %q: counts: its own %s", name, said[0].Message)
 	}
 	if err := tiersAgree(r.Counts); err != nil {
 		return nil, fmt.Errorf("role %q: counts: %w", name, err)

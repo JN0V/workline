@@ -573,7 +573,11 @@ func Resume(runDir string) *Result {
 			return err
 		}
 		res.Status = verdict.Pass
-		if err := applyAll(r, r.MergedSettings(cfg), st, runDir, intents, res); err != nil {
+		_, settings, err := runWith(r, r.MergedSettings(cfg), 1)
+		if err != nil {
+			return err
+		}
+		if err := applyAll(r, settings, st, runDir, intents, res); err != nil {
 			return err
 		}
 		for _, h := range res.Handoffs {

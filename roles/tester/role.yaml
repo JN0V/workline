@@ -252,3 +252,8 @@ settings:
   curator-mutation-command: ""
   curator-mutation-report: mutation.json
   curator-proof-seconds: 1800
+
+# Its counts (docs/spec/role-contract.md, "Counts"): a project's value
+# out of its range is said and run with, below it its low.
+counts:
+  curator-removals: {kind: indicator, unit: tests, range: [1], past: "the removals said in the pull request, each with its reason"}

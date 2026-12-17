@@ -1,0 +1,12 @@
+case: engine/count-above-its-range-runs-as-set
+about: "A count declared from 1 to 20, a project setting 30: the role runs with 30, as set, said once with the count's name; nothing stops."
+given:
+  repo: basic
+  config: {roles: {count-in-a-range: {settings: {rounds: 30}}}}
+run: {role: count-in-a-range, event: schedule, ai: "cmd:echo '[]'"}
+expect:
+  status: pass
+  findings:
+    - {rule: setting-out-of-range, level: warn, where: rounds, message: "rounds: 30 is out of its range, 1 to 20 rounds; run with 30, as set"}
+  run-files:
+    in/settings.json: {contains: ["\"rounds\": 30,"]}

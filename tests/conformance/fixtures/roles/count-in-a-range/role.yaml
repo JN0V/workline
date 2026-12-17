@@ -1,0 +1,14 @@
+contract: 1
+name: count-in-a-range
+mission: A role of the tests only, with a count of rounds from 1 to 20 and a share in percent, so a count a project sets out of its range is said and run with, in the same words for every role.
+
+events: [schedule]
+requires: [git]
+model: {tier: standard, effort: medium}
+intentions: [note]
+settings:
+  rounds: 5
+  share: 50
+counts:
+  rounds: {kind: guard, unit: rounds, range: [1, 20], past: a person is asked}
+  share: {kind: indicator, unit: percent, range: [1, 100], past: the role weighs what matters most}

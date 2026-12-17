@@ -63,3 +63,8 @@ settings:
   # What a run may spend, tokens in and out as the agent reports them: one
   # call, and the one asked again when its answer does not read.
   ai-max-tokens: 100000
+
+# Its counts (docs/spec/role-contract.md, "Counts"): a project's value
+# out of its range is said and run with, below it its low.
+counts:
+  lines-around: {kind: reading, unit: lines, range: [0, 50], past: "the code further off is not shown"}

@@ -1,0 +1,13 @@
+case: engine/count-below-its-range-runs-with-its-low
+about: "A count declared from 1 to 20, a project setting 0: the role runs with 1, its low, written so in its settings, said once with the count's name; nothing stops."
+given:
+  repo: basic
+  config: {roles: {count-in-a-range: {settings: {rounds: 0}}}}
+run: {role: count-in-a-range, event: schedule, ai: "cmd:echo '[]'"}
+expect:
+  status: pass
+  findings:
+    - {rule: setting-out-of-range, level: warn, where: rounds, message: "rounds: 0 is out of its range, 1 to 20 rounds; run with 1, the least it runs with"}
+  no-findings: [{rule: setting-out-of-range, where: share}]
+  run-files:
+    in/settings.json: {contains: ["\"rounds\": 1,"]}

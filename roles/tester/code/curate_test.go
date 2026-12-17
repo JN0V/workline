@@ -104,3 +104,22 @@ func TestJudgePastRemovalsSaid(t *testing.T) {
 		t.Fatalf("at curator-removals: %+v, want a pass, nothing said", v)
 	}
 }
+
+// Given curator-removals a project set to null, gone from the settings,
+// When the tester reads them, Then it runs with 1, as the curator always
+// read it unset, never 0; a value set is read as set.
+func TestRemovalsUnsetReadsOne(t *testing.T) {
+	for _, c := range []struct {
+		settings map[string]any
+		want     int
+	}{
+		{map[string]any{}, 1},
+		{map[string]any{"curator-removals": nil}, 1},
+		{map[string]any{"curator-removals": 5.0}, 5},
+	} {
+		s, err := SettingsFrom(c.settings)
+		if err != nil || s.Removals != c.want {
+			t.Errorf("%v: curator-removals %d, %v; want %d", c.settings, s.Removals, err, c.want)
+		}
+	}
+}

@@ -6,7 +6,9 @@ import (
 	"slices"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/count"
 	"github.com/JN0V/workline/internal/base/scale"
+	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/line/issue/record"
 )
@@ -82,7 +84,7 @@ const ReadFile = "read.yaml"
 // share, what the summary lists first, the undoing, the proposals waiting
 // and how much a draft may repeat. A level that is none of them, or a
 // number that does not read, is an error, never read as a default
-// (principle 12); a number out of its range is said (OutOfRange).
+// (principle 12); a count out of its range the engine said.
 func ReadConfig(settings map[string]any) (record.Config, error) {
 	c := record.Config{Level: record.Cautious, Acts: Settings(settings), Origins: map[string]string{},
 		MovedPercent: MovedPercent, NextListed: NextListed, StuckDays: StuckDays,
@@ -138,18 +140,10 @@ func ReadConfig(settings map[string]any) (record.Config, error) {
 		}
 		c.ChangedNeeds = b
 	}
-	// A number out of the range expected is said and run with: as set
-	// where it can run, else the nearest value that does (a count under
-	// the least it needs, a share past 100 percent). Only a value that
-	// does not read as a whole number stops the run.
-	for _, b := range []struct {
-		name     string
-		min, max int
-		share    bool // a percent: past 100 cannot run
-		to       *int
-	}{{"next-listed", 0, NextListedLimit, false, &c.NextListed}, {"stuck-days", 1, StuckDaysLimit, false, &c.StuckDays},
-		{"undone-weigh-at", 1, UndoneWeighAtLimit, false, &c.UndoneWeighAt}, {"proposals-weigh-at", 1, ProposalsWeighAtLimit, false, &c.ProposalsWeighAt},
-		{"repeated-percent-weigh-at", 1, 100, true, &c.RepeatedPercent}, {"moved-percent-weigh-at", 1, 100, true, &c.MovedPercent}} {
+	// Its counts as the engine wrote them, run with: it says one out of
+	// its range. One that does not read as a whole number stops the run.
+	// One set under its old name alone is not the engine's: BoundRenamed.
+	for _, b := range countsOf(&c) {
 		name := b.name
 		for _, old := range c.Renamed {
 			if ReadRenamed[old] == b.name {
@@ -162,17 +156,6 @@ func ReadConfig(settings map[string]any) (record.Config, error) {
 				return c, fmt.Errorf("%s: %v is not a whole number", name, v)
 			}
 			*b.to = n
-			said := fmt.Sprintf("%s: %d is out of the range expected, %d to %d", name, n, b.min, b.max)
-			switch {
-			case n < b.min:
-				*b.to = b.min
-				c.OutOfRange = append(c.OutOfRange, fmt.Sprintf("%s; run with %d, the least it runs with", said, b.min))
-			case n > b.max && b.share:
-				*b.to = b.max
-				c.OutOfRange = append(c.OutOfRange, fmt.Sprintf("%s; run with %d, a share being 100 percent at most", said, b.max))
-			case n > b.max:
-				c.OutOfRange = append(c.OutOfRange, said+"; run with it as set")
-			}
 		}
 	}
 	if v, ok := settings["archived"]; ok && v != nil {
@@ -218,6 +201,46 @@ func ReadConfig(settings map[string]any) (record.Config, error) {
 		}
 	}
 	return c, nil
+}
+
+// countOf is one of the role's counts: its settings name, and where
+// record.Config keeps it.
+type countOf struct {
+	name string
+	to   *int
+}
+
+// countsOf are c's counts, each under its settings name.
+func countsOf(c *record.Config) []countOf {
+	return []countOf{{"next-listed", &c.NextListed}, {"stuck-days", &c.StuckDays}, {"undone-weigh-at", &c.UndoneWeighAt},
+		{"proposals-weigh-at", &c.ProposalsWeighAt}, {"repeated-percent-weigh-at", &c.RepeatedPercent}, {"moved-percent-weigh-at", &c.MovedPercent}}
+}
+
+// BoundRenamed runs each count c read under its old name alone
+// (Renamed) through its new name's declaration in decls, the role's
+// counts: the engine reads the new name only. Out of its range, the
+// value is said in the engine's sentence, the old name in it, and run
+// with as the engine runs a count (docs/spec/role-contract.md, "Counts").
+func BoundRenamed(c *record.Config, decls map[string]count.Decl) ([]verdict.Finding, error) {
+	var said []verdict.Finding
+	for _, old := range c.Renamed {
+		d, declared := decls[ReadRenamed[old]]
+		if !declared {
+			continue
+		}
+		for _, b := range countsOf(c) {
+			if b.name != ReadRenamed[old] {
+				continue
+			}
+			s, err := count.Load(map[string]count.Decl{old: d}, map[string]any{old: *b.to}, 1, 1)
+			if err != nil {
+				return nil, err
+			}
+			*b.to, _ = s.Int(old)
+			said = append(said, s.Said()...)
+		}
+	}
+	return said, nil
 }
 
 // whole reads a setting's whole number: 2.5, from JSON, is none —

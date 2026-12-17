@@ -1,0 +1,11 @@
+case: engine/count-set-null-runs-as-unset
+about: "A count a project sets to null is removed from the role's settings: the role runs, reading it as unset as it always did; nothing is said of its range and nothing stops."
+given:
+  repo: basic
+  config: {roles: {count-in-a-range: {settings: {rounds: null}}}}
+run: {role: count-in-a-range, event: schedule, ai: "cmd:echo '[]'"}
+expect:
+  status: pass
+  no-findings: [{rule: setting-out-of-range}, {rule: engine-error}]
+  run-files:
+    in/settings.json: {contains: ["\"share\": 50"], not-contains: ["\"rounds\""]}

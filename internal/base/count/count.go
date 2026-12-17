@@ -6,6 +6,7 @@ package count
 
 import (
 	"fmt"
+	"maps"
 	"math"
 	"reflect"
 	"slices"
@@ -13,6 +14,8 @@ import (
 	"strings"
 
 	"go.yaml.in/yaml/v3"
+
+	"github.com/JN0V/workline/internal/base/verdict"
 )
 
 // Kind is what a count does to the role's work: how it reads, how often
@@ -36,6 +39,14 @@ const (
 // Kinds are the kinds a declaration may name, in the order they are said.
 var Kinds = []Kind{Reading, Pace, Indicator, Guard}
 
+// Rule is the finding a count set out of its range is said under, in
+// the same words for every role.
+const Rule = "setting-out-of-range"
+
+// Share is the unit of a count that is a share: past 100, it runs with
+// 100.
+const Share = "percent"
+
 // DefaultFar is how many times its value a count is far past when its
 // declaration writes no `far`.
 const DefaultFar = 2.0
@@ -46,8 +57,8 @@ type Decl struct {
 	Kind Kind   `yaml:"kind"`
 	// Unit is what is counted: lines, specs, tokens.
 	Unit string `yaml:"unit"`
-	// Range is the values the count reads as meant, both ends in; none,
-	// any whole number.
+	// Range is the values the count reads as meant, both ends in: [low,
+	// high], or [low] alone, no high; none, any whole number.
 	Range []int `yaml:"range"`
 	// FarTimes is how many times the value a count is far past; nil,
 	// unwritten, DefaultFar.
@@ -93,20 +104,23 @@ func (d Decl) Far(value int) float64 {
 	return t * float64(value)
 }
 
-// Set is a role's counts, each with its value.
+// Set is a role's counts, each with the value it runs with.
 type Set struct {
 	decls  map[string]Decl
 	values map[string]int
+	said   []verdict.Finding
 }
 
 // Load reads decls against settings: each declaration must read (a kind
 // of Kinds, a unit, a range from low to high, a far a finite number
 // above 1, what the role does past it), its name a setting holding a
-// whole number within its range; a nested setting is named dotted,
-// `budgets.doc-lines`. A size tier multiplies each count with `tier`:
-// apply is the factor settings are still to be multiplied by, applied
-// the one they already carry, as in/settings.json does (the factor the
-// engine gave the run). The range bounds a count before any tier.
+// whole number; a nested setting is named dotted, `budgets.doc-lines`.
+// A value out of its range is said (Said) and run with: below it, its
+// low; a share past 100, 100; above it, as set. A size tier multiplies
+// each count with `tier`: apply is the factor settings are still to be
+// multiplied by, applied the one they already carry, as in/settings.json
+// does (the factor the engine gave the run). The range bounds a count
+// before any tier.
 func Load(decls map[string]Decl, settings map[string]any, apply, applied int) (Set, error) {
 	apply, applied = max(apply, 1), max(applied, 1)
 	s := Set{decls: map[string]Decl{}, values: map[string]int{}}
@@ -129,8 +143,9 @@ func Load(decls map[string]Decl, settings map[string]any, apply, applied int) (S
 		if d.Tier {
 			times = applied
 		}
-		if err := d.inTiered(v, times); err != nil {
-			return Set{}, fmt.Errorf("count %s: %w", name, err)
+		v, said := d.inRange(v, times)
+		if said != "" {
+			s.said = append(s.said, verdict.Finding{Rule: Rule, Level: "warn", Where: name, Message: said})
 		}
 		if d.Tier {
 			v *= apply
@@ -140,17 +155,34 @@ func Load(decls map[string]Decl, settings map[string]any, apply, applied int) (S
 	return s, nil
 }
 
-// inTiered says why value, a tier of times already in it, is out of the
-// count's range, which bounds the value before its tier.
-func (d Decl) inTiered(value, times int) error {
-	switch {
-	case len(d.Range) == 0, value >= d.Range[0]*times && value <= d.Range[1]*times:
-		return nil
-	case times > 1:
-		return fmt.Errorf("its setting is %d, tiered by %d, out of its range %d to %d (%d to %d tiered)",
-			value, times, d.Range[0], d.Range[1], d.Range[0]*times, d.Range[1]*times)
+// inRange is the value a count runs with, set the value set, a tier of
+// times already in it, and what is said of it out of its range, which
+// bounds the value before its tier: "" within it.
+func (d Decl) inRange(set, times int) (int, string) {
+	if len(d.Range) == 0 {
+		return set, ""
 	}
-	return fmt.Errorf("its setting is %d, out of its range %d to %d", value, d.Range[0], d.Range[1])
+	bounds := fmt.Sprintf("%d or more", d.Range[0])
+	high, bounded := 0, len(d.Range) == 2
+	if bounded {
+		bounds, high = fmt.Sprintf("%d to %d", d.Range[0], d.Range[1]), d.Range[1]*times
+	}
+	run, with := set, ""
+	switch low := d.Range[0] * times; {
+	case set < low:
+		run, with = low, fmt.Sprintf("%d, the least it runs with", low)
+	case d.Unit == Share && set > 100:
+		run, with = 100, "100, a share being 100 percent at most"
+	case bounded && set > high:
+		with = fmt.Sprintf("%d, as set", set)
+	default:
+		return set, ""
+	}
+	bounds += " " + d.Unit
+	if times > 1 {
+		bounds += fmt.Sprintf(", ×%d tiered", times)
+	}
+	return run, fmt.Sprintf("%s: %d is out of its range, %s; run with %s", d.Name, set, bounds, with)
 }
 
 // check says why a declaration does not read.
@@ -164,8 +196,8 @@ func (d Decl) check() error {
 		return fmt.Errorf("kind %q is none of %s", d.Kind, strings.Join(said, ", "))
 	case strings.TrimSpace(d.Unit) == "":
 		return fmt.Errorf("no unit: say what it counts")
-	case len(d.Range) != 0 && (len(d.Range) != 2 || d.Range[0] > d.Range[1]):
-		return fmt.Errorf("range %v is not [low, high], low at most high", d.Range)
+	case len(d.Range) > 2 || len(d.Range) == 2 && d.Range[0] > d.Range[1]:
+		return fmt.Errorf("range %v is not [low, high], low at most high, nor [low]", d.Range)
 	case d.FarTimes != nil && (!(*d.FarTimes > 1) || math.IsInf(*d.FarTimes, 1)): // NaN is not above 1
 		return fmt.Errorf("far %v is not a finite number above 1: far past is past the value", *d.FarTimes)
 	case strings.TrimSpace(d.Past) == "":
@@ -174,17 +206,34 @@ func (d Decl) check() error {
 	return nil
 }
 
-// value is the whole number at the dotted name in settings.
-func value(settings map[string]any, name string) (int, error) {
+// Holds says whether settings hold a value at the dotted name: a key a
+// project set to null, removed, holds none.
+func Holds(settings map[string]any, name string) bool {
+	at, ok := lookup(settings, name)
+	return ok && at != nil
+}
+
+// lookup is what settings hold at the dotted name; false where they hold
+// no such key.
+func lookup(settings map[string]any, name string) (any, bool) {
 	var at any = settings
 	for _, key := range strings.Split(name, ".") {
 		m, ok := at.(map[string]any)
 		if !ok {
-			return 0, fmt.Errorf("not one of its settings")
+			return nil, false
 		}
 		if at, ok = m[key]; !ok {
-			return 0, fmt.Errorf("not one of its settings")
+			return nil, false
 		}
+	}
+	return at, true
+}
+
+// value is the whole number at the dotted name in settings.
+func value(settings map[string]any, name string) (int, error) {
+	at, ok := lookup(settings, name)
+	if !ok {
+		return 0, fmt.Errorf("not one of its settings")
 	}
 	switch v := at.(type) {
 	case int:
@@ -197,9 +246,30 @@ func value(settings map[string]any, name string) (int, error) {
 	return 0, fmt.Errorf("its setting %v is not a whole number", at)
 }
 
-// Int is the value of the count named, as set and tiered; false for a
-// name the role does not declare.
+// Int is the value the count named runs with, tiered; false for a name
+// the role does not declare.
 func (s Set) Int(name string) (int, bool) {
 	v, ok := s.values[name]
 	return v, ok
+}
+
+// Said is what is said of the counts out of their range, one finding
+// each, in the order of their names.
+func (s Set) Said() []verdict.Finding {
+	return slices.Clone(s.said)
+}
+
+// Into is settings with each count at the value it runs with, the maps
+// on its way copied: settings itself is left as it is.
+func (s Set) Into(settings map[string]any) map[string]any {
+	out := maps.Clone(settings)
+	for name, v := range s.values {
+		at, keys := out, strings.Split(name, ".")
+		for _, key := range keys[:len(keys)-1] {
+			m := maps.Clone(at[key].(map[string]any)) // Load read a map there
+			at[key], at = m, m
+		}
+		at[keys[len(keys)-1]] = v
+	}
+	return out
 }
