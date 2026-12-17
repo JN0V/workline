@@ -59,6 +59,14 @@ func ciTemplates(r *Report, o Options, line *routing.Config) {
 		if err != nil {
 			continue
 		}
+		rel, _ := filepath.Rel(o.Repo, f)
+		if strings.Contains(string(data), "workline develop heartbeat") {
+			// A run name only an older template wrote: the tick no longer
+			// counts its runs as the reconcile's.
+			r.add(Check{Area: "repository", Rule: "workflow-outdated", Where: rel, Level: Warn,
+				Message: fmt.Sprintf("%s names a run `workline develop heartbeat`: it is older than this engine, whose tick no longer counts that run as the reconcile's", rel),
+				Fix:     "copy " + templateURL(o.Engine, templateOf(rel)) + " to " + rel + " again"})
+		}
 		m := pinLine.FindSubmatch(data)
 		if m == nil {
 			continue
@@ -68,7 +76,6 @@ func ciTemplates(r *Report, o Options, line *routing.Config) {
 		if engine == nil || pin == nil || slices.Compare(pin, engine) >= 0 {
 			continue
 		}
-		rel, _ := filepath.Rel(o.Repo, f)
 		r.add(Check{Area: "repository", Rule: "workflow-outdated", Where: rel, Level: Warn,
 			Message: fmt.Sprintf("%s runs workline %s, this engine is %s: its roles run as they were then, and what came since never runs", rel, m[1], o.Engine),
 			Fix:     fmt.Sprintf("set WORKLINE_VERSION: %s in it, and compare it with %s", o.Engine, templateURL(o.Engine, templateOf(rel)))})

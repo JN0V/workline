@@ -409,6 +409,8 @@ what it would start.
   `gh api -X DELETE repos/OWNER/REPO/environments/workline-heartbeat`)
   and the variable `WORKLINE_RECONCILE_GAP_MINUTES`: neither is read; the
   gap is `routing.timed.reconcile` in `.workline/config.yaml`
-  ([turn it on](#turn-it-on)).
+  ([turn it on](#turn-it-on)). The tick does not count a run named
+  `workline develop heartbeat` as a reconcile; `workline doctor` says
+  a copy that still names one.
 - **Until the loop dispatches**, work that no event starts waits for
   the hourly schedule.

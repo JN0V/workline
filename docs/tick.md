@@ -53,9 +53,10 @@ flowchart LR
   whoever started it, green or not, but for the nightly and the
   backlog, where only a succeeded run counts. A run under another name
   is not seen.
-- **Runs from before those names**: a `workline gardening` run counts
-  as a backlog run, an old `workline develop heartbeat` as a reconcile
-  ([#1761](https://github.com/JN0V/workline/issues/1761), [#2420](https://github.com/JN0V/workline/issues/2420)).
+- **Runs from before those names**, `workline gardening` and
+  `workline develop heartbeat`, are not seen; `workline doctor` says a
+  workflow that still names a heartbeat run, to copy its template
+  again.
 - **The nightly keeps the backlog**: a `workline gardening nightly` run
   or a `workline gardening docs and backlog` run (the template's full
   Sunday run, the product owner too) counts as a backlog run too, when
