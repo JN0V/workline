@@ -118,9 +118,9 @@ func askJudge(o Options, res *Result, runDir string, v *verdict.Verdict, a *atte
 	return nil
 }
 
-// maxJudgeRounds bounds how often pre may ask its judges again: a role
-// bounds its own rounds (the tester's judge-read-rounds); past it, a
-// question pre asks again is answered as not asked, and pre settles it.
+// maxJudgeRounds bounds how often pre or post may ask its judges again: a
+// role bounds its own rounds (the tester's judge-read-rounds); past it, a
+// question asked again is answered as not asked, and the role settles it.
 const maxJudgeRounds = 10
 
 // notAsked answers questions with why they were not asked.
