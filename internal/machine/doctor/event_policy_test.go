@@ -153,7 +153,7 @@ func TestDoctorNotesWhenTheRepositoryCannotBeRead(t *testing.T) {
       if c.Level != Note {
         t.Errorf("unreadable repository is level %v, want Note: %+v", c.Level, c)
       }
-      if !strings.Contains(c.Fix, "ci-github.md") {
+      if !strings.Contains(c.Fix, "install/github.md") {
         t.Errorf("fix does not point to the docs: %q", c.Fix)
       }
       return
