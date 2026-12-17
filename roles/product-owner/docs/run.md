@@ -76,8 +76,7 @@ too, by number.
   it: it may run with your token.
 - One whose hidden record does not read holds its issue, a warning each
   run, never read as none — one an engine before v0.80.0 wrote, with
-  `comments`, among them
-  ([#302](https://github.com/JN0V/workline/issues/302), `state-broken`):
+  `comments`, among them (`state-broken`):
   mend that comment, or delete it for a state anew.
 
 ### What each issue comes with
