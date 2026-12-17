@@ -35,6 +35,12 @@ project's top-level `autonomy`, else `cautious`; the task says which
 | `priority`, `effort` | unset | where the project keeps each: unset, workline's own labels and no effort; `auto` finds it; `{in: labels, prefix: P}` names a family ([below](#priority-and-effort)) |
 | `kinds` | unset | the label set per kind, the first the project has: unset, `bug`, `enhancement`, `task` ([the kind](kind.md)) |
 
+A number out of the range in brackets is said in the run
+(`setting-out-of-range`, a warning), and the run goes on: with the value
+as set where it can run; under the least it needs (a count under 1, or
+`next-max` under 0), with that least; a share past 100, with 100. A value
+that is not a whole number stops the run.
+
 No longer read, each said by the run:
 
 - `ignored-runs-max`: the role never pauses.
@@ -140,7 +146,7 @@ The code stays; each comes back with a mode:
 | `milestone` | puts an issue in its release's milestone; moves one that slipped |
 | `order` | sets an issue's priority, `workline:priority/1` to `/4` unless `priority` says where the project keeps it; a person's kept |
 | `effort` | sets an issue's effort, Low to High, once, where `effort` says the project keeps it, on code the run read ([below](#priority-and-effort)) |
-| `split` | splits a need too big into 2 to 6 issues, the need kept in their parent; off, still done on an issue past its size or where a person's comment asks it, unless set off ([how](../../../docs/spec/backlog-acts/autonomy.md)) |
+| `split` | splits a need too big into 2 issues or more, the need kept in their parent; past about 6, kept with its reason, said; off, still done on an issue past its size or where a person's comment asks it, unless set off ([how](../../../docs/spec/backlog-acts/autonomy.md)) |
 | `rename` | renames a vague title; a person's kept |
 | `depend` | says what an issue waits on: the forge's relation, or a line in its body |
 | `close-obsolete` | announces an obsolete issue, closes it `days` later (7) on silence and a second judge's yes |

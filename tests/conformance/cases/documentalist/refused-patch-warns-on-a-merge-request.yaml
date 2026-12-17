@@ -3,9 +3,10 @@ about: "On a merge request the documentalist's agent only warns (ADR-0051): a pa
 given:
   repo: documented
   setup: ["sed -i 's/3600/7200/' src/auth/token.go && git commit -qam 'feat(auth): keep users signed in for two hours'"]
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-growth-no.yaml"}
 run: {role: documentalist, event: merge-request, ai: "fake:doc-fixed-and-grown"}
 expect:
   status: pass
   agent-calls: 1
   applied: []
-  findings: [{rule: patch-grows, where: docs/tech/auth.md, level: warn}]
+  findings: [{rule: judged-no, level: warn, message: "Longer sessions mean fewer sign-ins"}]

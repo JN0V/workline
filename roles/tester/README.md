@@ -42,7 +42,7 @@ file. All roles: [the overview](../../docs/overview.md#the-roles). Where it stan
   one a scheduled run, and an objection as it is posted ([below](#when-it-runs)); hands its Draft to whoever
   builds ([hand-over](docs/hand-over.md));
 - proves each test it froze green on the pull request that closes the
-  issue, run again when red: red in one run only is flaky, in both is red, and either blocks, as does one missing ([how](docs/green-proof.md));
+  issue, run again when red: red in both is red and blocks, as does one missing; red in one run only is flaky, its cause weighed, blocking only when it is the change's ([how](docs/green-proof.md));
 - **Experimental**, the curator below: it may change after 1.0, to be
   folded into the tester's own care of the corpus ([#264](https://github.com/JN0V/workline/issues/264));
 - `workline test measure`: the corpus's measures, no agent, weekly in

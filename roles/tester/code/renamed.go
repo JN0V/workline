@@ -194,20 +194,31 @@ func renameAnswered(runDir string) (verdict.Verdict, map[string]string, bool, er
 }
 
 // greenEnd ends pre with v. A frozen test the judge said ran under
-// another name, or did not settle, is written on merge request mr too, in
-// the tester's one comment there (principle 14), applied though the run
-// blocks; the verdict is post's to give (saidPost).
+// another name, or did not settle, and a flaky test, weighed or not, are
+// written on merge request mr too, in the tester's one comment there
+// (principle 14), applied though the run blocks; the verdict is post's
+// to give (saidPost).
 func greenEnd(runDir string, mr int, v verdict.Verdict, matched map[string]string) int {
-	var lines []string
+	var names, flakes []string
 	for _, f := range v.Findings {
-		if f.Rule == FrozenUnproven || f.Rule == "frozen-test-judged" {
-			lines = append(lines, fmt.Sprintf("- `%s` (%s): %s", f.Where, f.Rule, f.Message))
+		line := fmt.Sprintf("- `%s` (%s): %s", f.Where, f.Rule, f.Message)
+		switch f.Rule {
+		case FrozenUnproven, "frozen-test-judged":
+			names = append(names, line)
+		case "test-flaky":
+			flakes = append(flakes, line)
 		}
 	}
-	if len(lines) == 0 || mr <= 0 {
+	if len(names)+len(flakes) == 0 || mr <= 0 {
 		return final(runDir, v)
 	}
-	body := "**The tester's green proof**: " + v.Summary + ".\n\nA test it froze is not in the head's reports under its name:\n\n" + strings.Join(lines, "\n") + "\n"
+	body := "**The tester's green proof**: " + v.Summary + ".\n"
+	if len(names) > 0 {
+		body += "\nA test it froze is not in the head's reports under its name:\n\n" + strings.Join(names, "\n") + "\n"
+	}
+	if len(flakes) > 0 {
+		body += "\nA test red in one run, green in another:\n\n" + strings.Join(flakes, "\n") + "\n"
+	}
 	if len(matched) > 0 {
 		if data, err := json.Marshal(matched); err == nil {
 			body += "\n" + matchedMarker + string(data) + " -->\n"

@@ -46,17 +46,27 @@ A patch is refused, and the agent asked again with the reasons, when it:
 - replaces a version on a line that still says the old one elsewhere — a
   badge's text bumped, its link left (`replaced-in-part`);
 - changes lines between `workline:derive` markers;
-- makes a doc's body longer by more than a tenth of it (the header does
-  not count): a fix may say what the code now does, never pad;
 - moves `checked` when it may not
   ([moving `checked`](#moving-checked));
 - takes words out of a doc's body with no claim saying why
   (`removal-uncited`, [claims](judge-claims.md));
 - rests a change on a comment alone (`comment-not-evidence`,
   [comments](judge-claims.md#a-comment-is-not-evidence));
-- brings a budget, link or duplicate problem the tree did not have, or
-  makes one worse — but a size already over budget may grow by what a fix
-  allows, and stays reported, for a split: truth before size.
+- brings a link or duplicate problem the tree did not have, or makes one
+  worse.
+
+A size is weighed, never refused on its own: truth before size.
+
+- **A doc's body grown past a tenth of it** (the header does not count):
+  the fix is kept and the growth said (`patch-grows`, a warning, with the
+  agent's reason when its answer gives one: a `note` with `doc` and
+  `grows`). Once the rest passes, a judge reads the lines it adds against
+  the task the agent was given: a no refuses the answer for the line it
+  names, and the agent is asked again; with no judge, or none that
+  answers, the growth stays said.
+- **A budget the fix makes a doc cross** is said (`patch-introduces`, a
+  warning) and stays reported, for a split; a size already over budget
+  may grow.
 
 Places marked *withheld*, here and in [hunks](judge-hunks.md), are not
 refused with the whole answer: the rest of the fix is applied without

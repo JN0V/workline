@@ -15,7 +15,8 @@ import (
 	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
-// maxSources bounds the files an issue names.
+// maxSources is about how many files an issue names: past it, a
+// `sources` or a split's part is kept, said with the agent's reason.
 const maxSources = 5
 
 // InCommit says whether the commit the run is on holds path, a file or a
@@ -63,8 +64,8 @@ func Tracked(repo string) []string {
 }
 
 // PathsIn are the files and folders a text names that the commit holds,
-// in the order named, each one: a refine keeping the first maxSources
-// says the others.
+// in the order named, each one: a count past maxSources is said where
+// they become an act's sources.
 func PathsIn(repo, text string) []string {
 	var out []string
 	for _, m := range record.PathLike.FindAllString(text, -1) {
@@ -262,7 +263,14 @@ func Decide(f forge.Backlog, repo, role string, cfg record.Config, closes map[in
 		// A narrowing of the Scope of an issue asked on its size (ADR-0064,
 		// step 3): one not written holds the unblock beside it (#1193).
 		narrowing := c.Do == "refine" && strings.TrimSpace(c.Scope) != "" && p.sizeAsked(c.Issue)
+		p.pastSaid = nil
 		mode, why := p.check(f, repo, role, &c)
+		if why == "" {
+			// A count past its indicator, on an act kept: said with
+			// the agent's reason.
+			p.Findings = append(p.Findings, p.pastSaid...)
+		}
+		p.pastSaid = nil
 		if narrowing {
 			// Dropped until it is done, its Scope written: a refine
 			// proposed, or held by a cap, leaves the Scope as it was.
@@ -944,9 +952,11 @@ func (p *Plan) check(f forge.Backlog, repo, role string, c *record.Proposal) (ru
 	if c.Do == "open" {
 		// An issue opened from a file: its text is the file's, quoted, never
 		// written by the agent; opened once.
-		if t := strings.TrimSpace(c.Title); t == "" || len(t) > 120 || strings.Contains(t, "\n") {
-			return "open-title", "an issue's title is one line, 120 characters at most"
+		t := strings.TrimSpace(c.Title)
+		if !oneLine(t) {
+			return "open-title", "an issue's " + strings.TrimPrefix(titleRefused, "a ")
 		}
+		p.pastTitle(c, "open-title", t, titleSaid)
 		if c.Quote == nil || c.Quote.Path == "" || strings.TrimSpace(c.Quote.Text) == "" {
 			return "no-quote", "an issue opened from a file quotes its text: {path, text}"
 		}
@@ -1036,9 +1046,11 @@ func (p *Plan) check(f forge.Backlog, repo, role string, c *record.Proposal) (ru
 		case c.From != "" && c.Milestone == "":
 			// slipped, no milestone to move it to: proposed
 		default:
-			if t := strings.TrimSpace(c.Milestone); t == "" || len(t) > 60 || strings.ContainsAny(t, "\n") {
-				return "milestone-title", "a milestone is a title of one line, 60 characters at most"
+			t := strings.TrimSpace(c.Milestone)
+			if !oneLine(t) {
+				return "milestone-title", "a milestone's " + strings.TrimPrefix(titleRefused, "a ")
 			}
+			p.pastTitle(c, "milestone-title", t, milestoneSaid)
 		}
 	} else if c.Do == "kind" {
 		if rule, why := p.checkKind(f, c, nil); rule != "" {
@@ -1051,6 +1063,9 @@ func (p *Plan) check(f forge.Backlog, repo, role string, c *record.Proposal) (ru
 	} else if c.Do == "sources" {
 		if rule, why := checkSources(repo, *c); rule != "" {
 			return rule, why
+		}
+		if len(c.Sources) > maxSources {
+			p.past(c, "sources-unknown", fmt.Sprintf("%d files named, past about %d", len(c.Sources), maxSources))
 		}
 		if st := p.ledger.States[c.Issue]; st != nil && len(st.Sources) > 0 && !slices.ContainsFunc(c.Sources, func(s string) bool { return !slices.Contains(st.Sources, s) }) {
 			// Only code its state names already: nothing new to read
@@ -1387,11 +1402,11 @@ func (p *Plan) checkKeep(f forge.Backlog, repo, role string, st *record.State, c
 	return "", ""
 }
 
-// checkSources checks the code a `sources` names for an issue: 1 to
-// maxSources files the commit holds, the line quoted from one of them.
+// checkSources checks the code a `sources` names for an issue: files the
+// commit holds, one at least, the line quoted from one of them.
 func checkSources(repo string, c record.Proposal) (rule, why string) {
-	if len(c.Sources) == 0 || len(c.Sources) > maxSources {
-		return "sources-unknown", fmt.Sprintf("could not tell which code #%d is about (1 to %d files named): nothing changed; add a %s naming them, or leave it", c.Issue, maxSources, worktext.Name(worktext.Scope))
+	if len(c.Sources) == 0 {
+		return "sources-unknown", fmt.Sprintf("could not tell which code #%d is about (no file named): nothing changed; add a %s naming them, or leave it", c.Issue, worktext.Name(worktext.Scope))
 	}
 	for _, s := range c.Sources {
 		path, _, _ := strings.Cut(s, "#")

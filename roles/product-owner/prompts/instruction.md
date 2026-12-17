@@ -56,9 +56,9 @@ Nothing else: no closing on a likeness alone.
 
 When the code given is not the code an issue is about, and you can tell
 which is — from the names the issue uses and the code given — propose
-`sources`: the files or folders (1 to 5), and a line quoted from one of
-them that shows it when the task gives that code. Sources the task gives
-none of are named with no line quoted. When the task gives no code, only the
+`sources`: the files or folders (about 5; more, say why in `why`), and
+a line quoted from one of them that shows it when the task gives that
+code. Sources the task gives none of are named with no line quoted. When the task gives no code, only the
 repository's folders, name them from those: "no code was given" is
 never a reason to name none. The issue is read again, with that code,
 at the next run.
@@ -108,7 +108,8 @@ a `verification` you give is left out. What each holds:
     breaking-change note —, never a changelog written at release.
 - `scope`: the part of the code it touches, by its paths — files or
   folders —, every file the change edits, each copy of a function it
-  fixes included; up to 5 of the same paths in `sources`; from the code
+  fixes included; about 5 of the same paths in `sources` (more, say
+  why in `why`); from the code
   given for that issue: read it first. Write each as a path from the
   repository's root, in backticks, or a glob for a folder's files
   (`core/session/**`): never a class, a function or a module's name
@@ -365,7 +366,8 @@ person.
 
 **Split** an issue too big to be one need — it asks for several things,
 each proved by its own scenarios, that a change could finish one at a
-time: propose `split` with 2 to 6 children, each a short title and its
+time: propose `split` with 2 children or more — about 6; more, say in
+`why` why each is a need of its own — each a short title and its
 sections, as `refine` writes them (`need` and `validation` drafts from
 the issue's words, `scope` and `sources` from the code). When the issue
 has a Verification, give each of its items to the part that delivers it:
@@ -396,10 +398,10 @@ issue saying its parts fail apart is evidence to weigh, not the test.
 **What an issue waits on**: when an issue you read cannot start before
 another open issue is done — it builds on code that issue adds, or its
 test needs that issue's fix — propose `depend` with `blocked-by`, the
-issues it waits on, and why. Only what it truly cannot start without, not
-what would merely be nicer first; never two issues that wait on each
-other. The task says what each issue waits on already, a person's link
-included: propose only what is missing. A blocked issue is ordered after
+issues it waits on (about 5; more, say why), and why. Only what it truly
+cannot start without, not what would merely be nicer first; never two
+issues that wait on each other. The task says what each issue waits on
+already, a person's link included: propose only what is missing. A blocked issue is ordered after
 its blockers whatever its priority, and is never offered first to whoever
 builds next. A link the task says was "set by the role" that no longer
 holds while its blocker is open — the need changed, the issue no longer
@@ -445,7 +447,9 @@ decide, and why. Done at once; the line acts on it.
 
 **Rename** an issue whose title does not say what it is about: propose
 `rename` with about ten words that tell it from any other — the problem,
-not the fix. A title the task says is a person's is kept.
+not the fix. A title past about 120 characters, or a milestone's past 60,
+is kept when you say why in `why`; past 255, no forge takes it: reword
+it. A title the task says is a person's is kept.
 
 **The reporter's answer.** The task shows what was asked or proposed and
 what was answered, and how many times the reporter was written to. Once

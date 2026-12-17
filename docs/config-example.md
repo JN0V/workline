@@ -2,7 +2,7 @@
 sources:
   - internal/runner/role/config.go#config
   - internal/runner/role/role.go#ProjectConfig
-  - roles/committer/role.yaml#settings.subject-max
+  - roles/committer/role.yaml#settings.subject-chars
   - roles/committer/role.yaml#settings.rewrite
   - roles/documentalist/role.yaml#settings.whole-chars
   - roles/reviewer/role.yaml#settings.ai-findings
@@ -23,7 +23,7 @@ autonomy: normal            # each role's level unless it sets its own: cautious
 forge: github               # github | gitlab | local | none (default)
 roles:
   committer:
-    settings: {subject-max: 60, rewrite: false}  # a role's settings, see its role.yaml; rewrite: an agent rewrites a refused message, 30 s at most (on)
+    settings: {subject-chars: 60, rewrite: false}  # a role's settings, see its role.yaml; rewrite: an agent rewrites a refused message, 30 s at most (on)
     enforce: {internal-code: warn}       # block (default) | warn | off, per rule
   documentalist:
     settings:

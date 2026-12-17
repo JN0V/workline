@@ -9,11 +9,11 @@ import (
 	"github.com/JN0V/workline/internal/checks/commitmsg"
 )
 
-// Given a project with subject-max: 50, when the tester commits an
+// Given a project with subject-chars: 50, when the tester commits an
 // objection rewrite of test_mul_two_by_three.sh, then the subject is at
 // most 50 characters, and the committer accepts it.
-func TestObjectionCommitSubjectFollowsTheProjectsSubjectMax(t *testing.T) {
-	s := commitmsg.Settings{SubjectMax: 50, Types: []string{"test", "feat", "fix"}}
+func TestObjectionCommitSubjectFollowsTheProjectsSubjectChars(t *testing.T) {
+	s := commitmsg.Settings{SubjectChars: 50, Types: []string{"test", "feat", "fix"}}
 	file := "tests/test_mul_two_by_three.sh"
 	for _, missing := range []bool{false, true} {
 		msg := objectionCommit(file, "https://example.test/pr/1#c2", missing, s)
@@ -32,7 +32,7 @@ func TestObjectionCommitSubjectFollowsTheProjectsSubjectMax(t *testing.T) {
 // type.
 func TestObjectionCommitSubjectUsesAnAllowedType(t *testing.T) {
 	types := []string{"feat", "fix", "chore"}
-	s := commitmsg.Settings{SubjectMax: 72, Types: types}
+	s := commitmsg.Settings{SubjectChars: 72, Types: types}
 	for _, missing := range []bool{false, true} {
 		msg := objectionCommit("tests/test_sub.sh", "https://example.test/pr/1#c2", missing, s)
 		subject, _, _ := strings.Cut(msg, "\n\n")

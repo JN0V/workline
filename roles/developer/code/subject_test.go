@@ -93,11 +93,11 @@ func TestSubjectsPassTheCommitterCheck(t *testing.T) {
 	}
 }
 
-// A project's own limit holds, its scope dropped when too long to leave
+// A project's own indicator holds, its scope dropped when too long to leave
 // room; a summary past it never cut.
 func TestSubjectFitsTheProjectsLimit(t *testing.T) {
 	s := roleCommitter(t)
-	s.SubjectMax = 39 // 30 where a squash lands it
+	s.SubjectChars = 39 // 30 where a squash lands it
 	title := strings.Repeat("word ", 20)
 	for _, scope := range [][]string{nil, {"a-very-long-folder-name/x.go"}} {
 		got := subjects(4, "", title, devmark.KindFix, scope, nil, s).Code
@@ -128,8 +128,8 @@ func TestCommitterSettingsUnreadSaid(t *testing.T) {
 	if len(found) != 1 || found[0].Rule != "commit-rules-unread" {
 		t.Fatalf("findings = %v, want commit-rules-unread", found)
 	}
-	if s.SubjectMax != 72 || len(s.Types) == 0 {
-		t.Errorf("fallback = %d, %v; want the role's own", s.SubjectMax, s.Types)
+	if s.SubjectChars != 72 || len(s.Types) == 0 {
+		t.Errorf("fallback = %d, %v; want the role's own", s.SubjectChars, s.Types)
 	}
 	if _, found := committerSettings(t.TempDir(), "#4"); len(found) != 0 {
 		t.Errorf("no config: findings = %v, want none", found)

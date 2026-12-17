@@ -20,7 +20,7 @@ import (
 // The developer's commits pass the project's commit check (#736): each
 // subject reads `type(scope): summary`, its type from the issue's kind,
 // its scope the folder the issue's Scope shares, its summary the issue's
-// title, within the committer's limit and with no code internal to the
+// title, within the committer's indicator (subject-chars) and with no code internal to the
 // project.
 
 // commitType is a commit's type for an issue of this kind: a fix for a
@@ -133,7 +133,7 @@ func summaryOf(title string, s commitmsg.Settings) string {
 }
 
 // subject is `typ(scope): summary`, never cut: the scope dropped when
-// the head would take half the committer's limit, the type the
+// the head would take half the committer's indicator, the type the
 // committer's first when it does not know typ.
 func subject(typ, scope, summary string, s commitmsg.Settings) string {
 	if len(s.Types) > 0 && !slices.Contains(s.Types, typ) {
@@ -143,15 +143,15 @@ func subject(typ, scope, summary string, s commitmsg.Settings) string {
 	if scope != "" {
 		head = typ + "(" + scope + "): "
 	}
-	if scope != "" && 2*utf8.RuneCountInString(head) > s.SubjectMax && s.SubjectMax > 0 {
+	if scope != "" && 2*utf8.RuneCountInString(head) > s.SubjectChars && s.SubjectChars > 0 {
 		return subject(typ, "", summary, s)
 	}
 	return head + summary
 }
 
 // committerSettings are the committer's settings for the project, its
-// subject limit and the codes it refuses. Unread, the role's own as it
-// ships them, else its limit alone, and the finding that says so: the
+// subject indicator and the codes it refuses. Unread, the role's own as it
+// ships them, else its indicator alone, and the finding that says so: the
 // subjects may then miss the project's rules.
 func committerSettings(repo, where string) (commitmsg.Settings, []verdict.Finding) {
 	unread := func(err error, fallback commitmsg.Settings) (commitmsg.Settings, []verdict.Finding) {
@@ -160,11 +160,11 @@ func committerSettings(repo, where string) (commitmsg.Settings, []verdict.Findin
 	}
 	r, err := role.Load(os.Getenv("WORKLINE_ROLES_DIR"), "committer")
 	if err != nil {
-		return unread(err, commitmsg.Settings{SubjectMax: 72})
+		return unread(err, commitmsg.Settings{SubjectChars: 72})
 	}
 	own, _ := commitmsg.SettingsFrom(r.MergedSettings(&role.ProjectConfig{}))
-	if own.SubjectMax == 0 {
-		own.SubjectMax = 72
+	if own.SubjectChars == 0 {
+		own.SubjectChars = 72
 	}
 	cfg, err := role.LoadProjectConfig(repo)
 	if err != nil {

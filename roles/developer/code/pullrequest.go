@@ -63,8 +63,8 @@ var squashRoom = len(" (#NNNNN)")
 // code of #n".
 func subjects(issue int, own, title, kind string, scope, code []string, s commitmsg.Settings) Subjects {
 	sc, typ, r, own := commitScope(scope), commitType(kind, code), s, strings.TrimSpace(own)
-	if r.SubjectMax = forge.TitleMax - len("Draft: "); s.SubjectMax > 0 {
-		r.SubjectMax = min(s.SubjectMax-squashRoom, forge.TitleMax) - len("Draft: ")
+	if r.SubjectChars = forge.TitleMax - len("Draft: "); s.SubjectChars > 0 {
+		r.SubjectChars = min(s.SubjectChars-squashRoom, forge.TitleMax) - len("Draft: ")
 	}
 	sum, mine := fmt.Sprintf("the code of #%d", issue), summaryOf(typeHead.ReplaceAllString(own, ""), s)
 	if strings.ContainsAny(own, "\r\n") {

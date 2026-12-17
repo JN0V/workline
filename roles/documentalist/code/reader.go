@@ -95,8 +95,8 @@ func ReaderChecks(t Tree, r Reader) []Problem {
 		v    int
 	}{{"paragraph-words", r.ParagraphWords}, {"cell-words", r.CellWords}} {
 		if name, v := set.name, set.v; v <= 0 {
-			out = append(out, Problem{Rule: "setting-missing", Key: "setting-missing reader." + name,
-				Message: fmt.Sprintf("reader.%s is not set, so this size was not checked; set it, or turn the rule off with `enforce`", name)})
+			out = append(out, Problem{Rule: "setting-missing", Key: "setting-missing reader." + name, Level: "warn",
+				Message: fmt.Sprintf("reader.%s is not set, so this size was not checked; set it, or turn the rule off with `enforce` (said, not blocking: a size is an indicator, and none is set to weigh)", name)})
 		}
 	}
 	custom, bad := refPatterns(r)

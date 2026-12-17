@@ -58,6 +58,9 @@ type Settings struct {
 	Renamed         string `json:"-"`                 // the old name of a setting the project still sets: read no more, said
 	LinesAround     int    `json:"lines-around"`      // lines of the head's code shown above and below each finding
 	ForgeWrites     bool   `json:"forge-writes"`      // on a merge request: the comment, the record in it
+	// OutOfRange: a count set out of the range expected, said in the
+	// run's findings; the run goes on with the value it reads.
+	OutOfRange []verdict.Finding `json:"-"`
 }
 
 // Run is what the inspector settles, kept between pre's passes and read
@@ -117,7 +120,7 @@ func prepare(runDir, repo string, s Settings) int {
 	if err != nil {
 		return fail(err)
 	}
-	run := Run{Head: head, Found: found, Said: said, Status: verdict.Pass}
+	run := Run{Head: head, Found: found, Said: said, Status: verdict.Pass, Findings: slices.Clone(s.OutOfRange)}
 	if s.Renamed != "" {
 		run.Findings = append(run.Findings, verdict.Finding{Rule: "setting-gone", Level: "warn",
 			Message: s.Renamed + "; past the number the agent weighs what to triage first, nothing is cut; set the new name in the project's settings"})
@@ -513,11 +516,19 @@ func settings(runDir string) (Settings, error) {
 	if json.Unmarshal(data, &set) == nil && set["findings-max"] != nil {
 		s.Renamed = "renamed, the old name read no more: `findings-max` is now `findings-weigh-at`"
 	}
-	switch {
-	case s.FindingsWeighAt < 0:
+	if s.FindingsWeighAt < 0 {
 		return s, fmt.Errorf("settings: findings-weigh-at: %d is below 0 (0: no number told)", s.FindingsWeighAt)
-	case s.LinesAround < 0 || s.LinesAround > 50:
-		return s, fmt.Errorf("settings: lines-around: %d is not a number from 0 to 50", s.LinesAround)
+	}
+	// lines-around out of 0 to 50 is said, never a refusal: above, as set,
+	// a longer task with it; below 0, 0, the finding's line alone.
+	switch {
+	case s.LinesAround < 0:
+		s.OutOfRange = append(s.OutOfRange, verdict.Finding{Rule: "setting-out-of-range", Level: "warn",
+			Message: fmt.Sprintf("lines-around: %d is below 0, the least it can run with: the triage runs with 0, each finding's line alone", s.LinesAround)})
+		s.LinesAround = 0
+	case s.LinesAround > 50:
+		s.OutOfRange = append(s.OutOfRange, verdict.Finding{Rule: "setting-out-of-range", Level: "warn",
+			Message: fmt.Sprintf("lines-around: %d is past the 0 to 50 expected: the triage runs with %d, as set, each finding's code a longer read for the agent", s.LinesAround, s.LinesAround)})
 	}
 	return s, nil
 }

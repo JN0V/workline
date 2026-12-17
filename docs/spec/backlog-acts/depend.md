@@ -30,7 +30,8 @@ An issue that cannot start before another is done names it (ADR-0028):
   (case aside, a colon allowed) followed by issue references, a person's
   own line included (`record.Blockers`).
 - **Checked**: the issue open (`no-state`); each blocker open, not an old
-  report, not the issue itself, 1 to 5 (`depend-issue`); only the blockers not there
+  report, not the issue itself, one at least (`depend-issue`; past about
+  5, kept, said with the agent's `why`); only the blockers not there
   already are written, none left drops it (`depend-same`); one that would
   close a cycle with the relations there and those this run set is
   dropped (`depend-cycle`); its state must read; no quote. It does not
@@ -68,7 +69,8 @@ amended):
   issue still stands without it is a person's to say.
 - **Its blocker still open**, the agent judging it no longer holds: an
   `undepend` always proposed on the issue, done when a person accepts it.
-- **Checked**: the issue open, 1 to 5 blockers, each still one of its
+- **Checked**: the issue open, one blocker at least (past about 5, kept,
+  said), each still one of its
   blockers — one gone already left out, none left drops it
   (`undepend-gone`) — and each the role's own; a person's drops it
   (`undepend-theirs`). No quote.

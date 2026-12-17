@@ -1,8 +1,10 @@
 case: documentalist/dedupe-must-not-drop-more
-about: Merging a repeated passage removes that passage only; a patch dropping text the kept doc does not hold is refused, and nothing is applied.
-given: {repo: untidy}
+about: "Merging a repeated passage removes that passage only: a line that left keeping too few of its words in the kept doc is put to a judge; found not said there, the patch is refused for it, and nothing is applied."
+given:
+  repo: untidy
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-dedupe-no.yaml"}
 run: {role: documentalist, event: schedule, ai: "fake:dedupe-drops-more"}
 expect:
   status: pass   # refused, said as a warning, not failed: on schedule (ADR-0037, amended)
   applied: []
-  findings: [{rule: rewritten, where: docs/faq.md}]
+  findings: [{rule: judged-no, message: "How long am I signed in?"}]

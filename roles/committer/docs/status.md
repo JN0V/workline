@@ -103,6 +103,11 @@ its evaluation in
   room left for the forge's ` (#N)`
   ([ADR-0051](../../../docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md)):
   `squash-*`, `title-not-checked-without-squash`.
+- **A length is an indicator, never a refusal** (2026-12-16,
+  [#3014](https://github.com/JN0V/workline/issues/3014)): weighed by the
+  agent, shortened or kept with its reason, said with none:
+  `hook-says-a-long-subject-with-no-agent`, `long-subject-*`,
+  `hook-long-subject-shortened-by-the-agent`, `old-length-settings-are-said`.
 
 ## Missing
 

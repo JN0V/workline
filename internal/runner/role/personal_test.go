@@ -11,12 +11,12 @@ import (
 // person set: a value wins, a list adds, the rest is returned, left out.
 func TestWithPersonal(t *testing.T) {
 	r := &Role{Personal: []string{"rewrite", "internal-codes-allow"}}
-	merged := map[string]any{"rewrite": false, "subject-max": 72, "internal-codes-allow": []any{"UTF-8", "ADR-[0-9]+"}}
+	merged := map[string]any{"rewrite": false, "subject-chars": 72, "internal-codes-allow": []any{"UTF-8", "ADR-[0-9]+"}}
 	got, refused := r.WithPersonal(merged, map[string]any{
-		"rewrite": true, "subject-max": 200, "internal-codes-allow": []any{"nRF52", "UTF-8"},
+		"rewrite": true, "subject-chars": 200, "internal-codes-allow": []any{"nRF52", "UTF-8"},
 	})
-	want := map[string]any{"rewrite": true, "subject-max": 72, "internal-codes-allow": []any{"UTF-8", "ADR-[0-9]+", "nRF52"}}
-	if !reflect.DeepEqual(got, want) || len(refused) != 1 || refused[0].Key != "subject-max" {
+	want := map[string]any{"rewrite": true, "subject-chars": 72, "internal-codes-allow": []any{"UTF-8", "ADR-[0-9]+", "nRF52"}}
+	if !reflect.DeepEqual(got, want) || len(refused) != 1 || refused[0].Key != "subject-chars" {
 		t.Fatalf("got %v, refused %v", got, refused)
 	}
 	if merged["rewrite"] != false || len(merged["internal-codes-allow"].([]any)) != 2 {

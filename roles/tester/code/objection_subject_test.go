@@ -25,7 +25,7 @@ func TestObjectionCommitSubjectWithinLimit(t *testing.T) {
 		{longer, false, "test: rewrite a test on an objection"},
 		{longer, true, "test: add a test the review asks for"},
 	} {
-		msg := objectionCommit(c.file, "https://example.test/pr/1#c2", c.missing, commitmsg.Settings{SubjectMax: subjectMax, Types: []string{"test"}})
+		msg := objectionCommit(c.file, "https://example.test/pr/1#c2", c.missing, commitmsg.Settings{SubjectChars: subjectMax, Types: []string{"test"}})
 		subject, body, _ := strings.Cut(msg, "\n\n")
 		if subject != c.want {
 			t.Errorf("%s (missing %v): subject %q, want %q", c.file, c.missing, subject, c.want)
@@ -33,7 +33,7 @@ func TestObjectionCommitSubjectWithinLimit(t *testing.T) {
 		if n := utf8.RuneCountInString(subject); n > subjectMax {
 			t.Errorf("%s: subject is %d characters, over %d", c.file, n, subjectMax)
 		}
-		if f, err := commitmsg.Check(msg, commitmsg.Settings{SubjectMax: subjectMax, Types: []string{"test"}}); err != nil || len(f) > 0 {
+		if f, err := commitmsg.Check(msg, commitmsg.Settings{SubjectChars: subjectMax, Types: []string{"test"}}); err != nil || len(f) > 0 {
 			t.Errorf("%s: the committer refuses %q: %v %v", c.file, msg, f, err)
 		}
 		if !strings.Contains(body, c.file) || !strings.HasSuffix(body, "Refs https://example.test/pr/1#c2") {

@@ -166,6 +166,7 @@ section-kept	product-owner	roles/product-owner/code/acts/refine.go
 set-aside	product-owner	roles/product-owner/code/acts/decide.go
 sources-same	product-owner	roles/product-owner/code/acts/decide.go
 sources-unknown	product-owner	roles/product-owner/code/acts/decide.go
+sources-unknown	product-owner	roles/product-owner/code/acts/refine.go
 sources-unknown	product-owner	roles/product-owner/code/acts/split.go
 sources-unquoted	product-owner	roles/product-owner/code/acts/decide.go
 split-after	product-owner	roles/product-owner/code/acts/split.go
@@ -178,7 +179,6 @@ state-broken	product-owner	roles/product-owner/code/acts/decide.go
 title-kept	product-owner	roles/product-owner/code/acts/decide.go
 to-person	product-owner	roles/product-owner/code/acts/decide.go
 title-same	product-owner	roles/product-owner/code/acts/split.go
-sources-cut	product-owner	roles/product-owner/code/acts/refine.go
 too-big-ready-dropped	product-owner	roles/product-owner/code/acts/refine.go
 too-big-unasked	product-owner	roles/product-owner/code/acts/split.go
 undone	product-owner	roles/product-owner/code/acts/decide.go
@@ -609,6 +609,7 @@ engine-error	product-owner	internal/line/issue/work/work.go
 forge-unreachable	product-owner	internal/line/issue/work/work.go
 no-item	product-owner	internal/line/issue/work/work.go
 not-ready	product-owner	internal/line/issue/work/work.go
+setting-gone	committer	roles/committer/code/committer.go
 several-messages	committer	roles/committer/code/committer.go
 title-unread	committer	roles/committer/code/committer.go
 trailer-added	committer	roles/committer/code/committer.go
@@ -767,7 +768,6 @@ judged-not-set	documentalist	roles/documentalist/code/judge.go
 misquoted	documentalist	roles/documentalist/code/judge.go
 patch-ambiguous	documentalist	roles/documentalist/code/judge.go
 patch-does-not-apply	documentalist	roles/documentalist/code/judge.go
-patch-grows	documentalist	roles/documentalist/code/judge.go
 patch-introduces	documentalist	roles/documentalist/code/judge.go
 patch-not-diff	documentalist	roles/documentalist/code/judge.go
 patch-off-task	documentalist	roles/documentalist/code/judge.go
@@ -808,12 +808,15 @@ rule-lost	documentalist	roles/documentalist/code/split.go
 sources-not-carried	documentalist	roles/documentalist/code/split.go
 written-anew	documentalist	roles/documentalist/code/split.go
 value-left	documentalist	roles/documentalist/code/values.go
+patch-grows	documentalist	roles/documentalist/code/weigh.go
+patch-introduces	documentalist	roles/documentalist/code/weigh.go
 findings-past-weigh-at	inspector	roles/inspector/code/inspector.go
 setting-gone	inspector	roles/inspector/code/inspector.go
 gates-not-given	inspector	roles/inspector/code/inspector.go
 gates-unread	inspector	roles/inspector/code/inspector.go
 not-triaged	inspector	roles/inspector/code/inspector.go
 record-unread	inspector	roles/inspector/code/inspector.go
+setting-out-of-range	inspector	roles/inspector/code/inspector.go
 triage	inspector	roles/inspector/code/inspector.go
 triage-failed	inspector	roles/inspector/code/inspector.go
 triage-refused	inspector	roles/inspector/code/inspector.go
@@ -840,6 +843,7 @@ proposal-unread	product-owner	roles/product-owner/code/productowner.go
 proposals-waiting	product-owner	roles/product-owner/code/productowner.go
 ready-left-open	product-owner	roles/product-owner/code/productowner.go
 setting-gone	product-owner	roles/product-owner/code/productowner.go
+setting-out-of-range	product-owner	roles/product-owner/code/productowner.go
 setting-renamed	product-owner	roles/product-owner/code/productowner.go
 state-broken	product-owner	roles/product-owner/code/productowner.go
 stuck	product-owner	roles/product-owner/code/productowner.go
@@ -870,6 +874,7 @@ record-unread	reviewer	roles/reviewer/code/reviewer.go
 review-not-whole	reviewer	roles/reviewer/code/reviewer.go
 setting-gone	reviewer	roles/reviewer/code/reviewer.go
 setting-invalid	reviewer	roles/reviewer/code/reviewer.go
+setting-out-of-range	reviewer	roles/reviewer/code/reviewer.go
 findings-past-weigh-at	reviewer	roles/reviewer/code/reviewer.go
 lens-left	reviewer	roles/reviewer/code/reviewer.go
 questions-past-weigh-at	reviewer	roles/reviewer/code/reviewer.go
@@ -910,7 +915,9 @@ removal-unexplained	tester	roles/tester/code/curate.go
 setting-missing	tester	roles/tester/code/curate.go
 test-frozen	tester	roles/tester/code/curate.go
 test-kept	tester	roles/tester/code/curate.go
-too-many-removed	tester	roles/tester/code/curate.go
+many-removed	tester	roles/tester/code/curate.go
+setting-gone	tester	roles/tester/code/curate.go
+setting-out-of-range	tester	roles/tester/code/curate.go
 check-error	tester	roles/tester/code/fresh.go
 drafts-unread	tester	roles/tester/code/frozen.go
 no-forge	tester	roles/tester/code/frozen.go

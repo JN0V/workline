@@ -178,7 +178,8 @@ A binary file gives nothing: no line, and `logo.png` names neither
   (`needs-code`, the "name the code, be read again" protocol of agents
   with no tools).
 - **Its Scope names every file the change edits**, each copy of a
-  function it fixes; `sources` holds up to 5 of them.
+  function it fixes; `sources` holds about 5 of them, more said with
+  the agent's reason.
 
 ## Each role
 

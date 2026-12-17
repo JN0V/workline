@@ -120,12 +120,14 @@ Need, Validation and Scope are there, Need and Validation a person's, not ready 
 `ready` not off, is said open to `ready` when evident — the agent judges
 it, the engine checks it, and an outsider's is proposed. Its reporter is
 said of the project or not. A level the role does
-not have, a number out of its bounds, `changed-needs` not true or false,
-`archived` not a list of paths, or `acts.ask.wait` not a duration, `0`
-nor `never`, stops the run; `ignored-runs-max`, `weekly-sample`, an
-act's `max`, `moved-percent-max`, `proposals-max`, `undone-max`,
-`repeated-percent-max` and `next-max`, no longer read — the last six
-renamed so none reads as a limit —, are said (`setting-gone`). A
-project's `moved-percent-max` set without `moved-percent-weigh-at` is
-read as it, said each run for the project to rename it
-(`setting-renamed`): it was never read before its rename.
+not have, a number that is not a whole number, `changed-needs` not true
+or false, `archived` not a list of paths, or `acts.ask.wait` not a
+duration, `0` nor `never`, stops the run; a number out of its bounds is
+said (`setting-out-of-range`, warn) and run with — as set, or under the
+least it needs, that least; a share past 100, 100; `ignored-runs-max`,
+`weekly-sample`, an act's `max`, `moved-percent-max`, `proposals-max`,
+`undone-max`, `repeated-percent-max` and `next-max`, no longer read —
+the last six renamed so none reads as a limit —, are said
+(`setting-gone`). A project's `moved-percent-max` set without
+`moved-percent-weigh-at` is read as it, said each run for the project to
+rename it (`setting-renamed`): it was never read before its rename.

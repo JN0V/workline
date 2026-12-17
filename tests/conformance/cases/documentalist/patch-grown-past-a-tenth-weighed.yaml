@@ -1,0 +1,16 @@
+case: documentalist/patch-grown-past-a-tenth-weighed
+about: "A patch past a share: a fix that grows its doc past a tenth of it, its added lines true to the code, is put to a judge, never refused on the share; the judge says yes, the fix is applied, and the growth is said with the agent's reason."
+given:
+  repo: documented
+  setup: ["sed -i 's/3600/7200/' src/auth/token.go && git commit -qam 'feat(auth): keep users signed in for two hours'"]
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-growth-yes.yaml"}
+run: {role: documentalist, event: merge-request, ai: "fake:doc-fixed-and-grown-true"}
+expect:
+  status: pass
+  applied: [patch, note]
+  calls: [{agent: fake, model: doc-fixed-and-grown-true}, {agent: fake, task: judge, model: judge-growth-yes}]
+  findings:
+    - {rule: patch-grows, where: docs/tech/auth.md, level: warn, message: "the agent's reason: \"the doc did not say where the lifetime is set"}
+    - {rule: judged, level: warn, message: "yes: src/auth/token.go sets const TokenTTL = 7200"}
+  no-findings: [{rule: suspect, where: docs/tech/auth.md}]
+  files: {docs/tech/auth.md: {contains: "Their lifetime is `TokenTTL`"}}

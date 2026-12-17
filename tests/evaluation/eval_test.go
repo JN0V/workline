@@ -991,10 +991,15 @@ func check(kind string, v any, c *caseFile, r *run) string {
 		if n, _ := v.(int); r.res.AgentCalls > n {
 			return fmt.Sprintf("%d calls", r.res.AgentCalls)
 		}
-	case "subject-max":
+	case "subject-chars":
+		// An indicator: past it, the agent shortens the subject, or keeps
+		// it with its reason, which the verdict says.
 		n, _ := v.(int)
-		if subject := strings.SplitN(r.message, "\n", 2)[0]; len([]rune(subject)) > n {
-			return fmt.Sprintf("%q is %d characters", subject, len([]rune(subject)))
+		kept := slices.ContainsFunc(r.res.Findings, func(f finding) bool {
+			return f.Rule == "subject-length" && strings.Contains(f.Message, "the agent keeps it: ")
+		})
+		if subject := strings.SplitN(r.message, "\n", 2)[0]; len([]rune(subject)) > n && !kept {
+			return fmt.Sprintf("%q is %d characters, kept with no reason", subject, len([]rune(subject)))
 		}
 	case "keeps-words":
 		min, _ := v.(float64)

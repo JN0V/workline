@@ -41,8 +41,9 @@ the footer left last as it was.
     why: "#12's WriteRows is defined here."
 ```
 
-The files, or folders, must be in the commit the run is on (1 to 5;
-`sources-unknown` otherwise). A quote, when given, is found in one of the
+The files, or folders, must be in the commit the run is on, one at least
+(`sources-unknown` otherwise; past about 5, kept, said with the agent's
+`why`). A quote, when given, is found in one of the
 files named, an anchor after `#` aside, or in a file inside a folder named
 (`no-quote` otherwise). None is needed only when no code was given —
 the state names no sources, the title and body no file of the commit —:

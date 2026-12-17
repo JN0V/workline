@@ -82,6 +82,9 @@ func noteOf(v any) (text string, docs []string, ok bool) {
 		if own, _ := n["own"].(bool); own {
 			return "", nil, false
 		}
+		if n["grows"] != nil && n["text"] == nil {
+			return "", nil, false // why a fix grows its doc (growthReasons): no doubt
+		}
 		if t, has := n["text"]; has && t != nil {
 			text = fmt.Sprint(t) // a text YAML read as a number or a list, as it reads
 		}

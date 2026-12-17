@@ -18,7 +18,7 @@ A role ships its defaults in `role.yaml`. A project overrides them in
 roles:
   committer:
     settings:
-      body-max-lines: 8
+      body-lines: 8
 ```
 
 The project's settings are laid over the role's as Helm lays a chart's values
@@ -119,9 +119,11 @@ The method ships as a shared skill that any role can load:
   three (the developer, built, [ADR-0054]), a role blocked again, a defect
   recorded, a disagreement on a spec while it is written.
 - **What it gives**: one `note` opening with `Five whys` — the problem,
-  the whys numbered (five at most, each quoting the material), the root
+  the whys numbered (about five, each quoting the material), the root
   cause, an optional second one (`Also:`), and one action of a kind:
-  `issue`, `test`, `doc`, `code` or `decision`. 1,500 characters at most.
+  `issue`, `test`, `doc`, `code` or `decision`. About 1,500 characters;
+  past five whys or that size, it is read and the size said, never
+  refused.
 - **What the role does with it**: its `post` reads it with the `whys`
   package (missing or malformed: refused, the agent asked again), posts
   it where the next reader looks, and carries the action with its own

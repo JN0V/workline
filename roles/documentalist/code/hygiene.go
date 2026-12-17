@@ -39,6 +39,7 @@ type Problem struct {
 	Rule, Where, Message, Key string
 	Size                      int
 	Other                     string // a duplicate: the other doc holding the passage
+	Level                     string // "warn": said, never blocking; else as its rule goes
 }
 
 // Tree is what the hygiene checks look at: the docs' contents, and every file
@@ -198,8 +199,8 @@ func archivedOn(v string) bool {
 func budgets(t Tree, b Budgets) []Problem {
 	var out []Problem
 	missing := func(name string) {
-		out = append(out, Problem{Rule: "setting-missing", Key: "setting-missing " + name,
-			Message: fmt.Sprintf("budgets.%s is not set, so this size was not checked; set it, or turn the rule off with `enforce`", name)})
+		out = append(out, Problem{Rule: "setting-missing", Key: "setting-missing " + name, Level: "warn",
+			Message: fmt.Sprintf("budgets.%s is not set, so this size was not checked; set it, or turn the rule off with `enforce` (said, not blocking: a size is an indicator, and none is set to weigh)", name)})
 	}
 	for name, v := range map[string]int{"doc-lines": b.DocLines, "section-words": b.SectionWords,
 		"page-words":   b.PageWords,

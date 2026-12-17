@@ -85,9 +85,11 @@ a question the agent weighs.
 - A link elsewhere in the repository to a part that moved follows it:
   the task lists those lines, and the patch changes where they point.
 - Nothing is written anew but pointers (a paragraph, list item or table
-  row of at most 30 words linking to a page of the docs) and headings
-  made of the doc's headings' words. A reference definition the doc holds
-  may be repeated, word for word and once, on a page that uses it.
+  row of about 30 words linking to a page of the docs) and headings made
+  of the doc's headings' words. A longer pointer is said (`written-anew`,
+  a warning) and put to a judge: does it only point? A reference
+  definition the doc holds may be repeated, word for word and once, on a
+  page that uses it.
 
 ### What the judge refuses
 
@@ -109,7 +111,8 @@ The judge refuses an answer's patch when:
 - a link moved points elsewhere than where it did, the doc or a page a
   part joined; a link to another site moves unchanged (`link-retargeted`);
 - a line is written anew: only pointers and headings of the doc's
-  headings' words are (`written-anew`);
+  headings' words are (`written-anew`); a pointer longer than 30 words is
+  weighed, not refused;
 - a new page's `checked` is not the doc's (`checked-unread`), or it names
   a source the doc does not, or none when the doc names some
   (`sources-not-carried`), or its header holds another key, such as
@@ -122,7 +125,8 @@ The judge refuses an answer's patch when:
   reader problem
   ([reader checks](checks-docs.md#docs-for-their-reader)), the doc and
   the pages its parts join counted together, a line moved taking its
-  problem with it.
+  problem with it. A paragraph or a cell past its words is said, not
+  refused.
 
 A hunk quoting a doc wrong is placed as for a suspect doc
 ([hunks](judge-hunks.md#hunks-that-misquote-the-doc)); one whose place is

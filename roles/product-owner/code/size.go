@@ -60,7 +60,7 @@ func splitSaid(is forge.Issue, off bool) string {
 	if why := noSplit(is, off, ""); why != "" {
 		return " (no `split`: " + why + ")"
 	}
-	return "; or split it, when its parts each pass their own scenarios apart: `split` with `too-big: true`, 2 to 6 parts, then `blocked`, `person: true`: a person accepts it from what its parts deliver"
+	return "; or split it, when its parts each pass their own scenarios apart: `split` with `too-big: true`, 2 parts or more, then `blocked`, `person: true`: a person accepts it from what its parts deliver"
 }
 
 // grantSaid is the grant a size question offers an issue with no tier
@@ -85,7 +85,7 @@ func backstopSaid(is forge.Issue, comments []string, off bool, tier, why, news, 
 	person := func(why string) string {
 		return fmt.Sprintf("`blocked`, `person: true`, why %s: a person gives it `%s` or splits it by hand", why, record.LabelSizeXLarge)
 	}
-	split := "split it into new issues, when its parts each pass their own scenarios apart: `split` with `too-big: true`, 2 to 6 parts, each counted on its own backstop, then `blocked`, `person: true`: a person accepts it from what its parts deliver"
+	split := "split it into new issues, when its parts each pass their own scenarios apart: `split` with `too-big: true`, 2 parts or more, each counted on its own backstop, then `blocked`, `person: true`: a person accepts it from what its parts deliver"
 	no := noSplit(is, off, "")
 	lifts := fmt.Sprintf("and a narrower %s lifts nothing; `%s` doubles it", worktext.Name(worktext.Scope), record.LabelSizeLarge)
 	never := "Never `ready` nor `refine` on it, nor `unblock` but after that `size`"
@@ -124,7 +124,7 @@ func predictSaid(b forge.Backlog, open []forge.Issue, is forge.Issue, st *record
 	var past []string
 	switch noSplit(is, off, first) {
 	case "":
-		past = append(past, "`split` it with `too-big: true`, 2 to 6 parts each passing its own scenarios apart, and no `ready` on it")
+		past = append(past, "`split` it with `too-big: true`, 2 parts or more, each passing its own scenarios apart, and no `ready` on it")
 	case first:
 		// A bug, its tests first (#1212): readied so, the line asks its
 		// split once the tester wrote them, before the developer.

@@ -50,8 +50,9 @@ Part of [Refining to ready](refine.md): the sections a `refine` adds, the Scope 
   digest per section), the mark left in it or not (`record.IsDraft`). A
   draft an earlier engine wrote — a visible line, "*Draft by the product
   owner: …*", around the marker — with no digest kept is told by its
-  marker alone; the role now writes the marker alone. Scope names every file the change edits; up to 5 of them are its `sources` (1 to 5, in
-  the commit, as for naming its sources), which the issue's state gets when
+  marker alone; the role now writes the marker alone. Scope names every file the change edits; about 5 of them are its `sources` (in
+  the commit, as for naming its sources; more are kept and said with the
+  agent's reason, `sources-unknown`), which the issue's state gets when
   it has none; given none, the engine takes the paths the Scope's text
   names that the commit holds (`acts.PathsIn`). A Scope naming none, or
   a path the commit does not hold, is left out, the rest of the refine

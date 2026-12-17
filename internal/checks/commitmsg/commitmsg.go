@@ -20,8 +20,12 @@ import (
 
 // Settings are the role's settings, as merged by the engine.
 type Settings struct {
-	SubjectMax         int      `json:"subject-max"`
-	BodyMaxLines       int      `json:"body-max-lines"`
+	// SubjectChars and BodyLines are indicators, never limits: past one,
+	// the finding is a warning the committer's agent weighs (a shorter
+	// message, or the long one kept with its reason), said when no agent
+	// weighs it; the commit is never refused on a count alone.
+	SubjectChars       int      `json:"subject-chars"`
+	BodyLines          int      `json:"body-lines"`
 	Types              []string `json:"types"`
 	InternalCodes      []string `json:"internal-codes"`
 	InternalCodesAllow []string `json:"internal-codes-allow"`
@@ -58,7 +62,9 @@ func SettingsFrom(m map[string]any) (Settings, error) {
 	return s, nil
 }
 
-// Check returns what is wrong with a commit message. An empty result means it passes.
+// Check returns what is wrong with a commit message. An empty result means
+// it passes; a length past its indicator is a finding at level warn,
+// which never refuses the message on its own (Indicator).
 func Check(message string, s Settings) ([]verdict.Finding, error) {
 	subject, body := split(message)
 	if skipped(subject) {
@@ -76,12 +82,13 @@ func Check(message string, s Settings) ([]verdict.Finding, error) {
 	if !format.MatchString(subject) {
 		add("format", fmt.Sprintf("the subject must read `type(scope): summary`, with a type among %s", strings.Join(s.Types, ", ")))
 	}
-	if n := utf8.RuneCountInString(subject); s.SubjectMax > 0 && n > s.SubjectMax {
-		add("subject-length", fmt.Sprintf("the subject is %d characters; the limit is %d", n, s.SubjectMax))
+	if n := utf8.RuneCountInString(subject); s.SubjectChars > 0 && n > s.SubjectChars {
+		out = append(out, verdict.Finding{Rule: "subject-length", Level: "warn", Where: "subject",
+			Message: fmt.Sprintf("the subject is %d characters, past the indicator of %d (subject-chars): a shorter one reads whole in a log", n, s.SubjectChars)})
 	}
-	if n := len(body); s.BodyMaxLines > 0 && n > s.BodyMaxLines {
-		out = append(out, verdict.Finding{Rule: "body-length", Where: "body",
-			Message: fmt.Sprintf("the body is %d lines; the limit is %d — explanations belong in the docs or the changelog", n, s.BodyMaxLines)})
+	if n := len(body); s.BodyLines > 0 && n > s.BodyLines {
+		out = append(out, verdict.Finding{Rule: "body-length", Level: "warn", Where: "body",
+			Message: fmt.Sprintf("the body is %d lines, past the indicator of %d (body-lines): explanations belong in the docs or the changelog", n, s.BodyLines)})
 	}
 	codes, err := internalCodes(subject, s)
 	if err != nil {
@@ -98,6 +105,12 @@ func Check(message string, s Settings) ([]verdict.Finding, error) {
 		add("possible-internal-code", fmt.Sprintf("%q may be a reference internal to the project (a ticket, a function, a requirement): if so, say what changed and put it in a trailer (Refs: %s). If it is a public name, a chip or a standard, keep it and %s", c, c, letThrough(c, s)))
 	}
 	return out, nil
+}
+
+// Indicator says a finding of Check is a count past its indicator, a
+// length: weighed by the committer's agent or said, never a refusal.
+func Indicator(f verdict.Finding) bool {
+	return f.Rule == "subject-length" || f.Rule == "body-length"
 }
 
 // letThrough is how a code that is a public name gets past the check: the
@@ -296,7 +309,7 @@ func all(in []string, f func(string) bool) bool {
 
 // KeepsHeader refuses a rewrite that changes the type, the scope or the breaking
 // mark the author chose, when the original subject was well formed: only its
-// length, body or codes were refused, so what it says it is stays the author's
+// length, body or codes were found, so what it says it is stays the author's
 // call. Adding a scope the author left out only makes it more precise.
 func KeepsHeader(original, rewrite string, s Settings) []verdict.Finding {
 	format := regexp.MustCompile(`^(` + strings.Join(quoteAll(s.Types), "|") + `)(\([^()\s]+\))?(!?): \S`)

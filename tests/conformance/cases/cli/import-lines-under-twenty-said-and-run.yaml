@@ -1,0 +1,14 @@
+case: cli/import-lines-under-twenty-said-and-run
+about: >
+  `--lines` under the 20 an import expects is a number a person typed:
+  said on stderr, never misuse; the import runs with it, a share of 5
+  lines each.
+given:
+  repo: basic
+  setup:
+    - "printf '# Notes\\n- Keep the last row.\\n- Sort the columns.\\n- Quote a comma.\\n- Double a quote.\\n- Write UTF-8.\\n- Say the header.\\n' > NOTES.md && git add NOTES.md && git commit -qm 'docs: notes'"
+run: {cli: [issues, import, NOTES.md, --lines, "5", --ai, none, --forge, local]}
+expect:
+  stdout: ["lines 1 to 5:", "lines 5 to 7:"]
+  stderr: ["--lines 5 is under the 20 expected: the import runs with 5, as typed"]
+  stderr-lacks: ["usage: workline issues import"]

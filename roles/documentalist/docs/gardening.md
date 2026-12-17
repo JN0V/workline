@@ -48,11 +48,15 @@ It comes before splitting: two copies drift apart. One a run, so each
 change stays reviewable: each other repeated passage is said merged in a
 later gardening run. The judge checks that:
 
-- what leaves a doc is found in the other;
+- what leaves a doc is found in the other: a line keeping fewer than
+  seven in ten of its words there is said (`rewritten`, a warning) and
+  put to a judge, whose no refuses the patch; with no judge, it stays
+  said;
 - it links to the one keeping it;
 - no MUST or SHOULD is lost;
 - the passage is no longer repeated;
-- no reader problem is added (`patch-introduces`).
+- no reader problem is added (`patch-introduces`); a size crossed — a
+  paragraph or a cell past its words — is said, not refused.
 
 Then comes [a doc that seems too big](gardening-split.md).
 

@@ -61,18 +61,19 @@ the docs' lines by the numbers shown here.
 // judgeDedupe checks a duplicates patch: the two docs only, quoted at the
 // lines cited; what leaves one doc is found in the other; no MUST or SHOULD
 // lost; the doc that gave the passage up links to the one keeping it; the
-// duplicate gone, and no new problem anywhere, dead links included.
-func judgeDedupe(repo string, s Settings, d *dedupeTask, intents, fallback []intent.Intention) ([]verdict.Finding, error) {
+// duplicate gone, and no new problem anywhere, dead links included. A line
+// that left keeping fewer of its words in the other doc than a passage moved
+// does, and a size crossed, are weighed (w), never refused on the count.
+func judgeDedupe(repo string, s Settings, d *dedupeTask, intents, fallback []intent.Intention) (refused []verdict.Finding, w weighing, err error) {
 	if !proposedPatch(intents, fallback) {
-		return nil, nil // no agent, or a note instead: the findings are reported as they are
+		return nil, w, nil // no agent, or a note instead: the findings are reported as they are
 	}
-	var refused []verdict.Finding
 	refuse := func(rule, where, msg string) {
 		refused = append(refused, verdict.Finding{Rule: rule, Where: where, Message: msg})
 	}
 	tree, err := loadTree(repo, s.Docs)
 	if err != nil {
-		return nil, err
+		return nil, w, err
 	}
 	after := map[string]string{}
 	for p, content := range tree.Docs {
@@ -110,10 +111,13 @@ func judgeDedupe(repo string, s Settings, d *dedupeTask, intents, fallback []int
 		}
 	}
 	if len(refused) > 0 {
-		return refused, nil
+		return refused, w, nil
 	}
-	// What leaves a doc is the repeated passage, found in the other one.
+	// What leaves a doc is the repeated passage, found in the other one:
+	// most of a line's words (movedShare) tell it moved; fewer, it may have
+	// been reworded on its way, or lost — the judge weighs it.
 	gave := ""
+	var lost []string
 	for i, p := range d.Docs {
 		other := d.Docs[1-i]
 		kept := map[string]bool{}
@@ -141,10 +145,14 @@ func judgeDedupe(repo string, s Settings, d *dedupeTask, intents, fallback []int
 					found++
 				}
 			}
-			if found*10 < len(ws)*7 {
-				refuse("rewritten", p, fmt.Sprintf("%q left %s and is not in %s; only the repeated passage moves out", strings.TrimSpace(l), p, other))
-				break
+			if found*100 < len(ws)*movedShare {
+				lost = append(lost, strings.TrimSpace(l))
 			}
+		}
+		if len(lost) > 0 {
+			w.weigh(verdict.Finding{Rule: "rewritten", Where: p, Message: fmt.Sprintf("%d line(s) left %s keeping fewer than %d%% of their words in %s, the first %q; kept, said, put to a judge: is what left still said there?", len(lost), p, movedShare, other, lost[0])},
+				fmt.Sprintf("These lines left %s, the passage repeated in %s kept there. Is each still said in %s, as it now reads?\n\n%s\n\n%s as it now reads:\n\n```markdown\n%s```", p, other, other, "- "+strings.Join(lost, "\n- "), other, after[other]))
+			lost = nil
 		}
 	}
 	if gave == "" {
@@ -168,7 +176,7 @@ func judgeDedupe(repo string, s Settings, d *dedupeTask, intents, fallback []int
 		}
 	}
 	if len(refused) > 0 {
-		return refused, nil
+		return refused, w, nil
 	}
 	old := map[string]Problem{}
 	for _, p := range Hygiene(tree, s.Budgets, s.Duplicates) {
@@ -178,12 +186,23 @@ func judgeDedupe(repo string, s Settings, d *dedupeTask, intents, fallback []int
 		switch prev, was := old[p.Key]; {
 		case p.Key == d.Key:
 			refuse("still-repeated", p.Where, p.Message)
+		case (!was || p.Size > prev.Size) && budgetRule[p.Rule]:
+			crossed(&w, p)
 		case !was || p.Size > prev.Size:
 			refuse("patch-introduces", p.Where, p.Rule+": "+p.Message)
 		}
 	}
 	for _, p := range readerIntroduced(tree, Tree{Docs: after, Files: tree.Files}, s.Reader, nil) {
+		if budgetRule[p.Rule] {
+			crossed(&w, p)
+			continue
+		}
 		refuse("patch-introduces", p.Where, p.Rule+": "+p.Message)
 	}
-	return refused, nil
+	return refused, w, nil
 }
+
+// movedShare is the share of a line's words, in percent, found in the other
+// doc that tells a dedupe moved it: an indicator, never a refusal; below
+// it, the judge weighs whether what left is still said there.
+const movedShare = 70

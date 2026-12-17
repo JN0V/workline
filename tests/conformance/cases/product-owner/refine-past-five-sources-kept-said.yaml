@@ -1,0 +1,24 @@
+case: product-owner/refine-past-five-sources-kept-said
+about: "A refine whose Scope names 6 files, past the about 5 an issue's sources hold: all six are kept as its sources, said with the agent's reason, never cut at the fifth."
+given:
+  repo: backlog
+  setup:
+    - |
+      for f in tsv json xml yaml rows; do printf 'package export\n' > src/export/$f.go; done
+      git add src/export && git commit -qm 'feat: more writers'
+  forge:
+    issues:
+      - id: 9
+        title: "Rows lost"
+        author: ann
+        insider: true
+        labels: [workline:to-refine]
+        body: "## Need\n\nA user exporting rows loses the last one, with any writer: `src/export/csv.go`, `src/export/tsv.go`, `src/export/json.go`, `src/export/xml.go`, `src/export/yaml.go` or `src/export/rows.go`.\n\n## Steps to reproduce\n\n1. Export three rows.\n- **Expected:** three rows.\n- **Actual:** two.\n\n## Validation\n\n- **Three rows:** Given three rows, When I export them, Then the file holds three.\n"
+        comments: ["```yaml\nsources: []\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]
+run: {role: product-owner, event: schedule, ai: fake:refine-six-sources}
+expect:
+  findings:
+    - {rule: sources-unknown, level: warn, where: "#9", message: "6 files named, past about 5: not dropped on the count, the agent's reason: Each of the six writers drops the last row the same way."}
+  forge:
+    issues:
+      - {id: 9, body-contains: "`src/export/rows.go`: each writer drops the last row.", comment-contains: "sources: [src/export/csv.go, src/export/tsv.go, src/export/json.go, src/export/xml.go, src/export/yaml.go, src/export/rows.go]"}
