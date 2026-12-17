@@ -596,7 +596,7 @@ func runOnReady(runDir string, rec *Record, recordRead bool) bool {
 	}
 	draft := input(runDir, "draft")
 	if draft == "true" {
-		rec.ReadAll, rec.Retried, rec.Failed, rec.LeftBy = false, false, nil, nil
+		rec.ReadAll, rec.Retried, rec.Failed = false, false, nil
 	}
 	switch asked := input(runDir, "lenses"); asked {
 	case "all":
