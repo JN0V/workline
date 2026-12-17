@@ -293,7 +293,7 @@ func countComment(ws []week) string {
 		return ki < kj
 	})
 	if len(keys) == 0 {
-		b.WriteString("No week's rows kept yet.\n")
+		b.WriteString("No week's rows counted yet.\n")
 	} else {
 		b.WriteString("| Role | Kind of act | Drawn | Stand | False | Unproven | Not read | Agreed | Contested | Unanswered |\n|---|---|---|---|---|---|---|---|---|---|\n")
 		for _, k := range keys {

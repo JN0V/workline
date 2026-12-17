@@ -73,3 +73,12 @@ func TestWeeksUnreadCopyKeepsTheRead(t *testing.T) {
 		t.Fatalf("weeks: %+v %v", ws, err)
 	}
 }
+
+// When no week's rows read, the count says none was counted, not that
+// none was kept: the rows are there, they do not read.
+func TestCountEveryWeekUnread(t *testing.T) {
+	c := countComment([]week{{Name: "2026-W01", Unread: true}})
+	if !strings.Contains(c, "No week's rows counted yet.") || !strings.Contains(c, "Weeks whose rows do not read, not counted: 2026-W01.") {
+		t.Errorf("count:\n%s", c)
+	}
+}
