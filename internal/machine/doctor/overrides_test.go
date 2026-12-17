@@ -12,7 +12,8 @@ import (
 // are under prompts/, and override files in and out of the folders they
 // read, the project's and the person's, some through a symlinked folder,
 // When a person runs `workline doctor`, Then each file outside them is
-// named, at its path under the folder as given, and none inside.
+// named, at its path under the folder as given, and none inside nor any
+// dot-file.
 func TestDoctorNamesEachOverrideNoRoleReads(t *testing.T) {
 	isolate(t)
 	cfgDir, err := os.UserConfigDir()
@@ -46,12 +47,17 @@ func TestDoctorNamesEachOverrideNoRoleReads(t *testing.T) {
 		filepath.Join(person, "reviewer", "instruction.md"),
 		filepath.Join(person, "auditor", "criteria", "product-owner", "ready.md"),
 	}
+	dot := []string{
+		filepath.Join(person, "reviewer", ".DS_Store"),
+		filepath.Join(project, "reviewer", ".gitkeep"),
+		filepath.Join(project, "auditor", ".cache", "policy.md"),
+	}
 	read := []string{
 		filepath.Join(project, "reviewer", "prompts", "policy.md"),
 		filepath.Join(project, "auditor", "criteria", "product-owner", "ready.md"),
 		filepath.Join(person, "reviewer", "prompts", "lenses", "tests.md"),
 	}
-	for _, p := range append(append([]string{}, unread...), read...) {
+	for _, p := range append(append(append([]string{}, unread...), read...), dot...) {
 		write(p)
 	}
 	// The developer's prompts/ and the committer's whole folder are
@@ -96,6 +102,11 @@ func TestDoctorNamesEachOverrideNoRoleReads(t *testing.T) {
 	for _, p := range read {
 		if named[p] {
 			t.Errorf("doctor names %s, which a role reads", p)
+		}
+	}
+	for _, p := range dot {
+		if named[p] {
+			t.Errorf("doctor names %s, a dot-file", p)
 		}
 	}
 	if len(named) != len(unread) {

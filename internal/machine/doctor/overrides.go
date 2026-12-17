@@ -4,13 +4,14 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"strings"
 )
 
 // unreadOverrides names each file no role reads in a role's override
 // folder, the project's or the person's: a role whose prompts are under
 // prompts/ reads its overrides there only, and the auditor the project's
 // criteria/ besides. A role with no prompts/ folder is read at its top
-// level and left alone.
+// level and left alone. A dot-file, an OS's or a tool's, is no override.
 func unreadOverrides(r *Report, o Options) {
 	entries, err := os.ReadDir(o.RolesDir)
 	if err != nil {
@@ -38,6 +39,11 @@ func unreadOverrides(r *Report, o Options) {
 				rel, _ := filepath.Rel(root, p)
 				switch {
 				case err != nil || rel == ".":
+					return nil
+				case strings.HasPrefix(d.Name(), ".") && d.IsDir():
+					// An OS's or a tool's own, as .DS_Store or .git: no override.
+					return fs.SkipDir
+				case strings.HasPrefix(d.Name(), "."):
 					return nil
 				case read[rel] && d.IsDir():
 					return fs.SkipDir
