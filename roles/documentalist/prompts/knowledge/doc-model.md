@@ -6,7 +6,7 @@ no preview, forge or PDF shows:
 ```
 <!-- workline
 sources: [src/auth/token.go, docs/tech/auth.md#token-refresh]
-checked: 3f2a91c
+checked: eccf903f1
 -->
 ```
 
@@ -19,7 +19,7 @@ type: concept | task | reference | decision
 sources: [src/auth/token.go]
 owner: team-or-person
 verified: human:alice | agent:documentalist # who last confirmed it is true
-checked: 3f2a91c # commit it was last confirmed against
+checked: eccf903f1 # commit it was last confirmed against
 status: draft | stable | deprecated
 ---
 ```
@@ -30,7 +30,7 @@ holds one commit per repository (`checked: {api: 3f2a91c}`).
 
 Only a decision record or a generated doc has `sources: []`, no `checked`;
 the others name a few, as the **sources** task says. An `archived: <date>`
-doc is left as is: not split, over budget or duplicate; its links are checked.
+doc is left as is: not weighed for its size, nor duplicate; its links are checked.
 
 **A doc is suspect** when a commit after `checked` touched one of its `sources`.
 Suspicion follows the chain: code → technical doc → product doc.

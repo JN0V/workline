@@ -13,9 +13,13 @@ import (
 // Args are the range as git log takes it: one argument a word.
 func Args(rng string) []string { return strings.Fields(rng) }
 
-// Head is the commit the range ends at.
+// Head is the commit the range ends at: what follows its two or three
+// dots, HEAD when nothing does, as git reads it.
 func Head(rng string) string {
 	if _, head, ok := strings.Cut(rng, ".."); ok {
+		if head = strings.TrimPrefix(head, "."); head == "" {
+			return "HEAD"
+		}
 		return head
 	}
 	for _, w := range strings.Fields(rng) {

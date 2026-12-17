@@ -45,3 +45,33 @@ func TestTaskInstructionAndIntentions(t *testing.T) {
 		t.Errorf("a path for a facet: %v, want it refused", err)
 	}
 }
+
+// A kind of task may give the agent its own rules too, read in place of
+// policy.md (#3027): unset, it keeps the role's; a path for a facet is
+// refused at load.
+func TestTaskPolicy(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(dir, "r"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	write := func(task string) {
+		if err := os.WriteFile(filepath.Join(dir, "r", "role.yaml"), []byte("contract: 1\nname: r\nintentions: [note]\nmodel:\n  tier: standard\n  tasks:\n    read: "+task+"\n    plain: {tier: light}\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("{instruction: tasks/read.md, policy: tasks/read-policy.md}")
+	r, err := Load(dir, "r")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if k := r.ForTask("read"); k.PolicyFacet != "tasks/read-policy.md" || k.InstructionFacet != "tasks/read.md" {
+		t.Errorf("for the read task: policy %q, instruction %q; want tasks/read-policy.md, tasks/read.md", k.PolicyFacet, k.InstructionFacet)
+	}
+	if k := r.ForTask("plain"); k.PolicyFacet != "" {
+		t.Errorf("a kind of task naming no policy reads %q, want the role's", k.PolicyFacet)
+	}
+	write("{policy: ../policy.md}")
+	if _, err := Load(dir, "r"); err == nil || !strings.Contains(err.Error(), "model.tasks.read.policy") {
+		t.Errorf("a path for a facet: %v, want it refused", err)
+	}
+}

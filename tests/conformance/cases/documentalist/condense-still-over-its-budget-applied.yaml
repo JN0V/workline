@@ -11,8 +11,8 @@ expect:
   status: pass
   agent-calls: 1
   calls: [{task: split}]
-  applied: [patch]
-  findings: [{rule: doc-too-long, where: docs/sessions.md, message: "split in this run, as the agent judged it; once applied, still:"}]
+  applied: [patch, note]
+  findings: [{rule: doc-too-long, where: docs/sessions.md, message: "which leaves it past this size; once applied, still:"}]
   no-findings: [{rule: still-over-budget}]
   files:
     docs/cards/signing-out.md: {contains: "Signing out ends the session."}

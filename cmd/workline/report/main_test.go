@@ -72,7 +72,7 @@ func TestMainIssueCountsByKindAndCaps(t *testing.T) {
 	r := &states.Result{Event: states.MainEvent, Main: &states.MainRun{Head: "h"}, Steps: []states.Step{{Name: "documentalist", Status: verdict.Pass,
 		Result: &runner.Result{Findings: findings}}}}
 	body, _, _ := MainIssue(r, "")
-	if n := strings.Count(body, "\n- `docs/d"); n != mainShown || !strings.Contains(body, "- and 5 more, not listed here") ||
+	if n := strings.Count(body, "\n- `docs/d"); n != mainShown || !strings.Contains(body, "- and 5 more, not listed here: the default branch's run lists every one, in its job's summary") ||
 		!strings.HasPrefix(body, fmt.Sprintf("**%d findings on the default branch**: %d `doc-too-long`.", mainShown+5, mainShown+5)) {
 		t.Errorf("listed %d of %d, the rest not counted:\n%s", n, mainShown+5, body[:min(len(body), 300)])
 	}
@@ -124,5 +124,31 @@ func TestMainIssueCountsRedMainsAWeek(t *testing.T) {
 	body, _, _ = MainIssue(run("eeeeeee5", false), body)
 	if strings.Contains(body, "**Red ") {
 		t.Errorf("a week later, still counted:\n%s", body)
+	}
+}
+
+// A display list says where the rest is
+// Given the gates' findings main gained, past mainShown, some found by an
+// earlier run and some by this one,
+// When the issue lists them,
+// Then the rest counted names the runs that found them, each at its
+// commit, whose job's summary lists them.
+func TestMainIssueGatesRestNamesTheRunsThatFoundThem(t *testing.T) {
+	gates := func(head string, from, to int, present int) *states.Result {
+		added := &gate.Added{}
+		for i := from; i < to; i++ {
+			added.Findings = append(added.Findings, gate.Finding{Check: "lint", Path: "a.go", Line: i + 1, Fingerprint: fmt.Sprint(i)})
+		}
+		for i := range present {
+			added.Present = append(added.Present, fmt.Sprint(i))
+		}
+		return &states.Result{Event: states.MainEvent, Main: &states.MainRun{Head: head}, Steps: []states.Step{{Name: "gate:merge",
+			Status: verdict.Pass, Gate: &verdict.Verdict{Status: verdict.Pass}, New: added}}}
+	}
+	first, _, _ := MainIssue(gates("aaaaaaa1", 0, mainShown+3, mainShown+3), "")
+	body, _, _ := MainIssue(gates("bbbbbbb2", mainShown+3, mainShown+5, mainShown+5), first)
+	want := "- and 5 more, not listed here: each is listed in the job's summary of the default branch's run that found it new, at `aaaaaaa`, `bbbbbbb`\n"
+	if !strings.Contains(body, want) {
+		t.Errorf("the gates' section lacks %q:\n%s", want, body[max(0, len(body)-800):])
 	}
 }

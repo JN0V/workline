@@ -19,9 +19,8 @@ agent is asked then, beside [the suspect docs](tasks.md), and how its fixes
 reach a person. Each task says when it comes. Part of
 [the documentalist](../README.md).
 
-- [Splitting](gardening-split.md): a doc over its budget, split into
-  linked pages; planned before 1.0, a size task with five answers
-  replaces it.
+- [A doc that seems too big](gardening-split.md): weighed for its
+  reader, then left whole, cut, deleted from, regrouped or split.
 - [Its merge requests](gardening-merge-requests.md): the records kept on
   merged merge requests, one merge request per task, and when the base
   moves.
@@ -53,7 +52,7 @@ It comes before splitting: two copies drift apart. The judge checks that:
 - the passage is no longer repeated;
 - no reader problem is added (`patch-introduces`).
 
-Then comes [splitting a doc over its budget](gardening-split.md).
+Then comes [a doc that seems too big](gardening-split.md).
 
 ## Pages read for their reader
 

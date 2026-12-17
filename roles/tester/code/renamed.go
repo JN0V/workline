@@ -81,12 +81,12 @@ func renameFacts(repo, mb string, rec draftRecord, d *renamed) string {
 			continue
 		}
 		content, _ := gitcmd.Output(repo, "show", "HEAD:"+f)
-		fmt.Fprintf(&b, "\n### `%s`\n\n````\n%s\n````\n", f, strings.TrimRight(clipRunes(mask.Mask(content), renameFileMax), "\n"))
+		fmt.Fprintf(&b, "\n### `%s`\n\n````\n%s\n````\n", f, strings.TrimRight(clipRest(mask.Mask(content), renameFileMax, "git show HEAD:"+f), "\n"))
 	}
 	b.WriteString("\n## The head's new tests, as its reports name them (none of them in the base's)\n\n")
 	for i, id := range d.Candidates {
 		if i == renameCandidatesMax {
-			fmt.Fprintf(&b, "(and %d more)\n", len(d.Candidates)-i)
+			fmt.Fprintf(&b, "(and %d more, each in the head's test reports)\n", len(d.Candidates)-i)
 			break
 		}
 		fmt.Fprintf(&b, "- `%s`\n", id)
@@ -96,7 +96,7 @@ func renameFacts(repo, mb string, rec draftRecord, d *renamed) string {
 		diff = "(the diff could not be read: " + err.Error() + ")"
 	}
 	fmt.Fprintf(&b, "\n## The change, beside the frozen test files (the build and runner files among it)\n\n```diff\n%s\n```\n",
-		strings.TrimRight(clipRunes(mask.Mask(diff), renameDiffMax), "\n"))
+		strings.TrimRight(clipRest(mask.Mask(diff), renameDiffMax, fmt.Sprintf("git diff %.7s HEAD", mb)), "\n"))
 	return b.String()
 }
 

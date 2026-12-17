@@ -250,7 +250,7 @@ func (rd *reader) testerMaterial(a *Act, m *material) string {
 			return fmt.Sprintf("the diff of %.7s cannot be read", a.Commit)
 		}
 		files, _ := gitcmd.Paths(repo, "diff-tree", "--no-commit-id", "--name-only", "-r", a.Commit)
-		m.items = append(m.items, item{name: "pull request", text: t.body, full: t.body}, diffItem(diff))
+		m.items = append(m.items, item{name: "pull request", text: t.body, full: t.body}, diffItem(diff, fmt.Sprintf("git show %.7s", a.Commit)))
 		m.items = append(m.items, codeAt(repo, a.Commit, files, codeLines)...)
 		m.act = fmt.Sprintf("The tester's curator removed or merged tests in commit %.7s, opened as %s.", a.Commit, a.Ref)
 		m.about = "Its pull request (the proof's numbers and why each test goes), the diff, and the test files it touched as they read after it."

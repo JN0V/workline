@@ -34,6 +34,17 @@ const (
 	objectionWord = "OBJECTION"
 )
 
+// secondReaderRole is the role the second reader runs as: the tester's,
+// read with its own prompt, a note its only answer, no skill, and the
+// role's rules last, never a kind of task's own (ForTask).
+func secondReaderRole(r *role.Role) role.Role {
+	reader := *r
+	reader.InstructionFacet, reader.PolicyFacet = secondReaderFacet, ""
+	reader.Intentions, reader.TaskIntentions = []string{"note"}, nil
+	reader.Context.Skills = nil
+	return reader
+}
+
 // readsSecond says whether this answer is read by the second reader: a
 // role's whose `second-reader` is set (the tester's), its writing task,
 // on an issue or its moment, its first answer of the run that reads and
@@ -131,9 +142,7 @@ func readSecond(ag agent.Agent, req agent.Request, runDir string, res *Result) (
 			return "", err.Error(), ""
 		}
 	}
-	reader := *req.Role
-	reader.InstructionFacet, reader.Intentions, reader.TaskIntentions = secondReaderFacet, []string{"note"}, nil
-	reader.Context.Skills = nil
+	reader := secondReaderRole(req.Role)
 	rreq := req
 	rreq.RunDir, rreq.Role, rreq.ReadOnly = dir, &reader, true
 	if err := writeReaderTask(rreq, string(task), string(answer)); err != nil {

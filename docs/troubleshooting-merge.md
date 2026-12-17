@@ -5,7 +5,7 @@ sources:
   - internal/line/states/states.go#roundsDue
   - internal/line/states/decide.go#decide
   - internal/line/states/judged.go#hopsJudged
-checked: d2a94979c
+checked: eccf903f1
 verified: agent:documentalist
 ---
 # Troubleshooting: the line and the merge

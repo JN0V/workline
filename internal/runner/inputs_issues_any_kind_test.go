@@ -23,7 +23,16 @@ func issuesTask(t *testing.T, env []string) (string, []string) {
 	if err != nil {
 		t.Fatalf("readInputs: %v", err)
 	}
-	return out, cuts
+	return out, cutLines(cuts)
+}
+
+// cutLines are cuts as the run's verdict says them.
+func cutLines(cuts []cut) []string {
+	var out []string
+	for _, c := range cuts {
+		out = append(out, c.String())
+	}
+	return out
 }
 
 // issueLinesOf is the lines of a task that list an issue: `- #<n> ...`.
