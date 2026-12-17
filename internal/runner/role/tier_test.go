@@ -32,8 +32,8 @@ func TestTiered(t *testing.T) {
 	}
 }
 
-// Given a role whose diff-lines-max says `tier`, range 1 to 5000, 1500 in
-// its settings, and a size tier of 4, When its process reads
+// Given a role whose size-indicator-lines says `tier`, range 1 to 5000,
+// 1500 in its settings, and a size tier of 4, When its process reads
 // in/settings.json as the engine writes it, the factor applied, Then the
 // count is 6000, as when the factor is applied at load; and a count whose
 // `tier` disagrees with what a tier multiplies refuses the role.
@@ -41,7 +41,7 @@ func TestCountsReadTheTieredSettings(t *testing.T) {
 	dir := t.TempDir()
 	write := func(counts string) {
 		t.Helper()
-		body := "contract: 1\nname: r\nintentions: [note]\nsettings: {diff-lines-max: 1500, specs-per-run: 5}\ncounts:\n" + counts
+		body := "contract: 1\nname: r\nintentions: [note]\nsettings: {size-indicator-lines: 1500, specs-per-run: 5}\ncounts:\n" + counts
 		if err := os.MkdirAll(filepath.Join(dir, "r"), 0o755); err != nil {
 			t.Fatal(err)
 		}
@@ -49,7 +49,7 @@ func TestCountsReadTheTieredSettings(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	write("  diff-lines-max: {kind: reading, unit: lines, range: [1, 5000], tier: true, past: the rest named}\n")
+	write("  size-indicator-lines: {kind: reading, unit: lines, range: [1, 5000], tier: true, past: the rest named}\n")
 	r, err := Load(dir, "r")
 	if err != nil {
 		t.Fatal(err)
@@ -71,13 +71,13 @@ func TestCountsReadTheTieredSettings(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%s: %v", c.name, err)
 		}
-		if v, _ := s.Int("diff-lines-max"); v != 6000 {
+		if v, _ := s.Int("size-indicator-lines"); v != 6000 {
 			t.Errorf("%s: read %d, want 6000", c.name, v)
 		}
 	}
 	for counts, want := range map[string]string{
 		"  specs-per-run: {kind: pace, unit: specs, tier: true, past: the rest waits a run}\n": "count specs-per-run: tier, but a size tier multiplies only ai-max-tokens",
-		"  diff-lines-max: {kind: reading, unit: lines, past: the rest named}\n":               "count diff-lines-max: a size tier multiplies it, say tier: true",
+		"  size-indicator-lines: {kind: reading, unit: lines, past: the rest named}\n":         "count size-indicator-lines: a size tier multiplies it, say tier: true",
 	} {
 		write(counts)
 		if _, err := Load(dir, "r"); err == nil || !strings.Contains(err.Error(), want) {
