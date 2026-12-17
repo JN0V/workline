@@ -7,9 +7,12 @@ package count
 import (
 	"fmt"
 	"math"
+	"reflect"
 	"slices"
 	"sort"
 	"strings"
+
+	"go.yaml.in/yaml/v3"
 )
 
 // Kind is what a count does to the role's work: how it reads, how often
@@ -53,6 +56,32 @@ type Decl struct {
 	Tier bool `yaml:"tier"`
 	// Past is what the role does past the count, in a few words.
 	Past string `yaml:"past"`
+}
+
+// fields are the fields a declaration may write, as Decl names them.
+var fields = func() []string {
+	var out []string
+	t := reflect.TypeFor[Decl]()
+	for i := range t.NumField() {
+		if tag := t.Field(i).Tag.Get("yaml"); tag != "-" {
+			out = append(out, tag)
+		}
+	}
+	return out
+}()
+
+// UnmarshalYAML reads a declaration, refusing a field none of fields: a
+// misspelled `range`, `far` or `tier` would else read as unwritten.
+func (d *Decl) UnmarshalYAML(n *yaml.Node) error {
+	if n.Kind == yaml.MappingNode {
+		for i := 0; i < len(n.Content); i += 2 {
+			if k := n.Content[i]; !slices.Contains(fields, k.Value) {
+				return fmt.Errorf("line %d: a count's field %q is none of %s", k.Line, k.Value, strings.Join(fields, ", "))
+			}
+		}
+	}
+	type plain Decl // its fields, not this method
+	return n.Decode((*plain)(d))
 }
 
 // Far is the value past which the count is far past: FarTimes the value.

@@ -232,8 +232,8 @@ its value stays in `settings`, where a project sets it as before
 | `past` | what the role does past it, in a few words |
 
 - **Read at load** (`internal/base/count`, `count.Load`): a declaration
-  that does not read refuses the role, the count named: a kind none of
-  the four (the four said), no unit, a range upside down, a `far` not
+  that does not read refuses the role, the count named: a field none of
+  the six above, a kind none of the four (the four said), no unit, a range upside down, a `far` not
   a finite number above 1, no `past`, a name that is no whole-number
   setting, the role's own value out of its range, a `tier` that is not
   what a size tier multiplies (`role.TieredSettings`, until a later

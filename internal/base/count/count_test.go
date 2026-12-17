@@ -112,6 +112,17 @@ func TestLoadRefusesWhatDoesNotRead(t *testing.T) {
 	}
 }
 
+// Given a declaration with a field misspelled, When it is read, Then it
+// is refused, the field, its line and the fields allowed named, never
+// read as no range.
+func TestDeclRefusesAnUnknownField(t *testing.T) {
+	var d map[string]Decl
+	err := yaml.Unmarshal([]byte("n:\n  kind: pace\n  unit: x\n  rnage: [1, 2]\n  past: said\n"), &d)
+	if err == nil || !strings.Contains(err.Error(), `line 4: a count's field "rnage" is none of kind, unit, range, far, tier, past`) {
+		t.Errorf("a misspelled range: %v", err)
+	}
+}
+
 // Given a count at either end of its range, When it is loaded, Then it
 // reads.
 func TestLoadTakesTheRangeEnds(t *testing.T) {

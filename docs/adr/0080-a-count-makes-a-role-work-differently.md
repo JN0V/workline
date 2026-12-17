@@ -183,7 +183,7 @@
   tier multiplies onto the declarations, `tier` is said of exactly the
   settings a tier multiplies today.
 - **A declaration that does not read refuses the role** at load: an
-  unknown kind, no unit, a range upside down, a `far` not a finite
+  unknown field or kind, no unit, a range upside down, a `far` not a finite
   number above 1, no `past`, a name that is no whole-number setting,
   the role's own value out of its range, or a `tier` that is not what
   a size tier multiplies ([principle 12](../PRINCIPLES.md)).
