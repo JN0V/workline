@@ -14,6 +14,7 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
+	"github.com/JN0V/workline/internal/base/count"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/line/issue/docmark"
@@ -366,7 +367,7 @@ func judgeSplit(repo string, s Settings, c *splitTask, intents, fallback []inten
 				refuse("written-anew", p, fmt.Sprintf("%q is written anew: an answer to a doc's size adds only a pointer, linking to a page of the docs, and no MUST or SHOULD", strings.TrimSpace(text)))
 			case len(para) > 0:
 				if o, past := role.Counted("documentalist", "budgets.pointer-words").Over(s.Budgets.PointerWords, n); past {
-					f := o.Finding("written-anew", p, "kept, put to a judge: does it only point?")
+					f := o.Finding("written-anew", p, count.Kept(""), "put to a judge: does it only point?")
 					w.weigh(f, fmt.Sprintf("A split of %s wrote this pointer in %s: %s. Does it only point to where the part went, saying nothing the doc did not?\n\n> %s", c.Doc, p, f.Message, strings.TrimSpace(text)))
 				}
 			}

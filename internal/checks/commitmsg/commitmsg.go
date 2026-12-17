@@ -85,10 +85,10 @@ func Check(message string, s Settings) ([]verdict.Finding, error) {
 		add("format", fmt.Sprintf("the subject must read `type(scope): summary`, with a type among %s", strings.Join(s.Types, ", ")))
 	}
 	if o, past := role.Counted("committer", "subject-chars").Over(s.SubjectChars, utf8.RuneCountInString(subject)); past {
-		out = append(out, o.Finding("subject-length", "subject", ""))
+		out = append(out, o.Finding("subject-length", "subject", "", ""))
 	}
 	if o, past := role.Counted("committer", "body-lines").Over(s.BodyLines, len(body)); past {
-		out = append(out, o.Finding("body-length", "body", ""))
+		out = append(out, o.Finding("body-length", "body", "", ""))
 	}
 	codes, err := internalCodes(subject, s)
 	if err != nil {

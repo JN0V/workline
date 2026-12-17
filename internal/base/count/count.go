@@ -315,11 +315,11 @@ func (d Decl) Over(count, value int) (Overrun, bool) {
 }
 
 // Unweighed is what is said after an overrun no agent weighed: the act
-// or the text is kept as it is.
+// or the text is kept as it is (Overrun.Finding's done).
 const Unweighed = "kept, no agent weighed it"
 
 // Kept is what is said after an overrun an agent weighed and kept, why
-// the reason it gave.
+// the reason it gave (Overrun.Finding's done).
 func Kept(why string) string {
 	if why = strings.TrimSpace(why); why == "" {
 		return "kept, the agent gave no reason"
@@ -329,10 +329,11 @@ func Kept(why string) string {
 
 // Finding is the overrun said under rule at where, a warning, in one
 // sentence for every role: the count's name, the value and its unit,
-// past or far past the count, then what was done of it (Kept,
-// Unweighed, or a question the role asks), after a semicolon. A role
+// past or far past the count, then what was done of it, done (Kept or
+// Unweighed; "" where nothing is kept, a doc past its budget), then what
+// the role asks or does of it, asks, each after a semicolon. A role
 // keeps its own rule name, which a project's enforcement names.
-func (o Overrun) Finding(rule, where, then string) verdict.Finding {
+func (o Overrun) Finding(rule, where, done, asks string) verdict.Finding {
 	value := fmt.Sprint(o.Value)
 	if o.Decl.Unit != "" {
 		value += " " + o.Decl.Unit
@@ -349,8 +350,10 @@ func (o Overrun) Finding(rule, where, then string) verdict.Finding {
 		past = fmt.Sprintf("far past about %d (over %s times it)", o.Count, strconv.FormatFloat(times, 'f', -1, 64))
 	}
 	msg := fmt.Sprintf("%s: %s, %s", o.Decl.Name, value, past)
-	if then != "" {
-		msg += "; " + then
+	for _, then := range []string{done, asks} {
+		if then != "" {
+			msg += "; " + then
+		}
 	}
 	return verdict.Finding{Rule: rule, Level: "warn", Where: where, Message: msg}
 }

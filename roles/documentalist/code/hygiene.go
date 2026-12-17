@@ -230,7 +230,7 @@ func budgets(t Tree, b Budgets) []Problem {
 		folders[path.Dir(p)] += n
 		if o, past := budget("doc-lines", b.DocLines, n); past {
 			out = append(out, Problem{Rule: "doc-too-long", Where: p, Key: "doc-too-long " + p, Size: n,
-				Message: o.Finding("doc-too-long", p, "does its reader need all of it at one time?").Message})
+				Message: o.Finding("doc-too-long", p, "", "does its reader need all of it at one time?").Message})
 		}
 		for _, s := range sections(scan(content)) {
 			if o, past := budget("section-words", b.SectionWords, words(s.text)); past {
@@ -239,7 +239,7 @@ func budgets(t Tree, b Budgets) []Problem {
 					where += "#" + s.slug
 				}
 				out = append(out, Problem{Rule: "section-too-long", Where: where, Key: "section-too-long " + where, Size: o.Value,
-					Message: o.Finding("section-too-long", where, "does its reader need the whole section here?").Message})
+					Message: o.Finding("section-too-long", where, "", "does its reader need the whole section here?").Message})
 			}
 		}
 	}
@@ -247,14 +247,14 @@ func budgets(t Tree, b Budgets) []Problem {
 		if o, past := budget("folder-lines", b.FolderLines, n); past {
 			o.Of = "in its docs"
 			out = append(out, Problem{Rule: "folder-too-long", Where: dir, Key: "folder-too-long " + dir, Size: n,
-				Message: o.Finding("folder-too-long", dir, "which of them does one reader need together?").Message})
+				Message: o.Finding("folder-too-long", dir, "", "which of them does one reader need together?").Message})
 		}
 	}
 	for _, f := range rootAgentFiles {
 		if content, ok := t.Docs[f]; ok && !archived(content) {
 			if o, past := budget("root-agent-file-lines", b.RootAgentFileLines, lineCount(content)); past {
 				out = append(out, Problem{Rule: "agent-file-too-long", Where: f, Key: "agent-file-too-long " + f, Size: o.Value,
-					Message: o.Finding("agent-file-too-long", f, "does an agent's entry point hold what it could route to?").Message})
+					Message: o.Finding("agent-file-too-long", f, "", "does an agent's entry point hold what it could route to?").Message})
 			}
 		}
 	}

@@ -294,25 +294,30 @@ func TestOverAtZeroIsOff(t *testing.T) {
 }
 
 // Given a count past, then far past, When each is said with the agent's
-// reason, with none, and with no agent, Then each reads in one sentence:
-// the name, the value and its unit, the count, then what was done.
+// reason, with none, with no agent, with nothing done but a question,
+// and kept with a question after, Then each reads in one sentence: the
+// name, the value and its unit, the count, what was done, then what the
+// role asks.
 func TestFindingSaysOneSentence(t *testing.T) {
 	d := decls(t, splitChildren)["split-children"]
 	d.Name = "split-children"
 	for _, c := range []struct {
 		value int
 		of    string
-		then  string
+		done  string
+		asks  string
 		want  string
 	}{
-		{7, "", Kept("Seven needs"), "split-children: 7 children, past about 6; kept, the agent's reason: Seven needs"},
-		{7, "", Kept(" "), "split-children: 7 children, past about 6; kept, the agent gave no reason"},
-		{13, "", Unweighed, "split-children: 13 children, far past about 6 (over 2 times it); kept, no agent weighed it"},
-		{8, `in the part "Export"`, "", `split-children: 8 children in the part "Export", past about 6`},
+		{7, "", Kept("Seven needs"), "", "split-children: 7 children, past about 6; kept, the agent's reason: Seven needs"},
+		{7, "", Kept(" "), "", "split-children: 7 children, past about 6; kept, the agent gave no reason"},
+		{13, "", Unweighed, "", "split-children: 13 children, far past about 6 (over 2 times it); kept, no agent weighed it"},
+		{8, `in the part "Export"`, "", "", `split-children: 8 children in the part "Export", past about 6`},
+		{7, "", "", "does its reader need them all?", "split-children: 7 children, past about 6; does its reader need them all?"},
+		{7, "", Unweighed, "put to a judge", "split-children: 7 children, past about 6; kept, no agent weighed it; put to a judge"},
 	} {
 		o, _ := d.Over(6, c.value)
 		o.Of = c.of
-		f := o.Finding("split-size", "#9", c.then)
+		f := o.Finding("split-size", "#9", c.done, c.asks)
 		if f.Message != c.want || f.Rule != "split-size" || f.Where != "#9" || f.Level != "warn" {
 			t.Errorf("said %+v\nwant message %q", f, c.want)
 		}

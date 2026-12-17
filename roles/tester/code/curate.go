@@ -28,6 +28,7 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
+	"github.com/JN0V/workline/internal/base/count"
 	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/pathglob"
@@ -720,7 +721,7 @@ func (p *proof) judge(s Settings, kept []string, notes []string) *verdict.Verdic
 	default:
 		if o, past := role.Counted("tester", "curator-removals").Over(s.Removals, len(p.removed)); past {
 			warns = append(warns, o.Finding("many-removed", sample(p.removed),
-				"kept, each one's reason the curator's note, in the pull request, for a person or the reviewer to read"))
+				count.Kept("each test's in its note, in the pull request"), "for a person or the reviewer to read"))
 		}
 	}
 	for _, id := range p.removed {

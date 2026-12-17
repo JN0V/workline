@@ -151,7 +151,7 @@ func (a Analysis) Markdown() string {
 func (a Analysis) PastSaid() string {
 	said := make([]string, len(a.Past))
 	for i, o := range a.Past {
-		said[i] = o.Finding("", "", "read as written").Message
+		said[i] = o.Finding("", "", "", "read as written").Message
 	}
 	return strings.Join(said, "; ")
 }

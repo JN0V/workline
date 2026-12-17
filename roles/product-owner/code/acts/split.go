@@ -69,7 +69,7 @@ var titleRefused = fmt.Sprintf("a title is one line, %d characters at most, what
 func (p *Plan) past(c *record.Proposal, rule, name string, at, value int, of string) {
 	if o, past := roleyaml.CountOf(p.config.Counts, record.Keeper, name).Over(at, value); past {
 		o.Of = of
-		p.pastSaid = append(p.pastSaid, o.Finding(rule, c.Where(), count.Kept(c.Why)))
+		p.pastSaid = append(p.pastSaid, o.Finding(rule, c.Where(), count.Kept(c.Why), ""))
 	}
 }
 

@@ -102,7 +102,7 @@ func TestJudgePastRemovalsSaid(t *testing.T) {
 	if v.Status != verdict.Pass || len(v.Findings) != 1 || v.Findings[0].Rule != "many-removed" || v.Findings[0].Level != "warn" {
 		t.Fatalf("past curator-removals: %+v, want a pass with many-removed said", v)
 	}
-	if want := "curator-removals: 3 tests, past about 2; kept, each one's reason the curator's note"; !strings.HasPrefix(v.Findings[0].Message, want) {
+	if want := "curator-removals: 3 tests, past about 2; kept, the agent's reason: each test's in its note, in the pull request; for a person or the reviewer to read"; !strings.HasPrefix(v.Findings[0].Message, want) {
 		t.Errorf("said %q, want the count's sentence %q", v.Findings[0].Message, want)
 	}
 	if v := p.judge(Settings{Removals: 3}, nil, notes); v.Status != verdict.Pass || len(v.Findings) != 0 {
