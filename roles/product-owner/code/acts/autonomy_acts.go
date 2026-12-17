@@ -203,8 +203,6 @@ func ReadConfig(settings map[string]any) (record.Config, error) {
 	return c, nil
 }
 
-// whole reads a setting's whole number: 2.5, from JSON, is none —
-// never cut to 2.
 // countOf is one of the role's counts: its settings name, and where
 // record.Config keeps it.
 type countOf struct {
@@ -245,6 +243,8 @@ func BoundRenamed(c *record.Config, decls map[string]count.Decl) ([]verdict.Find
 	return said, nil
 }
 
+// whole reads a setting's whole number: 2.5, from JSON, is none —
+// never cut to 2.
 func whole(v any) (int, bool) {
 	if f, ok := v.(float64); ok && f != float64(int(f)) {
 		return 0, false
