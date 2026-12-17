@@ -14,6 +14,7 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
+	"github.com/JN0V/workline/internal/base/count"
 	"github.com/JN0V/workline/internal/checks/packs"
 	"github.com/JN0V/workline/internal/checks/testdef"
 )
@@ -101,8 +102,12 @@ type Role struct {
 	Cuts []string `yaml:"cuts"`
 	// MergeRequestAI `ready`: on a merge request, the agent is asked on the
 	// run at ready alone, never on a push after it (ADR-0051).
-	MergeRequestAI string         `yaml:"merge-request-ai"`
-	Settings       map[string]any `yaml:"settings"`
+	MergeRequestAI string `yaml:"merge-request-ai"`
+	// Counts declare the role's counts by their settings key: each one's
+	// kind, unit, range and what the role does past it (count.Load); the
+	// value stays in Settings.
+	Counts   map[string]count.Decl `yaml:"counts"`
+	Settings map[string]any        `yaml:"settings"`
 	// Levels are named sets of settings a project picks with one setting
 	// (docs/spec/role-adapting.md, "Levels"): setting -> value -> the
 	// settings laid over the role's before the project's own.
@@ -241,6 +246,12 @@ func Load(rolesDir, name string) (*Role, error) {
 		if _, ok := r.Settings[k]; !ok {
 			return nil, fmt.Errorf("role %q: personal names %q, not one of its settings", name, k)
 		}
+	}
+	if _, err := count.Load(r.Counts, r.Settings, 1, 1); err != nil {
+		return nil, fmt.Errorf("role %q: counts: %w", name, err)
+	}
+	if err := tiersAgree(r.Counts); err != nil {
+		return nil, fmt.Errorf("role %q: counts: %w", name, err)
 	}
 	for kind, t := range r.Model.Tasks {
 		if t.Instruction != "" && !taskFacet.MatchString(t.Instruction) {

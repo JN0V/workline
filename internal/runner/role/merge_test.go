@@ -2,10 +2,15 @@ package role
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 
 	"go.yaml.in/yaml/v3"
+
+	"github.com/JN0V/workline/internal/base/count"
 )
 
 func settings(t *testing.T, src string) map[string]any {
@@ -254,5 +259,51 @@ func TestPackDefaultsUnderProject(t *testing.T) {
 	}{"tester": {Settings: map[string]any{"test-paths": []any{"spec/**"}}}}
 	if got := r.MergedSettings(c)["test-paths"]; fmt.Sprint(got) != "[spec/**]" {
 		t.Errorf("the project's wins: %v", got)
+	}
+}
+
+// Given the reviewer's role.yaml declaring specs-per-run, kind pace,
+// unit specs, range 1 to 20, 5 in its settings, When the engine loads
+// the role, Then the count is read with its kind, unit and range; and
+// When a project sets specs-per-run, Then its value is read, the same
+// key it overrides. A count of kind `size` refuses the role, the count
+// and the kinds allowed named.
+func TestLoadReadsCountsAndTheProjectsValue(t *testing.T) {
+	dir := t.TempDir()
+	write := func(kind string) {
+		t.Helper()
+		body := "contract: 1\nname: r\nintentions: [note]\nsettings: {specs-per-run: 5}\n" +
+			"counts:\n  specs-per-run: {kind: " + kind + ", unit: specs, range: [1, 20], past: the rest waits a run}\n"
+		if err := os.MkdirAll(filepath.Join(dir, "r"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(dir, "r", "role.yaml"), []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("pace")
+	r, err := Load(dir, "r")
+	if err != nil {
+		t.Fatal(err)
+	}
+	d := r.Counts["specs-per-run"]
+	if d.Kind != count.Pace || d.Unit != "specs" || !reflect.DeepEqual(d.Range, []int{1, 20}) {
+		t.Errorf("declared as %+v", d)
+	}
+	var c ProjectConfig
+	if err := yaml.Unmarshal([]byte("roles: {r: {settings: {specs-per-run: 12}}}"), &c); err != nil {
+		t.Fatal(err)
+	}
+	s, err := count.Load(r.Counts, r.MergedSettings(&c), 1, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if v, _ := s.Int("specs-per-run"); v != 12 {
+		t.Errorf("the project's value read as %d, want 12", v)
+	}
+	write("size")
+	_, err = Load(dir, "r")
+	if err == nil || !strings.Contains(err.Error(), "specs-per-run") || !strings.Contains(err.Error(), "reading, pace, indicator, guard") {
+		t.Errorf("a count of kind size: %v", err)
 	}
 }
