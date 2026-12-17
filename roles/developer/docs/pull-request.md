@@ -136,7 +136,8 @@ its opening:
   `## From a person`, below the engine's part; no round rewrites it.
 - **A pull request an engine before v0.103.0 opened** has no
   description in its record: its description is left as it is, and each
-  round on it warns (`record-before-description`).
+  round on it warns (`record-before-description`); marked ready, its
+  ready comment says so.
 - **The engine rewrites it only on the role's own branch**, asked by
   `describe: true` beside `body:` in `out/merge-request.yaml`; a forge
   that rewrites none says `not-described` in the run's output. Cases

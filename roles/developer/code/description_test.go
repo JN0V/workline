@@ -182,7 +182,10 @@ func TestReadySaysADescriptionNotRewritten(t *testing.T) {
 	if !strings.Contains(body, "is not rewritten") || !strings.Contains(body, "20000") {
 		t.Errorf("the ready comment does not say its description is not rewritten:\n%s", body)
 	}
-	if _, said = readySaid(devmark.Act{Act: "code", Issue: 3}, "anything", "abcdef1234"); len(said) != 1 || strings.Contains(said[0].Value.(map[string]any)["body"].(string), "not rewritten") {
-		t.Errorf("a record from before descriptions were kept says one not rewritten: %v", said)
+	if rewrite, said = readySaid(devmark.Act{Act: "code", Issue: 3}, "anything", "abcdef1234"); rewrite != "" || len(said) != 1 {
+		t.Fatalf("a description no record keeps is rewritten: %q, %v", rewrite, said)
+	}
+	if body, _ = said[0].Value.(map[string]any)["body"].(string); !strings.Contains(body, "left as it is") || !strings.Contains(body, "v0.103.0") || strings.Contains(body, "20000") {
+		t.Errorf("the ready comment does not say a record from before v0.103.0 left its description as it is:\n%s", body)
 	}
 }
