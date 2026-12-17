@@ -55,7 +55,7 @@ func Counted(roleName, name string) count.Decl {
 			why = read.why.Error()
 		}
 		if _, said := unread.LoadOrStore(key+"\x00"+name, true); !said {
-			fmt.Fprintf(saidTo, "workline: %s: the count %s is said with no unit: %s\n", roleName, name, why)
+			_, _ = fmt.Fprintf(saidTo, "workline: %s: the count %s is said with no unit: %s\n", roleName, name, why)
 		}
 	}
 	d.Name = name
