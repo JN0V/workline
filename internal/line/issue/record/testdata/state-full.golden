@@ -11,7 +11,6 @@ Set aside by a person: nothing more is proposed here until the issue changes.
 sources: [docs/a.md, internal/b.go]
 confirmed: 0123456789abcdef
 judged: fedcba9876543210
-comments: 3
 body: sha256:body
 priority: 2
 effort: 5

@@ -14,7 +14,6 @@ func full() State {
 		Sources:   []string{"docs/a.md", "internal/b.go"},
 		Confirmed: "0123456789abcdef",
 		Judged:    "fedcba9876543210",
-		Comments:  3,
 		Body:      "sha256:body",
 		Priority:  2,
 		Effort:    5,
