@@ -41,10 +41,12 @@ Part of [Refining to ready](refine.md): whose the text on top is, what is not sa
     person's text on top; an example or a bug's steps with all above
     them as the issue will read — the text on top, unless taken into the
     Need, and the Need. Never Validation, which restates the case by
-    design. Past `repeated-percent-max` (90 by default, 1 to 100: a near copy), the
-    draft is left out, the rest of the refine kept (`repeated`, said),
+    design. Past `repeated-percent-weigh-at` (90 by default, 1 to 100: a near copy), the
+    draft is not written in that run, the rest of the refine kept (`repeated`, said),
     and the issue's line says "Not written: the Example, which said
-    again what is above it." A person's text is only read; what a
+    again what is above it." The issue is read again first at the next
+    run, the agent told the measure (`LaterSaid`); the draft it gives
+    then is written as it weighed. A person's text is only read; what a
     person said yes to — a proposal accepted with the label, a text the
     reporter agreed to — is written as they read it, measured when it
     was proposed, the top taken only if it said so.

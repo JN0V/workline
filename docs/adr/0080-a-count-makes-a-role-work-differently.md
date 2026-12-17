@@ -159,6 +159,45 @@
   §5's held-out measure is named in its stead
   ([#3006](https://github.com/JN0V/workline/issues/3006)).
 
+### 7. One declaration per count
+
+- **Each count a role works by is declared once**, in its `role.yaml`
+  under `counts:`, by its settings key (dotted when nested,
+  `budgets.doc-lines`): its kind, its unit, its range, what the role
+  does past it. The value stays in `settings`, where a project sets it
+  as before ([role contract](../spec/role-contract.md#counts)).
+- **Four kinds**, each a way of working past the count:
+  - **reading**: how much is read at once; past it, the rest is read
+    another way (in parts, from the repository), named;
+  - **pace**: how much one run does; the rest waits a run;
+  - **indicator**: a target (§1, §5); past it, said and worked
+    differently, never a stop;
+  - **guard**: a liveness or spend bound (§1's out of scope); past it,
+    the loop stops.
+- **`far`**: how many times the value a count is far past; 2 when
+  unwritten. Far past, whoever set the count is asked whether it was
+  misread or misestimated, a later step
+  ([#3079](https://github.com/JN0V/workline/issues/3079)).
+- **Who set it**: the role's default, a level, or the project, as the
+  merged settings already tell a level
+  ([role-adapting.md](../spec/role-adapting.md#settings)); read by the
+  step that asks.
+- **`tier`**: a size tier
+  ([ADR-0064 §3](0064-size-is-a-target-not-a-wall.md)) multiplies it;
+  its range bounds it before the tier. Until a later step moves what a
+  tier multiplies onto the declarations, `tier` is said of exactly the
+  settings a tier multiplies today.
+- **A declaration that does not read refuses the role** at load: an
+  unknown field or kind, no unit, a range upside down, a `far` not a finite
+  number above 1, no `past`, a name that is no whole-number setting,
+  the role's own value out of its range, or a `tier` that is not what
+  a size tier multiplies ([principle 12](../PRINCIPLES.md)).
+- **Built first alone**
+  ([#3080](https://github.com/JN0V/workline/issues/3080)): the
+  declarations are read and checked; no role reads them yet. A role's
+  own process reads them through its `role.yaml`, as it already loads
+  it, and their values from `in/settings.json`; no new file.
+
 ## Not chosen
 
 - **Raise `diff-lines-max` alone**:

@@ -1,0 +1,28 @@
+case: product-owner/settings-mode-keeps-the-weigh-at
+about: A kind of act given a mode and no weigh-at keeps the role's (close-duplicate, 3), rather than going without one — settings merge key by key at every depth (role contract, "Settings"); the acts past it are done as the role weighed them, each said, none cut.
+given:
+  repo: backlog
+  config:
+    roles:
+      product-owner:
+        settings:
+          acts: {close-duplicate: {mode: act}}
+  forge:
+    issues:
+      - {id: 7, title: "Export drops the last row", body: "Every CSV file: the export drops the last row.", labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: 0000000\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {id: 8, title: "Row lost", body: "a row", labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: 0000000\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {id: 9, title: "Row lost", body: "a row", labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: 0000000\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {id: 10, title: "Row lost", body: "a row", labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: 0000000\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {id: 11, title: "Row lost", body: "a row", labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: 0000000\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {id: 12, title: "Row lost", body: "a row", labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: 0000000\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+run: {role: product-owner, event: schedule, ai: fake:close-five-duplicates}
+expect:
+  findings:
+    - {rule: act-past, where: "#11", message: "close-duplicate: past 3 this run (acts.close-duplicate.weigh-at): done as the role weighed it"}
+    - {rule: act-past, where: "#12", message: "close-duplicate: past 3 this run"}
+  no-findings: [{rule: act-past, where: "#10"}]
+  forge:
+    issues:
+      - {id: 10, closed: true}
+      - {id: 11, closed: true}
+      - {id: 12, closed: true}

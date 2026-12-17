@@ -1,0 +1,7 @@
+# Five duplicates in a run, close-duplicate weighed past 3: the fourth,
+# the plainest, closed all the same; the fifth left for a later run.
+- close: {issue: 8, reason: duplicate, duplicate-of: 7, quote: {issue: 7, text: "the export drops the last row"}, why: "same row"}
+- close: {issue: 9, reason: duplicate, duplicate-of: 7, quote: {issue: 7, text: "the export drops the last row"}, why: "same row"}
+- close: {issue: 10, reason: duplicate, duplicate-of: 7, quote: {issue: 7, text: "the export drops the last row"}, why: "same row"}
+- close: {issue: 11, reason: duplicate, duplicate-of: 7, quote: {issue: 7, text: "the export drops the last row"}, why: "same row, word for word: past the number, still plain"}
+- close: {issue: 12, reason: duplicate, duplicate-of: 7, quote: {issue: 7, text: "the export drops the last row"}, why: "same row", later: "its reporter may mean another export; a duplicate left open a run more costs nothing"}

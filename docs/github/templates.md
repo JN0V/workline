@@ -56,7 +56,7 @@ default branch, applies what it proposed.
 - **A merge queue's group** (`merge_group`): `gates` runs the gates on the
   merged result, `propose` only says their verdict, no agent. The pull
   request's head keeps its review, verdict and the person's yes
-  ([a merge queue](merge-queue.md)).
+  ([a merge queue](../engine/merge-policy.md#github-a-merge-queue)).
 - **Main after a merge**: `gates` runs `route main`, no agent, no secret:
   red when the merge adds what they count. Their findings are kept in
   Actions' cache by the commit, the next pull requests' base
@@ -106,7 +106,7 @@ A run a newer push cancelled gets nothing applied: the newer run's does.
 - **follow**, on a push to main: the tester's Draft of a closed issue
   closed, the state labels taken off; with the merge policy, auto-merge
   for what a person accepted, only with the App's token
-  ([merge policy](../merge-policy.md)).
+  ([merge policy](../engine/merge-policy.md)).
 
 ## workline-warn.yml
 

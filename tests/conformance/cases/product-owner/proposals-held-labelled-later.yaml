@@ -1,9 +1,9 @@
 case: product-owner/proposals-held-labelled-later
-about: "Of fifteen issues waiting on a person, ten labelled — proposals-max —: once a person answers those ten, here taking the label off, the next run labels the other five, still within the cap, each mailed then (#428)."
+about: "Of fifteen issues waiting on a person, ten labelled — proposals-weigh-at —: once a person answers those ten, here taking the label off, the next run labels the other five, held by the guard against a flood of mails, each mailed then (#428)."
 given:
   repo: backlog
   config:
-    roles: {product-owner: {settings: {proposals-max: 10}}}
+    roles: {product-owner: {settings: {proposals-weigh-at: 10}}}
   forge:
     issues:
       - {id: 1, title: "Draft 1", body: "## Need\n\n<!-- workline:draft -->\n\nA need of 1.", author: ann, insider: true, labels: [workline:draft], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}

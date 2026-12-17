@@ -146,6 +146,17 @@ func OnlyDrafts(is forge.Issue, st *State) bool {
 	return !Accepted(is) && len(notReady(is, st, true, false)) == 0 && len(NotReady(is, st, false)) > 0
 }
 
+// DraftsKey names the wait an issue's drafts got no answer for: its
+// body, and since when they waited (none with acts.ask.wait 0). The agent
+// is told of it once (State.DraftsTold).
+func DraftsKey(is forge.Issue, since time.Time) string {
+	at := "0"
+	if !since.IsZero() {
+		at = since.UTC().Format(time.RFC3339)
+	}
+	return BodyDigest(is.Body) + "@" + at
+}
+
 // DraftsSince is when the drafts of an issue started waiting on a
 // person: the forge's time of its workline:draft label, or a counted
 // comment after it — a person who wrote since is waited for again. With

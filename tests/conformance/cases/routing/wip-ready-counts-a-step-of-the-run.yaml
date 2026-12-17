@@ -40,7 +40,7 @@ expect:
   agent-calls: 3
   findings:
     - {rule: state-wakes, level: info, where: "#3", message: "its state, tests, wakes the tester"}
-    - {rule: state-waits, level: info, where: "#4", message: "ready holds 2 open issues the developer can take, its limit 2"}
+    - {rule: state-waits, level: info, where: "#4", message: "ready holds 2 open issues the developer can take, its WIP number 2"}
   forge:
     issues:
       - {id: 2, labels: ["workline:ready"]}

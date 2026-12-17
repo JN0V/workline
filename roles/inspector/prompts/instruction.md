@@ -18,5 +18,9 @@ For each finding the task asks you to triage, answer one `triage`:
   1 the first: what breaks for a user before what only reads badly; a
   likely false positive last.
 
+When the task says it holds more new findings than a triage usually
+does, weigh which matter most and triage those first; then one `note`
+says which you left and why: they are asked again at the next push.
+
 The task may list findings triaged before: answer each with its `finding`
 and `order` only, so that the order holds them all.

@@ -142,8 +142,9 @@ func draftHolder(b forge.Backlog, mr forge.MergeRequest) string {
 // that; none, the day it is let go said, while it waits. A claim whose
 // pull request merged part of it, or a person closed, on the body it has
 // now, is not let go past claim-hours by the developer, which would take
-// it again on the same input: the line blocks the issue for a person
-// (write), its claim's label off with every state's. One whose agent
+// it again on the same input: the product owner weighs what is left of
+// it (weigh.go) — back to refine, its claim kept, or blocked for a
+// person, its claim's label off with every state's. One whose agent
 // wrote no code is let go by the developer, which then waits on a person
 // for it (developer.stale). s: the state the issue's labels say.
 func claimStep(res *Result, cfg *routing.Config, b forge.Backlog, t *tally, s routing.State, is forge.Issue) (*stateStep, *StateWrite, bool, error) {
@@ -180,14 +181,33 @@ func claimStep(res *Result, cfg *routing.Config, b forge.Backlog, t *tally, s ro
 	case dated && !clock().Before(free) && same && !act.NoCode:
 		// Its pull request merged part of it, or a person closed it, on
 		// this input: run again, it would get the same one (ADR-0063,
-		// I2). A person's, as code said lacking twice is (needs-spent).
-		// A claim with no code is let go by the developer, which waits
-		// on a person for it, never blocked.
-		why = fmt.Sprintf("the developer's pull request for this issue merged part of it or a person closed it, and its claim, %s put on %s, passed claim-hours (%d) with its body unchanged: "+
-			"its claim let go, the developer not run on the same input again; a person rewrites its body, splits it, or takes it",
+		// I2). The hours are a sign, not the verdict: the product owner
+		// weighs what is left of it — back to refine, rewritten; its
+		// claim kept; or a person's. A claim with no code is let go by
+		// the developer, which waits on a person for it, never blocked.
+		crossed := fmt.Sprintf("the developer's pull request for this issue merged part of it or a person closed it, and its claim, %s put on %s, passed claim-hours (%d) with its body unchanged: the developer run again would get the same input",
 			doing.Label, record.Day(trail.Labeled), h)
-		res.Findings = append(res.Findings, verdict.Finding{Rule: "no-code-spent", Level: "warn", Where: where, Message: why + ": moved to " + BlockedState})
-		return nil, &StateWrite{Issue: is.ID, Record: blocking(now, s.Name, why, forge.Bodies(notes), clock()), Blocked: why}, true, nil
+		w, ask := weighOn(res, cfg, rec, had, s, is.ID, is.Body, weighFacts{key: "claim:" + trail.Labeled, crossed: crossed,
+			question: fmt.Sprintf("The line asks you on #%d: %s. Read what was merged or closed against its need. ", is.ID, crossed) +
+				weighAsk("what is left of it is yours to rewrite: it goes back to refine, its claim let go, where you rewrite its sections to what is left", "its claim stays as it is, the developer's pull request or a person's word still to come")})
+		switch {
+		case ask != nil:
+			return ask, nil, true, nil
+		case w == nil:
+			return nil, nil, true, nil // said: it stays as it is
+		case w.Answer == WeighGo:
+			why := judgedWhy(crossed, w)
+			res.Findings = append(res.Findings, verdict.Finding{Rule: "claim-weighed", Level: "info", Where: where, Message: why + ": back to refine"})
+			back := now
+			back.Stale = s.Name // out of the claim as the line's move: a person putting the label back is theirs
+			return nil, &StateWrite{Issue: is.ID, Record: back, Stale: why}, true, nil
+		case w.Answer == WeighPerson:
+			why := personWhy(crossed, w)
+			res.Findings = append(res.Findings, verdict.Finding{Rule: "no-code-spent", Level: "warn", Where: where, Message: why + ": moved to " + BlockedState})
+			return nil, &StateWrite{Issue: is.ID, Record: blocking(now, s.Name, why, forge.Bodies(notes), clock()), Blocked: why}, true, nil
+		}
+		res.Findings = append(res.Findings, verdict.Finding{Rule: "state-waits", Level: "info", Where: where, Message: judgedWhy(crossed, w) + ": its claim kept"})
+		return nil, nil, true, nil
 	case dated && !clock().Before(free):
 		key = "hours:" + trail.Labeled
 		why = fmt.Sprintf("its claim, %s put on %s, has no pull request past claim-hours (%d): wakes the developer to let it go",
@@ -207,7 +227,7 @@ func claimStep(res *Result, cfg *routing.Config, b forge.Backlog, t *tally, s ro
 		case dated && same && act.NoCode:
 			msg += fmt.Sprintf(": its agent wrote no code on this body; let go on %s (claim-hours: %d) to wait on a person, or at once on a change to its body", free.UTC().Format("2006-01-02 15:04 UTC"), h)
 		case dated && same:
-			msg += fmt.Sprintf(": its agent ran on this body; blocked for a person on %s (claim-hours: %d), or let go at once on a change to its body", free.UTC().Format("2006-01-02 15:04 UTC"), h)
+			msg += fmt.Sprintf(": its agent ran on this body; the product owner weighs what is left of it from %s (claim-hours: %d), or let go at once on a change to its body", free.UTC().Format("2006-01-02 15:04 UTC"), h)
 		case dated:
 			msg += fmt.Sprintf(": let go on %s (claim-hours: %d), or at once on a change to its body", free.UTC().Format("2006-01-02 15:04 UTC"), h)
 		default:

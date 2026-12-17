@@ -97,7 +97,7 @@ its tests must fail on the base. Its kind is its label
 
 - **Its tests red on the base**: the Draft, as any issue. The fix
   then merges by the policy once every gate passes
-  ([the merge](../../developer/docs/merge.md)).
+  ([the merge](../../../docs/engine/merge-policy.md#the-developers-code)).
 - **Every test green on the base** (`bug-not-reproduced`), guards
   of scenarios kept as today included: no Draft,
   never ready. The issue keeps its state and gets
@@ -108,7 +108,9 @@ its tests must fail on the base. Its kind is its label
   - its steps edited: the tester runs again;
   - its reporter answers: back to refine, for the product owner;
   - no answer within the product owner's delay (`acts.ask.wait`, 24 h
-    at `normal`): Blocked, reason "not reproduced".
+    at `normal`): the product owner weighs it — back to refine to
+    rewrite its steps from what is known, a longer wait, or Blocked,
+    reason "not reproduced", when a person must decide.
 - **Never another kind**: a bug not shown is not turned into a feature,
   nor fixed blind.
 - **A proof kind on a bug**: only new tests; `flaky-n-of-n`,

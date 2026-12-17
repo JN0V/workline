@@ -1,9 +1,10 @@
 case: routing/stale-issue-run-moves-it
 about: >
   The issue's own run, which the reconciler's list starts in CI, checks
-  staleness before its state's step (ADR-0059, decision 7): #3 in Tests
-  past its limit (14 days, shipped), its Scope naming a file gone, goes
-  back to refine; the tester is not woken. No agent asked.
+  staleness before its state's step (ADR-0059, decision 7, amended): #3
+  in Tests past its age (14 days, shipped), its Scope naming a file
+  gone, judged stale by the product owner, goes back to refine; the
+  tester is not woken. No agent asked.
 given:
   repo: tested
   config:
@@ -15,6 +16,7 @@ given:
         labels: ["workline:needs-tests"]
         labeled: {"workline:needs-tests": "2026-09-01T09:00:00Z"}
         body: "## Need\n\nI want to multiply.\n\n## Scope\n\n- `src/multiply.sh`, beside `lib.sh`.\n"
+        comments: ["<!-- workline:line-record {\"state\":\"refine\",\"body\":\"0\",\"hops\":1,\"v\":1,\"weigh\":{\"key\":\"stale:tests:2026-09-01T09:00:00Z\",\"asked\":\"2026-10-02T09:00:00Z\",\"answer\":\"go\",\"why\":\"src/multiply.sh was never written; its Scope must be read again.\"}} -->\n<!-- workline:sticky=line/state -->"]
 run: {route: issue, target: {issue: 3}, open-merge-request: true, ai: "fake:tester-two-scenarios"}
 expect:
   status: pass

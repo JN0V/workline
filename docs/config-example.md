@@ -80,7 +80,7 @@ an AI reviewed — workline's own docs, records and derived blocks, the
 developer's fix of a reproduced bug — merges with no person's approval. That is past the two-person rule of
 change control (SLSA's source level 4, SOC 2's change management): a
 project's choice, never a default
-([merge policy](merge-policy.md#normal-routine-work-with-no-yes)).
+([merge policy](engine/merge-policy.md#normal-routine-work-with-no-yes)).
 
 ## Where the comments point
 

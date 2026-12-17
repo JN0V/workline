@@ -7,7 +7,7 @@ given:
     roles:
       product-owner:
         settings:
-          acts: {close-obsolete: {mode: act, max: 3, days: 400000}}
+          acts: {close-obsolete: {mode: act, weigh-at: 3, days: 400000}}
   forge:
     issues:
       - id: 7

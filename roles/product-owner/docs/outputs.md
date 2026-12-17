@@ -98,8 +98,10 @@ Each group lists 10 issues, then "and N more"; the waiting groups link
 the saved filter on `workline:proposed`. The role's own line counts
 issues, as you will see them: "issues: 2 done alone, 1 proposed to a
 person, 5 set aside by a person"; a night whose agent was not asked says
-so first, never "nothing to do". Each issue labelled is named, and one
-not labelled yet for `proposals-max` is said.
+so first, never "nothing to do". Each issue labelled is named; one past
+`proposals-weigh-at` is said, and drafts from an earlier run not
+labelled yet, so you are not mailed many at once, are said too. What the
+role left for a later run is listed with its reason.
 
 The proposing job, which writes nothing (`--no-apply`), decides the acts
 already and says them: "to do alone, once applied", "to propose, once

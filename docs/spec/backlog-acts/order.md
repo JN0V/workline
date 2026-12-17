@@ -161,8 +161,8 @@ the issue's order, the priority left out when it has one.
   `order` and an `effort` (`splitEffort`), each with its own mode, cap,
   undo and record in the issue's state (`effort: 1`). The kind `effort`
   is the engine's, never in the agent's output contract; it is `off` by
-  default, `max` 10 a run, 20 at `enterprising`, and counts toward
-  `moved-percent-max`.
+  default, `weigh-at` 10 a run, 20 at `enterprising`, and counts toward
+  `moved-percent-weigh-at`.
 - **Dropped, said**: a level outside 1 to 3 (`effort-level`); the setting
   `effort` unset (`effort-nowhere`); an issue whose code the run did not
   give the agent, all the files it names (`effort-unread`, `pre` lists

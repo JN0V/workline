@@ -35,7 +35,7 @@ Run when the default branch moves (CI's `follow` job), with no agent.
 - **People's pull requests** are never written to: a conflict with the
   base, on a doc's `checked` too, is their author's
   ([ADR-0051](adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md#cut-3-no-docs-obligation-per-pr)).
-- **The [merge policy](merge-policy.md)**, with `merge:`: auto-merge on
+- **The [merge policy](engine/merge-policy.md)**, with `merge:`: auto-merge on
   for each merge request a person accepted, each merging once its own
   head is green.
 - **What a merge left open**: the tester's Draft of a closed issue is
@@ -50,4 +50,4 @@ Run when the default branch moves (CI's `follow` job), with no agent.
   `route --verdict` wrote, kept first (`--verdict-only`: nothing else);
   `--merge-group <branch> --head <commit>`, with `merge:`, the yes of the
   head a merge queue's group ends with set on the group's commit, and
-  nothing else ([a merge queue](merge-queue.md)).
+  nothing else ([a merge queue](engine/merge-policy.md#merge-queue)).

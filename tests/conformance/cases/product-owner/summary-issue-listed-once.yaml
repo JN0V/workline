@@ -5,7 +5,7 @@ given:
   config:
     roles:
       product-owner:
-        settings: {next-max: 1}
+        settings: {next-listed: 1}
   forge:
     issues:
       - {id: 20, title: "Export in JSON", body: "Add a JSON export.", labels: [workline:ready, workline:priority/1], labeled: {"workline:ready": "2026-01-01T09:00:00Z"}, comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}

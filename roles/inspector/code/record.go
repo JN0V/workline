@@ -86,6 +86,9 @@ func task(repo string, s Settings, run Run, asked []inspectmark.Found) string {
 	fmt.Fprintf(&b, "The project's own tools, its gates, report these findings on the change, each new since the merge base. "+
 		"Their verdict decides whether the change may merge: you never change it. At the head, %s.\n\n", wording.Short(run.Head))
 	b.WriteString("For each finding to triage, answer one `triage`: why it matters in this project, in its own words, from the code shown; what to change; whether it looks like a false positive, and why; and its place in the order to fix every finding listed here, 1 the first.\n\n")
+	if s.FindingsWeighAt > 0 && len(asked) > s.FindingsWeighAt {
+		fmt.Fprintf(&b, "A triage usually holds no more than %d new findings (findings-weigh-at); here are %d. Weigh which matter most and triage those first; then one `note` saying which you left and why: those are asked again at the next push. Nothing you triage is cut.\n\n", s.FindingsWeighAt, len(asked))
+	}
 	for _, f := range asked {
 		fmt.Fprintf(&b, "## %s — `%s`, %s", f.ID, wording.OneLine(f.Name()), f.Where())
 		if f.Level != "" {

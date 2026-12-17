@@ -72,7 +72,7 @@ roles:
   ([the tester's settings](../roles/tester/docs/settings.md)).
 - **`autonomy`**: how far the roles go alone ([autonomy](autonomy.md)).
 - **`merge`**: what merges with no yes of yours
-  ([the merge policy](merge-policy.md)). Left out, you merge.
+  ([the merge policy](engine/merge-policy.md)). Left out, you merge.
 
 ```sh
 workline doctor          # says a missing test-command, or one that cannot run here

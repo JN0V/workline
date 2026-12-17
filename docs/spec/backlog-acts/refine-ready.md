@@ -84,10 +84,10 @@ Part of [Refining to ready](refine.md): moving an issue to ready and back, and a
   and that putting `workline:ready` back undoes it. It is **done alone**,
   whatever the level or the settings, a changed need's included — cheap
   and undone by a label ([ADR-0059, amended](../../adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md#amendment-2026-11-01-back-to-refine-needs-no-yes)) —;
-  proposed only where a person undid one on that issue, or `undone-max`
-  across the issues (ADR-0038). One proposed before, still waiting, is
-  done at the next run with no agent. One bearing neither label is
-  dropped (`unready-not-ready`). No quote; the state must read.
+  proposed only where a person undid one on that issue (ADR-0038). One
+  proposed before, still waiting, is done at the next run with no agent.
+  One bearing neither label is dropped (`unready-not-ready`). No quote;
+  the state must read.
 
   ```yaml
   - unready: {issue: 13, why: "#12 now asks for JSON: its CSV row count no longer proves it."}

@@ -22,6 +22,9 @@ not *Small* or *Testable* (INVEST, SPIDR).
 
 ## Decision
 
+*Amended 2026-12-16: the owner decided that a count opens a judgement,
+never a cut ([#3015](https://github.com/JN0V/workline/issues/3015)).*
+
 ### Split
 
 A split (`split`): an issue too big to be one need — several things,
@@ -71,8 +74,8 @@ other, the problem, not the fix. The body is never touched.
 
 ### For both
 
-As for the other acts: a mode and a cap per run
-(`split: {mode: act, max: 2}`, `rename: {mode: act, max: 5}`); the issue's
+As for the other acts: a mode and a number per run the role weighs at
+(`split: {mode: act, weigh-at: 2}`, `rename: {mode: act, weigh-at: 5}`); the issue's
 state must read; no quote — they say nothing of an issue's truth. An
 issue opened by someone without write access is theirs: its split or
 rename is proposed, not done, as moving it to ready (ADR-0018). The

@@ -4,8 +4,8 @@ about: >
   copied from elsewhere, the issue never got the label, so the forge
   gives no time for it. The wait counts from the product owner's first
   comment on the issue, as the forge dates it: past 24 h, they
-  are taken as written, with no agent; one proposed inside the delay
-  waits.
+  are weighed by the agent (#3015), its `ready` takes them as written;
+  one proposed inside the delay waits.
 given:
   config:
     roles:
@@ -32,10 +32,10 @@ given:
         comments:
           - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"
           - {body: "@ann, the product owner read this issue.\n\n<!-- workline:product-owner/proposal=1 -->", created: "2099-10-01T09:00:00Z"}
-run: {role: product-owner, event: schedule, ai: none}
+run: {role: product-owner, event: schedule, ai: fake:ready-nine}
 expect:
   status: pass
-  agent-calls: 0
+  agent-calls: 1
   forge:
     issues:
       - id: 9

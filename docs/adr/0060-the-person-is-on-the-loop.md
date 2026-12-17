@@ -49,7 +49,7 @@
   reviewer have none.
 - **A feature waits on each pull request.** At `normal`, a fix or a task
   merges alone; a feature, or an issue with no kind, waits for a
-  person's yes ([the developer's merge](../../roles/developer/docs/merge.md)).
+  person's yes ([the developer's merge](../engine/merge-policy.md#the-developers-code)).
   On 2026-11-02, four developer pull requests wait so
   ([#808](https://github.com/JN0V/workline/pull/808),
   [#809](https://github.com/JN0V/workline/pull/809),
@@ -92,9 +92,13 @@ flowchart LR
   | `enterprising` | asks and goes on at once, the assumption written in the same run |
 
 - **A Validation draft is a question too**: unanswered past the delay,
-  at `normal` and `enterprising`, it is taken as an assumption and the
-  issue may go on. At `cautious`, `ready` still needs a person's
-  Validation ([ADR-0026]).
+  at `normal` and `enterprising`, the product owner's agent weighs it:
+  taken as an assumption and the issue may go on, rewritten, or asked
+  again, its reason said; the delay alone takes nothing. At `cautious`,
+  `ready` still needs a person's Validation ([ADR-0026]).
+- **Amended 2026-12-16**: the code readied drafts on the delay alone; the
+  owner decided a clock opens a judgement, never acts
+  ([#3015](https://github.com/JN0V/workline/issues/3015)).
 - **Silence is still never a yes** to close, merge or release: an
   assumption is written, and undone by a comment.
 - **Why**: Apache's lazy consensus states the plan where people read,
@@ -141,8 +145,11 @@ The kind is the forge's ([ADR-0039]): bug, feature, task.
     base, which removes any doubt ([ADR-0055], proof kind `new-tests`);
   - then fixed; it merges by the policy once every gate passes.
 - **A bug that cannot be reproduced**: its reporter is asked, with the
-  same delay as a question. No answer: Blocked, reason "not reproduced"
-  ([ADR-0059]). Never turned into a feature, never fixed blind.
+  same delay as a question. No answer: the product owner weighs it —
+  its steps rewritten from what is known, a longer wait, or Blocked,
+  reason "not reproduced" ([ADR-0059]), when a person must decide.
+  Never turned into a feature, never fixed blind. *Amended 2026-12-16:
+  the owner's decision that a clock opens a judgement, never an act.*
 - **A bug fix is never a feature**, whatever its size.
 - **A task** waits for a person's yes, as a feature does
   ([amended 2026-11-03](#amendment-2026-11-03-a-task-waits-as-a-feature);
@@ -223,8 +230,8 @@ One pull request a step, its cases first in `tests/conformance/cases/`,
 
 Docs to update with each step: [writing.md](../../roles/product-owner/docs/writing.md),
 [refine](../spec/backlog-acts/refine.md), [settings](../../roles/product-owner/docs/settings.md),
-[the developer's merge](../../roles/developer/docs/merge.md),
-[the merge policy](../merge-policy.md) and [at `normal`](../merge-policy-normal.md),
+[the developer's merge](../engine/merge-policy.md#the-developers-code),
+[the merge policy](../engine/merge-policy.md) and [at `normal`](../engine/merge-policy.md#normal-routine-work-with-no-yes),
 [config.md](../config.md); the "Amended by" lines of the ADRs above.
 
 ## Consequences

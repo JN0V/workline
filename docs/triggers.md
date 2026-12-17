@@ -115,7 +115,7 @@ reads every lens once, on the whole change
 
 In a merge queue or train, the same line with `--input queue=true` and
 the merged result's range runs the gates alone, no agent, no verdict
-written ([the commands](merge-queue.md#the-commands-for-another-ci)).
+written ([the commands](merge-queue-commands.md)).
 After a merge, `route main --ai none --gates-kept <folder>` on the new
 tip, then `apply --main` with a token writing issues and comments; the gates' job
 of a merge request reads that folder too

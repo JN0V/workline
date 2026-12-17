@@ -1,0 +1,3 @@
+# The product owner asked on #3, its claim's pull request merged part
+# of it: what is left is its to rewrite.
+- weigh: {issue: 3, go: true, why: "Only the CI file is left; refine rewrites the issue to that part."}

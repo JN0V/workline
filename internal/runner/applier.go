@@ -38,7 +38,7 @@ type applier struct {
 	plan        contract.ActsPlan // what becomes of the acts on the backlog, nil without any
 	settings    map[string]any
 	opens       *record.Openings  // the run's issues opened, made on the first
-	capped      int               // findings not opened as issues, past issues-max
+	capped      []string          // the titles of the findings not opened as issues, past issues-max
 	findings    []verdict.Finding // what the applying says
 	model       string            // the model whose answer is applied, as an announcement records it
 	models      []string          // the distinct models the run used, for the act's record
