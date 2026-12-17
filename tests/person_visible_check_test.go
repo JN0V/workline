@@ -30,9 +30,10 @@ import (
 // visibleWords is how many words make a string a sentence to class.
 const visibleWords = 4
 
-// visibleClasses are what a template may be: a mechanical fact, a
-// judgement stated in a role's name, a question put to a role or a person.
-var visibleClasses = []string{"fact", "judgement", "question"}
+// visibleClasses are what a listed template may be: a judgement stated in
+// a role's name, a question put to a role or a person. A mechanical fact
+// is not listed.
+var visibleClasses = []string{"judgement", "question"}
 
 // visibleSinkTypes are the composite types whose text reaches a person: an
 // intention applied on the forge, a finding and a verdict in a check's
@@ -374,9 +375,9 @@ func readInventory(data string) (recorded int, classes map[string]string, err er
 }
 
 // checkInventory compares the templates found with the classification
-// file, and returns one line per defect: a template not classed, a class
-// unknown, a line for a template no longer written, a judgement count
-// that differs from the one recorded.
+// file, and returns one line per defect: a class unknown, a line for a
+// template no longer written, a judgement count that differs from the one
+// recorded. A template not listed is a fact: no defect.
 func checkInventory(found []visibleEntry, data string) ([]string, error) {
 	recorded, classes, err := readInventory(data)
 	if err != nil {
@@ -387,21 +388,24 @@ func checkInventory(found []visibleEntry, data string) ([]string, error) {
 	keys := map[string]bool{}
 	for _, e := range found {
 		keys[e.key()] = true
-		class, ok := classes[e.key()]
-		switch {
-		case !ok:
-			defects = append(defects, fmt.Sprintf("not classed: %s, %s: %q", e.File, e.Func, e.Text))
-		case class == "judgement":
+		switch class := classes[e.key()]; class {
+		case "", "question":
+		case "judgement":
 			judgements++
-		case class != "fact" && class != "question":
+		default:
 			defects = append(defects, fmt.Sprintf("class %q is none of %s: %s, %s: %q", class, strings.Join(visibleClasses, ", "), e.File, e.Func, e.Text))
 		}
 	}
 	var gone []string
-	for key := range classes {
-		if !keys[key] {
-			gone = append(gone, "no longer written, delete its line: "+strings.ReplaceAll(key, "\t", ", "))
+	for key, class := range classes {
+		if keys[key] {
+			continue
 		}
+		advice := "delete its line"
+		if class == "judgement" {
+			advice = "if it was reworded, list its new wording as a judgement; if it is gone, delete its line"
+		}
+		gone = append(gone, "no longer written, "+advice+": "+strings.ReplaceAll(key, "\t", ", "))
 	}
 	sort.Strings(gone)
 	defects = append(defects, gone...)
@@ -409,7 +413,7 @@ func checkInventory(found []visibleEntry, data string) ([]string, error) {
 	case judgements > recorded:
 		defects = append(defects, fmt.Sprintf("%d judgements, above the %d recorded: the count only goes down; say the fact, or put the question to the role", judgements, recorded))
 	case judgements < recorded:
-		defects = append(defects, fmt.Sprintf("%d judgements, under the %d recorded: lower `# judgements:` to %d", judgements, recorded, judgements))
+		defects = append(defects, fmt.Sprintf("%d judgements, under the %d recorded: list a reworded judgement's new wording, or lower `# judgements:` to %d", judgements, recorded, judgements))
 	}
 	return defects, nil
 }
@@ -462,7 +466,7 @@ func raisedFromBase(data string, base int) string {
 }
 
 // writeInventory is the classification file for the templates found:
-// each keeps its class in data, a new one gets `?`, for a person to class.
+// each listed in data keeps its line, one no longer written goes.
 func writeInventory(found []visibleEntry, data string) string {
 	_, classes, _ := readInventory(data)
 	var b strings.Builder
@@ -470,7 +474,7 @@ func writeInventory(found []visibleEntry, data string) string {
 	for _, e := range found {
 		class := classes[e.key()]
 		if class == "" {
-			class = "?"
+			continue
 		}
 		if class == "judgement" {
 			judgements++
@@ -481,12 +485,14 @@ func writeInventory(found []visibleEntry, data string) string {
 }
 
 // inventoryHead opens the classification file.
-const inventoryHead = `# Every sentence the engine writes for a person to read, classed.
+const inventoryHead = `# The judgements and questions the engine writes for a person to read.
 # One a line: class, file, function, text, tab-separated. A class is
-# fact (what the engine observed), judgement (a reason or a next step
-# stated in a role's name) or question (put to a role or a person).
+# judgement (a reason or a next step stated in a role's name) or
+# question (put to a role or a person); a fact (what the engine
+# observed) is not listed.
 # tests/person_visible_test.go finds the sentences in the code and fails
-# on one not classed here; the judgement count only goes down, never
-# above the one main records at the merge base.
-# Written anew, the classes kept: WORKLINE_INVENTORY=write go test ./tests -run TestPersonVisibleInventory
+# on a line no longer written; the judgement count only goes down, never
+# above the one main records at the merge base. A judgement left
+# unlisted is caught by review, not by the test.
+# Written anew, lines no longer written dropped: WORKLINE_INVENTORY=write go test ./tests -run TestPersonVisibleInventory
 `

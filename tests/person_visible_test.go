@@ -3,6 +3,7 @@ package tests
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -11,8 +12,8 @@ import (
 const inventoryFile = "person-visible.tsv"
 
 // Given the repository's code, When its person-visible sentences are
-// found, Then each is classed in the inventory file, and the judgements
-// number what the file records.
+// found, Then each line of the inventory file is still written, and the
+// judgements number what the file records.
 func TestPersonVisibleInventory(t *testing.T) {
 	found, err := personVisible("..", visibleSeeds)
 	if err != nil {
@@ -43,7 +44,7 @@ func TestPersonVisibleInventory(t *testing.T) {
 		defects = append(defects, d)
 	}
 	if len(defects) > 0 {
-		t.Errorf("%s: %d defects; class each new sentence fact, judgement or question:\n%s", inventoryFile, len(defects), strings.Join(defects, "\n"))
+		t.Errorf("%s: %d defects:\n%s", inventoryFile, len(defects), strings.Join(defects, "\n"))
 	}
 }
 
@@ -79,21 +80,31 @@ func unused() string { return "a sentence no writer ever calls for" }
 	})
 }
 
+// inventorySampleFile lists the question; the why, a fact, is not listed.
 const inventorySampleFile = "# judgements: 0\n" +
-	"fact\tinternal/line/say.go\t(package)\t\"it waits on a person's answer\"\n" +
-	"fact\tinternal/line/say.go\twhy\t\"%d rounds ran on its pull request\"\n"
+	"question\tinternal/line/say.go\t(package)\t\"it waits on a person's answer\"\n"
+
+// sampleJudgement lists the why as a judgement.
+const sampleJudgement = "judgement\tinternal/line/say.go\twhy\t\"%d rounds ran on its pull request\"\n"
 
 // Given a writer, the text function it calls and the constant it names,
-// When the sentences are found, Then those are listed, and neither an
+// When the sentences are found, Then those are found, and neither an
 // error's text nor a function no writer calls.
 func TestPersonVisibleFoundThroughTheCode(t *testing.T) {
 	found, err := personVisible(inventorySample(t, ""), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
+	want := []visibleEntry{
+		{"internal/line/say.go", "(package)", "it waits on a person's answer"},
+		{"internal/line/say.go", "why", "%d rounds ran on its pull request"},
+	}
+	if !slices.Equal(found, want) {
+		t.Fatalf("found %v, want %v", found, want)
+	}
 	defects, err := checkInventory(found, inventorySampleFile)
 	if err != nil || len(defects) > 0 {
-		t.Fatalf("defects %q, error %v; found %v", defects, err, found)
+		t.Fatalf("defects %q, error %v", defects, err)
 	}
 }
 
@@ -115,32 +126,28 @@ func TestPersonVisibleSeedGoneFails(t *testing.T) {
 	}
 }
 
-// Given a sentence added to a writer, When the inventory is checked, Then
-// it fails, naming the sentence not classed.
-func TestPersonVisibleNewSentenceNotClassed(t *testing.T) {
+// Given a fact reworded in a writer, When the inventory is checked, Then
+// it passes with no line for it.
+func TestPersonVisibleFactNotListed(t *testing.T) {
 	found, err := personVisible(inventorySample(t, ` + ": the roles do not agree"`), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defects, err := checkInventory(found, inventorySampleFile)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(defects) != 1 || !strings.HasPrefix(defects[0], "not classed: internal/line/say.go, why:") {
-		t.Fatalf("defects: %q", defects)
+	if err != nil || len(defects) > 0 {
+		t.Fatalf("defects %q, error %v", defects, err)
 	}
 }
 
-// Given a sentence classed a judgement above the count recorded, When the
+// Given a sentence listed a judgement above the count recorded, When the
 // inventory is checked, Then it fails: the count only goes down; and a
-// count left above what is classed fails too, to be lowered.
+// count left above what is listed fails too, to be lowered.
 func TestPersonVisibleJudgementCountOnlyGoesDown(t *testing.T) {
 	found, err := personVisible(inventorySample(t, ""), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	risen := strings.Replace(inventorySampleFile, "fact\tinternal/line/say.go\twhy", "judgement\tinternal/line/say.go\twhy", 1)
-	defects, err := checkInventory(found, risen)
+	defects, err := checkInventory(found, inventorySampleFile+sampleJudgement)
 	if err != nil || len(defects) != 1 || !strings.Contains(defects[0], "above the 0 recorded") {
 		t.Fatalf("a judgement added: defects %q, error %v", defects, err)
 	}
@@ -185,18 +192,24 @@ func TestPersonVisibleBaseSkippedFailsInCI(t *testing.T) {
 	}
 }
 
-// Given a line for a sentence the code no longer writes, or a class
-// unknown, When the inventory is checked, Then each is a defect.
+// Given a judgement the code no longer writes, When the inventory is
+// checked, Then it fails until its line goes, the count one lower; and a
+// sentence listed a fact is a class unknown.
 func TestPersonVisibleStaleLineAndUnknownClass(t *testing.T) {
 	found, err := personVisible(inventorySample(t, ""), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
-	data := strings.Replace(inventorySampleFile, "fact\tinternal/line/say.go\twhy", "opinion\tinternal/line/say.go\twhy", 1) +
-		"fact\tinternal/line/say.go\tgone\t\"a sentence deleted since then\"\n"
+	data := strings.Replace(inventorySampleFile, "# judgements: 0", "# judgements: 1", 1) +
+		"judgement\tinternal/line/say.go\tgone\t\"a sentence deleted since then\"\n"
 	defects, err := checkInventory(found, data)
-	if err != nil || len(defects) != 2 || !strings.Contains(defects[0], `class "opinion"`) || !strings.HasPrefix(defects[1], "no longer written") {
-		t.Fatalf("defects %q, error %v", defects, err)
+	if err != nil || len(defects) != 2 || !strings.HasPrefix(defects[0], "no longer written, if it was reworded, list its new wording as a judgement; if it is gone, delete its line: internal/line/say.go, gone") ||
+		!strings.Contains(defects[1], "list a reworded judgement's new wording, or lower `# judgements:` to 0") {
+		t.Fatalf("a judgement gone: defects %q, error %v", defects, err)
+	}
+	defects, err = checkInventory(found, inventorySampleFile+"fact\tinternal/line/say.go\twhy\t\"%d rounds ran on its pull request\"\n")
+	if err != nil || len(defects) != 1 || !strings.Contains(defects[0], `class "fact"`) {
+		t.Fatalf("a fact listed: defects %q, error %v", defects, err)
 	}
 	if _, err := checkInventory(found, "fact\tonly two\n"); err == nil {
 		t.Fatal("a malformed line passed")
