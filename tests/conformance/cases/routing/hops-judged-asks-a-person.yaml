@@ -1,0 +1,32 @@
+case: routing/hops-judged-asks-a-person
+about: >
+  At max-hops the product owner weighs #3's history and names a person:
+  the issue goes to Blocked, its reason the product owner's, for a
+  person to lift. The tester's step does not run. A person is asked
+  only because the judgement says so.
+given:
+  repo: tested
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    routing: {events: {issue: [product-owner, tester, developer]}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply"
+        labels: ["workline:needs-tests"]
+        author: ann
+        insider: true
+        body: "## Need\n\nI want to multiply.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n"
+        comments: ["**workline's line** last woke the developer.\n\n<!-- workline:line-record {\"state\":\"ready\",\"body\":\"8a828a06be19\",\"hops\":8} -->\n<!-- workline:sticky=line/state -->"]
+run: {route: issue, target: {issue: 3}, open-merge-request: true, ai: "cmd:sh $FIXTURES/agents/hops-judge.sh person"}
+expect:
+  status: pass
+  agent-calls: 1
+  findings:
+    - {rule: hops-capped, level: warn, where: "#3", message: "9 state steps on this issue, past max-hops (8)"}
+    - {rule: hops-judged, level: info, where: "#3", message: "the product owner weighed it and moved it to blocked, for a person: the tester does not run"}
+  forge:
+    issues:
+      - id: 3
+        labels: ["workline:blocked"]
+        comment-contains: ["a product decision", "for a person to lift"]

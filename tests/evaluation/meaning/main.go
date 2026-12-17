@@ -28,6 +28,8 @@ import (
 	"time"
 
 	"go.yaml.in/yaml/v3"
+
+	"github.com/JN0V/workline/internal/runner/agent"
 )
 
 //go:embed points.yaml
@@ -742,17 +744,25 @@ func command(line string) asker {
 	}
 }
 
-// askerOf reads the judge's name: claude:<model>@<effort>, or cmd:<command>.
-// scripts/round-l.sh refuses another form before it scores, in these words.
+// askerOf reads the judge's name: claude:<model>@<effort>, or cmd:<command>,
+// each checked by the engine's own parser (agent.Parse), the effort given
+// to claude as the engine gives it. scripts/round-l.sh asks this check
+// (-check) before it scores.
 func askerOf(spec string) (asker, error) {
-	if line, ok := strings.CutPrefix(spec, "cmd:"); ok && line != "" {
+	const form = "claude:<model>@<effort> or cmd:<command>"
+	_, err := agent.Parse(spec)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", form, err)
+	}
+	if line, ok := strings.CutPrefix(spec, "cmd:"); ok {
 		return command(line), nil
 	}
 	rest, ok := strings.CutPrefix(spec, "claude:")
-	model, effort, at := strings.Cut(rest, "@")
-	if !ok || !at || model == "" || effort == "" {
-		return nil, fmt.Errorf("judge %q: claude:<model>@<effort> or cmd:<command>", spec)
+	model, level, at := strings.Cut(rest, "@")
+	if !ok || !at || model == "" || level == "" {
+		return nil, errors.New(form)
 	}
+	effort, _ := agent.ClaudeEffort(level)
 	return claude(model, effort), nil
 }
 
@@ -830,7 +840,15 @@ func main() {
 	spec := flag.String("judge", "claude:opus@medium", "the judge, the same for every arm: claude:<model>@<effort>, or cmd:<command> answering on stdout the question on its stdin")
 	parallel := flag.Int("parallel", 4, "judge calls at a time")
 	cases := flag.String("cases", "tests/evaluation/replay/reviewer", "the replay cases, for a clean case's issue and commits")
+	check := flag.Bool("check", false, "check the judge only: exit 0 when it is read, else 1 saying why")
 	flag.Parse()
+	if *check {
+		if _, err := askerOf(*spec); err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			os.Exit(1)
+		}
+		return
+	}
 	if *findings == "" {
 		flag.Usage()
 		os.Exit(2)
@@ -850,7 +868,7 @@ var judgeDir = regexp.MustCompile(`[^A-Za-z0-9.]+`)
 func run(findings, out, spec, cases string, parallel int) error {
 	ask, err := askerOf(spec)
 	if err != nil {
-		return err
+		return fmt.Errorf("judge %q: %w", spec, err)
 	}
 	defs, err := loadPoints()
 	if err != nil {
