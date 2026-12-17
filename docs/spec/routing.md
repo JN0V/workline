@@ -1048,11 +1048,13 @@ passed far — the line moves, readies, blocks nothing on the number.
   issue's next step, its key the count and the value it was set to:
   a value counted again, a spec edited, asks nothing new; once
   answered, the key stays in the record (`counts-answered`) through
-  every state. A claim with
-  its pull request open is asked on before it waits on it. `go`: its
-  reason said on the pull request, the question dropped; a person:
-  Blocked, both reasons said (`count-weighed`). The issue's own steps
-  go on meanwhile.
+  every state; a question still unanswered is kept as well. A claim
+  with its pull request open is asked on before it waits on it. `go`,
+  or `wait` (a target misread, the Scope narrowed): final, said on the
+  issue with its record, and on its pull request when one is open,
+  with no agent, outside `reconcile-max`; the question dropped, the
+  issue's own step at its next run. A person: Blocked, both reasons
+  said (`count-weighed`). The issue's own steps go on meanwhile.
 
 ### Staleness
 

@@ -5,14 +5,15 @@ package states
 // the line keeps it in the issue's record (Record.Count) and asks the
 // product owner once, through its `weigh` act, keyed by the count and
 // the value it was set to (count.Asked.Key): was the target misread, or
-// the count wrong? It answers by its own acts in the same run (a Scope narrowed
-// or a new estimate, `refine`; a `split`) and one `weigh`: it fits, or
-// its estimate was wrong, `go`, its reason said on the pull request; the
-// target was misread, `wait`, the developer's next round bringing the
-// change to it; a person decides, both reasons on the issue. Where no
-// product owner reads it, the overrun is said for the person who
-// labels. Nothing else waits on the question: the issue's own steps,
-// and the other issues, go on.
+// the count wrong? It answers by its own acts in the same run (a Scope
+// narrowed or a new estimate, `refine`; a `split`) and one `weigh`: it
+// fits, or its estimate was wrong, `go`; the target was misread, `wait`,
+// the developer's next round bringing the change to it; either said on
+// the issue, and on its pull request when one is open, with no agent,
+// the question dropped; a person decides, both reasons on the issue.
+// Where no product owner reads it, the overrun is said for the person
+// who labels. Nothing else waits on the question: the issue's own
+// steps, and the other issues, go on.
 
 import (
 	"fmt"
@@ -68,10 +69,11 @@ func overrunSaid(a count.Asked) string {
 
 // overrunStep asks the product owner on the count far past that rec,
 // issue is's record as read, holds, or acts on its answer: its step, or
-// the record to write, and done when that is the issue's this run. Not
-// done: no question, none answered yet, no product owner to ask, or the
-// answer kept as it is (`wait`): the issue's own step goes on. s: its
-// state; mr, its open pull request, 0 for none; comments, the issue's.
+// the record to write, and done when that is the issue's this run: an
+// answer, said with no agent (StateWrite.Answered), or a block for a
+// person. Not done: no question, none answered yet, or no product owner
+// to ask: the issue's own step goes on. s: its state; mr, its open pull
+// request, 0 for none; comments, the issue's.
 func overrunStep(res *Result, cfg *routing.Config, rec Record, had bool, s routing.State, is forge.Issue, mr int, comments []string) (*stateStep, *StateWrite, bool) {
 	a := rec.Count
 	if a == nil {
@@ -81,7 +83,7 @@ func overrunStep(res *Result, cfg *routing.Config, rec Record, had bool, s routi
 	question := fmt.Sprintf("The line asks you on #%d: %s. Whoever set the count is asked: was the target misread, or the count wrong? "+
 		"Read the issue, its pull request and the agent's guess. A target misread: `refine` its Scope to the target, named; a wrong estimate: `refine` its Scope with the new one, or `split` it. "+
 		"An answer that would change its Need or its Validation, or two roles that still disagree, is a person's. ", is.ID, crossed) +
-		weighAsk("the size fits, or the estimate was wrong and you wrote the new one or the split: your reason is said on its pull request, and nothing waits on it",
+		weighAsk("the size fits, or the estimate was wrong and you wrote the new one or the split: your reason is said on the issue and on its pull request, and nothing waits on it",
 			"the target was misread and you narrowed its Scope: the developer's next round brings the change to it")
 	w, ask := weighOn(res, cfg, rec, had, s, is.ID, is.Body, weighFacts{key: a.Key(), crossed: crossed, question: question})
 	switch {
@@ -94,18 +96,29 @@ func overrunStep(res *Result, cfg *routing.Config, rec Record, had bool, s routi
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "count-weighed", Level: "warn", Where: where, Message: why + ": moved to " + BlockedState})
 		now := answered(rec)
 		return nil, &StateWrite{Issue: is.ID, Record: blocking(now, s.Name, why, comments, clock()), Blocked: why}, true
-	case w.Answer == WeighGo:
-		why := judgedWhy(crossed, w)
-		res.Findings = append(res.Findings, verdict.Finding{Rule: "count-weighed", Level: "info", Where: where, Message: why})
-		now := answered(rec)
-		write := &StateWrite{Issue: is.ID, Record: now}
-		if mr > 0 {
-			write.MergeRequest, write.MergeRequestSaid = mr, "**workline's line**: "+why+"."
-		}
-		return nil, write, true
 	}
-	res.Findings = append(res.Findings, verdict.Finding{Rule: "count-weighed", Level: "info", Where: where, Message: judgedWhy(crossed, w)})
-	return nil, nil, false
+	// It fits, its estimate re-planned, or its target misread (`wait`):
+	// final, said once, the question dropped; the issue's own step, a
+	// round on a Scope narrowed, at its next run.
+	why := judgedWhy(crossed, w)
+	res.Findings = append(res.Findings, verdict.Finding{Rule: "count-weighed", Level: "info", Where: where, Message: why})
+	return nil, &StateWrite{Issue: is.ID, Record: answered(rec), Answered: why, MergeRequest: mr}, true
+}
+
+// answeredNext is what comes after the product owner's answer on a
+// count, as w writes it: the issue goes on; its target narrowed
+// (`wait`), the developer's next round on its pull request, or the
+// issue's next step with none, brings the change to it.
+func answeredNext(w StateWrite) string {
+	switch wait := w.Record.Weigh != nil && w.Record.Weigh.Answer == WeighWait; {
+	case wait && w.MergeRequest > 0:
+		return fmt.Sprintf("the developer's next round on its pull request #%d brings the change to its Scope as narrowed", w.MergeRequest)
+	case wait:
+		return "its next step reads its Scope as narrowed"
+	case w.MergeRequest > 0:
+		return fmt.Sprintf("its pull request #%d goes on: nothing waits on the count", w.MergeRequest)
+	}
+	return "its steps go on: nothing waits on the count"
 }
 
 // answered is rec once the product owner's answer on its count is acted

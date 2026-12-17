@@ -2,9 +2,9 @@ case: routing/count-far-past-fits-said-on-the-pull-request
 about: >
   It fits: the reason is said on the pull request, and nothing waits on
   it. #3's record holds the product owner's answer on its count far
-  past: `go`, the size fits. The line says the reason on #3's open pull
-  request, drops the question from the record, and asks nothing more:
-  no agent, no block.
+  past: `go`, the size fits. The line says the reason on #3 and on its
+  open pull request, drops the question from the record, keeps its key
+  answered, and asks nothing more: no agent, no block.
 given:
   repo: tested
   setup:
@@ -25,7 +25,7 @@ given:
 run: {route: issue, target: {issue: 3}, open-merge-request: true, ai: "none"}
 expect:
   status: pass
-  summary: "issue: #3, the product owner's answer said on its pull request #2"
+  summary: "issue: #3, the product owner's answer on a count said on it and on its pull request #2"
   agent-calls: 0
   findings:
     - {rule: count-weighed, level: info, where: "#3", message: "estimate: 5 non-test lines, far past about 2 (over 2 times it); set by the product owner, in the issue's Scope; its agent's guess: The estimate was wrong, I think: mul alone is one line, but the Validation asks for squares and cubes too; the product owner judged it goes on: the Validation asks for squares and cubes as well: 5 lines fit"}
@@ -34,8 +34,8 @@ expect:
     issues:
       - id: 3
         labels: ["workline:developing"]
-        comment-contains: ["last woke the product owner on this issue", '"counts-answered":["count:estimate:2"]']
+        comment-contains: ["**workline's line** read the product owner's answer on a count far past", "the product owner judged it goes on: the Validation asks for squares and cubes as well: 5 lines fit", "**Next**: its pull request #2 goes on: nothing waits on the count", "last woke the product owner on this issue", '"counts-answered":["count:estimate:2"]']
         comment-lacks: ['"count":{', "while the issue is blocked"]
     merge-requests:
       - id: 2
-        comment-contains: ["**workline's line**: estimate: 5 non-test lines, far past about 2 (over 2 times it); set by the product owner, in the issue's Scope; its agent's guess: The estimate was wrong, I think: mul alone is one line, but the Validation asks for squares and cubes too; the product owner judged it goes on: the Validation asks for squares and cubes as well: 5 lines fit."]
+        comment-contains: ["**workline's line**: estimate: 5 non-test lines, far past about 2 (over 2 times it); set by the product owner, in the issue's Scope; its agent's guess: The estimate was wrong, I think: mul alone is one line, but the Validation asks for squares and cubes too; the product owner judged it goes on: the Validation asks for squares and cubes as well: 5 lines fit.", "**Next**: its pull request #2 goes on: nothing waits on the count."]

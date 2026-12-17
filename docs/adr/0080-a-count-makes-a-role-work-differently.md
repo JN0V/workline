@@ -170,14 +170,15 @@
   ([#3079](https://github.com/JN0V/workline/issues/3079)):
   - **who is asked**: the product owner, once a count and the value
     it was set to, never again as the value counted moves, at the
-    issue's next step, through its `weigh` act; the
-    role's own guess shown. An overrun only past asks nobody;
-  - **three answers**, in the same run: it **fits** (`go`, its reason
-    said on the pull request); **clarify**, a target misread (`refine`
-    the Scope to it, `go: false`, the developer's next round brings the
-    change there); **re-plan**, a count wrong (`refine` a new estimate,
-    or `split`, then `go`). A person when the answer would change the
-    Need or the Validation, or two roles stay apart: both reasons said;
+    issue's next step, through its `weigh` act; the role's own guess
+    shown. An overrun only past asks nobody;
+  - **three answers**, in the same run, each said on the issue and on
+    its pull request when one is open: it **fits** (`go`); **clarify**,
+    a target misread (`refine` the Scope to it, `go: false`, the
+    developer's next round brings the change there); **re-plan**, a
+    count wrong (`refine` a new estimate, or `split`, then `go`). A
+    person when the answer would change the Need or the Validation,
+    or two roles stay apart: both reasons said;
   - **nobody to ask** (no product owner routed on `issue`), or no
     answer yet: said for the person who labels; nothing waits on it.
 - **Who set it**: the role's default, a level, or the project, as the

@@ -2,8 +2,10 @@ case: routing/count-far-past-misread-waits-on-its-round
 about: >
   A target misread: the product owner narrowed #3's Scope and answered
   that it waits, the developer's next round bringing the change to the
-  target. The line keeps the answer and asks nothing again; the claim
-  waits on its pull request as any, its review and its merge.
+  target. The answer is final, as `go` is: the line says it on #3 and
+  on its pull request, with no agent, drops the question and keeps its
+  key answered, so a Scope narrowed asks nothing again; the claim then
+  waits on its pull request as any, its round, its review, its merge.
 given:
   repo: tested
   setup:
@@ -24,11 +26,17 @@ given:
 run: {route: issue, target: {issue: 3}, open-merge-request: true, ai: "none"}
 expect:
   status: pass
+  summary: "issue: #3, the product owner's answer on a count said on it and on its pull request #2"
   agent-calls: 0
   findings:
     - {rule: count-weighed, level: info, where: "#3", message: "estimate: 5 non-test lines, far past about 2 (over 2 times it); set by the product owner, in the issue's Scope; its agent's guess: The estimate was wrong, I think: mul alone is one line, but the Validation asks for squares and cubes too; the product owner judged it waits: only mul was meant: the Scope now says so"}
-    - {rule: state-waits, level: info, where: "#3", message: "its claim, workline:developing, waits on its pull request #2: its review, its checks, then its merge; a change to its body is the developer's, at a review round on it"}
   no-findings: [{rule: state-weigh}]
   forge:
     issues:
-      - {id: 3, labels: ["workline:developing"]}
+      - id: 3
+        labels: ["workline:developing"]
+        comment-contains: ["the product owner judged it waits: only mul was meant", "**Next**: the developer's next round on its pull request #2 brings the change to its Scope as narrowed", '"counts-answered":["count:estimate:2"]']
+        comment-lacks: ['"count":{', "while the issue is blocked"]
+    merge-requests:
+      - id: 2
+        comment-contains: ["the product owner judged it waits: only mul was meant: the Scope now says so.", "**Next**: the developer's next round on its pull request #2 brings the change to its Scope as narrowed."]

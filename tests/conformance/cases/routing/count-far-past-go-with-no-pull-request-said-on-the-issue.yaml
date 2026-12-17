@@ -1,0 +1,35 @@
+case: routing/count-far-past-go-with-no-pull-request-said-on-the-issue
+about: >
+  An answer with no pull request is said on the issue, never as a block.
+  #9, in refine, holds the product owner's answer on its spec far past
+  the reviewer's context budget: `go`, one issue. With no pull request
+  to say it on, the line says it on #9 with its record, with no agent;
+  the issue is not blocked, the record says the product owner was the
+  last woken, and the question is dropped, its key kept answered.
+given:
+  repo: backlog
+  config:
+    routing: {events: {issue: [product-owner, reviewer]}}
+  forge:
+    issues:
+      - id: 9
+        title: "workline version --verbose=false"
+        author: ann
+        insider: true
+        labels: [workline:to-refine, workline:proposed]
+        body: "## Need\n\nWhen I run `workline version --verbose=false`, I want the plain line, so my scripts read it.\n\n## Scope\n\nsrc/export/csv.go"
+        comments: ["<!-- workline:line-record {\"state\":\"refine\",\"body\":\"0\",\"hops\":1,\"v\":1,\"count\":{\"name\":\"context.budget\",\"unit\":\"tokens\",\"count\":100000,\"value\":250000,\"far\":2,\"set-by\":\"the reviewer's role.yaml (context.budget)\"},\"weigh\":{\"key\":\"count:context.budget:100000\",\"asked\":\"2026-12-01T09:00:00Z\",\"answer\":\"go\",\"why\":\"one issue: the spec is long, its parts are one change.\"}} -->\n<!-- workline:sticky=line/state -->"]
+run: {route: issue, target: {issue: 9}, ai: "none"}
+expect:
+  status: pass
+  summary: "issue: #9, the product owner's answer on a count said on it"
+  agent-calls: 0
+  findings:
+    - {rule: count-weighed, level: info, where: "#9", message: "context.budget: 250000 tokens, far past about 100000 (over 2 times it); set by the reviewer's role.yaml (context.budget); the product owner judged it goes on: one issue: the spec is long, its parts are one change"}
+  no-findings: [{rule: state-weigh}, {rule: count-far-past}]
+  forge:
+    issues:
+      - id: 9
+        labels: [workline:to-refine, workline:proposed]
+        comment-contains: ["**workline's line** read the product owner's answer on a count far past", "the product owner judged it goes on: one issue", "**Next**: its steps go on: nothing waits on the count", "last woke the product owner on this issue, in its state refine", '"counts-answered":["count:context.budget:100000"]']
+        comment-lacks: ['"count":{', "while the issue is blocked", "blocked: "]

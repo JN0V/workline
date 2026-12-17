@@ -299,9 +299,11 @@ its value stays in `settings`, where a project sets it as before
   the value it was set to, never the value counted, which moves at
   each run (`internal/line/states/overrun.go`). The product owner
   answers in the same run:
-  - **it fits**: `go`, its reason said on the issue's pull request;
+  - **it fits**: `go`, its reason said on the issue, and on its pull
+    request when one is open;
   - **clarify**, a target misread: `refine` the Scope to the target,
-    `go: false`; the developer's next round brings the change to it;
+    `go: false`, said the same way; the developer's next round brings
+    the change to it;
   - **re-plan**, a count wrong: `refine` the Scope with a new
     estimate, or `split`, then `go`;
   - **a person**, an answer that would change the Need or the
