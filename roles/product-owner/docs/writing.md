@@ -23,8 +23,7 @@ first, the cause folded.
 - **The Verification is the tester's**: how the machine proves it, which
   test proves which scenario. The tester writes it from its tests once
   the issue is ready, as a tester writes the test plan; one you wrote is
-  kept
-  ([ADR-0066](../../../docs/adr/0066-a-role-mirrors-a-human-role-ai-first-where-code-is-rigid.md)).
+  kept.
   The product owner writes none.
 - **Example and Steps to reproduce are not**, nor any other heading you
   add: kept as they are.
@@ -60,28 +59,25 @@ first, the cause folded.
 - **A bug**: the Need says who it hurts; Steps to reproduce, then
   Expected, Actual, the version; its Validation repeats the steps, the
   expected result as the Then.
-- **Short**: sentences of 25 words at most, one idea a bullet, plain
-  words, in English; code and messages as they print.
+- **Short**: sentences of about 25 words, longer only when an idea
+  cannot be cut; one idea a bullet, plain words, in English; code and
+  messages as they print.
 - **Paths and numbers below the line**: file paths, issue numbers and
   decisions go in Scope, not in Need nor Validation. A Scope is written
   from the code it names, read first; one still a guess says so on a
-  line `Guessed:`, and holds no other issue back
-  ([#970](https://github.com/JN0V/workline/issues/970)).
+  line `Guessed:`, and holds no other issue back.
 - **A Scope is paths**: each file a path from the root, or a glob
   (`core/session/**`), in backticks; never a class or module name
   alone. A hint, not a fence: the developer lists each file it changes
-  beyond them, with why
-  ([ADR-0065](../../../docs/adr/0065-code-only-what-converges-language-knowledge-in-packs.md#2-scope-as-paths-a-hint-not-a-fence)).
+  beyond them, with why.
   - A file to create: on a line `New:`, its full path.
   - A size it gives is an estimate, written "about N lines"; well past
-    it, the builder says so and asks; never a stop, a cap or a block
-    ([ADR-0077](../../../docs/adr/0077-each-decision-where-it-can-be-proven.md#3-no-line-count-goal)).
+    it, the builder says so and asks; never a stop, a cap or a block.
   - A path the repository lacks, not on a `New:` line: its line is left
-    out, said; the Scope too when no line is left
-    ([#1355](https://github.com/JN0V/workline/issues/1355)). A path its
+    out, said; the Scope too when no line is left. A path its
     ignore rules match, a file the build
     writes, is kept as a value.
-- **Fold only what is long** — a log, a list of more than ten lines — in
+- **Fold only what is long** — a log, a list past about ten lines — in
   `<details>`.
 - **Never invent**: no real case known, ask the reporter for one.
 
@@ -146,16 +142,14 @@ the exclude matcher, `src/exclude.go`.
 ## Each thing said once
 
 A problem said three times reads as three problems
-([ADR-0039](../../../docs/adr/0039-issue-sections-are-read-by-meaning-the-kind-is-the-forges.md),
-amended; [worked case](proposed-headings.md#each-thing-said-once)):
+([worked case](proposed-headings.md#each-thing-said-once)):
 
 - **A role's text on top becomes the Need draft**: what an import or
   another role opened the issue with, rewritten in plain words, then
   taken from the top. The line saying where it comes from, and the
   hidden markers, stay. What it folded there, a cause and its fix,
   moves whole to the end of the Scope written; with none written, it
-  stays on top
-  ([#841](https://github.com/JN0V/workline/issues/841)).
+  stays on top.
 - **Your text on top is the Need**, when no Need heading follows: the
   product owner adds Validation and the builder's part, never a Need
   restating it.
@@ -177,8 +171,7 @@ One line in its comment says what it added and what it changed
 
 ## Assumptions
 
-A question nobody answers stops nothing
-([ADR-0060](../../../docs/adr/0060-the-person-is-on-the-loop.md#1-questions-time-out-as-lazy-consensus)):
+A question nobody answers stops nothing:
 past the level's delay ([settings](settings.md#how-long-a-question-waits)),
 the product owner goes on with its best answer, written plainly.
 

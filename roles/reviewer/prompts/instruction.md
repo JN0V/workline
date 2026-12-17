@@ -17,10 +17,10 @@ Report each defect as a `finding`:
   names, as that lens says; `nit` for what only makes the code harder to
   read or change. A judge checks each important one.
 - `title` in a few words, `why`: how it fails, and when. `fix`: what would
-  fix it, in a sentence.
+  fix it, in a sentence; more only when one cannot say it.
 - `seen`: what a person using the project sees when it fails — who,
-  doing what, sees what —, in plain words, 25 at most: no name from the
-  code, no path.
+  doing what, sees what —, in plain words, about 25; more only when fewer
+  would lose what they see. No name from the code, no path.
 - `decision`, only for what is no defect but a choice a person makes — a
   trade-off, a design choice, a behaviour the issue leaves open: the
   question to put to them, its cause the open point quoted, in the issue
