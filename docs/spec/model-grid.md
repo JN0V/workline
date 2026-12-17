@@ -35,8 +35,9 @@ model:
   role, named by `pre` in `in/task-kind`: the documentalist judges a doc on
   `standard`, and splits one on `frontier` (`tasks: {split: {tier:
   frontier}}`), because the evaluation showed it cheaper than a `standard` try
-  stepped up. A kind of task may also name its own `instruction` facet and
-  the `intentions` it answers with, for a light read (role-contract.md).
+  stepped up. A kind of task may also name its own `instruction` and
+  `policy` facets and the `intentions` it answers with, for a light read
+  or an answer of its own ([role-contract.md](role-contract.md)).
 - **promote-after** — how often a refused answer is asked again before one
   last try a tier up ([stepping up after failures](model-step-up.md)).
 

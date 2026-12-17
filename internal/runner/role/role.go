@@ -112,6 +112,9 @@ type Role struct {
 	// InstructionFacet is the facet read as the instruction: "" for
 	// instruction.md; a kind of task's own (ForTask).
 	InstructionFacet string `yaml:"-"`
+	// PolicyFacet is the facet read as the rules, last in the message: ""
+	// for policy.md; a kind of task's own (ForTask).
+	PolicyFacet string `yaml:"-"`
 	// TaskIntentions are the intentions the agent answers a kind of task
 	// with, a few of the role's; none, the role's (ForTask, Asked).
 	TaskIntentions []string `yaml:"-"`
@@ -126,11 +129,14 @@ type Model struct {
 	// Tasks gives a kind of task, named by pre in in/task-kind, other needs
 	// than the role's: condensing a doc needs more than judging one.
 	Tasks map[string]Model `yaml:"tasks"`
-	// Instruction and Intentions, on a kind of task only: the facet read
-	// in place of instruction.md, and the intentions it answers with, a
-	// few of the role's — a light read pays for little prompt (the
-	// product owner's kind, #878). Unset, the role's.
+	// Instruction, Policy and Intentions, on a kind of task only: the
+	// facets read in place of instruction.md and of policy.md, and the
+	// intentions it answers with, a few of the role's — a light read pays
+	// for little prompt (the product owner's kind, #878); a task whose
+	// answer is not the role's ends on rules of its own (the reviewer's
+	// reader, #3027). Unset, the role's.
 	Instruction string   `yaml:"instruction"`
+	Policy      string   `yaml:"policy"`
 	Intentions  []string `yaml:"intentions"`
 }
 
@@ -240,6 +246,9 @@ func Load(rolesDir, name string) (*Role, error) {
 		if t.Instruction != "" && !taskFacet.MatchString(t.Instruction) {
 			return nil, fmt.Errorf("role %q: model.tasks.%s.instruction %q is not a facet in tasks/, like tasks/%s.md", name, kind, t.Instruction, kind)
 		}
+		if t.Policy != "" && !taskFacet.MatchString(t.Policy) {
+			return nil, fmt.Errorf("role %q: model.tasks.%s.policy %q is not a facet in tasks/, like tasks/%s-policy.md", name, kind, t.Policy, kind)
+		}
 		for _, k := range t.Intentions {
 			if !slices.Contains(r.Intentions, k) {
 				return nil, fmt.Errorf("role %q: model.tasks.%s.intentions names %q, not one of its intentions", name, kind, k)
@@ -258,8 +267,8 @@ var AllowedInputs = []string{"target", "commits", "issues", "wake", "sample", "r
 var taskFacet = regexp.MustCompile(`^tasks/[a-z0-9]+(-[a-z0-9]+)*\.md$`)
 
 // ForTask is the role for a task of that kind: the needs, the instruction
-// facet and the agent's intentions model.tasks gives it, in place of the
-// role's; r itself when it names no such kind. The role's intentions stay
+// and policy facets and the agent's intentions model.tasks gives it, in
+// place of the role's; r itself when it names no such kind. The role's intentions stay
 // whole: what pre falls back on is the role's (Asked narrows the agent's).
 func (r *Role) ForTask(kind string) *Role {
 	t, ok := r.Model.Tasks[kind]
@@ -268,7 +277,7 @@ func (r *Role) ForTask(kind string) *Role {
 	}
 	out := *r
 	out.Model = r.Model.For(kind)
-	out.InstructionFacet = t.Instruction
+	out.InstructionFacet, out.PolicyFacet = t.Instruction, t.Policy
 	out.TaskIntentions = slices.Clone(t.Intentions)
 	return &out
 }
