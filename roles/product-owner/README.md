@@ -1,6 +1,6 @@
 ---
 sources: [roles/product-owner/role.yaml, roles/product-owner/code, roles/product-owner/code/acts, roles/auditor/code/acts.go, defaults/routing.yaml]
-checked: d2a94979c
+checked: eccf903f1
 verified: agent:claude-code
 ---
 # Product owner

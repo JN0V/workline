@@ -1,6 +1,6 @@
 ---
 sources: [internal/line/states, internal/line/states/routing, internal/line/issue/work, defaults/routing.yaml]
-checked: d2a94979c
+checked: eccf903f1
 verified: agent:claude-code
 ---
 # Routing — v1 (draft)
