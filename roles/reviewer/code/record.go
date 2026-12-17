@@ -319,7 +319,6 @@ type span struct {
 	From    string   // the newest commit reviewed, with all it holds: the base when none is, the head when every one is
 	Commits []string // the range's, newest first
 	New     int      // how many of them are not reviewed: a merge's line may lie between those that are
-	Fresh   []string // those not reviewed, parents first: what a cap on the commits a push reads counts (ADR-0050)
 	Patches []string // the patch ids of their changes
 	Unread  error    // why git gave no patch ids, when it gave none: commit ids alone tell
 	patchOf map[string]string
@@ -375,7 +374,6 @@ func (r Record) since(repo, base, head string) (span, error) {
 		})
 		if !reviewed[c] {
 			sp.New++
-			sp.Fresh = append(sp.Fresh, c)
 		}
 	}
 	sp.patchOf = patch
