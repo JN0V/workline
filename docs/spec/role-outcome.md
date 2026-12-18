@@ -179,7 +179,9 @@ runs on the role's own proposals alone, and `without-ai` states what that
 means. *Not built: no role sets `without-ai`; each role's `post` decides on
 its own today, its `role.yaml` saying how in a comment. And when
 the agent could not be reached and `post` does not pass, the run ends
-`blocked-external`, not `block`.*
+`blocked-external`, not `block`.* Its login refused (a 401), the run
+ends `blocked-external` whatever `post` says, and no agent is asked
+again in that process.
 
 - `block` — the check failed and only a human can fix it; the verdict says how.
 - `report` — the work is left as a note or a TODO for a human.
