@@ -92,12 +92,12 @@ func Follow(o FollowOptions) *runner.Result {
 		return fail(err)
 	}
 	n, rebuilt, closed, later, draftsRebuilt := 0, 0, 0, 0, 0
-	var mrs []forge.MergeRequest // read once, at the first word on one
+	mrs := &openRequests{f: f} // listed once, at the first word on one
 	// say keeps gardening's word on the merge request from branch in its
 	// state comment; with create false, only where it said one before.
-	// One not written is a warning, the run going on.
+	// A word due and not written is a warning, the run going on.
 	say := func(branch, why string, create bool) {
-		if err := gardeningSaid(f, &mrs, branch, base, why, create); err != nil {
+		if err := gardeningSaid(f, mrs, branch, base, why, create); err != nil {
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "not-said", Level: "warn", Where: branch,
 				Message: "its merge request's state comment could not be written: " + err.Error()})
 		}
@@ -202,27 +202,47 @@ func Follow(o FollowOptions) *runner.Result {
 // moved: why it left it as it is, where a person waiting for it looks,
 // never in a job's log alone; with create false, only where it said so
 // before, so that word stays true once the branch is rebuilt or merges
-// again. mrs: the open merge requests, read at first need; one from a
-// fork under the same branch name is not the role's.
-func gardeningSaid(f forge.Forge, mrs *[]forge.MergeRequest, branch, base, why string, create bool) error {
-	if *mrs == nil {
-		all, err := f.ListMergeRequests()
-		if err != nil {
-			return err
+// again. A merge request from a fork under the same branch name is not
+// the role's. With create false and the merge requests unlisted, no
+// word is known to be there: nothing is said, the next run tries again.
+func gardeningSaid(f forge.Forge, mrs *openRequests, branch, base, why string, create bool) error {
+	all, err := mrs.list()
+	if err != nil {
+		if !create {
+			return nil
 		}
-		*mrs = all
+		return err
 	}
-	i := slices.IndexFunc(*mrs, func(m forge.MergeRequest) bool { return m.Here && m.Branch == branch })
+	i := slices.IndexFunc(all, func(m forge.MergeRequest) bool { return m.Here && m.Branch == branch })
 	if i < 0 {
 		return nil
 	}
 	body := fmt.Sprintf("**workline's gardening**, when %s last moved: %s.", base, why)
-	return f.Sticky(forge.Target{Kind: "merge-request", ID: (*mrs)[i].ID}, record.Inert(body), forge.Marker("sticky=line/state"), create)
+	return f.Sticky(forge.Target{Kind: "merge-request", ID: all[i].ID}, record.Inert(body), forge.Marker("sticky=line/state"), create)
+}
+
+// openRequests are the forge's open merge requests, listed at first need
+// and at most once a run: a listing refused is not asked again for each
+// branch, its error kept for each word that needs it.
+type openRequests struct {
+	f    forge.Forge
+	read bool
+	all  []forge.MergeRequest
+	err  error
+}
+
+func (o *openRequests) list() ([]forge.MergeRequest, error) {
+	if !o.read {
+		o.all, o.err = o.f.ListMergeRequests()
+		o.read = true
+	}
+	return o.all, o.err
 }
 
 // onTip is gardening's word on a merge request on base's tip, rebuilt
 // there or brought there by its author: the same either way, so the next
-// run, finding it there, edits nothing.
+// run, finding it there, edits nothing (it still reads the merge
+// request's comments to see that).
 func onTip(base string) string { return fmt.Sprintf("it is on %s's tip now", base) }
 
 // maxDraftRebuilds is how many tester drafts one gardening run rebuilds.
