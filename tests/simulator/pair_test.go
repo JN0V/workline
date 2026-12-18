@@ -227,6 +227,7 @@ func (p *pair) tick() {
 	// parallel run; it stays at the last tick's between ticks.
 	_ = os.Setenv(clock.Fixed, p.at.Format(time.RFC3339))
 	defer agent.Hook("pair", p.agent)()
+	defer agent.Forget() // the beat over, a login refused in it is forgotten
 	before := p.w.mustRead()
 	p.last = states.RunWith(states.ReconcileEvent, runner.Options{Repo: p.w.repo, RolesDir: p.w.roles, AI: "hook:pair",
 		Forge: "fake:" + p.w.forge, OpenMergeRequest: true}, &states.Gates{})

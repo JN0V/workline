@@ -235,13 +235,16 @@ func Parse(spec string) (Agent, error) {
 // simulator's (ADR-0063), whose state lasts across the ticks it runs.
 var hooked = map[string]Agent{}
 
-// Hook makes `hook:<name>` answer with a, until the returned func undoes
-// it. Undone, its beat is over: a login refused in it is forgotten, as a
-// new process forgets it.
+// Hook makes `hook:<name>` answer with a, until the returned func undoes it.
 func Hook(name string, a Agent) func() {
 	hooked[name] = a
-	return func() { delete(hooked, name); refused = nil }
+	return func() { delete(hooked, name) }
 }
+
+// Forget ends a beat run in this process, as a new process would: a login
+// refused in it is forgotten. The line's simulator calls it after each
+// tick; the engine, one beat a process, never does.
+func Forget() { refused = nil }
 
 type fake struct{ file string }
 

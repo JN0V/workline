@@ -434,6 +434,7 @@ func (w *world) run(at time.Time) *states.Result {
 	_ = os.Setenv(clock.Fixed, at.Format(time.RFC3339))
 	defer func() { _ = os.Unsetenv(clock.Fixed) }()
 	defer agent.Hook("sim", w.agent)()
+	defer agent.Forget() // the beat over, a login refused in it is forgotten
 	before := w.mustRead()
 	n := len(w.agent.calls)
 	res := states.RunWith(states.ReconcileEvent, runner.Options{Repo: w.repo, RolesDir: w.roles, AI: "hook:sim",
