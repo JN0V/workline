@@ -95,8 +95,12 @@ func Follow(o FollowOptions) *runner.Result {
 	var mrs []forge.MergeRequest // read once, at the first word on one
 	// say keeps gardening's word on the merge request from branch in its
 	// state comment; with create false, only where it said one before.
-	say := func(branch, why string, create bool) error {
-		return gardeningSaid(f, &mrs, branch, base, why, create)
+	// One not written is a warning, the run going on.
+	say := func(branch, why string, create bool) {
+		if err := gardeningSaid(f, &mrs, branch, base, why, create); err != nil {
+			res.Findings = append(res.Findings, verdict.Finding{Rule: "not-said", Level: "warn", Where: branch,
+				Message: "its merge request's state comment could not be written: " + err.Error()})
+		}
 	}
 	for _, branch := range oldestDraftsFirst(repo, base, open, local) {
 		role, _, ok := strings.Cut(strings.TrimPrefix(branch, "workline/"), "/")
@@ -118,16 +122,12 @@ func Follow(o FollowOptions) *runner.Result {
 		case "on-tip", "merges":
 			// Left without a word in the run; a word gardening left on
 			// its merge request before no longer holds: taken back.
-			if err := say(branch, finding.Message, false); err != nil {
-				return fail(err)
-			}
+			say(branch, finding.Message, false)
 			continue
 		case "no-longer-applies":
 			res.Status = verdict.Human
 		case "rebuilt":
-			if err := say(branch, onTip(base), false); err != nil {
-				return fail(err)
-			}
+			say(branch, onTip(base), false)
 			rebuilt++
 			if role == "tester" {
 				draftsRebuilt++
@@ -136,9 +136,7 @@ func Follow(o FollowOptions) *runner.Result {
 			later++
 			continue
 		case "not-rebuilt", "conflict-unread":
-			if err := say(branch, finding.Message, true); err != nil {
-				return fail(err)
-			}
+			say(branch, finding.Message, true)
 		case "closed":
 			// The forge's own close, its comment saying why; the branch
 			// is deleted with it, when the line made it, and the next run of the task proposes again from main.
