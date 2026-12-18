@@ -14,8 +14,7 @@ Part of [Refining to ready](refine.md): whose the text on top is, what is not sa
   engine telling so, never the agent (`record.RolesTop`): a role's when
   the issue holds an import's key or a finding's `opened-by`, and its
   description, spaces aside, matches the digest the state kept at
-  opening (`wrote: {Description: …}`), an import's key, or an earlier
-  engine's rewrite in plain words (`plain`); opened before that digest
+  opening (`wrote: {Description: …}`) or an import's key; opened before that digest
   was kept, a finding opened by a bot (a GitHub app, a GitLab bot)
   counts as unedited while its body is unchanged since the role last
   read it. Otherwise it is a person's.
@@ -50,8 +49,6 @@ Part of [Refining to ready](refine.md): whose the text on top is, what is not sa
     person said yes to — a proposal accepted with the label, a text the
     reporter agreed to — is written as they read it, measured when it
     was proposed, the top taken only if it said so.
-  - A `description` given apart, as an earlier engine asked, is left out
-    (`description-kept`, said).
 - **What it writes is readable**, where the engine can tell
   (`acts.LinkDecisions`, `acts.MarkClosed`): a decision cited bare,
   `ADR-0038`, becomes a link to its page on the forge, when the commit

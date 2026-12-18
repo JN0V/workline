@@ -8,13 +8,8 @@ given:
         settings: {issues-per-run: 1}
   forge:
     issues:
-      - {id: 9, title: "Rows lost", body: "Some rows are lost.", labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
-      - {id: 10, title: "Gone", body: "Something gone.", labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
-      - id: 11
-        title: "Backlog — product owner"
-        body: "An earlier report."
-        labels: []
-        comments: ["```yaml\nproposed:\n  - {issue: 9, act: refine, line: 'Refine #9', capped: true}\n  - {issue: 10, act: close-obsolete, line: 'Close #10 as obsolete'}\n```\n\n<!-- workline:sticky=product-owner/acts -->"]
+      - {id: 9, title: "Rows lost", body: "Some rows are lost.", labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nproposed:\n  - {act: refine, line: 'Refine #9', capped: true, proposal: {do: refine, issue: 9, why: Vague.}}\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {id: 10, title: "Gone", body: "Something gone.", labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nproposed:\n  - {act: close-obsolete, line: 'Close #10 as obsolete', proposal: {do: close, issue: 10, reason: obsolete, quote: {path: src/export/csv.go, text: the loop}, why: Gone.}}\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
       - {id: 12, title: "Never read", body: "New.", labels: [], comments: ["```yaml\nsources: [README.md]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
 run: {role: product-owner, event: schedule, ai: fake:proposes-nothing}
 expect:

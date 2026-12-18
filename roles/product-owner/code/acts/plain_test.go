@@ -57,8 +57,6 @@ func TestRolesTopToldFromAPersons(t *testing.T) {
 		{"a GitLab group bot's finding, before the record", forge.Issue{Body: finding, Author: "group_7_bot"}, read, true},
 		{"a finding opened with a person's token, before the record", forge.Issue{Body: finding, Author: "ann"}, read, false},
 		{"a finding changed since read", bot, &record.State{Body: "000000000000"}, false},
-		{"rewritten in plain words by an earlier engine", bot, &record.State{Plain: record.DescriptionDigest(finding)}, true},
-		{"rewritten, then edited by a person", bot, &record.State{Plain: "000000000000"}, false},
 	} {
 		if got, why := record.RolesTop(c.is, c.st); got != c.want {
 			t.Errorf("%s: %v (%s), want %v", c.name, got, why, c.want)

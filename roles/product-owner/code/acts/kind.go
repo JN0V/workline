@@ -48,7 +48,7 @@ func (p *Plan) checkKind(f forge.Backlog, c *record.Proposal, st *record.State) 
 		own = s.Kind // the label the role set: its ledger's, then fresh once read
 	}
 	switch {
-	case !ok || c.Issue == p.Report:
+	case !ok:
 		return "no-state", fmt.Sprintf("#%d is not an open issue", c.Issue)
 	case label != "" && (!strings.EqualFold(label, own) || k != record.KindTask):
 		return "kind-kept", fmt.Sprintf("its label `%s` says its kind already, a person's, corrected once or no `task` guess: never swapped", label)

@@ -1,0 +1,22 @@
+case: product-owner/old-report-read-as-any-issue
+about: "An open issue titled as an earlier engine's report (`Backlog — product owner`) is an issue like any other: the record it holds is not moved to the issues, the role does not close it, and the run says nothing of a report."
+given:
+  repo: backlog
+  forge:
+    issues:
+      - {id: 9, title: "Rows lost", body: "Some rows are lost.", author: ann, insider: true, labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - id: 20
+        title: "Backlog — product owner"
+        body: "What the product owner did."
+        author: ann
+        insider: true
+        labels: []
+        comments: ["What the role did.\n\n```yaml\nproposed:\n  - issue: 9\n    act: rename\n    line: 'Rename #9 to \"Rows lost in the CSV export\"'\n    since: \"2026-10-01\"\n    proposal: {do: rename, issue: 9, title: Rows lost in the CSV export, before: Rows lost, why: Vague.}\n```\n\n<!-- workline:sticky=product-owner/acts -->"]
+run: {role: product-owner, event: schedule, ai: none}
+expect:
+  agent-calls: 0
+  no-findings: [{rule: report-closed}, {rule: record-broken}]
+  forge:
+    issues:
+      - {id: 9, labels: [], comment-lacks: ["act: rename", "workline:proposed"]}
+      - {id: 20, closed: false, comment-lacks: "keeps no report any more"}

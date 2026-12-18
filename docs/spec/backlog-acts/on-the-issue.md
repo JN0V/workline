@@ -84,7 +84,7 @@ written and when it is edited.
 
 **The job's summary** (ADR-0035) says the run, one finding an issue:
 `done` and `done-as-accepted`, `proposed`, `set-aside`,
-`left-to-a-person`, `next-ready`, `stuck`, `undone-past`, `report-closed`.
+`left-to-a-person`, `next-ready`, `stuck`, `undone-past`.
 It groups them (`report.Summary`): one heading a group — done alone,
 done as a person accepted, set to Urgent (`urgent-set`, Ordering),
 proposed, left to a person (`left-to-a-person`,
@@ -101,7 +101,7 @@ the issue linked to its page
 waiting on a person link the filter on the label (`forge.LabelFilter`).
 The other findings follow, a line each: on an issue, the issue linked and
 its message, no rule's name; on the backlog (`proposals-waiting`,
-`undone-past`, `next-more`, `setting-gone`, `plan-unread`, `report-closed`, `values-where`, `level-unknown`, `next-unestimated`, `values-hidden`,
+`undone-past`, `next-more`, `setting-gone`, `plan-unread`, `values-where`, `level-unknown`, `next-unestimated`, `values-hidden`,
 `estimates-stuck`), "the backlog"
 and its message. The role's own
 line counts what a person will see on the issues, by issue — "issues: 2
@@ -116,12 +116,3 @@ the run folder (`out/acts.yaml`) and says it, headed "to do alone, once
 applied", "to propose, once applied"; `workline apply` does that plan,
 not another. A forge that cannot be read then is said (`plan-unread`,
 warn), and the apply decides.
-
-**The first run after a report issue**: the record on an open issue
-titled "Backlog — product owner" is read once — its proposals, acts done
-and undone, closings found wrong, closings, acts with their day —, each
-issue's part written to that issue's state, unless it holds one already;
-then the report is closed, a comment linking to the filter on the label
-(`forge.LabelFilter`). Its pause, ticks, measure and changes are not
-carried. A record that does not read leaves the report open, said
-(`record-broken`).

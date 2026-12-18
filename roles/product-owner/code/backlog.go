@@ -998,8 +998,7 @@ func planFrom(from contract.PlanFrom) (contract.ActsPlan, error) {
 }
 
 // report writes back what the run leaves on each issue: its state, its
-// label workline:proposed, a person's comments read; and closes an old
-// report issue whose record moved to the issues (docs/adr/0038-the-product-owner-proposes-on-the-issue-a-person-answers-there.md).
+// label workline:proposed, a person's comments read (docs/adr/0038-the-product-owner-proposes-on-the-issue-a-person-answers-there.md).
 func report(f forge.Forge, role string, p *acts.Plan) error {
 	return p.Persist(f, role)
 }

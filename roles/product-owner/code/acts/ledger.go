@@ -7,8 +7,6 @@ import (
 	"slices"
 	"strings"
 
-	"go.yaml.in/yaml/v3"
-
 	"github.com/JN0V/workline/internal/base/clock"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/base/worktext"
@@ -132,12 +130,9 @@ type Answer struct {
 }
 
 // Ledger is what the role holds, read from each open issue's state: the
-// record it keeps there, as one; and, the first run after a report
-// issue, that report's record, moved to the issues (ADR-0038).
+// record it keeps there, as one (ADR-0038).
 type Ledger struct {
-	Report int    // an open report issue of an earlier engine: its record read once, then it is closed
 	Record Record // the issues' records, as one
-	Broken error  // the old report's record does not read
 	States map[int]*record.State
 	Notes  map[int][]forge.Note
 	// Aside are the issues a person took workline:proposed off since the
@@ -152,8 +147,7 @@ type Ledger struct {
 	// split's after (ADR-0028).
 	Own map[int][]int
 	// Signs are what a person did that a run with no agent still writes:
-	// a yes, an answer, a label taken off, an act undone, the report to
-	// move.
+	// a yes, an answer, a label taken off, an act undone.
 	Signs []string
 }
 
@@ -221,11 +215,10 @@ func (l *Ledger) Waiting(open []forge.Issue) int {
 }
 
 // ReadLedger reads what the role holds on each open issue, from its state
-// comment; the record of an earlier engine's report, the first time; the
-// acts a person undid since. With scope, a run woken for those issues
-// alone (ADR-0059): only theirs are read, a few calls rather than each
-// open issue's (#804); the old report waits for a run on the whole
-// backlog, as does what counts across the issues (Demoted).
+// comment, and the acts a person undid since. With scope, a run woken for
+// those issues alone (ADR-0059): only theirs are read, a few calls rather
+// than each open issue's (#804); what counts across the issues (Demoted)
+// waits for a run on the whole backlog.
 func ReadLedger(f forge.Backlog, role string, open []forge.Issue, scope []int) (*Ledger, error) {
 	l := &Ledger{States: map[int]*record.State{}, Notes: map[int][]forge.Note{}, Aside: map[int]bool{}}
 	byID := map[int]forge.Issue{}
@@ -233,11 +226,7 @@ func ReadLedger(f forge.Backlog, role string, open []forge.Issue, scope []int) (
 		if scope != nil && !slices.Contains(scope, is.ID) {
 			continue
 		}
-		if is.Title == record.ReportTitle(role) {
-			l.Report = is.ID
-			continue
-		}
-		if record.Tracking(is, role) {
+		if record.Tracking(is) {
 			continue // workline's own: nothing of the role's there (#429)
 		}
 		byID[is.ID] = is
@@ -257,9 +246,6 @@ func ReadLedger(f forge.Backlog, role string, open []forge.Issue, scope []int) (
 			l.Aside[is.ID] = true
 			l.Signs = append(l.Signs, fmt.Sprintf("#%d set aside", is.ID))
 		}
-		if err := pruneMoves(f, is, st); err != nil {
-			return nil, err
-		}
 		l.add(is.ID, st)
 		if record.Accepted(is) && (len(st.Proposed) > 0 || st.Label != "") {
 			l.Signs = append(l.Signs, fmt.Sprintf("#%d accepted", is.ID))
@@ -271,11 +257,6 @@ func ReadLedger(f forge.Backlog, role string, open []forge.Issue, scope []int) (
 			l.Signs = append(l.Signs, fmt.Sprintf("#%d answered", is.ID))
 		}
 	}
-	if l.Report != 0 {
-		if err := l.readReport(f, role, byID); err != nil {
-			return nil, err
-		}
-	}
 	var err error
 	if l.Standing, l.Undone, l.Own, err = findUndone(f, role, byID, l.Record.Done); err != nil {
 		return nil, err
@@ -283,7 +264,7 @@ func ReadLedger(f forge.Backlog, role string, open []forge.Issue, scope []int) (
 	// A split's parent closed before its parts (#393): its state is not
 	// among the open issues', yet the links it set among them are still
 	// the role's own, read from it through a part that names it.
-	for _, id := range closedParents(byID, l.Record.Done) {
+	for _, id := range closedParents(byID) {
 		if _, err := closedSplit(f, role, byID, id, l.Own); err != nil {
 			return nil, err
 		}
@@ -294,29 +275,6 @@ func ReadLedger(f forge.Backlog, role string, open []forge.Issue, scope []int) (
 	slices.Sort(l.Signs)
 	l.Signs = slices.Compact(l.Signs)
 	return l, nil
-}
-
-// pruneMoves takes off an issue's state the ready undo an earlier engine
-// kept for a move of the line — workline's own account took the label
-// off (MovedBack) —, the last one: no act a person undid, never counted
-// again; the state is written so at the role's next write.
-func pruneMoves(f forge.Backlog, is forge.Issue, st *record.State) error {
-	if record.Readied(is) || !slices.ContainsFunc(st.Undone, func(u record.Undo) bool { return u.Act == "ready" }) {
-		return nil
-	}
-	engine, err := MovedBack(f, is)
-	if err != nil || !engine {
-		return err
-	}
-	// The last one alone: kept for that move; a person's undo before it
-	// stands.
-	for i := len(st.Undone) - 1; i >= 0; i-- {
-		if st.Undone[i].Act == "ready" {
-			st.Undone = slices.Delete(st.Undone, i, i+1)
-			break
-		}
-	}
-	return nil
 }
 
 // setAside says whether a person took the role's label off an issue since
@@ -363,70 +321,6 @@ func (l *Ledger) add(id int, st *record.State) {
 	if st.Closed != "" {
 		r.Closed = append(r.Closed, Closing{Issue: id, Act: st.Closed})
 	}
-}
-
-// readReport reads the record an earlier engine kept on its report issue,
-// once: each issue's part moves to that issue's state at the end of the
-// run, and the report is closed (ADR-0038). Its ticks, its pause, its
-// measure are not read: they lived on the report alone.
-func (l *Ledger) readReport(f forge.Backlog, role string, open map[int]forge.Issue) error {
-	notes, err := f.Notes(forge.Target{Kind: "issue", ID: l.Report})
-	if err != nil {
-		return err
-	}
-	var old Record
-	for i := len(notes) - 1; i >= 0; i-- {
-		if !strings.Contains(notes[i].Body, RecordMarker(role)) {
-			continue
-		}
-		text, ok := record.YAMLBlock(notes[i].Body)
-		if !ok {
-			l.Broken = fmt.Errorf("no YAML block")
-		} else if err := yaml.Unmarshal([]byte(text), &old); err != nil {
-			l.Broken = err
-		}
-		break
-	}
-	if l.Broken != nil {
-		return nil
-	}
-	l.Signs = append(l.Signs, fmt.Sprintf("#%d, the old report, to close", l.Report))
-	r := &l.Record
-	held := func(id int) bool { // the issue's state holds a record already: the report's is older
-		st := l.States[id]
-		return st != nil && (len(st.Proposed) > 0 || len(st.Done) > 0 || len(st.Did) > 0 || len(st.Undone) > 0 || st.Closed != "")
-	}
-	for _, q := range old.Proposed {
-		if q.Issue > 0 && !held(q.Issue) && !l.Aside[q.Issue] {
-			r.Proposed = append(r.Proposed, q)
-		}
-	}
-	for _, d := range old.Done {
-		if !held(d.Issue) {
-			r.Done = append(r.Done, d)
-		}
-	}
-	for _, u := range old.Undone {
-		if !held(u.Issue) {
-			r.Undone = append(r.Undone, u)
-		}
-	}
-	for _, c := range old.Wrong { // a closing found wrong: undone, on its issue
-		if !held(c.Issue) {
-			r.Undone = append(r.Undone, record.Undo{Issue: c.Issue, Act: c.Act, Evidence: fmt.Sprintf("#%d reopened", c.Issue)})
-		}
-	}
-	for _, d := range old.Did {
-		if !held(d.Issue) {
-			r.Did = append(r.Did, d)
-		}
-	}
-	for _, c := range old.Closed {
-		if !held(c.Issue) {
-			r.Closed = append(r.Closed, c)
-		}
-	}
-	return nil
 }
 
 // stateOf is what the plan holds for one issue, in its state's fields.
@@ -476,7 +370,6 @@ func today() string { return clock.Now().UTC().Format(record.DateLayout) }
 // in its state comment, edited in place; the label workline:proposed on an
 // issue waiting on a person, off one that no longer waits, off one a
 // person accepted; 👀 on a person's comments read, and one line in reply.
-// The old report, read this run, is closed with a link to the filter.
 // Each write is idempotent: a resumed run writes the same.
 func (p *Plan) Persist(f forge.Forge, role string) error {
 	b, ok := f.(forge.Backlog)
@@ -512,7 +405,7 @@ func (p *Plan) Persist(f forge.Forge, role string) error {
 	proposed := record.ProposedLabel(f)
 	var writes []stateWrite
 	for _, id := range ids {
-		if id <= 0 || id == p.Report {
+		if id <= 0 {
 			continue
 		}
 		is, err := f.Issue(id)
@@ -555,9 +448,8 @@ func (p *Plan) Persist(f forge.Forge, role string) error {
 			st.Silent = why
 		} else if waits := strings.HasPrefix(st.Silent, record.NoTestSilent) && record.NoTestStands(*is, comments, role); is.Closed || p.decidedOn(id) || p.Answers[id] != nil ||
 			// Left for a person after "no test possible": said until it
-			// is answered (#815). A hold for scenarios no test could
-			// name, of an older engine, is no more.
-			len(record.MissingSections(*is, st)) == 0 && !waits || record.HeldForScenarios(st.Silent) {
+			// is answered (#815).
+			len(record.MissingSections(*is, st)) == 0 && !waits {
 			// Acted on, answered, or complete since: nothing left unsaid.
 			st.Silent = ""
 		}
@@ -687,21 +579,6 @@ func (p *Plan) Persist(f forge.Forge, role string) error {
 			continue
 		}
 		if err := f.Comment(forge.Target{Kind: "issue", ID: id}, record.Inert(p.reply(id, a)), forge.Marker(role+"/reply="+a.Notes[len(a.Notes)-1])); err != nil {
-			return err
-		}
-	}
-	if p.Report != 0 && p.Moved {
-		where := forge.LabelFilter(f, proposed)
-		if where == "" {
-			where = "the issues bearing the label `" + proposed + "`"
-		} else {
-			where = fmt.Sprintf("[the issues bearing `%s`](%s)", proposed, where)
-		}
-		say := fmt.Sprintf("The %s keeps no report any more: what it proposes is on each issue, under its one comment there, and what waits on you is %s. Each night's summary is in the CI job's summary. What this report recorded moved to each issue.", strings.ReplaceAll(role, "-", " "), where)
-		if err := f.Comment(forge.Target{Kind: "issue", ID: p.Report}, say, forge.Marker(role+"/moved")); err != nil {
-			return err
-		}
-		if err := b.Close(p.Report, 0); err != nil {
 			return err
 		}
 	}

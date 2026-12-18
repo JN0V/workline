@@ -166,7 +166,7 @@ func stateOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, 
 
 // stepOf is stateOf, the backstop not checked.
 func stepOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, open *[]forge.Issue, x *scopeIndex, t *tally) (*stateStep, *StateWrite, error) {
-	if record.Tracking(is, "") {
+	if record.Tracking(is) {
 		return nil, nil, nil // workline's own issue, its body the engine's: never a step of the line
 	}
 	where := fmt.Sprintf("#%d", is.ID)

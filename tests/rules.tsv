@@ -104,7 +104,6 @@ bug-tests-unread	product-owner	roles/product-owner/code/acts/split.go
 close-beside-refine	product-owner	roles/product-owner/code/acts/decide.go
 close-reason	product-owner	roles/product-owner/code/acts/decide.go
 left-for-later	product-owner	roles/product-owner/code/acts/decide.go
-description-kept	product-owner	roles/product-owner/code/acts/decide.go
 developing	product-owner	roles/product-owner/code/acts/refine.go
 done	product-owner	roles/product-owner/code/acts/decide.go
 done-as-accepted	product-owner	roles/product-owner/code/acts/decide.go
@@ -153,10 +152,8 @@ priority-same	product-owner	roles/product-owner/code/acts/decide.go
 proposed	product-owner	roles/product-owner/code/acts/decide.go
 question-left-out	product-owner	roles/product-owner/code/acts/decide.go
 ready-looks-done	product-owner	roles/product-owner/code/acts/decide.go
-record-broken	product-owner	roles/product-owner/code/acts/decide.go
 rename-title	product-owner	roles/product-owner/code/acts/split.go
 repeated	product-owner	roles/product-owner/code/acts/decide.go
-report-closed	product-owner	roles/product-owner/code/acts/decide.go
 reporter-bot	product-owner	roles/product-owner/code/acts/decide.go
 reporter-outside	product-owner	roles/product-owner/code/acts/decide.go
 scope-line-dropped	product-owner	roles/product-owner/code/acts/refine.go

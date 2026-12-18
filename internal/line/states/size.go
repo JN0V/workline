@@ -200,7 +200,7 @@ func Size(o SizeOptions) (*runner.Result, *Sizes) {
 	}
 	var open []forge.Issue
 	for _, is := range openIssues {
-		if _, ok := cfg.StateOf(is.Labels); ok && !record.Tracking(is, "") {
+		if _, ok := cfg.StateOf(is.Labels); ok && !record.Tracking(is) {
 			open = append(open, is)
 		}
 	}
@@ -370,7 +370,7 @@ func doneRecords(page func(int) ([]forge.Issue, bool, error), recordOf func(forg
 			if touched >= sizeWindow {
 				break
 			}
-			if record.Tracking(is, "") || is.Reason == "not_planned" || is.Reason == "duplicate" {
+			if record.Tracking(is) || is.Reason == "not_planned" || is.Reason == "duplicate" {
 				continue
 			}
 			rec, had, err := recordOf(is)

@@ -494,3 +494,15 @@ evidence), it is gone
   above ([#3102](https://github.com/JN0V/workline/issues/3102)): an issue
   read under an older way of reading is read when it changes, as any
   other; a state's `rules` still reads, no longer set nor acted on.
+
+## Amendment (2026-12-18): no reader for records before v0.75
+
+- **Gone** ([#3104](https://github.com/JN0V/workline/issues/3104)): the
+  first run after a report issue, above: an open issue titled `Backlog —
+  product owner` is read as any other, its record not moved, the issue
+  not closed by the role; the state's `plain` and a kept proposal's
+  `description`, written before v0.42.0: a state holding one does not
+  read, said each run (`state-broken`) until a person mends its comment;
+  an older engine's hold for scenarios, cleared; a proposal recorded
+  without its act, read again; an `undone: ready` kept for a move of
+  the line, taken off: one left counts as a person's undo.

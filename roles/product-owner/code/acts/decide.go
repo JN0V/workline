@@ -83,18 +83,6 @@ func PathsIn(repo, text string) []string {
 // the other numbers (ReadConfig), from YAML or JSON.
 const MovedPercent = 20
 
-// BacklogSize is the open issues, an earlier engine's report left out:
-// what the moved share counts against.
-func BacklogSize(open []forge.Issue, report int) int {
-	n := 0
-	for _, is := range open {
-		if is.ID != report {
-			n++
-		}
-	}
-	return n
-}
-
 // LaterSaid tells the agent, reading an issue again, the acts it left on
 // it for a later run and why (Proposal.Later): to weigh them anew; ""
 // when there are none.
@@ -161,14 +149,9 @@ func Decide(f forge.Backlog, repo, role string, cfg record.Config, closes map[in
 	}
 	done := map[string]int{}
 	moved := map[int]bool{} // the issues moved in this run
-	backlogSize := 0
-	for id := range p.open {
-		if id != p.Report {
-			backlogSize++
-		}
-	}
 	// The moves a run makes before the role weighs which matter most: an
 	// indicator its task gave it (weighSays), never a cut.
+	backlogSize := len(p.open)
 	movedMax := max(1, (backlogSize*movedPercent+99)/100)
 	var indexes []int
 	for i := range closes {
@@ -725,10 +708,6 @@ func (p *Plan) summary(role string) {
 		p.Findings = append(p.Findings, verdict.Finding{Rule: "set-aside", Level: "info", Where: fmt.Sprintf("#%d", id),
 			Message: p.ledger.States[id].LabelOr() + " taken off without a yes: nothing more is proposed until it changes or someone comments"})
 	}
-	if p.Report != 0 && p.Moved {
-		p.Findings = append(p.Findings, verdict.Finding{Rule: "report-closed", Level: "info", Where: fmt.Sprintf("#%d", p.Report),
-			Message: "the old report's record moved to each issue's state; the report is closed: what waits on a person bears " + record.LabelProposed + " (GitLab: workline::proposed)"})
-	}
 }
 
 // silentMax bounds the agent's note said on an issue, in characters: its
@@ -843,7 +822,7 @@ func (p *Plan) keepProposed() {
 			settled = true // a person's yes, done or said why not
 		case record.Accepted(p.issues[q.Issue]):
 			settled = true // a yes to the issue: its proposals are done, or left
-		case (q.Capped || q.Undrafted()) && slices.Contains(p.read, q.Issue):
+		case q.Capped && slices.Contains(p.read, q.Issue):
 			settled = true // read again: the agent decided it anew, or not at all
 		}
 		if !settled && !decided[key] {
@@ -864,11 +843,10 @@ func (p *Plan) keepProposed() {
 	p.Record.Proposed = kept
 }
 
-// readRecord reads what the role holds from each open issue's state, and
-// an earlier engine's report the first time; it looks for wrong closings
-// — an issue the role closed, open again — and the acts a person undid:
-// each proposed on its issue from then on, and a kind undone too often
-// proposed everywhere (ADR-0038, amended).
+// readRecord reads what the role holds from each open issue's state; it
+// looks for wrong closings — an issue the role closed, open again — and
+// the acts a person undid: each proposed on its issue from then on, and a
+// kind undone too often proposed everywhere (ADR-0038, amended).
 func (p *Plan) readRecord(f forge.Backlog, role string) error {
 	open, err := f.Issues()
 	if err != nil {
@@ -899,21 +877,10 @@ func (p *Plan) readRecord(f forge.Backlog, role string) error {
 			p.Elsewhere++
 		}
 	}
-	p.Report = p.ledger.Report
 	p.Visit = slices.Sorted(maps.Keys(p.ledger.States))
 	p.SetAside = map[int]bool{}
 	for id := range p.ledger.Aside {
 		p.SetAside[id] = true
-	}
-	if p.Report != 0 {
-		if err := p.ledger.Broken; err != nil {
-			// What the old report recorded cannot be read: it stays open,
-			// for a person; nothing of it moves.
-			p.Findings = append(p.Findings, verdict.Finding{Rule: "record-broken", Level: "warn", Where: fmt.Sprintf("#%d", p.Report),
-				Message: "the old report's record does not read (" + err.Error() + "): it is left open, nothing of it moved to the issues"})
-		} else {
-			p.Moved = true
-		}
 	}
 	p.Record = p.ledger.Record
 	p.Record.Proposed = slices.Clone(p.ledger.Record.Proposed)
@@ -971,7 +938,7 @@ func (p *Plan) check(f forge.Backlog, repo, role string, c *record.Proposal) (ru
 		p.seen[key] = true
 		return "", ""
 	}
-	if is, ok := p.issues[c.Issue]; ok && c.Issue != p.Report && record.Tracking(is, role) {
+	if is, ok := p.issues[c.Issue]; ok && record.Tracking(is) {
 		// The weekly sample, a role's issue kept in place: workline's own
 		// work, never the backlog's (#429).
 		return "workline-issue", fmt.Sprintf("#%d is one workline keeps for its own work: nothing is done nor proposed on it", c.Issue)
@@ -1005,7 +972,7 @@ func (p *Plan) check(f forge.Backlog, repo, role string, c *record.Proposal) (ru
 	if c.Do == "unready" {
 		is, ok := p.issues[c.Issue]
 		switch {
-		case !ok || c.Issue == p.Report:
+		case !ok:
 			return "no-state", fmt.Sprintf("#%d is not an open issue", c.Issue)
 		case !record.Readied(is):
 			return "unready-not-ready", fmt.Sprintf("#%d is not %s: nothing to move back", c.Issue, record.LabelReady)
@@ -1423,14 +1390,8 @@ func checkSources(repo string, c record.Proposal) (rule, why string) {
 // Need it drafts (ADR-0039, amended): a role's text no person edited
 // (RolesTop), never on an outsider's issue proposed in a comment. A
 // proposal a person said yes to is done as they read it: taken only if it
-// said so, and the text still the role's. A description given apart, as
-// an earlier engine asked, is left out, said.
+// said so, and the text still the role's.
 func (p *Plan) plain(is forge.Issue, st *record.State, c *record.Proposal) {
-	if strings.TrimSpace(c.Description) != "" {
-		c.Description = ""
-		p.Findings = append(p.Findings, verdict.Finding{Rule: "description-kept", Level: "info", Where: c.Where(),
-			Message: fmt.Sprintf("its description is left as it is: a role's text on top is taken into the %s it drafts, never rewritten apart", worktext.Name(worktext.Need))})
-	}
 	said := c.Lift
 	c.Lift = false
 	if strings.TrimSpace(c.Need) != "" && !c.ToReporter {

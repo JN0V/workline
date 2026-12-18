@@ -30,7 +30,7 @@ run: {role: product-owner, event: schedule, ai: fake:refine-answers-top-finding}
 expect:
   findings:
     - {rule: done, where: "#9", message: "Refined #9: Need (draft, from the text on top), Scope."}
-  no-findings: [{rule: nothing-to-refine}, {rule: description-kept}]
+  no-findings: [{rule: nothing-to-refine}]
   forge:
     issues:
       - id: 9

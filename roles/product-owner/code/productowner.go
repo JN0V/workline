@@ -194,8 +194,7 @@ func Pre(runDir, repo string) int {
 	var answered, again, never, catchUp, changed, rest []due
 	heard := map[int]forge.Note{} // a person's comment on an issue with no proposal waiting: the last
 	// What the role holds, read from each open issue's state (ADR-0038):
-	// its proposals, its acts a person may undo, the old report's record
-	// the first time.
+	// its proposals, its acts a person may undo.
 	ledger, err := acts.ReadLedger(b, role, open, scope)
 	if errors.Is(err, forge.ErrUnreachable) {
 		fmt.Fprintln(os.Stderr, err)
@@ -215,9 +214,9 @@ func Pre(runDir, repo string) int {
 		return fail(err)
 	}
 	next := acts.NextMilestone(repo, milestones) // where an issue that slipped goes
-	var capped []int                             // an act proposed only for the cap, or recorded without its act: read again
+	var capped []int                             // an act proposed only for the cap: read again
 	for _, q := range ledger.Record.Proposed {
-		if (q.Capped || q.Undrafted()) && q.Issue > 0 {
+		if q.Capped && q.Issue > 0 {
 			capped = append(capped, q.Issue)
 		}
 	}
@@ -268,9 +267,9 @@ func Pre(runDir, repo string) int {
 	var waits []acts.Wait                                    // the issues waiting on a person, for the summary (ADR-0031)
 	var kindless []forge.Issue                               // read before, no kind label: their kind read alone (#878)
 	for _, is := range open {
-		if record.Tracking(is, role) || !inScope(is) || record.Parked(is) {
-			// Its old report, the weekly sample, a role's issue kept in
-			// place: workline's own, never read as the backlog's (#429).
+		if record.Tracking(is) || !inScope(is) || record.Parked(is) {
+			// The weekly sample, a role's issue kept in place:
+			// workline's own, never read as the backlog's (#429).
 			// Out of an event's scope: its comments unread (#804).
 			continue
 		}
@@ -542,7 +541,7 @@ func Pre(runDir, repo string) int {
 		fresh := record.Unheard(st, notes, is)
 		aside := ledger.Aside[is.ID] || acts.StillAside(st, is, notes)
 		d := due{is, st, comments, notes}
-		if scope == nil && os.Getenv("WORKLINE_EVENT") != "issue" && !aside && is.ID != ledger.Report && unkinded(is, st) {
+		if scope == nil && os.Getenv("WORKLINE_EVENT") != "issue" && !aside && unkinded(is, st) {
 			kindless = append(kindless, is) // for the kind's light read (#878)
 		}
 		// Questions time out, as lazy consensus (ADR-0060): one unanswered
@@ -666,13 +665,13 @@ func Pre(runDir, repo string) int {
 	}
 	// What the order holds back (ADR-0028), with no agent: the first ready
 	// issue offered, those waiting on an open one, the cycles.
-	report, isOpen := ledger.Report, map[int]bool{}
+	isOpen := map[int]bool{}
 	for _, is := range open {
 		isOpen[is.ID] = true
 	}
 	// An issue carrying the untestable label is held like a parked one.
 	held := record.Hold(open, cfg.Untestable)
-	bl := acts.ReadBacklog(held, report)
+	bl := acts.ReadBacklog(held)
 	for _, c := range bl.Cycles {
 		findings = append(findings, verdict.Finding{Rule: "dependency-cycle", Level: "warn", Where: fmt.Sprintf("#%d", c[0]),
 			Message: acts.CycleText(c) + ": a cycle, reported and never followed; none of them is offered first until a person takes a link off"})
@@ -682,7 +681,7 @@ func Pre(runDir, repo string) int {
 			Message: fmt.Sprintf("waits on %s, open: ordered after it, never offered first", issueRefs(bl.Waiting[id]))})
 	}
 	first := map[int]bool{}
-	ready := acts.Next(held, report, len(held))
+	ready := acts.Next(held, len(held))
 	for _, is := range ready[:min(cfg.NextListed, len(ready))] {
 		first[is.ID] = true
 		findings = append(findings, verdict.Finding{Rule: "next-ready", Level: "info", Where: fmt.Sprintf("#%d", is.ID),
@@ -697,7 +696,7 @@ func Pre(runDir, repo string) int {
 	if scale.Used.Detected {
 		// The ready issues missing a value, counted; the role's values
 		// stuck on one level, said (ADR-0040).
-		findings = append(findings, unestimated(held, report, isOpen)...)
+		findings = append(findings, unestimated(held, isOpen)...)
 		findings = append(findings, stuck(ledger.States, isOpen)...)
 		if scale.Used.Priority.Hidden() || scale.Used.Effort.Hidden() {
 			findings = append(findings, verdict.Finding{Rule: "values-hidden", Level: "info",
@@ -713,7 +712,7 @@ func Pre(runDir, repo string) int {
 			Message: "the forge does not say " + what + ": not said stuck, whatever it waits"})
 	}
 	for idx, is := range open {
-		if is.ID == report || !inScope(is) {
+		if !inScope(is) {
 			continue // out of an event's scope: when it got ready, unread (#804)
 		}
 		if notes, ok := notesOf[is.ID]; ok {
@@ -746,7 +745,7 @@ func Pre(runDir, repo string) int {
 	}
 	// What is stuck, for the job's summary (ADR-0031, ADR-0038): each
 	// issue waiting on a person past stuck-days, an announcement due.
-	board := acts.MakeBoard(held, report, waits, ledger.Record.Proposed, cfg, now)
+	board := acts.MakeBoard(held, waits, ledger.Record.Proposed, cfg, now)
 	for _, w := range board.Stuck {
 		findings = append(findings, verdict.Finding{Rule: "stuck", Level: "info", Where: fmt.Sprintf("#%d", w.Issue), Message: board.StuckLine(w)})
 	}
@@ -760,7 +759,7 @@ func Pre(runDir, repo string) int {
 	front := map[int]string{}
 	if cfg.ChangedNeeds {
 		var unread []verdict.Finding
-		found, front, rebase, unread = changesFound(repo, open, report, slices.Concat(answered, again, never, catchUp, changed, rest), cfg.Archived)
+		found, front, rebase, unread = changesFound(repo, open, slices.Concat(answered, again, never, catchUp, changed, rest), cfg.Archived)
 		findings = append(findings, unread...)
 	}
 	var ahead []due
@@ -1026,7 +1025,7 @@ func Pre(runDir, repo string) int {
 		if said == "" {
 			said = releases(repo, b)
 		}
-		intro := fmt.Sprintf("The run is on commit %s. %d open issues to read against the code.\n\n%s\n%s", commit, len(t.ids), said, modes(cfg, ledger.Demoted(cfg.UndoneWeighAt), acts.BacklogSize(open, ledger.Report), ledger.Waiting(open))+estimates(cfg))
+		intro := fmt.Sprintf("The run is on commit %s. %d open issues to read against the code.\n\n%s\n%s", commit, len(t.ids), said, modes(cfg, ledger.Demoted(cfg.UndoneWeighAt), len(open), ledger.Waiting(open))+estimates(cfg))
 		if pages := forge.FilePages(f); pages != "" {
 			// What it writes cites a decision or a doc as a link a reader
 			// follows (AGENTS.md, "Writing user docs").
@@ -1542,7 +1541,7 @@ func writeIssue(b *strings.Builder, role string, rounds int, is forge.Issue, st 
 		fmt.Fprintf(b, "Waits on: %s — ordered after the open ones; a depend only adds what is missing; an undepend only takes off a link set by the role\n", strings.Join(said, ", "))
 	}
 	fmt.Fprintf(b, "Sections: %s\n", sections(is, st))
-	if st.Silent != "" && !strings.HasPrefix(st.Silent, record.NoTestSilent) && !record.HeldForScenarios(st.Silent) {
+	if st.Silent != "" && !strings.HasPrefix(st.Silent, record.NoTestSilent) {
 		// Read before and left unrefined (#951): refined now, from its
 		// text and the code given, or asked — never left so again.
 		fmt.Fprintf(b, "Left unrefined when last read: %s. Read it as it is now: refine it from its text and the code — or the repository's folders —, propose a correction, or ask its reporter what only they can say. Nothing to add is an answer too: say why in a `note`, which is posted on the issue for its reporter.\n", strings.TrimSuffix(st.Silent, "."))
@@ -1771,10 +1770,10 @@ func placed(is forge.Issue) string {
 // unestimated counts the ready issues offered that miss a priority or an
 // effort, as Next says them (ADR-0040): "3 of 9 ready issues have no
 // priority: they follow their number".
-func unestimated(open []forge.Issue, report int, isOpen map[int]bool) []verdict.Finding {
+func unestimated(open []forge.Issue, isOpen map[int]bool) []verdict.Finding {
 	ready, noPriority, noEffort := 0, 0, 0
 	for _, is := range open {
-		if is.ID == report || !record.Offered(is, isOpen) {
+		if !record.Offered(is, isOpen) {
 			continue
 		}
 		ready++
@@ -2443,9 +2442,7 @@ func preImport(runDir, repo, role string, b forge.Backlog, open []forge.Issue) i
 	fmt.Fprintf(&t, "Import: lines %d to %d of `%s`, of %d. Each item still to do becomes an issue.\n\n", from, to, file, len(lines))
 	var titles []string
 	for _, is := range open {
-		if is.Title != record.ReportTitle(role) {
-			titles = append(titles, fmt.Sprintf("- #%d %s", is.ID, is.Title))
-		}
+		titles = append(titles, fmt.Sprintf("- #%d %s", is.ID, is.Title))
 	}
 	if len(titles) > 0 {
 		fmt.Fprintf(&t, "# The open issues, titles only\n\nAn item one of them already holds is not opened again.\n\n%s\n\n", strings.Join(titles, "\n"))

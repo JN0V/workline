@@ -25,7 +25,6 @@ wrote:
     Need: sha256:need
 answered: sha256:answered
 revised: [Need, Validation]
-plain: sha256:plain
 deleted: [Example]
 proposed:
     - act: close-duplicate

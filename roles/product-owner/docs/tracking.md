@@ -44,8 +44,7 @@ Each act done alone a person may undo is kept in its issue's state:
 - never a move of the line: a ready that workline's own account took
   off, as the forge's label events say — the developer blocking the
   issue — is no ready undone, nor one swapped for the developer's
-  claim, whoever took it off; one an older engine kept so is taken off
-  the state
+  claim, whoever took it off
   ([ADR-0059](../../../docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md));
 - undone `undone-weigh-at` (3) times across the open issues: said
   (`undone-past`), and the role weighs each act of that kind, asking a

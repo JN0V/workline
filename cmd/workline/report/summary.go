@@ -229,7 +229,7 @@ var groups = []group{
 
 // plain are a backlog's findings on no one issue, said without their
 // rule's name: the message says it all.
-var plain = []string{"proposals-waiting", "undone-past", "next-more", "setting-gone", "plan-unread", "report-closed", "values-where", "level-unknown", "next-unestimated", "estimates-stuck", "values-hidden"}
+var plain = []string{"proposals-waiting", "undone-past", "next-more", "setting-gone", "plan-unread", "values-where", "level-unknown", "next-unestimated", "estimates-stuck", "values-hidden"}
 
 // heldBack are the reasons the engine did not do, or only proposed, an act
 // the product owner's agent wrote (roles/product-owner/code/acts): said in

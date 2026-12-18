@@ -49,7 +49,7 @@ An issue that cannot start before another is done names it (ADR-0028):
   marked line in a body (`Ledger.OwnBlockers`). A parent closed first
   keeps its state read (#393): found through a child that waits and
   names it — the marker it was opened with, or its first line `Part of
-  #9.` —, or an old report that recorded its split; read while a child
+  #9.` —; read while a child
   that waits is open, kept watched when it does not read, let go once the
   forge no longer gives the parent. The task marks them "set by the role".
 

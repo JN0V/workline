@@ -1,5 +1,5 @@
 case: product-owner/description-revised-for-a-comment
-about: "A text on top the role rewrote in plain words, under an earlier engine, is its own until a person edits it (ADR-0039, amended): when a person of the project comments on what it proposed, the agent is told its Need draft and that text are among what it may rewrite, and the new Need is written, the text taken from the top; with no comment, the Need it drafted is kept and nothing is written."
+about: "A text on top the role wrote is its own until a person edits it (ADR-0039, amended): when a person of the project comments on what it proposed, the agent is told its Need draft and that text are among what it may rewrite, and the new Need is written, the text taken from the top; with no comment, the Need it drafted is kept and nothing is written."
 given:
   config:
     roles:
@@ -14,14 +14,14 @@ given:
         labels: [needs-triage, workline:proposed]
         body: "Exporting a CSV file drops its last row.\n\nFound by the reviewer role while reviewing abc1234, outside that change.\n\n<!-- workline:opened-by=reviewer -->\n\n<!-- workline:issue=src/export/csv.go#00000000 -->\n\n## Need\n\n<!-- workline:draft -->\n\nCSV rows are lost."
         comments:
-          - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nplain: 8caaa932b175\nlabel: workline:proposed\nheard: 0\n```\n\n<!-- workline:sticky=product-owner/state -->"
+          - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nwrote:\n    Description: 8caaa932b175\nlabel: workline:proposed\nheard: 0\n```\n\n<!-- workline:sticky=product-owner/state -->"
           - {body: "Say which export: the daily one.", author: bob, insider: true}
       - id: 10
         title: "WriteRows again"
         author: "github-actions[bot]"
         labels: [needs-triage]
         body: "Exporting a CSV file drops its last row.\n\nFound by the reviewer role while reviewing abc1234, outside that change.\n\n<!-- workline:opened-by=reviewer -->\n\n<!-- workline:issue=src/export/csv.go#11111111 -->\n\n## Need\n\n<!-- workline:draft -->\n\nCSV rows are lost."
-        comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\nplain: 8caaa932b175\n```\n\n<!-- workline:sticky=product-owner/state -->"]
+        comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\nwrote:\n    Description: 8caaa932b175\n```\n\n<!-- workline:sticky=product-owner/state -->"]
 run: {role: product-owner, event: schedule, ai: fake:revise-description}
 expect:
   findings:

@@ -38,8 +38,6 @@ across the issues, `proposals-weigh-at` is read from the labels;
 - **Parked**: an open issue labelled `workline:parked` is not read nor
   offered next, until a person takes the label off
   ([#1752](https://github.com/JN0V/workline/issues/1752)).
-- **The first run after a report issue**: its record moves to each
-  issue's state, and the report is closed with a link to the filter.
 
 ## 2. What the agent is given
 

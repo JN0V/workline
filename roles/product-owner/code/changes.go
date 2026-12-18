@@ -30,18 +30,12 @@ type due struct {
 // unread are the imported issues whose lines git could not follow, said
 // in the run's findings, never read as unchanged. A file archived — no
 // longer a source, as the setting says — flags nothing.
-func changesFound(repo string, open []forge.Issue, report int, all []due, archived []string) (found []acts.Change, front map[int]string, rebase []due, unread []verdict.Finding) {
+func changesFound(repo string, open []forge.Issue, all []due, archived []string) (found []acts.Change, front map[int]string, rebase []due, unread []verdict.Finding) {
 	front = map[int]string{}
 	slices.SortFunc(all, func(a, b due) int { return a.is.ID - b.is.ID })
 	sources := map[int][]string{}
 	for _, d := range all {
 		sources[d.is.ID] = d.st.Sources
-	}
-	var others []forge.Issue
-	for _, is := range open {
-		if is.ID != report {
-			others = append(others, is)
-		}
 	}
 	for _, d := range all {
 		what := acts.Rewritten(d.st, d.is.Body)
@@ -53,7 +47,7 @@ func changesFound(repo string, open []forge.Issue, report int, all []due, archiv
 				was = append(was, "## "+name+"\n\n"+d.st.KeptText(name))
 				is = append(is, "## "+name+"\n\n"+acts.BasisText(d.is.Body, name))
 			}
-			c := acts.Change{Issue: d.is.ID, What: what, Touch: acts.Touched(d.is.ID, others, sources, worktext.Has(what, worktext.Scope)),
+			c := acts.Change{Issue: d.is.ID, What: what, Touch: acts.Touched(d.is.ID, open, sources, worktext.Has(what, worktext.Scope)),
 				Was: strings.Join(was, "\n\n"), Now: strings.Join(is, "\n\n")}
 			if len(c.Touch) == 0 {
 				break // nothing built on it: its sections kept, nothing flagged
