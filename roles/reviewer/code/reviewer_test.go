@@ -210,15 +210,6 @@ func TestRecord(t *testing.T) {
 	if got := failed.owing([]string{"edge-cases", "tests"}, []string{"tests"}); !slices.Equal(got, []string{"diff-alone", "tests"}) {
 		t.Errorf("owing = %v, want diff-alone, tests", got)
 	}
-	// A record an engine of the lenses wrote, naming those that left
-	// commits past commits-per-push (#591) after failed=, still reads; it
-	// is written back without them.
-	old := "<!-- workline:record reviewed= runs=2 read=all failed=tests left-by=claims,diff-alone -->"
-	if back := read(old); !slices.Equal(back.Failed, []string{"tests"}) || !back.ReadAll || back.Runs != 2 {
-		t.Errorf("a record naming the lenses that left commits read back: %+v from %s", back, old)
-	} else if again := back.String(); strings.Contains(again, "left-by") {
-		t.Errorf("written back, it still names lenses that left commits: %s", again)
-	}
 	// The findings that block (#326) read back whole, whatever they hold:
 	// nothing in them ends the comment hiding them, a run added keeps them.
 	blocked := Record{Reviewed: []string{"aa"}, Runs: 1, Blocks: []Block{{Lens: "correctness", At: "aa", Where: "a.go:3",

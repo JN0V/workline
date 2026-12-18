@@ -72,8 +72,6 @@ func (a *applier) openIssue(title, body string, m map[string]any) error {
 				Message: fmt.Sprintf("%q: the line it quotes is not found in %s; keyed by its title, a duplicate on that line not seen", title, path)})
 		}
 	}
-	// The form a role's key had before every role shared one: its name first.
-	op.Also = []string{"issue=" + a.role + "/" + strings.TrimPrefix(op.Key, "issue=")}
 	outcome, id, err := o.Open(op)
 	if err != nil {
 		return err

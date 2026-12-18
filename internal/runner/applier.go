@@ -16,10 +16,6 @@ import (
 	"github.com/JN0V/workline/internal/runner/contract"
 )
 
-// renamedIssues are the issues workline keeps whose title changed, by the
-// new title: the documentalist's tracking issue (docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md).
-var renamedIssues = map[string]string{"Docs due later": "Docs due at the next release"}
-
 // applier carries out intentions. This version knows the local ones.
 type applier struct {
 	repo, runDir string
@@ -235,20 +231,8 @@ func (a *applier) apply(in intent.Intention) error {
 				return err
 			}
 			only, _ := m["update-only"].(bool)
-			if _, err := a.forge.KeepIssue(title, body+fmt.Sprintf("\n\nKept up to date by the %s role.", a.role), !only); err != nil {
-				return err
-			}
-			// The one issue workline renamed (docs/adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md): kept under its new
-			// title, the old one, still open, says so and is closed. Only
-			// this title, known here, never one an answer names.
-			if was := renamedIssues[title]; was != "" {
-				id, err := a.forge.KeepIssue(was, fmt.Sprintf("Renamed: the %s role keeps this list in the issue %q now.", a.role, title), false)
-				if b, ok := a.forge.(forge.Backlog); err == nil && ok && id != 0 {
-					err = b.Close(id, 0)
-				}
-				return err
-			}
-			return nil
+			_, err := a.forge.KeepIssue(title, body+fmt.Sprintf("\n\nKept up to date by the %s role.", a.role), !only)
+			return err
 		}
 		if err := a.needForge("issue"); err != nil {
 			return err

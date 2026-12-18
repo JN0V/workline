@@ -534,10 +534,10 @@ workline:merge:
   environment: *environment
   variables: {GIT_DEPTH: 0}         # the whole history, as .workline
   rules:
-    # An older schedule of the docs (WORKLINE_TASK=release-docs) runs
-    # no gardening: delete it (docs/ci-gitlab.md).
-    - if: $CI_PIPELINE_SOURCE == "schedule" && $WORKLINE_TASK != "sample" && $WORKLINE_TASK != "release-docs" && $WORKLINE_TASK != "reconcile"
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $WORKLINE_TASK != "sample" && $WORKLINE_TASK != "reconcile"
   before_script:                    # one shell with the script: a job without the bot's token stops here
+    # A schedule whose WORKLINE_TASK no job knows fails here, rather than garden a second time.
+    - 'if [ -n "$WORKLINE_TASK" ]; then echo "ERROR: this schedule sets WORKLINE_TASK=$WORKLINE_TASK, which no job of the template runs: fix or delete it (https://github.com/JN0V/workline/blob/v0.109.0/docs/ci-gitlab.md#3-gardening)"; exit 1; fi'  # x-release-please-version
     - *bot-token
     - *trust
     - workline version
@@ -567,7 +567,7 @@ workline:garden:apply:
   stage: deploy
   needs: [workline:garden:propose]
   rules:                            # also when the propose job failed: what passed before a step blocked is applied
-    - if: $CI_PIPELINE_SOURCE == "schedule" && $WORKLINE_TASK != "sample" && $WORKLINE_TASK != "release-docs" && $WORKLINE_TASK != "reconcile"
+    - if: $CI_PIPELINE_SOURCE == "schedule" && $WORKLINE_TASK != "sample" && $WORKLINE_TASK != "reconcile"
       when: always
   script:
     - *bot

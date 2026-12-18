@@ -47,13 +47,11 @@ func IsAnswered(body string) bool { return strings.Contains(body, AnswerMark) }
 // ObjectionWord opens an objection's first comment.
 const ObjectionWord = "workline:objection"
 
-// The tester's own comments in a thread carry AnswerMark, a person's turn
-// PersonMark, an objection it could not read UnreadMark (the builder's
-// turn, not an answer counted): workline's own account may write for
-// other roles too.
+// The tester's own comments in a thread carry AnswerMark, an objection
+// it could not read UnreadMark (the builder's turn, not an answer
+// counted): workline's own account may write for other roles too.
 var (
 	AnswerMark = forge.Marker("tester-answer")
-	PersonMark = forge.Marker("tester-person-decides") // before ADR-0059: read, never written
 	// SettleMark: past the tester's answers, the product owner settles
 	// (ADR-0059, decision 6); BlockedMark: past it, the issue Blocked.
 	SettleMark  = forge.Marker("tester-product-owner-settles")
@@ -101,7 +99,7 @@ func LeftOpen(t forge.Thread) bool {
 		return false
 	}
 	body := t.Comments[len(t.Comments)-1].Body
-	if !IsAnswered(body) || slices.ContainsFunc([]string{SettleMark, PersonMark, BlockedMark, UnreadMark}, func(m string) bool { return strings.Contains(body, m) }) {
+	if !IsAnswered(body) || slices.ContainsFunc([]string{SettleMark, BlockedMark, UnreadMark}, func(m string) bool { return strings.Contains(body, m) }) {
 		return false
 	}
 	if strings.HasPrefix(strings.TrimSpace(body), RefusedWord) {
@@ -128,7 +126,7 @@ func CallMarker(thread string) string { return forge.Marker("sticky=tester/" + C
 const Silence = 24 * time.Hour
 
 // testersMarks are the marks of the tester's own comments in a thread.
-var testersMarks = []string{AnswerMark, UnreadMark, SettleMark, PersonMark, BlockedMark}
+var testersMarks = []string{AnswerMark, UnreadMark, SettleMark, BlockedMark}
 
 // IsTesters says whether a comment in an objection's thread is the
 // tester's word: an answer, a form asked again, a settle, a block.

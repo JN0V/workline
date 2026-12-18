@@ -1,12 +1,11 @@
 case: product-owner/ready-too-big-waits-for-its-spec-review
 about: >
   #2551 under reading in parts: a bug whose spec review was once not
-  asked, over the reviewer's budget, its record marking that body
-  `over=`. The product owner readies it `too-big: true` with a proof
-  kind, the tester having found no test possible. The mark holds
-  nothing, and lets nothing pass: the ready waits, as any ready does,
-  for the reviewer to read the spec as it is now; the bug stays in
-  refine.
+  asked, over the reviewer's budget, its record holding no body read.
+  The product owner readies it `too-big: true` with a proof kind, the
+  tester having found no test possible. The record holds nothing,
+  and lets nothing pass: the ready waits, as any ready does, for the
+  reviewer to read the spec as it is now; the bug stays in refine.
 given:
   repo: tested
   config:
@@ -21,7 +20,7 @@ given:
         body: "## Need\n\nI multiply and divide, and the totals are wrong.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n- **Six by three:** Given the library, When I divide 6 by 3, Then I get 2.\n\n---\n\n## Verification\n\nA shell test a scenario.\n\n## Scope\n\n- `lib.sh`: `mul` and `div` beside `add`.\n"
         comments:
           - "```yaml\nsources: [lib.sh]\nconfirmed: 5fb03df\njudged: 5fb03df\n```\n\n<!-- workline:sticky=product-owner/state -->"
-          - "**workline reviewer**, its spec: over budget, not read.\n\n<!-- workline:spec-review body= round=1 open=1 in=Scope over=cb96918842b5 -->\n\n<!-- workline:sticky=reviewer/spec -->"
+          - "**workline reviewer**, its spec: over budget, not read.\n\n<!-- workline:spec-review body= round=1 open=1 in=Scope -->\n\n<!-- workline:sticky=reviewer/spec -->"
           - "**The tester** finds no test possible for this issue.\n\n<!-- workline:tester-proof {\"kind\":\"none\",\"reason\":\"the library's tests already run mul and div.\"} -->\n<!-- workline:sticky=tester/issue -->"
 run: {role: product-owner, event: schedule, ai: fake:ready-too-big-with-a-proof}
 expect:

@@ -34,7 +34,6 @@ const (
 type Opening struct {
 	Role    string   // the role that found it, named in the issue
 	Key     string   // the marker's key: issue=<subject>, or import=<a file's text>
-	Also    []string // older keys the same subject was opened under
 	Title   string
 	Body    string
 	From    string   // where it was opened from, said after "Opened": " from `ROADMAP.md`"
@@ -85,8 +84,8 @@ func NewOpenings(f forge.Forge, max int) (*Openings, error) {
 	return &Openings{f: f, b: b, Max: max}, nil
 }
 
-// holder is the issue holding one of keys: an open one first.
-func (o *Openings) holder(keys []string) (*forge.Issue, error) {
+// holder is the issue holding key: an open one first.
+func (o *Openings) holder(key string) (*forge.Issue, error) {
 	if o.issues == nil {
 		all, err := o.b.AllIssues()
 		if err != nil {
@@ -96,7 +95,7 @@ func (o *Openings) holder(keys []string) (*forge.Issue, error) {
 	}
 	var closed *forge.Issue
 	for i, is := range o.issues {
-		if !slices.ContainsFunc(keys, func(k string) bool { return strings.Contains(is.Body, forge.Marker(k)) }) {
+		if !strings.Contains(is.Body, forge.Marker(key)) {
 			continue
 		}
 		if !is.Closed {
@@ -115,7 +114,7 @@ func (o *Openings) Open(op Opening) (string, int, error) {
 	if op.Key == "" || op.Role == "" {
 		return "", 0, errors.New("an issue a role opens needs its key and its role")
 	}
-	is, err := o.holder(append([]string{op.Key}, op.Also...))
+	is, err := o.holder(op.Key)
 	if err != nil {
 		return "", 0, err
 	}

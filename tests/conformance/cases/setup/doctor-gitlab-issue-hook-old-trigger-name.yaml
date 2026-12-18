@@ -1,0 +1,19 @@
+case: setup/doctor-gitlab-issue-hook-old-trigger-name
+about: >
+  On GitLab, the issue webhook set, its trigger token named as an older
+  engine named it, "workline: the issue webhook (ADR-0059)": the doctor
+  does not take it for workline's.
+given:
+  repo: documented
+  config:
+    routing: {events: {issue: [developer]}}
+  forge:
+    merge-requests: []
+    hooks: [{id: 4, url: "https://gitlab.example/api/v4/projects/1/ref/main/trigger/pipeline?token={token}&variables[WORKLINE_TASK]=issue", issues_events: true, token: glptt-hidden-from-everyone-000}]
+    triggers: [{id: 2, description: "workline: the issue webhook (ADR-0059)", token: glptt-hidden-from-everyone-000, owner: someone}]
+run: {doctor: true, forge: gitlab}
+expect:
+  status: pass
+  checks:
+    - {rule: issue-hook, level: note, message: "its trigger token is not one workline created"}
+  stdout-lacks: [glptt-hidden]

@@ -64,12 +64,14 @@ tokens — and `--json` prints every finding.
 | `.workline/config.yaml: line N: …` | a key the engine does not know, a retired role, or a value YAML reads otherwise than written: it blocks rather than be ignored |
 | `no gate named "x"` | `workline gate` or `gate:x` names a gate not declared; the gates declared follow |
 
-## A prompt override no longer read
+## An override no role reads
 
-- `prompt-override-moved` (an error): a role's prompt you overrode, in
-  `.workline/roles/<role>/` or your own config folder, sits where the role
-  no longer reads it: roles' prompts are under `prompts/`, and the shipped
-  one runs in its place. Doctor prints the `mv` that puts it back.
+- `override-unread` (a warning): a file in `.workline/roles/<role>/` or
+  your own config folder sits where no role reads it: roles read their
+  overrides under `prompts/` (the auditor the project's `criteria/`
+  too), and the shipped prompt runs in its place. Move it under
+  `prompts/` (an auditor criterion under the project's
+  `criteria/<role>/`), or remove it.
 
 ## A language no tool reads
 

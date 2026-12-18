@@ -125,7 +125,7 @@ func TestAgentWordsReadWhatIsLeft(t *testing.T) {
 func TestNoListTheLastStands(t *testing.T) {
 	run, repo := t.TempDir(), t.TempDir()
 	last := []string{"- Left, as its agent lists it: By zero: the issue does not say the sign"}
-	a := devmark.Act{Issue: 3, Proof: &devmark.Proof{Result: devmark.Green}, Left: last}
+	a := devmark.Act{Issue: 3, Proof: &devmark.Proof{Result: devmark.Green}, Left: last}.Written("Closes #3\n")
 	mr := map[string]any{}
 	got := described(run, repo, Bounds{}, round{MR: 1}, a, 2, true, nil, nil, mr)
 	body, _ := mr["body"].(string)

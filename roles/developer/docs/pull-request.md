@@ -134,9 +134,10 @@ its opening:
   same, a person edited it. What they added below the engine's part, or
   the whole description when they edited that part, goes under
   `## From a person`, below the engine's part; no round rewrites it.
-- **A pull request opened before** has no description in its record:
-  one opening on its `Closes` or `Part of` line, with its `## Tried`,
-  is the engine's; any other is kept as a person's.
+- **A pull request an engine before v0.103.0 opened** has no
+  description in its record: its description is left as it is, and each
+  round on it warns (`record-before-description`); marked ready, its
+  ready comment says so.
 - **The engine rewrites it only on the role's own branch**, asked by
   `describe: true` beside `body:` in `out/merge-request.yaml`; a forge
   that rewrites none says `not-described` in the run's output. Cases

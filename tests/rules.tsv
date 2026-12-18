@@ -311,7 +311,7 @@ pack-not-listed	doctor	internal/machine/doctor/packs.go
 packs-listed	doctor	internal/machine/doctor/packs.go
 packs-none	doctor	internal/machine/doctor/packs.go
 packs-unread	doctor	internal/machine/doctor/packs.go
-prompt-override-moved	doctor	internal/machine/doctor/prompt_overrides.go
+override-unread	doctor	internal/machine/doctor/overrides.go
 reviewer-tests-gone	doctor	internal/machine/doctor/tests.go
 test-command-missing	doctor	internal/machine/doctor/tests.go
 test-command-runs	doctor	internal/machine/doctor/tests.go
@@ -664,6 +664,7 @@ cap-reached	developer	roles/developer/code/proof.go
 proof-green	developer	roles/developer/code/proof.go
 proof-not-run	developer	roles/developer/code/proof.go
 proof-red	developer	roles/developer/code/proof.go
+record-before-description	developer	roles/developer/code/pullrequest.go
 backstop-crossed	developer	roles/developer/code/review.go
 check-held	developer	roles/developer/code/review.go
 draft-kept	developer	roles/developer/code/review.go
@@ -916,7 +917,6 @@ no-forge	tester	roles/tester/code/frozen.go
 tester-record-missing	tester	roles/tester/code/frozen.go
 tester-test-changed	tester	roles/tester/code/frozen.go
 check-error	tester	roles/tester/code/green.go
-frozen-ids-unknown	tester	roles/tester/code/green.go
 frozen-test-missing	tester	roles/tester/code/green.go
 no-new-test	tester	roles/tester/code/green.go
 proof-scope	tester	roles/tester/code/green.go
