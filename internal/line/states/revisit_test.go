@@ -37,6 +37,7 @@ func (c *counted) Issues() ([]forge.Issue, error) {
 
 func recordComment(t *testing.T, r Record) string {
 	t.Helper()
+	r.V = recordV // as the engine writes it
 	data, err := json.Marshal(r)
 	if err != nil {
 		t.Fatal(err)

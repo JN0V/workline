@@ -17,7 +17,7 @@
      "bot": true
     },
     {
-     "body": "**workline's line** last woke the developer on this issue, in its state ready (1 state step so far). Edited by the engine, not by hand.\n\n<!-- workline:line-record {\"state\":\"ready\",\"body\":\"a065a8dcbb35\",\"labeled\":\"2026-11-04T17:23:25Z\",\"hops\":1,\"reached\":\"ready\",\"woke\":\"2026-11-04T17:23:58Z\",\"ran\":\"2026-11-04T17:23:58Z\"} -->\n\n<!-- workline:sticky=line/state -->",
+     "body": "**workline's line** last woke the developer on this issue, in its state ready (1 state step so far). Edited by the engine, not by hand.\n\n<!-- workline:line-record {\"state\":\"ready\",\"body\":\"a065a8dcbb35\",\"labeled\":\"2026-11-04T17:23:25Z\",\"hops\":1,\"reached\":\"ready\",\"woke\":\"2026-11-04T17:23:58Z\",\"v\":1,\"ran\":\"2026-11-04T17:23:58Z\"} -->\n\n<!-- workline:sticky=line/state -->",
      "author": "workline-bot",
      "created": "2026-11-04T15:45:08Z",
      "id": "6635057284",

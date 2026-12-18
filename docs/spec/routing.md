@@ -106,10 +106,13 @@ it; none by default, never the docs
 ([ADR-0017](../adr/0017-the-release-manager.md),
 [ADR-0051](../adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md)). A release tool's
 pull request is a merge request as any other; each role is told its
-branch (`release.branches`). A role routed on `release` that does not run
-there, the documentalist in a routing written before
-[ADR-0051](../adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md), is
-skipped, said (`step-skipped`, a warning). A routing that still
+branch (`release.branches`). A routing that names a shipped role on
+`release`, none of which runs there — the documentalist, as one written
+before
+[ADR-0051](../adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md) —,
+is refused, its line named (`config-invalid`); a project's own role
+that does not run there blocks the release as it runs
+(`engine-error`). One that still
 names the retired `release-manager` is refused, saying which tool to use.
 
 On the release — `release`, or `merge-request` from a release tool's
@@ -460,6 +463,9 @@ whose result moves the issue to the next. The table is the routing's
   forge's label events), and the hops so far. The same three again run
   nothing (`state-acted`); labelled anew, or its body changed, the step
   is due again.
+- **A record with no version** (`v`), an engine's before v0.73.0, is
+  not read: the issue is decided as one with no record, said
+  (`state-record-old`, a warning naming it).
 - **A person's labels are input, the role's own writes are not**
   ([ADR-0063, §3](../adr/0063-every-open-issue-is-due-waiting-or-done.md#3-the-input-of-a-step)):
   the record also keeps `workline:accepted` and the size tiers
@@ -541,8 +547,6 @@ whose result moves the issue to the next. The table is the routing's
     `workline:size/x-large`, the top tier (`size-crossed-top`).
   - **The work is kept**: only the state's label moves; a run whose role
     moved the issue keeps that move.
-  - A record from before, its machine error of kind `size` or `budget`,
-    is spent at once, for a person (`machine-error-spent`).
   - **A bug predicted past its size**, readied for its tests first
     (`split-after-tests` in the product owner's state): due to its
     developer, it is blocked the same way, no run crossed
@@ -646,14 +650,12 @@ whose result moves the issue to the next. The table is the routing's
   in `held` is held no more; or, passed over for an overlap, once its
   Scope names no file a claim held changes, once for the comment that said it
   (`unheld`)
-  ([#998](https://github.com/JN0V/workline/issues/998)). A record from before `woke` is due once
-  where the developer wrote its comment. Never on a clock: no loop.
+  ([#998](https://github.com/JN0V/workline/issues/998)). Never on a clock: no loop.
 - **A developer run lost is a machine error**: a run the line woke that
   ends with no verdict read from its post (`engine-error`, as when
   post dies; the run's result says `no-verdict`) reached nothing
   ([#953](https://github.com/JN0V/workline/issues/953)): of kind run,
-  as above. A record from before typed outcomes keeps when it was lost
-  (`lost`): read as one such error, run again, never written again.
+  as above.
 - **Refine's record says the reviewer was asked** on the body (`asked`),
   where the reviewer is routed on `issue`. Acted on with no such mark,
   its spec still waiting on a review, the step is due again, once: a
@@ -833,12 +835,6 @@ webhook on GitLab ([#1414](https://github.com/JN0V/workline/issues/1414)).
   it, its body's hash and its comments' — the base news is told
   against. A block the line makes (`hops-capped`, `tests-refused`)
   writes it at once.
-- **Blocked by the machine, before typed outcomes**: a record with no
-  version (`v`) whose reason is `tests-refused`'s or
-  `no-test-unsettled`'s may hold a machine error read as a verdict. It
-  is news: the product owner reads it again at once, not in a week;
-  the record then written has a version, so once
-  ([ADR-0063, migration](../adr/0063-every-open-issue-is-due-waiting-or-done.md#migration)).
 - **The developer's ask for its Scope**, from before
   [#1228](https://github.com/JN0V/workline/issues/1228) made the Scope a hint: first seen blocked, the
   comment blocking it holding the developer's `workline:scope-ask`

@@ -1,0 +1,26 @@
+case: merge/revert-of-a-merge-before-v0-98-said
+about: "A revert of a pull request an engine before v0.98.0 merged with no person's yes: #9's only merge record is that engine's (`merge-alone=`), which is not read. `workline follow` reads the revert, #11, and warns on #9, naming it: no kind waits again for it, a person decides; it is never read as merged on a person's yes in silence, nor demotes a kind."
+given:
+  repo: documented
+  config: {merge: {autonomy: normal}}
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git"
+    - "git checkout -qb workline/documentalist/suspect && sed -i '/^checked:/a judged: 1a2b3c4' docs/tech/auth.md && GIT_COMMITTER_NAME=workline-bot git commit -qam 'docs: record the docs judged' -m 'Workline-Role: documentalist' && git checkout -q main && git merge -q --no-ff workline/documentalist/suspect -m 'Merge pull request #9 from acme/workline/documentalist/suspect' -m 'docs: record the docs judged'"
+    - "git checkout -qb revert-9-workline/documentalist/suspect && git revert --no-edit HEAD -m 1 >/dev/null && git commit -q --amend -m 'Revert \"docs: record the docs judged\"' && git checkout -q main && git merge -q --no-ff revert-9-workline/documentalist/suspect -m 'Merge pull request #11 from acme/revert-9-workline/documentalist/suspect' -m 'Revert \"docs: record the docs judged\"' && git push -q origin main"
+  forge:
+    statuses:
+      - {commit: "main^1", name: workline/merge-read, state: success, description: "reverts read; held:", by: workline-bot}
+    merge-requests:
+      - {id: 9, branch: workline/documentalist/suspect, base: main, author: workline-bot, bot: true, closed: true, merged: true, labels: [],
+         comments: [{body: "**Merging with no person's yes**: the project's merge policy is `normal`, and this is workline's own records.\n\n<!-- workline:merge-alone=records -->", author: workline-bot, bot: true}]}
+run:
+  follow: [--base, main]
+expect:
+  status: pass
+  findings:
+    - {rule: revert-record-old, level: warn, where: "#9", message: "reverts #9, merged with no person's yes by an engine before v0.98.0"}
+  no-findings:
+    - {rule: merge-demoted}
+  forge:
+    issues:
+      - {id: 1, absent: true}

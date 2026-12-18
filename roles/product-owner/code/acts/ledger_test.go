@@ -77,8 +77,7 @@ func TestCounted(t *testing.T) {
 	}
 }
 
-// A state that counted every comment (before `heard`) has read those it
-// held, never more than count now.
+// A state with no `heard` has read none of the comments; with none, all.
 func TestHeard(t *testing.T) {
 	two := 2
 	for _, c := range []struct {
@@ -87,9 +86,8 @@ func TestHeard(t *testing.T) {
 		want    int
 	}{
 		{nil, 3, 3},
-		{&record.State{Comments: 5}, 3, 3},
-		{&record.State{Comments: 1}, 3, 1},
-		{&record.State{Heard: &two, Comments: 9}, 3, 2},
+		{&record.State{}, 3, 0},
+		{&record.State{Heard: &two}, 3, 2},
 	} {
 		if got := record.Heard(c.st, c.counted); got != c.want {
 			t.Errorf("Heard(%+v, %d) = %d, want %d", c.st, c.counted, got, c.want)

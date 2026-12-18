@@ -66,14 +66,6 @@ func commentsUnheard(is forge.Issue, notes []forge.Note) (int, bool) {
 	return counted, unheard
 }
 
-// oldRecord says whether the record and the product owner's state both
-// come from before the comments were counted by which (#1346): neither
-// holds a `heard`. Their comments were read; no wake for them.
-func oldRecord(comments []string, rec Record) bool {
-	st, found, err := record.ReadState(comments, record.Keeper)
-	return found && err == nil && st.Heard == nil && st.Comments > 0 && rec.Heard == 0
-}
-
 // commentsLast is the id of the last comment that counts.
 func commentsLast(is forge.Issue, notes []forge.Note) string {
 	c := record.Counted(notes, is)

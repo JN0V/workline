@@ -16,6 +16,10 @@ import (
 // pinLine is a CI file's pin of the engine, as the templates write it.
 var pinLine = regexp.MustCompile(`(?m)^\s*WORKLINE_VERSION:\s*["']?(v\d+\.\d+\.\d+)["']?`)
 
+// runName finds a workflow's top-level run-name: a gardening workflow
+// with none names each run as itself, which the tick reads as no job's.
+var runName = regexp.MustCompile(`(?m)^run-name:`)
+
 // release reads a release's vMAJOR.MINOR.PATCH, nil for anything else:
 // "(devel)", a pseudo-version, a release candidate.
 func release(v string) []int {
@@ -59,6 +63,21 @@ func ciTemplates(r *Report, o Options, line *routing.Config) {
 		if err != nil {
 			continue
 		}
+		rel, _ := filepath.Rel(o.Repo, f)
+		if strings.Contains(string(data), "workline develop heartbeat") {
+			// A run name only an older template wrote: the tick no longer
+			// counts its runs as the reconcile's.
+			r.add(Check{Area: "repository", Rule: "workflow-outdated", Where: rel, Level: Warn,
+				Message: fmt.Sprintf("%s names a run `workline develop heartbeat`: it is older than this engine, whose tick no longer counts that run as the reconcile's", rel),
+				Fix:     "copy " + templateURL(o.Engine, templateOf(rel)) + " to " + rel + " again"})
+		}
+		if filepath.Base(f) == "workline-gardening.yml" && !runName.Match(data) {
+			// Its runs bear the workflow's name, `workline gardening`, as
+			// before the template named each by its job: none is counted.
+			r.add(Check{Area: "repository", Rule: "workflow-outdated", Where: rel, Level: Warn,
+				Message: fmt.Sprintf("%s names no `run-name`: it is older than this engine, whose tick counts none of its runs, each named `workline gardening`", rel),
+				Fix:     "copy " + templateURL(o.Engine, templateOf(rel)) + " to " + rel + " again"})
+		}
 		m := pinLine.FindSubmatch(data)
 		if m == nil {
 			continue
@@ -68,7 +87,6 @@ func ciTemplates(r *Report, o Options, line *routing.Config) {
 		if engine == nil || pin == nil || slices.Compare(pin, engine) >= 0 {
 			continue
 		}
-		rel, _ := filepath.Rel(o.Repo, f)
 		r.add(Check{Area: "repository", Rule: "workflow-outdated", Where: rel, Level: Warn,
 			Message: fmt.Sprintf("%s runs workline %s, this engine is %s: its roles run as they were then, and what came since never runs", rel, m[1], o.Engine),
 			Fix:     fmt.Sprintf("set WORKLINE_VERSION: %s in it, and compare it with %s", o.Engine, templateURL(o.Engine, templateOf(rel)))})

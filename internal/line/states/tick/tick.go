@@ -70,12 +70,10 @@ type job struct {
 }
 
 var jobs = map[string]job{
-	"reconcile": {"workline develop reconcile", "workline-develop.yml", []string{"workline develop heartbeat"}},
-	// The gardening's runs before its run-name (#1761) have no name of
-	// their own: read as the backlog's. Since, each is named by its job;
-	// the nightly and the template's full Sunday run (the product owner
+	"reconcile": {"workline develop reconcile", "workline-develop.yml", nil},
+	// The nightly and the template's full Sunday run (the product owner
 	// too) keep the backlog too (#1765); only a succeeded one counts.
-	"backlog": {"workline gardening backlog", "workline-gardening.yml", []string{"workline gardening", "workline gardening nightly", "workline gardening docs and backlog"}},
+	"backlog": {"workline gardening backlog", "workline-gardening.yml", []string{"workline gardening nightly", "workline gardening docs and backlog"}},
 	"nightly": {"workline gardening nightly", "workline-gardening.yml", nil},
 	"docs":    {"workline gardening docs", "workline-gardening.yml", []string{"workline gardening docs and backlog"}},
 	"merge":   {"workline merge", "workline-merge.yml", nil},

@@ -23,7 +23,7 @@ given:
         insider: true
         body: "## Need\n\nI want to multiply.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n\n---\n\n## Scope\n\n- `src/wide.sh`\n"
         comments:
-          - "**workline's line** last woke the product owner.\n\n<!-- workline:line-record {\"state\":\"blocked\",\"body\":\"0a1b2c3d4e5f\",\"hops\":1,\"from\":\"tests\",\"sized\":[\"tests\"],\"since\":\"2026-11-05T07:00:00Z\",\"revisited\":\"2026-11-05T07:10:00Z\"} -->\n<!-- workline:sticky=line/state -->"
+          - "**workline's line** last woke the product owner.\n\n<!-- workline:line-record {\"v\":1,\"state\":\"blocked\",\"body\":\"0a1b2c3d4e5f\",\"hops\":1,\"from\":\"tests\",\"sized\":[\"tests\"],\"since\":\"2026-11-05T07:00:00Z\",\"revisited\":\"2026-11-05T07:10:00Z\"} -->\n<!-- workline:sticky=line/state -->"
 run: {route: reconcile, open-merge-request: true, ai: "cmd:sh $FIXTURES/agents/past-its-cap.sh tester blocked-for-size.sh", then: again}
 expect:
   agent-calls: 1

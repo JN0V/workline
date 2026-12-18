@@ -16,7 +16,7 @@ given:
         title: "Multiply"
         labels: ["workline:needs-tests"]
         body: "## Need\n\nI want to multiply.\n"
-        comments: ["**workline's line** waits to start this issue's next step.\n\n<!-- workline:line-record {\"state\":\"\",\"body\":\"\",\"hops\":0,\"waits\":\"ready\"} -->\n<!-- workline:sticky=line/state -->"]
+        comments: ["**workline's line** waits to start this issue's next step.\n\n<!-- workline:line-record {\"v\":1,\"state\":\"\",\"body\":\"\",\"hops\":0,\"waits\":\"ready\"} -->\n<!-- workline:sticky=line/state -->"]
 run: {route: reconcile, open-merge-request: true, ai: "fake:tester-two-scenarios", input: {reconcile: list, skip: developer}}
 expect:
   status: pass

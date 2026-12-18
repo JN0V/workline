@@ -18,7 +18,7 @@ given:
         body: "## Need\n\nI want to add.\n\n## Validation\n\n- **Two and three:** Given the library, When I add 2 and 3, Then I get 5.\n"
         comments:
           - "**The tester** wrote no tests for this issue this run.\n\n- **Why**: passes on the base.\n\n<!-- workline:sticky=tester/issue -->"
-          - "**workline's line** blocks this issue.\n\n<!-- workline:line-record {\"state\":\"blocked\",\"from\":\"tests\",\"body\":\"0\",\"hops\":3,\"since\":\"2026-11-02T09:00:00Z\"} -->\n<!-- workline:sticky=line/state -->"
+          - "**workline's line** blocks this issue.\n\n<!-- workline:line-record {\"v\":1,\"state\":\"blocked\",\"from\":\"tests\",\"body\":\"0\",\"hops\":3,\"since\":\"2026-11-02T09:00:00Z\"} -->\n<!-- workline:sticky=line/state -->"
           - "This one is ready without a tester's test: the developer takes it."
 run: {route: issue, target: {issue: 1}, open-merge-request: true, ai: none, then: again}
 expect:

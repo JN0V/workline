@@ -12,8 +12,7 @@ package states
 // Due again, once for each end, never on a clock: its own claim put on
 // after the wake (back from Doing, one hop more, so a take-and-let-go
 // cycle stops at max-hops, Blocked); or an issue held at the wake held no
-// more. A record from before the line kept the wake is due once when the
-// developer said a word on the issue: it let it go or passed it over.
+// more.
 
 import (
 	"fmt"
@@ -50,12 +49,6 @@ func freed(cfg *routing.Config, b forge.Backlog, tl *tally, s routing.State, is 
 		rec.Hops++ // back from Doing: a state step
 		return rec, fmt.Sprintf("its claim, %s put on %s, was let go since the line woke the developer on it: free to take again, back from %s a state step",
 			next.Label, record.Day(t.Labeled), next.Name), nil
-	}
-	if rec.Woke == "" {
-		if slices.ContainsFunc(comments, func(c string) bool { return strings.Contains(c, developerSaid) }) {
-			return rec, "the developer left it free, and the line's record, from before it kept when it woke the developer, cannot say whether what held it still does: woken once more", nil
-		}
-		return rec, "", nil
 	}
 	// Passed over for an overlap, the developer's last word on it: what
 	// ends that wait may be its own Scope, read as a guess (#998). Once

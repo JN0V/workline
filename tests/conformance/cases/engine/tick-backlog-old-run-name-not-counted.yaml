@@ -1,6 +1,6 @@
-case: engine/tick-backlog-queued-under-its-old-name-not-listed
+case: engine/tick-backlog-old-run-name-not-counted
 about: >
-  A gardening run queued under the workflow's own name, as runs before the tick were named, is a backlog run going: not listed again (#1665).
+  A gardening run queued under the workflow's own name, as runs before the tick were named, is no backlog run: the backlog is listed, its run's name the only key.
 given:
   repo: basic
   config:
@@ -21,5 +21,5 @@ given:
 run: {cli: [tick, --forge, "fake:../forge.json", --now, "2026-11-16T02:20:00Z", --json]}
 expect:
   exit: 0
-  stdout-lacks: ['"backlog"']
-  stderr: ['backlog: "workline gardening" queued']
+  stdout: ['"backlog"']
+  stderr-lacks: ['"workline gardening" queued']
