@@ -562,7 +562,7 @@ Decided by the maintainer on 2026-12-07: "80% of points" reads as a
 per-case mean. Each case weighs 1 and its points share it equally; a
 run scores the mean of (points got / points of the case) × 10 over its
 scored cases, a role the mean of its runs
-([the score](../spec/conformance/heldout.md#the-score)).
+([the score](../spec/conformance/heldout-score.md#the-score)).
 
 ## Amendment 2026-12-07: G1 passes on the scorer's known error
 
