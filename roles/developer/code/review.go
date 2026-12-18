@@ -1099,6 +1099,17 @@ func reviewPost(runDir, repo string, s Settings) int {
 			msg := fmt.Sprintf("objected again at this head after the tester's answer: #%d blocked for a person", a.Issue)
 			v.Findings = append(v.Findings, verdict.Finding{Rule: "objection-held", Level: "warn", Where: where, Message: msg})
 			v.Summary += "; " + msg
+		} else if slices.ContainsFunc(r.Asked, func(x devmark.Asked) bool { return x.Holds == "blocks" }) {
+			// The reviewer's block it holds wrong, or cannot fix (#2926):
+			// no push, so the reviewer is not asked again at this head and
+			// nothing would move. Blocked for a person, as a red check.
+			why := fmt.Sprintf("its round on pull request %d pushed no fix for the reviewer's block: no new head, so the reviewer is not asked again at this head", r.MR)
+			next := "a person on the loop reads the finding and the developer's note below, then answers the finding or fixes the code; and moves the issue back to ready: the next round asks the findings again at the same head"
+			ask = holdFor(repo, a, r, why, next, notes, others)
+			a.Widen, this.Bounds = &devmark.Widen{At: r.At, Scope: scopeKey(b.Scope), Held: true}, "blocked"
+			msg := fmt.Sprintf("no fix for the reviewer's block: #%d blocked for a person", a.Issue)
+			v.Findings = append(v.Findings, verdict.Finding{Rule: "block-held", Level: "warn", Where: where, Message: msg})
+			v.Summary += "; " + msg
 		}
 	}
 	switch {
@@ -1184,7 +1195,7 @@ func roundBody(x devmark.Round, of string, notes []string, analysis string, w *d
 	case x.Result == "not-pushed" && x.Bounds == "held":
 		b.WriteString("\n\n")
 	case x.Bounds == "blocked":
-		b.WriteString("no fix: the red check stays, its issue is blocked for a person, its reason on it; moved back to ready, the next round runs here.\n\n")
+		b.WriteString("no fix: its issue is blocked for a person, its reason on it; moved back to ready, the next round runs here.\n\n")
 	case x.Result == "no-code" && len(refused) > 0:
 		b.WriteString("its change is refused at apply, nothing landed.\n\n")
 	case x.Result == "no-code":

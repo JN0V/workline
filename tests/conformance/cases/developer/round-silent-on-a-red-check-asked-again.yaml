@@ -50,4 +50,4 @@ expect:
         comment-lacks: ["<!-- workline:scope-ask"]
     merge-requests:
       - id: 2
-        comment-contains: ["no fix: the red check stays, its issue is blocked for a person", "\"bounds\":\"blocked\"", "\"held\":true", "\"checks-at\":\""]
+        comment-contains: ["no fix: its issue is blocked for a person", "\"bounds\":\"blocked\"", "\"held\":true", "\"checks-at\":\""]

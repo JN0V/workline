@@ -1,0 +1,3 @@
+# The developer's agent in a round on #3's pull request, holding the
+# reviewer's block wrong: fixed already, at this head. No fix, a note.
+- note: "mul is fixed already at this head: `[ $1 -gt 0 ]` guards it; nothing to change."

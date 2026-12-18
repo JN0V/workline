@@ -665,6 +665,7 @@ proof-not-run	developer	roles/developer/code/proof.go
 proof-red	developer	roles/developer/code/proof.go
 record-before-description	developer	roles/developer/code/pullrequest.go
 backstop-crossed	developer	roles/developer/code/review.go
+block-held	developer	roles/developer/code/review.go
 check-held	developer	roles/developer/code/review.go
 draft-kept	developer	roles/developer/code/review.go
 findings-record-unread	developer	roles/developer/code/review.go
