@@ -122,7 +122,9 @@ merges nothing in, it only says the branch is behind
   tester answers, the next round is told to follow that answer.
 - **A round with no fix for it**, nor an objection: its issue is blocked
   for a person, the test named. Nothing is asked while it waits; moved
-  back to ready, the next round is asked the test again.
+  back to ready at the head where it was blocked, the next round is
+  asked the test again. A person's commit on the branch since ends it:
+  the line runs on that head, as on any other.
 - **The round cap holds**: at it, the issue goes to a person. The
   request lists all the rounds still ask; the issue names the tests
   the merge left red.

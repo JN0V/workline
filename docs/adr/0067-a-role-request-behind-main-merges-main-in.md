@@ -294,8 +294,9 @@ The maintainer's decision of 2026-12-03, on [#2556].
   round follows that answer. A round with no fix for them, nor an
   objection, blocks the issue for a person, as a red check does:
   nothing asked while it waits, asked again once a person sends it
-  back. The round cap holds, its hand-off naming the tests on the
-  issue.
+  back at the head where it was blocked; a person's commit since ends
+  it, the line proving the new head. The round cap holds, its hand-off
+  naming the tests on the issue.
 - **Unchanged**: markers left, or edits that do not apply, push
   nothing, a person's; an edit beyond the conflict and `main`'s files
   is refused. "A loop of rounds", below, is still not chosen: the
@@ -303,6 +304,7 @@ The maintainer's decision of 2026-12-03, on [#2556].
 
 Conformance: developer/merge-round-red-pushed-next-fixes,
 developer/merge-round-red-held-sent-back-asked-again,
+developer/merge-round-red-fixed-by-a-person-not-asked,
 developer/merge-round-red-refused-edit-still-refused,
 developer/merge-round-red-frozen-test-objected,
 developer/merge-round-red-stays-past-the-cap,

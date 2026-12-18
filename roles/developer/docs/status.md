@@ -456,6 +456,7 @@ hold:
   ([#2556](https://github.com/JN0V/workline/issues/2556)). Cases
   `developer/merge-round-red-pushed-next-fixes`,
   `developer/merge-round-red-held-sent-back-asked-again`,
+  `developer/merge-round-red-fixed-by-a-person-not-asked`,
   `developer/merge-round-red-frozen-test-objected`,
   `developer/merge-round-red-stays-past-the-cap`.
 - **The reviewer's findings, whole**

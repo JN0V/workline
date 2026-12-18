@@ -57,6 +57,8 @@ nothing asked again.
 - **A person** fixes the check or the test, or re-runs a flaky check,
   then moves the issue back to ready: the next round
   runs at the same head, the check, or the merge's red, asked again.
+  After a person's commit on the branch, the merge's red is not asked:
+  the line runs on the new head.
 
 ## A finding against a frozen test
 
