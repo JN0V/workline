@@ -11,7 +11,7 @@ sources:
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:propose
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:apply
   - defaults/ci/github/workline-apply.yml#jobs.follow.if
-checked: e81df7b34
+checked: bf0254ca8
 verified: agent:claude-code
 ---
 # Exit codes

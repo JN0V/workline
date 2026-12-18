@@ -6,7 +6,7 @@ sources:
   - internal/forge/retry.go#retry
   - internal/line/states/budget.go#BudgetWaitMax
   - internal/runner/inputs.go#sayInputCuts
-checked: d2a94979c
+checked: bf0254ca8
 verified: agent:claude-code
 ---
 # Troubleshooting: token caps and the agent
@@ -83,9 +83,10 @@ Part of [troubleshooting](troubleshooting.md).
   failed by a passing overload (a 529, a 5xx) is asked again once first,
   after a pause (`agent-asked-again`, `WORKLINE_RETRY_PAUSE`); a login
   refused (a 401) is never asked again in the run. The CI templates
-  turn it into a warning, the docs listed for a person, but the develop
-  workflow, whose job fails ([an agent out of reach](usage.md#an-agent-out-of-reach)). A GitHub or
-  GitLab call is tried again first ([which](#a-call-tried-again)).
+  turn it into a warning, the docs listed for a person; the develop
+  workflow's job fails instead
+  ([an agent out of reach](usage.md#an-agent-out-of-reach)). A GitHub
+  or GitLab call is tried again first ([which](#a-call-tried-again)).
 - `agent-unavailable`: the agent named cannot be called; doctor says why.
   The developer's `claude` on Linux: bubblewrap or socat missing, or a
   runner that refuses its sandbox; the finding names which

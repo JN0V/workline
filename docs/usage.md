@@ -20,7 +20,7 @@ sources:
   - internal/runner/agent/command.go#command.Propose
   - internal/forge/forge.go#Open
   - roles/auditor/code/sample.go#Options
-checked: e81df7b34
+checked: bf0254ca8
 verified: agent:claude-code
 ---
 # Using workline
@@ -203,16 +203,17 @@ Its quota spent, a timeout, its login refused: the run ends
   ends `blocked-external` even where the rules alone would pass. At
   your commit, the hook still goes on where the rules pass, the
   refusal said.
-- **In the develop workflow on GitHub**, the job fails, its error
-  annotation naming the cause in the agent's words
+- **In the develop workflow on GitHub**, the job fails at its step
+  `The agent out of reach`, its error annotation naming the cause in the agent's words
   (`API Error: 401 Invalid bearer token`); nothing is written on the
   issue. The forge's notice of a failed run tells you.
 - **Its next try**: the next reconcile, hourly, starts one run only,
-  the issue waiting longest; the others are said waiting. A token set
-  right resumes the line with nothing else to do: that run passes, and
-  the reconcile after it starts them all.
-- **An issue whose run failed**, whatever the cause, is not started
-  again before the next reconcile.
+  the issue or the review round waiting longest; the others, the
+  tester's answers included, are said waiting in its summary. A token
+  set right resumes the line with nothing else to do: that run passes,
+  and the reconcile after it starts them all.
+- **An issue whose run failed** between two reconciles, whatever the
+  cause, is skipped by the next one; the one after starts it.
 
 ## Exit codes
 

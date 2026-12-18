@@ -9,7 +9,7 @@ sources:
   - defaults/ci/github/workline-develop.yml
   - defaults/ci/gitlab/workline.gitlab-ci.yml
   - internal/line/issue/devmark
-checked: 56278a72f
+checked: bf0254ca8
 verified: agent:claude-code
 ---
 # The triggers

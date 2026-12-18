@@ -2,7 +2,7 @@
 type: reference
 sources: [internal/runner, internal/base/intent, internal/runner/role, internal/runner/agent, internal/base/verdict, cmd/workline/report]
 verified: agent:claude-code
-checked: 04d2af892
+checked: bf0254ca8
 status: draft
 ---
 # Role outcome — verdict and intentions
