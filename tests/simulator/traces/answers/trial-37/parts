@@ -1,4 +1,4 @@
-after refine, the trial went on to tests, the simulator stopped; unused: 1 tester
+after tests: the trial went to blocked, the simulator to ready; every answer used
 The product owner names WebUI.h; the same tick's second run wakes it again with that code,
 where its next answer drafts nothing new. In the trial, the spec reviewer's findings came
 between those answers. Its text on top, a person's edit of the import, is its Need (#2554):
@@ -7,3 +7,4 @@ again as left unrefined nor blocks it for lacking a Need. Not readied, it stays 
 acted on, nothing more to run: the silent park, as #34. The product owner's later answers
 and the tester's stay unused.
 Since a first read left as found waits on its reporter, and the scripted person answers that wait with a comment, its last product owner answers are read; the last refines the Scope and readies nothing, and the issue parks again.
+Since a read that acts and readies nothing waits on its reporter too (#2930), the scripted person answers each wait and the product owner reads it again: its later answers are read, one a tick, then the fake's next readies it; the tester's answer and the fake developer's take it to Done, where the trial's tests were blocked.

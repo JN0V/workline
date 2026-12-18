@@ -765,6 +765,16 @@ whose result moves the issue to the next. The table is the routing's
   the product owner's state says it picked no proof, sent no retest, nor
   rewrote the text. The issue moves to `workline:blocked`, the tester's reason said
   (`no-test-unsettled`): never left in refine with nothing due.
+- **Nothing else due, it waits**
+  ([#2930](https://github.com/JN0V/workline/issues/2930)): in refine,
+  the product owner woken on it, no rule above makes the step due, now
+  or at a later tick, nor says what it waits on: its last read readied
+  nothing and left no question open, whether it changed the issue or
+  not. A split's parent says its own wait
+  ([below](#a-parent-told-as-its-parts-close)). Else it waits on its
+  reporter, named (`state-waits`), never `state-acted`, never blocked;
+  a person's comment, a body changed or a label wakes it as for any
+  issue.
 - **Not for an outside failure**: a step that ended
   `blocked-external`, its agent out of reach, keeps no record: the next
   event or reconciler runs it again. A pull request's head is not run

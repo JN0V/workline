@@ -1,4 +1,4 @@
-after tests: the trial went to blocked, the simulator to ready; every answer used
+after tests: the trial went to blocked, the simulator to ready; unused: 1 product-owner
 The product owner's first answer names the code it lacks, given at once, run again in its step
 (ADR-0063, step 2), whose answer readies it. The tester's answer, refused at once by the
 engine, is asked again in the same run with what refused it, and its next answer is the
@@ -7,3 +7,5 @@ The trial's developer edited its worktree, and its diff was not kept: its answer
 `[]`, is not replayed, and the fake writes the code. #3 goes on to Done.
 Since #1440 its first answer, naming only files the fixture gives, leaves nothing to read: no run again in its step, acted on, nothing more to run (the silent park, #1082).
 Since a first read left as found waits on its reporter, and the scripted person answers that wait with a comment, its later answers are read, every one, and its tests go on to ready, where the trial blocked them.
+Since a run held for a comment and read again at the next tick no longer also waits on its reporter (#2930), the scripted person does not answer it: the second answer's ready is held once, the third readies it, and the tests go on to ready.
+The last product owner answer, to the developer's block the simulator never raises, is not asked for.

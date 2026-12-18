@@ -36,4 +36,4 @@ expect:
   summary: "reconcile: 1 issue due: #34"
   findings:
     - {rule: state-review-missing, where: "#34", message: "its drafts wait on a spec review that has not come on this text: woken again, once, for the reviewer"}
-    - {rule: state-acted, where: "#37"}
+    - {rule: state-waits, where: "#37", message: "the product owner was woken on it already, and its last run neither readied it nor left a question open"}

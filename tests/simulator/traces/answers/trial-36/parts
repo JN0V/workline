@@ -1,4 +1,4 @@
-after refine, the trial went on to tests, the simulator stopped; unused: 15 product-owner, 5 tester
+after tests: the trial went to refine, the simulator to ready; unused: 2 product-owner, 4 tester
 The trial's product owner was woken again by the spec reviewer's findings, between its
 answers; the simulator's line has no reviewer. The product owner's first answer names the
 code it lacks, given at once, run again in its step (ADR-0063, step 2); after its second answer, read
@@ -6,3 +6,4 @@ through the engine's reader, the issue is acted on, nothing more to run: the sil
 (#1082). The answers left unused are those the trial gave after.
 Since a first read left as found waits on its reporter, and the scripted person answers that wait with a comment, one more product owner answer is read: it refines the Scope and readies nothing, and the issue parks again.
 Its developer's answer, prose then `[]`, kept no diff: it is not replayed.
+Since a read that acts and readies nothing waits on its reporter too (#2930), the scripted person answers each wait and the product owner reads it again: its answers are read, one a tick, the one at tick 15 readying it; one tester's answer and the fake developer's take it to Done, where the trial went back to refine.

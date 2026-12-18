@@ -33,9 +33,9 @@ func (a *answers) freed(rec Record) (Record, string, error) {
 	return rec, a.freeOf, nil
 }
 
-func (a *answers) parent(*Result) (*stateStep, error) {
+func (a *answers) parent(*Result) (*stateStep, bool, error) {
 	a.asked = append(a.asked, "parent")
-	return nil, nil
+	return nil, false, nil
 }
 
 func (a *answers) round() (*forge.MergeRequest, error) {

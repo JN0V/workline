@@ -3,7 +3,10 @@ about: >
   A role's own write is no new input for it (ADR-0063, §3, amended): the
   product owner's run writes the issue's Scope, and the line
   records the body as that run left it. The same step asked again, with
-  nothing else changed, runs nothing: no second agent call.
+  nothing else changed, runs nothing: no second agent call. It readied
+  nothing and asked nothing: the issue waits on its reporter, said,
+  never left with no status; the reporter's comment wakes it
+  (routing/state-own-edit-reporter-answer-wakes).
 given:
   repo: backlog
   config:
@@ -24,7 +27,8 @@ expect:
   agent-calls: 1
   findings:
     - {rule: done, where: "#9", message: "Refined #9: Scope"}
-    - {rule: state-acted, where: "#9"}
+    - {rule: state-waits, where: "#9", message: "waits on its reporter (ann): the product owner was woken on it already, and its last run neither readied it nor left a question open"}
+  no-findings: [{rule: state-acted}]
   forge:
     issues:
       - id: 9

@@ -164,6 +164,13 @@ func idleWaits(is forge.Issue) string {
 	return "waits on " + waitsWho(is) + ": the product owner read it as it is, complete, and its run neither readied it nor asked anything"
 }
 
+// readWaits is the line's word on an issue in refine the product owner
+// was woken on, whose last run readied nothing and left no question
+// open: it waits on its reporter, never Blocked.
+func readWaits(is forge.Issue) string {
+	return "waits on " + waitsWho(is) + ": the product owner was woken on it already, and its last run neither readied it nor left a question open"
+}
+
 // findingWaits is why an issue in refine waits for a person when the
 // product owner's last read, on this very body (rec), left it as it was
 // with the reviewer's important finding open on it (record.SpecOpen):
