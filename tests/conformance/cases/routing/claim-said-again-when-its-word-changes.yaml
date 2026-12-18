@@ -27,7 +27,7 @@ expect:
   summary: "reconcile: nothing due (1 issue on the line acted on already)"
   findings:
     - {rule: state-waits, level: info, where: "#3", message: "let go on 2099-01-02 09:00 UTC (claim-hours: 24) to wait on a person"}
-  no-findings: [{rule: state-wakes}, {rule: state-unwritten}]
+  no-findings: [{rule: state-wakes, where: "#3"}, {rule: state-unwritten, where: "#3"}]
   forge:
     issues:
       - id: 3

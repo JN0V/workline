@@ -27,7 +27,32 @@ expect:
   findings:
     - {rule: rebuilt, where: workline/developer/3}
     - {rule: rebuilt, where: workline/developer/6}
-  no-findings: [{rule: not-rebuilt}, {rule: conflict-unread}, {rule: closed}, {rule: merges}, {rule: on-tip}, {rule: not-said}, {rule: follow-failed}]
+  no-findings:
+    - {rule: not-rebuilt, where: workline/developer/3}
+    - {rule: conflict-unread, where: workline/developer/3}
+    - {rule: closed, where: workline/developer/3}
+    - {rule: merges, where: workline/developer/3}
+    - {rule: on-tip, where: workline/developer/3}
+    - {rule: not-said, where: workline/developer/3}
+    - {rule: not-rebuilt, where: workline/developer/4}
+    - {rule: conflict-unread, where: workline/developer/4}
+    - {rule: closed, where: workline/developer/4}
+    - {rule: merges, where: workline/developer/4}
+    - {rule: on-tip, where: workline/developer/4}
+    - {rule: not-said, where: workline/developer/4}
+    - {rule: not-rebuilt, where: workline/developer/5}
+    - {rule: conflict-unread, where: workline/developer/5}
+    - {rule: closed, where: workline/developer/5}
+    - {rule: merges, where: workline/developer/5}
+    - {rule: on-tip, where: workline/developer/5}
+    - {rule: not-said, where: workline/developer/5}
+    - {rule: not-rebuilt, where: workline/developer/6}
+    - {rule: conflict-unread, where: workline/developer/6}
+    - {rule: closed, where: workline/developer/6}
+    - {rule: merges, where: workline/developer/6}
+    - {rule: on-tip, where: workline/developer/6}
+    - {rule: not-said, where: workline/developer/6}
+    - {rule: follow-failed}
   forge:
     merge-requests:
       - {id: 2, closed: false, comments: 1, comment-contains: ["when main last moved: it is on main's tip now"], comment-lacks: ["could not be read"]}
