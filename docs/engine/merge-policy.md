@@ -99,6 +99,9 @@ merge: {autonomy: cautious}   # off unless set: no auto-merge is touched
   and the new head waits for a new yes; the comment stays answered.
   Taken off by the person themselves, or by an author the forge does
   not say, the yes no longer answers it.
+- **A push after the yes is weighed first**: on a pull request held
+  for a comment, the line still takes off a yes put before a push, and
+  says so; the person's yes, put again, then answers their comment.
 - **A conversation on a line** is answered by that yes only when every
   person's comment in it is theirs, before it.
 
