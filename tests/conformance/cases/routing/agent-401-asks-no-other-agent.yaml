@@ -1,0 +1,20 @@
+case: routing/agent-401-asks-no-other-agent
+about: >
+  An agent whose login is refused is refused for every call: the
+  reconcile finds #9 and #10 due for the product owner, and its agent
+  answers the first with a 401. The run asks it nothing more, the
+  second issue included, and ends blocked-external, the 401 named.
+given:
+  repo: backlog
+  config:
+    routing: {events: {issue: [product-owner]}}
+  forge:
+    issues:
+      - {id: 9, title: "Rows lost", body: "Rows lost in `src/export/csv.go`.", labels: ["workline:to-refine"], author: ann, insider: true}
+      - {id: 10, title: "Totals wrong", body: "Totals wrong in `src/export/csv.go`.", labels: ["workline:to-refine"], author: ann, insider: true}
+run: {route: reconcile, open-merge-request: true, ai: 'cmd:cat > /dev/null; echo "Failed to authenticate. API Error: 401 Invalid bearer token" >&2; exit 1'}
+expect:
+  status: blocked-external
+  agent-calls: 1
+  findings:
+    - {rule: agent-unavailable, message: "API Error: 401 Invalid bearer token"}

@@ -64,6 +64,9 @@ func retryPause() (time.Duration, string) {
 // callAgentOnce asks the agent once and records the call: in the result,
 // and with the run (out/calls.jsonl), what it cost, to be read afterwards.
 func callAgentOnce(ag agent.Agent, req agent.Request, task, runDir string, res *Result) error {
+	if err := agent.Refused(); err != nil {
+		return err // its login refused already in this process: not asked
+	}
 	if res.overBudget() {
 		res.capped = true
 		return errTokensSpent
@@ -77,6 +80,7 @@ func callAgentOnce(ag agent.Agent, req agent.Request, task, runDir string, res *
 	phase(req.Role.Name, "asks its agent, "+limit.String()+" at most")
 	start := time.Now()
 	call, err := ag.Propose(req)
+	agent.Refuse(err)
 	if errors.Is(err, agent.ErrOverBudget) {
 		res.called()
 		return err // refused before the call: nothing asked, nothing spent

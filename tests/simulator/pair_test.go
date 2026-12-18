@@ -53,6 +53,7 @@ type scripted struct {
 	calls      []scriptedCall
 	unexpected []string
 	errs       []string // the answers the engine's reader refused
+	refuse     string   // while set, every call fails with it: the agent's login refused
 }
 
 type scriptedCall struct {
@@ -74,6 +75,10 @@ func (s *scripted) Propose(r agent.Request) (agent.Call, error) {
 	// The tester's second reader is asked as the tester; its answers
 	// are its own (roleOf).
 	role := roleOf(r)
+	if s.refuse != "" {
+		s.calls = append(s.calls, scriptedCall{Tick: tick, Role: role, Task: string(task)})
+		return agent.Call{Agent: "fake", Model: "sim"}, fmt.Errorf("%w: %s", agent.ErrUnavailable, s.refuse)
+	}
 	q := s.answers[role]
 	if len(q) == 0 {
 		s.calls = append(s.calls, scriptedCall{Tick: tick, Role: role, Task: string(task)})
