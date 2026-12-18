@@ -15,6 +15,7 @@ sources:
   - internal/line/states/line.go#runRole
 checked: e81df7b34
 verified: agent:claude-code
+judged: ebd2526
 ---
 # A role's variables
 

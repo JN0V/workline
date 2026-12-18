@@ -11,7 +11,7 @@ sources:
   - internal/checks/steer/codeowners.go#Codeowners.owns
   - roles/developer/code/prbounds.go#BoundsKey
 checked: e81df7b34
-judged: eb16524
+judged: 3e4ecb5
 verified: agent:claude-code
 ---
 # The developer's bounds on GitLab
