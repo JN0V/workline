@@ -1023,7 +1023,7 @@ func Pre(runDir, repo string) int {
 			}
 			read := *d.st
 			counted := len(record.Counted(d.notes, d.is))
-			read.Judged, read.Comments, read.Rules = commit, 0, acts.Reading
+			read.Judged, read.Rules = commit, acts.Reading
 			read.SetHeard(counted, d.notes, d.is)
 			if answers[d.is.ID] != nil {
 				read.Revisions++

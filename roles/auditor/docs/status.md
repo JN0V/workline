@@ -85,10 +85,11 @@ hold:
   `sample-*`, forge's `*-sample-written`, engine's
   `job-summary-of-a-sample`.
 - **The product owner's acts drawn**, each a person undid said, the
-  level they suggest in the week's comment, its own issue folded in
+  level they suggest in the week's comment
   ([ADR-0046](../../../docs/adr/0046-the-auditor-re-checks-every-roles-acts.md#settled-while-building)):
-  product owner's `sample-*`; auditor's
-  `sample-folds-the-product-owners-issue`.
+  product owner's `sample-*`. An issue under
+  an older tracking title is left to a person: auditor's
+  `sample-leaves-an-old-tracking-issue`.
 - **Every role's acts drawn**, one in ten per role and kind, from the
   records each keeps, listed for a person
   ([#205](https://github.com/JN0V/workline/issues/205)): auditor's
@@ -127,10 +128,11 @@ hold:
 - **The product owner's acts, on what they read**: each keeps `at`,
   `model` and `body` in the issue's state; the auditor reads the issue's
   text by that digest — the body now, else GitHub's edit history — and
-  the code at `at`, judges apart from `model`, and names an act an older
-  engine recorded, read as its issue reads now: product owner's
+  the code at `at`, judges apart from `model`, and leaves out an act an
+  older engine recorded with no `body`, named: product owner's
   `acts-record-what-was-read`; auditor's
-  `verdict-reads-what-the-product-owner-read`.
+  `verdict-reads-what-the-product-owner-read`,
+  `sample-leaves-out-an-act-with-no-body`.
 
 - **The tester's acts** (2026-10-28): its tests, from its commit and
   the record on its Draft, which now keeps the scenarios read; an

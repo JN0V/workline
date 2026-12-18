@@ -90,7 +90,7 @@ func sizeAsked(res *Result, rec Record, issue int) *stateStep {
 // (inputs); a wait (nil, nil); or, its tries spent, the question dropped
 // and the issue left blocked for a person (the record to write).
 func sizeRetry(res *Result, rec Record, issue int) (inputs map[string]string, spent *StateWrite, wait bool) {
-	errs := errorsOf(rec)
+	errs := rec.Errors
 	if errs == nil {
 		return nil, nil, false
 	}

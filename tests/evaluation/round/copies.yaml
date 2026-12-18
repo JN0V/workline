@@ -53,7 +53,6 @@ copies:
     # No workline config of its own: the line of docs/local-line.md.
     config:
       packs: [python-pytest]
-      autonomy: normal
       routing:
         events:
           pre-push: [committer, documentalist]

@@ -15,12 +15,12 @@ given:
         title: "workline: where the line may be drifting"
         labels: ["workline:blocked", "task"]
         body: "**4 triggers met** in the 7 days.\n"
-        comments: ["**workline's line** blocks this issue.\n\n<!-- workline:line-record {\"state\":\"blocked\",\"body\":\"8a828a06be19\",\"hops\":9,\"from\":\"refine\",\"since\":\"2026-09-01T09:00:00Z\"} -->\n<!-- workline:sticky=line/state -->"]
+        comments: ["**workline's line** blocks this issue.\n\n<!-- workline:line-record {\"v\":1,\"state\":\"blocked\",\"body\":\"8a828a06be19\",\"hops\":9,\"from\":\"refine\",\"since\":\"2026-09-01T09:00:00Z\"} -->\n<!-- workline:sticky=line/state -->"]
       - id: 4
         title: "Multiply"
         labels: ["workline:blocked"]
         body: "## Need\n\nI want to multiply.\n"
-        comments: ["**workline's line** blocks this issue.\n\n<!-- workline:line-record {\"state\":\"blocked\",\"body\":\"8a828a06be19\",\"hops\":9,\"from\":\"ready\",\"since\":\"2026-09-01T09:00:00Z\"} -->\n<!-- workline:sticky=line/state -->"]
+        comments: ["**workline's line** blocks this issue.\n\n<!-- workline:line-record {\"v\":1,\"state\":\"blocked\",\"body\":\"8a828a06be19\",\"hops\":9,\"from\":\"ready\",\"since\":\"2026-09-01T09:00:00Z\"} -->\n<!-- workline:sticky=line/state -->"]
 run: {route: reconcile, open-merge-request: true, ai: "fake:unblock-three", input: {reconcile: list}}
 expect:
   status: pass

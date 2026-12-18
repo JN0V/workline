@@ -23,7 +23,6 @@ import (
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/states/routing"
-	"github.com/JN0V/workline/internal/runner"
 )
 
 // ErrorBudget is how many times the line runs a step again after a
@@ -173,7 +172,7 @@ func typedDue(res *Result, name string, s routing.State, is forge.Issue, rec Rec
 		res.Findings = append(res.Findings, verdict.Finding{Rule: rule, Level: "warn", Where: where, Message: why + ": moved to " + BlockedState})
 		return false, rec, nil, &StateWrite{Issue: is.ID, Record: blocking(rec, s.Name, why, comments, at), Blocked: why}, false
 	}
-	if errs := errorsOf(rec); errs != nil {
+	if errs := rec.Errors; errs != nil {
 		again, until, spent := errs.retry(at)
 		switch {
 		case spent != "" && name == "tester" && errs.Kind == "answer":
@@ -188,7 +187,7 @@ func typedDue(res *Result, name string, s routing.State, is forge.Issue, rec Rec
 			return wait(fmt.Sprintf("the %s's last run on it failed (%s)", name, errs.Kind), until)
 		}
 		now = rec
-		now.Errors, now.Lost = errs, ""
+		now.Errors = errs
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "state-retry", Level: "info", Where: where,
 			Message: fmt.Sprintf("the %s's last run on it failed (%s): run again, try %d of %d", name, errs.Kind, errs.By[errs.Kind], ErrorBudget)})
 		in := map[string]string{inputname.FailedInput: errs.Said}
@@ -207,16 +206,6 @@ func typedDue(res *Result, name string, s routing.State, is forge.Issue, rec Rec
 		return true, rec, map[string]string{inputname.NeedsInput: n.Said}, nil, false
 	}
 	return false, rec, nil, nil, false
-}
-
-// errorsOf are the machine errors a record holds: its own, or a
-// developer's run lost before they were typed (#953), one of kind run,
-// with no window: its time was not kept as one.
-func errorsOf(r Record) *Errors {
-	if r.Errors != nil || r.Lost == "" {
-		return r.Errors
-	}
-	return &Errors{By: map[string]int{"run": 1}, Last: r.Lost, Kind: "run", Said: runner.ErrNoVerdict.Error()}
 }
 
 // with is e and one more error, o, at now.
@@ -248,10 +237,6 @@ func (e *Errors) retry(now time.Time) (due bool, until time.Time, spent string) 
 	first, err1 := time.Parse(time.RFC3339, e.First[e.Kind]) // the window is its kind's
 	last, err2 := time.Parse(time.RFC3339, e.Last)
 	switch {
-	case e.Kind == verdict.Size || e.Kind == "budget":
-		// A size error recorded before it was blocked at once (#1160),
-		// "budget" its name then: no try mends it.
-		return false, time.Time{}, fmt.Sprintf("its task is too big for its context (%s): %s", e.Kind, e.Said)
 	case e.Kind == ApplyKind && e.By[e.Kind] >= ApplyBudget:
 		return false, time.Time{}, fmt.Sprintf("its patch did not apply on %d runs in a row (%s): %s; the line does not compare heads: a person restarts it, worth doing once its tester's Draft or `main` has moved", e.By[e.Kind], e.Kind, e.Said)
 	case e.Kind == "answer" && e.By[e.Kind] >= AnswerBudget:
@@ -349,10 +334,10 @@ func CountApplyFailure(f forge.Forge, repo string, res *Result, said, run string
 		}
 		var prev *Errors
 		if _, rec, had := recordCommentIn(comments); had && rec.State == w.Record.State && rec.Body == w.Record.Body {
-			prev = errorsOf(rec)
+			prev = rec.Errors
 		}
 		w.Record.Errors = prev.with(verdict.Outcome{Kind: verdict.MachineError, Of: kind, Said: said}, now)
-		w.Record.Lost, w.Record.Needs, w.Failed, w.FailedWeigh, w.After = "", nil, true, false, false
+		w.Record.Needs, w.Failed, w.FailedWeigh, w.After = nil, true, false, false
 		if err := writeState(f, cfg, repo, w, role); err != nil {
 			errs = append(errs, fmt.Errorf("#%d: %w", w.Issue, err))
 		}

@@ -13,7 +13,7 @@ given:
         title: "Multiply"
         labels: ["workline:ready"]
         body: "## Need\n\nI want to multiply.\n"
-        comments: ["<!-- workline:line-record {\"state\":\"blocked\",\"body\":\"8a828a06be19\",\"hops\":9} -->\n<!-- workline:sticky=line/state -->"]
+        comments: ["<!-- workline:line-record {\"v\":1,\"state\":\"blocked\",\"body\":\"8a828a06be19\",\"hops\":9} -->\n<!-- workline:sticky=line/state -->"]
 run: {route: issue, target: {issue: 3}, open-merge-request: true, ai: none}
 expect:
   status: pass

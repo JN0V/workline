@@ -62,29 +62,6 @@ func TestErrorsRetryWithinTheirBudget(t *testing.T) {
 	if again, _, spent := mixed.retry(at.Add(ErrorWindow + 2*time.Hour)); !again || spent != "" {
 		t.Fatalf("a new kind past another kind's window: again %v, spent %q", again, spent)
 	}
-	// A size error recorded before it blocked at once, "budget" then: no
-	// try mends it (#1160).
-	for _, kind := range []string{"budget", verdict.Size} {
-		e := (*Errors)(nil).with(verdict.Outcome{Kind: verdict.MachineError, Of: kind, Said: "prompt too large"}, at)
-		if again, _, spent := e.retry(at.Add(ErrorBackoff)); again || spent == "" {
-			t.Errorf("a %s error past the back-off: again %v, spent %q; want spent at once", kind, again, spent)
-		}
-	}
-}
-
-// A developer's run lost in a record from before typed outcomes reads as
-// one machine error of kind run, its time kept (#953).
-func TestALostRunIsOneMachineError(t *testing.T) {
-	e := errorsOf(Record{Lost: "2026-11-03T15:27:30Z"})
-	if e == nil || e.By["run"] != 1 || e.Last != "2026-11-03T15:27:30Z" {
-		t.Fatalf("errors of a lost run: %+v", e)
-	}
-	if again, _, _ := e.retry(time.Date(2026, 11, 5, 8, 0, 0, 0, time.UTC)); !again {
-		t.Fatal("a run lost days ago, before typed outcomes: not run again")
-	}
-	if errorsOf(Record{}) != nil {
-		t.Fatal("a record with no error has errors")
-	}
 }
 
 // Code said lacking is new when it names none of what was given, an

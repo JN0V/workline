@@ -17,13 +17,13 @@ given:
         labels: ["workline:ready"]
         body: "## Need\n\nI want to add.\n"
         labeled: {"workline:ready": "2026-10-01T09:00:00Z"}
-        comments: ["<!-- workline:line-record {\"state\":\"ready\",\"body\":\"0ld\",\"labeled\":\"2026-10-01T09:00:00Z\",\"hops\":1} -->\n<!-- workline:sticky=line/state -->"]
+        comments: ["<!-- workline:line-record {\"v\":1,\"state\":\"ready\",\"body\":\"0ld\",\"labeled\":\"2026-10-01T09:00:00Z\",\"hops\":1} -->\n<!-- workline:sticky=line/state -->"]
       - id: 2
         title: "Subtract"
         labels: ["workline:ready"]
         body: "## Need\n\nI want to subtract.\n"
         labeled: {"workline:ready": "2026-10-01T09:00:00Z"}
-        comments: ["<!-- workline:line-record {\"state\":\"ready\",\"body\":\"0ld\",\"labeled\":\"2026-10-01T09:00:00Z\",\"hops\":1,\"ran\":\"2026-11-03T18:04:00Z\"} -->\n<!-- workline:sticky=line/state -->"]
+        comments: ["<!-- workline:line-record {\"v\":1,\"state\":\"ready\",\"body\":\"0ld\",\"labeled\":\"2026-10-01T09:00:00Z\",\"hops\":1,\"ran\":\"2026-11-03T18:04:00Z\"} -->\n<!-- workline:sticky=line/state -->"]
       - id: 3
         title: "Multiply"
         labels: ["workline:ready"]

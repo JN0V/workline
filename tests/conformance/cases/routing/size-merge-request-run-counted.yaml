@@ -15,7 +15,7 @@ given:
         title: "Sign-in lasts two hours"
         labels: ["workline:doing"]
         body: "## Need\n\nUsers stay signed in for two hours.\n"
-        comments: ["**workline's line** last woke the developer on this issue, in its state ready (1 state step so far). 5k fresh tokens spent on it so far. Edited by the engine, not by hand.\n\n<!-- workline:line-record {\"state\":\"ready\",\"body\":\"0a1b2c3d4e5f\",\"hops\":1,\"spent\":{\"developer\":[5000]}} -->\n<!-- workline:sticky=line/state -->"]
+        comments: ["**workline's line** last woke the developer on this issue, in its state ready (1 state step so far). 5k fresh tokens spent on it so far. Edited by the engine, not by hand.\n\n<!-- workline:line-record {\"v\":1,\"state\":\"ready\",\"body\":\"0a1b2c3d4e5f\",\"hops\":1,\"spent\":{\"developer\":[5000]}} -->\n<!-- workline:sticky=line/state -->"]
     merge-requests: [{id: 1, branch: workline/developer/3, title: "feat(auth): two hours", body: "Fixes #3", labels: [], comments: []}]
 run: {route: merge-request, input: {range: "HEAD~1..HEAD"}, target: {merge-request: 1}, ai: "fake:comment-and-label-costly"}
 expect:

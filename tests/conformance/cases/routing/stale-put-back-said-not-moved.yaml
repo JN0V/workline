@@ -15,7 +15,7 @@ given:
         labels: ["workline:ready"]
         labeled: {"workline:ready": "2026-09-20T09:00:00Z"}
         body: "## Need\n\nI want to multiply a list.\n\n## Scope\n\n- `lib.sh`: `multiply_all()`.\n"
-        comments: ["**workline's line** moves this issue back to refine, stale.\n\n<!-- workline:line-record {\"state\":\"ready\",\"body\":\"0\",\"labeled\":\"2026-09-01T09:00:00Z\",\"hops\":1,\"stale\":\"ready\"} -->\n<!-- workline:sticky=line/state -->"]
+        comments: ["**workline's line** moves this issue back to refine, stale.\n\n<!-- workline:line-record {\"v\":1,\"state\":\"ready\",\"body\":\"0\",\"labeled\":\"2026-09-01T09:00:00Z\",\"hops\":1,\"stale\":\"ready\"} -->\n<!-- workline:sticky=line/state -->"]
 run: {route: reconcile, open-merge-request: true, ai: "fake:tester-two-scenarios"}
 expect:
   status: pass

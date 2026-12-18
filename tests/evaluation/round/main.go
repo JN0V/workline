@@ -354,16 +354,18 @@ const askWait = "30m"
 
 // lineConfig sets the project's line on the local forge, merging by
 // policy at `normal`, the product owner's questions and drafts waiting
-// askWait, the copy's own settings over it, {copy} its folder.
+// askWait, the copy's own settings over it, {copy} its folder. A copy
+// that sets no autonomy of its own gets `normal`: its product owner
+// readies a bug with no person's yes.
 func lineConfig(repo, dir string, set map[string]any) error {
 	file := filepath.Join(repo, ".workline", "config.yaml")
-	cfg := map[string]any{}
+	own := map[string]any{}
 	if data, err := os.ReadFile(file); err == nil {
-		if err := yaml.Unmarshal(data, &cfg); err != nil {
+		if err := yaml.Unmarshal(data, &own); err != nil {
 			return fmt.Errorf("%s: %v", file, err)
 		}
 	}
-	cfg = overlay(cfg, set)
+	cfg := overlay(overlay(map[string]any{"autonomy": "normal"}, own), set)
 	cfg = overlay(cfg, map[string]any{
 		"forge": "local",
 		"merge": map[string]any{"autonomy": "normal"},
