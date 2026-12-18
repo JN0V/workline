@@ -160,7 +160,8 @@ The default branch moved after the tester pushed its Draft:
 
 ## When it does not open
 
-A conflict on the Draft, a forge that refuses it: the engine applies at
+A conflict on the Draft, a forge that refuses it, its branch's commits
+git cannot read (never taken for a person's): the engine applies at
 once what the developer asked for that case.
 
 - **The first time on the issue**: the claim given back, `workline:ready`
