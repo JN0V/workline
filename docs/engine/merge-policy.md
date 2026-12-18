@@ -19,6 +19,7 @@ sources:
   - internal/machine/doctor/guard.go#bypassGuard
   - internal/checks/steer/codeowners.go#CodeownersPlaces
 checked: d87fab15f
+judged: 1b2b59c
 -->
 # The merge policy
 
