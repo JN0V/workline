@@ -5,7 +5,8 @@ about: >
   records the body as that run left it. The same step asked again, with
   nothing else changed, runs nothing: no second agent call. It readied
   nothing and asked nothing: the issue waits on its reporter, said,
-  never left with no status.
+  never left with no status; the reporter's comment wakes it
+  (routing/state-own-edit-reporter-answer-wakes).
 given:
   repo: backlog
   config:

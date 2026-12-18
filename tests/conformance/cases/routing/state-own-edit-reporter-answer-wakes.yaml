@@ -1,0 +1,30 @@
+case: routing/state-own-edit-reporter-answer-wakes
+about: >
+  The product owner's run wrote the issue's Scope and readied nothing,
+  asked nothing: the issue waits on its reporter
+  (routing/state-own-edit-not-due-again). Its state as that run left
+  it, the reporter then comments: the step is due again, once, so the
+  answer reaches the spec (`state-comment`), never left waiting.
+given:
+  repo: backlog
+  config:
+    routing: {events: {issue: [product-owner, tester, developer]}}
+  forge:
+    issues:
+      - id: 9
+        title: Rows lost
+        body: "## Need\n\nThe monthly report counts every sale.\n\n## Validation\n\n- **A known day:** Given a day of three sales, When Ann opens it, Then she counts three.\n\n---\n\n## Scope\n\n`WriteRows` in `src/export/csv.go`."
+        author: ann
+        insider: true
+        labels: [workline:to-refine]
+        labeled: {"workline:to-refine": "2026-11-08T06:40:00Z"}
+        comments:
+          - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nbody: e555ff9cfa42\nwrote:\n    Scope: 6169b33d011a\nheard: 0\n```\n\n<!-- workline:sticky=product-owner/state -->"
+          - "**workline's line** last woke the product owner.\n\n<!-- workline:line-record {\"state\":\"refine\",\"body\":\"e555ff9cfa42\",\"labeled\":\"2026-11-08T06:40:00Z\",\"hops\":1,\"reached\":\"refine\",\"last-run\":{\"product-owner\":{\"state\":\"refine\",\"body\":\"e36d92dbdce9\",\"labels\":\"-\",\"given\":\"src/export/csv.go\"}},\"v\":1,\"given\":\"src/export/csv.go\",\"ran\":\"2026-11-08T07:00:00Z\",\"labels\":\"-\"} -->\n<!-- workline:sticky=line/state -->"
+          - {body: "A refunded sale does not count.", author: ann, insider: true}
+run: {route: issue, target: {issue: 9}, ai: none, input: {reconcile: list}}
+expect:
+  status: pass
+  agent-calls: 0
+  findings: [{rule: state-comment, level: info, where: "#9", message: "a person commented since the product owner last read it"}]
+  no-findings: [{rule: state-waits}, {rule: state-acted}]
