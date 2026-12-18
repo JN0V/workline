@@ -78,8 +78,9 @@ func TestUnread(t *testing.T) {
 	}
 }
 
-// The settings the roles read though their example is commented out, or
-// that only a measure sets, are read: set in a project's config, none is
+// The settings the roles read though their example is commented out,
+// that only a measure sets, or that the engine reads for any role
+// (issues-max, its caps), are read: set in a project's config, none is
 // said unread.
 func TestUnreadNoneOnSettingsTheRolesRead(t *testing.T) {
 	rolesDir, repo := filepath.Join("..", "..", "..", "roles"), t.TempDir()
@@ -92,7 +93,7 @@ func TestUnreadNoneOnSettingsTheRolesRead(t *testing.T) {
   documentalist:
     settings: {parts-always: true, part-chars: 4000, issues-max: 5}
   reviewer:
-    settings: {issues-max: 1}
+    settings: {issues-max: 1, ai-max-tokens: 400000, ai-max-seconds: 600, ai-max-turns: 40}
 `
 	if err := os.WriteFile(filepath.Join(repo, ".workline", "config.yaml"), []byte(config), 0o644); err != nil {
 		t.Fatal(err)

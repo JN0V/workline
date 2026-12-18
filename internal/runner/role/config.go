@@ -9,6 +9,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/count"
 	"go.yaml.in/yaml/v3"
 )
 
@@ -175,9 +176,26 @@ func unknown(k *yaml.Node, s *shape, path, pattern []string) error {
 // its `issues-max` says otherwise: a guard against a flood of issues.
 const IssuesMax = 3
 
+// EngineCaps are the engine's own counts, which any role may set
+// (docs/spec/role-contract.md): a run reads them as the role's counts.
+var EngineCaps = map[string]count.Decl{
+	"ai-max-tokens":  {Kind: count.Guard, Unit: "tokens", Tier: true, Past: "nothing more is asked, said"},
+	"ai-max-seconds": {Kind: count.Guard, Unit: "seconds", Past: "nothing more is asked, said"},
+	"ai-max-turns":   {Kind: count.Guard, Unit: "turns", Past: "the agent's call stops there"},
+}
+
 // EngineSettings are the settings the engine reads for any role, with
-// their defaults: a role.yaml need not declare them.
-var EngineSettings = map[string]any{"issues-max": IssuesMax}
+// their defaults (a cap has none): issues-max and EngineCaps. A
+// role.yaml need not declare them.
+var EngineSettings = engineSettings()
+
+func engineSettings() map[string]any {
+	out := map[string]any{"issues-max": IssuesMax}
+	for name := range EngineCaps {
+		out[name] = nil
+	}
+	return out
+}
 
 // Unread says each setting the project gives that no role reads, one
 // line each, sorted: settings under `roles` for a role rolesDir has not,

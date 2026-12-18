@@ -367,8 +367,9 @@ token), **apply** (trusted, no AI key).
    setting the project gives that `settings` and `levels` do not declare,
    at every depth where the role's own value names its keys, or settings
    for a role the roles' folder has not, is said, a warning
-   (`setting-gone`), and the run goes on without it; `issues-max`, read
-   by the engine for every role, needs no declaring.
+   (`setting-gone`), and the run goes on without it; `issues-max` and
+   the engine's caps, read by the engine for every role, need no
+   declaring.
 2. **Prepare — `pre`.** Gathers what the role needs into `in/`. If a decision
    needs judgement, it writes the question to `in/task.md`. No `task.md`, no AI
    call: the AI is paid for decisions, not for routine. It may also write

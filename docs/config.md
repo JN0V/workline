@@ -135,7 +135,8 @@ each of its runs (`setting-gone`, a warning), by its path
 (`roles.reviewer.settings.parts-max`), and the run goes on without it:
 one its `role.yaml` declares in neither `settings` nor `levels`, inside a
 setting whose keys the role names too (`acts.<kind>.max`). `issues-max`,
-how many issues a role's run opens (3 by default), is read for every
+how many issues a role's run opens (3 by default), and the agent's caps
+(`ai-max-tokens`, `ai-max-seconds`, `ai-max-turns`) are read for every
 role. The settings of a role that does not exist are said the same way,
 the roles that do named.
 
