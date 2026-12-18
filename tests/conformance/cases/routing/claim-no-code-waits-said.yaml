@@ -6,7 +6,8 @@ about: >
   go to wait on a person, claim-hours after the forge says the label
   went on, its body unchanged (claim-no-code-hours-passed-wakes). #3 holds
   the claim alone, #4 beside workline:ready, as a claim from before the
-  claim took that label off. Nothing runs, nothing is written.
+  claim took that label off. Nothing runs; each issue's state comment
+  says it, once.
 given:
   repo: tested
   config:
@@ -35,5 +36,5 @@ expect:
   no-findings: [{rule: state-acted}, {rule: state-wakes}]
   forge:
     issues:
-      - {id: 3, labels: ["workline:developing"], comments: 1}
-      - {id: 4, labels: ["workline:ready", "workline:developing"], comments: 1}
+      - {id: 3, labels: ["workline:developing"], comments: 2, comment-contains: ["**workline's line** waits on the developer's claim on this issue", "let go on 2099-01-02 09:00 UTC (claim-hours: 24) to wait on a person"]}
+      - {id: 4, labels: ["workline:ready", "workline:developing"], comments: 2, comment-contains: ["let go on 2099-01-02 09:00 UTC (claim-hours: 24) to wait on a person"]}

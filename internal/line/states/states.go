@@ -401,8 +401,8 @@ func byState(res *Result, cfg *routing.Config, o runner.Options, event string, s
 	case block != nil && block.RetestKept != "":
 		res.Summary = fmt.Sprintf("%s: %s without its tests, left: %s", event, where, block.RetestKept)
 		keepState(res, cfg, f, spec, o, *block, "")
-	case block != nil && block.Waits != "":
-		res.Summary = fmt.Sprintf("%s: %s waits: %s", event, where, block.Waits)
+	case block != nil && cmp.Or(block.Waits, block.Claim) != "":
+		res.Summary = fmt.Sprintf("%s: %s waits: %s", event, where, cmp.Or(block.Waits, block.Claim))
 		keepState(res, cfg, f, spec, o, *block, "")
 	case block != nil && block.Seen != "":
 		res.Summary = fmt.Sprintf("%s: %s %s", event, where, block.Seen)
@@ -830,7 +830,7 @@ func reconcile(res *Result, cfg *routing.Config, o runner.Options) *Result {
 			retests = append(retests, retested{i, *block})
 			continue
 		}
-		if block != nil && (block.Waits != "" || block.Stale != "" || block.Kept != "" || block.Seen != "" || block.RetestKept != "" || block.Repro != "") { // no agent, no step: outside reconcile-max
+		if block != nil && (block.Waits != "" || block.Claim != "" || block.Stale != "" || block.Kept != "" || block.Seen != "" || block.RetestKept != "" || block.Repro != "") { // no agent, no step: outside reconcile-max
 			if list {
 				res.Due = append(res.Due, is.ID)
 			} else {
