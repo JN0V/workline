@@ -1,0 +1,35 @@
+case: merge/persons-comment-held-stale-yes-taken-off
+about: >
+  A person puts `workline:accepted`, a new head is pushed, then they write a question with no answer. Their old yes no longer covers the head: `workline follow` takes the label off, says so in a comment, and holds the pull request for the question. Their yes, put again, can then answer it.
+given:
+  repo: documented
+  config: {merge: {autonomy: cautious}}
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+    - "git checkout -qb feat/sessions && sed -i 's/3600/7200/' src/auth/token.go && git commit -qam 'feat(auth): keep users signed in for two hours' && echo more > more.txt && git add more.txt && git commit -qm 'feat(auth): one more thing' && git push -q origin feat/sessions && git checkout -q main"
+  forge:
+    statuses:
+      - {commit: "feat/sessions", name: workline/verdict, state: success, description: "pass: the line passed, every agent's review whole", by: workline-bot}
+    merge-requests:
+      - id: 7
+        branch: feat/sessions
+        base: main
+        author: zed
+        labels: [workline:accepted]
+        label-events: [{label: workline:accepted, added: true, author: dana, insider: true, writer: true, created: "2026-01-04T10:00:00Z"}]
+        pushes: [{head: "feat/sessions~1", at: "2026-01-04T09:00:00Z", by: zed}, {head: feat/sessions, at: "2026-01-05T07:31:00Z", by: zed}]
+        comments:
+          - {body: "Wait: does this keep a revoked token valid?", author: dana, insider: true, created: "2026-01-05T07:31:48Z"}
+run: {follow: [--base, main]}
+expect:
+  status: pass
+  findings:
+    - {rule: accepted-reset, where: "#7", level: warn}
+    - {rule: persons-comment-open, where: "#7", level: warn}
+  no-findings: [{rule: auto-merge-on}]
+  forge:
+    merge-requests:
+      - id: 7
+        auto-merge: false
+        labels: []
+        comment-contains: ["workline took `workline:accepted` off", "**Held**"]

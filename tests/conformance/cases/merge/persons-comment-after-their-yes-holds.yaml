@@ -1,6 +1,6 @@
 case: merge/persons-comment-after-their-yes-holds
 about: >
-  A person puts `workline:accepted`, then writes a question on the pull request: their yes came before it, so it does not answer it. Nothing merges, auto-merge stays off, the hold is said.
+  A person puts `workline:accepted`, then writes a question on the pull request: their yes came before it, so it does not answer it. Nothing merges, auto-merge stays off, the hold is said. Their yes still covers the head: the label stays.
 given:
   repo: documented
   config: {merge: {autonomy: cautious}}
@@ -24,7 +24,7 @@ run: {follow: [--base, main]}
 expect:
   status: pass
   findings: [{rule: persons-comment-open, where: "#7", level: warn}]
-  no-findings: [{rule: auto-merge-on}]
+  no-findings: [{rule: auto-merge-on}, {rule: accepted-reset}]
   forge:
     merge-requests:
-      - {id: 7, auto-merge: false}
+      - {id: 7, auto-merge: false, labels: [workline:accepted]}

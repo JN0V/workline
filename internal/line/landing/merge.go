@@ -1115,11 +1115,13 @@ func weigh(f forge.Forge, m forge.Merger, o FollowOptions, local bool, mr forge.
 	e.behind = func(due string) (string, bool, error) {
 		return saysBehind(f, o, mr, baseTip, tip, say, due)
 	}
+	turnedOff := false
 	off := func() error {
-		if !st.AutoMerge {
+		if !st.AutoMerge || turnedOff {
 			return nil
 		}
 		_, err := m.AutoMerge(mr, tip, false)
+		turnedOff = err == nil
 		return err
 	}
 	// takeBack turns auto-merge off and marks the head not accepted.
@@ -1131,7 +1133,8 @@ func weigh(f forge.Forge, m forge.Merger, o FollowOptions, local bool, mr forge.
 	}
 	// A person's comment on it with no answer holds the merge, whatever
 	// the policy says (#1358); their own yes, put after it, answers it.
-	if open, err := personsCommentOpen(f, mr.ID, st.Labels); err != nil {
+	open, err := personsCommentOpen(f, mr.ID, st.Labels)
+	if err != nil {
 		if errors.Is(err, forge.ErrUnreachable) && !forge.Refused(err) {
 			return nil, err
 		}
@@ -1143,7 +1146,8 @@ func weigh(f forge.Forge, m forge.Merger, o FollowOptions, local bool, mr forge.
 		}
 		say("comments-unread", "warn", "its comments could not be read, so a person's may wait: nothing merges, auto-merge stays off: "+forge.Said(err))
 		return nil, nil
-	} else if open != "" {
+	}
+	hold := func() (*inLine, error) {
 		if st.AutoMerge && st.AutoMergeBot {
 			if err := off(); err != nil {
 				return nil, err
@@ -1168,6 +1172,12 @@ func weigh(f forge.Forge, m forge.Merger, o FollowOptions, local bool, mr forge.
 	// the plain one: each covers the head it was given on.
 	whole, wholeIgnored := theYes(st.Labels, acceptedWhole)
 	plain, _ := theYes(st.Labels, plainAccepted)
+	// A person's yes is weighed on its head before the hold: one a push
+	// made stale is taken off first, so their yes put again is a new one
+	// that answers their comment.
+	if open != "" && (!labelled || yes == nil || st.Draft) {
+		return hold()
+	}
 	switch {
 	case !labelled:
 		// Auto-merge on, no label. Turned on while the label was on, the
@@ -1290,7 +1300,13 @@ func weigh(f forge.Forge, m forge.Merger, o FollowOptions, local bool, mr forge.
 			return nil, err
 		}
 		say("accepted-reset", "warn", fmt.Sprintf("%s after %s accepted it: the yes and auto-merge taken off, said in a comment", pushed, by))
+		if open != "" {
+			return hold()
+		}
 		return nil, nil
+	}
+	if open != "" {
+		return hold()
 	}
 	if !st.AutoMerge && st.AutoMergeAt != "" && later(st.AutoMergeAt, yes.Created) {
 		if err := m.Accept(tip, false, "auto-merge turned off since: put the label again"); err != nil {
