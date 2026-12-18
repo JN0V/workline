@@ -1,6 +1,6 @@
 ---
 type: reference
-sources: [roles/product-owner/code/acts/undo.go#findUndone, roles/product-owner/code/acts/undo.go#MovedBack, roles/product-owner/code/acts/undo.go#readiedByPerson, roles/product-owner/code/acts/undo.go#Plan.recordDone, roles/product-owner/code/acts/decide.go#Plan.readRecord, roles/product-owner/code/acts/ledger.go#demoted, roles/product-owner/code/acts/ledger.go#UndoneMax, internal/line/issue/record/acts.go#ReadActs, internal/line/issue/record/acts.go#SuggestFromActs, internal/line/issue/record/acts.go#SuggestAfter, internal/line/issue/record/acts.go#SuggestUndone, roles/auditor/code/draw.go#productOwnerActs, roles/auditor/code/sample.go#pick, roles/auditor/code/sample.go#OneIn, roles/auditor/code/acts.go#formerActsTitle, roles/auditor/code/acts.go#foldActs, roles/auditor/code/acts.go#autonomyLines, roles/auditor/code/acts.go#autonomyFinding]
+sources: [roles/product-owner/code/acts/undo.go#findUndone, roles/product-owner/code/acts/undo.go#MovedBack, roles/product-owner/code/acts/undo.go#readiedByPerson, roles/product-owner/code/acts/undo.go#Plan.recordDone, roles/product-owner/code/acts/decide.go#Plan.readRecord, roles/product-owner/code/acts/ledger.go#demoted, roles/product-owner/code/acts/ledger.go#UndoneMax, internal/line/issue/record/acts.go#ReadActs, internal/line/issue/record/acts.go#SuggestFromActs, internal/line/issue/record/acts.go#SuggestAfter, internal/line/issue/record/acts.go#SuggestUndone, roles/auditor/code/draw.go#productOwnerActs, roles/auditor/code/sample.go#pick, roles/auditor/code/sample.go#OneIn, roles/auditor/code/acts.go#autonomyLines, roles/auditor/code/acts.go#autonomyFinding]
 status: draft
 checked: 908c235f2
 verified: agent:claude-code
@@ -60,7 +60,4 @@ kind done by the day it was found.
 Over the acts done alone at the level of the last one, up to the week's
 end, 10 or more: more than one in ten undone suggests the level below;
 none undone at `normal` suggests `enterprising` (`acts-suggest`), said
-in the week's comment. The sample never changes the setting. The
-role's former tracking issue, "workline: the weekly sample of the product
-owner's acts", still open, is told once where the weeks went, and closed
-(`sample-folded`).
+in the week's comment. The sample never changes the setting.

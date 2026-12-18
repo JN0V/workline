@@ -4,7 +4,7 @@ given:
   repo: vouched
   forge:
     issues:
-      - {"id": 20, "title": "Rows lost on Windows", "body": "Not the same bug.", "labels": [], "comments": ["```yaml\nsources: [src/a.go]\nconfirmed: d8c4dff\ndid:\n- {act: close-duplicate, level: normal, day: '2026-01-14', line: 'Closed #20 as a duplicate of #7'}\nclosed: close-duplicate\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {"id": 20, "title": "Rows lost on Windows", "body": "Not the same bug.", "labels": [], "comments": ["```yaml\nsources: [src/a.go]\nconfirmed: d8c4dff\ndid:\n- {act: close-duplicate, level: normal, day: '2026-01-14', body: a96ba17cc381, line: 'Closed #20 as a duplicate of #7'}\nclosed: close-duplicate\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
 run: {sample: [--week, 2026-W03, --judge, none], then: apply}
 expect:
   status: pass

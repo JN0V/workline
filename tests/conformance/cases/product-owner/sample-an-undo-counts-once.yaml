@@ -4,7 +4,7 @@ given:
   repo: vouched
   forge:
     issues:
-      - {"id": 21, "title": "Issue 21", "body": "Issue 21.", "labels": [], "comments": ["```yaml\nsources: [src/a.go]\nconfirmed: d8c4dff\ndid:\n- {act: rename, level: normal, day: '2026-01-06', line: 'Renamed #21 first'}\n- {act: rename, level: normal, day: '2026-01-15', line: 'Renamed #21 again'}\nundone:\n- {act: rename, evidence: '#21 renamed back by a person', day: '2026-01-08'}\n```\n\n<!-- workline:sticky=product-owner/state -->"], "closed": true}
+      - {"id": 21, "title": "Issue 21", "body": "Issue 21.", "labels": [], "comments": ["```yaml\nsources: [src/a.go]\nconfirmed: d8c4dff\ndid:\n- {act: rename, level: normal, day: '2026-01-06', body: 8903083291ed, line: 'Renamed #21 first'}\n- {act: rename, level: normal, day: '2026-01-15', body: 8903083291ed, line: 'Renamed #21 again'}\nundone:\n- {act: rename, evidence: '#21 renamed back by a person', day: '2026-01-08'}\n```\n\n<!-- workline:sticky=product-owner/state -->"], "closed": true}
 run: {sample: [--week, 2026-W03, --judge, none], then: apply}
 expect:
   status: pass

@@ -18,8 +18,6 @@ func TestTracking(t *testing.T) {
 	}{
 		{forge.Issue{Title: "Backlog — product owner"}, true},
 		{forge.Issue{Title: "workline: the weekly sample of every role's acts"}, true},
-		{forge.Issue{Title: "workline: the weekly sample of the docs vouched for"}, true},
-		{forge.Issue{Title: "workline: the weekly sample of the product owner's acts"}, true},
 		{forge.Issue{Title: "Docs waiting for a person", Body: "Two docs.\n\nKept up to date by the documentalist role."}, true},
 		{forge.Issue{Title: "workline: its merge requests wait", Body: "Close it.\n\n<!-- workline:merge-demoted=abc123 -->"}, true},
 		{forge.Issue{Title: "workline: findings on the default branch", Body: "Two.\n\n<!-- workline:main-findings {\"keys\":[]} -->"}, true},

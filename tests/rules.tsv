@@ -587,7 +587,6 @@ state-untested-left	engine	internal/line/states/wip.go
 state-waits	engine	internal/line/states/wip.go
 suppression-added	report	cmd/workline/report/gates.go
 acts-suggest	sample	roles/auditor/code/acts.go
-sample-folded	sample	roles/auditor/code/acts.go
 defect-opened	sample	roles/auditor/code/apply.go
 engine-error	sample	roles/auditor/code/apply.go
 engine-error	sample	roles/auditor/code/sample.go
@@ -596,7 +595,6 @@ sample-calls-kept	sample	roles/auditor/code/sample.go
 sample-empty	sample	roles/auditor/code/sample.go
 sample-not-drawn	sample	roles/auditor/code/sample.go
 sample-not-read	sample	roles/auditor/code/sample.go
-sample-record-older	sample	roles/auditor/code/sample.go
 sample-tokens	sample	roles/auditor/code/sample.go
 sample-window	sample	roles/auditor/code/sample.go
 vouched-false	sample	roles/auditor/code/sample.go
