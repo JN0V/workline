@@ -295,14 +295,11 @@ func TestGroupRequestOffAnswersInform(t *testing.T) {
 // developer), then the pull request's line, whose reader gives no answer
 // before the role's timeout: the change is not reviewed, the head held
 // (blocked-external), as the reviewer's docs say (#2805). Then three
-// reconciles, no push: the developer has no finding to fix, and the
-// reconciler only says the pull request stalled, in its job's summary.
-// No comment on the pull request says the change was not reviewed, nor
-// its next step (the reader asked again, or a person). Whether the
-// reader is asked again on the same head is not checked here: the
-// pair's review judges a head once (pair.review).
+// reconciles, no push: the developer has no finding to fix. A comment on
+// the pull request says the change was not reviewed, and its next step
+// (#2927). Whether the reader is asked again on the same head is not
+// checked here: the pair's review judges a head once (pair.review).
 func TestGroupRequestReaderNoAnswerIsSaid(t *testing.T) {
-	t.Skip("red: #2927")
 	p := newPair(t, chainConfig, eventBusIssue(), eventBusAnswers("developer-eventbus-fix.yaml"))
 	p.agent.answers["reviewer"] = append(p.agent.answers["reviewer"], answerFile(t, "reviewer-reader-times-out.yaml"))
 	mr := p.toDeveloperRequest()

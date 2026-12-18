@@ -92,7 +92,8 @@ Step by step, with every rule: [a run on code](docs/run.md).
    (`ai-findings`); one that blocks stands until the reader, reading
    again, no longer holds it
    ([more](docs/verdict.md#a-block-stands-until-a-commit-answers-it)). No
-   answer: the change is not reviewed, and the next run asks again. On a
+   answer: the change is not reviewed, said, and the next push, or the
+   review's check re-run, asks again. On a
    merge request, one summary comment; the rules' findings each on its
    line.
 

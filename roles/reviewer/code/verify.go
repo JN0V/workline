@@ -78,11 +78,11 @@ func (st *state) verifierReads(runDir, repo string, s Settings) error {
 // only`, see warnOnly), which gives no verdict. The task holds the whole
 // change: one that does not fit one call pre had read in parts
 // (readInParts), and post reads their answers instead (partsRead).
-func askVerifier(runDir, repo string, v *Review) {
+func askVerifier(runDir, repo string, v *Review) error {
 	st, ai := state{}, os.Getenv("WORKLINE_AI")
 	s, err := settings(runDir)
 	if err != nil || v.Subject == "spec" || jsonfile.Read(filepath.Join(runDir, "in", "review-state.json"), &st) != nil || st.Warn == warnOnly {
-		return
+		return nil
 	}
 	diff, err2 := wholeChange(repo, s, st.Base, st.Head)
 	dir := filepath.Join(runDir, "out", "shadow")
@@ -104,8 +104,9 @@ func askVerifier(runDir, repo string, v *Review) {
 		err = errors.Join(os.WriteFile(filepath.Join(dir, "in", "task-kind"), []byte("verify\n"), 0o644), os.WriteFile(filepath.Join(dir, "in", "task.md"), []byte(task), 0o644))
 	}
 	if v.Verifier = (&Verified{}); err != nil {
-		notRead(v, st, err.Error())
+		return notRead(runDir, repo, s, st, v, err.Error())
 	}
+	return nil
 }
 
 // ignoredUnlisted says that the files ignore keeps out of the reader's
@@ -151,15 +152,19 @@ func (in readerInput) fits(diff string, room int) bool {
 // notRead says that the reader gave no answer, and why: the change is not
 // reviewed. Its commits are not recorded as read, what stood stands, and
 // the run ends as one whose agent was out of reach, unless it blocks
-// already: the next run asks the reader again.
-func notRead(v *Review, st state, why string) {
+// already. Nothing runs it again on the same head: the summary comment,
+// written again without the commits it took as read, says what does
+// (#2927).
+func notRead(runDir, repo string, s Settings, st state, v *Review, why string) error {
 	v.Verifier = &Verified{NoAnswer: why}
-	v.Summary = strings.TrimPrefix(v.Summary+"; the reader gave no answer: "+wording.OneLineCut(why, 200)+": the change is not reviewed", "; ")
+	v.Summary = strings.TrimPrefix(v.Summary+"; the reader gave no answer: "+wording.OneLineCut(why, 200)+
+		": the change is not reviewed; the next push, or the review's check re-run on this head, asks it again", "; ")
 	v.Complete, v.Record = false, st.Record
 	v.Record.Blocks = st.Standing
 	if v.Status != verdict.Block {
 		v.Status = verdict.BlockedExternal
 	}
+	return resummarized(runDir, repo, s, st, v, nil)
 }
 
 // unverified says that the verifier gave no answer, and why: the review
@@ -401,10 +406,8 @@ func applied(runDir, repo string) int {
 	// again (#2894).
 	recount(runDir, s, st, c, &v)
 	if v.Verifier.NoAnswer != "" {
-		// Not reviewed: nothing of the run is recorded, the summary
-		// comment written again without the commits it took as read.
-		notRead(&v, st, v.Verifier.NoAnswer)
-		if err := resummarized(runDir, repo, s, st, &v, nil); err != nil {
+		// Not reviewed: nothing of the run is recorded.
+		if err := notRead(runDir, repo, s, st, &v, v.Verifier.NoAnswer); err != nil {
 			return fail(err)
 		}
 		return written(runDir, v)

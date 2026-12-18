@@ -118,9 +118,11 @@ and the held-out set.
   `reader-clean-answer-in-backticks-passes`,
   `reader-clean-answer-in-plural-passes`,
   `reader-refusal-quoting-the-phrase-is-no-answer`.
-- **No answer is no review**, never a pass; asked again on the next
-  run; an agent out of reach is `blocked-external`; a patch is never
-  applied: `reader-no-answer-is-no-review`,
+- **No answer is no review**, never a pass, said on the merge request;
+  asked again on the next run; an agent out of reach is
+  `blocked-external`; a patch is never applied:
+  `reader-no-answer-is-no-review`,
+  `reader-no-answer-said-on-the-merge-request`,
   `reader-no-answer-read-again-on-the-next-run`,
   `agent-unreachable-is-blocked-external`, `reader-patch-refused`.
 - **A block stands until a commit answers it**, never an answer alone;
@@ -186,7 +188,7 @@ and the held-out set.
   ([ready](ready.md)): `no-lens-on-a-draft`,
   `draft-with-no-agent-waits-for-a-person`,
   `every-lens-again-once-a-draft-again`,
-  `every-lens-run-on-ready-unreachable-writes-nothing`,
+  `every-lens-run-on-ready-unreachable-records-nothing`,
   `routing/draft-line-asks-no-agent`.
 - **The run apart reads nothing**, the reader on the verdict's run
   ([apart](apart.md)): `warn-only-reads-nothing`,

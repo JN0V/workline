@@ -106,9 +106,11 @@ flowchart LR
 
 - **The change is not reviewed**: its commits are not recorded as read,
   what stood stands, and the run ends as one whose agent was out of
-  reach, unless it blocks already; the next run asks again. The summary
-  says `the reader gave no answer: <reason>: the change is not
-  reviewed`.
+  reach, unless it blocks already. Nothing runs it again on the same
+  head on its own: the next push, or the review's check re-run on this
+  head, asks again. The summary, and its comment on a merge request,
+  say `the reader gave no answer: <reason>: the change is not reviewed`
+  and that next step.
 - **Why it may give none**: a task it could not prepare (a checkout or
   diff failing), a call failing or timing out (past its task's 20
   minutes or the run's `ai-max-seconds`, the reason opening on `the call

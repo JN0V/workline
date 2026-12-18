@@ -1324,7 +1324,9 @@ func Post(runDir, repo string) int {
 		}
 		return verifiedApplied(runDir, repo, why)
 	}
-	askVerifier(runDir, repo, &v)
+	if err := askVerifier(runDir, repo, &v); err != nil {
+		return fail(err)
+	}
 	// The reader asked: the record is kept once it answered (applied).
 	if v.Complete && v.Subject != "spec" && v.Verifier == nil {
 		if err := saveLocal(repo, v.Warn, v.Record); err != nil {

@@ -25,7 +25,9 @@ func TestVerifierNotPreparedGivesNoAnswer(t *testing.T) {
 	}
 	t.Setenv("WORKLINE_AI", "fake:x")
 	v := Review{Status: "block", Summary: "1 finding"}
-	askVerifier(runDir, t.TempDir(), &v)
+	if err := askVerifier(runDir, t.TempDir(), &v); err != nil {
+		t.Fatalf("the no answer was not said: %v", err)
+	}
 	if v.Status != "block" || !strings.HasPrefix(v.Summary, "1 finding; the reader gave no answer: ") || v.Verifier == nil || v.Verifier.NoAnswer == "" {
 		t.Errorf("review = %+v, want it as it was, and the verifier's no answer said", v)
 	}
@@ -136,7 +138,10 @@ func TestVerifierAddedPointKeptInRecord(t *testing.T) {
 	}
 	t.Setenv("WORKLINE_AI", "fake:x")
 	asked := later
-	if askVerifier(runDir, t.TempDir(), &asked); asked.Verifier == nil {
+	if err := askVerifier(runDir, t.TempDir(), &asked); err != nil {
+		t.Fatalf("verifier: %v", err)
+	}
+	if asked.Verifier == nil {
 		t.Error("the verifier was not asked again while its point stands")
 	}
 	// A head reviewed already, no lens asked there: asked all the same
@@ -152,7 +157,9 @@ func TestVerifierAddedPointKeptInRecord(t *testing.T) {
 			t.Fatal(err)
 		}
 		asked := later
-		askVerifier(runDir, t.TempDir(), &asked)
+		if err := askVerifier(runDir, t.TempDir(), &asked); err != nil {
+			t.Fatalf("verifier at %s: %v", at, err)
+		}
 		return asked.Verifier
 	}
 	if reviewed("abc1234") == nil {

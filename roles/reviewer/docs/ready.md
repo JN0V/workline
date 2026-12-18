@@ -76,8 +76,9 @@ agent, the reviewer's two runs included.
 - **Held by a rule**: the run on ready asks no lens, and its record owes
   every lens (`owed=all`); the next run, the fix pushed, reads every lens
   on the whole change, whatever the template passed.
-- **With no agent, or one out of reach**, nothing is written: the next
-  run is the run on ready again.
+- **With no agent, or one out of reach**, nothing is recorded: the next
+  run is the run on ready again. Out of reach, the comment says the
+  change was not reviewed, its record holding no commit.
 
 ## After ready: only what is new
 
