@@ -44,9 +44,6 @@ type State struct {
 	Wrote    map[string]string `yaml:"wrote,omitempty"`
 	Answered string            `yaml:"answered,omitempty"`
 	Revised  []string          `yaml:"revised,flow,omitempty"`
-	// Plain is the digest of the description the role rewrote in plain
-	// words (ADR-0038, amended): another text there is a person's.
-	Plain string `yaml:"plain,omitempty"`
 	// Deleted are the sections the role wrote that a person took out of
 	// the body: a "no" for each, never written again (ADR-0038).
 	Deleted []string `yaml:"deleted,flow,omitempty"`
@@ -470,17 +467,13 @@ type Proposal struct {
 	// a real example of the need or a bug's steps to reproduce, drafts too,
 	// never required; Added, the engine's, says which the body did not have
 	// yet.
-	Scope        string `yaml:"scope,omitempty"`
-	Verification string `yaml:"verification,omitempty"`
-	Need         string `yaml:"need,omitempty"`
-	Example      string `yaml:"example,omitempty"`
-	Steps        string `yaml:"steps,omitempty"`
-	Validation   string `yaml:"validation,omitempty"`
-	// Description, the text above its sections rewritten in plain words by
-	// an earlier engine: read in a proposal kept from then, never written —
-	// a role's text on top is now taken into the Need (Lift).
-	Description string   `yaml:"description,omitempty"`
-	Added       []string `yaml:"added,omitempty"`
+	Scope        string   `yaml:"scope,omitempty"`
+	Verification string   `yaml:"verification,omitempty"`
+	Need         string   `yaml:"need,omitempty"`
+	Example      string   `yaml:"example,omitempty"`
+	Steps        string   `yaml:"steps,omitempty"`
+	Validation   string   `yaml:"validation,omitempty"`
+	Added        []string `yaml:"added,omitempty"`
 	// Lift, the engine's: the issue's text on top is a role's no person
 	// edited (RolesTop), taken from the top as this refine writes its Need
 	// draft, the engine's lines there kept (ADR-0039, amended).

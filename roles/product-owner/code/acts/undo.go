@@ -431,7 +431,7 @@ func (p *Plan) splitDrafts(c record.Proposal, role string) (facts, drafts record
 		return c, c, false
 	}
 	facts, drafts = c, c
-	facts.Need, facts.Example, facts.Steps, facts.Validation, facts.Description = "", "", "", "", ""
+	facts.Need, facts.Example, facts.Steps, facts.Validation = "", "", "", ""
 	facts.Lift, facts.Repeated = false, nil // the drafts' own: said with them
 	drafts.Scope, drafts.Verification, drafts.Sources = "", "", nil
 	_, facts.Added, _ = Refine(is.Body, facts, role)

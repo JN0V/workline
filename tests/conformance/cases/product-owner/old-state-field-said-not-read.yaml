@@ -1,0 +1,16 @@
+case: product-owner/old-state-field-said-not-read
+about: "A state comment holding a field no current engine writes — `plain:`, an earlier engine's digest of a description it rewrote — does not read: the issue is held, said each run, and nothing is written on it until a person deletes that line or the comment."
+given:
+  repo: backlog
+  forge:
+    issues:
+      - {id: 12, title: "Last row", author: ann, insider: true, labels: [], body: "Exports lose their last row: a sale of the day is missing.\n\nOpened from `docs/BACKLOG.md`, lines 30 to 30 by the product-owner role.\n\n<!-- workline:import=docs/BACKLOG.md:0123456789ab -->", comments: ["```yaml\nsources: []\nconfirmed: d8c4dff\nplain: b22745c863f8\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+run: {role: product-owner, event: schedule, ai: none, summary: true}
+expect:
+  findings:
+    - {rule: state-broken, where: "#12", level: warn, message: "field plain not found"}
+  summary-file:
+    - "#12](https://forge.example/issues/12), warn: its state comment does not read ("
+  forge:
+    issues:
+      - {id: 12, closed: false, comments: 1, comment-contains: "plain: b22745c863f8"}

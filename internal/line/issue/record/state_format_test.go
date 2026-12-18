@@ -26,7 +26,6 @@ func full() State {
 		Answered:  "sha256:answered",
 		Revised:   []string{"Need", "Validation"},
 		Dropped:   "sha256:dropped",
-		Plain:     "sha256:plain",
 		Deleted:   []string{"Example"},
 		Proposed:  []Pending{{Act: "close-duplicate", Line: "Close it as a duplicate of #9.", Key: "k", Capped: true, Since: "2026-12-01"}},
 		Done:      []Done{{Act: "rename", Was: "old", Set: "new", Level: "alone"}},

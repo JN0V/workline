@@ -119,6 +119,11 @@ var refineRewritten = map[string]string{
 	// A refine's sources past about 5 are kept and said, never cut.
 	"  marker alone; the role now writes the marker alone. Scope names every file the change edits; up to 5 of them are its `sources` (1 to 5, in": "  marker alone; the role now writes the marker alone. Scope names every file the change edits; about 5 of them are its `sources` (in",
 	"  the commit, as for naming its sources), which the issue's state gets when":                                                                  "  agent's reason, `sources-unknown`), which the issue's state gets when",
+	// #3104: an earlier engine's `plain` and `description` are no longer read.
+	"  opening (`wrote: {Description: …}`), an import's key, or an earlier":    "  opening (`wrote: {Description: …}`) or an import's key; opened before that digest",
+	"  engine's rewrite in plain words (`plain`); opened before that digest":   "  opening (`wrote: {Description: …}`) or an import's key; opened before that digest",
+	"  - A `description` given apart, as an earlier engine asked, is left out": "    was proposed, the top taken only if it said so.",
+	"    (`description-kept`, said).":                                          "    was proposed, the top taken only if it said so.",
 }
 
 // refineSplitPages lists the refine-*.md pages, from the repository's root.

@@ -102,10 +102,9 @@ func DescriptionDigest(body string) string {
 
 // RolesTop says whether an issue's description is a role's, and why not:
 // opened by a role, and as the role wrote it — the digest it recorded when
-// opening it (State.Wrote), an import's key, its rewrite in plain words by
-// an earlier engine (State.Plain); a finding opened before by a bot, its
-// body unchanged since the role last read it. Edited by a person, it is
-// theirs.
+// opening it (State.Wrote), an import's key; a finding opened before by a
+// bot, its body unchanged since the role last read it. Edited by a person,
+// it is theirs.
 func RolesTop(is forge.Issue, st *State) (bool, string) {
 	if !opener.MatchString(is.Body) {
 		return false, "a person opened the issue: its text is theirs"
@@ -115,10 +114,6 @@ func RolesTop(is forge.Issue, st *State) (bool, string) {
 	}
 	digest := DescriptionDigest(is.Body)
 	switch {
-	case st != nil && st.Plain != "":
-		if st.Plain == digest {
-			return true, ""
-		}
 	case st != nil && st.Wrote[DescriptionName] != "":
 		if st.Wrote[DescriptionName] == digest {
 			return true, ""

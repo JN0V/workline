@@ -104,7 +104,6 @@ bug-tests-unread	product-owner	roles/product-owner/code/acts/split.go
 close-beside-refine	product-owner	roles/product-owner/code/acts/decide.go
 close-reason	product-owner	roles/product-owner/code/acts/decide.go
 left-for-later	product-owner	roles/product-owner/code/acts/decide.go
-description-kept	product-owner	roles/product-owner/code/acts/decide.go
 developing	product-owner	roles/product-owner/code/acts/refine.go
 done	product-owner	roles/product-owner/code/acts/decide.go
 done-as-accepted	product-owner	roles/product-owner/code/acts/decide.go

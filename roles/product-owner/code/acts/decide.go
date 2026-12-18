@@ -1390,14 +1390,8 @@ func checkSources(repo string, c record.Proposal) (rule, why string) {
 // Need it drafts (ADR-0039, amended): a role's text no person edited
 // (RolesTop), never on an outsider's issue proposed in a comment. A
 // proposal a person said yes to is done as they read it: taken only if it
-// said so, and the text still the role's. A description given apart, as
-// an earlier engine asked, is left out, said.
+// said so, and the text still the role's.
 func (p *Plan) plain(is forge.Issue, st *record.State, c *record.Proposal) {
-	if strings.TrimSpace(c.Description) != "" {
-		c.Description = ""
-		p.Findings = append(p.Findings, verdict.Finding{Rule: "description-kept", Level: "info", Where: c.Where(),
-			Message: fmt.Sprintf("its description is left as it is: a role's text on top is taken into the %s it drafts, never rewritten apart", worktext.Name(worktext.Need))})
-	}
 	said := c.Lift
 	c.Lift = false
 	if strings.TrimSpace(c.Need) != "" && !c.ToReporter {

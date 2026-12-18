@@ -500,4 +500,6 @@ evidence), it is gone
 - **Gone** ([#3104](https://github.com/JN0V/workline/issues/3104)): the
   first run after a report issue, above: an open issue titled `Backlog —
   product owner` is read as any other, its record not moved, the issue
-  not closed by the role.
+  not closed by the role; the state's `plain` and a kept proposal's
+  `description`, written before v0.42.0: a state holding one does not
+  read, said each run (`state-broken`) until a person mends its comment.
