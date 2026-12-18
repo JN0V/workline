@@ -81,8 +81,10 @@ Part of [troubleshooting](troubleshooting.md).
 - `blocked-external` (exit 3): the agent's quota, a timeout, the forge or a
   repository failed. Never a verdict: run it again later. An agent call
   failed by a passing overload (a 529, a 5xx) is asked again once first,
-  after a pause (`agent-asked-again`, `WORKLINE_RETRY_PAUSE`). The CI templates
-  turn it into a warning, the docs listed for a person. A GitHub or
+  after a pause (`agent-asked-again`, `WORKLINE_RETRY_PAUSE`); a login
+  refused (a 401) is never asked again in the run. The CI templates
+  turn it into a warning, the docs listed for a person, but the develop
+  workflow, whose job fails ([an agent out of reach](usage.md#an-agent-out-of-reach)). A GitHub or
   GitLab call is tried again first ([which](#a-call-tried-again)).
 - `agent-unavailable`: the agent named cannot be called; doctor says why.
   The developer's `claude` on Linux: bubblewrap or socat missing, or a

@@ -154,6 +154,9 @@ routing:
   it is deferred, with no failure: its summary gives the reset's time,
   and the hourly reconciler runs the issue after it
   ([troubleshooting](../../../docs/troubleshooting-limits.md#a-call-tried-again)).
+- **The agent out of reach**: the job fails, its annotation naming why;
+  the issue's run is not started again within the hour
+  ([an agent out of reach](../../../docs/usage.md#an-agent-out-of-reach)).
 
 Cases: `developer/routing-schedule-runs-developer`,
 `routing-ready-runs-developer`, `routing-schedule-none-ready-said`,

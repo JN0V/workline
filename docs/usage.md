@@ -8,6 +8,8 @@ sources:
   - cmd/workline/main.go#runRole
   - cmd/workline/main.go#exitFor
   - internal/runner/agent/agent.go#ErrUnavailable
+  - internal/runner/agent/agent.go#Refused
+  - defaults/ci/github/workline-develop.yml#jobs.reconcile
   - internal/runner/agent/claude.go#claude
   - internal/runner/agent/claude.go#claudeTier
   - internal/runner/agent/claude.go#claudeEffort
@@ -190,6 +192,22 @@ A script of your own, or Claude Code run this way:
 --ai 'cmd:~/bin/my-agent'
 --ai 'cmd:echo "model: haiku" > "$WORKLINE_CALL"; claude -p --model haiku --tools ""'
 ```
+
+## An agent out of reach
+
+Its quota spent, a timeout, its login refused: the run ends
+`blocked-external`, exit 3.
+
+- **Its login refused** (a 401: the token is wrong or expired): the
+  run asks the agent nothing more, whatever it had left to do, and
+  ends `blocked-external` even where the rules alone would pass.
+- **In the develop workflow on GitHub**, the job fails, its error
+  annotation naming the cause in the agent's words
+  (`API Error: 401 Invalid bearer token`); nothing is written on the
+  issue. The forge's notice of a failed run tells you.
+- **Its next try**: the issue's run is not started again within the
+  hour; the next hour's reconcile tries it once. A token set right
+  resumes the line with nothing else to do.
 
 ## Exit codes
 
