@@ -7,7 +7,7 @@ sources:
   - internal/runner/apply.go
   - internal/line/landing/code.go
   - roles/developer/code/review.go
-checked: 7c650fc50
+checked: bf0254ca8
 verified: agent:claude-code
 ---
 # A pull request behind main
@@ -76,8 +76,8 @@ merges nothing in, it only says the branch is behind
   new head, then the policy weighs it again.
 - **Red**: its agent is asked, its worktree on the merge, to make the
   tests green. It may edit its branch's own files and those `main`
-  changed, nothing else. Proven again, pushed only green; else the
-  issue goes to a person, as below.
+  changed, nothing else. Proven again and pushed; a red still there is
+  the next round's ([below](#a-red-on-the-merge)).
 - **Red, no agent**: nothing pushed; its record keeps the head and
   `main` proven red, so a run with no agent does not run the tests
   again on the same merge. A new head, a new `main` or a run with an
@@ -105,17 +105,34 @@ merges nothing in, it only says the branch is behind
   ([#1371](https://github.com/JN0V/workline/issues/1371)).
 - **The engine commits it**, two parents, the branch's head first:
   - no marker left in the files in conflict;
-  - the whole test command green on the merge, both requests' tests in
+  - the whole test command run on the merge, both requests' tests in
     it: a red on `main` too not counted, said in the
     round's comment ([proof](proof.md#the-bases-reds));
-  - pushed with no force; the checks and the reviewer read it next.
+  - pushed with no force, red or green; the checks and the reviewer
+    read it next.
 
-## One round only
+## A red on the merge
 
-- **Markers left, edits that do not apply, or tests red** (a conflict
-  or a red after a clean merge): nothing
-  pushed, its issue blocked for a person, the reason on the request and
-  the issue.
+- **Pushed, said**: a test red on the merge and not on `main` is named
+  in the round's comment, as the next round's to fix.
+- **The next round is asked it**, as a review finding, from the
+  developer's record; asked again until a proof shows it green.
+- **A frozen test** red is the tester's: the round is told so, and
+  objects to it on the tester's Draft, never editing it. Once the
+  tester answers, the next round is told to follow that answer.
+- **A round with no fix for it**, nor an objection: its issue is blocked
+  for a person, the test named. Nothing is asked while it waits; moved
+  back to ready at the head where it was blocked, the next round is
+  asked the test again. A person's commit on the branch since ends it:
+  the line runs on that head, as on any other.
+- **The round cap holds**: at it, the issue goes to a person. The
+  request lists all the rounds still ask; the issue names the tests
+  the merge left red.
+
+## Markers left: one round only
+
+- **Markers left, or edits that do not apply**: nothing pushed, its
+  issue blocked for a person, the reason on the request and the issue.
 - **The person**: merges `main` into the branch, settles it, pushes;
   never a rebase. Then moves the issue back by its label.
 - **A person's yes** covers the head it was given on: a settled merge is

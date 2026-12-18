@@ -77,6 +77,9 @@ var visibleSeeds = []visibleSeed{
 	// size question: it reads it through contract.SpentSaid, a function
 	// in a variable the engine's command sets.
 	{"internal/line/states/backstop.go", "SpentSaid"},
+	// What a round is told of a test red on the merge of its base, kept
+	// in devmark.Asked's Detail, which roundTask writes into its task.
+	{"roles/developer/code/conflict.go", "mergeReds"},
 }
 
 var visibleWord = regexp.MustCompile(`[A-Za-z][a-z']+`)

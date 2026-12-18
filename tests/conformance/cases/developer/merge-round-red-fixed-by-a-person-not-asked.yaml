@@ -1,0 +1,44 @@
+case: developer/merge-round-red-fixed-by-a-person-not-asked
+about: >
+  A merge's red is asked again at the head where its round held, not at
+  a person's head after it: main adds sub() to lib.sh, in conflict, and
+  tests/test_lib_lists.sh, red on the merge. The merge round pushes the
+  merge red. The next round's agent answers a note and no fix: #3
+  blocked for a person. The person fixes the test on the branch and
+  moves #3 back to ready: no round is asked the old red, the
+  merge-request line runs on the person's head and passes (no test
+  run: proving that head is the project's checks'), and #3 is not
+  blocked again. A reconcile after it finds no round due and runs
+  none.
+given:
+  repo: local-fix
+  setup:
+    - "printf 'add() { echo $(($1 + $2)); }\\nsub() { echo $(($1 - $2)); }\\n' > lib.sh && printf '[ \"$(grep -c \"() {\" lib.sh)\" = 2 ]\\n' > tests/test_lib_lists.sh && git add lib.sh tests/test_lib_lists.sh && git commit -qm 'feat: sub'"
+  config:
+    forge: local
+    merge: {autonomy: normal}
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    routing: {events: {issue: [developer]}}
+run:
+  sh: >
+    workline follow --base main --verdict .git/verdict.json &&
+    workline route reconcile --ai "cmd:sh $FIXTURES/agents/developer-settles-conflict.sh" &&
+    EDIT=note workline route reconcile --ai "cmd:sh $FIXTURES/agents/developer-settles-conflict.sh" &&
+    grep -c 'workline:blocked' .git/workline/issues/3.md &&
+    git checkout -q workline/developer/3 &&
+    printf '[ "$(grep -c "() {" lib.sh)" = 3 ]\n' > tests/test_lib_lists.sh &&
+    git commit -qam 'test: count mul() too' &&
+    git checkout -q main &&
+    sed -i 's/workline:blocked/workline:ready/' .git/workline/issues/3.md &&
+    EDIT=note workline route reconcile --ai "cmd:sh $FIXTURES/agents/developer-settles-conflict.sh" &&
+    grep -o '"result":"no-code"' .git/workline/merge-requests/2.md | wc -l &&
+    { grep -c 'workline:blocked' .git/workline/issues/3.md || true; } &&
+    { EDIT=note workline route reconcile --ai "cmd:sh $FIXTURES/agents/developer-settles-conflict.sh" 2>&1 | grep -c 'round-ran' || true; }
+expect:
+  exit: 0
+  stdout: ["1\n1\n0\n0\n"]
+  stderr:
+    - "proof-red merge request 2: 1 test red on its code: tests.test_lib_lists; pushed with the merge, the next round's to fix"
+    - "check-held merge request 2: no fix for the red check tests.test_lib_lists: #3 blocked for a person"
+  files:
+    .git/workline/issues/3.md: {lacks: ["workline:blocked"]}

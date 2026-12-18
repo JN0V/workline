@@ -1,0 +1,39 @@
+case: developer/merge-round-red-held-sent-back-asked-again
+about: >
+  A merge's red stays asked until a proof shows it green: main adds
+  sub() to lib.sh, in conflict, and tests/test_lib_lists.sh, red on the
+  merge. The merge round pushes the merge red. The next round's agent
+  answers a note and no fix: #3 blocked for a person, the test named; no
+  round runs while it waits. The person moves #3 back to ready: the next round is asked that test again,
+  and its agent fixes it, the tests green.
+given:
+  repo: local-fix
+  setup:
+    - "printf 'add() { echo $(($1 + $2)); }\\nsub() { echo $(($1 - $2)); }\\n' > lib.sh && printf '[ \"$(grep -c \"() {\" lib.sh)\" = 2 ]\\n' > tests/test_lib_lists.sh && git add lib.sh tests/test_lib_lists.sh && git commit -qm 'feat: sub'"
+  config:
+    forge: local
+    merge: {autonomy: normal}
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    routing: {events: {issue: [developer]}}
+run:
+  sh: >
+    workline follow --base main --verdict .git/verdict.json &&
+    workline route reconcile --ai "cmd:sh $FIXTURES/agents/developer-settles-conflict.sh" &&
+    EDIT=note workline route reconcile --ai "cmd:sh $FIXTURES/agents/developer-settles-conflict.sh" &&
+    grep -c 'workline:blocked' .git/workline/issues/3.md &&
+    EDIT=note workline route reconcile --ai "cmd:sh $FIXTURES/agents/developer-settles-conflict.sh" &&
+    grep -o '"result":"no-code"' .git/workline/merge-requests/2.md | wc -l &&
+    sed -i 's/workline:blocked/workline:ready/' .git/workline/issues/3.md &&
+    workline route reconcile --ai "cmd:sh $FIXTURES/agents/developer-settles-conflict.sh"
+expect:
+  exit: 0
+  stdout: ["1\n1\n"]
+  stderr:
+    - "proof-red merge request 2: 1 test red on its code: tests.test_lib_lists; pushed with the merge, the next round's to fix"
+    - "check-held merge request 2: no fix for the red check tests.test_lib_lists: #3 blocked for a person"
+    - "proof-green merge request 2: 4 tests passed on its code, none red"
+  branches:
+    workline/developer/3:
+      tests/test_lib_lists.sh: "= 3 ]"
+  files:
+    .git/workline/issues/3.md: {lacks: ["workline:blocked"]}

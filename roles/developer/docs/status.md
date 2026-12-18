@@ -443,14 +443,22 @@ hold:
   `merge/behind-held-said-for-the-developer`,
   `merge/local-behind-same-file-merged-by-the-developer`,
   `merge/local-behind-merged-red-fixed-by-the-agent`,
-  `merge-round-dropping-main-not-pushed`,
+  `merge-round-dropping-main-red-pushed`,
   `merge-round-markers-left-stops`. Tried: its pull request's `## Tried`
   ([#1368](https://github.com/JN0V/workline/pull/1368)); in V1 round 3,
   one merge round settled the C++ feature's conflict with no hand act
   ([round 3](https://github.com/JN0V/workline/issues/1266#issuecomment-6803875764)).
   Since [ADR-0078, decision 12](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-3-the-engine-the-documentalist-validation),
   `workline follow` merges nothing in: it says the branch behind main,
-  and the developer's next round brings it up to date.
+  and the developer's next round brings it up to date. A red on the
+  merge is pushed, said, and the next round's to fix, a frozen test by
+  the tester's objection, up to the round cap
+  ([#2556](https://github.com/JN0V/workline/issues/2556)). Cases
+  `developer/merge-round-red-pushed-next-fixes`,
+  `developer/merge-round-red-held-sent-back-asked-again`,
+  `developer/merge-round-red-fixed-by-a-person-not-asked`,
+  `developer/merge-round-red-frozen-test-objected`,
+  `developer/merge-round-red-stays-past-the-cap`.
 - **The reviewer's findings, whole**
   ([#705](https://github.com/JN0V/workline/issues/705)): read from the
   hidden record of the reviewer's comment, never its table's words; a

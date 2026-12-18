@@ -118,18 +118,104 @@ func TestMergeRoundBaseRedIsNotCounted(t *testing.T) {
 	}
 }
 
-// Its own red still stops
+// Its own red pushed, the next round's
 // Given a test green on main and red on the merge,
 // When the merge round proves it,
-// Then nothing is pushed, as today.
-func TestMergeRoundOwnRedStillStops(t *testing.T) {
+// Then the merge is pushed, and the comment names T.own as the next
+// round's to fix.
+func TestMergeRoundOwnRedPushedForTheNextRound(t *testing.T) {
 	pushed, comment := mergeRoundProof(t, map[string]string{},
 		contract.TestOutcome{Passed: []string{"T.ok"}, Red: []string{"T.own"}, Exit: "exit status 1"},
 		contract.TestOutcome{Passed: []string{"T.ok", "T.own"}})
-	if pushed {
-		t.Errorf("a test the merge turns red was pushed, want nothing pushed:\n%s", comment)
+	if !pushed {
+		t.Errorf("a test the merge turns red stopped the merge, nothing pushed, want the merge pushed:\n%s", comment)
 	}
-	if !strings.Contains(comment, "T.own") || !strings.Contains(comment, "Nothing pushed") {
-		t.Errorf("the round's comment does not name T.own and say nothing is pushed:\n%s", comment)
+	if next := strings.Join(linesWith(comment, "next round"), "\n"); !strings.Contains(next, "T.own") {
+		t.Errorf("the round's comment does not name T.own as the next round's to fix:\n%s", comment)
+	}
+}
+
+// The merge's red waits, then is asked again
+// Given a merge round that pushed T.own red, then a round with no fix,
+// When the next round is read while the issue waits, then once it is
+// sent back at the head where it held, then at a person's new head,
+// Then T.own is not asked while it waits, asked once sent back, and not
+// asked at the person's head.
+func TestMergeRedAskedAgainOnceSentBack(t *testing.T) {
+	held, moved := "1111111aaaaaaa", "2222222bbbbbbb"
+	a := devmark.Act{Rounds: []devmark.Round{
+		{N: 1, Merge: "settled", Result: devmark.Red, Own: []string{"T.own"}},
+		{N: 2, Result: "no-code", Bounds: "blocked"},
+	}, Seen: []string{"merge-red|T.own"}, Widen: &devmark.Widen{At: held, Held: true}}
+	if got := mergeReds("", held, a, false, nil); len(got) != 0 {
+		t.Errorf("asked while the issue waits: %v, want nothing", got)
+	}
+	got := mergeReds("", held, a, true, nil)
+	if len(got) != 1 || got[0].Where != "T.own" || got[0].Holds != mergeRedHolds {
+		t.Errorf("sent back, asked %v, want T.own as the merge's red", got)
+	}
+	if got := mergeReds("", moved, a, true, nil); len(got) != 0 {
+		t.Errorf("sent back after a person's commit, asked %v, want nothing", got)
+	}
+	a.Rounds = append(a.Rounds, devmark.Round{N: 3, Result: devmark.Green})
+	if got := mergeReds("", "", a, true, nil); len(got) != 0 {
+		t.Errorf("a green proof after it still asks %v, want nothing", got)
+	}
+}
+
+// A frozen test the tester answered
+// Given the merge's red in a frozen test, objected to,
+// When the tester answers the objection on that test,
+// Then the round is told to follow that answer, not to object again.
+func TestMergeRedFrozenAnsweredNotObjectedAgain(t *testing.T) {
+	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
+	repo := gitRepo(t, map[string]string{"tests/test_frozen.sh": "test_frozen_lists\n", "tests/test_other.sh": "other\n"})
+	head := gitIn(t, repo, "rev-parse", "HEAD")
+	a := devmark.Act{Acceptance: []string{"tests/test_frozen.sh", "tests/test_other.sh"}, Rounds: []devmark.Round{
+		{N: 1, Merge: "settled", Result: devmark.Red, Own: []string{"tests.test_frozen_lists"}},
+		{N: 2, Result: "no-code", Bounds: "objected"},
+	}, Widen: &devmark.Widen{At: head, Objected: true}}
+	got := mergeReds(repo, head, a, true, []string{"tests/test_other.sh"})
+	if len(got) != 1 || !strings.Contains(got[0].Detail, "object to it") {
+		t.Fatalf("another test answered, asked %v, want the frozen test objected to", got)
+	}
+	got = mergeReds(repo, head, a, true, []string{"tests/test_frozen.sh"})
+	if len(got) != 1 || strings.Contains(got[0].Detail, "object to it") || !strings.Contains(got[0].Detail, "follow that answer") {
+		t.Errorf("its test answered, asked %v, want it told to follow the tester's answer", got)
+	}
+}
+
+// The hand-off names the merge's red on the issue
+// Given rounds at their cap asking the merge's red and a reviewer's
+// finding,
+// When the issue is handed to a person,
+// Then its comment names the merge's red, not the finding, which stays
+// on the pull request.
+func TestHandOffNamesTheMergeRedOnTheIssue(t *testing.T) {
+	r := round{MR: 2, Record: devmark.Act{Issue: 3}, Asked: []devmark.Asked{
+		{Key: "correctness|a.go|x", Lens: "correctness", Where: "a.go", Holds: "blocks", Text: "a finding of the reviewer"},
+		{Key: "merge-red|T.own", Where: "T.own", Holds: mergeRedHolds, Text: "red on the merge of the base, not on the base"},
+	}}
+	var issue, request string
+	for _, in := range handOff(r, t.TempDir()) {
+		m, _ := in.Value.(map[string]any)
+		switch {
+		case in.Kind == "comment" && m["issue"] == 3:
+			issue, _ = m["body"].(string)
+		case in.Kind == "comment" && m["sticky"] == "round":
+			request, _ = m["body"].(string)
+		}
+	}
+	if !strings.Contains(issue, "the merge's red `T.own`") || strings.Contains(issue, "a finding of the reviewer") {
+		t.Errorf("the issue's comment does not name the merge's red alone:\n%s", issue)
+	}
+	if !strings.Contains(request, "the merge's red `T.own`") || !strings.Contains(request, "a finding of the reviewer") {
+		t.Errorf("the pull request's comment does not list all it asks:\n%s", request)
+	}
+	r.Asked = r.Asked[:1]
+	for _, in := range handOff(r, t.TempDir()) {
+		if m, _ := in.Value.(map[string]any); in.Kind == "comment" && m["issue"] == 3 && strings.Contains(m["body"].(string), "merge's red") {
+			t.Errorf("no merge red asked, the issue's comment still says one:\n%s", m["body"])
+		}
 	}
 }

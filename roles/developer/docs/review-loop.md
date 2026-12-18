@@ -11,7 +11,7 @@ sources:
   - defaults/ci/github/workline-develop.yml
   - defaults/ci/gitlab/workline.gitlab-ci.yml
   - internal/line/issue/devmark
-checked: 7c650fc50
+checked: bf0254ca8
 verified: agent:claude-code
 ---
 # The review loop
@@ -53,6 +53,7 @@ step 6).
 - **What it asks the agent**: the findings that block, and those that
   warn and are Important, each warning once
   ([below](#a-warning-owed-an-answer)); a gate's new finding; a project check red;
+  a test its merge of `main` left red ([behind main](conflict.md#a-red-on-the-merge));
   a person's comment, as a finding; the issue's new body. Nits are
   never asked: a round that runs anyway shows them, optional.
 - **Test findings**: asked in its own round as any finding, nothing
@@ -107,9 +108,10 @@ necessarily a fix (the maintainer, 2026-12-10).
 
 ## A round with no fix pushed
 
-When a red check stays with no fix, or a finding fights a frozen test,
-a round waits for the tester, or blocks its issue for a person; a fix
-beyond the Scope is pushed and listed:
+When a red check, or a test the merge left red, stays with no fix, or
+a finding fights a frozen test, a round waits for the tester, or
+blocks its issue for a person; a fix beyond the Scope is pushed and
+listed:
 [a round with no fix pushed](review-held.md).
 
 ## A merge round

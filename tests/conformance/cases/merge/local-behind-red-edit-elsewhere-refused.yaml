@@ -4,8 +4,8 @@ about: >
   main, which merges in clean but turns the tests red, and the
   developer's round asks its agent to fix the merge. Its agent edits
   README.md, a file neither its branch nor main changed since they
-  parted: the edit is refused. The merge stays red, nothing is pushed,
-  and #3 is blocked for a person.
+  parted: the edit is refused. The merge stays red: pushed, its red
+  said for the next round, README.md as it was; #3 is not blocked.
 given:
   repo: local-fix
   setup:
@@ -18,19 +18,20 @@ given:
     routing: {events: {issue: [developer]}}
 run:
   sh: >
-    head=$(git rev-parse workline/developer/3);
     workline follow --base main --verdict .git/verdict.json &&
     workline route reconcile --ai "cmd:sh $FIXTURES/agents/developer-fixes-the-merge.sh" &&
-    test "$(git rev-parse workline/developer/3)" = "$head" && echo nothing-pushed
+    git merge-base --is-ancestor main workline/developer/3 && echo main-in
 expect:
   exit: 0
   stderr:
     - "beyond-the-conflict README.md: refused at apply"
-    - "conflict-not-settled merge request 2: the merge turns the tests red"
-  stdout: ["nothing-pushed\n"]
+    - "proof-red merge request 2: 1 test red on its code: tests.test_two_functions; pushed with the merge, the next round's to fix"
+  stderr-lacks: ["conflict-not-settled"]
+  stdout: ["main-in\n"]
   branches:
     workline/developer/3:
       tests/test_two_functions.sh: "= 2 ]"
+      README.md: "A small shell project.\n"
   files:
     .git/workline/issues/3.md:
-      contains: ["workline:blocked"]
+      lacks: ["workline:blocked"]

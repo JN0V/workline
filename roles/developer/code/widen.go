@@ -51,11 +51,12 @@ func backFromAsk(f forge.Forge, a devmark.Act) (bool, error) {
 	return slices.Contains(is.Labels, record.LabelReady) || slices.Contains(is.Labels, record.StateLabel("doing")), nil
 }
 
-// redChecks are the names of the project checks a round asked, red.
+// redChecks are the names of the project checks a round asked, red, and
+// of the tests red on the merge of its base (mergeReds).
 func redChecks(asked []devmark.Asked) []string {
 	var out []string
 	for _, x := range asked {
-		if x.Holds == checkHolds && !slices.Contains(out, x.Where) {
+		if (x.Holds == checkHolds || x.Holds == mergeRedHolds) && !slices.Contains(out, x.Where) {
 			out = append(out, x.Where)
 		}
 	}

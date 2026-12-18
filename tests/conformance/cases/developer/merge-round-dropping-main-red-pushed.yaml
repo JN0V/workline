@@ -1,0 +1,35 @@
+case: developer/merge-round-dropping-main-red-pushed
+about: >
+  A merge round that drops main's side is pushed red, its red the next
+  round's (ADR-0067): its agent settles lib.sh's conflict by keeping its
+  own mul() alone, main's sub() gone. No marker is left; the proof runs
+  the whole test command on the merge, main's test_sub with it: red,
+  green on main. The merge is pushed, two parents, main in it; the
+  round's comment names test_sub as the next round's to fix, and #3 is
+  not blocked.
+given:
+  repo: local-fix
+  setup:
+    - "printf 'add() { echo $(($1 + $2)); }\\nsub() { echo $(($1 - $2)); }\\n' > lib.sh && printf '. ./lib.sh\\n[ \"$(sub 5 3)\" = 2 ]\\n' > tests/test_sub.sh && git add lib.sh tests/test_sub.sh && git commit -qm 'feat: sub'"
+  env: {EDIT: ours}
+  config:
+    forge: local
+    merge: {autonomy: normal}
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    routing: {events: {issue: [developer]}}
+run:
+  sh: >
+    workline follow --base main --verdict .git/verdict.json &&
+    workline route reconcile --ai "cmd:sh $FIXTURES/agents/developer-settles-conflict.sh" &&
+    git rev-list --parents -n 1 workline/developer/3 | wc -w &&
+    git merge-base --is-ancestor main workline/developer/3 && echo main-in
+expect:
+  exit: 0
+  stderr:
+    - "proof-red merge request 2: 1 test red on its code: tests.test_sub; pushed with the merge, the next round's to fix"
+  stderr-lacks: ["conflict-not-settled"]
+  stdout: ["3\nmain-in\n"]
+  files:
+    .git/workline/merge-requests/2.md:
+      contains: ["main merged in, its conflicts settled", "The merge's red is the next round's to fix: `tests.test_sub`", "\"merge\":\"settled\""]
+    .git/workline/issues/3.md: {lacks: ["workline:blocked"]}

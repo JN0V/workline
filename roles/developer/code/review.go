@@ -518,6 +518,14 @@ func readAsked(f forge.Forge, kept forge.Kept, repo string, a devmark.Act, mr fo
 		return r, false, err
 	}
 	r.Asked = append(r.Asked, rewrites...)
+	// The merge's red, pushed: the next round's (#2556); after a round
+	// with no proof, once sent back or the tester answered.
+	var answered []string
+	for _, x := range slices.Concat(keptNow, rewrites) {
+		answered = append(answered, x.Where)
+	}
+	reds := mergeReds(repo, head, a, back || len(keptNow) > 0 || len(rewrites) > 0, answered)
+	r.Asked = append(r.Asked, reds...)
 	notes, err := f.(forge.Backlog).Notes(forge.Target{Kind: "merge-request", ID: mr.ID})
 	if err != nil && !errors.Is(err, forge.ErrAuthorsUnknown) {
 		return r, false, err
@@ -571,15 +579,16 @@ func readAsked(f forge.Forge, kept forge.Kept, repo string, a devmark.Act, mr fo
 		r.Asked = append(r.Asked, devmark.Asked{Key: "issue|" + r.Body, Where: fmt.Sprintf("#%d", a.Issue), Holds: issueHolds,
 			Text: "its body changed since its code was written"})
 	}
-	return r, newReview || at != "" || checksAt != "" || len(rewrites) > 0 || len(keptNow) > 0, nil
+	return r, newReview || at != "" || checksAt != "" || len(rewrites) > 0 || len(keptNow) > 0 || len(reds) > 0, nil
 }
 
 // RoundDue says whether a review round is due on the developer's merge
 // request mr, no agent: the reconciler's fallback for an event missed
 // (ADR-0059). Due when the round would ask something new; not, on
 // another's branch, with no record of the developer's that reads, or
-// handed to a person. Its branch's head is read in repo, as fetched from
-// origin; not found, the round itself compares the gates' head.
+// handed to a person. Its branch's head is read in repo as the round
+// reads it (branchHead); not found, the round itself compares the
+// gates' head.
 func RoundDue(f forge.Forge, repo string, mr forge.MergeRequest) (bool, error) {
 	if devmark.BranchIssue(mr.Branch) == 0 {
 		return false, nil
@@ -599,18 +608,18 @@ func RoundDue(f forge.Forge, repo string, mr forge.MergeRequest) (bool, error) {
 	if a.Handed {
 		return false, nil
 	}
-	if s, _ := stalled(f, kept, repo, mr, branchHead(f, repo, mr.Branch)); s != nil {
+	head := branchHead(f, repo, mr.Branch)
+	if s, _ := stalled(f, kept, repo, mr, head); s != nil {
 		// The same failure twice at this head: no agent round (#1769). Due
 		// only to say the stop, once: the round itself comments, no agent.
 		return !s.Said, nil
 	}
-	if _, due := conflictNow(f, kept, a, repo, mr, branchHead(f, repo, mr.Branch)); due {
+	if _, due := conflictNow(f, kept, a, repo, mr, head); due {
 		return true, nil // its merge refused for a conflict: a merge round (ADR-0067)
 	}
-	if _, due := behindDue(kept, a, repo, branchHead(f, repo, mr.Branch)); due {
+	if _, due := behindDue(kept, a, repo, head); due {
 		return true, nil // its merge held behind its base: the developer merges it in (decision 12)
 	}
-	head, _ := gitcmd.Trimmed(repo, "rev-parse", "--verify", "-q", "refs/remotes/origin/"+mr.Branch)
 	r, _, err := readAsked(f, kept, repo, a, mr, head)
 	if err == nil && len(r.Asked) == 0 && r.ChecksUnread != "" {
 		err = fmt.Errorf("its project's checks: %s", r.ChecksUnread)
@@ -668,6 +677,14 @@ func roundTask(r round, is forge.Issue, b Bounds, s Settings, test string, testE
 		}
 		if a.Holds == testerHolds {
 			fmt.Fprintf(&t, "- %s. Your worktree holds it as rewritten: make it pass; it stays read-only to you.\n", rewriteLine(a))
+			continue
+		}
+		if a.Holds == mergeRedHolds {
+			how := "Make it pass: the cause, in any file the issue's bounds allow, a test main brought too"
+			if a.Detail != "" {
+				how = a.Detail
+			}
+			fmt.Fprintf(&t, "- %s%s. %s.\n", mergeRedLine(a), seen, how)
 			continue
 		}
 		if a.Holds == keptHolds {
@@ -761,10 +778,17 @@ func handOff(r round, repo string) []intent.Intention {
 	add, remove := blockedMove(repo)
 	why := fmt.Sprintf("%d review rounds on merge request %d, %d of them answering a blocking finding, and the review still asks %d finding%s: the rounds end at review-rounds answers to a blocking finding, or twice that of any kind",
 		reviewRounds(r.Record), r.MR, disputes(r.Record), len(r.Asked), devmark.Plural(len(r.Asked)))
+	said := record.Said(who, "blocks this issue", why,
+		"a person on the loop reads the pull request, fixes the findings or closes it, and moves the issue back by its label")
+	// The merge's red named on the issue too, its test said (#2556); the
+	// other findings, a person's comment quoted among them, stay on the
+	// pull request's.
+	if reds := slices.DeleteFunc(slices.Clone(r.Asked), func(x devmark.Asked) bool { return x.Holds != mergeRedHolds }); len(reds) > 0 {
+		said += "\nThe merge's red it still asks:\n\n" + askedList(reds)
+	}
 	return []intent.Intention{
 		{Kind: "label", Value: map[string]any{"issue": a.Issue, "add": add, "remove": remove}},
-		sayOn(a.Issue, record.Said(who, "blocks this issue", why,
-			"a person on the loop reads the pull request, fixes the findings or closes it, and moves the issue back by its label")),
+		sayOn(a.Issue, said),
 		{Kind: "comment", Value: map[string]any{"sticky": "round", "body": fmt.Sprintf(
 			"**Blocked**: %d rounds, and the review still asks %d finding%s. #%d is blocked, its reason on it: a person of the project fixes them, or closes this pull request.\n\n%s",
 			reviewRounds(r.Record), len(r.Asked), devmark.Plural(len(r.Asked)), a.Issue, askedList(r.Asked))}},
@@ -802,6 +826,8 @@ func texts(l []devmark.Asked) []string {
 			out[i] = keptLine(a)
 		case conflictHolds:
 			out[i] = "merge " + a.Where + " in: it " + a.Text
+		case mergeRedHolds:
+			out[i] = mergeRedLine(a)
 		default:
 			out[i] = fmt.Sprintf("%s %s `%s`: %s", a.Holds, a.Lens, a.Where, a.Text)
 		}

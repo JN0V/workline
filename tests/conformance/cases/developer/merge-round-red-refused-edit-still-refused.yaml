@@ -1,0 +1,35 @@
+case: developer/merge-round-red-refused-edit-still-refused
+about: >
+  A merge round's red pushed opens no file to it: main adds sub() to
+  lib.sh, in conflict, and tests/test_lib_lists.sh, red on the merge.
+  The round's agent settles lib.sh and edits README.md, which neither
+  main nor the conflict changed: refused, as before, and not pushed. The
+  merge is pushed all the same, its red said for the next round; #3 is
+  not blocked.
+given:
+  repo: local-fix
+  setup:
+    - "printf 'add() { echo $(($1 + $2)); }\\nsub() { echo $(($1 - $2)); }\\n' > lib.sh && printf '[ \"$(grep -c \"() {\" lib.sh)\" = 2 ]\\n' > tests/test_lib_lists.sh && git add lib.sh tests/test_lib_lists.sh && git commit -qm 'feat: sub'"
+  config:
+    forge: local
+    merge: {autonomy: normal}
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    routing: {events: {issue: [developer]}}
+run:
+  sh: >
+    workline follow --base main --verdict .git/verdict.json &&
+    printf '#!/bin/sh\necho x >> README.md\nexec sh %s\n' "$FIXTURES/agents/developer-settles-conflict.sh" > ../agent.sh &&
+    workline route reconcile --ai "cmd:sh $PWD/../agent.sh" &&
+    git merge-base --is-ancestor main workline/developer/3 && echo main-in
+expect:
+  exit: 0
+  stdout: ["main-in\n"]
+  stderr:
+    - "beyond-the-conflict README.md: refused at apply"
+    - "proof-red merge request 2: 1 test red on its code: tests.test_lib_lists; pushed with the merge, the next round's to fix"
+  stderr-lacks: ["conflict-not-settled"]
+  branches:
+    workline/developer/3:
+      README.md: "A small shell project.\n"
+  files:
+    .git/workline/issues/3.md: {lacks: ["workline:blocked"]}

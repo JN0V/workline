@@ -1,0 +1,40 @@
+case: developer/merge-round-red-pushed-next-fixes
+about: >
+  A merge round's red outside the conflict is fixed, not handed to a
+  person: main adds sub() to lib.sh, in conflict, and a test,
+  tests/test_lib_lists.sh, that counts two functions in lib.sh: green on
+  main, red on the merge, where the branch's mul() is a third. The round
+  settles lib.sh; the merge is pushed all the same, two parents, its red
+  said; #3 is not blocked. The next round is asked that red, as a review
+  round is asked a finding: its agent fixes the test, the tests green.
+given:
+  repo: local-fix
+  setup:
+    - "printf 'add() { echo $(($1 + $2)); }\\nsub() { echo $(($1 - $2)); }\\n' > lib.sh && printf '[ \"$(grep -c \"() {\" lib.sh)\" = 2 ]\\n' > tests/test_lib_lists.sh && git add lib.sh tests/test_lib_lists.sh && git commit -qm 'feat: sub'"
+  config:
+    forge: local
+    merge: {autonomy: normal}
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    routing: {events: {issue: [developer]}}
+run:
+  sh: >
+    workline follow --base main --verdict .git/verdict.json &&
+    workline route reconcile --ai "cmd:sh $FIXTURES/agents/developer-settles-conflict.sh" &&
+    git rev-list --parents -n 1 workline/developer/3 | wc -w &&
+    git merge-base --is-ancestor main workline/developer/3 && echo main-in &&
+    grep -c 'workline:blocked' .git/workline/issues/3.md || true &&
+    workline route reconcile --ai "cmd:sh $FIXTURES/agents/developer-settles-conflict.sh"
+expect:
+  exit: 0
+  stdout: ["3\nmain-in\n0\n"]
+  stderr:
+    - "proof-red merge request 2: 1 test red on its code: tests.test_lib_lists; pushed with the merge, the next round's to fix"
+    - "proof-green merge request 2: 4 tests passed on its code, none red"
+  stderr-lacks: ["conflict-not-settled"]
+  branches:
+    workline/developer/3:
+      tests/test_lib_lists.sh: "= 3 ]"
+  files:
+    .git/workline/merge-requests/2.md:
+      contains: ["the merge's red `tests.test_lib_lists`", "\"merge\":\"settled\""]
+    .git/workline/issues/3.md: {lacks: ["workline:blocked"]}
