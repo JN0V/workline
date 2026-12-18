@@ -289,16 +289,20 @@ The maintainer's decision of 2026-12-03, on [#2556].
   agent's fix leaves the merge red.
 - **The next round is asked them**, as a finding, from the developer's
   record: the merge's own reds, then those still red after a round
-  asked them. A frozen one is the tester's, by an objection. A round
-  with no fix for them, nor an objection, blocks the issue for a
-  person, as a red check does; the round cap holds, its hand-off
-  naming the tests.
+  asked them, read from the last round that proved its head. A frozen
+  one is the tester's, by an objection; once the tester answers, the
+  round follows that answer. A round with no fix for them, nor an
+  objection, blocks the issue for a person, as a red check does:
+  nothing asked while it waits, asked again once a person sends it
+  back. The round cap holds, its hand-off naming the tests on the
+  issue.
 - **Unchanged**: markers left, or edits that do not apply, push
   nothing, a person's; an edit beyond the conflict and `main`'s files
   is refused. "A loop of rounds", below, is still not chosen: the
   merge round is one, the rounds after it review rounds.
 
 Conformance: developer/merge-round-red-pushed-next-fixes,
+developer/merge-round-red-held-sent-back-asked-again,
 developer/merge-round-red-refused-edit-still-refused,
 developer/merge-round-red-frozen-test-objected,
 developer/merge-round-red-stays-past-the-cap,

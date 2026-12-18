@@ -4,7 +4,7 @@ sources:
   - roles/developer/code/widen.go
   - roles/developer/code/rewrite.go
   - internal/line/issue/devmark
-checked: 7c650fc50
+checked: bf0254ca8
 verified: agent:claude-code
 ---
 # A round with no fix pushed
@@ -45,8 +45,7 @@ of the product owner.
 A project check is asked once a head, and so is a test its merge of
 `main` left red ([behind main](conflict.md#a-red-on-the-merge)): a
 round on it that keeps no fix would leave the pull request red,
-nothing asked again ([#938](https://github.com/JN0V/workline/issues/938),
-[ADR-0059](../../../docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md#amendment-2026-11-03-a-red-check-with-no-fix-blocks-for-a-person)).
+nothing asked again.
 
 - **Silent, asked once more**: an answer with no fix, no note and
   nothing listed is asked again in the same run, told to fix the check
@@ -57,7 +56,7 @@ nothing asked again ([#938](https://github.com/JN0V/workline/issues/938),
 - **Unless it objected**: its objection waits for the tester, below.
 - **A person** fixes the check or the test, or re-runs a flaky check,
   then moves the issue back to ready: the next round
-  runs at the same head, the check asked again.
+  runs at the same head, the check, or the merge's red, asked again.
 
 ## A finding against a frozen test
 

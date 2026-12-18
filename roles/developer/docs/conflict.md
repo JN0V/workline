@@ -7,7 +7,7 @@ sources:
   - internal/runner/apply.go
   - internal/line/landing/code.go
   - roles/developer/code/review.go
-checked: 7c650fc50
+checked: bf0254ca8
 verified: agent:claude-code
 ---
 # A pull request behind main
@@ -116,13 +116,16 @@ merges nothing in, it only says the branch is behind
 - **Pushed, said**: a test red on the merge and not on `main` is named
   in the round's comment, as the next round's to fix.
 - **The next round is asked it**, as a review finding, from the
-  developer's record; asked again while a round leaves it red.
+  developer's record; asked again until a proof shows it green.
 - **A frozen test** red is the tester's: the round is told so, and
-  objects to it on the tester's Draft, never editing it.
+  objects to it on the tester's Draft, never editing it. Once the
+  tester answers, the next round is told to follow that answer.
 - **A round with no fix for it**, nor an objection: its issue is blocked
-  for a person, the test named.
-- **The round cap holds**: at it, the issue goes to a person, the
-  tests still asked named on the request and the issue.
+  for a person, the test named. Nothing is asked while it waits; moved
+  back to ready, the next round is asked the test again.
+- **The round cap holds**: at it, the issue goes to a person. The
+  request lists all the rounds still ask; the issue names the tests
+  the merge left red.
 
 ## Markers left: one round only
 

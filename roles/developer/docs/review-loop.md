@@ -11,7 +11,7 @@ sources:
   - defaults/ci/github/workline-develop.yml
   - defaults/ci/gitlab/workline.gitlab-ci.yml
   - internal/line/issue/devmark
-checked: 7c650fc50
+checked: bf0254ca8
 verified: agent:claude-code
 ---
 # The review loop
@@ -108,9 +108,10 @@ necessarily a fix (the maintainer, 2026-12-10).
 
 ## A round with no fix pushed
 
-When a red check stays with no fix, or a finding fights a frozen test,
-a round waits for the tester, or blocks its issue for a person; a fix
-beyond the Scope is pushed and listed:
+When a red check, or a test the merge left red, stays with no fix, or
+a finding fights a frozen test, a round waits for the tester, or
+blocks its issue for a person; a fix beyond the Scope is pushed and
+listed:
 [a round with no fix pushed](review-held.md).
 
 ## A merge round
