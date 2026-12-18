@@ -83,8 +83,10 @@ scripts/round-l.sh score ~/round-l --judge claude:opus@medium
     (`~/.cache/workline/eval-mirrors`), fetched when missing;
   - its `origin` a bare repository beside it, `origin.git`: nothing is
     pushed to a real forge;
-  - the project's own `.workline/config.yaml` at that commit, with
-    set over it:
+  - the project's own `.workline/config.yaml` at that commit, the
+    copy's `config` over it, both over `autonomy: normal`: a copy that
+    sets no level of its own has a product owner that readies a bug
+    with no person's yes; one that sets it keeps it. Set over all:
     - `forge: local` and `merge: {autonomy: normal}`, so a bug merges
       by policy ([the line with no forge](../local-line.md));
     - the product owner's `acts.ask.wait: 30m`, so a bug's question

@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/JN0V/workline/internal/runner/role"
 	"go.yaml.in/yaml/v3"
 )
 
@@ -142,6 +143,55 @@ func TestLineConfigAskWait(t *testing.T) {
 	}
 	if cfg.Forge != "local" || cfg.Merge.Autonomy != "normal" {
 		t.Errorf("forge %q, merge autonomy %q: want local and normal:\n%s", cfg.Forge, cfg.Merge.Autonomy, data)
+	}
+}
+
+// TestLineConfigAutonomy: Given a copy whose config sets no autonomy,
+// When prepare writes its line, Then its product owner readies an issue,
+// a bug too, with no person's yes; Given a copy whose config sets its
+// own product owner level, at the top or in the role, Then that level is
+// kept.
+func TestLineConfigAutonomy(t *testing.T) {
+	po, err := role.Load(filepath.Join("..", "..", "..", "roles"), "product-owner")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name, own string
+		set       map[string]any
+		level     string
+	}{
+		{name: "none", level: "normal"},
+		{name: "copy's top level", set: map[string]any{"autonomy": "cautious"}, level: "cautious"},
+		{name: "project's role setting", own: "roles:\n  product-owner:\n    settings: {autonomy: cautious}\n", level: "cautious"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			repo := t.TempDir()
+			if tc.own != "" {
+				if err := os.MkdirAll(filepath.Join(repo, ".workline"), 0o755); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(filepath.Join(repo, ".workline", "config.yaml"), []byte(tc.own), 0o644); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if err := lineConfig(repo, t.TempDir(), tc.set); err != nil {
+				t.Fatal(err)
+			}
+			cfg, err := role.LoadProjectConfig(repo)
+			if err != nil {
+				t.Fatal(err)
+			}
+			s := po.MergedSettings(cfg)
+			if level, _ := role.LevelOf(s, "autonomy"); level != tc.level {
+				t.Errorf("the product owner's level is %q, want %q", level, tc.level)
+			}
+			acts, _ := s["acts"].(map[string]any)
+			ready, _ := acts["ready"].(map[string]any)
+			if proposes := ready["mode"] == "propose"; proposes != (tc.level == "cautious") {
+				t.Errorf("acts.ready.mode is %v at %s", ready["mode"], tc.level)
+			}
+		})
 	}
 }
 
