@@ -146,15 +146,12 @@ verdict's run ([apart](docs/apart.md)).
 - **What blocks** (`ai-findings`): one reader reads a change.
   - `warn`, the default: what it would block on is shown, an Important
     that holds nothing.
-  - `block`, or a map setting a change's former lens to block
-    (`{correctness: block}`): it holds the merge.
+  - `block`, or `{verifier: block}`, the rule on each of the reader's
+    findings: it holds the merge.
   - The spec lenses, by lens, as before.
 - The judge's independence on a spec (`judge-at-least`), and `forge-writes`.
 - **Caps**: findings, questions, lines read and tokens a run may spend
   ([caps](docs/settings.md#caps)).
-- **Gone with the lenses**: `lenses`, `lenses-per-push`,
-  `commits-per-push`, `parts-max`, `diff-alone`,
-  `judge-at-least-by-role`, `verifier`, `tests-lines-max`, `issues-max`;
-  and `diff-lines-max`: the change is read whole.
-  Still set, they are read no more, said in one warning a run.
+- **A setting it does not read**, old or mistyped, is said, a warning
+  ([settings](../../docs/config.md#how-settings-merge)).
 - **Every key**, its default and what it does: [settings](docs/settings.md).

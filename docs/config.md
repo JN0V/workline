@@ -2,11 +2,11 @@
 sources:
   - internal/runner/role/config.go#config
   - internal/runner/role/config.go#CheckConfig
-  - internal/runner/role/config.go#Retired
   - internal/runner/role/config.go#asWritten
   - internal/runner/role/role.go#ProjectConfig
   - internal/runner/role/role.go#LoadProjectConfig
   - internal/runner/role/role.go#Role.MergedSettings
+  - internal/runner/role/config.go#Role.Unread
   - internal/runner/role/role.go#Role.Enforcement
   - internal/base/verdict/verdict.go#Levels
   - internal/runner/role/personal.go#Role.WithPersonal
@@ -119,13 +119,6 @@ A commented example of every key, and what its comments point to: [a config exam
 - **A level the top-level `autonomy` does not know**, the levels named.
 - **A level `merge:` does not know**, the levels named; in `alone`, a
   kind other than `reader` or `contributor`, or `alone` at `cautious`.
-- **`task` in `merge.alone`, or `merge.shadow`**: removed on 2026-12-14,
-  the message naming
-  [ADR-0073's amendment](adr/0073-a-task-that-changes-no-behaviour-may-merge-alone.md#amendment-2026-12-14-task-merges-by-the-judge-removed);
-  a task waits for a person's yes.
-- **A role retired**, named in `roles:` or `routing:`: the release manager
-  is gone, and the message names the release tool to use instead
-  ([ADR-0017](adr/0017-the-release-manager.md)).
 - **A value YAML reads otherwise than written** — a leading zero
   (`0123456`, octal), an `e` between digits (`1234e56`, a float) — saying
   to quote it. A commit written unquoted is a number to YAML when all
@@ -136,6 +129,16 @@ A commented example of every key, and what its comments point to: [a config exam
 A project's `settings` for a role are merged into the role's at every
 depth; a list replaces the default whole, a `null` removes it
 ([role-adapting.md](spec/role-adapting.md#settings)).
+
+A setting the role does not read, old or mistyped, is said once by
+each of its runs (`setting-gone`, a warning), by its path
+(`roles.reviewer.settings.parts-max`), and the run goes on without it:
+one its `role.yaml` declares in neither `settings` nor `levels`, inside a
+setting whose keys the role names too (`acts.<kind>.max`). `issues-max`,
+how many issues a role's run opens (3 by default), and the agent's caps
+(`ai-max-tokens`, `ai-max-seconds`, `ai-max-turns`) are read for every
+role. The settings of a role that does not exist are said the same way,
+the roles that do named.
 
 ## Your own config
 

@@ -3,11 +3,14 @@ package role
 import (
 	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
 	"slices"
 	"sort"
 	"strings"
 
 	"github.com/JN0V/workline"
+	"github.com/JN0V/workline/internal/base/count"
 	"go.yaml.in/yaml/v3"
 )
 
@@ -79,8 +82,6 @@ var (
 // does not read yet, or no longer reads.
 var hints = map[string]string{
 	"roles.*.from": "a role taken from elsewhere is not built yet; point --roles or WORKLINE_ROLES to a folder of roles instead",
-	"merge.shadow": "merge.shadow was removed on 2026-12-14 with task merges by the judge, nothing asking the judge of a task any more: " +
-		"take shadow out of merge",
 }
 
 // CheckConfig refuses a config holding a key the engine does not know.
@@ -95,43 +96,10 @@ func CheckConfig(data []byte) error {
 	if err := check(doc.Content[0], config, nil, nil); err != nil {
 		return err
 	}
-	if err := notRetired(doc.Content[0]); err != nil {
-		return err
-	}
 	if err := notOnRelease(doc.Content[0]); err != nil {
 		return err
 	}
 	return asWritten(doc.Content[0])
-}
-
-// Retired says what replaces a role workline no longer ships, by its name.
-var Retired = map[string]string{
-	"release-manager": "the release-manager role is retired: workline cuts no releases, it works with the release tool a project has. " +
-		"Release with one — release-please, release-plz, releaser-pleaser, " +
-		"semantic-release or changesets; GoReleaser to publish — and route the project's release gates on `release` before it, if any",
-}
-
-// notRetired refuses a config naming a retired role — its settings, a step
-// of an event, a handoff — rather than leave a release nobody makes.
-func notRetired(n *yaml.Node) error {
-	for i := 0; n.Kind == yaml.MappingNode && i+1 < len(n.Content); i += 2 {
-		k, v := n.Content[i], n.Content[i+1]
-		var names []*yaml.Node
-		switch k.Value {
-		case "roles":
-			for j := 0; v.Kind == yaml.MappingNode && j < len(v.Content); j += 2 {
-				names = append(names, v.Content[j])
-			}
-		case "routing":
-			names = scalars(v)
-		}
-		for _, name := range names {
-			if why, ok := Retired[name.Value]; ok {
-				return &ConfigError{fmt.Sprintf("line %d: %s", name.Line, why)}
-			}
-		}
-	}
-	return nil
 }
 
 // notOnRelease refuses a routing naming a shipped role on `release` whose
@@ -260,4 +228,97 @@ func unknown(k *yaml.Node, s *shape, path, pattern []string) error {
 	}
 	sort.Strings(known)
 	return &ConfigError{fmt.Sprintf("%s (known: %s)", msg, strings.Join(known, ", "))}
+}
+
+// IssuesMax is how many issues a role's findings open in a run, unless
+// its `issues-max` says otherwise: a guard against a flood of issues.
+const IssuesMax = 3
+
+// EngineCaps are the engine's own counts, which any role may set
+// (docs/spec/role-contract.md): a run reads them as the role's counts.
+var EngineCaps = map[string]count.Decl{
+	"ai-max-tokens":  {Kind: count.Guard, Unit: "tokens", Tier: true, Past: "nothing more is asked, said"},
+	"ai-max-seconds": {Kind: count.Guard, Unit: "seconds", Past: "nothing more is asked, said"},
+	"ai-max-turns":   {Kind: count.Guard, Unit: "turns", Past: "the agent's call stops there"},
+}
+
+// EngineSettings are the settings the engine reads for any role, with
+// their defaults (a cap has none): issues-max and EngineCaps. A
+// role.yaml need not declare them.
+var EngineSettings = engineSettings()
+
+func engineSettings() map[string]any {
+	out := map[string]any{"issues-max": IssuesMax}
+	for name := range EngineCaps {
+		out[name] = nil
+	}
+	return out
+}
+
+// Unread says each setting the project gives that no role reads, one
+// line each, sorted: settings under `roles` for a role rolesDir has not,
+// and a setting of r's that neither the engine (EngineSettings) nor its
+// role.yaml declares, in `settings` or in a level, at every depth where
+// the role's own value names its keys (the product owner's
+// acts.<kind>.max). The run warns of each and goes on as without it
+// (principle 12).
+func (r *Role) Unread(rolesDir string, c *ProjectConfig) []string {
+	var out, roles []string
+	if entries, err := os.ReadDir(rolesDir); err == nil {
+		for _, e := range entries {
+			if _, err := os.Stat(filepath.Join(rolesDir, e.Name(), "role.yaml")); err == nil {
+				roles = append(roles, e.Name())
+			}
+		}
+	}
+	for name := range c.Roles {
+		if len(roles) > 0 && !slices.Contains(roles, name) {
+			out = append(out, fmt.Sprintf("roles.%s: no role %s exists; the roles are %s; take it off the project's config", name, name, strings.Join(roles, ", ")))
+		}
+	}
+	declared := union(r.Settings, EngineSettings)
+	for _, levels := range r.Levels {
+		for _, over := range levels {
+			declared = union(declared, over)
+		}
+	}
+	for _, path := range undeclared(c.Roles[r.Name].Settings, declared, "roles."+r.Name+".settings") {
+		out = append(out, fmt.Sprintf("%s: the %s does not read it, its role.yaml declares no such setting; take it off the project's settings", path, strings.ReplaceAll(r.Name, "-", " ")))
+	}
+	slices.Sort(out)
+	return out
+}
+
+// undeclared lists the keys of set that declared has not, by their path.
+func undeclared(set, declared map[string]any, path string) []string {
+	var out []string
+	for k, v := range set {
+		d, ok := declared[k]
+		if !ok {
+			out = append(out, path+"."+k)
+			continue
+		}
+		dm, _ := d.(map[string]any)
+		if vm, isMap := v.(map[string]any); isMap && len(dm) > 0 {
+			out = append(out, undeclared(vm, dm, path+"."+k)...)
+		}
+	}
+	return out
+}
+
+// union is every key a or b has, maps joined at every depth.
+func union(a, b map[string]any) map[string]any {
+	out := make(map[string]any, len(a)+len(b))
+	for k, v := range a {
+		out[k] = v
+	}
+	for k, v := range b {
+		am, _ := out[k].(map[string]any)
+		if bm, ok := v.(map[string]any); ok && am != nil {
+			out[k] = union(am, bm)
+		} else if _, has := out[k]; !has {
+			out[k] = v
+		}
+	}
+	return out
 }

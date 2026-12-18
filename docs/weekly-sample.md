@@ -153,8 +153,7 @@ roles:
 - **The week** is the last whole one; for another (`--week 2026-W40`),
   each forge page says how. A week not started yet is refused.
 - **Nothing to turn on for the product owner**: its acts are drawn like
-  any role's. Its former `weekly-sample` setting is no longer read, and
-  its run says so.
+  any role's.
 
 ## Where the numbers are set
 

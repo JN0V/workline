@@ -189,7 +189,7 @@ in [tests/evaluation/cases/product-owner](../../../tests/evaluation/cases/produc
   keeping what its run read — `at`, `model`, `body`
   ([ADR-0046](../../../docs/adr/0046-the-auditor-re-checks-every-roles-acts.md)):
   `acts-recorded-with-day-and-level`, `acts-record-what-was-read`,
-  `sample-*`, `weekly-sample-said-gone`.
+  `sample-*`.
 - **A spec read before ready**: `ready-held-while-a-spec-finding-is-open`,
   `ready-released-once-the-spec-is-answered`,
   `refine-answers-the-spec-findings`.

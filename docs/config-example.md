@@ -35,7 +35,7 @@ roles:
       sample: {judge: "claude:opus", at-least: model, after: v1.4.0, ai-max-tokens: 400000}   # who reads the weekly sample, the least independence, nothing vouched for before your tag, the week's tokens; `panel: [three --ai values]` settles a dispute
   reviewer:
     settings:
-      ai-findings: {correctness: block}   # a verified important finding blocks for these lenses; the others warn (one value, warn or block, sets every lens)
+      ai-findings: {verifier: block}      # what the reader blocks on holds the merge; the spec lenses warn (one value, warn or block, sets every lens)
       judge-lines-max: 300                # lines of code the judge of a spec's finding reads: the function its symptom lies in, then those it reaches, the rest named (200; 0: 31 lines around the symptom)
       spec-rounds: 3                      # on the forge: reviews of a spec in a row with a finding open, then a question to a person (5)
       specs-per-run: 2                    # on the forge: the specs a night reads, the rest the next night (5)

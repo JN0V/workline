@@ -1,6 +1,7 @@
 package reviewer
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -10,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/JN0V/workline/internal/checks/commitmsg"
+	"go.yaml.in/yaml/v3"
 )
 
 func TestComment(t *testing.T) {
@@ -286,14 +288,16 @@ func TestAIFindingsByLens(t *testing.T) {
 	}
 }
 
-// What a project still sets for the lenses one reader replaced is read no
-// more, never refused: said once a run, in one warning.
-func TestGoneSettingsSaid(t *testing.T) {
+// A lens no reader asks, named in ai-findings — a change's lens the
+// reader replaced, or one of the project's own — or asked with --lenses,
+// is said once a run, in one warning, never refused; set to block, the
+// reader blocks.
+func TestOwnLensSaid(t *testing.T) {
 	dir := t.TempDir()
 	if err := os.MkdirAll(filepath.Join(dir, "in"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	data := `{"verifier": "off", "lenses": ["correctness"], "parts-max": 4, "spec-lenses": ["ambiguous"], "ai-findings": {"correctness": "block", "intent": "block", "ambiguous": "block"}}`
+	data := `{"spec-lenses": ["ambiguous"], "ai-findings": {"correctness": "block", "intent": "block", "ambiguous": "block"}}`
 	if err := os.WriteFile(filepath.Join(dir, "in", "settings.json"), []byte(data), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -302,15 +306,50 @@ func TestGoneSettingsSaid(t *testing.T) {
 		t.Fatal(err)
 	}
 	if !s.AIFindings.Blocks("ambiguous") || !s.readerBlocks() {
-		t.Errorf("ai-findings %+v: want the spec lens kept, the reader blocking for its change's lenses", s.AIFindings)
+		t.Errorf("ai-findings %+v: want the spec lens kept, the reader blocking for the lenses no reader asks", s.AIFindings)
 	}
 	said := goneSaid(s, "correctness")
-	want := "read no more, one reader reads the change (the reviewer's settings: https://github.com/JN0V/workline/blob/main/roles/reviewer/README.md#settings): `lenses`, `parts-max`, `verifier`, `--lenses correctness`; take them off the project's settings"
+	want := "read no more, one reader reads the change (the reviewer's settings: https://github.com/JN0V/workline/blob/main/roles/reviewer/README.md#settings): `ai-findings` for correctness, intent (no reader asks that lens: set to block, it makes the reader's holds block the merge, whatever they find), `--lenses correctness`; take them off the project's settings"
 	if len(said) != 1 || said[0].Rule != "setting-gone" || said[0].Level != "warn" || said[0].Message != want {
 		t.Errorf("said %+v, want one warning: %s", said, want)
 	}
 	if said := goneSaid(Settings{}, "all"); said != nil {
 		t.Errorf("nothing gone, the run on ready's lenses=all: said %+v", said)
+	}
+}
+
+// workline's own config holds the merge on what the reader blocks on, as
+// a verified correctness finding did, and says no lens read no more.
+func TestWorklinesOwnGateHolds(t *testing.T) {
+	data, err := os.ReadFile(filepath.Join("..", "..", "..", ".workline", "config.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var cfg struct {
+		Roles map[string]struct {
+			Settings map[string]any `yaml:"settings"`
+		} `yaml:"roles"`
+	}
+	if err := yaml.Unmarshal(data, &cfg); err != nil {
+		t.Fatal(err)
+	}
+	dir := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(dir, "in"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	set, err := json.Marshal(map[string]any{"ai-findings": cfg.Roles["reviewer"].Settings["ai-findings"]})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "in", "settings.json"), set, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	s, err := settings(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !s.readerBlocks() || len(s.Gone) > 0 {
+		t.Errorf("workline's ai-findings %s: reader blocks %v, said %v; want it blocking, nothing said", set, s.readerBlocks(), s.Gone)
 	}
 }
 

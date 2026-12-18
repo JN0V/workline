@@ -40,7 +40,7 @@ beside the verdict's, and posts once it answered.
   ([the run on ready](ready.md)); none on a draft, in either run: the
   templates install no agent there.
 - **The verdict's run** (`route --warn-apart`) asks, of those, the lenses
-  that block — on workline itself, `ai-findings: {correctness: block}` —
+  that block — on workline itself, `ai-findings: {verifier: block}` —
   and their judges.
 - **The run apart** (`route --warn-only`) asks the others and their
   judges; the diff-alone facet goes by its own `ai-findings`.

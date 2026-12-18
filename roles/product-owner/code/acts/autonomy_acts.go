@@ -2,7 +2,6 @@ package acts
 
 import (
 	"fmt"
-	"maps"
 	"slices"
 	"strings"
 
@@ -13,35 +12,6 @@ import (
 
 // AutonomyLevels are the autonomy levels a project may pick.
 var AutonomyLevels = []string{record.Cautious, record.Normal, record.Enterprising}
-
-// GoneSettings are the settings the role no longer reads, each with why:
-// a project still setting one is told so.
-var GoneSettings = map[string]string{
-	// The pause lived on the report, gone (ADR-0038).
-	"ignored-runs-max": "the role keeps no report, and never pauses",
-	// Its own weekly issue, folded into every role's (ADR-0046).
-	"weekly-sample": "the weekly sample of every role's acts draws the product owner's, and says the level they suggest",
-	// A count opens the role's judgement, never a cut: each renamed so no
-	// key reads as a limit (the owner's decision of 2026-12-16).
-	"moved-percent-max":    "renamed moved-percent-weigh-at: past that share of the open issues moved in a run, the role weighs which moves matter most",
-	"proposals-max":        "renamed proposals-weigh-at: past that many issues waiting on a person, the role weighs each new proposal; every issue is still read",
-	"undone-max":           "renamed undone-weigh-at: past that many acts of a kind undone by people, the role weighs each act of that kind",
-	"repeated-percent-max": "renamed repeated-percent-weigh-at: a draft past that share of words said above it is weighed by the role",
-	"next-max":             "renamed next-listed: the ready issues the summary lists first, the rest counted",
-}
-
-// actMaxGone is said of an act's `max` a project still sets: renamed
-// weigh-at, never read.
-const actMaxGone = "renamed weigh-at: past that many acts of the kind in a run, the role weighs which matter most; none is cut"
-
-// GoneSaid is why a gone setting is no longer read: an act's `max`
-// (acts.<kind>.max), or one of GoneSettings.
-func GoneSaid(name string) string {
-	if strings.HasPrefix(name, "acts.") && strings.HasSuffix(name, ".max") {
-		return actMaxGone
-	}
-	return GoneSettings[name]
-}
 
 // byLevel is the setting the engine adds beside a role's own: its settings
 // as the level alone gives them (role.ByLevel).
@@ -90,20 +60,6 @@ func ReadConfig(settings map[string]any) (record.Config, error) {
 	}
 	if from, ok := settings[levelFrom].(map[string]any); ok {
 		c.LevelFrom, _ = from["autonomy"].(string)
-	}
-	for _, name := range slices.Sorted(maps.Keys(GoneSettings)) {
-		if v, ok := settings[name]; ok && v != nil {
-			// A project still setting one is told, never silently ignored
-			// (principle 12).
-			c.Gone = append(c.Gone, name)
-		}
-	}
-	if acts, ok := settings["acts"].(map[string]any); ok {
-		for _, kind := range slices.Sorted(maps.Keys(acts)) {
-			if m, ok := acts[kind].(map[string]any); ok && m["max"] != nil {
-				c.Gone = append(c.Gone, "acts."+kind+".max")
-			}
-		}
 	}
 	var err error
 	if c.Priority, err = scale.ReadSetting(scale.Priority, settings[scale.Priority.Axis]); err != nil {

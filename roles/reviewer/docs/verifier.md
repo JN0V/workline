@@ -12,9 +12,9 @@ after [the rules](run.md#12-the-range-the-rules), before
 - **The verifier is gone**: the call that once checked the lenses and
   their judges now reviews the change alone, and no lens nor judge reads
   a change any more.
-- **`verifier` is a setting read no more**: still set, it is said in one
-  warning a run ([gone](settings.md)). The reader's points still carry
-  the name, as their rule and in the record.
+- **`verifier` is a setting read no more**: still set, it is said, a
+  warning ([settings](../../../docs/config.md#how-settings-merge)). The
+  reader's points still carry the name, as their rule and in the record.
 - **A spec** is still read through lenses and a judge
   ([a spec](spec.md)).
 

@@ -1,9 +1,9 @@
 case: product-owner/moved-share-old-name-said
-about: "The old name said, not read: a project setting moved-percent-max to 50, the name the setting had before it was renamed moved-percent-weigh-at, is told the old name is no longer read and given the new one; its product owner runs with the role's default, a fifth — the task says 2 of the 10 open issues, and the moves past it are weighed."
+about: "The old name said, not read: a project setting moved-percent-max to 50, the name the setting had before it was renamed moved-percent-weigh-at, and an act's max, renamed weigh-at, is told the product owner does not read them, each by its path; its product owner runs with the role's default, a fifth — the task says 2 of the 10 open issues, and the moves past it are weighed."
 given:
   repo: backlog
   config:
-    roles: {product-owner: {settings: {moved-percent-max: 50, acts: {milestone: {mode: act}, order: {mode: act}}}}}
+    roles: {product-owner: {settings: {moved-percent-max: 50, acts: {milestone: {mode: act}, order: {mode: act}, refine: {max: 3}}}}}
   forge:
     issues:
       - {id: 1, title: "Issue 1", body: "Something 1.", labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
@@ -19,7 +19,8 @@ given:
 run: {role: product-owner, event: schedule, ai: fake:order-past-a-fifth}
 expect:
   findings:
-    - {rule: setting-gone, level: warn, message: "moved-percent-max is no longer read: renamed moved-percent-weigh-at"}
+    - {rule: setting-gone, level: warn, message: "roles.product-owner.settings.moved-percent-max: the product owner does not read it"}
+    - {rule: setting-gone, level: warn, message: "roles.product-owner.settings.acts.refine.max: the product owner does not read it"}
     - {rule: moved-past, where: "#2"}
   no-findings: [{rule: setting-renamed}]
   run-files:

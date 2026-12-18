@@ -72,7 +72,7 @@ A size is weighed, never refused on its own: truth before size.
 Places marked *withheld*, here and in [hunks](judge-hunks.md), are not
 refused with the whole answer: the rest of the fix is applied without
 them. Split and dedupe tasks are judged by their own
-rules ([gardening](gardening-split.md#splitting)), the reader task by
+rules ([gardening](gardening-split.md#what-the-judge-refuses)), the reader task by
 [its own](reader.md#what-the-engine-checks).
 
 ## Moving `checked`

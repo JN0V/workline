@@ -210,6 +210,9 @@ func run(o Options, res *Result) error {
 	}
 	res.RunDir = runDir
 	defer dropWorktree(o.Repo, runDir)
+	for _, said := range r.Unread(o.RolesDir, cfg) {
+		res.Findings = append(res.Findings, verdict.Finding{Rule: "setting-gone", Level: "warn", Message: said})
+	}
 	settings := personalSettings(r, r.MergedSettings(cfg), res)
 	tier := o.Inputs[inputname.SizeTierInput]
 	if n := record.TierFactor(tier); n > 1 {
@@ -669,14 +672,6 @@ func personalSettings(r *role.Role, merged map[string]any, res *Result) map[stri
 	return out
 }
 
-// caps are the engine's own counts, which any role may set
-// (docs/spec/role-contract.md): read as the role's counts are.
-var caps = map[string]count.Decl{
-	"ai-max-tokens":  {Kind: count.Guard, Unit: "tokens", Tier: true, Past: "nothing more is asked, said"},
-	"ai-max-seconds": {Kind: count.Guard, Unit: "seconds", Past: "nothing more is asked, said"},
-	"ai-max-turns":   {Kind: count.Guard, Unit: "turns", Past: "the agent's call stops there"},
-}
-
 // runWith reads r's counts in settings, a size tier of tiered already
 // in them: their Set, and settings with each count at the value the run
 // runs with. A run reads them so, and so does applying a run apart
@@ -690,9 +685,9 @@ func runWith(r *role.Role, settings map[string]any, tiered int) (count.Set, map[
 }
 
 // countsOf are the counts a run of r reads, each one its settings hold:
-// its own, then each of caps that it does not declare itself. A count a
-// project sets to null is no longer in them (role.MergeSettings): the
-// role reads it as unset, as it always did.
+// its own, then each of role.EngineCaps that it does not declare
+// itself. A count a project sets to null is no longer in them
+// (role.MergeSettings): the role reads it as unset, as it always did.
 func countsOf(r *role.Role, settings map[string]any) map[string]count.Decl {
 	out := map[string]count.Decl{}
 	for name, d := range r.Counts {
@@ -700,7 +695,7 @@ func countsOf(r *role.Role, settings map[string]any) map[string]count.Decl {
 			out[name] = d
 		}
 	}
-	for name, d := range caps {
+	for name, d := range role.EngineCaps {
 		if _, own := r.Counts[name]; !own && count.Holds(settings, name) {
 			out[name] = d
 		}

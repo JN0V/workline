@@ -77,7 +77,7 @@ func prepareSpec(runDir, repo string, s Settings) int {
 	if err != nil {
 		return fail(err)
 	}
-	st := state{Head: head, From: head, Base: head, Spec: &sp, Advisories: append(slices.Clone(s.OutOfRange), renamedSaid(s)...)}
+	st := state{Head: head, From: head, Base: head, Spec: &sp, Advisories: slices.Clone(s.OutOfRange)}
 	if cut > 0 {
 		st.Advisories = append(st.Advisories, specCut(sp, cut, s))
 	}
@@ -107,7 +107,7 @@ func prepareSpecs(runDir, repo string, s Settings, head string) int {
 	if !ok {
 		return code
 	}
-	run := state{Head: head, From: head, Base: head, Advisories: append(append(slices.Clone(s.OutOfRange), renamedSaid(s)...), q.said...), Stops: q.stops, Stopped: q.stopped, Waits: q.rest}
+	run := state{Head: head, From: head, Base: head, Advisories: append(slices.Clone(s.OutOfRange), q.said...), Stops: q.stops, Stopped: q.stopped, Waits: q.rest}
 	var subs []state
 	for k := range q.read {
 		sp := q.read[k]

@@ -119,7 +119,7 @@ Under the same key:
 | `ai-max-tokens` | `400000` | tokens a run may spend, all calls together; `0`: no cap |
 | `whole-chars` | `20000` | characters of sources a doc may take to be judged whole; past it, in parts; a task past the context budget is read in parts |
 | `judge-in-parts` | `true` | when gardening, judge in parts ([how](docs/parts.md)) a doc too large, and one a merge request judged on its change alone (it leaves both for gardening); `false`: a person |
-| `parts-max-per-run` | `16` | parts a run: paces a night's tokens in parts; a doc takes as many parts as it needs (`parts-max` is no longer read, and a run says so) |
+| `parts-max-per-run` | `16` | parts a run: paces a night's tokens in parts; a doc takes as many parts as it needs |
 | `parts-move-checked` | `true` | a doc judged in parts, nothing wrong, every line it states supported, gets its `checked` moved, off a merge request's branch; `false`: it waits for a person ([more](docs/parts-fix.md#when-checked-moves-after-parts)) |
 | `sample` | unset | `{judge, at-least, after, ai-max-tokens, panel}` for `workline sample` ([ci.md](../../docs/ci.md#the-weekly-sample)) |
 

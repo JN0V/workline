@@ -1,5 +1,5 @@
 case: reviewer/reader-retires-an-old-lens-block
-about: "A merge request open before one reader replaced the lenses carries a block of the correctness lens, its cause still at the head. No lens reads it again: once the reader reads the head, that block goes, the reader's answer standing in its place (#2805)."
+about: "A merge request open before one reader replaced the lenses carries a block of the correctness lens, its cause still at the head. No lens reads it again: once the reader reads the head, that block goes, the reader's answer standing in its place (#2805). The setting still naming correctness is said, read no more (#3108)."
 given:
   repo: reviewed
   setup:
@@ -24,6 +24,8 @@ run: {role: reviewer, event: merge-request, input: {range: main..HEAD}, target: 
 expect:
   status: pass
   agent-calls: 1
+  findings:
+    - {rule: setting-gone, level: warn, message: "`ai-findings` for correctness (no reader asks that lens: set to block, it makes the reader's holds block the merge, whatever they find)"}
   no-findings: [{rule: correctness}]
   forge:
     merge-requests:

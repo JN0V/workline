@@ -112,8 +112,9 @@ before
 [ADR-0051](../adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md) —,
 is refused, its line named (`config-invalid`); a project's own role
 that does not run there blocks the release as it runs
-(`engine-error`). One that still
-names the retired `release-manager` is refused, saying which tool to use.
+(`engine-error`). A step naming a role that
+does not exist, the retired `release-manager`, stops the line
+(`engine-error`, the role not found).
 
 On the release — `release`, or `merge-request` from a release tool's
 branch — the line also reads what holds it on the forge, once, beside its

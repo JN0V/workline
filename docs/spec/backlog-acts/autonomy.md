@@ -124,8 +124,6 @@ not have, a number that is not a whole number, `changed-needs` not true
 or false, `archived` not a list of paths, or `acts.ask.wait` not a
 duration, `0` nor `never`, stops the run; a number out of its bounds is
 said (`setting-out-of-range`, warn) and run with — as set, or under the
-least it needs, that least; a share past 100, 100; `ignored-runs-max`,
-`weekly-sample`, an act's `max`, `moved-percent-max`, `proposals-max`,
-`undone-max`, `repeated-percent-max` and `next-max`, no longer read —
-the last six renamed so none reads as a limit —, are said
-(`setting-gone`).
+least it needs, that least; a share past 100, 100; a setting the role
+does not read, an act's `max` among them, is said by the engine
+(`setting-gone`, [config](../../config.md#how-settings-merge)).

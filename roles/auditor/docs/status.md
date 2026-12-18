@@ -85,10 +85,9 @@ hold:
   `sample-*`, forge's `*-sample-written`, engine's
   `job-summary-of-a-sample`.
 - **The product owner's acts drawn**, each a person undid said, the
-  level they suggest in the week's comment, and its `weekly-sample`
-  said no longer read
+  level they suggest in the week's comment
   ([ADR-0046](../../../docs/adr/0046-the-auditor-re-checks-every-roles-acts.md#settled-while-building)):
-  product owner's `sample-*`, `weekly-sample-said-gone`. An issue under
+  product owner's `sample-*`. An issue under
   an older tracking title is left to a person: auditor's
   `sample-leaves-an-old-tracking-issue`.
 - **Every role's acts drawn**, one in ten per role and kind, from the

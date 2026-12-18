@@ -185,9 +185,6 @@ func (m Model) AnswerTimeout() (time.Duration, error) {
 func Load(rolesDir, name string) (*Role, error) {
 	dir := filepath.Join(rolesDir, name)
 	data, err := os.ReadFile(filepath.Join(dir, "role.yaml"))
-	if why, retired := Retired[name]; retired && os.IsNotExist(err) {
-		return nil, fmt.Errorf("role %q: %s", name, why)
-	}
 	if err != nil {
 		return nil, fmt.Errorf("role %q: %w", name, err)
 	}
@@ -404,11 +401,6 @@ var MergeLevels = []string{"cautious", "normal", "enterprising"}
 // (docs/adr/0079-a-contributors-pull-request-merges-on-an-independent-review.md).
 var MergeAlone = []string{"reader", "contributor"}
 
-// taskAloneRemoved is why `merge.alone` lists `task` no more: nothing
-// writes the judge's yes a task merged alone on.
-const taskAloneRemoved = "removed on 2026-12-14, nothing writing the judge's yes it merged on: " +
-	"a task waits for a person's yes; take task out of merge.alone"
-
 // LoadProjectConfig reads <repo>/.workline/config.yaml. A missing file is an
 // empty config; an unreadable or invalid one is an error.
 func LoadProjectConfig(repo string) (*ProjectConfig, error) {
@@ -441,9 +433,6 @@ func LoadProjectConfig(repo string) (*ProjectConfig, error) {
 	}
 	if c.Merge != nil {
 		for _, kind := range c.Merge.Alone {
-			if kind == "task" {
-				return nil, &ConfigError{"merge.alone lists task, " + taskAloneRemoved}
-			}
 			if !slices.Contains(MergeAlone, kind) {
 				return nil, &ConfigError{fmt.Sprintf("merge.alone lists %q: the kinds it may let merge alone are %s", kind, strings.Join(MergeAlone, ", "))}
 			}

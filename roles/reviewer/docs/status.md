@@ -79,7 +79,7 @@ hold:
 maintainer, 2026-10-15, for the correctness lens then,
 [#360](https://github.com/JN0V/workline/issues/360)):
 
-- **Set**: `ai-findings: {correctness: block}` in workline's
+- **Set**: `ai-findings: {verifier: block}` in workline's
   `.workline/config.yaml`; the reader's BLOCK holds the merge there.
 - **Why**: on the 70 reviews measured, a block on correctness held 29
   merges, all on true findings; no false block; no correctness defect
@@ -156,8 +156,7 @@ and the held-out set.
   `reader-parts-*`, `reader-first-part-past-the-time-cap`,
   `reader-hold-stands-in-a-part-unread`,
   `reader-change-past-the-size-indicator-*`,
-  `reader-many-small-hunks-counted-in-changed-lines`,
-  `diff-lines-max-said-gone`; what a cap leaves out said, the code
+  `reader-many-small-hunks-counted-in-changed-lines`; what a cap leaves out said, the code
   whole: `reader-ignored-names-capped-code-whole`,
   `reader-ignored-names-go-before-the-code`.
 - **Findings past `findings-weigh-at`**, weighed by the reader, each

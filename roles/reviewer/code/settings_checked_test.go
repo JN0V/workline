@@ -4,7 +4,6 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
-	"slices"
 	"strings"
 	"testing"
 
@@ -56,24 +55,6 @@ func TestInternalCodeLevelByEnforce(t *testing.T) {
 		if got := internalCodeLevel(Settings{InternalCode: c.setting}, map[string]string{"internal-code": c.enforce}); got != c.want {
 			t.Errorf("setting %s, enforce %q: %s, want %s", c.setting, c.enforce, got, c.want)
 		}
-	}
-}
-
-// The rules deleted with their settings (comment-block-max, story-words),
-// and issues-max, the reviewer opening no issue any more: a project still
-// setting them is told, the run goes on.
-func TestDeletedRulesSettingsSaidGone(t *testing.T) {
-	s, err := settingsFrom(t, `{"comment-block-max": 8, "story-words": ["\\bused to\\b"], "issues-max": 5}`)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, k := range []string{"`comment-block-max`", "`story-words`", "`issues-max`"} {
-		if !slices.Contains(s.Gone, k) {
-			t.Errorf("gone %q: want %s among them", s.Gone, k)
-		}
-	}
-	if said := goneSaid(s, ""); len(said) != 1 || said[0].Rule != "setting-gone" || said[0].Level != "warn" || !strings.Contains(said[0].Message, "`story-words`") {
-		t.Errorf("said %+v: want one warning naming them", said)
 	}
 }
 
@@ -145,19 +126,5 @@ func TestVerifierReadsTheRolesAnswers(t *testing.T) {
 	}
 	if !strings.Contains(kept.Roles, "**None needed**: TestX covers it.") {
 		t.Errorf("the verifier's state lacks the tester's answer: %q", kept.Roles)
-	}
-}
-
-// judge-read-rounds and judge-read-lines-max, read by no judge since one
-// reader reads a change: a project still setting them is told.
-func TestJudgeReadSettingsSaidGone(t *testing.T) {
-	s, err := settingsFrom(t, `{"judge-read-rounds": 0, "judge-read-lines-max": 400}`)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, k := range []string{"`judge-read-rounds`", "`judge-read-lines-max`"} {
-		if !slices.Contains(s.Gone, k) {
-			t.Errorf("gone %q: want %s among them", s.Gone, k)
-		}
 	}
 }

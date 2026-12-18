@@ -128,6 +128,12 @@ settings:
   # the agent runs in. It fails: the example is withheld, its output shown;
   # it passes: the example is said checked by it. e.g. {check: "make doc-examples"}
   examples: {check: ""}
+  # Who reads the weekly sample of the docs vouched for (`workline
+  # sample`): the judge, as an --ai value, and what it must differ in from
+  # the one that vouched (provider, model or context); the commit or tag
+  # before which nothing is sampled; its tokens, 0 the sample's own cap;
+  # the three judges settling a dispute, unset Claude's three models.
+  sample: {judge: "", at-least: "", after: "", ai-max-tokens: 0, panel: []}
   # The code the project wants described, as globs, e.g. ["src/**"]: a file
   # of it the commits add, under no doc's sources, is reported (undocumented);
   # when gardening, every such file. Empty: nothing is reported.
@@ -187,6 +193,11 @@ settings:
   # step 4's bars (2026-10-18: no falsehood vouched for, the control
   # `checked` in every run). Off, such a doc waits for a person.
   parts-move-checked: true
+  # For measuring whole against parts on the same doc: true judges in parts
+  # even a doc that fits whole; part-chars caps the sources' share of a
+  # part, so that small sources still split (0: as much as a task holds).
+  parts-always: false
+  part-chars: 0
 
 # The sizes above, each an indicator: past one, said in one sentence with
 # the question it asks (docs/spec/role-contract.md, "Counts"); not

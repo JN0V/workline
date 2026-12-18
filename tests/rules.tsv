@@ -36,7 +36,6 @@ not-in-repo	cmd	cmd/workline/docs.go
 review-failed	cmd	cmd/workline/docs.go
 since-unknown	cmd	cmd/workline/docs.go
 repo-missing	cmd	cmd/workline/doctor.go
-setting-gone	cmd	cmd/workline/follow.go
 verdict-kept	cmd	cmd/workline/route.go
 verdict-not-kept	cmd	cmd/workline/route.go
 setup-stopped	cmd	cmd/workline/setup.go
@@ -81,6 +80,7 @@ merge-request-unread	engine	internal/runner/run.go
 merge-requests-unread	engine	internal/runner/run.go
 personal-config-invalid	engine	internal/runner/run.go
 personal-setting-ignored	engine	internal/runner/run.go
+setting-gone	engine	internal/runner/run.go
 size-tier	engine	internal/runner/run.go
 assume-early	product-owner	roles/product-owner/code/acts/assume.go
 assume-empty	product-owner	roles/product-owner/code/acts/assume.go
@@ -609,7 +609,6 @@ engine-error	product-owner	internal/line/issue/work/work.go
 forge-unreachable	product-owner	internal/line/issue/work/work.go
 no-item	product-owner	internal/line/issue/work/work.go
 not-ready	product-owner	internal/line/issue/work/work.go
-setting-gone	committer	roles/committer/code/committer.go
 several-messages	committer	roles/committer/code/committer.go
 title-unread	committer	roles/committer/code/committer.go
 trailer-added	committer	roles/committer/code/committer.go
@@ -647,7 +646,6 @@ no-merge-request	developer	roles/developer/code/developer.go
 not-the-developers	developer	roles/developer/code/developer.go
 subject-refused	developer	roles/developer/code/developer.go
 taken-meanwhile	developer	roles/developer/code/developer.go
-setting-gone	developer	roles/developer/code/developer.go
 acceptance-test-edit	developer	roles/developer/code/prbounds.go
 beyond-scope	developer	roles/developer/code/prbounds.go
 bounds-unread	developer	roles/developer/code/prbounds.go
@@ -737,7 +735,6 @@ judged-at-ready	documentalist	roles/documentalist/code/documentalist.go
 names-unread	documentalist	roles/documentalist/code/documentalist.go
 nothing-tracked	documentalist	roles/documentalist/code/documentalist.go
 pending	documentalist	roles/documentalist/code/documentalist.go
-setting-gone	documentalist	roles/documentalist/code/documentalist.go
 shallow-clone	documentalist	roles/documentalist/code/documentalist.go
 source-gone	documentalist	roles/documentalist/code/documentalist.go
 suspect	documentalist	roles/documentalist/code/documentalist.go
@@ -812,7 +809,6 @@ value-left	documentalist	roles/documentalist/code/values.go
 patch-grows	documentalist	roles/documentalist/code/weigh.go
 patch-introduces	documentalist	roles/documentalist/code/weigh.go
 findings-past-weigh-at	inspector	roles/inspector/code/inspector.go
-setting-gone	inspector	roles/inspector/code/inspector.go
 gates-not-given	inspector	roles/inspector/code/inspector.go
 gates-unread	inspector	roles/inspector/code/inspector.go
 not-triaged	inspector	roles/inspector/code/inspector.go
@@ -842,7 +838,6 @@ proof-test-unread	product-owner	roles/product-owner/code/productowner.go
 proposal-unread	product-owner	roles/product-owner/code/productowner.go
 proposals-waiting	product-owner	roles/product-owner/code/productowner.go
 ready-left-open	product-owner	roles/product-owner/code/productowner.go
-setting-gone	product-owner	roles/product-owner/code/productowner.go
 state-broken	product-owner	roles/product-owner/code/productowner.go
 stuck	product-owner	roles/product-owner/code/productowner.go
 stuck-unknown	product-owner	roles/product-owner/code/productowner.go
@@ -915,7 +910,6 @@ setting-missing	tester	roles/tester/code/curate.go
 test-frozen	tester	roles/tester/code/curate.go
 test-kept	tester	roles/tester/code/curate.go
 many-removed	tester	roles/tester/code/curate.go
-setting-gone	tester	roles/tester/code/curate.go
 check-error	tester	roles/tester/code/fresh.go
 drafts-unread	tester	roles/tester/code/frozen.go
 no-forge	tester	roles/tester/code/frozen.go

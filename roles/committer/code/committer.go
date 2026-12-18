@@ -6,7 +6,6 @@ package committer
 import (
 	"encoding/json"
 	"fmt"
-	"maps"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -56,7 +55,7 @@ func Pre(runDir, repo string) int {
 	if err != nil {
 		return fail(err)
 	}
-	secrets = append(append(secrets, who...), goneSaid(runDir)...)
+	secrets = append(secrets, who...)
 	var advisories, blocking []verdict.Finding
 	for _, f := range secrets {
 		if f.Level == "warn" {
@@ -258,30 +257,6 @@ func unweighed(findings []verdict.Finding) []verdict.Finding {
 	return out
 }
 
-// goneSettings are the settings the role no longer reads, each with why:
-// a project still setting one is told so (principle 12).
-var goneSettings = map[string]string{
-	"subject-max":    "a subject's length is an indicator, subject-chars, which never refuses a commit on its own",
-	"body-max-lines": "a body's length is an indicator, body-lines, which never refuses a commit on its own",
-}
-
-// goneSaid says each setting of the run the role no longer reads.
-func goneSaid(runDir string) []verdict.Finding {
-	m := map[string]any{}
-	data, err := os.ReadFile(filepath.Join(runDir, "in", "settings.json"))
-	if err != nil || json.Unmarshal(data, &m) != nil {
-		return nil
-	}
-	var out []verdict.Finding
-	for _, name := range slices.Sorted(maps.Keys(goneSettings)) {
-		if _, set := m[name]; set {
-			out = append(out, verdict.Finding{Rule: "setting-gone", Level: "warn",
-				Message: name + " is no longer read: " + goneSettings[name] + "; take it off the project's settings"})
-		}
-	}
-	return out
-}
-
 func load(runDir string) (commitmsg.Settings, string, error) {
 	var s commitmsg.Settings
 	data, err := os.ReadFile(filepath.Join(runDir, "in", "settings.json"))
@@ -431,7 +406,7 @@ func checkRange(runDir, repo, rng string) int {
 	if err != nil {
 		return fail(err)
 	}
-	secrets = append(append(secrets, who...), goneSaid(runDir)...)
+	secrets = append(secrets, who...)
 	title, only := squashed(repo, rng, s)
 	v := verdict.Verdict{Status: verdict.Pass, Summary: "every commit message is clear"}
 	if only && len(findings) > 0 {

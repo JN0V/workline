@@ -915,32 +915,7 @@ func newPreRun(runDir, repo string) (*preRun, error) {
 	for _, d := range docs {
 		r.byPath[d.Path] = d
 	}
-	gone, err := goneSaid(runDir)
-	r.findings = append(r.findings, gone...)
-	return r, err
-}
-
-// goneSettings are the settings the documentalist no longer reads, each
-// with why: a project still setting one is told, never silently ignored.
-var goneSettings = map[string]string{
-	"parts-max": "a doc judged in parts takes the parts it needs; parts-max-per-run paces the parts of a run",
-}
-
-// goneSaid is a warning for each setting of goneSettings the project
-// still sets.
-func goneSaid(runDir string) ([]verdict.Finding, error) {
-	var set map[string]any
-	if err := jsonfile.Read(filepath.Join(runDir, "in", "settings.json"), &set); err != nil {
-		return nil, err
-	}
-	var out []verdict.Finding
-	for _, name := range slices.Sorted(maps.Keys(goneSettings)) {
-		if _, ok := set[name]; ok {
-			out = append(out, verdict.Finding{Rule: "setting-gone", Level: "warn",
-				Message: name + " is no longer read: " + goneSettings[name] + "; take it off the project's settings"})
-		}
-	}
-	return out, nil
+	return r, nil
 }
 
 // findSuspects finds each doc one of whose own sources changed since it was

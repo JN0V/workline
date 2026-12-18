@@ -31,8 +31,8 @@ simulated forge's own state, by the JSON library's.
   There is no pending list
   ([ADR-0078, step 2](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#step-2-the-chain-simulated)),
   and the developer reads none: a project still setting its
-  `pending-file` is told so (`setting-gone`, a warning; case
-  `developer/pending-file-said-gone`).
+  `pending-file` is told so (`setting-gone`, a warning, as any setting
+  a role does not read; case `engine/unread-setting-said`).
 
 ## Side by side
 

@@ -46,8 +46,7 @@ choice, and are not watched.
 ## The weekly sample of its acts
 
 Part of the weekly sample of every role's acts, with no setting
-(ADR-0046, folding in ADR-0033's issue of its own; `weekly-sample` is no
-longer read, [`setting-gone`](../../troubleshooting-product-owner.md#paused-or-nothing-at-all)). `workline sample` reads every issue's
+(ADR-0046, folding in ADR-0033's issue of its own). `workline sample` reads every issue's
 state, open and closed — one forge call an issue — for the acts done
 alone (`did`, a person's yes left out): of those whose day falls in the
 week sampled, one in ten [of each kind](../../weekly-sample.md), rounded up, drawn the same on a
