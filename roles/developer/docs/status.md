@@ -346,6 +346,17 @@ hold:
   Cases `developer/round-holding-a-check-wrong-blocks`,
   `round-resumes-after-a-held-check`.
   Tried: its pull request's `## Tried`.
+- **A reviewer's block with no fix blocks** ([#2926](https://github.com/JN0V/workline/issues/2926)):
+  a round held the block wrong, a note and no push; the reviewer was
+  not asked again and the issue stayed in Doing, its stall said only
+  in a job's log. Now its issue goes Blocked for a person, the finding
+  and the note on it
+  ([the review loop](review-held.md#a-reviewers-block-it-does-not-fix)).
+  A silent round on it is asked once more first.
+  Cases `developer/round-holding-a-block-wrong-blocks`,
+  `round-resumes-after-a-held-block`,
+  `round-silent-on-a-block-asked-again`.
+  Tried: its pull request's `## Tried`.
 - **A round's objection waits for the tester; a green head is kept** ([#987](https://github.com/JN0V/workline/issues/987)):
   a review finding's fix undid the code a frozen test needed, red; the
   next round objected and blocked its issue for a person. Now a fix red

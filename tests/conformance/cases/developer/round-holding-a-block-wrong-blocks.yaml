@@ -1,0 +1,47 @@
+case: developer/round-holding-a-block-wrong-blocks
+about: >
+  A round on the reviewer's block whose agent holds the finding wrong
+  (#2926): no fix, a note. No push, so the reviewer is not asked again
+  at this head and nothing would move: #3 goes Blocked for a person,
+  the finding and the agent's note on it. The record keeps it, for a
+  person who sends the issue back.
+given:
+  repo: tested-draft
+  setup:
+    - "git checkout -q -b workline/developer/3 && printf 'add() { echo $(($1 + $2)); }\\nmul() { echo $(($1 * $2)); }\\n' > lib.sh && git commit -qam 'feat: mul for #3' -m 'Workline-Role: developer' && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-3 workline/developer/3"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        labels: ["workline:developing"]
+        body: "## Need\n\nI want to multiply.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n"
+    merge-requests:
+      - id: 1
+        branch: workline/tester/issue-3
+        draft: true
+        comments: ["The tests of #3, frozen.\n\n<!-- workline:tester-record {\"issue\":3,\"base\":\"main\",\"files\":{\"tests/test_mul_by_zero.sh\":\"8f123a0bacbd681063880b867df38dd216784b97\",\"tests/test_mul_two_by_three.sh\":\"2dee0641bd7a79057ade7bff5af43b603125f543\"}} -->\n<!-- workline:sticky=tester/tests -->"]
+      - id: 2
+        branch: workline/developer/3
+        title: "Multiply two numbers"
+        body: "Closes #3"
+        comments:
+          - "**The developer**'s record of this pull request, for its next runs and the auditor.\n\n<!-- workline:developer-act {\"act\":\"code\",\"wrote-mark\":\"f899367d3a03\",\"issue\":3,\"acceptance\":[\"tests/test_mul_by_zero.sh\",\"tests/test_mul_two_by_three.sh\"],\"code\":[\"lib.sh\"],\"proof\":{\"result\":\"green\",\"passed\":2}} -->\n<!-- workline:sticky=developer/code -->"
+          - "**workline reviewer**\n\n| | | Where | Finding |\n|---|---|---|---|\n| **blocks** | correctness | `lib.sh:2` | Important: mul may overflow — Fix: check it. |\n\n<!-- workline:findings [{\"lens\":\"correctness\",\"holds\":\"blocks\",\"where\":\"lib.sh:2\",\"severity\":\"Important\",\"text\":\"mul may overflow — Fix: check it.\"}] -->\n<!-- workline:record reviewed=1111111 runs=1 -->\n<!-- workline:sticky=reviewer/summary -->"
+run: {develop: [--merge-request, "2"], ai: "fake:developer-holds-finding-wrong"}
+expect:
+  status: pass
+  summary: "round 1, 1 of 5 on a blocking finding, on merge request 2; no fix for the reviewer's block: #3 blocked for a person"
+  agent-calls: 1
+  findings: [{rule: block-held, level: warn, where: "merge request 2"}]
+  not-pushed: [workline/developer/3]
+  forge:
+    issues:
+      - id: 3
+        labels: ["workline:blocked"]
+        comment-contains: ["**The developer** blocks this issue.", "the reviewer is not asked again at this head", "mul may overflow", "mul is fixed already at this head", "move the issue back to ready", "The finding wrong: the block stands until a commit answers it", "set the reviewer's lens to `warn` (`ai-findings`)"]
+        comment-lacks: ["<!-- workline:scope-ask"]
+    merge-requests:
+      - id: 2
+        comment-contains: ["no fix: its issue is blocked for a person", "\"bounds\":\"blocked\"", "\"held\":true"]

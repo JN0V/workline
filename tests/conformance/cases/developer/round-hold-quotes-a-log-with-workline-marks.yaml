@@ -50,4 +50,4 @@ expect:
         comment-lacks: ["<!-- workline:line-record", "<!-- workline:sticky=line/state", "<!-- workline:sticky=product-owner/state", "<!-- workline:scope-ask"]
     merge-requests:
       - id: 2
-        comment-contains: ["the red check stays, its issue is blocked for a person", "\"bounds\":\"blocked\""]
+        comment-contains: ["no fix: its issue is blocked for a person", "\"bounds\":\"blocked\""]

@@ -1044,16 +1044,26 @@ func reviewPost(runDir, repo string, s Settings) int {
 			}
 		}
 	}
-	// Silent on a red check (no fix, no note, nothing listed nor
-	// objected): asked once more in this run, the check's log as its
-	// feedback, before a person is (C4 in
+	// Silent on a red check or the reviewer's block (no fix, no note,
+	// nothing listed nor objected): asked once more in this run, the
+	// check's log as its feedback, before a person is (C4 in
 	// https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/hard-rules-audit-2026-12/developer-rules.md); an
-	// answer that says why it cannot goes to a person at once.
-	silent := len(notes) == 0 && len(analyses) == 0 && len(others) == 0 && left == nil && len(unread) == 0 && len(refused) == 0 && len(said) == 0
-	if red := redChecks(r.Asked); len(patches) == 0 && len(takes) == 0 && heldRed == nil && len(red) > 0 && silent && !askedAgain(runDir) {
+	// answer that says why it cannot, or why the finding is wrong, goes
+	// to a person at once; so does an agent that failed, never silent by
+	// its choice.
+	silent := u.failed == "" && len(notes) == 0 && len(analyses) == 0 && len(others) == 0 && left == nil && len(unread) == 0 && len(refused) == 0 && len(said) == 0
+	red, blocks := redChecks(r.Asked), reviewBlocks(r.Asked)
+	if len(patches) == 0 && len(takes) == 0 && heldRed == nil && len(red)+len(blocks) > 0 && silent && !askedAgain(runDir) {
+		var what []string
+		if len(red) > 0 {
+			what = append(what, "the red check "+strings.Join(red, ", "))
+		}
+		if len(blocks) > 0 {
+			what = append(what, "the reviewer's block on "+strings.Join(blocks, ", "))
+		}
 		return refuseAnswer(runDir, verdict.Verdict{Status: verdict.Block, Again: true, Summary: "the round's answer has no fix and says nothing: asked once more",
 			Findings: []verdict.Finding{{Rule: "round-silent", Where: where,
-				Message: fmt.Sprintf("the red check %s has no fix and no note in your answer: fix it, or say in a note why you cannot, then a person is asked", strings.Join(red, ", "))}}})
+				Message: fmt.Sprintf("%s has no fix and no note in your answer: fix it, or say in a note why you cannot or why it is wrong, then a person is asked", strings.Join(what, " and "))}}})
 	}
 	if len(patches) == 0 && len(takes) == 0 {
 		this.Bounds = "held"
@@ -1070,7 +1080,7 @@ func reviewPost(runDir, repo string, s Settings) int {
 			msg := fmt.Sprintf("its objection to the frozen tests is on the tester's Draft !%d: #%d waits for its answer", b.Draft, a.Issue)
 			v.Findings = append(v.Findings, verdict.Finding{Rule: "objected", Level: "info", Where: where, Message: msg})
 			v.Summary += "; " + msg
-		} else if red := redChecks(r.Asked); len(red) > 0 {
+		} else if len(red) > 0 {
 			// A red check it holds wrong, or cannot fix, and no file to
 			// ask for (#938): the check is not asked again at this head,
 			// so nothing would move. Blocked for a person, its reason
@@ -1098,6 +1108,21 @@ func reviewPost(runDir, repo string, s Settings) int {
 			a.Widen, this.Bounds = &devmark.Widen{At: r.At, Scope: scopeKey(b.Scope), Held: true, Review: true}, "blocked"
 			msg := fmt.Sprintf("objected again at this head after the tester's answer: #%d blocked for a person", a.Issue)
 			v.Findings = append(v.Findings, verdict.Finding{Rule: "objection-held", Level: "warn", Where: where, Message: msg})
+			v.Summary += "; " + msg
+		} else if len(blocks) > 0 {
+			// The reviewer's block it holds wrong, or cannot fix (#2926):
+			// no push, so the reviewer is not asked again at this head and
+			// nothing would move. Blocked for a person, as a red check.
+			why := fmt.Sprintf("its round on pull request %d pushed no fix for the reviewer's block: no new head, so the reviewer is not asked again at this head", r.MR)
+			// Sent back with no commit, the block stands (the reviewer
+			// is not run again): a wrong one has its own way out.
+			next := "a person on the loop reads the finding and the developer's note below. The finding right: they fix the code and move the issue back to ready. " +
+				"The finding wrong: the block stands until a commit answers it, and moved back as it is, the next round is asked it again at the same head; " +
+				"they merge where the forge lets them, or set the reviewer's lens to `warn` (`ai-findings`)"
+			ask = holdFor(repo, a, r, why, next, notes, others)
+			a.Widen, this.Bounds = &devmark.Widen{At: r.At, Scope: scopeKey(b.Scope), Held: true}, "blocked"
+			msg := fmt.Sprintf("no fix for the reviewer's block: #%d blocked for a person", a.Issue)
+			v.Findings = append(v.Findings, verdict.Finding{Rule: "block-held", Level: "warn", Where: where, Message: msg})
 			v.Summary += "; " + msg
 		}
 	}
@@ -1184,7 +1209,7 @@ func roundBody(x devmark.Round, of string, notes []string, analysis string, w *d
 	case x.Result == "not-pushed" && x.Bounds == "held":
 		b.WriteString("\n\n")
 	case x.Bounds == "blocked":
-		b.WriteString("no fix: the red check stays, its issue is blocked for a person, its reason on it; moved back to ready, the next round runs here.\n\n")
+		b.WriteString("no fix: its issue is blocked for a person, its reason on it; moved back to ready, the next round runs here.\n\n")
 	case x.Result == "no-code" && len(refused) > 0:
 		b.WriteString("its change is refused at apply, nothing landed.\n\n")
 	case x.Result == "no-code":
@@ -1236,7 +1261,9 @@ func roundBody(x devmark.Round, of string, notes []string, analysis string, w *d
 	if analysis != "" {
 		b.WriteString("\n" + analysis)
 	}
-	b.WriteString("\nThe reviewer decides a finding is fixed.\n")
+	if x.Bounds != "blocked" { // blocked: a person decides next, its reason on the issue
+		b.WriteString("\nThe reviewer decides a finding is fixed.\n")
+	}
 	return b.String()
 }
 

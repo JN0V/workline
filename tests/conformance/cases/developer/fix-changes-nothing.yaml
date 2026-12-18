@@ -3,6 +3,8 @@ about: >
   A round whose fix writes what the branch holds already changes nothing
   (ADR-0054, step 6): nothing is pushed, no empty commit; the round is
   counted in its record, its result no-code, and said on the pull request.
+  With no note either, on the reviewer's block, it is asked once more
+  first, told to fix it or say why not.
 given:
   repo: tested-draft
   setup:
@@ -31,7 +33,7 @@ run: {develop: [--merge-request, "2"], ai: "fake:developer-writes-mul"}
 expect:
   status: pass
   summary: "round 1, 1 of 5 on a blocking finding, on merge request 2"
-  agent-calls: 1
+  agent-calls: 2
   findings: [{rule: no-code, where: "merge request 2", message: "the round is counted, nothing pushed"}]
   not-pushed: [workline/developer/3]
   forge:

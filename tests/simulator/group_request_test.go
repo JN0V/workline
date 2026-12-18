@@ -331,17 +331,14 @@ func saysNextStep(c string) bool {
 // the reviewer repeats its block on the fixed head, as an answered
 // finding was held again (#1356). The developer's next round holds the
 // finding wrong, a note and no patch, as its task asks: "The reviewer
-// decides a finding is fixed." A round with no fix waits for the tester
-// or blocks its issue for a person (roles/developer/docs/review-held.md),
-// as a red check it does not fix does; here neither: no push comes, the
-// issue stays the developer's, and only the reconciler's summary says
-// the pull request stalled. The test wants the issue blocked for a
-// person, a comment posted or edited after the round naming the finding
-// and quoting the round's note; the reviewer asked again on the same head
-// is not checked here: the pair's review judges a head once
-// (pair.review).
+// decides a finding is fixed." No push comes, so the reviewer is not
+// asked again (#2926): the round blocks its issue for a person, as a red
+// check it does not fix does (roles/developer/docs/review-held.md). The
+// test wants the issue blocked for a person, a comment posted or edited
+// after the round naming the finding and quoting the round's note; the
+// reviewer asked again on the same head is not checked here: the pair's
+// review judges a head once (pair.review).
 func TestGroupRequestNoFixRoundOnABlockMoves(t *testing.T) {
-	t.Skip("red: #2926")
 	p := newPair(t, chainConfig, eventBusIssue(), eventBusAnswers("developer-eventbus-fix-zero.yaml", "developer-eventbus-fix.yaml", "developer-eventbus-holds-wrong.yaml"))
 	p.agent.answers["reviewer"] = append(p.agent.answers["reviewer"], answerFile(t, "reviewer-blocks-zero.yaml"), answerFile(t, "reviewer-blocks-zero-stale.yaml"))
 	mr := p.toDeveloperRequest()
