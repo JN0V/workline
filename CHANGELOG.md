@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.0-rc.1](https://github.com/JN0V/workline/compare/v0.110.0...v1.0.0-rc.1) (2026-12-18)
+
+
+### Continuous Integration
+
+* pin workline v0.110.0 ([b838123](https://github.com/JN0V/workline/commit/b8381233abf1bad0bfbe9834116313bb72f6fbc4))
+
 ## [0.110.0](https://github.com/JN0V/workline/compare/v0.109.0...v0.110.0) (2026-12-18)
 
 
