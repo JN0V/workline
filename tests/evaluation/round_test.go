@@ -16,6 +16,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
+	issuerecord "github.com/JN0V/workline/internal/line/issue/record"
 )
 
 // roundFile is the round.yaml tests/evaluation/round wrote: each copy,
@@ -49,7 +50,7 @@ type chain struct {
 	request          *forge.LocalItem
 	requestState     string // the developer's merge request: open, merged, closed; "" none
 	head, verdict    string // its branch's tip, and the line's verdict class on it
-	personYes        bool   // a person's workline:accepted on it
+	personYes        bool   // a person's workline:accepted on its issue or its merge request
 	driveYes         bool   // the issue's workline:accepted given by the drive (--accept), never a person's
 	fresh            int    // the fresh tokens of every run on the issue or its merge requests
 	lastWords        string // the line's last comment on the issue, its first line
@@ -159,6 +160,14 @@ func readChain(repo, name, main string, id int, kind string) (*chain, error) {
 				ch.driveYes = true
 			}
 		}
+	}
+	// A person's yes on the issue, never the drive's: the label still on
+	// it, or, once the product owner acted on it and took it off, an act
+	// its record keeps as done on a yes.
+	if !ch.driveYes {
+		st, _, _ := issuerecord.ReadState(is.Comments, issuerecord.Keeper)
+		ch.personYes = slices.Contains(is.Labels, "workline:accepted") ||
+			slices.ContainsFunc(st.Did, func(d issuerecord.Did) bool { return d.Yes != "" })
 	}
 	for i := len(is.Comments) - 1; i >= 0 && ch.lastWords == ""; i-- {
 		if line := firstLine(strings.TrimSpace(is.Comments[i])); line != "" {
@@ -602,6 +611,11 @@ func TestReadChainDriveYes(t *testing.T) {
 	if err := local.Label(forge.Target{Kind: "issue", ID: task}, []string{"workline:accepted"}, nil); err != nil {
 		t.Fatal(err)
 	}
+	// The product owner acts on the drive's yes as on a person's, and keeps it so.
+	st := issuerecord.State{Confirmed: "abc", Did: []issuerecord.Did{{Act: "ready", Level: issuerecord.Normal, Day: "2026-12-16", Yes: "a person of the project"}}}
+	if err := local.Sticky(forge.Target{Kind: "issue", ID: task}, issuerecord.FormatState(st), issuerecord.StateMarker(issuerecord.Keeper), true); err != nil {
+		t.Fatal(err)
+	}
 	if err := os.MkdirAll(filepath.Join(cp, "log"), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -620,6 +634,105 @@ func TestReadChainDriveYes(t *testing.T) {
 	}
 	if sum := roundSummary(roundFile{}, []*chain{ch}, nil); !strings.Contains(sum, "**The drive's yes** (`--accept`), a task's or an enhancement's proposal accepted: 1 of 1 chains") {
 		t.Errorf("the summary does not count the drive's yes:\n%s", sum)
+	}
+}
+
+// TestReadChainIssueYes: Given two merged bugs whose issue a person
+// labelled workline:accepted, one where the product owner acted on that
+// yes and took the label off, the other bearing it still, When their
+// chains are read, Then each shows a person's yes and the summary counts
+// neither among the bugs merged with none.
+func TestReadChainIssueYes(t *testing.T) {
+	roundOutsideCI(t)
+	repo := t.TempDir()
+	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
+	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
+	gitIn := func(args ...string) {
+		t.Helper()
+		if out, err := exec.Command("git", append([]string{"-C", repo, "-c", "user.name=T", "-c", "user.email=t@example.invalid"}, args...)...).CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, out)
+		}
+	}
+	gitIn("init", "-q", "-b", "main")
+	gitIn("commit", "-q", "--allow-empty", "-m", "base")
+	local := &forge.Local{Repo: repo}
+	var chains []*chain
+	for _, labels := range [][]string{{"bug"}, {"bug", "workline:accepted"}} {
+		id, err := local.Open("A bug", "It breaks.", labels)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(labels) == 1 { // as kotlin #4 of the round of 2026-12-17 kept it
+			st := issuerecord.State{Confirmed: "abc", Did: []issuerecord.Did{{Act: "ready", Level: issuerecord.Normal, Day: "2026-12-17",
+				Line: fmt.Sprintf("Moved #%d to ready: the reviewer read its spec", id), Yes: "a person of the project"}}}
+			if err := local.Sticky(forge.Target{Kind: "issue", ID: id}, issuerecord.FormatState(st), issuerecord.StateMarker(issuerecord.Keeper), true); err != nil {
+				t.Fatal(err)
+			}
+		}
+		branch := fmt.Sprintf("workline/developer/%d", id)
+		gitIn("checkout", "-q", "-b", branch)
+		gitIn("commit", "-q", "--allow-empty", "-m", "fix: the bug")
+		if _, err := local.OpenMergeRequest(branch, "main", "fix: the bug", fmt.Sprintf("Closes #%d", id), false); err != nil {
+			t.Fatal(err)
+		}
+		gitIn("checkout", "-q", "main")
+		gitIn("merge", "-q", "--no-ff", "-m", "merge", branch)
+		ch, err := readChain(repo, "kotlin", "main", id, "bug")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if ch.requestState != "merged" || !ch.personYes || ch.driveYes {
+			t.Errorf("#%d: request %s, a person's yes %v, the drive's %v: want merged, true, false", id, ch.requestState, ch.personYes, ch.driveYes)
+		}
+		chains = append(chains, ch)
+	}
+	if sum := roundSummary(roundFile{}, chains, nil); !strings.Contains(sum, "**Bugs merged with no person's yes**: 0 of 2 bugs") {
+		t.Errorf("the summary counts a bug a person accepted as merged with no yes:\n%s", sum)
+	}
+}
+
+// TestReadChainRequestYes: Given a merged bug whose merge request a
+// person labelled workline:accepted, When its chain is read, Then it
+// shows a person's yes and the summary counts it apart.
+func TestReadChainRequestYes(t *testing.T) {
+	roundOutsideCI(t)
+	repo := t.TempDir()
+	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
+	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
+	gitIn := func(args ...string) {
+		t.Helper()
+		if out, err := exec.Command("git", append([]string{"-C", repo, "-c", "user.name=T", "-c", "user.email=t@example.invalid"}, args...)...).CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, out)
+		}
+	}
+	gitIn("init", "-q", "-b", "main")
+	gitIn("commit", "-q", "--allow-empty", "-m", "base")
+	local := &forge.Local{Repo: repo}
+	id, err := local.Open("A bug", "It breaks.", []string{"bug"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	branch := fmt.Sprintf("workline/developer/%d", id)
+	gitIn("checkout", "-q", "-b", branch)
+	gitIn("commit", "-q", "--allow-empty", "-m", "fix: the bug")
+	mr, err := local.OpenMergeRequest(branch, "main", "fix: the bug", fmt.Sprintf("Closes #%d", id), false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := local.Label(forge.Target{Kind: "merge-request", ID: mr}, []string{"workline:accepted"}, nil); err != nil {
+		t.Fatal(err)
+	}
+	gitIn("checkout", "-q", "main")
+	gitIn("merge", "-q", "--no-ff", "-m", "merge", branch)
+	ch, err := readChain(repo, "go", "main", id, "bug")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ch.requestState != "merged" || !ch.personYes {
+		t.Fatalf("request %s, a person's yes %v: want merged, true", ch.requestState, ch.personYes)
+	}
+	if sum := roundSummary(roundFile{}, []*chain{ch}, nil); !strings.Contains(sum, "**Bugs merged with no person's yes**: 0 of 1 bugs") {
+		t.Errorf("the summary counts a bug a person accepted as merged with no yes:\n%s", sum)
 	}
 }
 

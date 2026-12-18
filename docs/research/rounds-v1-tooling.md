@@ -232,10 +232,12 @@ round's folder, then the meaning scorer on the reviewer's findings.
 - **The bars**, in `score/summary.md`:
   - reviewed and green: the developer's merge request, the line's
     verdict `pass` on its last head (the bar: 11 of 12);
-  - bugs merged with no person's yes (the bar: every bug);
+  - bugs merged with no person's yes (the bar: every bug): a person's
+    `workline:accepted` on the merge request, or on the issue, there
+    still or kept by the product owner's record of an act done on it;
   - the drive's yes: the issues it accepted (`accepted.tsv`), shown
     apart (`drive's yes` in `chains.tsv`), never counted as a person's
-    yes: that one is read on a merge request alone;
+    yes: on such an issue, a person's is read on the merge request alone;
   - silent stalls and blocks after a person's answer (the bars: 0 and
     0) are **not counted**: each chain not merged is listed with its
     state and the line's last words on its issue, for the person to
