@@ -40,6 +40,7 @@ func full() State {
 		Revisions:   1,
 		Rules:       4,
 		Left:        "@someone",
+		Persons:     []int{12},
 		Proof:       &Proof{Kind: "flaky-n-of-n", Reason: "a race", Test: "TestRace", Runs: 20, Answers: "sha256:no-test", By: "@someone"},
 		NoTest:      "sha256:no-test",
 		Retest:      "key",
