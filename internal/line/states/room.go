@@ -113,6 +113,9 @@ func startDue(res *Result, cfg *routing.Config, f forge.Forge, spec string, o ru
 		switch {
 		case list: // its own run blocks it, past the cap: nothing written here
 			res.Due = append(res.Due, id)
+			if d.step == nil || d.step.ai == "none" {
+				res.NoAgent = append(res.NoAgent, id)
+			}
 		case d.block != nil:
 			keepState(res, cfg, f, spec, o, *d.block, "")
 		default:

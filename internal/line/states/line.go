@@ -80,6 +80,11 @@ type Result struct {
 	Woke   map[int]string `json:"woke,omitempty"`
 	Forge  string         `json:"forge,omitempty"`
 	Due    []int          `json:"due,omitempty"`
+	// NoAgent: the issues of Due whose run, as found, asks no agent: a
+	// block the line writes, a move to its tests, a round's backstop.
+	// With the agent out of reach, the CI job gives its one try a beat to
+	// a run that asks it, never to one of these.
+	NoAgent []int `json:"no-agent,omitempty"`
 	// Waiting: the issues waiting on a time, a question's delay before
 	// the product owner takes its assumption (ADR-0060): not due now,
 	// but the next reconcile must look again.
