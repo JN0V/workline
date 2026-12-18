@@ -107,8 +107,8 @@ func quote(s string) string {
 
 // A closed split parent is found through a part still open that waits on
 // an issue and names it — the marker it was opened with, or its first
-// line —, once; never an open parent, nor one an old report's split holds
-// already, nor through a part that waits on nothing (#393).
+// line —, once; never an open parent, nor through a part that waits on
+// nothing (#393).
 func TestClosedParents(t *testing.T) {
 	waits := []int{40}
 	open := map[int]forge.Issue{
@@ -121,8 +121,8 @@ func TestClosedParents(t *testing.T) {
 		20: {ID: 20},
 		31: {ID: 31, Body: "Not a part of #30.", BlockedBy: waits},
 	}
-	got := closedParents(open, []record.Done{{Issue: 8, Act: "split"}})
-	if want := []int{7, 9}; !slices.Equal(got, want) {
+	got := closedParents(open)
+	if want := []int{7, 8, 9}; !slices.Equal(got, want) {
 		t.Errorf("closedParents = %v, want %v", got, want)
 	}
 }

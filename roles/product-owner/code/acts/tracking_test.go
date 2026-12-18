@@ -8,15 +8,16 @@ import (
 )
 
 // The issues workline keeps for its own work are told apart from the
-// backlog's (#429): by title for the old report and the weekly sample, by
-// the engine's line for an issue a role keeps in place, by its key for a
-// demotion; a role's finding, an import and a person's issue are work.
+// backlog's (#429): by title for the weekly sample, by the engine's line
+// for an issue a role keeps in place, by its key for a demotion; a role's
+// finding, an import, a person's issue and an earlier engine's report are
+// work.
 func TestTracking(t *testing.T) {
 	for _, c := range []struct {
 		is   forge.Issue
 		want bool
 	}{
-		{forge.Issue{Title: "Backlog — product owner"}, true},
+		{forge.Issue{Title: "Backlog — product owner"}, false},
 		{forge.Issue{Title: "workline: the weekly sample of every role's acts"}, true},
 		{forge.Issue{Title: "Docs waiting for a person", Body: "Two docs.\n\nKept up to date by the documentalist role."}, true},
 		{forge.Issue{Title: "workline: its merge requests wait", Body: "Close it.\n\n<!-- workline:merge-demoted=abc123 -->"}, true},
@@ -26,7 +27,7 @@ func TestTracking(t *testing.T) {
 		{forge.Issue{Title: "Roadmap item", Body: "Item.\n\n<!-- workline:import=docs/ROADMAP.md:3 -->"}, false},
 		{forge.Issue{Title: "Mentions it", Body: "The line \"Kept up to date by the documentalist role.\" is odd."}, false},
 	} {
-		if got := record.Tracking(c.is, "product-owner"); got != c.want {
+		if got := record.Tracking(c.is); got != c.want {
 			t.Errorf("Tracking(%q) = %v, want %v", c.is.Title, got, c.want)
 		}
 	}

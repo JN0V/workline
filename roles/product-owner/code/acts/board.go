@@ -98,16 +98,13 @@ func ObsoleteWait(id int, o Obsolete) *Wait {
 }
 
 // Next lists the first n issues of the order bearing workline:ready that
-// wait on no open issue and have no parts, the report left out: where to
-// start (ADR-0028, ADR-0031).
-func Next(open []forge.Issue, report, n int) []forge.Issue {
-	var list []forge.Issue
+// wait on no open issue and have no parts: where to start (ADR-0028,
+// ADR-0031).
+func Next(open []forge.Issue, n int) []forge.Issue {
+	list := slices.Clone(open)
 	isOpen := map[int]bool{}
 	for _, is := range open {
-		if is.ID != report {
-			list = append(list, is)
-			isOpen[is.ID] = true
-		}
+		isOpen[is.ID] = true
 	}
 	record.Order(list)
 	var out []forge.Issue
@@ -130,17 +127,17 @@ type Board struct {
 	now    time.Time
 }
 
-// MakeBoard reads the board from the open issues, the report left out;
-// the waits pre found on the forge; the proposals the report holds. An
+// MakeBoard reads the board from the open issues; the waits pre found on
+// the forge; the proposals the issues' states hold. An
 // issue appears once, in its first list; a wait not past stuck-days, an
 // announcement aside, is not stuck.
-func MakeBoard(open []forge.Issue, report int, waits []Wait, proposed []record.Pending, cfg record.Config, now time.Time) Board {
+func MakeBoard(open []forge.Issue, waits []Wait, proposed []record.Pending, cfg record.Config, now time.Time) Board {
 	b := Board{titles: map[int]string{}, now: now}
 	isOpen := map[int]bool{}
 	for _, is := range open {
-		b.titles[is.ID], isOpen[is.ID] = is.Title, is.ID != report
+		b.titles[is.ID], isOpen[is.ID] = is.Title, true
 	}
-	b.Next = Next(open, report, cfg.NextListed)
+	b.Next = Next(open, cfg.NextListed)
 	seen := map[int]bool{}
 	for _, is := range b.Next {
 		seen[is.ID] = true

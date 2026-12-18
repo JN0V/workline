@@ -14,15 +14,10 @@ given:
         body: "Some rows are lost."
         author: ann
         insider: true
-        labels: []
+        labels: [workline:proposed]
         comments:
-          - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"
+          - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nlabel: workline:proposed\nproposed:\n  - {act: rename, line: 'Rename #21 to Keep every row', since: '2026-01-01', proposal: {do: rename, issue: 21, title: Keep every row, before: Rows lost, why: Vague.}}\n```\n\n<!-- workline:sticky=product-owner/state -->"
           - {body: "@ann, to refine this issue: which rows are lost?\n\n<!-- workline:product-owner/ask -->", created: "2026-01-02T10:00:00Z"}
-      - id: 22
-        title: "Backlog — product owner"
-        body: "An older report."
-        labels: []
-        comments: ["```yaml\nproposed:\n  - {issue: 21, act: rename, line: 'Rename #21 to Keep every row', since: '2026-01-01'}\n```\n\n<!-- workline:sticky=product-owner/acts -->"]
 run: {role: product-owner, event: schedule, ai: none}
 expect:
   agent-calls: 0

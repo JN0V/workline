@@ -56,7 +56,7 @@ func TestBoardStuck(t *testing.T) {
 		{Issue: 3, Waits: WaitsObsolete, Since: "2026-10-04"},
 		{Issue: 9, Waits: WaitsAsked, Since: "2026-01-01"},
 	}
-	b := MakeBoard(open, 0, waits, nil, record.Config{NextListed: 5, StuckDays: 14}, now)
+	b := MakeBoard(open, waits, nil, record.Config{NextListed: 5, StuckDays: 14}, now)
 	var got []int
 	for _, w := range b.Stuck {
 		got = append(got, w.Issue)

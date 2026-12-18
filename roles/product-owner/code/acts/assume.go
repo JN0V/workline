@@ -126,7 +126,7 @@ func (p *Plan) checkAssume(f forge.Backlog, role string, c *record.Proposal) (ru
 		return "", ""
 	}
 	is, ok := p.issues[c.Issue]
-	if !ok || c.Issue == p.Report {
+	if !ok {
 		return "no-state", fmt.Sprintf("#%d is not an open issue", c.Issue)
 	}
 	notes, err := f.Notes(forge.Target{Kind: "issue", ID: c.Issue})

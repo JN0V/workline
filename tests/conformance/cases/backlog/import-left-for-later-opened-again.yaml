@@ -1,5 +1,5 @@
 case: backlog/import-left-for-later-opened-again
-about: Importing past `open`'s weigh-at, an item the role leaves for a later run is not opened, the finding naming its title and why; the import opens it when it runs again — no report keeps it (ADR-0038), and an earlier report is closed.
+about: Importing past `open`'s weigh-at, an item the role leaves for a later run is not opened, the finding naming its title and why; the import opens it when it runs again — nothing keeps it (ADR-0038).
 given:
   repo: backlog
   setup:
@@ -27,11 +27,6 @@ given:
           acts: {open: {mode: act, weigh-at: 1}}
   forge:
     issues:
-      - id: 1
-        title: "Backlog — product owner"
-        body: "An earlier share's report."
-        labels: []
-        comments: ["```yaml\nproposed:\n  - {issue: 0, act: open, line: 'Open \"Sort the columns\", from ROADMAP.md.', key: 'import=ROADMAP.md:aaaaaaaaaaaa'}\n  - {issue: 0, act: open, line: 'Open \"Name the file\", from ROADMAP.md.', key: 'import=ROADMAP.md:bbbbbbbbbbbb'}\n```\n\n<!-- workline:sticky=product-owner/acts -->"]
       - {id: 2, title: "Name the file", body: "Name it.\n\n<!-- workline:import=ROADMAP.md:bbbbbbbbbbbb -->", labels: [], comments: []}
 run: {role: product-owner, event: import, input: {file: ROADMAP.md, from: "1", to: "13"}, ai: fake:import-roadmap-one-later}
 expect:
@@ -40,4 +35,3 @@ expect:
     issues:
       - {id: 3, title: "Keep the last row"}
       - {id: 4, absent: true}
-      - {id: 1, closed: true}

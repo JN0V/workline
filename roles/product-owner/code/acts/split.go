@@ -234,7 +234,7 @@ func ListChildren(body string, ids []int) string {
 func (p *Plan) checkSize(c *record.Proposal, st *record.State) (rule, why string) {
 	is, ok := p.issues[c.Issue]
 	switch {
-	case !ok || c.Issue == p.Report:
+	case !ok:
 		return "no-state", fmt.Sprintf("#%d is not an open issue", c.Issue)
 	case st != nil && st.Size != "":
 		return "size-once", fmt.Sprintf("the role granted it `%s` once already: never again; a person's removal stands", record.TierLabel(st.Size))

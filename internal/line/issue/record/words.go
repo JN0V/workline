@@ -17,9 +17,6 @@ const (
 // StateMarker marks the comment holding an issue's state.
 func StateMarker(role string) string { return forge.Marker("sticky=" + role + "/state") }
 
-// ReportTitle is the title of the role's report issue.
-func ReportTitle(role string) string { return "Backlog — " + strings.ReplaceAll(role, "-", " ") }
-
 // DraftMarker marks a section the role drafted and no person made theirs.
 var DraftMarker = forge.Marker("draft")
 

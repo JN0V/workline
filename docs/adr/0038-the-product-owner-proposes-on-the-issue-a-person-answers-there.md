@@ -494,3 +494,10 @@ evidence), it is gone
   above ([#3102](https://github.com/JN0V/workline/issues/3102)): an issue
   read under an older way of reading is read when it changes, as any
   other; a state's `rules` still reads, no longer set nor acted on.
+
+## Amendment (2026-12-18): no reader for records before v0.75
+
+- **Gone** ([#3104](https://github.com/JN0V/workline/issues/3104)): the
+  first run after a report issue, above: an open issue titled `Backlog —
+  product owner` is read as any other, its record not moved, the issue
+  not closed by the role.

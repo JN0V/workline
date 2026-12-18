@@ -218,12 +218,12 @@ var (
 )
 
 // Tracking says whether an issue is one workline keeps for its own work —
-// the role's old report, the weekly sample, a role's issue kept in place,
+// the weekly sample, a role's issue kept in place,
 // a demotion of the merge policy, main's findings after a merge —: never
 // refined, asked about, nor proposed on, nor listed among the backlog's
 // (#429). A role's finding or an import is work, not tracking.
-func Tracking(is forge.Issue, role string) bool {
-	return is.Title == ReportTitle(role) || slices.Contains(trackingTitles, is.Title) || keptBy.MatchString(is.Body) ||
+func Tracking(is forge.Issue) bool {
+	return slices.Contains(trackingTitles, is.Title) || keptBy.MatchString(is.Body) ||
 		mergeDemoted.MatchString(is.Body) || mainFindings.MatchString(is.Body) || releaseDryRun.MatchString(is.Body)
 }
 

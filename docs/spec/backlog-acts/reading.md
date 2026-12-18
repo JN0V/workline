@@ -21,7 +21,7 @@ whole (`read-in-parts`,
 issue it held is taken as read once that answer is. No agent reached,
 or its answer not read, leaves no issue taken as read (`unasked` in the run's state) — no
 "read and left", no person's comment answered. An issue workline keeps for its own work (`record.Tracking`:
-the old report, the weekly sample's issue under its titles, the line's
+the weekly sample's issue under its titles, the line's
 "workline: the normal size of an issue" (`workline size`), "workline:
 where the line may be drifting" (`workline wake --issue`), a role's
 issue kept in place — a line of its body "Kept up to date by the …

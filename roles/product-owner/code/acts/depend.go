@@ -63,7 +63,7 @@ func (p *Plan) checkDepend(c *record.Proposal) (rule, why string) {
 		return "", ""
 	}
 	is, ok := p.issues[c.Issue]
-	if !ok || c.Issue == p.Report {
+	if !ok {
 		return "no-state", fmt.Sprintf("#%d is not an open issue", c.Issue)
 	}
 	if len(c.BlockedBy) == 0 {
@@ -77,7 +77,7 @@ func (p *Plan) checkDepend(c *record.Proposal) (rule, why string) {
 		switch {
 		case b == c.Issue:
 			return "depend-issue", "an issue does not wait on itself"
-		case !p.open[b] || b == p.Report || closing[b]:
+		case !p.open[b] || closing[b]:
 			return "depend-issue", fmt.Sprintf("#%d is not an open issue: a closed one holds nothing back", b)
 		case !slices.Contains(have, b) && !slices.Contains(add, b):
 			add = append(add, b)
@@ -100,7 +100,7 @@ func (p *Plan) checkDepend(c *record.Proposal) (rule, why string) {
 }
 
 // Backlog is what the order says of the open issues: those waiting on
-// another open issue, the cycles. The report issue is left out.
+// another open issue, the cycles.
 type Backlog struct {
 	Waiting map[int][]int // each issue waiting on an open one, and on which
 	Blocked []int         // those issues, in the backlog's order
@@ -108,14 +108,11 @@ type Backlog struct {
 }
 
 // ReadBacklog orders the open issues and says what waits.
-func ReadBacklog(open []forge.Issue, report int) Backlog {
-	var list []forge.Issue
+func ReadBacklog(open []forge.Issue) Backlog {
+	list := slices.Clone(open)
 	isOpen := map[int]bool{}
 	for _, is := range open {
-		if is.ID != report {
-			list = append(list, is)
-			isOpen[is.ID] = true
-		}
+		isOpen[is.ID] = true
 	}
 	bl := Backlog{Waiting: map[int][]int{}}
 	bl.Cycles = record.Order(list)
@@ -233,7 +230,7 @@ func (p *Plan) checkUndepend(c *record.Proposal) (rule, why string) {
 		return "", ""
 	}
 	is, ok := p.issues[c.Issue]
-	if !ok || c.Issue == p.Report {
+	if !ok {
 		return "no-state", fmt.Sprintf("#%d is not an open issue", c.Issue)
 	}
 	if len(c.BlockedBy) == 0 {

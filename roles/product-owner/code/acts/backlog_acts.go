@@ -56,11 +56,6 @@ type Plan struct {
 	Decisions []Decision        `yaml:"decisions"`
 	Findings  []verdict.Finding `yaml:"findings"`
 	Record    Record            `yaml:"record"`
-	// Report is an earlier engine's report issue, still open: its record
-	// moved to the issues, and Moved, it is closed at the end of the run
-	// (ADR-0038).
-	Report int  `yaml:"report,omitempty"`
-	Moved  bool `yaml:"moved,omitempty"`
 	// Records are the hidden lines recording this run's acts, by issue,
 	// which Persist writes in the issue's state comment, with those it
 	// holds already: the one comment the role keeps there.
@@ -148,9 +143,6 @@ type Plan struct {
 	// the same run refining them (#2646).
 	closeDropped map[int]bool
 }
-
-// RecordMarker marks the report's comment holding what the role did.
-func RecordMarker(role string) string { return forge.Marker("sticky=" + role + "/acts") }
 
 // Kinds are the intentions that are acts on the backlog.
 var Kinds = []string{"open", "close", "keep", "sources", "milestone", "order", "effort", "kind", "size", "refine", "ready", "unready", "unblock", "blocked", "ask", "assume", "split", "rename", "depend", "undepend", "weigh"}

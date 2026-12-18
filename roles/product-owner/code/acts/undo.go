@@ -370,18 +370,15 @@ func closedSplit(f forge.Backlog, role string, open map[int]forge.Issue, parent 
 // closedParents are the split parents, closed, that a part still open and
 // waiting on an issue names, each once and in order (#393): the parent's
 // state holds the links the split set among its parts, and the issues
-// read are the open ones only. Those the record holds already are left
-// out (done: an old report's split).
-func closedParents(open map[int]forge.Issue, done []record.Done) []int {
+// read are the open ones only.
+func closedParents(open map[int]forge.Issue) []int {
 	var out []int
 	for _, is := range open {
 		id := record.ParentOfPart(is.Body)
 		if _, isOpen := open[id]; id == 0 || isOpen || len(record.Blockers(is)) == 0 {
 			continue
 		}
-		if !slices.ContainsFunc(done, func(d record.Done) bool { return d.Issue == id && d.Act == "split" }) {
-			out = append(out, id)
-		}
+		out = append(out, id)
 	}
 	slices.Sort(out)
 	return slices.Compact(out)
