@@ -265,22 +265,24 @@ func TestFingerprintPlatform(t *testing.T) {
 	}
 }
 
-func TestPlayed(t *testing.T) {
+func TestScored(t *testing.T) {
 	if _, err := exec.LookPath("go"); err != nil {
 		t.Skip("no go on PATH")
 	}
 	root := tree(t)
 	write(t, root, "tests/evaluation/heldout/dev/wl-4-out.yaml", "about: d\n")
-	write(t, root, "tests/evaluation/heldout/reference.yaml", "dev/wl-1-a: {verdict: send-back}\ndev/wl-2-b: {verdict: pending}\ndev/wl-4-out: {verdict: out}\nrev/wl-3-c: {verdict: accept}\n")
+	write(t, root, "tests/evaluation/heldout/dev/wl-5-split.yaml", "about: e\n")
+	write(t, root, "tests/evaluation/heldout/dev/wl-6-ok.yaml", "about: f\n")
+	write(t, root, "tests/evaluation/heldout/reference.yaml", "dev/wl-1-a: {verdict: send-back}\ndev/wl-2-b: {verdict: pending}\ndev/wl-4-out: {verdict: out}\ndev/wl-5-split: {verdict: split}\ndev/wl-6-ok: {verdict: accept}\nrev/wl-3-c: {verdict: accept}\n")
 	s, err := New(root, nil, "")
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got, err := s.Played("dev"); err != nil || strings.Join(got, " ") != "dev/wl-1-a dev/wl-2-b" {
-		t.Errorf("played %v %v: every case but the one out", got, err)
+	if got, err := s.Scored("dev"); err != nil || strings.Join(got, " ") != "dev/wl-1-a dev/wl-6-ok" {
+		t.Errorf("scored %v %v: the cases send-back or accept, none pending, split or out", got, err)
 	}
-	if _, err := s.Played("nobody"); err == nil {
-		t.Error("a role with no case plays nothing, said")
+	if _, err := s.Scored("nobody"); err == nil {
+		t.Error("a role with no case scores nothing, said")
 	}
 }
 

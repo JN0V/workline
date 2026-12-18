@@ -402,7 +402,11 @@ product-owner/dc-175-alarm-code-field-type:
     closed on 2026-09-27: no fragmentation observed.'
   verdict: send-back
 product-owner/dc-191-webui-pgmspace-header:
-  by: 'the owner, 2026-12-06: send-back; his 10-17 acceptance of the drafts did not excuse the missing
+  by: 'the owner, 2026-12-18 (#3135): pending, its given rebuilt on its issue event. On a
+    schedule the role read it only as an issue an older engine left behind; once that re-read is
+    gone (#3103), it is read for its kind alone, no draft asked. It stays pending until the owner
+    reads the rebuilt input. Before: the owner, 2026-12-06: send-back; his 10-17 acceptance of the
+    drafts did not excuse the missing
     Validation. Re-judged blind 2026-12-06 on the given at S (#2748), the judges split: Fable ACCEPT
     (a faithful rewrite of the roadmap row, a checkable Verification and Scope, left as a draft for a
     person); Opus SEND BACK (no Validation scenarios and no example, a Need that restates the fix).
@@ -417,7 +421,7 @@ product-owner/dc-191-webui-pgmspace-header:
       scenarios a test can check, built from what the row names?'
   said: 'The owner put workline:accepted on the role''s drafts as written (2026-10-17); the role then
     moved #191 to ready: its drafts accepted.'
-  verdict: send-back
+  verdict: pending
 product-owner/wl-1549-backlog-run-below-target:
   by: 'the owner, 2026-12-06: send-back, his 2026-12-04 verdict restored. re-judged blind 2026-12-06 on
     the given at S (#2748): Fable ACCEPT, Opus ACCEPT (the open finding sat in the reporter''s
