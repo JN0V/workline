@@ -110,9 +110,12 @@ One the base moved under is:
     those docs since; a record whose docs the base left as they were is
     rebuilt, so they are not judged again for the same record;
 - **left to a person** who committed to it: neither rebuilt nor closed,
-  and named in the job's summary when it no longer merges, or when git
-  cannot tell (`conflict-unread`). Running the task again never pushes
-  over that commit either (`not-proposed`,
-  [more](../../../docs/usage.md#writing-to-a-merge-request)).
+  and named in the job's summary and on the merge request when it no
+  longer merges, or when git cannot tell (`conflict-unread`). Running
+  the task again never pushes over that commit either (`not-proposed`,
+  [more](../../../docs/usage.md#writing-to-a-merge-request));
+- **left as it is**, said in the job's summary and on the merge request,
+  when git cannot read its commits: a read that failed is no person's
+  commit.
 
 A push to the base leaves them alone, and people's pull requests too.

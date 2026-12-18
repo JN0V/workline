@@ -15,6 +15,7 @@ import (
 	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/runner"
 )
 
@@ -91,6 +92,7 @@ func Follow(o FollowOptions) *runner.Result {
 		return fail(err)
 	}
 	n, rebuilt, closed, later, draftsRebuilt := 0, 0, 0, 0, 0
+	var mrs []forge.MergeRequest // read once, for the first not rebuilt
 	for _, branch := range oldestDraftsFirst(repo, base, open, local) {
 		role, _, ok := strings.Cut(strings.TrimPrefix(branch, "workline/"), "/")
 		if !ok || !gardening {
@@ -118,6 +120,10 @@ func Follow(o FollowOptions) *runner.Result {
 		case "due-later":
 			later++
 			continue
+		case "not-rebuilt", "conflict-unread":
+			if err := notRebuiltSaid(f, &mrs, branch, base, finding.Message); err != nil {
+				return fail(err)
+			}
 		case "closed":
 			// The forge's own close, its comment saying why; the branch
 			// is deleted with it, when the line made it, and the next run of the task proposes again from main.
@@ -176,6 +182,26 @@ func Follow(o FollowOptions) *runner.Result {
 		}
 	}
 	return res
+}
+
+// notRebuiltSaid says why gardening left the merge request from branch as
+// it is in its state comment, edited in place: where a person waiting
+// for it looks, never in a job's log alone. mrs: the open merge
+// requests, read at first need.
+func notRebuiltSaid(f forge.Forge, mrs *[]forge.MergeRequest, branch, base, why string) error {
+	if *mrs == nil {
+		all, err := f.ListMergeRequests()
+		if err != nil {
+			return err
+		}
+		*mrs = all
+	}
+	i := slices.IndexFunc(*mrs, func(m forge.MergeRequest) bool { return m.Branch == branch })
+	if i < 0 {
+		return nil
+	}
+	body := fmt.Sprintf("**workline's gardening** left this pull request as it is, not rebuilt on %s: %s.", base, why)
+	return f.Sticky(forge.Target{Kind: "merge-request", ID: (*mrs)[i].ID}, record.Inert(body), forge.Marker("sticky=line/state"), true)
 }
 
 // maxDraftRebuilds is how many tester drafts one gardening run rebuilds.
