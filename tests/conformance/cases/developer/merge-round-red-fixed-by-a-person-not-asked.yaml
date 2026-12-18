@@ -5,9 +5,11 @@ about: >
   tests/test_lib_lists.sh, red on the merge. The merge round pushes the
   merge red. The next round's agent answers a note and no fix: #3
   blocked for a person. The person fixes the test on the branch and
-  moves #3 back to ready: no round is asked the old red, the line runs
-  on the person's head and passes, and #3 is not blocked again. A
-  reconcile after it finds no round due and runs none.
+  moves #3 back to ready: no round is asked the old red, the
+  merge-request line runs on the person's head and passes (no test
+  run: proving that head is the project's checks'), and #3 is not
+  blocked again. A reconcile after it finds no round due and runs
+  none.
 given:
   repo: local-fix
   setup:

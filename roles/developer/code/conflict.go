@@ -291,9 +291,10 @@ const mergeRedHolds = "the merge"
 // proof (no fix, or its fix not pushed) left them red: asked again once
 // the issue is sent back or the tester answered (resumed), never while
 // it waits, and only at the head where that round held (a.Widen.At): a
-// person's commit since ends them, the line proving its head. Each found
-// in a frozen test, read at head, says it is the tester's; in a test the
-// tester answered (answered, its files), to follow that answer.
+// person's commit since ends them, that head proven by the project's
+// checks, as any head is. Each found in a frozen test, read at head, says
+// it is the tester's; in a test the tester answered (answered, its
+// files), to follow that answer.
 func mergeReds(repo, head string, a devmark.Act, resumed bool, answered []string) []devmark.Asked {
 	i := len(a.Rounds) - 1
 	for i >= 0 && a.Rounds[i].Merge == "" && a.Rounds[i].Result != devmark.Green && a.Rounds[i].Result != devmark.Red {

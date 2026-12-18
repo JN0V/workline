@@ -295,8 +295,8 @@ The maintainer's decision of 2026-12-03, on [#2556].
   objection, blocks the issue for a person, as a red check does:
   nothing asked while it waits, asked again once a person sends it
   back at the head where it was blocked; a person's commit since ends
-  it, the line proving the new head. The round cap holds, its hand-off
-  naming the tests on the issue.
+  it, the new head proven by the project's checks, as any head is. The
+  round cap holds, its hand-off naming the tests on the issue.
 - **Unchanged**: markers left, or edits that do not apply, push
   nothing, a person's; an edit beyond the conflict and `main`'s files
   is refused. "A loop of rounds", below, is still not chosen: the
