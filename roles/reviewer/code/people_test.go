@@ -97,7 +97,9 @@ func TestVerifierTaskQuotesPeople(t *testing.T) {
 	}
 	t.Setenv("WORKLINE_AI", "none")
 	v := Review{Status: "pass"}
-	askVerifier(runDir, repo, &v)
+	if err := askVerifier(runDir, repo, &v); err != nil {
+		t.Fatalf("verifier: %v", err)
+	}
 	task, err := os.ReadFile(filepath.Join(runDir, "out", "shadow", "in", "task.md"))
 	if err != nil {
 		t.Fatalf("no task: %v (review %+v)", err, v)
