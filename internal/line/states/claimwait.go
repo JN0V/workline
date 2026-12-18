@@ -31,8 +31,9 @@ import (
 const doingState = "doing"
 
 // claimSaid starts Record.Claim once the issue's state comment says what
-// a claim with no pull request waits on: the claim's labelling and the
-// body it was said on follow it, so a new claim or body is said again.
+// a claim with no pull request waits on: the hash of what it said follows
+// it, so a claim whose word changes is said again — a new claim, its
+// agent's no code, its pull request merged or closed, claim-hours.
 const claimSaid = "said:"
 
 // claimHours is the developer's claim-hours, as the project sets it,
@@ -239,7 +240,7 @@ func claimStep(res *Result, cfg *routing.Config, b forge.Backlog, t *tally, s ro
 			msg += ": the forge does not say when it began; let go on a change to its body"
 		}
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "state-waits", Level: "info", Where: where, Message: msg})
-		said := claimSaid + trail.Labeled + "/" + bodyHash(is.Body)
+		said := claimSaid + bodyHash(msg)
 		if key != "" || rec.Claim == said {
 			return nil, nil, true, nil // woken already, or said: once is enough
 		}

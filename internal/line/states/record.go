@@ -148,8 +148,8 @@ type Record struct {
 	// Claim: what the line woke the developer on a claim with no pull
 	// request for, to let it go (claimwait.go, #1084) — `hours:<when the
 	// claim began>`, `body:<the body's hash>` —: woken once for it; or
-	// `said:<when the claim began>/<the body's hash>`: what the claim
-	// waits on said once in the state comment.
+	// `said:<the hash of what was said>`: what the claim waits on said
+	// once in the state comment, said again when that changes.
 	Claim string `json:"claim,omitempty"`
 	// Spent: the fresh tokens (agent.Call.Fresh) of each run a step made
 	// on the issue, by role, in order (ADR-0064, step 2): kept through
