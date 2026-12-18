@@ -161,18 +161,22 @@ func hookCmd(args []string) int {
 }
 
 // loginRefusedOnly tells a line blocked-external only because its agent's
-// login was refused, each step that did not pass having passed on its
-// rules alone.
+// login was refused: one step at least says so, and each step that did
+// not pass passed on its rules alone.
 func loginRefusedOnly(res *states.Result) bool {
 	if res.Status != verdict.BlockedExternal {
 		return false
 	}
+	refused := false
 	for _, s := range res.Steps {
+		if s.Result != nil && s.Result.LoginRefused {
+			refused = true
+		}
 		if s.Status != verdict.Pass && (s.Result == nil || !s.Result.LoginRefused) {
 			return false
 		}
 	}
-	return true
+	return refused
 }
 
 // prePushQuiet are the findings a push does not need to show: the sizes and
