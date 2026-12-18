@@ -179,3 +179,38 @@ func TestMergeRedFrozenAnsweredNotObjectedAgain(t *testing.T) {
 		t.Errorf("its test answered, asked %v, want it told to follow the tester's answer", got)
 	}
 }
+
+// The hand-off names the merge's red on the issue
+// Given rounds at their cap asking the merge's red and a reviewer's
+// finding,
+// When the issue is handed to a person,
+// Then its comment names the merge's red, not the finding, which stays
+// on the pull request.
+func TestHandOffNamesTheMergeRedOnTheIssue(t *testing.T) {
+	r := round{MR: 2, Record: devmark.Act{Issue: 3}, Asked: []devmark.Asked{
+		{Key: "correctness|a.go|x", Lens: "correctness", Where: "a.go", Holds: "blocks", Text: "a finding of the reviewer"},
+		{Key: "merge-red|T.own", Where: "T.own", Holds: mergeRedHolds, Text: "red on the merge of the base, not on the base"},
+	}}
+	var issue, request string
+	for _, in := range handOff(r, t.TempDir()) {
+		m, _ := in.Value.(map[string]any)
+		switch {
+		case in.Kind == "comment" && m["issue"] == 3:
+			issue, _ = m["body"].(string)
+		case in.Kind == "comment" && m["sticky"] == "round":
+			request, _ = m["body"].(string)
+		}
+	}
+	if !strings.Contains(issue, "the merge's red `T.own`") || strings.Contains(issue, "a finding of the reviewer") {
+		t.Errorf("the issue's comment does not name the merge's red alone:\n%s", issue)
+	}
+	if !strings.Contains(request, "the merge's red `T.own`") || !strings.Contains(request, "a finding of the reviewer") {
+		t.Errorf("the pull request's comment does not list all it asks:\n%s", request)
+	}
+	r.Asked = r.Asked[:1]
+	for _, in := range handOff(r, t.TempDir()) {
+		if m, _ := in.Value.(map[string]any); in.Kind == "comment" && m["issue"] == 3 && strings.Contains(m["body"].(string), "merge's red") {
+			t.Errorf("no merge red asked, the issue's comment still says one:\n%s", m["body"])
+		}
+	}
+}

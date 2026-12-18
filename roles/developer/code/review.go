@@ -777,11 +777,17 @@ func handOff(r round, repo string) []intent.Intention {
 	add, remove := blockedMove(repo)
 	why := fmt.Sprintf("%d review rounds on merge request %d, %d of them answering a blocking finding, and the review still asks %d finding%s: the rounds end at review-rounds answers to a blocking finding, or twice that of any kind",
 		reviewRounds(r.Record), r.MR, disputes(r.Record), len(r.Asked), devmark.Plural(len(r.Asked)))
+	said := record.Said(who, "blocks this issue", why,
+		"a person on the loop reads the pull request, fixes the findings or closes it, and moves the issue back by its label")
+	// The merge's red named on the issue too, its test said (#2556); the
+	// other findings, a person's comment quoted among them, stay on the
+	// pull request's.
+	if reds := slices.DeleteFunc(slices.Clone(r.Asked), func(x devmark.Asked) bool { return x.Holds != mergeRedHolds }); len(reds) > 0 {
+		said += "\nThe merge's red it still asks:\n\n" + askedList(reds)
+	}
 	return []intent.Intention{
 		{Kind: "label", Value: map[string]any{"issue": a.Issue, "add": add, "remove": remove}},
-		sayOn(a.Issue, record.Said(who, "blocks this issue", why,
-			"a person on the loop reads the pull request, fixes the findings or closes it, and moves the issue back by its label")+
-			"\nWhat it still asks:\n\n"+askedList(r.Asked)),
+		sayOn(a.Issue, said),
 		{Kind: "comment", Value: map[string]any{"sticky": "round", "body": fmt.Sprintf(
 			"**Blocked**: %d rounds, and the review still asks %d finding%s. #%d is blocked, its reason on it: a person of the project fixes them, or closes this pull request.\n\n%s",
 			reviewRounds(r.Record), len(r.Asked), devmark.Plural(len(r.Asked)), a.Issue, askedList(r.Asked))}},
