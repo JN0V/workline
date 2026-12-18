@@ -23,7 +23,7 @@ given:
         body: "Closes #3"
         draft: true
         comments:
-          - "**The developer**'s record of this pull request, for its next runs and the auditor.\n\n<!-- workline:developer-act {\"act\":\"code\",\"issue\":3,\"code\":[\"lib.sh\"],\"proof\":{\"result\":\"green\",\"passed\":2},\"caps\":[{\"setting\":\"ai-max-turns\",\"spent\":301,\"allows\":300}],\"review-runs\":1} -->\n<!-- workline:sticky=developer/code -->"
+          - "**The developer**'s record of this pull request, for its next runs and the auditor.\n\n<!-- workline:developer-act {\"act\":\"code\",\"wrote-mark\":\"f899367d3a03\",\"issue\":3,\"code\":[\"lib.sh\"],\"proof\":{\"result\":\"green\",\"passed\":2},\"caps\":[{\"setting\":\"ai-max-turns\",\"spent\":301,\"allows\":300}],\"review-runs\":1} -->\n<!-- workline:sticky=developer/code -->"
           - "**workline reviewer** — 0 findings on the change.\n\n<!-- workline:record reviewed=1111111 runs=1 -->\n<!-- workline:sticky=reviewer/summary -->"
 run: {develop: [--merge-request, "2"], ai: "fake:developer-nothing"}
 expect:

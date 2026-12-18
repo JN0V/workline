@@ -51,20 +51,6 @@ func backFromAsk(f forge.Forge, a devmark.Act) (bool, error) {
 	return slices.Contains(is.Labels, record.LabelReady) || slices.Contains(is.Labels, record.StateLabel("doing")), nil
 }
 
-// legacyNoCode says whether the record's last round wrote no fix for a
-// red check before a round could ask the product owner for its Scope
-// (#921), or block its issue when it asked none (#938): due once more at
-// the same head, to ask or block now. Since, such a round always leaves
-// an ask in the record.
-func legacyNoCode(a devmark.Act) bool {
-	if len(a.Rounds) == 0 || a.Widen != nil {
-		return false
-	}
-	last := a.Rounds[len(a.Rounds)-1]
-	return last.Result == "no-code" && (last.Bounds == "" || last.Bounds == "held") &&
-		slices.ContainsFunc(last.Asked, func(s string) bool { return strings.HasPrefix(s, checkHolds+" ") })
-}
-
 // redChecks are the names of the project checks a round asked, red.
 func redChecks(asked []devmark.Asked) []string {
 	var out []string

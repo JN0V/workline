@@ -1,0 +1,26 @@
+case: reviewer/record-left-by-said-unread
+about: "A summary comment an engine of the lenses wrote names in its record the lenses that left commits past commits-per-push (`left-by=`), a field no engine writes now: the record does not read, said once, and the change is reviewed whole; the record written back reads."
+given:
+  repo: reviewed
+  setup:
+    - "sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count'"
+    - "sed -i \"s/@reviewed@/$(git rev-parse HEAD)/\" \"$FORGE_FILE\""
+    - "printf 'package calc\\n\\n// Half halves a count.\\nfunc Half(n int) int { return n / 2 }\\n' > calc/half.go && git add calc/half.go && git commit -qm 'feat: halve a count'"
+  forge:
+    issues: []
+    merge-requests:
+      - id: 5
+        labels: []
+        comments: ["**workline reviewer** — reviewed by every lens.\n\n<!-- workline:record reviewed=@reviewed@ runs=1 read=all left-by=claims,diff-alone -->\n\n<!-- workline:sticky=reviewer/summary -->"]
+run: {role: reviewer, event: merge-request, input: {range: main..HEAD}, target: {merge-request: 5}, ai: "fake:reader-blocks-nothing"}
+expect:
+  status: pass
+  agent-calls: 1
+  findings: [{rule: record-unread, level: warn}]
+  run-files:
+    out/shadow/in/task.md: {contains: ["calc/calc.go", "calc/half.go"]}
+  forge:
+    merge-requests:
+      - id: 5
+        comments: 1
+        comment-contains: ["could not be read", " runs=1 -->"]

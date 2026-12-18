@@ -483,6 +483,9 @@ func mergePost(runDir, repo string, s Settings, r round) int {
 		}
 		mr := map[string]any{"push": msg, "merge": r.Merge, "tree": tree}
 		// Its description rewritten at the merge's head (#2572).
+		if a.WroteMark == "" {
+			v.Findings = append(v.Findings, oldRecord(where))
+		}
 		a = described(runDir, repo, b, r, a, num, true, left, slices.Concat(notes, unread), mr)
 		if err := writeMergeRequest(runDir, mr); err != nil {
 			return fail(err)

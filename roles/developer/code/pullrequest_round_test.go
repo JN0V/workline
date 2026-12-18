@@ -37,7 +37,7 @@ func roundDescription(t *testing.T, patches []intent.Intention, notes ...string)
 			t.Fatal(err)
 		}
 	}
-	writeJSON(roundFile, round{MR: 5, Branch: "workline/developer/3", At: "HEAD", Record: devmark.Act{Act: "code", Issue: 3},
+	writeJSON(roundFile, round{MR: 5, Branch: "workline/developer/3", At: "HEAD", Record: devmark.Act{Act: "code", Issue: 3}.Written("Closes #3\n"),
 		Asked: []devmark.Asked{{Key: "correctness|src/lib.go|wrong", Lens: "correctness", Where: "src/lib.go:1", Holds: "blocks", Text: "wrong"}}})
 	writeJSON(boundsFile, Bounds{Issue: 3, Scope: []string{"src/lib.go"}})
 	intents := append([]intent.Intention{}, patches...)

@@ -9,7 +9,7 @@ given:
       - id: 5
         labels: []
         comments:
-          - "**The developer**'s record of this pull request, for its next runs and the auditor.\n\n<!-- workline:developer-act {\"act\":\"code\",\"issue\":3,\"round\":1} -->\n<!-- workline:sticky=developer/code -->"
+          - "**The developer**'s record of this pull request, for its next runs and the auditor.\n\n<!-- workline:developer-act {\"act\":\"code\",\"wrote-mark\":\"e3b0c44298fc\",\"issue\":3,\"round\":1} -->\n<!-- workline:sticky=developer/code -->"
           - "**The developer**, review round 1 of 5: no fix.\n\nAsked:\n\n- warns verifier `calc/calc.go:9`: Important: the comment above Average still says it divides by the count\n\nWhat it did:\n\n- The comment is right: Average divides by the count less one on purpose, as issue #3 asks; no change needed.\n\nThe reviewer decides a finding is fixed.\n\n<!-- workline:sticky=developer/round -->"
 run: {role: reviewer, event: merge-request, input: {range: main..HEAD}, target: {merge-request: 5}, ai: "fake:reader-warns"}
 expect:

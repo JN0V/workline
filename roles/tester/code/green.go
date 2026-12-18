@@ -128,11 +128,6 @@ func green(repo string, rec draftRecord, s Settings, onto string) (verdict.Verdi
 			frozen[id] = true
 		}
 	}
-	if len(rec.Tests) == 0 {
-		v.Findings = append(v.Findings, verdict.Finding{Rule: "frozen-ids-unknown", Level: "warn", Where: "tester-record",
-			Message: "the tester's record names its files, not its tests (written before it kept them): the proof takes the head's tests " +
-				"the base lacks, so a test the change stops running is not seen; the tester's next write or rewrite records them"})
-	}
 	var added, old []string
 	for id := range ids {
 		switch _, ok := baseSkips[id]; {

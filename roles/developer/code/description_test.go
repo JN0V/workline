@@ -58,19 +58,6 @@ func TestDescriptionKeepsAPersonsEditApart(t *testing.T) {
 	}
 }
 
-// A record from before its description was kept: the engine's own
-// description is rewritten, a person's kept apart.
-func TestDescriptionFromAnOlderRecord(t *testing.T) {
-	a := devmark.Act{Act: "code", Issue: 3}
-	old := "Closes #3\n\nThe developer's code for #3, **a Draft**: not proven green.\n\n## Tried\n\n- Not tried: the commands the issue names to verify it.\n"
-	if p := personPart(a, old); p != "" {
-		t.Errorf("the engine's own older description is read as a person's: %q", p)
-	}
-	if p := personPart(a, "My own words on it."); p != "My own words on it." {
-		t.Errorf("a person's description is not kept: %q", p)
-	}
-}
-
 // Marked ready, its description says so: no Draft, every check green, a
 // person's part kept (#2572); a record keeping none rewrites nothing.
 func TestReadyDescriptionSaysReady(t *testing.T) {
@@ -195,7 +182,10 @@ func TestReadySaysADescriptionNotRewritten(t *testing.T) {
 	if !strings.Contains(body, "is not rewritten") || !strings.Contains(body, "20000") {
 		t.Errorf("the ready comment does not say its description is not rewritten:\n%s", body)
 	}
-	if _, said = readySaid(devmark.Act{Act: "code", Issue: 3}, "anything", "abcdef1234"); len(said) != 1 || strings.Contains(said[0].Value.(map[string]any)["body"].(string), "not rewritten") {
-		t.Errorf("a record from before descriptions were kept says one not rewritten: %v", said)
+	if rewrite, said = readySaid(devmark.Act{Act: "code", Issue: 3}, "anything", "abcdef1234"); rewrite != "" || len(said) != 1 {
+		t.Fatalf("a description no record keeps is rewritten: %q, %v", rewrite, said)
+	}
+	if body, _ = said[0].Value.(map[string]any)["body"].(string); !strings.Contains(body, "left as it is") || !strings.Contains(body, "v0.103.0") || strings.Contains(body, "20000") {
+		t.Errorf("the ready comment does not say a record from before v0.103.0 left its description as it is:\n%s", body)
 	}
 }

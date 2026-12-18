@@ -344,7 +344,7 @@ func answerPre(runDir, repo string, s Settings) int {
 	read := func(t forge.Thread) (answers int, decided string, settled, again bool) {
 		for _, c := range t.Comments {
 			switch {
-			case mine(c, testmark.SettleMark), mine(c, testmark.PersonMark):
+			case mine(c, testmark.SettleMark):
 				settled = true
 			case mine(c, testmark.AnswerMark):
 				answers++
@@ -364,7 +364,7 @@ func answerPre(runDir, repo string, s Settings) int {
 		if last := t.Comments[len(t.Comments)-1]; len(neededFiles(runDir)) > 0 && lacked(last.Body) {
 			// Run again given the files it lacked (#1443): its turn again.
 		} else if mine(last, testmark.AnswerMark) || mine(last, testmark.UnreadMark) || mine(last, testmark.SettleMark) ||
-			mine(last, testmark.PersonMark) || mine(last, testmark.BlockedMark) {
+			mine(last, testmark.BlockedMark) {
 			continue // answered, settled or blocked: the builder's turn, or the product owner's
 		}
 		waiting = append(waiting, t)
@@ -534,14 +534,14 @@ func writeAnswerTask(runDir, repo string, a answer, t forge.Thread, is *forge.Is
 		switch {
 		case strings.Contains(c.Body, testmark.AnswerMark), strings.Contains(c.Body, testmark.UnreadMark):
 			who = "you, the tester"
-		case strings.Contains(c.Body, testmark.PersonMark), strings.Contains(c.Body, testmark.SettleMark):
+		case strings.Contains(c.Body, testmark.SettleMark):
 			who = "the engine, asking the product owner to settle it"
 		case strings.Contains(c.Body, testmark.BlockedMark):
 			who = "the engine, blocking the issue"
 		case c.Insider && !c.Bot && a.Decided == c.Body:
 			who = "a person of the project, deciding"
 		}
-		body := strings.TrimSpace(strings.NewReplacer(testmark.AnswerMark, "", testmark.PersonMark, "", testmark.SettleMark, "", testmark.BlockedMark, "", testmark.UnreadMark, "").Replace(c.Body))
+		body := strings.TrimSpace(strings.NewReplacer(testmark.AnswerMark, "", testmark.SettleMark, "", testmark.BlockedMark, "", testmark.UnreadMark, "").Replace(c.Body))
 		fmt.Fprintf(&b, "### %d. From %s\n\n%s\n\n", i+1, who, body)
 	}
 	switch {

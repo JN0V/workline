@@ -344,7 +344,7 @@ hold:
   the objection's place on it; moved back, the round runs again
   ([the review loop](review-held.md#a-red-check-it-does-not-fix)).
   Cases `developer/round-holding-a-check-wrong-blocks`,
-  `round-held-before-runs-once-more`, `round-resumes-after-a-held-check`.
+  `round-resumes-after-a-held-check`.
   Tried: its pull request's `## Tried`.
 - **A round's objection waits for the tester; a green head is kept** ([#987](https://github.com/JN0V/workline/issues/987)):
   a review finding's fix undid the code a frozen test needed, red; the

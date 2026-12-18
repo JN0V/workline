@@ -26,8 +26,7 @@ reads refined issues and keeps what it found in one comment on each, `<!-- workl
   section; #3031) —, and `stopped` once the rounds are spent. A spec
   past the reviewer's context budget is reviewed in parts, one answer on
   the whole ([role contract](../role-contract.md#past-the-context-budget)):
-  ready never waits on its size. An `over=` an older record holds is
-  read and ignored: that spec is asked again.
+  ready never waits on its size.
 - **A section is named by its heading** in the body, as the state's
   `wrote` and `deleted` are, read by meaning (ADR-0039): any heading,
   each escaped as a URL's query escapes a value (`in=Steps+to+reproduce`,

@@ -32,17 +32,26 @@ func readyPost(runDir string, r round) int {
 	if err := writeMergeRequest(runDir, mr); err != nil {
 		return fail(err)
 	}
-	return writeVerdict(runDir, verdict.Verdict{Status: verdict.Pass,
-		Summary: fmt.Sprintf("every project check green at its head, no cap reached: merge request %d marked ready for review", r.MR)})
+	v := verdict.Verdict{Status: verdict.Pass,
+		Summary: fmt.Sprintf("every project check green at its head, no cap reached: merge request %d marked ready for review", r.MR)}
+	if r.Record.WroteMark == "" {
+		v.Findings = append(v.Findings, oldRecord(fmt.Sprintf("merge request %d", r.MR)))
+	}
+	return writeVerdict(runDir, v)
 }
 
 // readySaid is the description a ready round writes and what it says:
 // the ready comment, the record keeping that description. A description
-// past what the record keeps whole (devmark.WroteMax) is not rewritten:
-// the ready comment says so.
+// past what the record keeps whole (devmark.WroteMax), or kept by no
+// record (one an engine before v0.103.0 wrote, oldRecord), is not
+// rewritten: the ready comment says so.
 func readySaid(a devmark.Act, live, head string) (rewrite string, said []intent.Intention) {
 	if rewrite = readyDescription(a, live, head); rewrite != "" {
 		return rewrite, append(readied(head), intent.Intention{Kind: "comment", Value: map[string]any{"sticky": devmark.RecordKey, "body": recordBody(a.Written(rewrite))}})
+	}
+	if a.WroteMark == "" {
+		return "", []intent.Intention{{Kind: "comment", Value: map[string]any{"sticky": "ready", "body": readyBody(head) +
+			"\nIts description is left as it is: its record is from an engine before v0.103.0, which kept none. Its top may still call it a Draft.\n"}}}
 	}
 	if a.Wrote == "" && a.WroteMark != "" {
 		return "", []intent.Intention{{Kind: "comment", Value: map[string]any{"sticky": "ready", "body": readyBody(head) +
