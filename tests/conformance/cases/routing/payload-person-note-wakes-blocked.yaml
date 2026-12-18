@@ -20,7 +20,7 @@ given:
         insider: true
         body: "## Need\n\nI want to multiply.\n"
         comments:
-          - "**workline's line** blocks this issue.\n\n<!-- workline:line-record {\"state\":\"blocked\",\"body\":\"8a828a06be19\",\"hops\":9,\"from\":\"ready\",\"why\":\"9 state steps\",\"since\":\"2026-10-30T09:00:00Z\"} -->\n<!-- workline:sticky=line/state -->"
+          - "**workline's line** blocks this issue.\n\n<!-- workline:line-record {\"v\":1,\"state\":\"blocked\",\"body\":\"8a828a06be19\",\"hops\":9,\"from\":\"ready\",\"why\":\"9 state steps\",\"since\":\"2026-10-30T09:00:00Z\"} -->\n<!-- workline:sticky=line/state -->"
           - {body: "It needs src/a.kt and src/b.kt.", author: ann, insider: true}
 run: {route: issue, open-merge-request: true, ai: "fake:unblock-three", input: {reconcile: list}}
 expect:

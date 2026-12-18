@@ -21,7 +21,6 @@ type State struct {
 	Sources   []string `yaml:"sources,flow"`
 	Confirmed string   `yaml:"confirmed"`
 	Judged    string   `yaml:"judged,omitempty"`     // the commit the role last read it at
-	Comments  int      `yaml:"comments,omitempty"`   // people's comments when it was last read
 	Body      string   `yaml:"body,omitempty"`       // a digest of its body, when the role last read or wrote it
 	Priority  int      `yaml:"priority,omitempty"`   // the priority the role last set: another on the issue is a person's
 	Effort    int      `yaml:"effort,omitempty"`     // the effort the role set, once: another on the issue is a person's (ADR-0040); HiddenLevel, one never shown

@@ -20,7 +20,7 @@ given:
         insider: true
         body: "## Need\n\nI want to multiply.\n\nBlocked by #2."
         comments:
-          - "**workline's line** blocks this issue.\n\n<!-- workline:line-record {\"state\":\"blocked\",\"body\":\"a140b9ff0209\",\"hops\":3,\"from\":\"tests\",\"since\":\"2026-10-30T09:00:00Z\"} -->\n<!-- workline:sticky=line/state -->"
+          - "**workline's line** blocks this issue.\n\n<!-- workline:line-record {\"v\":1,\"state\":\"blocked\",\"body\":\"a140b9ff0209\",\"hops\":3,\"from\":\"tests\",\"since\":\"2026-10-30T09:00:00Z\"} -->\n<!-- workline:sticky=line/state -->"
 run: {route: reconcile, open-merge-request: true, ai: "fake:blocked-three", then: again}
 expect:
   status: pass

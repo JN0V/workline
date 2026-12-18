@@ -16,7 +16,6 @@ issue, marked `<!-- workline:sticky=product-owner/state -->`:
 sources: [src/export/csv.go#WriteRows]   # what the issue is about, in the code
 confirmed: 1a8e5a4                       # the commit it was last found true at
 judged: 1a8e5a4                          # the commit the role last read it at
-comments: 2                              # an older engine's count of the comments it read; `heard` now (A person's answers)
 body: 3f9a1c0e2b7d                       # a digest of its body, when last read or written
 priority: 2                              # the priority the role last set (Ordering)
 effort: 1                                # the effort the role set, once; -1, set in a field whose values are hidden (Ordering)
@@ -89,7 +88,8 @@ edits it, so one another token wrote is left, and the state is written
 anew after it
 ([ADR-0023](../../adr/0023-the-project-bot-keeps-a-gitlab-backlog.md#decision)).
 
-An issue without that comment, or with one that does not read, is never
+An issue without that comment, or with one that does not read — one an
+engine before v0.80.0 wrote with `comments` among them —, is never
 acted on: an act on it is dropped (`no-state`, `state-broken`) and nothing is
 written on the issue. One that does not read is never taken for none, which
 would write a state anew over what the role held there: `pre` says it each

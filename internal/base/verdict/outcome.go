@@ -53,11 +53,6 @@ func (o Outcome) Machine() bool { return o.Kind == MachineError }
 // owner is asked on the issue's size (docs/adr/0064-size-is-a-target-not-a-wall.md, §2).
 func (o Outcome) Crossed() bool { return o.Kind == NeedsInput && o.Of == SizeAsk }
 
-// Size was the machine error of a task too big for the role's context
-// (#1160), as a record from before step 3 of docs/adr/0064-size-is-a-target-not-a-wall.md keeps it: read as
-// spent at once, never run again.
-const Size = "size"
-
 // machineKinds are the finding codes that are a machine error, by its
 // kind: a run that failed, an answer the engine could not read or use,
 // code or tests that do not build. Each moved a state before, as a

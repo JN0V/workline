@@ -1,0 +1,16 @@
+case: release/shipped-role-routed-on-release-refused
+about: "A routing names the reviewer on `release`, where no shipped role runs: the config is refused as it loads, its line named, with how to remove it, as for the documentalist; the line runs nothing, never a release blocked as it runs."
+given:
+  repo: documented
+  setup:
+    - "git tag v1.0.0"
+    - "sed -i 's/3600/7200/' src/auth/token.go && git commit -qam 'feat(auth): keep users signed in for two hours'"
+  config:
+    routing: {events: {release: [reviewer]}}
+run: {route: release, ai: none, forge: none}
+expect:
+  status: block
+  agent-calls: 0
+  steps: []
+  findings:
+    - {rule: config-invalid, message: "line 4: the reviewer does not run on release: remove it from routing.events.release"}

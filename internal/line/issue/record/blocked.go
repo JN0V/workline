@@ -68,7 +68,8 @@ const (
 
 // BlockedWhy is the reason the line recorded for blocking an issue, as
 // it wrote it, read from its record among the issue's comments, the last
-// first: "" when it recorded none (#2679).
+// first: "" when it recorded none (#2679), or when that record has no
+// version (`v`), an engine's before v0.73.0, which the line does not read.
 func BlockedWhy(comments []string) string {
 	for _, c := range slices.Backward(comments) {
 		if !strings.Contains(c, lineRecordSticky) {
@@ -81,8 +82,12 @@ func BlockedWhy(comments []string) string {
 		data, _, _ := strings.Cut(after, " -->")
 		var r struct {
 			Why string `json:"why"`
+			V   int    `json:"v"`
 		}
 		if json.Unmarshal([]byte(data), &r) == nil {
+			if r.V < 1 {
+				return ""
+			}
 			return r.Why
 		}
 	}

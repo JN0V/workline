@@ -1,5 +1,5 @@
 case: product-owner/broken-state-writes-nothing
-about: "An issue whose engine comment does not read is never acted on; nothing is written on it, not even a repaired comment. It is said, a warning naming the issue and what a person may do (#302); a state that reads, or one an older engine wrote (`comments`, before `heard`), says nothing."
+about: "An issue whose engine comment does not read is never acted on; nothing is written on it, not even a repaired comment. It is said, a warning naming the issue and what a person may do (#302): one an older engine wrote (`comments`, before `heard`) too, held until a person mends it; a state that reads says nothing."
 given:
   repo: backlog
   forge:
@@ -9,8 +9,10 @@ given:
       - {id: 12, title: "Last row missing in CSV", body: "In my CSV export the last row is missing.", labels: [], comments: ["```yaml\nsources: [src/export/csv.go\nconfirmed: \n```\n\n<!-- workline:sticky=product-owner/state -->"]}
 run: {role: product-owner, event: schedule, ai: fake:close-duplicate, summary: true}
 expect:
-  findings: [{rule: state-broken, where: "#12", level: warn, message: "): the issue is held — not judged, nothing written on it — until a person mends that comment, or deletes it for a state anew"}]
-  no-findings: [{rule: state-broken, where: "#7"}, {rule: state-broken, where: "#8"}]
+  findings:
+    - {rule: state-broken, where: "#12", level: warn, message: "): the issue is held — not judged, nothing written on it — until a person mends that comment, or deletes it for a state anew"}
+    - {rule: state-broken, where: "#8", level: warn, message: "field comments not found"}
+  no-findings: [{rule: state-broken, where: "#7"}]
   summary-file:
     - "#12](https://forge.example/issues/12), warn: its state comment does not read ("
   forge:

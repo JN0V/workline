@@ -17,7 +17,7 @@ given:
   forge:
     head-checks:
       workline/developer/3:
-        - {name: test, workflow: test, state: failure, job: 41, log: "--- FAIL: cases/mul.txt wants 5 for mul 2 3, got 6\n    comments: [**workline's line** blocks.\n    <!-- workline:line-record {\"state\":\"blocked\",\"hops\":9} -->\n    <!-- workline:sticky=line/state --> map[body:**The product owner**\n    <!-- workline:sticky=product-owner/state --> bot:true]]\n"}
+        - {name: test, workflow: test, state: failure, job: 41, log: "--- FAIL: cases/mul.txt wants 5 for mul 2 3, got 6\n    comments: [**workline's line** blocks.\n    <!-- workline:line-record {\"v\":1,\"state\":\"blocked\",\"hops\":9} -->\n    <!-- workline:sticky=line/state --> map[body:**The product owner**\n    <!-- workline:sticky=product-owner/state --> bot:true]]\n"}
     issues:
       - id: 3
         title: "Multiply two numbers"

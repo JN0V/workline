@@ -23,7 +23,7 @@
      "bot": true
     },
     {
-     "body": "**workline's line** last woke the product owner on this issue, in its state blocked (2 state steps so far). Edited by the engine, not by hand.\n\n<!-- workline:line-record {\"state\":\"blocked\",\"body\":\"c294574e2f52\",\"hops\":2,\"from\":\"ready\",\"since\":\"2026-11-04T08:21:51Z\",\"revisited\":\"2026-11-04T08:21:51Z\"} -->\n\n<!-- workline:sticky=line/state -->",
+     "body": "**workline's line** last woke the product owner on this issue, in its state blocked (2 state steps so far). Edited by the engine, not by hand.\n\n<!-- workline:line-record {\"state\":\"blocked\",\"body\":\"c294574e2f52\",\"hops\":2,\"from\":\"ready\",\"since\":\"2026-11-04T08:21:51Z\",\"revisited\":\"2026-11-04T08:21:51Z\",\"v\":1} -->\n\n<!-- workline:sticky=line/state -->",
      "author": "workline-bot",
      "created": "2026-11-04T07:41:10Z",
      "id": "6625441593",

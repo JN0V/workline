@@ -1,0 +1,10 @@
+case: setup/doctor-workflow-gardening-unnamed-older
+about: "A repository whose workline-gardening.yml names no `run-name`, copied before the template named each run by its job: its runs are all named `workline gardening`, which the tick counts as no job's. The doctor warns that the file is older than the engine, and to copy the template again."
+given:
+  repo: documented
+  setup:
+    - "mkdir -p .github/workflows && printf 'name: workline gardening\\non:\\n  schedule:\\n    - cron: \"7 18 * * 0\"\\njobs:\\n  gardening:\\n    steps:\\n      - run: workline route schedule\\n' > .github/workflows/workline-gardening.yml && git add .github && git commit -qm 'ci: run the gardening'"
+run: {doctor: true}
+expect:
+  checks:
+    - {rule: workflow-outdated, where: .github/workflows/workline-gardening.yml, level: warn, message: "names no `run-name`: it is older than this engine", fix: "defaults/ci/github/workline-gardening.yml"}

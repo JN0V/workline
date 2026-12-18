@@ -117,7 +117,7 @@ func newTickSandbox(t *testing.T, limit int) tickSandbox {
 	writeExec(t, filepath.Join(bin, "gh"), tickFakeGH)
 
 	const fullBody = "## Need\n\nWhen I total an order, I want to multiply a price by a count, so I need not add it up by hand.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n- **By zero:** Given the library, When I multiply 5 by 0, Then I get 0.\n\n---\n\n## Verification\n\nA test a scenario, in tests/.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n"
-	record := "<!-- workline:line-record {\"state\":\"ready\",\"body\":\"8a828a06be19\",\"hops\":2} -->\n<!-- workline:sticky=line/state -->"
+	record := "<!-- workline:line-record {\"state\":\"ready\",\"body\":\"8a828a06be19\",\"hops\":2,\"v\":1} -->\n<!-- workline:sticky=line/state -->"
 	var issues []map[string]any
 	comments := map[int][]map[string]any{}
 	for id := 1; id <= 61; id++ {

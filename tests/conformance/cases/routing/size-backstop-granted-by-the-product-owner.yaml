@@ -25,7 +25,7 @@ given:
         labels: [workline:blocked, bug]
         body: "## Need\n\nA user exporting rows loses the last one.\n\n## Validation\n\n- **Three rows:** Given three rows, When I export them, Then the file holds three.\n"
         comments:
-          - "**workline's line** blocks this issue.\n\n<!-- workline:line-record {\"state\":\"blocked\",\"body\":\"0a1b2c3d4e5f\",\"hops\":2,\"from\":\"refine\",\"why\":\"1.7M fresh tokens spent on it, all runs, reaching its backstop of 1.6M\",\"sized\":[\"refine\"],\"size-of\":\"product-owner\",\"backstop\":1600000,\"since\":\"2026-11-05T07:00:00Z\",\"spent\":{\"product-owner\":[500000],\"tester\":[500000],\"developer\":[700000]}} -->\n<!-- workline:sticky=line/state -->"
+          - "**workline's line** blocks this issue.\n\n<!-- workline:line-record {\"v\":1,\"state\":\"blocked\",\"body\":\"0a1b2c3d4e5f\",\"hops\":2,\"from\":\"refine\",\"why\":\"1.7M fresh tokens spent on it, all runs, reaching its backstop of 1.6M\",\"sized\":[\"refine\"],\"size-of\":\"product-owner\",\"backstop\":1600000,\"since\":\"2026-11-05T07:00:00Z\",\"spent\":{\"product-owner\":[500000],\"tester\":[500000],\"developer\":[700000]}} -->\n<!-- workline:sticky=line/state -->"
 run:
   route: reconcile
   ai: "cmd:cat > /dev/null; echo '- size: {issue: 9, tier: large, why: \"one cause, the last row dropped: no part of it passes apart\"}'; echo '- unblock: {issue: 9, to: refine, why: \"granted large: its need is atomic\"}'"

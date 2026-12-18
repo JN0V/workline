@@ -50,7 +50,7 @@ given:
       <!-- workline-comment at=$at -->
       **workline's line** last woke the product owner on this issue, in its state refine (1 state step so far).
 
-      <!-- workline:line-record {"state":"refine","body":"206c8bcea856","hops":1} -->
+      <!-- workline:line-record {"v":1,"state":"refine","body":"206c8bcea856","hops":1} -->
       <!-- workline:sticky=line/state -->
       EOT
       done

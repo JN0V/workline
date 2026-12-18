@@ -11,7 +11,7 @@ given:
         title: "Backlog — product owner"
         body: "What the product owner did.\n\n- [x] Rename #9 <!-- workline:proposal=9/rename -->"
         labels: []
-        comments: ["What the role did.\n\n```yaml\nclosed:\n  - {issue: 11, act: close-duplicate, level: normal}\nwrong:\n  - {issue: 9, act: close-duplicate}\ndone:\n  - {issue: 10, act: ready, level: normal}\nproposed:\n  - issue: 9\n    act: rename\n    line: 'Rename #9 to \"Rows lost in the CSV export\"'\n    since: \"2026-10-01\"\n    proposal: {do: rename, issue: 9, title: Rows lost in the CSV export, before: Rows lost, why: Vague.}\ndid:\n  - {issue: 10, act: ready, level: normal, day: \"2026-10-02\", line: 'Moved #10 to ready: clear.'}\nignored: 2\ncomments: 1\nmeasure: {level: normal, ticked: 3}\n```\n\n<!-- workline:sticky=product-owner/acts -->"]
+        comments: ["What the role did.\n\n```yaml\nclosed:\n  - {issue: 11, act: close-duplicate, level: normal}\nwrong:\n  - {issue: 9, act: close-duplicate}\ndone:\n  - {issue: 10, act: ready, level: normal}\nproposed:\n  - issue: 9\n    act: rename\n    line: 'Rename #9 to \"Rows lost in the CSV export\"'\n    since: \"2026-10-01\"\n    proposal: {do: rename, issue: 9, title: Rows lost in the CSV export, before: Rows lost, why: Vague.}\ndid:\n  - {issue: 10, act: ready, level: normal, day: \"2026-10-02\", line: 'Moved #10 to ready: clear.'}\nignored: 2\nmeasure: {level: normal, ticked: 3}\n```\n\n<!-- workline:sticky=product-owner/acts -->"]
 run: {role: product-owner, event: schedule, ai: none}
 expect:
   agent-calls: 0
