@@ -58,11 +58,15 @@ type failedRun struct {
 	id, created, title, jobs string
 }
 
+// dueAll is what the engine finds due: issues #5 and #7, the round of
+// !12 and the answer on branch b.
+const dueAll = `{"due": [5, 7], "reviews": [{"id": 12}], "answers": [{"branch": "b"}]}`
+
 // runReconcile runs the reconcile step's script with a gh that serves the
-// runs given, the failed ones on two pages, and a workline that finds
-// issues #5 and #7 due, the round of !12 and the answer on branch b. It
-// returns what was started, the step's summary and the gh api calls.
-func runReconcile(t *testing.T, file string, page1, page2 []failedRun) (started, summary, calls string) {
+// runs given, the failed ones on two pages, and a workline that finds due
+// what due says. It returns what was started, the step's summary and the
+// gh api calls.
+func runReconcile(t *testing.T, file, due string, page1, page2 []failedRun) (started, summary, calls string) {
 	t.Helper()
 	for _, tool := range []string{"bash", "jq"} {
 		if _, err := exec.LookPath(tool); err != nil {
@@ -115,7 +119,8 @@ case "$2" in
 esac
 exec jq -r "$jqx" "$DIR/$f"
 `, 0o755)
-	write("bin/workline", "#!/bin/sh\necho '{\"due\": [5, 7], \"reviews\": [{\"id\": 12}], \"answers\": [{\"branch\": \"b\"}]}'\n", 0o755)
+	write("due.out", due, 0o644)
+	write("bin/workline", "#!/bin/sh\ncat \"$DIR/due.out\"\n", 0o755)
 	cmd := exec.Command("bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", reconcileScript(t, file))
 	cmd.Dir = dir
 	cmd.Env = []string{
@@ -136,18 +141,18 @@ exec jq -r "$jqx" "$DIR/$f"
 // failed since the last reconcile on the agent out of reach, on the
 // second page of the failed runs,
 // When the reconcile runs,
-// Then it starts #5 alone, the one waiting longest, and says the others
-// wait.
+// Then it starts the round alone, first as the engine counts it, and
+// says the others wait.
 func TestReconcileTriesAnAgentOutOfReachOnce(t *testing.T) {
 	for _, file := range developWorkflows {
 		t.Run(file, func(t *testing.T) {
-			started, summary, calls := runReconcile(t, file,
+			started, summary, calls := runReconcile(t, file, dueAll,
 				[]failedRun{{"100", "2026-12-18T10:59:00Z", "workline develop #9", otherJobs}},
 				[]failedRun{{"101", "2026-12-18T10:59:30Z", "workline develop #5", outOfReachJobs}})
-			if started != "workline-develop.yml --ref main -f issue=5\n" {
-				t.Errorf("started:\n%s\nwant #5 alone", started)
+			if started != "workline-develop.yml --ref main -f pull-request=12\n" {
+				t.Errorf("started:\n%s\nwant !12 alone", started)
 			}
-			for _, want := range []string{"#7: waits, the agent out of reach (run 101)", "!12: waits", "b: its answer waits"} {
+			for _, want := range []string{"#5: waits, the agent out of reach (run 101); this beat's try is !12", "#7: waits", "b: its answer waits"} {
 				if !strings.Contains(summary, want) {
 					t.Errorf("the summary lacks %q:\n%s", want, summary)
 				}
@@ -168,7 +173,7 @@ func TestReconcileTriesAnAgentOutOfReachOnce(t *testing.T) {
 func TestReconcileStartsAllAfterAnotherFailure(t *testing.T) {
 	for _, file := range developWorkflows {
 		t.Run(file, func(t *testing.T) {
-			started, _, _ := runReconcile(t, file,
+			started, _, _ := runReconcile(t, file, dueAll,
 				[]failedRun{{"100", "2026-12-18T10:59:00Z", "workline develop #9", otherJobs},
 					{"103", "2026-12-18T10:59:10Z", "workline develop #5", otherJobs}}, nil)
 			for _, want := range []string{"-f issue=5", "-f issue=7", "-f pull-request=12", "workline-answer.yml --ref main -f branch=b"} {
@@ -187,13 +192,37 @@ func TestReconcileStartsAllAfterAnotherFailure(t *testing.T) {
 func TestReconcileHoldsAnIssueFailedSinceTheLast(t *testing.T) {
 	for _, file := range developWorkflows {
 		t.Run(file, func(t *testing.T) {
-			started, summary, _ := runReconcile(t, file,
+			started, summary, _ := runReconcile(t, file, dueAll,
 				[]failedRun{{"102", "2026-12-18T11:20:00Z", "workline develop #7", otherJobs}}, nil)
 			if !strings.Contains(started, "-f issue=5") || strings.Contains(started, "-f issue=7") {
 				t.Errorf("started:\n%s\nwant #5, not #7", started)
 			}
 			if !strings.Contains(summary, "#7: a run of it failed since the last reconcile") {
 				t.Errorf("#7's wait not said:\n%s", summary)
+			}
+		})
+	}
+}
+
+// The try goes to a run that asks the agent
+// Given #3 due first, its run asking no agent (a block the line writes),
+// #5 and #7 due after it, their steps asking the agent, no round, and a
+// run that failed since the last reconcile on the agent out of reach,
+// When the reconcile runs,
+// Then it starts #5 alone, the first that asks the agent: #3's run would
+// pass with no call, and the next reconcile would start them all.
+func TestReconcileTriesTheAgentOnARunThatAsksIt(t *testing.T) {
+	for _, file := range developWorkflows {
+		t.Run(file, func(t *testing.T) {
+			started, summary, _ := runReconcile(t, file, `{"due": [3, 5, 7], "no-agent": [3]}`,
+				[]failedRun{{"101", "2026-12-18T10:59:30Z", "workline develop #5", outOfReachJobs}}, nil)
+			if started != "workline-develop.yml --ref main -f issue=5\n" {
+				t.Errorf("started:\n%s\nwant #5 alone", started)
+			}
+			for _, want := range []string{"#3: waits, the agent out of reach (run 101); its run asks no agent", "#7: waits, the agent out of reach (run 101); this beat's try is #5"} {
+				if !strings.Contains(summary, want) {
+					t.Errorf("the summary lacks %q:\n%s", want, summary)
+				}
 			}
 		})
 	}

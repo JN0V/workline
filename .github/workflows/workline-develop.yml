@@ -383,15 +383,31 @@ jobs:
               fi
             done <<< "$failed"
           fi
-          # start NAME ARGS...: starts a run, unless the agent's try of this
-          # beat is started already.
+          # start NAME ASKS ARGS...: starts a run. With the agent out of
+          # reach, the beat's try alone: a run that asks the agent (ASKS
+          # yes), the first due; the others wait, a run that asks none
+          # too: its apply starts the issue's next step at once, which may.
           start() {
             if [ -n "$out" ] && [ -n "$tried" ]; then
               echo "$1: waits, the agent out of reach (run $out); this beat's try is $tried" >> "$GITHUB_STEP_SUMMARY"; return
             fi
-            if gh workflow run "$wf" --ref "$GITHUB_REF_NAME" "${@:2}"; then tried=$1
+            if [ -n "$out" ] && [ "$2" != yes ]; then
+              echo "$1: waits, the agent out of reach (run $out); its run asks no agent, so is not this beat's try" >> "$GITHUB_STEP_SUMMARY"; return
+            fi
+            if gh workflow run "$wf" --ref "$GITHUB_REF_NAME" "${@:3}"; then tried=$1
             else echo "::warning title=workline::$1's run not started: the next hour starts it"; fi
           }
+          # A review round an event missed, on the developer's pull
+          # request: first, as the engine counts them, work under way
+          # before new work.
+          for n in $(jq -r '(.reviews // [])[].id' due.json); do
+            if printf '%s\n' "$busy" | grep -qxF "workline develop round !$n"; then
+              echo "!$n: a round of it is queued or running" >> "$GITHUB_STEP_SUMMARY"; continue
+            fi
+            start "!$n" yes -f pull-request="$n"
+          done
+          # The issues due, in the engine's order.
+          noagent=$(jq -r '(.["no-agent"] // [])[]' due.json)
           for n in $(jq -r '(.due // [])[]' due.json); do
             if printf '%s\n' "$busy" | grep -qxF "workline develop #$n"; then
               echo "#$n: a run of it is queued or running" >> "$GITHUB_STEP_SUMMARY"; continue
@@ -399,14 +415,9 @@ jobs:
             if printf '%s' "$late" | grep -qxF "workline develop #$n"; then
               echo "#$n: a run of it failed since the last reconcile: the next one starts it" >> "$GITHUB_STEP_SUMMARY"; continue
             fi
-            start "#$n" -f issue="$n"
-          done
-          # A review round an event missed, on the developer's pull request.
-          for n in $(jq -r '(.reviews // [])[].id' due.json); do
-            if printf '%s\n' "$busy" | grep -qxF "workline develop round !$n"; then
-              echo "!$n: a round of it is queued or running" >> "$GITHUB_STEP_SUMMARY"; continue
-            fi
-            start "!$n" -f pull-request="$n"
+            asks=yes
+            if printf '%s\n' "$noagent" | grep -qxF "$n"; then asks=no; fi
+            start "#$n" "$asks" -f issue="$n"
           done
           # The tester's answer on each Draft an objection waits on, that
           # no comment wakes again: a run that answered one, or stopped
