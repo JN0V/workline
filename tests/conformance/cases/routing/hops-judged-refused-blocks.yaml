@@ -17,7 +17,7 @@ given:
         author: ann
         insider: true
         body: "## Need\n\nI want to multiply.\n"
-        comments: ["**workline's line** last woke the developer.\n\n<!-- workline:line-record {\"state\":\"ready\",\"body\":\"8a828a06be19\",\"hops\":8} -->\n<!-- workline:sticky=line/state -->"]
+        comments: ["**workline's line** last woke the developer.\n\n<!-- workline:line-record {\"v\":1,\"state\":\"ready\",\"body\":\"8a828a06be19\",\"hops\":8} -->\n<!-- workline:sticky=line/state -->"]
 run: {route: issue, target: {issue: 3}, open-merge-request: true, ai: "cmd:sh $FIXTURES/agents/hops-judge.sh wrong"}
 expect:
   status: pass

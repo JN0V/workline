@@ -75,8 +75,8 @@ var (
 	weekName = regexp.MustCompile(`\b\d{4}-W\d{2}\b`)
 )
 
-// parseRows reads a week's hidden rows; false for a comment written before
-// they were kept.
+// parseRows reads a week's hidden rows; false for a comment holding no
+// rows line, or one whose JSON does not read.
 func parseRows(body string) ([]Row, bool) {
 	m := rowsLine.FindStringSubmatch(body)
 	if m == nil {
@@ -91,7 +91,7 @@ func parseRows(body string) ([]Row, bool) {
 type week struct {
 	Name      string
 	Rows      []Row
-	Kept      bool         // its rows are kept: written since ADR-0046
+	Unread    bool         // its rows line is there but does not read: said, not counted
 	Up, Down  []string     // who agreed, who contested: people who may write
 	Contested map[int]bool // the rows a 👎's reply names
 	Unnamed   bool         // a 👎 and no reply naming rows
@@ -128,8 +128,15 @@ func weeks(f forge.Forge, issue int) ([]week, error) {
 		if m == nil {
 			continue
 		}
-		w := week{Name: m[1], Contested: map[int]bool{}}
-		w.Rows, w.Kept = parseRows(n.Body)
+		if !rowsLine.MatchString(n.Body) {
+			continue // a comment holding no rows: not a week the count reads
+		}
+		rows, ok := parseRows(n.Body)
+		w := week{Name: m[1], Rows: rows, Unread: !ok, Contested: map[int]bool{}}
+		if w.Unread {
+			out = append(out, w) // edited or cut: said, never dropped in silence
+			continue
+		}
 		if reacted != nil && n.ID != "" {
 			rs, err := reacted.Reactions(issue, n.ID)
 			if err != nil {
@@ -177,11 +184,14 @@ func weeks(f forge.Forge, issue int) ([]week, error) {
 		out = append(out, w)
 	}
 	sort.SliceStable(out, func(i, j int) bool { return out[i].Name < out[j].Name })
-	// A week written again keeps one comment: the last read stands.
+	// A week written again keeps one comment: the last that reads stands;
+	// one whose rows do not read never hides one that does.
 	var unique []week
 	for _, w := range out {
 		if len(unique) > 0 && unique[len(unique)-1].Name == w.Name {
-			unique[len(unique)-1] = w
+			if !w.Unread || unique[len(unique)-1].Unread {
+				unique[len(unique)-1] = w
+			}
 			continue
 		}
 		unique = append(unique, w)
@@ -194,7 +204,7 @@ const countKey = "sample:count"
 
 // countComment is the count, written again from every week: per role and
 // kind of act, the verdicts and the maintainer's answers; a line a week;
-// the weeks that read nothing.
+// the weeks that read nothing, and those whose rows do not read.
 func countComment(ws []week) string {
 	type tally struct {
 		drawn                            int
@@ -203,14 +213,14 @@ func countComment(ws []week) string {
 	}
 	counts := map[string]*tally{}
 	var keys []string
-	var nothing, before []string
+	var nothing, unread []string
 	var b strings.Builder
 	b.WriteString("### The count, every week\n\n")
 	b.WriteString("Written again each week from every week's rows, never added to; a rerun writes the same. A 👍 on a week's comment agrees with all its rows; a 👎 and a reply naming rows (`not 3, 7`) contests those, the rest agreed.\n\n")
 	var weekLines strings.Builder
 	for _, w := range ws {
-		if !w.Kept {
-			before = append(before, w.Name)
+		if w.Unread {
+			unread = append(unread, w.Name)
 			continue
 		}
 		read, falseOnes := 0, 0
@@ -283,7 +293,7 @@ func countComment(ws []week) string {
 		return ki < kj
 	})
 	if len(keys) == 0 {
-		b.WriteString("No week's rows kept yet.\n")
+		b.WriteString("No week's rows counted yet.\n")
 	} else {
 		b.WriteString("| Role | Kind of act | Drawn | Stand | False | Unproven | Not read | Agreed | Contested | Unanswered |\n|---|---|---|---|---|---|---|---|---|---|\n")
 		for _, k := range keys {
@@ -298,8 +308,8 @@ func countComment(ws []week) string {
 	if len(nothing) > 0 {
 		fmt.Fprintf(&b, "\nWeeks that read nothing: %s.\n", strings.Join(nothing, ", "))
 	}
-	if len(before) > 0 {
-		fmt.Fprintf(&b, "\nWeeks written before their rows were kept, not counted: %s.\n", strings.Join(before, ", "))
+	if len(unread) > 0 {
+		fmt.Fprintf(&b, "\nWeeks whose rows do not read, not counted: %s.\n", strings.Join(unread, ", "))
 	}
 	return b.String()
 }

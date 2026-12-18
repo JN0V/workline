@@ -66,13 +66,4 @@ func TestFreed(t *testing.T) {
 	if _, why, _ := freed(cfg, b, tl, ready, mine, Record{Hops: 1, Woke: woke}, nil, &open); why != "" {
 		t.Errorf("a person's issue: freed, %q", why)
 	}
-
-	// A record from before Woke: once, when the developer said a word.
-	said := []string{"**The developer** waits on this issue.\n\n" + developerSaid}
-	if _, why, _ := freed(cfg, b, tl, ready, is(8), Record{Hops: 1}, said, &open); why == "" {
-		t.Error("an old record the developer left free: not freed")
-	}
-	if _, why, _ := freed(cfg, b, tl, ready, is(8), Record{Hops: 1}, nil, &open); why != "" {
-		t.Errorf("an old record, nothing said by the developer: freed, %q", why)
-	}
 }

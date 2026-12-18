@@ -16,6 +16,7 @@ import (
 	"github.com/JN0V/workline/internal/line/issue/testmark"
 
 	"github.com/JN0V/workline/internal/base/intent"
+	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/base/worktext"
 	"github.com/JN0V/workline/internal/checks/commitmsg"
 	"github.com/JN0V/workline/internal/checks/testdef"
@@ -409,22 +410,12 @@ func personAt(d string) int {
 // personPart is a person's text on live, the description on the forge:
 // the part the engine kept apart when live is the last it wrote; else,
 // a person edited it: what they wrote below the engine's part, or, when
-// they edited that part, the whole of live, as they left it. A record
-// from before its description was kept: a description of the engine's
-// own shape (its closing line, its `## Tried`) is the engine's, any other
-// a person's.
+// they edited that part, the whole of live, as they left it.
 func personPart(a devmark.Act, live string) string {
 	l := strings.TrimSpace(strings.ReplaceAll(live, "\r\n", "\n"))
 	switch {
 	case l == "":
 		return ""
-	case a.WroteMark == "":
-		closing := fmt.Sprintf("Closes #%d\n", a.Issue)
-		part := fmt.Sprintf("Part of #%d\n", a.Issue)
-		if (strings.HasPrefix(l, closing) || strings.HasPrefix(l, part)) && strings.Contains(l, "\n## "+TriedHeading+"\n") {
-			return ""
-		}
-		return l
 	case devmark.DescriptionMark(l) == a.WroteMark:
 		_, p := splitPerson(l)
 		return p
@@ -473,10 +464,15 @@ func readyDescription(a devmark.Act, live, head string) string {
 // person's edit on r's, the live one, kept apart; left, what its agent
 // lists as left this round, nil when it wrote no LeftFile: the last list
 // stands; words, its agent's notes and closing words, its tries read in
-// them. Kept in its record, for the next round.
+// them. Kept in its record, for the next round. A record an engine
+// before v0.103.0 wrote keeps no description (oldRecord): its
+// description is left as it is.
 func described(runDir, repo string, b Bounds, r round, a devmark.Act, n int, pushed bool, left, words []string, mr map[string]any) devmark.Act {
 	if left != nil {
 		a.Left = left
+	}
+	if a.WroteMark == "" {
+		return a
 	}
 	a.Unproven = unprovenLines(b.Unproven)
 	cs, _ := committerSettings(repo, fmt.Sprintf("merge request %d", r.MR))
@@ -485,4 +481,12 @@ func described(runDir, repo string, b Bounds, r round, a devmark.Act, n int, pus
 	desc := withPerson(describe(a, isReady(a), Subjects{Note: sub.Note}, h, a.Left), a, r.Description)
 	mr["body"], mr["describe"] = desc, true
 	return a.Written(desc)
+}
+
+// oldRecord is said of a round on merge request where whose record an
+// engine before v0.103.0 wrote, keeping no description: it is left as
+// it is, never copied as a person's text.
+func oldRecord(where string) verdict.Finding {
+	return verdict.Finding{Rule: "record-before-description", Level: "warn", Where: where,
+		Message: "its record is from an engine before v0.103.0, which kept no description: its description is left as it is"}
 }

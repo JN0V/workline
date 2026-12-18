@@ -1,0 +1,10 @@
+case: setup/doctor-workflow-heartbeat-older
+about: "A repository whose workline-develop.yml still names a run `workline develop heartbeat`, a name only a template older than the engine wrote: the tick no longer counts that run as the reconcile's. The doctor warns that the file is older than the engine, and to copy the template again."
+given:
+  repo: documented
+  setup:
+    - "mkdir -p .github/workflows && printf 'name: workline develop\\nrun-name: ${{ inputs.reconcile == '\"'\"'next'\"'\"' && '\"'\"'workline develop heartbeat'\"'\"' || '\"'\"'workline develop'\"'\"' }}\\njobs:\\n  reconcile:\\n    steps:\\n      - run: workline route issue\\n' > .github/workflows/workline-develop.yml && git add .github && git commit -qm 'ci: run the line'"
+run: {doctor: true}
+expect:
+  checks:
+    - {rule: workflow-outdated, where: .github/workflows/workline-develop.yml, level: warn, message: "names a run `workline develop heartbeat`: it is older than this engine", fix: "defaults/ci/github/workline-develop.yml"}

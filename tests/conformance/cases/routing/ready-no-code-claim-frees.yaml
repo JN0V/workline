@@ -16,12 +16,12 @@ given:
         title: "Multiply"
         labels: ["workline:ready"]
         body: "## Need\n\nI want to multiply.\n\n## Scope\n\n- `lib.sh`: `mul`.\n"
-        comments: ["<!-- workline:line-record {\"state\":\"ready\",\"body\":\"05d9d8d501ac\",\"hops\":1,\"woke\":\"2026-11-03T10:48:40Z\",\"held\":[5]} -->\n<!-- workline:sticky=line/state -->"]
+        comments: ["<!-- workline:line-record {\"v\":1,\"state\":\"ready\",\"body\":\"05d9d8d501ac\",\"hops\":1,\"woke\":\"2026-11-03T10:48:40Z\",\"held\":[5]} -->\n<!-- workline:sticky=line/state -->"]
       - id: 4
         title: "Multiply again"
         labels: ["workline:ready"]
         body: "## Need\n\nI want to multiply.\n\n## Scope\n\n- `lib.sh`: `mul`.\n"
-        comments: ["<!-- workline:line-record {\"state\":\"ready\",\"body\":\"05d9d8d501ac\",\"hops\":1,\"woke\":\"2026-11-03T10:48:40Z\",\"held\":[5]} -->\n<!-- workline:sticky=line/state -->"]
+        comments: ["<!-- workline:line-record {\"v\":1,\"state\":\"ready\",\"body\":\"05d9d8d501ac\",\"hops\":1,\"woke\":\"2026-11-03T10:48:40Z\",\"held\":[5]} -->\n<!-- workline:sticky=line/state -->"]
       - id: 5
         title: "Add"
         labels: ["workline:developing"]

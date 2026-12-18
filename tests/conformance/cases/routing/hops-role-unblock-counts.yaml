@@ -17,13 +17,13 @@ given:
         labels: ["workline:ready"]
         labeled: {"workline:ready": "2026-11-12T08:00:20Z"}
         body: "## Need\n\nI want to multiply.\n"
-        comments: ["<!-- workline:line-record {\"state\":\"blocked\",\"body\":\"8a828a06be19\",\"hops\":3,\"from\":\"ready\",\"why\":\"a week without news\",\"since\":\"2026-11-04T08:00:00Z\",\"revisited\":\"2026-11-12T08:00:00Z\"} -->\n<!-- workline:sticky=line/state -->"]
+        comments: ["<!-- workline:line-record {\"v\":1,\"state\":\"blocked\",\"body\":\"8a828a06be19\",\"hops\":3,\"from\":\"ready\",\"why\":\"a week without news\",\"since\":\"2026-11-04T08:00:00Z\",\"revisited\":\"2026-11-12T08:00:00Z\"} -->\n<!-- workline:sticky=line/state -->"]
       - id: 4
         title: "Multiply again"
         labels: ["workline:ready"]
         labeled: {"workline:ready": "2026-11-12T08:00:20Z"}
         body: "## Need\n\nI want to multiply.\n"
-        comments: ["<!-- workline:line-record {\"state\":\"blocked\",\"body\":\"8a828a06be19\",\"hops\":9,\"reached\":\"ready\",\"from\":\"ready\",\"why\":\"9 state steps on this issue, past max-hops (8): roles sent it back and forth; its state was ready\",\"since\":\"2026-11-04T08:00:00Z\",\"revisited\":\"2026-11-12T08:00:00Z\"} -->\n<!-- workline:sticky=line/state -->"]
+        comments: ["<!-- workline:line-record {\"v\":1,\"state\":\"blocked\",\"body\":\"8a828a06be19\",\"hops\":9,\"reached\":\"ready\",\"from\":\"ready\",\"why\":\"9 state steps on this issue, past max-hops (8): roles sent it back and forth; its state was ready\",\"since\":\"2026-11-04T08:00:00Z\",\"revisited\":\"2026-11-12T08:00:00Z\"} -->\n<!-- workline:sticky=line/state -->"]
 run: {route: reconcile, open-merge-request: true, ai: none}
 expect:
   status: pass

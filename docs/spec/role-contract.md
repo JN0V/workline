@@ -262,11 +262,7 @@ its value stays in `settings`, where a project sets it as before
     run's settings ([adapting a role](role-adapting.md)), the role reads
     it as unset, as before;
   - `in/settings.json` holds the value run with, so a role's process
-    reads it as before; the role's code checks no range itself, but
-    for a count it still reads under an old name (the product owner's
-    `moved-percent-max`): the engine knows only the new one, so the role
-    runs the value through the new name's declaration (`count.Load`),
-    said in the same sentence, the old name in it;
+    reads it as before; the role's code checks no range itself;
   - **applied apart** (`workline apply <run>`, a merge request's run
     applied later), the run is applied with the same values: the
     counts are read again on its settings, not said again.
@@ -324,8 +320,7 @@ emit.
 
 Each facet is looked up in the project (`.workline/roles/<name>/`), then in the
 user's config folder, beside their config.yaml (`~/.config/workline/roles/<name>/`;
-macOS: `~/Library/Application Support/workline/roles/<name>/`, then
-`~/.config/workline/roles/<name>/`), then in the role as shipped.
+macOS: `~/Library/Application Support/workline/roles/<name>/`), then in the role as shipped.
 The first one found wins, so a project can replace one facet without copying the
 role.
 

@@ -9,7 +9,7 @@ given:
         body: "Issue 20."
         labels: []
         comments:
-          - "```yaml\nsources: [src/a.go]\nconfirmed: d8c4dff\ndid:\n- {act: ready, level: normal, day: '2026-01-06', line: 'Did ready on #20'}\n```\n\n<!-- workline:sticky=product-owner/state -->"
+          - "```yaml\nsources: [src/a.go]\nconfirmed: d8c4dff\ndid:\n- {act: ready, level: normal, day: '2026-01-06', body: 00090d8e8250, line: 'Did ready on #20'}\n```\n\n<!-- workline:sticky=product-owner/state -->"
           - {body: '<!-- workline:act {"role":"product-owner","kind":"ready","day":"2026-01-06"} -->', own: true}
           - {body: '<!-- workline:act {"role":"triager","kind":"triage","day":"2026-01-06"} -->', own: true}
     merge-requests: []

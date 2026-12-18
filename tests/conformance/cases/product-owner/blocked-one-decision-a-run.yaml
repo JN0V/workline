@@ -19,7 +19,7 @@ given:
         body: "## Need\n\nI want to multiply.\n"
         comments:
           - "**The tester** blocks this issue.\n\n- **Why**: an objection to its test still stands.\n- **Next**: a person decides in the thread.\n\n<!-- workline:sticky=tester/issue -->"
-          - "**workline's line** blocks this issue.\n\n- **Why**: a role or a person blocked it; their comment on this issue says why; its state was tests.\n- **Next**: the product owner reads it again.\n\n<!-- workline:line-record {\"state\":\"blocked\",\"body\":\"8a828a06be19\",\"hops\":2,\"from\":\"tests\",\"since\":\"2026-10-30T09:00:00Z\"} -->\n<!-- workline:sticky=line/state -->"
+          - "**workline's line** blocks this issue.\n\n- **Why**: a role or a person blocked it; their comment on this issue says why; its state was tests.\n- **Next**: the product owner reads it again.\n\n<!-- workline:line-record {\"v\":1,\"state\":\"blocked\",\"body\":\"8a828a06be19\",\"hops\":2,\"from\":\"tests\",\"since\":\"2026-10-30T09:00:00Z\"} -->\n<!-- workline:sticky=line/state -->"
           - {body: "Any news on the objection?", author: ann, insider: true}
 run: {route: issue, target: {issue: 3}, open-merge-request: true, ai: "fake:unblock-and-keep-three"}
 expect:

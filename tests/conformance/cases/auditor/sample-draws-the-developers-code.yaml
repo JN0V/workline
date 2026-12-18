@@ -26,7 +26,7 @@ given:
           - |
             **The developer**'s record of this pull request, for its next runs and the auditor.
 
-            <!-- workline:developer-act {"act":"code","issue":3,"proof":{"result":"green","command":"sh run-tests.sh {report}","passed":4},"code":["lib.sh"]} -->
+            <!-- workline:developer-act {"act":"code","wrote-mark":"e3b0c44298fc","issue":3,"proof":{"result":"green","command":"sh run-tests.sh {report}","passed":4},"code":["lib.sh"]} -->
             <!-- workline:sticky=developer/code -->
 run: {sample: [--week, 2026-W02, --judge, 'cmd:sh "$FIXTURES/agents/audit-acts.sh"'], then: apply}
 expect:

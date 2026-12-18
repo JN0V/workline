@@ -201,24 +201,24 @@ func TestRevertOf(t *testing.T) {
 // one named — is never read as one, nor a marker inside a sentence.
 func TestOwnNote(t *testing.T) {
 	notes := []forge.Note{
-		{Body: "Merging, I say.\n\n<!-- workline:merge-alone=records -->", Author: "dana"},
-		{Body: "Me too.\n\n<!-- workline:merge-alone=records -->", Author: "claude[bot]", Bot: true},
-		{Body: "Nobody.\n\n<!-- workline:merge-alone=records -->"},
-		{Body: "Quoting <!-- workline:merge-alone=derived --> in a sentence.", Author: "workline-app[bot]", Bot: true},
-		{Body: "**Merging with no person's yes**\n\n<!-- workline:merge-alone=docs -->", Author: "workline-app[bot]", Bot: true},
+		{Body: "Merging, I say.\n\n<!-- workline:merged-alone=records -->", Author: "dana"},
+		{Body: "Me too.\n\n<!-- workline:merged-alone=records -->", Author: "claude[bot]", Bot: true},
+		{Body: "Nobody.\n\n<!-- workline:merged-alone=records -->"},
+		{Body: "Quoting <!-- workline:merged-alone=derived --> in a sentence.", Author: "workline-app[bot]", Bot: true},
+		{Body: "**Merging with no person's yes**\n\n<!-- workline:merged-alone=docs -->", Author: "workline-app[bot]", Bot: true},
 	}
-	if kind, ok := ownNote(notes, "merge-alone=", "workline-app[bot]", false); !ok || kind != "docs" {
+	if kind, ok := ownNote(notes, "merged-alone=", "workline-app[bot]", false); !ok || kind != "docs" {
 		t.Errorf("merge-alone: %q, %v; want docs, the App's", kind, ok)
 	}
-	if _, ok := ownNote(notes, "merge-alone=", "", false); ok {
+	if _, ok := ownNote(notes, "merged-alone=", "", false); ok {
 		t.Errorf("read with no App")
 	}
 	// A note with no author is the App's on the local forge alone, not on
 	// a forge whose App is named as the local one's (#1322).
-	if kind, ok := ownNote(notes, "merge-alone=", forge.LocalApp, true); !ok || kind != "records" {
+	if kind, ok := ownNote(notes, "merged-alone=", forge.LocalApp, true); !ok || kind != "records" {
 		t.Errorf("local: %q, %v; want records, the clone's", kind, ok)
 	}
-	if _, ok := ownNote(notes, "merge-alone=", forge.LocalApp, false); ok {
+	if _, ok := ownNote(notes, "merged-alone=", forge.LocalApp, false); ok {
 		t.Errorf("another forge's App named %s took a note with no author", forge.LocalApp)
 	}
 }
@@ -284,7 +284,7 @@ func TestMarkAndIssuesHoldDemotions(t *testing.T) {
 	forgeWith := func(statuses string) *forge.Fake {
 		t.Helper()
 		if err := os.WriteFile(state, []byte(`{"statuses": [`+statuses+`], "issues": [], "merge-requests": [{"id": 9, "branch": "workline/documentalist/suspect", "base": "main", "closed": true, "labels": [],
-			"comments": [{"body": "Merging.\n\n<!-- workline:merge-alone=records -->", "author": "workline-bot", "bot": true}]}]}`), 0o644); err != nil {
+			"comments": [{"body": "Merging.\n\n<!-- workline:merged-alone=records -->", "author": "workline-bot", "bot": true}]}]}`), 0o644); err != nil {
 			t.Fatal(err)
 		}
 		return &forge.Fake{Path: state, Repo: repo}
@@ -327,7 +327,7 @@ func TestMarkAndIssuesHoldDemotions(t *testing.T) {
 	// No mark, and #9 merged with no record of the App's (a first install,
 	// #1018): no issue, nothing held, the tip marked read.
 	if err := os.WriteFile(state, []byte(`{"statuses": [`+forged+`], "issues": [], "merge-requests": [{"id": 9, "branch": "workline/documentalist/suspect", "base": "main", "closed": true, "labels": [],
-		"comments": [{"body": "Merging.\n\n<!-- workline:merge-alone=records -->", "author": "mallory"}]}]}`), 0o644); err != nil {
+		"comments": [{"body": "Merging.\n\n<!-- workline:merged-alone=records -->", "author": "mallory"}]}]}`), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	f = &forge.Fake{Path: state, Repo: repo}

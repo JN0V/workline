@@ -1,0 +1,25 @@
+case: merge/no-mark-merge-before-v0-98-holds-all
+about: "With no mark of workline's App on the base, a merge an engine before v0.98.0 made with no person's yes still counts as one: #9's only merge record is that engine's (`merge-alone=`). Its kind is not read, but the base is never taken for a first install: which reverts were read is not known, so every kind of workline's own merge requests waits for a person's yes. The revert of #9, #11, is said on #9."
+given:
+  repo: documented
+  config: {merge: {autonomy: normal}}
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git"
+    - "git checkout -qb workline/documentalist/suspect && sed -i '/^checked:/a judged: 1a2b3c4' docs/tech/auth.md && GIT_COMMITTER_NAME=workline-bot git commit -qam 'docs: record the docs judged' -m 'Workline-Role: documentalist' && git checkout -q main && git merge -q --no-ff workline/documentalist/suspect -m 'Merge pull request #9 from acme/workline/documentalist/suspect' -m 'docs: record the docs judged'"
+    - "git checkout -qb revert-9-workline/documentalist/suspect && git revert --no-edit HEAD -m 1 >/dev/null && git commit -q --amend -m 'Revert \"docs: record the docs judged\"' && git checkout -q main && git merge -q --no-ff revert-9-workline/documentalist/suspect -m 'Merge pull request #11 from acme/revert-9-workline/documentalist/suspect' -m 'Revert \"docs: record the docs judged\"' && git push -q origin main"
+  forge:
+    merge-requests:
+      - {id: 9, branch: workline/documentalist/suspect, base: main, author: workline-bot, bot: true, closed: true, merged: true, labels: [],
+         comments: [{body: "**Merging with no person's yes**: the project's merge policy is `normal`, and this is workline's own records.\n\n<!-- workline:merge-alone=records -->", author: workline-bot, bot: true}]}
+run:
+  follow: [--base, main]
+expect:
+  status: pass
+  findings:
+    - {rule: merge-record-lost, message: "which reverts were read is not known, so every kind of its own merge requests wait for a person's yes"}
+    - {rule: revert-record-old, level: warn, where: "#9", message: "reverts #9, merged with no person's yes by an engine before v0.98.0"}
+  no-findings:
+    - {rule: merge-read-first}
+  forge:
+    issues:
+      - {id: 1, body-contains: ["cannot tell which reverts it read"]}

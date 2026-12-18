@@ -18,6 +18,9 @@ func TestCheckConfig(t *testing.T) {
 		{"roles:\n  committer:\n    from: https://x\n", `unknown key "from" in roles.committer: a role taken from elsewhere`},
 		{"routing:\n  handoffs: [{from: a, too: b}]\n", `unknown key "too" in routing.handoffs`},
 		{"gates:\n  release:\n    checks: [{id: x, timout: 5m}]\n", `unknown key "timout" in gates.release.checks`},
+		{"routing:\n  events: {release: [documentalist]}\n", `line 2: the documentalist does not run on release, which never waits for the docs`},
+		{"routing:\n  events: {release: [reviewer]}\n", `line 2: the reviewer does not run on release: remove it from routing.events.release`},
+		{"routing:\n  events: {release: [my-role, security]}\n", ""},
 	} {
 		err := CheckConfig([]byte(c.config))
 		switch {

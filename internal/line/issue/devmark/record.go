@@ -220,10 +220,9 @@ func Digest(text string) string {
 }
 
 // BodyChanged says whether body is not the one mark, a record's
-// BodyMark, was kept of. A record from before the engine's line was left
-// out kept the whole body's digest: read as the same body too.
+// BodyMark, was kept of.
 func BodyChanged(mark, body string) bool {
-	return mark != BodyMark(body) && mark != Digest(body)
+	return mark != BodyMark(body)
 }
 
 // ReadAct reads a pick's record from a comment of the developer's.

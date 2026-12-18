@@ -37,7 +37,7 @@ given:
           - |
             **The developer**'s record of this pull request, for its next runs and the auditor.
 
-            <!-- workline:developer-act {"act":"code","issue":3,"conflict":"@head7@"} -->
+            <!-- workline:developer-act {"act":"code","wrote-mark":"e3b0c44298fc","issue":3,"conflict":"@head7@"} -->
             <!-- workline:sticky=developer/code -->
       - id: 8
         branch: workline/developer/4

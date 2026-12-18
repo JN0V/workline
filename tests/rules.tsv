@@ -311,7 +311,7 @@ pack-not-listed	doctor	internal/machine/doctor/packs.go
 packs-listed	doctor	internal/machine/doctor/packs.go
 packs-none	doctor	internal/machine/doctor/packs.go
 packs-unread	doctor	internal/machine/doctor/packs.go
-prompt-override-moved	doctor	internal/machine/doctor/prompt_overrides.go
+override-unread	doctor	internal/machine/doctor/overrides.go
 reviewer-tests-gone	doctor	internal/machine/doctor/tests.go
 test-command-missing	doctor	internal/machine/doctor/tests.go
 test-command-runs	doctor	internal/machine/doctor/tests.go
@@ -362,6 +362,7 @@ merge-unmarked	engine	internal/line/landing/demote.go
 restore-ignored	engine	internal/line/landing/demote.go
 restore-unread	engine	internal/line/landing/demote.go
 revert-unread	engine	internal/line/landing/demote.go
+revert-record-old	engine	internal/line/landing/demote.go
 done-not-tended	engine	internal/line/landing/done.go
 draft-closed	engine	internal/line/landing/done.go
 issue-closed	engine	internal/line/landing/done.go
@@ -491,7 +492,6 @@ config-invalid	engine	internal/line/states/line.go
 gates-not-written	engine	internal/line/states/line.go
 gates-unread	engine	internal/line/states/line.go
 routing-error	engine	internal/line/states/line.go
-step-skipped	engine	internal/line/states/line.go
 answer-none	engine	internal/line/states/localreview.go
 answer-not-run	engine	internal/line/states/localreview.go
 answer-not-said	engine	internal/line/states/localreview.go
@@ -528,6 +528,7 @@ repro-waits	engine	internal/line/states/repro.go
 repro-weighed	engine	internal/line/states/repro.go
 state-blocked-quiet	engine	internal/line/states/revisit.go
 state-blocked-seen	engine	internal/line/states/revisit.go
+state-record-old	engine	internal/line/states/record.go
 state-revisit	engine	internal/line/states/revisit.go
 state-wakes-none	engine	internal/line/states/revisit.go
 reconcile-left	engine	internal/line/states/room.go
@@ -587,7 +588,6 @@ state-untested-left	engine	internal/line/states/wip.go
 state-waits	engine	internal/line/states/wip.go
 suppression-added	report	cmd/workline/report/gates.go
 acts-suggest	sample	roles/auditor/code/acts.go
-sample-folded	sample	roles/auditor/code/acts.go
 defect-opened	sample	roles/auditor/code/apply.go
 engine-error	sample	roles/auditor/code/apply.go
 engine-error	sample	roles/auditor/code/sample.go
@@ -596,7 +596,6 @@ sample-calls-kept	sample	roles/auditor/code/sample.go
 sample-empty	sample	roles/auditor/code/sample.go
 sample-not-drawn	sample	roles/auditor/code/sample.go
 sample-not-read	sample	roles/auditor/code/sample.go
-sample-record-older	sample	roles/auditor/code/sample.go
 sample-tokens	sample	roles/auditor/code/sample.go
 sample-window	sample	roles/auditor/code/sample.go
 vouched-false	sample	roles/auditor/code/sample.go
@@ -666,6 +665,7 @@ cap-reached	developer	roles/developer/code/proof.go
 proof-green	developer	roles/developer/code/proof.go
 proof-not-run	developer	roles/developer/code/proof.go
 proof-red	developer	roles/developer/code/proof.go
+record-before-description	developer	roles/developer/code/pullrequest.go
 backstop-crossed	developer	roles/developer/code/review.go
 check-held	developer	roles/developer/code/review.go
 draft-kept	developer	roles/developer/code/review.go
@@ -843,7 +843,6 @@ proposal-unread	product-owner	roles/product-owner/code/productowner.go
 proposals-waiting	product-owner	roles/product-owner/code/productowner.go
 ready-left-open	product-owner	roles/product-owner/code/productowner.go
 setting-gone	product-owner	roles/product-owner/code/productowner.go
-setting-renamed	product-owner	roles/product-owner/code/productowner.go
 state-broken	product-owner	roles/product-owner/code/productowner.go
 stuck	product-owner	roles/product-owner/code/productowner.go
 stuck-unknown	product-owner	roles/product-owner/code/productowner.go
@@ -923,7 +922,6 @@ no-forge	tester	roles/tester/code/frozen.go
 tester-record-missing	tester	roles/tester/code/frozen.go
 tester-test-changed	tester	roles/tester/code/frozen.go
 check-error	tester	roles/tester/code/green.go
-frozen-ids-unknown	tester	roles/tester/code/green.go
 frozen-test-missing	tester	roles/tester/code/green.go
 no-new-test	tester	roles/tester/code/green.go
 proof-scope	tester	roles/tester/code/green.go

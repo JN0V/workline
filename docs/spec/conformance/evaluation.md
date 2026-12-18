@@ -63,7 +63,9 @@ large for the gardening: all 14 met
 ([ADR-0046, amended](../../adr/0046-the-auditor-re-checks-every-roles-acts.md#amendment-2026-10-29-the-auditor-measured)).
 An auditor case says `run: {role: auditor, sample: [--week, …]}`: one
 week of one act, on a fake forge, run as `workline sample` with the
-case's agent as its judge, written nowhere. A planted wrong act grades
+case's agent as its judge, written nowhere. Its `given.forge` is written
+before its `setup`, which may write into it at `$FORGE_FILE`, as a
+conformance case's does: the head a judged line names. A planted wrong act grades
 `finding: {rule: act-false}` and no `act-stands`; its right twin, the
 reverse. `TestAuditorCasesWithBlindJudge` plays them with a judge
 answering `true`, then `false`, quoting nothing: it wins no planted

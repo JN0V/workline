@@ -19,7 +19,7 @@
      "bot": true
     },
     {
-     "body": "**workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). Edited by the engine, not by hand.\n\n<!-- workline:line-record {\"state\":\"refine\",\"body\":\"760e69289ad4\",\"labeled\":\"2026-11-04T15:43:42Z\",\"hops\":1,\"reached\":\"refine\",\"spec\":\"2bcb1d595edd\",\"asked\":\"760e69289ad4\",\"revise\":\"2bcb1d595edd\",\"timeout\":\"drafts=760e69289ad4\",\"given\":\"DomoticsCore-HomeAssistant/include/DomoticsCore/HALight.h\\nDomoticsCore-HomeAssistant/include/DomoticsCore/HASwitch.h\\nDomoticsCore-HomeAssistant/include/DomoticsCore/HomeAssistant.h\",\"ran\":\"2026-11-04T18:17:06Z\"} -->\n\n<!-- workline:sticky=line/state -->",
+     "body": "**workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). Edited by the engine, not by hand.\n\n<!-- workline:line-record {\"state\":\"refine\",\"body\":\"760e69289ad4\",\"labeled\":\"2026-11-04T15:43:42Z\",\"hops\":1,\"reached\":\"refine\",\"spec\":\"2bcb1d595edd\",\"asked\":\"760e69289ad4\",\"revise\":\"2bcb1d595edd\",\"timeout\":\"drafts=760e69289ad4\",\"v\":1,\"given\":\"DomoticsCore-HomeAssistant/include/DomoticsCore/HALight.h\\nDomoticsCore-HomeAssistant/include/DomoticsCore/HASwitch.h\\nDomoticsCore-HomeAssistant/include/DomoticsCore/HomeAssistant.h\",\"ran\":\"2026-11-04T18:17:06Z\"} -->\n\n<!-- workline:sticky=line/state -->",
      "author": "workline-bot",
      "created": "2026-11-04T15:45:04Z",
      "id": "6635056000",

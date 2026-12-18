@@ -472,9 +472,8 @@ func readAsked(f forge.Forge, kept forge.Kept, repo string, a devmark.Act, mr fo
 	}
 	// A review is new when the reviewer ran its lenses since, or read
 	// another head: its rules alone, holding the lenses, count no run
-	// (#1040). A record from before review-at counts runs alone.
-	newReview := r.Runs > a.ReviewRuns ||
-		r.ReviewAt != "" && r.ReviewAt != a.ReviewAt && (a.ReviewAt != "" || a.ReviewRuns == 0)
+	// (#1040).
+	newReview := r.Runs > a.ReviewRuns || r.ReviewAt != "" && r.ReviewAt != a.ReviewAt
 	// A review read on another head than the branch's is stale: its
 	// findings are never sent again, its runs bring no round; the verdict
 	// on this head wakes the next one.
@@ -508,8 +507,8 @@ func readAsked(f forge.Forge, kept forge.Kept, repo string, a devmark.Act, mr fo
 	r.GatesAt, r.Asked = at, append(r.Asked, gates...)
 	// The documentalist's block, a user page taken over its budget: the
 	// route stops there, no reviewer runs, the round asks it (#2248).
-	if r.Back = back; back || legacyNoCode(a) || len(keptNow) > 0 {
-		a.ChecksAt = "" // asked again at its head: new bounds, a test kept, or a round that could not ask for them
+	if r.Back = back; back || len(keptNow) > 0 {
+		a.ChecksAt = "" // asked again at its head: new bounds, or a test kept
 	}
 	r.Asked = append(r.Asked, keptNow...)
 	checksAt, checks, unread := checksAsked(f, a, head)
@@ -1109,6 +1108,9 @@ func reviewPost(runDir, repo string, s Settings) int {
 	a.Rounds = append(a.Rounds, this)
 	before := a.Left
 	// Its description rewritten at the head the round ends at (#2572).
+	if a.WroteMark == "" {
+		v.Findings = append(v.Findings, oldRecord(where))
+	}
 	a = described(runDir, repo, b, r, a, num, len(patches) > 0 || len(takes) > 0, left, slices.Concat(notes, unread), mr)
 	if err := writeMergeRequest(runDir, mr); err != nil {
 		return fail(err)

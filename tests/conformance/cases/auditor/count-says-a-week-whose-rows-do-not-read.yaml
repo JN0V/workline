@@ -1,0 +1,21 @@
+case: auditor/count-says-a-week-whose-rows-do-not-read
+about: "A week's comment whose rows line no longer reads (a person edited it, or it was cut) is said in the count, not counted; never dropped in silence."
+given:
+  repo: vouched
+  forge:
+    issues:
+      - id: 1
+        title: "workline: the weekly sample of every role's acts"
+        body: "Each week…"
+        labels: []
+        comments:
+          - "### 2026-W01\n\nThree acts.\n\n<!-- workline:rows [{\"n\":1, -->\n\n<!-- workline:sample:2026-W01 -->"
+          - "### The count, every week\n\nstale\n\n<!-- workline:sample:count -->"
+    merge-requests: []
+run: {sample: [--week, 2026-W02, --judge, none], then: apply}
+expect:
+  status: pass
+  forge:
+    issues:
+      - {id: 1, comments: 3, comment-lacks: "| 2026-W01 |"}
+      - {id: 1, comment-contains: "Weeks whose rows do not read, not counted: 2026-W01."}

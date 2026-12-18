@@ -1,0 +1,22 @@
+case: setup/setup-gitlab-issue-hook-old-trigger-name
+about: >
+  No issue webhook, and the only trigger token named as an older engine
+  named it, "workline: the issue webhook (ADR-0059)": setup does not
+  take it for workline's, and makes one under the current name, used by
+  the hook it creates.
+given:
+  repo: documented
+  config:
+    routing: {events: {issue: [developer]}}
+  env: {PATH: "/usr/bin:/bin"}
+  forge:
+    merge-requests: []
+    hooks: []
+    triggers: [{id: 5, description: "workline: the issue webhook (ADR-0059)", token: glptt-owned-by-the-bot-000000, owner: workline-bot}]
+run: {setup: [--yes, --ai, none, --install, none], forge: gitlab}
+expect:
+  checks:
+    - {rule: issue-hook, level: ok, message: "with workline's trigger token"}
+  forge:
+    triggers: [{id: 6, description: "workline: the issue webhook"}]
+    hooks: [{id: 1, issue-events: true, trigger: 6}]

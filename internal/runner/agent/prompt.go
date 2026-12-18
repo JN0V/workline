@@ -82,23 +82,17 @@ var engineOnly = map[string]bool{"effort": true, "verification": true}
 // the prompt, and again when an answer did not read.
 const BlockScalars = "An item may be written over several lines, one key a line. A text holding code, a quote, a backtick, `: ` or ` #`, or several lines is written as a block scalar: the key, then `|`, then the text on the lines below, indented under the key with spaces (its first line never starting with a tab)."
 
-// userConfigDir and userHomeDir are the person's folders; a test sets its own.
-var userConfigDir, userHomeDir = os.UserConfigDir, os.UserHomeDir
+// userConfigDir is the person's config folder; a test sets its own.
+var userConfigDir = os.UserConfigDir
 
 // facetDirs are the folders a facet is looked for in, in order: the
 // project's copy; the person's, in the folder their config.yaml is read
-// from (~/Library/Application Support/workline on macOS), then in
-// ~/.config/workline, where they were read from before; the role's own
+// from (~/Library/Application Support/workline on macOS); the role's own
 // (docs/spec/role-contract.md, "Facets").
 func facetDirs(req Request) []string {
 	dirs := []string{filepath.Join(req.Repo, ".workline", "roles", req.Role.Name)}
 	if cfg, err := userConfigDir(); err == nil {
 		dirs = append(dirs, filepath.Join(cfg, "workline", "roles", req.Role.Name))
-	}
-	if home, err := userHomeDir(); err == nil {
-		if d := filepath.Join(home, ".config", "workline", "roles", req.Role.Name); d != dirs[len(dirs)-1] {
-			dirs = append(dirs, d)
-		}
 	}
 	return append(dirs, req.Role.Dir)
 }
@@ -119,23 +113,6 @@ func facet(req Request, name string) (string, bool) {
 	return "", false
 }
 
-// flatOverrides refuses a run whose role has its prompts under prompts/ while
-// an override still holds a file at its old, flat path: it would no longer be
-// read, and the shipped prompt would run in its place unseen. Each such file
-// is named with the path it now goes to, even where the new one exists.
-func flatOverrides(req Request) error {
-	var lines []string
-	for _, dir := range facetDirs(req)[:len(facetDirs(req))-1] {
-		for _, f := range role.FlatPrompts(req.Role.Dir, dir) {
-			lines = append(lines, fmt.Sprintf("  %s: move it to %s (remove it, if that one exists)", f.Old, f.New))
-		}
-	}
-	if len(lines) == 0 {
-		return nil
-	}
-	return fmt.Errorf("role %q reads its prompts under prompts/ now; an override left at its old path would no longer be read:\n%s", req.Role.Name, strings.Join(lines, "\n"))
-}
-
 // Prompt assembles what the agent reads, in the contract's order. The
 // system prompt is what every call of the role shares, byte for byte from
 // one task to the next: persona, knowledge, instruction and output
@@ -144,9 +121,6 @@ func flatOverrides(req Request) error {
 // skills its pre named, a refused answer's feedback, and the policy,
 // last on purpose.
 func Prompt(req Request) (system, user string, err error) {
-	if err := flatOverrides(req); err != nil {
-		return "", "", err
-	}
 	persona, _ := facet(req, "persona.md")
 	if persona == "" {
 		persona = fmt.Sprintf("You are the %s of a software project. %s", req.Role.Name, req.Role.Mission)

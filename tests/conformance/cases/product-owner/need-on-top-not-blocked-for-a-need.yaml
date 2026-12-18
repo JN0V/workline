@@ -19,7 +19,7 @@ given:
         body: "Need: a maintainer wants every export to keep its last row.\n\n## Validation\n\n- **Three rows:** Given three rows, When I export them, Then the file holds three.\n\n## Scope\n\n- `src/export`"
         comments:
           - "```yaml\nsources: [src/export]\nconfirmed: d8c4dff\nbody: 7b8b4ae7d92f\nkind: bug\n```\n\n<!-- workline:sticky=product-owner/state -->"
-          - "**workline's line** last woke the product owner on this issue, in its state refine (1 state step so far).\n\n<!-- workline:line-record {\"state\":\"refine\",\"body\":\"7b8b4ae7d92f\",\"hops\":1,\"retry\":2,\"given\":\"src/export\"} -->\n<!-- workline:sticky=line/state -->"
+          - "**workline's line** last woke the product owner on this issue, in its state refine (1 state step so far).\n\n<!-- workline:line-record {\"v\":1,\"state\":\"refine\",\"body\":\"7b8b4ae7d92f\",\"hops\":1,\"retry\":2,\"given\":\"src/export\"} -->\n<!-- workline:sticky=line/state -->"
 run: {route: issue, target: {issue: 9}, ai: none}
 expect:
   status: pass

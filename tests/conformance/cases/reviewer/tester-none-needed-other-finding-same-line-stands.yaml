@@ -1,5 +1,5 @@
 case: reviewer/tester-none-needed-other-finding-same-line-stands
-about: "A finding of the tests lens blocks at `calc/calc.go:11`; the tester answered that no test is needed for another finding on that line, which a judge weighed before (#1303). No judge weighs a tester's answer any more, and an answer never lifts a block: it stands, and no agent is asked."
+about: "A finding of the tests lens blocks at `calc/calc.go:11`; the tester answered that no test is needed for another finding on that line. No judge weighs a tester's answer (#1303), and an answer never lifts a block: it stands, and no agent is asked."
 given:
   repo: reviewed
   setup:
@@ -17,7 +17,6 @@ given:
 
             <!-- workline:record reviewed=@reviewed@ runs=1 -->
             <!-- workline:blocks [{"lens":"tests","at":"@reviewed@","where":"calc/calc.go:11","title":"Important: Average has no test for a count off by one","cause":{"path":"calc/calc.go","quote":"return total / (len(values) - 1)"}}] -->
-            <!-- workline:weighed [{"lens":"tests","where":"calc/calc.go:11","title":"Average has no test for a negative count","answer":"72f3d83f3918","holds":true,"why":"a test would pass on the base"}] -->
 
             <!-- workline:sticky=reviewer/summary -->
           - "**The tester** answers a test finding of this review on `calc/calc.go:11`, “Average has no test for a negative count”, sent to its Draft ([the thread](https://forge.example/pr/1#7)): **None needed**: TestAverage already averages 2 and 4: a new test would pass on the base and prove nothing.\n\n<!-- workline:sticky=tester/tester-answer-7 -->"

@@ -24,7 +24,7 @@
      "bot": true
     },
     {
-     "body": "**workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). Edited by the engine, not by hand.\n\n<!-- workline:line-record {\"state\":\"refine\",\"body\":\"b9f5df5b3434\",\"labeled\":\"2026-11-04T15:43:39Z\",\"hops\":1,\"reached\":\"refine\",\"spec\":\"15aa3733a56c\",\"asked\":\"b9f5df5b3434\",\"revise\":\"15aa3733a56c\",\"timeout\":\"ask=1\",\"given\":\"DomoticsCore-Storage/test/test_heap_esp8266/test_heap_esp8266.cpp\",\"ran\":\"2026-11-04T17:58:59Z\"} -->\n\n<!-- workline:sticky=line/state -->",
+     "body": "**workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). Edited by the engine, not by hand.\n\n<!-- workline:line-record {\"state\":\"refine\",\"body\":\"b9f5df5b3434\",\"labeled\":\"2026-11-04T15:43:39Z\",\"hops\":1,\"reached\":\"refine\",\"spec\":\"15aa3733a56c\",\"asked\":\"b9f5df5b3434\",\"revise\":\"15aa3733a56c\",\"timeout\":\"ask=1\",\"v\":1,\"given\":\"DomoticsCore-Storage/test/test_heap_esp8266/test_heap_esp8266.cpp\",\"ran\":\"2026-11-04T17:58:59Z\"} -->\n\n<!-- workline:sticky=line/state -->",
      "author": "workline-bot",
      "created": "2026-11-04T15:45:18Z",
      "id": "6635061308",

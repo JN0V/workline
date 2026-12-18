@@ -87,16 +87,14 @@ func countsAnswer(n forge.Note, is forge.Issue) bool {
 		!plusOne.MatchString(strings.TrimSpace(n.Body))
 }
 
-// Heard is how many counted comments the state says the role read; a
-// state written before it counted them (no `heard`) counted every
-// comment not the engine's (`comments`): those it holds are taken as
-// read, never more than there are now.
+// Heard is how many counted comments the state says the role read: none
+// with no `heard`.
 func Heard(st *State, counted int) int {
 	switch {
 	case st == nil:
 		return counted
 	case st.Heard == nil:
-		return min(st.Comments, counted)
+		return 0
 	}
 	return *st.Heard
 }

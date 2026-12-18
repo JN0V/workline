@@ -21,7 +21,7 @@ given:
         title: "Multiply two numbers"
         body: "Closes #3"
         comments:
-          - "**The developer**'s record of this pull request, for its next runs and the auditor.\n\n<!-- workline:developer-act {\"act\":\"code\",\"issue\":3,\"code\":[\"lib.sh\"],\"round\":1,\"review-runs\":1} -->\n<!-- workline:sticky=developer/code -->"
+          - "**The developer**'s record of this pull request, for its next runs and the auditor.\n\n<!-- workline:developer-act {\"act\":\"code\",\"wrote-mark\":\"f899367d3a03\",\"issue\":3,\"code\":[\"lib.sh\"],\"round\":1,\"review-runs\":1} -->\n<!-- workline:sticky=developer/code -->"
           - "**workline reviewer** — 0 findings on the change.\n\nNo finding on the commits reviewed.\n\n<!-- workline:record reviewed=1111111 runs=1 -->\n<!-- workline:sticky=reviewer/summary -->"
           - "### Gates: 1 new finding\n\nOn `2222222`, only what this change adds since `1111111` counts; what was there before is counted, not shown.\n\n| Gate | Check | New | Before it |\n|---|---|---|---|\n| `lint` | `shellcheck` | 1 | 0 |\n\n- **`SC2003`** (`shellcheck`), 1 new: `lib.sh:2`. mul adds where it should multiply\n\n<!-- workline:sticky=gates/summary -->"
 run: {develop: [--merge-request, "2"], ai: "fake:developer-writes-mul"}

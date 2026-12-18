@@ -77,11 +77,7 @@ type Result struct {
 	Drawn    []Act    `json:"drawn,omitempty"`
 	Counts   []Count  `json:"counts,omitempty"`
 	NotDrawn []string `json:"not-drawn,omitempty"`
-	// Older are the product owner's acts read without the record
-	// ADR-0046 completes, an engine before it having kept none: on their
-	// issue as it reads now. Autonomy, the level its acts suggest
-	// (ADR-0033).
-	Older    []string  `json:"older,omitempty"`
+	// Autonomy, the level the product owner's acts suggest (ADR-0033).
 	Autonomy *Autonomy `json:"autonomy,omitempty"`
 	// Tokens: what the line's runs on this machine spent in the window,
 	// by kind of work (ADR-0052, criterion 3).
@@ -268,12 +264,6 @@ func draw(o Options, res *Result) error {
 	}
 	for _, a := range res.Drawn {
 		res.Findings = append(res.Findings, actFinding(a))
-		if a.older && a.Verdict != "not-read" {
-			res.Older = append(res.Older, a.Ref)
-		}
-	}
-	if len(res.Older) > 0 {
-		res.Findings = append(res.Findings, verdict.Finding{Rule: "sample-record-older", Level: "warn", Message: olderWords(res.Older)})
 	}
 	res.Findings = append(res.Findings, autonomyFinding(res.Autonomy)...)
 	tokensFrom, tokensTo := from, to
