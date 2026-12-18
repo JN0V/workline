@@ -14,7 +14,7 @@ sources:
   - internal/forge/local.go#InCI
 checked: 624716770
 verified: agent:documentalist
-reader: d001d7cd4440
+reader: 01b97ebcc6b1
 ---
 # The forge's variables
 

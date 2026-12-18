@@ -34,7 +34,7 @@ sources:
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:develop:propose.script
 checked: e81df7b34
 verified: agent:claude-code
-reader: 735aaf4c142e
+reader: 300cbb7ed852
 ---
 # How a started pipeline knows what to do
 
