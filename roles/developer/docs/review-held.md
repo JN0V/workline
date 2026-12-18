@@ -4,7 +4,7 @@ sources:
   - roles/developer/code/widen.go
   - roles/developer/code/rewrite.go
   - internal/line/issue/devmark
-checked: bf0254ca8
+checked: 4478a894
 verified: agent:claude-code
 ---
 # A round with no fix pushed
@@ -37,8 +37,20 @@ of the product owner.
 - **Before**: such a round asked the product owner to widen the Scope
   and blocked its issue ([#921](https://github.com/JN0V/workline/issues/921));
   an issue still blocked by such an ask is read as before.
-- **A round that holds a reviewer's finding wrong** changes nothing for
-  it: the reviewer decides.
+
+## A reviewer's block it does not fix
+
+A round pushes no new head, so the reviewer is not asked again: a block
+its agent holds wrong, or cannot fix, would leave the pull request as
+it is.
+
+- **The issue goes `workline:blocked`, for a person**: its comment names
+  the findings and the agent's note.
+- **Unless** a red check, a frozen test or an objection holds it: those
+  are settled below.
+- **A person** answers the finding or fixes the code, then moves the
+  issue back to ready: the next round asks the findings again at the
+  same head.
 
 ## A red check it does not fix
 
