@@ -586,8 +586,9 @@ func readAsked(f forge.Forge, kept forge.Kept, repo string, a devmark.Act, mr fo
 // request mr, no agent: the reconciler's fallback for an event missed
 // (ADR-0059). Due when the round would ask something new; not, on
 // another's branch, with no record of the developer's that reads, or
-// handed to a person. Its branch's head is read in repo, as fetched from
-// origin; not found, the round itself compares the gates' head.
+// handed to a person. Its branch's head is read in repo as the round
+// reads it (branchHead); not found, the round itself compares the
+// gates' head.
 func RoundDue(f forge.Forge, repo string, mr forge.MergeRequest) (bool, error) {
 	if devmark.BranchIssue(mr.Branch) == 0 {
 		return false, nil
@@ -607,18 +608,18 @@ func RoundDue(f forge.Forge, repo string, mr forge.MergeRequest) (bool, error) {
 	if a.Handed {
 		return false, nil
 	}
-	if s, _ := stalled(f, kept, repo, mr, branchHead(f, repo, mr.Branch)); s != nil {
+	head := branchHead(f, repo, mr.Branch)
+	if s, _ := stalled(f, kept, repo, mr, head); s != nil {
 		// The same failure twice at this head: no agent round (#1769). Due
 		// only to say the stop, once: the round itself comments, no agent.
 		return !s.Said, nil
 	}
-	if _, due := conflictNow(f, kept, a, repo, mr, branchHead(f, repo, mr.Branch)); due {
+	if _, due := conflictNow(f, kept, a, repo, mr, head); due {
 		return true, nil // its merge refused for a conflict: a merge round (ADR-0067)
 	}
-	if _, due := behindDue(kept, a, repo, branchHead(f, repo, mr.Branch)); due {
+	if _, due := behindDue(kept, a, repo, head); due {
 		return true, nil // its merge held behind its base: the developer merges it in (decision 12)
 	}
-	head, _ := gitcmd.Trimmed(repo, "rev-parse", "--verify", "-q", "refs/remotes/origin/"+mr.Branch)
 	r, _, err := readAsked(f, kept, repo, a, mr, head)
 	if err == nil && len(r.Asked) == 0 && r.ChecksUnread != "" {
 		err = fmt.Errorf("its project's checks: %s", r.ChecksUnread)
