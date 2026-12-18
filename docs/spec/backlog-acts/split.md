@@ -125,6 +125,41 @@ a run on it crossed its size, or the product owner predicts it at ready
   judgement; the auditor samples splits, a split whose parts cannot
   pass apart a false act.
 
+## A person's part
+
+```yaml
+- split: {issue: 12, into: [{title: "Export orders as CSV", ...}, {title: "For a person: Run the export's tests on push", sources: [.github/workflows/ci.yml], ...}], why: "the workflow is a file only a person changes"}
+- rename: {issue: 13, title: "For a person: Run the export's tests on push", why: "its whole Scope is a file only a person changes"}
+```
+
+A Scope changing a file only a person changes — one of the CI's files
+(`.github/workflows`, `.github/actions`, `.gitlab-ci.yml`,
+`.gitlab/ci`, `.workline`), or one CODEOWNERS gives an owner, all of
+them where it gives every file one — goes to a person as an issue of
+its own ([#2186](https://github.com/JN0V/workline/issues/2186)).
+
+- **Split off**: its code part and a part titled `For a person: `,
+  that part's `sources` those files alone (`person-part`), another
+  part left to the line (`person-split`).
+- **Retitled**: a Scope whose every path is such a file is not split:
+  the issue itself is renamed `For a person: …`, no parent made; one
+  naming a file the line may change, one to add included, is dropped
+  (`person-rename`).
+- **On where `split` or `rename` is off by default, never where the
+  project set it off**: `act` at `normal` and `enterprising`, `propose`
+  at `cautious`, as a split on size.
+- **Assigned**: each `For a person:` issue, a part opened now or an
+  issue retitled, to whom `forge.Whom` names for the project's
+  settings, the first owner CODEOWNERS gives for `.workline/`; nobody
+  when there is none. No label is added; a part found again on a run
+  resumed is not assigned again.
+- **The parent points to it**: its comment says the product owner
+  leaves it to a person, in that part; it waits on its parts as any
+  split's parent.
+- **A file named as context** changes nothing: no split, no retitle;
+  the issue is readied as usual. Which a Scope changes is the product
+  owner's reading; that the files are a person's, the engine's.
+
 ## Renaming
 
 ```yaml

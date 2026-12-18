@@ -77,6 +77,10 @@ type State struct {
 	// its proposal revised as often as allowed: said on the issue while
 	// it waits on them (ADR-0059, decision 1).
 	Left string `yaml:"left,omitempty"`
+	// Persons are the parts the role split off it titled `For a person: …`
+	// (#2186): files only a person changes. The note that leaves the issue
+	// to a person points to them.
+	Persons []int `yaml:"persons,flow,omitempty"`
 	// Proof is the kind the role picked when the tester found no test
 	// possible (ADR-0059, decision 4): the developer's proof in place of
 	// a Draft, while it answers the tester's last word (ReadProof).
@@ -320,6 +324,16 @@ func (s State) Say() string {
 	case s.Silent != "":
 		lines = append(lines, strings.TrimSpace(Said("The product owner", "read this issue and did not refine it", s.Silent,
 			"it waits on its reporter: complete it, or answer in a comment, and the product owner reads it again")))
+	}
+	if len(s.Persons) > 0 {
+		var refs []string
+		for _, id := range s.Persons {
+			refs = append(refs, fmt.Sprintf("#%d", id))
+		}
+		parts := And(refs)
+		lines = append(lines, strings.TrimSpace(Said("The product owner", "leaves this issue to a person, in "+parts,
+			fmt.Sprintf("%s, split off it, changes files only a person changes: the line does not write them", parts),
+			fmt.Sprintf("a person does %s; this issue waits on its parts, as a split's parent does", parts))))
 	}
 	return strings.Join(lines, "\n\n")
 }

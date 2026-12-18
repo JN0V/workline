@@ -1137,3 +1137,17 @@ func (f *Fake) RetitleMergeRequest(id int, title string) error {
 		return nil
 	})
 }
+
+// assign adds login to the issue's assignees (Assign).
+func (f *Fake) assign(id int, login string) error {
+	return f.write(func(s *FakeState) error {
+		it, err := s.item(Target{Kind: "issue", ID: id})
+		if err != nil {
+			return err
+		}
+		if !slices.Contains(it.Assignees, login) {
+			it.Assignees = append(it.Assignees, login)
+		}
+		return nil
+	})
+}
