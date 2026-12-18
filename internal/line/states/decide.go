@@ -58,8 +58,8 @@ type stepAsks interface {
 	// is not; the record, a hop more for a claim let go (freed.go).
 	freed(rec Record) (Record, string, error)
 	// parent: a parent's step, its parts told; its findings added to
-	// out (parent.go).
-	parent(out *Result) (*stateStep, error)
+	// out, handled when it said what the parent waits on (parent.go).
+	parent(out *Result) (*stateStep, bool, error)
 	// round: the developer's open pull request on it, nil when none
 	// (round.go).
 	round() (*forge.MergeRequest, error)
@@ -330,20 +330,22 @@ func decide(res *Result, f stepFacts) (*stateStep, *StateWrite, error) {
 		// A parent in refine, split for its size, nothing else due: told
 		// as its parts close, as with no state (parent.go, #1208).
 		before := len(res.Findings)
-		st, err := f.later.parent(res)
+		st, handled, err := f.later.parent(res)
 		if err != nil || st != nil {
 			return st, nil, err
 		}
-		res.Findings = res.Findings[:before] // waiting on its parts: acted, said below
+		if handled {
+			return nil, nil, nil // it waits on its open parts or a person's yes, said
+		}
+		res.Findings = res.Findings[:before]
 	}
 	if !ok && s.Name == refineState && name == record.Keeper && had && rec.State == refineState && !slices.Contains(res.Waiting, is.ID) {
 		// The product owner was woken on it, and no rule above wakes it,
 		// now or at a later tick, nor says what it waits on (#1800,
 		// #2930): never left with no status, never Blocked. It waits on
-		// its reporter. A run on this
-		// very text, code and comments that drafted nothing says why: the
-		// product owner's note, a section lacking, or complete with
-		// nothing to add.
+		// its reporter. A run on this very text, code and comments that
+		// drafted nothing says why: the product owner's note, a section
+		// lacking, or complete with nothing to add.
 		waits := readWaits(is)
 		if l, on := lastOn(rec, name, rec, talkHash(comments), given); on && l.Idle {
 			waits = unrefinedWaits(is, notes)

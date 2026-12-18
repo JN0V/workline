@@ -245,9 +245,8 @@ func (a forgeAsks) freed(rec Record) (Record, string, error) {
 	return freed(a.cfg, a.b, a.t, a.s, a.is, rec, a.comments, a.open)
 }
 
-func (a forgeAsks) parent(out *Result) (*stateStep, error) {
-	st, _, err := parentStep(out, a.cfg, a.b, a.is, a.s, a.open)
-	return st, err
+func (a forgeAsks) parent(out *Result) (*stateStep, bool, error) {
+	return parentStep(out, a.cfg, a.b, a.is, a.s, a.open)
 }
 
 func (a forgeAsks) round() (*forge.MergeRequest, error) { return roundOn(a.b, a.t, a.s, a.is.ID) }
