@@ -186,7 +186,7 @@ question	roles/developer/code/developer.go	taskText	" characters at most, lower-
 question	roles/developer/code/developer.go	taskText	"Its diff is your code. Write its pull request's summary, the words after `"
 question	roles/developer/code/developer.go	taskText	"`: one line, what the change does, "
 judgement	roles/developer/code/pullrequest.go	describe	"Part of #%d\n\n## %s\n\nLeft out of this change, so #%d stays open: a person does each, or says it is not needed.\n\n%s\n\n"
-question	roles/developer/code/review.go	reviewPost	"the red check %s has no fix and no note in your answer: fix it, or say in a note why you cannot, then a person is asked"
+question	roles/developer/code/review.go	reviewPost	"%s has no fix and no note in your answer: fix it, or say in a note why you cannot or why it is wrong, then a person is asked"
 question	roles/developer/code/review.go	roundTask	" — **still there** after a round"
 question	roles/developer/code/review.go	roundTask	"# Review %s, on your pull request %d, for issue #%d: %s\n\n"
 question	roles/developer/code/review.go	roundTask	"## The rounds before, from its record\n\n"

@@ -23,6 +23,12 @@ const weeklyLimit = `{"agent":"claude","turns":1,"failed":"agent unavailable: cl
 // before, the one already there.
 func postedRound(t *testing.T, repo string, r round, before devmark.Act, calls ...string) (rules []string, after devmark.Act) {
 	t.Helper()
+	return postedRoundSaying(t, repo, r, before, "[]\n", calls...)
+}
+
+// postedRoundSaying is postedRound with its agent's intentions, as YAML.
+func postedRoundSaying(t *testing.T, repo string, r round, before devmark.Act, intentions string, calls ...string) (rules []string, after devmark.Act) {
+	t.Helper()
 	runDir := t.TempDir()
 	for _, d := range []string{"in", "out"} {
 		if err := os.MkdirAll(filepath.Join(runDir, d), 0o755); err != nil {
@@ -38,7 +44,7 @@ func postedRound(t *testing.T, repo string, r round, before devmark.Act, calls .
 			t.Fatal(err)
 		}
 	}
-	if err := os.WriteFile(filepath.Join(runDir, "out", "intentions.yaml"), []byte("[]\n"), 0o644); err != nil {
+	if err := os.WriteFile(filepath.Join(runDir, "out", "intentions.yaml"), []byte(intentions), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if len(calls) > 0 {
@@ -143,16 +149,17 @@ func TestSendBackStaysAskedAfterAFailedRound(t *testing.T) {
 }
 
 // Agent answered with no fix
-// Given an agent that answers but pushes nothing,
+// Given an agent that answers, a note, but pushes nothing,
 // When the round ends,
-// Then the round is still counted, as today.
+// Then the round is still counted, as today. (One that says nothing
+// on a block is asked once more first: round-silent.)
 func TestRoundStillCountedWhenTheAgentAnswersWithNoFix(t *testing.T) {
 	repo := gitRepo(t, map[string]string{"src/lib.go": "package lib\n"})
 	before := devmark.Act{Act: "code", Issue: 3, Round: 1}
 	r := round{MR: 5, Branch: "workline/developer/3", At: "HEAD", Record: before,
 		Asked: []devmark.Asked{{Key: "correctness|src/lib.go|wrong", Lens: "correctness", Where: "src/lib.go:1", Holds: "blocks", Text: "wrong"}}}
 
-	rules, after := postedRound(t, repo, r, before, `{"agent":"claude","turns":4,"tokens-in":900,"tokens-out":120}`)
+	rules, after := postedRoundSaying(t, repo, r, before, "- note: the finding is wrong, src/lib.go is right as it is\n", `{"agent":"claude","turns":4,"tokens-in":900,"tokens-out":120}`)
 
 	if after.Round != before.Round+1 {
 		t.Errorf("the record after an answer with no fix: round %d, want %d, counted", after.Round, before.Round+1)
