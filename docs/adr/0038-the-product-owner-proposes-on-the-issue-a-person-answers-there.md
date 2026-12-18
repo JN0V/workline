@@ -487,3 +487,10 @@ evidence), it is gone
 - **The way back.** If the product owner's measure shows such asks, a
   guard narrower than "any ask beside a sources" comes back, on that
   evidence.
+
+## Amendment (2026-12-17): no read again for an older way of reading
+
+- **Gone**: "a fix reaches the issues it failed on" and "read again once"
+  above ([#3102](https://github.com/JN0V/workline/issues/3102)): an issue
+  read under an older way of reading is read when it changes, as any
+  other; a state's `rules` still reads, no longer set nor acted on.

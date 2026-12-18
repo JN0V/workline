@@ -771,8 +771,8 @@ func noted(id int, notes []string, read int) bool {
 // aside says whether an issue was set aside by a person — workline:proposed
 // taken off without a yes — and has not changed since, its body nor a
 // person's word on it: nothing is proposed nor done on it (ADR-0038). One
-// the run read is not: read while aside, a comment brought it back under
-// an older way of reading (BroughtBack) — pre reads no other.
+// the run read is not: pre reads one only when its own event woke the role,
+// or a change found puts it first.
 func (p *Plan) aside(id int) bool {
 	if p.SetAside[id] {
 		return true

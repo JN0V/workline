@@ -1,6 +1,6 @@
 ---
 sources: [roles/product-owner/role.yaml, roles/product-owner/code, roles/product-owner/code/acts, roles/auditor/code/acts.go]
-checked: e81df7b34
+checked: 15cc5ce09
 verified: agent:claude-code
 ---
 # Product owner — what it writes
@@ -19,8 +19,8 @@ The comment and the labels, then what it writes in the issue's body.
   edit does not
   ([ADR-0038](../../../docs/adr/0038-the-product-owner-proposes-on-the-issue-a-person-answers-there.md)):
   - what it did there last, and when — for its sections, one line:
-    "Added: Validation, Scope. Changed: —. See the issue's edit
-    history.";
+    "Added: Validation (draft), Scope. Changed: —. See the issue's
+    edit history.";
   - a question it asked: one line linking to the comment that asks it,
     never written twice;
   - what it proposes, in plain words; drafts it proposes, folded;
@@ -35,7 +35,10 @@ The comment and the labels, then what it writes in the issue's body.
   `workline:to-refine`, `workline:ready`, or `workline:needs-tests`
   where the project routes the tester;
   `workline:blocked` taken off or
-  kept when it reads a blocked issue again; the project's kind label
+  kept when it reads a blocked issue again, or put on, the other state
+  labels off, when it weighs an issue past `max-hops` for a person;
+  `workline:size/large` when it grants a size
+  ([how](run-proposals.md#what-it-proposes)); the project's kind label
   ([the kind](kind.md)). Checked at every run: set aside with no draft
   left, the issue loses `draft` and `to-refine`.
 - **A milestone**: at `merge: {autonomy: enterprising}`, a feature made
@@ -86,8 +89,7 @@ read-only, grouped, one line an issue linked to its page:
   "not now" — or your comment brought it back and asked for nothing more;
 - **read, left incomplete**: an issue it read and could not complete —
   no file found for its Scope, nothing drafted —, with what you may do,
-  said on the issue too; one left with nothing is read again once a later engine reads
-  differently;
+  said on the issue too;
 - **next to build**: the first ready issues of the order;
 - **stuck**: what waits on a person past `stuck-days`;
 - **held back by the engine**: what the agent wrote and the engine did

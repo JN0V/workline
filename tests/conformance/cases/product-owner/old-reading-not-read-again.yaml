@@ -1,0 +1,26 @@
+case: product-owner/old-reading-not-read-again
+about: 'An issue read and left lacking a section, its state written by an older engine (`rules: 1`), and nothing changed on it since, is not read again for that alone: its state reads as a current one, and it is read when it changes, as any other.'
+given:
+  repo: backlog
+  forge:
+    issues:
+      - id: 9
+        title: "Rows lost"
+        body: "Some rows are lost.\n\n## Need\n\nAnn needs every row exported.\n\n## Validation\n\nAnn opens a known day and counts its rows."
+        author: ann
+        insider: true
+        labels: []
+        comments: ["```yaml\nsources: []\nconfirmed: d8c4dff\njudged: d8c4dff\nbody: 601137e9bbb6\nheard: 0\nrules: 1\n```\n\n<!-- workline:sticky=product-owner/state -->"]
+      - id: 10
+        title: "Totals wrong"
+        body: "Some rows are lost.\n\n## Need\n\nAnn needs every row exported.\n\n## Validation\n\nAnn opens a known day and counts its rows."
+        author: ann
+        insider: true
+        labels: []
+run: {role: product-owner, event: schedule, ai: fake:proposes-nothing}
+expect:
+  run-files:
+    in/issues-read: {contains: "10", not-contains: "9"}
+  forge:
+    issues:
+      - {id: 9, comment-contains: "rules: 1"}

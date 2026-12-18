@@ -72,9 +72,9 @@ type State struct {
 	// were read, not only how many (a comment deleted, a new one written).
 	HeardLast string `yaml:"heard-last,omitempty"`
 	Revisions int    `yaml:"revisions,omitempty"`
-	// Rules is the role's way of reading an issue when it last read it
-	// (Reading): an issue it left with nothing is read again once they
-	// change.
+	// Rules was the role's way of reading an issue when it last read it;
+	// no longer set nor acted on, kept so that a state holding it
+	// still reads (the state is read strictly).
 	Rules int `yaml:"rules,omitempty"`
 	// Left is who wrote last when the role left the issue to a person,
 	// its proposal revised as often as allowed: said on the issue while

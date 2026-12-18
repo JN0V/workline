@@ -12,7 +12,7 @@ given:
         labels: []
         label-events: [{label: workline:proposed, added: false, author: ann, insider: true, created: "2026-10-08T07:00:00Z"}]
         comments:
-          - {body: "Set aside by a person: nothing more is proposed here until the issue changes.\n\n```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nbody: 601137e9bbb6\naside: 601137e9bbb6\nheard: 0\nrules: 1\n```\n\n<!-- workline:sticky=product-owner/state -->", author: ann, insider: true}
+          - {body: "Set aside by a person: nothing more is proposed here until the issue changes.\n\n```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nbody: 601137e9bbb6\naside: 601137e9bbb6\nheard: 0\nrules: 2\n```\n\n<!-- workline:sticky=product-owner/state -->", author: ann, insider: true}
           - {body: "Will be tried next week", author: ann, insider: true, created: "2026-10-09T08:00:00Z"}
 run: {role: product-owner, event: schedule, ai: fake:refine-nine}
 expect:

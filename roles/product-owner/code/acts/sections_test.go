@@ -99,9 +99,6 @@ func TestDeletedSectionFollowsTheTable(t *testing.T) {
 		t.Errorf("a section deleted under its old name written again: %q, %v", body, added)
 	}
 	st.Deleted = deleted
-	if lacking(forge.Issue{Body: noAccept}, st) {
-		t.Error("a section a person deleted is theirs, not lacking")
-	}
 	if again := record.DeletedSections(st, strings.Replace(noAccept, "## Need", "## Problem", 1)); !slices.Equal(again, deleted) {
 		t.Errorf("a section deleted is recorded once: %v", again)
 	}

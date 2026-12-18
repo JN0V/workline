@@ -1,6 +1,6 @@
 ---
 sources: [roles/product-owner/role.yaml, roles/product-owner/prompts/instruction.md, roles/product-owner/prompts/policy.md, roles/product-owner/code, roles/product-owner/code/acts]
-checked: eccf903f1
+checked: 15cc5ce09
 verified: agent:claude-code
 ---
 # Product owner — a run
@@ -51,16 +51,24 @@ A `workline:blocked` issue with news, or a week on, too
 and an issue past `max-hops`, to weigh: on, back to refine, or Blocked
 for a person
 ([the line of states](../../../docs/spec/routing.md#the-line-of-states)).
+An issue where a count or a clock crossed — a state at its WIP number or
+past its age, a bug's reporter silent past the delay, a claim's pull
+request spent —, to weigh: go, wait, or a person decides
+([weighed, never counted](../../../docs/spec/routing.md#weighed-never-counted)).
 Else a share of the open issues (`issues-per-run`), in this order:
 
 1. an issue you commented on since it was read: waiting on you
-   ("revise"), set aside, or neither — your word comes first;
-2. an act proposed only for a run's cap;
-3. a person's issue never read, newest first — one opened since the last
+   ("revise"), set aside, or neither — your word comes first; with it,
+   a question or drafts of the role's left unanswered past
+   `acts.ask.wait`, read once for it to weigh;
+2. with `changed-needs` on, an issue built on what changed — a Need or
+   Scope a person rewrote, the lines it was imported from —, set aside
+   or not ([a changed need](tracking.md#off-by-default));
+3. an act the role left for a later run;
+4. a person's issue never read, newest first — one opened since the last
    run is read in the run that first sees it;
-4. one whose code changed, or that a person edited or reopened, or the
+5. one whose code changed, or that a person edited or reopened, or the
    reviewer's spec findings to answer;
-5. one read and left with nothing by an older engine, read again once;
 6. the catch-up: an import's or a bot's issue never read, oldest first.
 
 Past `proposals-weigh-at` issues waiting on you, every issue is still
