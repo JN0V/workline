@@ -134,3 +134,48 @@ func TestMergeRoundOwnRedPushedForTheNextRound(t *testing.T) {
 		t.Errorf("the round's comment does not name T.own as the next round's to fix:\n%s", comment)
 	}
 }
+
+// The merge's red waits, then is asked again
+// Given a merge round that pushed T.own red, then a round with no fix,
+// When the next round is read while the issue waits, then once it is
+// sent back,
+// Then T.own is not asked while it waits, and asked once sent back.
+func TestMergeRedAskedAgainOnceSentBack(t *testing.T) {
+	a := devmark.Act{Rounds: []devmark.Round{
+		{N: 1, Merge: "settled", Result: devmark.Red, Own: []string{"T.own"}},
+		{N: 2, Result: "no-code", Bounds: "blocked"},
+	}, Seen: []string{"merge-red|T.own"}}
+	if got := mergeReds("", "", a, false, nil); len(got) != 0 {
+		t.Errorf("asked while the issue waits: %v, want nothing", got)
+	}
+	got := mergeReds("", "", a, true, nil)
+	if len(got) != 1 || got[0].Where != "T.own" || got[0].Holds != mergeRedHolds {
+		t.Errorf("sent back, asked %v, want T.own as the merge's red", got)
+	}
+	a.Rounds = append(a.Rounds, devmark.Round{N: 3, Result: devmark.Green})
+	if got := mergeReds("", "", a, true, nil); len(got) != 0 {
+		t.Errorf("a green proof after it still asks %v, want nothing", got)
+	}
+}
+
+// A frozen test the tester answered
+// Given the merge's red in a frozen test, objected to,
+// When the tester answers the objection on that test,
+// Then the round is told to follow that answer, not to object again.
+func TestMergeRedFrozenAnsweredNotObjectedAgain(t *testing.T) {
+	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
+	repo := gitRepo(t, map[string]string{"tests/test_frozen.sh": "test_frozen_lists\n", "tests/test_other.sh": "other\n"})
+	head := gitIn(t, repo, "rev-parse", "HEAD")
+	a := devmark.Act{Acceptance: []string{"tests/test_frozen.sh", "tests/test_other.sh"}, Rounds: []devmark.Round{
+		{N: 1, Merge: "settled", Result: devmark.Red, Own: []string{"tests.test_frozen_lists"}},
+		{N: 2, Result: "no-code", Bounds: "objected"},
+	}}
+	got := mergeReds(repo, head, a, true, []string{"tests/test_other.sh"})
+	if len(got) != 1 || !strings.Contains(got[0].Detail, "object to it") {
+		t.Fatalf("another test answered, asked %v, want the frozen test objected to", got)
+	}
+	got = mergeReds(repo, head, a, true, []string{"tests/test_frozen.sh"})
+	if len(got) != 1 || strings.Contains(got[0].Detail, "object to it") || !strings.Contains(got[0].Detail, "follow that answer") {
+		t.Errorf("its test answered, asked %v, want it told to follow the tester's answer", got)
+	}
+}

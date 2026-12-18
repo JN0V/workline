@@ -513,13 +513,19 @@ func readAsked(f forge.Forge, kept forge.Kept, repo string, a devmark.Act, mr fo
 	r.Asked = append(r.Asked, keptNow...)
 	checksAt, checks, unread := checksAsked(f, a, head)
 	r.ChecksAt, r.ChecksUnread, r.Asked = checksAt, unread, append(r.Asked, checks...)
-	reds := mergeReds(repo, head, a) // the merge's red, pushed: the next round's (#2556)
-	r.Asked = append(r.Asked, reds...)
 	rewrites, err := rewritesAsked(f, repo, a, head)
 	if err != nil {
 		return r, false, err
 	}
 	r.Asked = append(r.Asked, rewrites...)
+	// The merge's red, pushed: the next round's (#2556); after a round
+	// with no proof, once sent back or the tester answered.
+	var answered []string
+	for _, x := range slices.Concat(keptNow, rewrites) {
+		answered = append(answered, x.Where)
+	}
+	reds := mergeReds(repo, head, a, back || len(keptNow) > 0 || len(rewrites) > 0, answered)
+	r.Asked = append(r.Asked, reds...)
 	notes, err := f.(forge.Backlog).Notes(forge.Target{Kind: "merge-request", ID: mr.ID})
 	if err != nil && !errors.Is(err, forge.ErrAuthorsUnknown) {
 		return r, false, err

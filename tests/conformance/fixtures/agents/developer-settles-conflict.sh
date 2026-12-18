@@ -8,7 +8,7 @@
 # On the round after a merge pushed red, no marker left: it fixes
 # tests/test_lib_lists.sh, which main brought, to count mul() too; or,
 # told a red test is frozen, objects to it (frozen); or misses the red,
-# a comment added to lib.sh (miss).
+# a comment added to lib.sh (miss); or answers a note alone (note).
 set -eu
 task=$(cat)
 [ -n "${WORKLINE_WORKTREE:-}" ] || { echo "no WORKLINE_WORKTREE" >&2; exit 1; }
@@ -19,6 +19,9 @@ if ! grep -q '^<<<<<<<' lib.sh; then
 		mkdir -p .workline
 		printf -- '- test: tests/test_mul_by_zero.sh\n  line: 3\n  kind: wrong\n  why: main runs each test from tests/, so ./lib.sh is not found.\n' > .workline/objections.yaml
 		echo "- note: \"tests/test_mul_by_zero.sh: frozen, objected to\""
+		;;
+	note)
+		echo "- note: \"tests/test_lib_lists.sh: main's test, left to a person\""
 		;;
 	miss)
 		echo '# mul multiplies' >> lib.sh

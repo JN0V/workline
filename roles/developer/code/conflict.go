@@ -286,14 +286,22 @@ const conflictHolds = "the base"
 const mergeRedHolds = "the merge"
 
 // mergeReds are the tests a round is asked to fix that the merge of the
-// base turned red: the last round's own reds, when it was that merge, or
-// asked them before. Each found in a frozen test, read at head, says it
-// is the tester's.
-func mergeReds(repo, head string, a devmark.Act) []devmark.Asked {
-	if len(a.Rounds) == 0 {
+// base turned red: the reds of the last round that proved its head, when
+// it was that merge, or asked them before. A round after it that ran no
+// proof (no fix, or its fix not pushed) left them red: asked again once
+// the issue is sent back or the tester answered (resumed), never while
+// it waits. Each found in a frozen test, read at head, says it is the
+// tester's; in a test the tester answered (answered, its files), to
+// follow that answer.
+func mergeReds(repo, head string, a devmark.Act, resumed bool, answered []string) []devmark.Asked {
+	i := len(a.Rounds) - 1
+	for i >= 0 && a.Rounds[i].Merge == "" && a.Rounds[i].Result != devmark.Green && a.Rounds[i].Result != devmark.Red {
+		i--
+	}
+	if i < 0 || i < len(a.Rounds)-1 && !resumed {
 		return nil
 	}
-	x := a.Rounds[len(a.Rounds)-1]
+	x := a.Rounds[i]
 	var out []devmark.Asked
 	for _, t := range x.Own {
 		key := "merge-red|" + t
@@ -304,7 +312,11 @@ func mergeReds(repo, head string, a devmark.Act) []devmark.Asked {
 		if x.Unsorted != "" {
 			r.Text = "red on the merge of the base, the base not run"
 		}
-		if head != "" && len(frozenRed(repo, head, a.Acceptance, []string{t})) > 0 {
+		switch {
+		case head == "" || len(frozenRed(repo, head, a.Acceptance, []string{t})) == 0:
+		case len(frozenRed(repo, head, answered, []string{t})) > 0:
+			r.Detail = "It is a frozen test the tester answered your objection to, above: follow that answer; it stays read-only to you"
+		default:
 			r.Detail = "It is a frozen test, read-only to you: object to it, as below, so that the tester rewrites it; change nothing for it"
 		}
 		out = append(out, r)
