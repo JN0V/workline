@@ -1,8 +1,8 @@
 case: routing/size-ready-bug-once-over-its-spec-budget-goes-on
 about: >
   #2551 under reading in parts: a bug whose spec review was once not
-  asked, over the reviewer's budget, its record marking that body
-  `over=`. The mark holds nothing now: the product owner readies the bug
+  asked, over the reviewer's budget, its record holding no body read.
+  That record holds nothing now: the product owner readies the bug
   without `too-big`, the ready waits for the reviewer like any other, the
   reviewer reads the spec and finds nothing important, and at the next
   run the line readies #3 with no agent: the bug goes to its tests.
@@ -25,7 +25,7 @@ given:
         insider: true
         body: "## Need\n\nI multiply and divide, and the totals are wrong.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n- **Six by three:** Given the library, When I divide 6 by 3, Then I get 2.\n\n---\n\n## Verification\n\nA shell test a scenario.\n\n## Scope\n\n- `lib.sh`: `mul` and `div` beside `add`.\n"
         comments:
-          - "**workline reviewer**, its spec: over budget, not read.\n\n<!-- workline:spec-review body= round=1 open=1 in=Scope over=cb96918842b5 -->\n\n<!-- workline:sticky=reviewer/spec -->"
+          - "**workline reviewer**, its spec: over budget, not read.\n\n<!-- workline:spec-review body= round=1 open=1 in=Scope -->\n\n<!-- workline:sticky=reviewer/spec -->"
 run: {route: reconcile, open-merge-request: true, ai: "cmd:sh $FIXTURES/agents/reviewer-finds-nothing.sh ready-bug.sh 3", then: again}
 expect:
   agent-calls: 2

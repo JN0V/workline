@@ -1,0 +1,19 @@
+case: auditor/sample-leaves-an-old-tracking-issue
+about: "A tracking issue under a title an older engine gave it — the product owner's acts, or the docs vouched for — is a person's to close: the sample neither renames, comments nor closes it, and writes its week on the issue of every role's acts."
+given:
+  repo: vouched
+  forge:
+    issues:
+      - {"id": 3, "title": "workline: the weekly sample of the product owner's acts", "body": "Each week, one in ten of the acts the product owner did alone.", "labels": []}
+      - {"id": 4, "title": "workline: the weekly sample of the docs vouched for", "body": "Each week, one in ten of the docs vouched for.", "labels": []}
+    merge-requests: []
+run: {sample: [--week, 2026-W02, --judge, none], then: apply}
+expect:
+  status: pass
+  no-findings:
+    - {rule: sample-folded}
+  forge:
+    issues:
+      - {id: 3, title: "workline: the weekly sample of the product owner's acts", closed: false, comments: 0}
+      - {id: 4, title: "workline: the weekly sample of the docs vouched for", closed: false, comments: 0}
+      - {id: 5, title: "workline: the weekly sample of every role's acts", comment-contains: "### 2026-W02"}

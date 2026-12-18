@@ -1,0 +1,45 @@
+case: developer/green-draft-old-record-ready-said
+about: >
+  A green Draft whose code record an engine before v0.103.0 wrote, with
+  no `wrote-mark`, is marked ready like any other; its description, the
+  engine's old text, is left as it is, never rewritten nor copied under
+  `## From a person`. The ready comment says why its top may still call
+  it a Draft, and the run warns, naming the pull request.
+given:
+  repo: tested-draft
+  setup:
+    - "git checkout -q -b workline/developer/3 && printf 'add() { echo $(($1 + $2)); }\\nmul() { echo $(($1 * $2)); }\\n' > lib.sh && git commit -qam 'feat: mul for #3' -m 'Workline-Role: developer' && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-3 workline/developer/3"
+  forge:
+    head-checks:
+      workline/developer/3:
+        - {name: test, workflow: test, state: success, job: 41}
+        - {name: lint, workflow: test, state: success, job: 42}
+        - {name: judge, workflow: workline, state: pending, job: 43}
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        labels: ["workline:developing"]
+        body: "## Need\n\nI want to multiply.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n"
+    merge-requests:
+      - id: 2
+        branch: workline/developer/3
+        title: "Multiply two numbers"
+        body: "Closes #3\n\nThe developer's code for #3, **a Draft**: not proven green, a cap reached, or its agent failed. A person takes it from here, or removes the claim on the issue.\n\n## Tried\n\n- Draft: yes: its code not proven green.\n"
+        draft: true
+        comments:
+          - "**The developer**'s record of this pull request, for its next runs and the auditor.\n\n<!-- workline:developer-act {\"act\":\"code\",\"issue\":3,\"code\":[\"lib.sh\"],\"proof\":{\"result\":\"green\",\"passed\":2},\"round\":1,\"review-runs\":1,\"rounds\":[{\"n\":1,\"result\":\"green\"}]} -->\n<!-- workline:sticky=developer/code -->"
+          - "**workline reviewer** — 0 findings on the change.\n\n<!-- workline:record reviewed=1111111 runs=1 -->\n<!-- workline:sticky=reviewer/summary -->"
+run: {develop: [--merge-request, "2"], ai: "fake:developer-nothing"}
+expect:
+  status: pass
+  summary: "every project check green at its head, no cap reached: merge request 2 marked ready for review"
+  agent-calls: 0
+  findings:
+    - {rule: record-before-description, level: warn, where: "merge request 2", message: "its record is from an engine before v0.103.0, which kept no description: its description is left as it is"}
+  forge:
+    merge-requests:
+      - id: 2
+        draft: false
+        comment-contains: ["marked ready for review", "Its description is left as it is: its record is from an engine before v0.103.0"]
+        body-contains: ["- Draft: yes: its code not proven green."]
+        body-lacks: ["## From a person"]

@@ -128,6 +128,4 @@ least it needs, that least; a share past 100, 100; `ignored-runs-max`,
 `weekly-sample`, an act's `max`, `moved-percent-max`, `proposals-max`,
 `undone-max`, `repeated-percent-max` and `next-max`, no longer read —
 the last six renamed so none reads as a limit —, are said
-(`setting-gone`). A project's `moved-percent-max` set without
-`moved-percent-weigh-at` is read as it, said each run for the project to
-rename it (`setting-renamed`): it was never read before its rename.
+(`setting-gone`).

@@ -1,5 +1,5 @@
-case: product-owner/moved-share-old-name-value-read
-about: "A project's value read under the old name: a project setting moved-percent-max to 50, the name the setting had before it was renamed moved-percent-weigh-at, has its product owner use 50, not the default fifth — the task says 5 of the 10 open issues, and four moves are none past it. The run says the old name is read as the new one, for the project to rename it."
+case: product-owner/moved-share-old-name-said
+about: "The old name said, not read: a project setting moved-percent-max to 50, the name the setting had before it was renamed moved-percent-weigh-at, is told the old name is no longer read and given the new one; its product owner runs with the role's default, a fifth — the task says 2 of the 10 open issues, and the moves past it are weighed."
 given:
   repo: backlog
   config:
@@ -19,13 +19,8 @@ given:
 run: {role: product-owner, event: schedule, ai: fake:order-past-a-fifth}
 expect:
   findings:
-    - {rule: setting-renamed, level: warn, message: "moved-percent-max is read as moved-percent-weigh-at, its new name, its value used"}
-  no-findings: [{rule: moved-past}, {rule: setting-gone}]
+    - {rule: setting-gone, level: warn, message: "moved-percent-max is no longer read: renamed moved-percent-weigh-at"}
+    - {rule: moved-past, where: "#2"}
+  no-findings: [{rule: setting-renamed}]
   run-files:
-    in/task.md: {contains: "past 5 of the 10 open issues (moved-percent-weigh-at: 50%)"}
-  forge:
-    issues:
-      - {id: 1, milestone: v1.1.0, labels: [workline:priority/2]}
-      - {id: 2, labels: [workline:priority/1]}
-      - {id: 3, labels: [workline:priority/3]}
-      - {id: 4, milestone: v1.1.0}
+    in/task.md: {contains: "past 2 of the 10 open issues (moved-percent-weigh-at: 20%)", not-contains: "50%"}

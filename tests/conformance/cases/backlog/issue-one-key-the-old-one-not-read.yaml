@@ -1,0 +1,16 @@
+case: backlog/issue-one-key-the-old-one-not-read
+about: "An issue a role opens holds the current key alone; an issue holding only the key's older form, the role's name first, is not taken as the same subject."
+given:
+  repo: documented
+  setup: ["sed -i 's/3600/7200/' src/auth/token.go && git commit -qam 'feat(auth): keep users signed in for two hours'"]
+  forge:
+    issues:
+      - {id: 1, title: "Stale comment on TokenTTL", labels: [needs-triage], comments: [], body: "Opened by the documentalist role.\n\n<!-- workline:issue=documentalist/src/auth/token.go#18a2b655 -->"}
+    merge-requests: [{id: 1, labels: [], comments: []}]
+run: {role: documentalist, event: merge-request, target: {merge-request: 1}, ai: "fake:issue-on-a-line"}
+expect:
+  status: pass
+  forge:
+    issues:
+      - {id: 1, comments: 0}
+      - {id: 2, title: "The comment still says one hour", body-contains: "<!-- workline:issue=src/auth/token.go#18a2b655 -->", body-lacks: "issue=documentalist/"}

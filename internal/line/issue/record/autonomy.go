@@ -59,9 +59,6 @@ type Config struct {
 	// Gone are the settings the project still sets that the role no
 	// longer reads: said, never silently ignored.
 	Gone []string
-	// Renamed are the old names the project still sets that the role
-	// reads under their new one: said, for the project to rename them.
-	Renamed []string
 	// Archived are the files no longer a source, as globs: an issue
 	// imported from one is not flagged when its lines change (ADR-0032).
 	Archived []string

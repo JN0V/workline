@@ -159,7 +159,7 @@ given:
 
           The reviewer never edits the issue nor moves it: the product owner answers, a person decides.
 
-          <!-- workline:spec-review body= round=1 open=1 in=Scope over=e20271c90975 -->
+          <!-- workline:spec-review body= round=1 open=1 in=Scope -->
 
           <!-- workline:act {"role":"reviewer","kind":"comment","run":"20261203T172438.618422877-reviewer","day":"2026-12-03","commit":"46143cd6b5c295395bdf54f7612056d80fae2a73","models":[],"items":[{"kind":"issue","id":"2551","state":"open"},{"kind":"comment","id":"7304297631","state":"posted"},{"kind":"comment","id":"7304299661","state":"posted"},{"kind":"comment","id":"7304300167","state":"posted"},{"kind":"comment","id":"7315745356","state":"posted"},{"kind":"comment","id":"7375579118","state":"posted"},{"kind":"comment","id":"7382539423","state":"posted"}]} -->
 

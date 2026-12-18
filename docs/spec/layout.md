@@ -94,8 +94,8 @@ them, so a guarded file is never unguarded for a commit:
 
 - **Other roles' `criteria/`** stay unguarded: a soft one shows in
   the wake script; the auditor's copy, guarded, wins.
-- **A project's old `.workline/roles/auditor/kinds/<kind>.md`** is no
-  longer read: the act is not judged, the report says where it goes.
+- **A project's old `.workline/roles/auditor/kinds/<kind>.md`** is not
+  read: its criteria go in `.workline/roles/auditor/criteria/<role>/<kind>.md`.
 
 ## Kinds of role
 
@@ -116,13 +116,10 @@ shipped one at the same place in the role's folder:
 ~/.config/workline/roles/<role>/prompts/policy.md   # the person's
 ```
 
-- **The old flat path** (`.workline/roles/<role>/policy.md`) is no
-  longer read once [move b](../adr/0070-a-new-role-runs-from-its-files-on-a-shared-pre-and-post.md#6-the-layout-reached-before-10)
-  lands.
-- **A file left there makes the run refuse**, naming where it goes; the
-  run never goes on with the shipped prompt (principle 12).
-- **`workline doctor` scans both folders**, `.workline/roles/<role>/`
-  and `~/.config/workline/roles/<role>/`, and names each file to move.
+- **A file outside `prompts/`** (`.workline/roles/<role>/policy.md`) is
+  not read: the shipped prompt runs.
+- **`workline doctor` scans both folders** and names each file no role
+  reads (the auditor reads the project's `criteria/` too).
 
 ## Role code, untangled
 

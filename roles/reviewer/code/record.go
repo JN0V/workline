@@ -83,17 +83,11 @@ func keyOf(side string) string {
 
 // recordLine reads a record; one an engine wrote before patch ids holds no
 // `patches=`, nor `read=all` and `retried=once` before #359, nor `failed=`
-// before #588, and still reads; one holding `left-by=` (#591), the lenses
-// that left commits past commits-per-push, which went with the lenses,
-// reads with it dropped. blocksLine reads its blocks, a line of their own
-// an engine before them leaves.
+// before #588, and still reads. blocksLine reads its blocks, a line of
+// their own an engine before them leaves.
 var (
-	recordLine = regexp.MustCompile(`<!-- workline:record reviewed=([0-9a-f,]*)(?: patches=([0-9a-f,]*))? runs=(\d+)( owed=all)?( read=all)?( retried=once)?(?: failed=([\w.,-]+))?(?: left-by=[\w.,-]+)? -->`)
+	recordLine = regexp.MustCompile(`<!-- workline:record reviewed=([0-9a-f,]*)(?: patches=([0-9a-f,]*))? runs=(\d+)( owed=all)?( read=all)?( retried=once)?(?: failed=([\w.,-]+))? -->`)
 	blocksLine = regexp.MustCompile(`<!-- workline:blocks (.*?) -->`)
-	// weighedLine is the tester's answers weighed, a line an older engine
-	// wrote after the blocks (#1303): read no more, dropped from a review
-	// kept.
-	weighedLine = regexp.MustCompile(`<!-- workline:weighed .*? -->`)
 )
 
 // The openings of the record and of its blocks: a text holding one that
@@ -595,10 +589,8 @@ func keptReview(text, side string, rec Record) string {
 		return ""
 	}
 	end := loc[1]
-	for _, line := range []*regexp.Regexp{blocksLine, weighedLine} {
-		if m := line.FindStringIndex(text[end:]); m != nil && strings.TrimSpace(text[end:end+m[0]]) == "" {
-			end += m[1]
-		}
+	if m := blocksLine.FindStringIndex(text[end:]); m != nil && strings.TrimSpace(text[end:end+m[0]]) == "" {
+		end += m[1]
 	}
 	body := text[:loc[0]] + rec.String() + text[end:]
 	return strings.TrimSpace(strings.Replace(body, forge.Marker("sticky=reviewer/"+keyOf(side)), "", 1))

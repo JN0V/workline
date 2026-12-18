@@ -1,12 +1,9 @@
 package auditor
 
 import (
-	"encoding/json"
 	"fmt"
-	"regexp"
 	"slices"
 	"sort"
-	"strconv"
 	"strings"
 	"time"
 
@@ -71,7 +68,6 @@ type Act struct {
 	key          string     // what it is ranked by, with the week
 	tester       *testerAct // a tester's act: what it is re-checked against
 	developer    *devAct    // the developer's code: what it is re-checked against
-	older        bool       // a product owner's act read without the record ADR-0046 completes: as its issue reads now
 }
 
 // Count is how many acts of a role's kind the window held, and how many
@@ -139,14 +135,14 @@ func drawEach(week string, acts []Act) ([]Act, []Count) {
 // what it read when the record says (ADR-0046) and what shows a person
 // undid it; and the level its acts done alone suggest, from those at the
 // level of its last, up to end (until, the last day counted). A person's
-// yes makes an act theirs, never drawn.
-func productOwnerActs(b forge.Backlog, first, end, until string) ([]Act, *Autonomy, error) {
+// yes makes an act theirs, never drawn. An act whose record keeps no
+// `body`, an older engine's, is not drawn: noBody lists its issue.
+func productOwnerActs(b forge.Backlog, first, end, until string) (out []Act, au *Autonomy, noBody []string, err error) {
 	acts, err := record.ReadActs(b, productOwner)
 	if err != nil || acts == nil {
-		return nil, nil, err
+		return nil, nil, nil, err
 	}
-	au := &Autonomy{Level: acts.Level, Until: until}
-	var out []Act
+	au = &Autonomy{Level: acts.Level, Until: until}
 	for i, d := range acts.Did {
 		if end != "" && d.Day >= end {
 			continue
@@ -161,12 +157,16 @@ func productOwnerActs(b forge.Backlog, first, end, until string) ([]Act, *Autono
 		if d.Day < first {
 			continue
 		}
+		if d.Body == "" {
+			noBody = append(noBody, fmt.Sprintf("#%d", d.Issue))
+			continue
+		}
 		out = append(out, Act{Role: productOwner, Kind: d.Act, Ref: fmt.Sprintf("#%d", d.Issue), Day: d.Day, By: d.Level, Line: d.Line,
 			Commit: d.At, Acted: d.Model, Body: d.Body, Undone: undone,
 			key: fmt.Sprintf("%d\x00%s\x00%s", d.Issue, d.Act, d.Day)})
 	}
 	au.Suggest, au.Why = record.SuggestFromActs(au.Level, au.Counted, au.Undone)
-	return out, au, nil
+	return out, au, noBody, nil
 }
 
 // summaryMarker marks the reviewer's summary comment on a merge request;
@@ -177,20 +177,13 @@ var (
 	warnMarker    = forge.Marker("sticky=reviewer/" + reviewmark.WarnKey)
 )
 
-var (
-	// independence is what a judged finding's row says of the models:
-	// the lens's, then the judge's.
-	independence = regexp.MustCompile(`independence: \S+ \(([^()]*?) → ([^()]*?)\)`)
-	blocksLine   = regexp.MustCompile(`<!-- workline:blocks (.*?) -->`)
-)
-
 // reviewerActs are the important findings the reviewer's judge kept or
 // dropped on each merge request, read from the lines its summary comment
 // hides for them, every run's, each at the head its review read
 // (ADR-0046); and what they leave unread: the merge requests whose
 // comment no longer holds some lines, with how many, and those whose
-// comment an engine before the lines wrote.
-func reviewerActs(repo string, f forge.Forge, b forge.Backlog, mrs []forge.MergeRequest) ([]Act, []string, error) {
+// comment holds no judged lines, not drawn.
+func reviewerActs(f forge.Forge, b forge.Backlog, mrs []forge.MergeRequest) ([]Act, []string, error) {
 	var out []Act
 	var unread, before []string
 	for _, m := range mrs {
@@ -220,29 +213,20 @@ func reviewerActs(repo string, f forge.Forge, b forge.Backlog, mrs []forge.Merge
 				continue
 			}
 			judged, gone, held := reviewmark.ReadJudged(c)
-			if held {
-				for _, j := range judged {
-					out = append(out, judgedAct(ref, j))
-				}
-				if gone > 0 {
-					unread = append(unread, fmt.Sprintf("%s on %s whose lines its summary comment no longer holds: past its size (%d characters, the oldest gone first), or not readable", plural(gone, "finding")+" judged", ref, reviewmark.SummaryMax))
-				}
-				break
+			if !held {
+				before = append(before, ref)
 			}
-			// An engine before the lines: the last run's rows of its table.
-			before = append(before, ref)
-			head, _ := git(repo, "rev-parse", "-q", "--verify", fmt.Sprintf("refs/workline/sample/%d^{commit}", m.ID))
-			for _, a := range summaryActs(ref, c) {
-				if a.Commit == "" {
-					a.Commit = head
-				}
-				out = append(out, a)
+			for _, j := range judged {
+				out = append(out, judgedAct(ref, j))
+			}
+			if gone > 0 {
+				unread = append(unread, fmt.Sprintf("%s on %s whose lines its summary comment no longer holds: past its size (%d characters, the oldest gone first), or not readable", plural(gone, "finding")+" judged", ref, reviewmark.SummaryMax))
 			}
 			break
 		}
 	}
 	if len(before) > 0 {
-		unread = append(unread, "the reviewer's findings of a run before the last on a merge request whose summary comment an engine before its judged lines wrote, its table read alone: "+strings.Join(before, ", "))
+		unread = append(unread, "the reviewer's findings on a merge request whose summary comment holds no judged lines, an engine before them having written it: "+strings.Join(before, ", "))
 	}
 	return out, unread, nil
 }
@@ -261,91 +245,6 @@ func judgedAct(ref string, j reviewmark.Answered) Act {
 	return Act{Role: reviewRole, Kind: kind, Ref: ref, Where: j.Where, Commit: j.At, By: by, Lens: j.Lens, Title: j.Title,
 		Line: fmt.Sprintf("the %s lens: Important: %s", j.Lens, j.Title),
 		key:  strings.Join([]string{ref, kind, j.Where, j.Lens, j.At, j.Title}, "\x00")}
-}
-
-// summaryActs reads the rows of one summary comment: a finding the judge
-// dropped (`finding-judged-no`), and an important one kept, which no
-// "not verified" says was left unjudged; one kept that blocks, with the
-// head it was found at, as the record's blocks say.
-func summaryActs(ref, comment string) []Act {
-	var blocks []struct {
-		Lens  string `json:"lens"`
-		At    string `json:"at"`
-		Where string `json:"where"`
-	}
-	if m := blocksLine.FindStringSubmatch(comment); m != nil {
-		json.Unmarshal([]byte(m[1]), &blocks)
-	}
-	at := func(lens, where string) string {
-		for _, b := range blocks {
-			if b.Lens == lens && b.Where == where {
-				return b.At
-			}
-		}
-		return ""
-	}
-	models := func(message string) string {
-		if m := independence.FindStringSubmatch(message); m != nil {
-			return m[1] + " → " + m[2]
-		}
-		return ""
-	}
-	var out []Act
-	for _, l := range strings.Split(comment, "\n") {
-		cells := row(l)
-		if len(cells) != 4 {
-			continue
-		}
-		rule, where, message := cells[1], strings.Trim(cells[2], "`"), cells[3]
-		switch {
-		case rule == "finding-judged-no":
-			head, _, ok := strings.Cut(message, " — the judge: ")
-			lens, rest, found := strings.Cut(strings.TrimPrefix(head, "dropped, from the "), " lens: ")
-			if !ok || !found {
-				continue
-			}
-			title := rest
-			if i := strings.LastIndex(rest, " at "); i >= 0 {
-				title, where = rest[:i], rest[i+len(" at "):]
-			}
-			if t, err := strconv.Unquote(title); err == nil {
-				title = t
-			}
-			out = append(out, Act{Role: reviewRole, Kind: "dropped", Ref: ref, Where: where, By: models(message), Line: message, Lens: lens, Title: title,
-				key: ref + "\x00dropped\x00" + where + "\x00" + message})
-		case strings.HasPrefix(message, "Important: ") && !strings.Contains(message, "(not verified"):
-			title, _, _ := strings.Cut(strings.TrimPrefix(message, "Important: "), " — ")
-			title, _, _ = strings.Cut(title, " (verified")
-			out = append(out, Act{Role: reviewRole, Kind: "kept", Ref: ref, Where: where, Commit: at(rule, where), By: models(message),
-				Line: fmt.Sprintf("the %s lens: %s", rule, message), Lens: rule, Title: title,
-				key: ref + "\x00kept\x00" + where + "\x00" + rule + "\x00" + message})
-		}
-	}
-	return out
-}
-
-// row is the cells of a row of a Markdown table, `\|` read as `|`; nil
-// for a line that is no row, or the table's head or rule.
-func row(line string) []string {
-	line = strings.TrimSpace(line)
-	if !strings.HasPrefix(line, "|") || !strings.HasSuffix(line, "|") || strings.HasPrefix(line, "|---") || strings.HasPrefix(line, "| | |") {
-		return nil
-	}
-	var cells []string
-	var cell strings.Builder
-	for i := 1; i < len(line); i++ {
-		switch {
-		case line[i] == '\\' && i+1 < len(line) && line[i+1] == '|':
-			cell.WriteByte('|')
-			i++
-		case line[i] == '|':
-			cells = append(cells, strings.TrimSpace(cell.String()))
-			cell.Reset()
-		default:
-			cell.WriteByte(line[i])
-		}
-	}
-	return cells
 }
 
 // committerActs are the commits the committer rewrote, as their own
@@ -527,11 +426,14 @@ func actsOfTheWindow(o Options, res *Result, h *heads, commits []string, first, 
 		if t, err := time.Parse(time.DateOnly, end); err == nil {
 			until = t.AddDate(0, 0, -1)
 		}
-		if po, au, err := productOwnerActs(b, first, end, until.UTC().Format(time.DateOnly)); err != nil {
+		if po, au, noBody, err := productOwnerActs(b, first, end, until.UTC().Format(time.DateOnly)); err != nil {
 			unreachable("the product owner's acts", err)
 		} else {
 			acts = append(acts, po...)
 			res.Autonomy = au
+			if len(noBody) > 0 {
+				notDrawn("the product owner's acts whose record, an older engine's, keeps no `body`, the text of the issue it read: " + strings.Join(noBody, ", "))
+			}
 		}
 		if rec, unread, err := recordedActs(o.Forge, b, first, end); err != nil {
 			unreachable("the acts of the shared record", err)
@@ -545,7 +447,7 @@ func actsOfTheWindow(o Options, res *Result, h *heads, commits []string, first, 
 		}
 		// Each role's acts are read apart: one that fails is said for that
 		// role and hides no other's.
-		if rv, unread, err := reviewerActs(o.Repo, o.Forge, b, h.merged); err != nil {
+		if rv, unread, err := reviewerActs(o.Forge, b, h.merged); err != nil {
 			unreachable("the reviewer's findings", err)
 		} else {
 			acts = append(acts, rv...)

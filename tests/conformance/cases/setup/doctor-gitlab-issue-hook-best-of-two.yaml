@@ -13,7 +13,7 @@ given:
       - {id: 4, url: "https://gitlab.example/api/v4/projects/1/ref/main/trigger/pipeline?token={token}&variables[WORKLINE_TASK]=issue", issues_events: true, alert_status: disabled}
       - {id: 5, url: "https://gitlab.example/api/v4/projects/1/ref/main/trigger/pipeline?token={token}&variables[WORKLINE_TASK]=issue", issues_events: true}
       - {id: 6, url: "https://gitlab.example/api/v4/projects/1/ref/main/trigger/pipeline?token={token}&variables[WORKLINE_TASK]=issue", issues_events: false}
-    triggers: [{id: 2, description: "workline: the issue webhook (ADR-0059)", token: glptt-hidden-from-everyone-000, owner: someone}]
+    triggers: [{id: 2, description: "workline: the issue webhook", token: glptt-hidden-from-everyone-000, owner: someone}]
 run: {doctor: true, forge: gitlab}
 expect:
   status: pass

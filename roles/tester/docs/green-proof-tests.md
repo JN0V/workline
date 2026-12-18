@@ -54,10 +54,8 @@ that stops one running blocks, named
     comment there.
 - **No new test the head could run it as**: it blocks, no judge.
 
-## Older records, and a rewrite
+## A rewrite
 
-- **A record written before the ids were kept**: the head's tests
-  the base lacks, as before, said by `frozen-ids-unknown`.
 - **A rewrite on an objection** moves the ids: the file's old ones,
   from one run of the base with the file as frozen, come off; the
   rewrite's go on.

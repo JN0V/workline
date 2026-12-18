@@ -586,13 +586,8 @@ func play(t *testing.T, c *caseFile, ai string) (*run, error) {
 	if c.Run.OpenMergeRequest {
 		args = append(args, "--open-merge-request")
 	}
-	if c.Given.Forge != nil { // the issues a change closes, for the intent lens
-		forgeFile := filepath.Join(work, "forge.json")
-		data, _ := json.Marshal(c.Given.Forge)
-		if err := os.WriteFile(forgeFile, data, 0o644); err != nil {
-			return nil, err
-		}
-		args = append(args, "--forge", "fake:"+forgeFile)
+	if c.Given.Forge != nil { // the issues a change closes, for the intent lens; build wrote it
+		args = append(args, "--forge", "fake:"+filepath.Join(work, "forge.json"))
 	}
 	cmd := exec.Command(engineBin, args...)
 	cmd.Dir, cmd.Env = repo, env // the case's clone, never the test's own checkout
@@ -628,28 +623,40 @@ func build(t *testing.T, c *caseFile) (work, repo string, env []string, err erro
 	if app := forgeApp(c); app != "" { // the line's job knows its App, and its own comments by it
 		env = append(env, "WORKLINE_APP_ID="+app)
 	}
+	// The simulated forge first, as conformance's: the setup may write
+	// into it (FORGE_FILE) what only the built repository knows, a
+	// commit's id.
+	setupEnv := env
+	if c.Given.Forge != nil {
+		forgeFile := filepath.Join(work, "forge.json")
+		data, _ := json.Marshal(c.Given.Forge)
+		if err := os.WriteFile(forgeFile, data, 0o644); err != nil {
+			return "", "", nil, err
+		}
+		setupEnv = append(slices.Clone(env), "FORGE_FILE="+forgeFile)
+	}
 	self, _ := filepath.Abs("../..")
 	switch {
 	case c.Given.Clone.Repo != "":
-		if err := cloneAt(work, env, c); err != nil {
+		if err := cloneAt(work, setupEnv, c); err != nil {
 			return "", "", nil, err
 		}
 		for _, l := range c.Given.Setup {
-			if err := sh(repo, env, l); err != nil {
+			if err := sh(repo, setupEnv, l); err != nil {
 				return "", "", nil, err
 			}
 		}
 	case c.Given.WorklineCommit != "":
 		sha := c.Given.WorklineCommit
-		if err := sh(work, env, "git clone -q "+self+" repo && cd repo && git checkout -q "+sha+"^ && git -C "+self+" diff "+sha+"^ "+sha+" | git apply --index"); err != nil {
+		if err := sh(work, setupEnv, "git clone -q "+self+" repo && cd repo && git checkout -q "+sha+"^ && git -C "+self+" diff "+sha+"^ "+sha+" | git apply --index"); err != nil {
 			return "", "", nil, err
 		}
 	case c.Given.WorklineAt != "":
-		if err := sh(work, env, "git clone -q "+self+" repo && cd repo && git checkout -q "+c.Given.WorklineAt); err != nil {
+		if err := sh(work, setupEnv, "git clone -q "+self+" repo && cd repo && git checkout -q "+c.Given.WorklineAt); err != nil {
 			return "", "", nil, err
 		}
 		for _, l := range c.Given.Setup { // the change the case is about, on top
-			if err := sh(repo, env, l); err != nil {
+			if err := sh(repo, setupEnv, l); err != nil {
 				return "", "", nil, err
 			}
 		}
@@ -659,7 +666,7 @@ func build(t *testing.T, c *caseFile) (work, repo string, env []string, err erro
 			return "", "", nil, err
 		}
 		for _, s := range append([]string{"sh " + script}, c.Given.Setup...) {
-			if err := sh(repo, env, s); err != nil {
+			if err := sh(repo, setupEnv, s); err != nil {
 				return "", "", nil, err
 			}
 		}
