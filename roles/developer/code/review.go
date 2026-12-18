@@ -1251,7 +1251,9 @@ func roundBody(x devmark.Round, of string, notes []string, analysis string, w *d
 	if analysis != "" {
 		b.WriteString("\n" + analysis)
 	}
-	b.WriteString("\nThe reviewer decides a finding is fixed.\n")
+	if x.Bounds != "blocked" { // blocked: a person decides next, its reason on the issue
+		b.WriteString("\nThe reviewer decides a finding is fixed.\n")
+	}
 	return b.String()
 }
 

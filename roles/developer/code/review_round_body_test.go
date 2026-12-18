@@ -73,3 +73,18 @@ func TestRoundNoteDoesNotClaimARefusedChange(t *testing.T) {
 		t.Errorf("a note naming no refused file did not stay as it is:\n%s", did)
 	}
 }
+
+// Given a round with no fix whose issue is blocked for a person, When
+// its round note is posted, Then it does not say the reviewer decides:
+// a person does next. A round that is not blocked still says it.
+func TestRoundNoteBlockedNamesNoReviewer(t *testing.T) {
+	const line = "The reviewer decides a finding is fixed."
+	blocked := devmark.Round{N: 1, Result: "no-code", Bounds: "blocked", Asked: []string{"a finding"}}
+	if got := roundBody(blocked, "round 1, 1 of 5 on a blocking finding", []string{"held wrong"}, "", &devmark.Widen{Held: true}, nil); strings.Contains(got, line) {
+		t.Errorf("a blocked round's note says %q:\n%s", line, got)
+	}
+	held := devmark.Round{N: 1, Result: "no-code", Bounds: "held", Asked: []string{"a finding"}}
+	if got := roundBody(held, "round 1, 1 of 5 on a blocking finding", nil, "", nil, nil); !strings.Contains(got, line) {
+		t.Errorf("a held round's note lacks %q:\n%s", line, got)
+	}
+}
