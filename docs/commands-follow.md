@@ -35,7 +35,10 @@ Run when the default branch moves (CI's `follow` job), with no agent.
   - one whose commits git cannot read is neither rebuilt nor closed
     (`not-rebuilt`, with git's error), never taken for a person's;
   - each `not-rebuilt` and `conflict-unread` is also said in the merge
-    request's state comment, edited in place.
+    request's state comment, edited in place, and edited again once it
+    no longer holds: the branch rebuilt or on the base's tip, or a
+    person's that merges again; a comment not written is a warning
+    (`not-said`), the run going on.
 - **People's pull requests** are never written to: a conflict with the
   base, on a doc's `checked` too, is their author's
   ([ADR-0051](adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md#cut-3-no-docs-obligation-per-pr)).

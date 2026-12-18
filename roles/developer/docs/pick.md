@@ -122,8 +122,8 @@ on any event, with or without an agent:
   at once when the issue's body changed since the claim read it.
 - **Woken for it**: Doing wakes no role, so the line's reconciler wakes
   the developer on such a claim, once, past `claim-hours` or on its new
-  body. Until then it says the day the claim is let go, once, in the
-  issue's state comment.
+  body. Until then it says the day the claim is let go in the issue's
+  state comment, edited only when what it says changes.
 - **No code, the same body**: past `claim-hours`, the claim is let go
   as any, never blocked. Its agent would get the same input again, so:
   - the claim's comment says the issue waits on its reporter, named,

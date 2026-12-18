@@ -118,4 +118,8 @@ One the base moved under is:
   when git cannot read its commits: a read that failed is no person's
   commit.
 
+What gardening said on a merge request is edited in place once it no
+longer holds: the branch rebuilt or on the base's tip, or a person's
+that merges again.
+
 A push to the base leaves them alone, and people's pull requests too.
