@@ -1,6 +1,7 @@
-after refine, the trial went on to tests, the simulator stopped; unused: 4 tester
+after tests: the trial went to blocked, the simulator to ready; every answer used
 The trial's product owner was woken again by the spec reviewer's findings, between its
 answers; the simulator's line has no reviewer. After the product owner's first answer,
 read through the engine's reader, the issue is acted on, nothing more to run: the silent
 park (#1082). The answers left unused are those the trial gave after.
 Since a first read left as found waits on its reporter, and the scripted person answers that wait with a comment, every product owner answer is read; the last refines the Scope and readies nothing, and the issue parks again.
+Since a read that acts and readies nothing waits on its reporter too (#2930), the scripted person answers each wait and the product owner reads it again: its later answers are read, one a tick, then the fake's next readies it; the tester's answers and the fake developer's take it to Done, where the trial's tests were blocked.

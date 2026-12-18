@@ -3,7 +3,7 @@ about: >
   No loop on a held ready (#1331): the line woke the product owner once
   more for Ann's answer after its ready was held (the record's
   `answer-held`), and its state still says so: that run read nothing.
-  Not due again on the same comments.
+  Not due again on the same comments: it waits on its reporter.
 given:
   repo: backlog
   config:
@@ -26,5 +26,5 @@ run: {route: issue, target: {issue: 9}, ai: none, input: {reconcile: list}}
 expect:
   status: pass
   agent-calls: 0
-  findings: [{rule: state-acted, level: info, where: "#9"}]
+  findings: [{rule: state-waits, level: info, where: "#9", message: "waits on its reporter (ann)"}]
   no-findings: [{rule: state-comment-held}, {rule: state-comment}]

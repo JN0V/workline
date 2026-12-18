@@ -57,7 +57,7 @@ expect:
     - {rule: state-unrefined, where: "#9", message: "wrote no draft nor question, and its body holds no text under a heading named Scope: woken again, with the code its state names now"}
     - {rule: state-waits, where: "#10", message: "waits on a person of the project: the product owner read it and its run wrote no draft nor question; its body holds no text under a heading named Scope"}
     - {rule: state-waits, where: "#11", message: "waits on its reporter: the product owner takes its assumption on"}
-    - {rule: state-acted, where: "#12"}
+    - {rule: state-waits, where: "#12", message: "the product owner was woken on it already, and its last run neither readied it nor left a question open"}
   forge:
     issues:
       - {id: 9, labels: [workline:to-refine]}

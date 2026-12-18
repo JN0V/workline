@@ -336,23 +336,26 @@ func decide(res *Result, f stepFacts) (*stateStep, *StateWrite, error) {
 		}
 		res.Findings = res.Findings[:before] // waiting on its parts: acted, said below
 	}
-	if !ok && s.Name == refineState && name == record.Keeper && had && rec.State == refineState && rec.Last[name].Idle {
-		// The product owner's run on this very text, code and comments
-		// drafted nothing, and no other rule says what it waits on
-		// (#1800): never left with no status. It waits on its reporter,
-		// the product owner's note the reason: lacking a section, or
-		// complete with nothing to add. Never Blocked.
-		if _, on := lastOn(rec, name, rec, talkHash(comments), given); on {
-			waits := unrefinedWaits(is, notes)
+	if !ok && s.Name == refineState && name == record.Keeper && had && rec.State == refineState && !slices.Contains(res.Waiting, is.ID) {
+		// The product owner was woken on it, and no rule above wakes it,
+		// now or at a later tick, nor says what it waits on (#1800,
+		// #2930): never left with no status, never Blocked. It waits on
+		// its reporter. A run on this
+		// very text, code and comments that drafted nothing says why: the
+		// product owner's note, a section lacking, or complete with
+		// nothing to add.
+		waits := readWaits(is)
+		if l, on := lastOn(rec, name, rec, talkHash(comments), given); on && l.Idle {
+			waits = unrefinedWaits(is, notes)
 			if why := findingWaits(is, comments, rec); waits == "" && why != "" {
 				waits = "waits for a person: " + why
 			}
 			if waits == "" {
 				waits = idleWaits(is)
 			}
-			res.Findings = append(res.Findings, verdict.Finding{Rule: "state-waits", Level: "info", Where: where, Message: waits})
-			return nil, nil, nil
 		}
+		res.Findings = append(res.Findings, verdict.Finding{Rule: "state-waits", Level: "info", Where: where, Message: waits})
+		return nil, nil, nil
 	}
 	if !ok && s.Role == developerRole && had {
 		// Its claim's agent wrote no code on this very body, nor said

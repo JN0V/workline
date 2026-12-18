@@ -35,6 +35,6 @@ expect:
   status: pass
   agent-calls: 0
   findings:
-    - {rule: state-acted, where: "#6"}
-    - {rule: state-acted, where: "#7"}
-    - {rule: state-acted, where: "#8"}
+    - {rule: state-waits, where: "#6", message: "the product owner was woken on it already, and its last run neither readied it nor left a question open"}
+    - {rule: state-waits, where: "#7", message: "the product owner was woken on it already, and its last run neither readied it nor left a question open"}
+    - {rule: state-waits, where: "#8", message: "the product owner was woken on it already, and its last run neither readied it nor left a question open"}
