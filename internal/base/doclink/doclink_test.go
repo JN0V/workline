@@ -283,10 +283,11 @@ func TestSaid(t *testing.T) {
 }
 
 // templateLink is a link a CI template prints to workline's repository;
-// release, the version release-please bumps on a line it marks: the first.
+// release, the version release-please bumps on a line it marks: the first,
+// a release candidate's suffix included (v1.0.0-rc.1).
 var (
 	templateLink = regexp.MustCompile(`https://github\.com/JN0V/workline/blob/([^/]+)/([\w./-]+)(?:#([\w-]+))?`)
-	release      = regexp.MustCompile(`v\d+\.\d+\.\d+`)
+	release      = regexp.MustCompile(`v\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?`)
 	templatePath = regexp.MustCompile(`(?:^|[^\w/.])docs/[\w./-]+\.md`)
 )
 
