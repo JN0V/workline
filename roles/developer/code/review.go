@@ -513,6 +513,8 @@ func readAsked(f forge.Forge, kept forge.Kept, repo string, a devmark.Act, mr fo
 	r.Asked = append(r.Asked, keptNow...)
 	checksAt, checks, unread := checksAsked(f, a, head)
 	r.ChecksAt, r.ChecksUnread, r.Asked = checksAt, unread, append(r.Asked, checks...)
+	reds := mergeReds(repo, head, a) // the merge's red, pushed: the next round's (#2556)
+	r.Asked = append(r.Asked, reds...)
 	rewrites, err := rewritesAsked(f, repo, a, head)
 	if err != nil {
 		return r, false, err
@@ -571,7 +573,7 @@ func readAsked(f forge.Forge, kept forge.Kept, repo string, a devmark.Act, mr fo
 		r.Asked = append(r.Asked, devmark.Asked{Key: "issue|" + r.Body, Where: fmt.Sprintf("#%d", a.Issue), Holds: issueHolds,
 			Text: "its body changed since its code was written"})
 	}
-	return r, newReview || at != "" || checksAt != "" || len(rewrites) > 0 || len(keptNow) > 0, nil
+	return r, newReview || at != "" || checksAt != "" || len(rewrites) > 0 || len(keptNow) > 0 || len(reds) > 0, nil
 }
 
 // RoundDue says whether a review round is due on the developer's merge
@@ -670,6 +672,14 @@ func roundTask(r round, is forge.Issue, b Bounds, s Settings, test string, testE
 			fmt.Fprintf(&t, "- %s. Your worktree holds it as rewritten: make it pass; it stays read-only to you.\n", rewriteLine(a))
 			continue
 		}
+		if a.Holds == mergeRedHolds {
+			how := "Make it pass: the cause, in any file the issue's bounds allow, a test main brought too"
+			if a.Detail != "" {
+				how = a.Detail
+			}
+			fmt.Fprintf(&t, "- %s%s. %s.\n", mergeRedLine(a), seen, how)
+			continue
+		}
 		if a.Holds == keptHolds {
 			fmt.Fprintf(&t, "- %s. Make it pass; or, if you cannot, say why in a note: the issue goes to a person, no second objection waited for at this head.\n", keptLine(a))
 			continue
@@ -764,7 +774,8 @@ func handOff(r round, repo string) []intent.Intention {
 	return []intent.Intention{
 		{Kind: "label", Value: map[string]any{"issue": a.Issue, "add": add, "remove": remove}},
 		sayOn(a.Issue, record.Said(who, "blocks this issue", why,
-			"a person on the loop reads the pull request, fixes the findings or closes it, and moves the issue back by its label")),
+			"a person on the loop reads the pull request, fixes the findings or closes it, and moves the issue back by its label")+
+			"\nWhat it still asks:\n\n"+askedList(r.Asked)),
 		{Kind: "comment", Value: map[string]any{"sticky": "round", "body": fmt.Sprintf(
 			"**Blocked**: %d rounds, and the review still asks %d finding%s. #%d is blocked, its reason on it: a person of the project fixes them, or closes this pull request.\n\n%s",
 			reviewRounds(r.Record), len(r.Asked), devmark.Plural(len(r.Asked)), a.Issue, askedList(r.Asked))}},
@@ -802,6 +813,8 @@ func texts(l []devmark.Asked) []string {
 			out[i] = keptLine(a)
 		case conflictHolds:
 			out[i] = "merge " + a.Where + " in: it " + a.Text
+		case mergeRedHolds:
+			out[i] = mergeRedLine(a)
 		default:
 			out[i] = fmt.Sprintf("%s %s `%s`: %s", a.Holds, a.Lens, a.Where, a.Text)
 		}

@@ -1,0 +1,41 @@
+case: developer/merge-round-red-frozen-test-objected
+about: >
+  A frozen test the merge turns red is the tester's: main runs each test
+  from tests/, its own test_add.sh sourcing ../lib.sh, and adds sub() to
+  lib.sh, in conflict. The round settles lib.sh; on the merge, the
+  frozen tests of #3, which source ./lib.sh, are red; on main, green.
+  The merge is pushed, its red said. The next round is told those tests
+  are frozen: its agent objects on the tester's Draft, !1, edits none,
+  and #3 waits for the tester, not blocked for a person.
+given:
+  repo: local-fix
+  setup:
+    - |
+      printf 'add() { echo $(($1 + $2)); }\nsub() { echo $(($1 - $2)); }\n' > lib.sh
+      printf '. ../lib.sh\n[ "$(add 2 3)" = 5 ]\n' > tests/test_add.sh
+      sed -i 's|if sh "$t"|if (cd tests \&\& sh "$(basename "$t")")|' run-tests.sh
+      git add lib.sh tests/test_add.sh run-tests.sh && git commit -qm 'feat: sub, each test run from tests/'
+      printf '\n<!-- workline-comment -->\nThe tests of #3, frozen.\n\n<!-- workline:tester-record {"issue":3,"base":"main","files":{"tests/test_mul_by_zero.sh":"%s","tests/test_mul_two_by_three.sh":"%s"}} -->\n<!-- workline:sticky=tester/tests -->\n' "$(git rev-parse workline/tester/issue-3:tests/test_mul_by_zero.sh)" "$(git rev-parse workline/tester/issue-3:tests/test_mul_two_by_three.sh)" >> .git/workline/merge-requests/1.md
+  env: {EDIT: frozen}
+  config:
+    forge: local
+    merge: {autonomy: normal}
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    routing: {events: {issue: [developer]}}
+run:
+  sh: >
+    workline follow --base main --verdict .git/verdict.json &&
+    workline route reconcile --ai "cmd:sh $FIXTURES/agents/developer-settles-conflict.sh" &&
+    workline route reconcile --ai "cmd:sh $FIXTURES/agents/developer-settles-conflict.sh"
+expect:
+  exit: 0
+  stderr:
+    - "proof-red merge request 2: 2 tests red on its code: tests.test_mul_by_zero, tests.test_mul_two_by_three; pushed with the merge"
+    - "objected merge request 2: its objection to the frozen tests is on the tester's Draft !1"
+  stderr-lacks: ["conflict-not-settled", "check-held"]
+  branches:
+    workline/developer/3:
+      tests/test_mul_by_zero.sh: ". ./lib.sh"
+  files:
+    .git/workline/merge-requests/1.md: {contains: ["main runs each test from tests/, so ./lib.sh is not found."]}
+    .git/workline/issues/3.md: {lacks: ["workline:blocked"]}

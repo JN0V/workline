@@ -118,18 +118,19 @@ func TestMergeRoundBaseRedIsNotCounted(t *testing.T) {
 	}
 }
 
-// Its own red still stops
+// Its own red pushed, the next round's
 // Given a test green on main and red on the merge,
 // When the merge round proves it,
-// Then nothing is pushed, as today.
-func TestMergeRoundOwnRedStillStops(t *testing.T) {
+// Then the merge is pushed, and the comment names T.own as the next
+// round's to fix.
+func TestMergeRoundOwnRedPushedForTheNextRound(t *testing.T) {
 	pushed, comment := mergeRoundProof(t, map[string]string{},
 		contract.TestOutcome{Passed: []string{"T.ok"}, Red: []string{"T.own"}, Exit: "exit status 1"},
 		contract.TestOutcome{Passed: []string{"T.ok", "T.own"}})
-	if pushed {
-		t.Errorf("a test the merge turns red was pushed, want nothing pushed:\n%s", comment)
+	if !pushed {
+		t.Errorf("a test the merge turns red stopped the merge, nothing pushed, want the merge pushed:\n%s", comment)
 	}
-	if !strings.Contains(comment, "T.own") || !strings.Contains(comment, "Nothing pushed") {
-		t.Errorf("the round's comment does not name T.own and say nothing is pushed:\n%s", comment)
+	if next := strings.Join(linesWith(comment, "next round"), "\n"); !strings.Contains(next, "T.own") {
+		t.Errorf("the round's comment does not name T.own as the next round's to fix:\n%s", comment)
 	}
 }

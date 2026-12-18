@@ -8,8 +8,9 @@ package developer
 // head first, and proves it on the tests, red on the base too aside
 // (#2555). Green, pushed with no agent. Red, its agent fixes the
 // merge, in the files the base brought and the branch's own; the engine
-// proves it again and pushes nothing red. Not settled, its issue blocked
-// for a person, as a merge round in conflict (conflict.go).
+// proves it again and pushes it, a red still there said, the next
+// round's (mergeReds). Not settled, its issue blocked for a person, as a
+// merge round in conflict (conflict.go).
 
 import (
 	"fmt"
@@ -160,9 +161,8 @@ func behindTask(r round, baseName string, p devmark.Proof, is forge.Issue, b Bou
 		"- Edit only your branch's own files and those " + baseName + " changed: an edit to another file is refused.\n" +
 		"- Never a frozen test: one that is wrong is the tester's; object to it, as below.\n" +
 		"- No commit, no git command that moves the branch: the engine makes the merge commit, two parents, your branch and " + baseName + ".\n" +
-		"- Run the tests: the engine proves the merge again, the whole test command, and pushes nothing red.\n" +
-		"- In your answer, a `note` per file you edited, one line: why. A note is an item of your answer, never a file you write.\n\n" +
-		"One round settles it, or the issue goes to a person.\n\n")
+		"- Run the tests: the engine proves the merge again, the whole test command. A test still red outside these files: leave it; the engine pushes the merge with its red said, and your next round fixes it.\n" +
+		"- In your answer, a `note` per file you edited, one line: why. A note is an item of your answer, never a file you write.\n\n")
 	t.WriteString(question(is, b, test, testErr, s))
 	return t.String()
 }
