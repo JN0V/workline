@@ -1104,7 +1104,11 @@ func reviewPost(runDir, repo string, s Settings) int {
 			// no push, so the reviewer is not asked again at this head and
 			// nothing would move. Blocked for a person, as a red check.
 			why := fmt.Sprintf("its round on pull request %d pushed no fix for the reviewer's block: no new head, so the reviewer is not asked again at this head", r.MR)
-			next := "a person on the loop reads the finding and the developer's note below, then answers the finding or fixes the code; and moves the issue back to ready: the next round asks the findings again at the same head"
+			// Sent back with no commit, the block stands (the reviewer
+			// is not run again): a wrong one has its own way out.
+			next := "a person on the loop reads the finding and the developer's note below. The finding right: they fix the code and move the issue back to ready. " +
+				"The finding wrong: the block stands until a commit answers it, and moved back as it is, the next round is asked it again at the same head; " +
+				"they merge where the forge lets them, or set the reviewer's lens to `warn` (`ai-findings`)"
 			ask = holdFor(repo, a, r, why, next, notes, others)
 			a.Widen, this.Bounds = &devmark.Widen{At: r.At, Scope: scopeKey(b.Scope), Held: true}, "blocked"
 			msg := fmt.Sprintf("no fix for the reviewer's block: #%d blocked for a person", a.Issue)

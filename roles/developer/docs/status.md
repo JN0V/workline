@@ -352,7 +352,8 @@ hold:
   in a job's log. Now its issue goes Blocked for a person, the finding
   and the note on it
   ([the review loop](review-held.md#a-reviewers-block-it-does-not-fix)).
-  Case `developer/round-holding-a-block-wrong-blocks`.
+  Cases `developer/round-holding-a-block-wrong-blocks`,
+  `round-resumes-after-a-held-block`.
   Tried: its pull request's `## Tried`.
 - **A round's objection waits for the tester; a green head is kept** ([#987](https://github.com/JN0V/workline/issues/987)):
   a review finding's fix undid the code a frozen test needed, red; the

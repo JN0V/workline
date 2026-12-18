@@ -40,7 +40,7 @@ expect:
     issues:
       - id: 3
         labels: ["workline:blocked"]
-        comment-contains: ["**The developer** blocks this issue.", "the reviewer is not asked again at this head", "mul may overflow", "mul is fixed already at this head", "moves the issue back to ready"]
+        comment-contains: ["**The developer** blocks this issue.", "the reviewer is not asked again at this head", "mul may overflow", "mul is fixed already at this head", "move the issue back to ready", "The finding wrong: the block stands until a commit answers it", "set the reviewer's lens to `warn` (`ai-findings`)"]
         comment-lacks: ["<!-- workline:scope-ask"]
     merge-requests:
       - id: 2

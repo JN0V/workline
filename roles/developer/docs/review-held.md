@@ -48,9 +48,14 @@ it is.
   the findings and the agent's note.
 - **Unless** a red check, a frozen test or an objection holds it: those
   are settled below.
-- **A person** answers the finding or fixes the code, then moves the
-  issue back to ready: the next round asks the findings again at the
-  same head.
+- **The finding right**: a person fixes the code, then moves the issue
+  back to ready.
+- **The finding wrong**: a block stands until a commit answers it
+  ([the reviewer's verdict](../../reviewer/docs/verdict.md#a-block-stands-until-a-commit-answers-it)).
+  Moved back as it is, the next round is asked it again at the same
+  head, and its agent may hold it wrong again. A person merges where
+  the forge lets them, or sets the reviewer's lens to `warn`
+  (`ai-findings`).
 
 ## A red check it does not fix
 
