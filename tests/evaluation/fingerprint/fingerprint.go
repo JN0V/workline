@@ -273,9 +273,11 @@ func short(b []byte) string {
 	return hex.EncodeToString(sum[:4])
 }
 
-// Played are the role's cases TestHeldOut plays, named role/file and
-// sorted: each case file but those the owner took out of its score.
-func (s *Set) Played(role string) ([]string, error) {
+// Scored are the role's cases a held-out measure scores, named
+// role/file and sorted: each case whose reference is send-back or
+// accept. TestHeldOut plays a split or pending case too, but writes it
+// no row; a case out is not played.
+func (s *Set) Scored(role string) ([]string, error) {
 	files, err := filepath.Glob(filepath.Join(s.root, "tests", "evaluation", "heldout", role, "*.yaml"))
 	if err != nil {
 		return nil, err
@@ -286,7 +288,7 @@ func (s *Set) Played(role string) ([]string, error) {
 	var cases []string
 	for _, f := range files {
 		kase := role + "/" + strings.TrimSuffix(filepath.Base(f), ".yaml")
-		if s.refs[kase].Verdict != "out" {
+		if v := s.refs[kase].Verdict; v == "send-back" || v == "accept" {
 			cases = append(cases, kase)
 		}
 	}

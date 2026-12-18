@@ -96,7 +96,7 @@ func runBefore(args []string, w io.Writer) error {
 	if err != nil {
 		return err
 	}
-	cases, err := set.Played(o.role)
+	cases, err := set.Scored(o.role)
 	if err != nil {
 		return err
 	}
@@ -290,7 +290,7 @@ func writeRows(w io.Writer, rep beforeReport) error {
 // printBefore prints a line a case (runs, mean out of 10, why none, its
 // fingerprint), then what is reused and what is left to measure.
 func printBefore(w io.Writer, role string, rep beforeReport) {
-	_, _ = fmt.Fprintf(w, "%s: %d cases played\ncase\truns\tmean\tnot recorded\tfingerprint\n", role, len(rep.cases))
+	_, _ = fmt.Fprintf(w, "%s: %d cases scored\ncase\truns\tmean\tnot recorded\tfingerprint\n", role, len(rep.cases))
 	var means []float64
 	var short []string
 	for _, c := range rep.cases {

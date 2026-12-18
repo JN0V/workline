@@ -492,6 +492,8 @@ owner, 2026-12-10).
   go run ./tests/evaluation/summary before developer   # -eval claude -judge claude:opus, by default
   ```
 
+  - the cases scored, `send-back` or `accept`: a `split`, `pending` or
+    `out` case has no row to reuse nor to measure;
   - per case: the runs recorded with its fingerprint and their mean,
     or the parts that moved since its last row;
   - runs of one fingerprint pool, whatever dispatch made them; in a
