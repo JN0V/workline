@@ -202,7 +202,8 @@ func Follow(o FollowOptions) *runner.Result {
 // moved: why it left it as it is, where a person waiting for it looks,
 // never in a job's log alone; with create false, only where it said so
 // before, so that word stays true once the branch is rebuilt or merges
-// again. mrs: the open merge requests, read at first need.
+// again. mrs: the open merge requests, read at first need; one from a
+// fork under the same branch name is not the role's.
 func gardeningSaid(f forge.Forge, mrs *[]forge.MergeRequest, branch, base, why string, create bool) error {
 	if *mrs == nil {
 		all, err := f.ListMergeRequests()
@@ -211,7 +212,7 @@ func gardeningSaid(f forge.Forge, mrs *[]forge.MergeRequest, branch, base, why s
 		}
 		*mrs = all
 	}
-	i := slices.IndexFunc(*mrs, func(m forge.MergeRequest) bool { return m.Branch == branch })
+	i := slices.IndexFunc(*mrs, func(m forge.MergeRequest) bool { return m.Here && m.Branch == branch })
 	if i < 0 {
 		return nil
 	}

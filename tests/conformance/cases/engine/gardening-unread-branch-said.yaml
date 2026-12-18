@@ -4,7 +4,8 @@ about: >
   of it is missing from the clone. A read that failed is no person's
   commit: the branch is neither rebuilt nor closed, the run goes on, and
   a finding names the branch and the git error. The pull request's state
-  comment says it was left as it is, where a person waiting for it looks.
+  comment says it was left as it is, where a person waiting for it looks;
+  a fork's pull request from a branch of the same name is not written to.
 given:
   repo: tested
   setup:
@@ -14,6 +15,7 @@ given:
     - "c=$(git rev-parse workline/developer/3~1) && git branch -q -D workline/developer/3 && rm .git/objects/$(echo $c | cut -c1-2)/$(echo $c | cut -c3-)"
   forge:
     merge-requests:
+      - {id: 1, branch: workline/developer/3, base: main, fork: true, title: "A fork's branch of the same name", labels: [], comments: []}
       - {id: 2, branch: workline/developer/3, base: main, title: "Multiply two numbers", body: "Closes #3", labels: [], comments: []}
 run: {follow: [--gardening, --base, main]}
 expect:
@@ -27,3 +29,4 @@ expect:
         closed: false
         comments: 1
         comment-contains: ["when main last moved: its commits could not be read: git log"]
+      - {id: 1, closed: false, comments: 0}
