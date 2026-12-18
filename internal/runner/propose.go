@@ -198,7 +198,11 @@ func proposeBranch(f forge.Forge, repo, tree, roleName, key, title, body string,
 		if p.From != "" {
 			since = append(since, p.From)
 		}
-		if who := PersonsCommitPast(repo, since, was, roleName, p.From != ""); who != "" {
+		who, err := PersonsCommitPast(repo, since, was, roleName, p.From != "")
+		if err != nil {
+			return 0, "", fmt.Errorf("the commits of %s could not be read: %w", branch, err)
+		}
+		if who != "" {
 			return 0, "", fmt.Errorf("%w: %s", ErrLeftToAPerson, who)
 		}
 	}

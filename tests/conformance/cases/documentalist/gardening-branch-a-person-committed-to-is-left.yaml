@@ -1,5 +1,5 @@
 case: documentalist/gardening-branch-a-person-committed-to-is-left
-about: "Gardening never rebuilds nor closes a merge request of its own a person committed to: it is left to them, and named in the night's summary when it is in conflict with main; one that still merges is left without a word (#303)."
+about: "Gardening never rebuilds nor closes a merge request of its own a person committed to: it is left to them, and named in the night's summary and in its pull request's state comment when it is in conflict with main; one that still merges is left without a word (#303, #2376)."
 given:
   repo: documented
   setup:
@@ -23,5 +23,5 @@ expect:
   summary-file: ["workline follow", "workline/documentalist/suspect", "in conflict with main", "a word more"]
   forge:
     merge-requests:
-      - {id: 4, closed: false, comments: 0}
+      - {id: 4, closed: false, comments: 1, comment-contains: ["when main last moved: in conflict with main, and a person committed to it"]}
       - {id: 5, closed: false, comments: 0}

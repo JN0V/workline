@@ -42,7 +42,7 @@ given:
 run: {route: reconcile, open-merge-request: true, ai: "fake:developer-nothing", input: {reconcile: list}}
 expect:
   status: pass
-  summary: "reconcile: 1 issue due: #3"
+  summary: "reconcile: 2 issues due: #5 #3"
   agent-calls: 0
   findings:
     - {rule: state-freed, level: info, where: "#3", message: "its claim, workline:developing put on 2026-11-01, was let go since the line woke the developer on it"}

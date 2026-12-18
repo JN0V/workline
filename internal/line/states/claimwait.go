@@ -3,10 +3,10 @@ package states
 // A claim with no pull request is never silent (#1084): Doing wakes no
 // role, so the line wakes the developer on it past claim-hours, or once
 // its body changed since a claim that wrote no code; the developer's run
-// lets it go. Until then, the line says the day it is let go. A claim
-// whose agent wrote no code is let go too: the developer's run says it
-// waits on a person, named, and its pick never takes it again on that
-// body. One whose pull request merged part of it, or a person closed,
+// lets it go. Until then, the line says the day it is let go, once, in
+// the issue's state comment. A claim whose agent wrote no code is let go
+// too: the developer's run says it waits on a person, named, and its
+// pick never takes it again on that body. One whose pull request merged part of it, or a person closed,
 // is never run again: past claim-hours, the line blocks it for a person.
 
 import (
@@ -29,6 +29,12 @@ import (
 
 // doingState names the state the developer's claim moves an issue to.
 const doingState = "doing"
+
+// claimSaid starts Record.Claim once the issue's state comment says what
+// a claim with no pull request waits on: the hash of what it said follows
+// it, so a claim whose word changes is said again — a new claim, its
+// agent's no code, its pull request merged or closed, claim-hours.
+const claimSaid = "said:"
 
 // claimHours is the developer's claim-hours, as the project sets it,
 // read once a run; its default when the role does not load.
@@ -234,7 +240,12 @@ func claimStep(res *Result, cfg *routing.Config, b forge.Backlog, t *tally, s ro
 			msg += ": the forge does not say when it began; let go on a change to its body"
 		}
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "state-waits", Level: "info", Where: where, Message: msg})
-		return nil, nil, true, nil
+		said := claimSaid + bodyHash(msg)
+		if key != "" || rec.Claim == said {
+			return nil, nil, true, nil // woken already, or said: once is enough
+		}
+		now.Claim = said
+		return nil, &StateWrite{Issue: is.ID, Record: now, Claim: msg}, true, nil
 	}
 	now.Claim, now.Ran = key, clock().UTC().Format(time.RFC3339)
 	res.Findings = append(res.Findings, verdict.Finding{Rule: "state-wakes", Level: "info", Where: where, Message: why})

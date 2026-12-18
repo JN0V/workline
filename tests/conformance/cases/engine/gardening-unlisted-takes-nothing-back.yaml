@@ -1,0 +1,30 @@
+case: engine/gardening-unlisted-takes-nothing-back
+about: >
+  Two pull requests of the roles are on main's tip, gardening having said
+  nothing on either, and the forge fails to list the merge requests.
+  Gardening had no word to take back on them: the run has no finding,
+  no warning for a word it was never due to write.
+given:
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+    - "git checkout -qb workline/developer/3 && printf 'mul() { :; }\\n' >> lib.sh && git commit -qam 'feat: multiply for #3' -m 'Workline-Role: developer' && git push -q origin workline/developer/3 && git checkout -q main"
+    - "git checkout -qb workline/developer/4 && printf 'add() { :; }\\n' > add.sh && git add add.sh && git commit -qm 'feat: add for #4' -m 'Workline-Role: developer' && git push -q origin workline/developer/4 && git checkout -q main"
+  forge:
+    merge-requests-unread: "the forge answered 502"
+    merge-requests:
+      - {id: 2, branch: workline/developer/3, base: main, labels: [], comments: []}
+      - {id: 3, branch: workline/developer/4, base: main, labels: [], comments: []}
+run: {follow: [--gardening, --base, main]}
+expect:
+  status: pass
+  no-findings:
+    - {rule: not-said, where: workline/developer/3}
+    - {rule: not-said, where: workline/developer/4}
+    - {rule: on-tip, where: workline/developer/3}
+    - {rule: on-tip, where: workline/developer/4}
+    - {rule: follow-failed}
+  forge:
+    merge-requests:
+      - {id: 2, closed: false, comments: 0}
+      - {id: 3, closed: false, comments: 0}

@@ -24,7 +24,7 @@ run: {route: reconcile, open-merge-request: true, ai: "fake:tester-two-scenarios
 expect:
   status: pass
   agent-calls: 0
-  summary: "reconcile: 1 issue due: #6"
+  summary: "reconcile: 2 issues due: #1 #6"
   findings: [{rule: state-wakes, level: info, where: "#6", message: "its state, tests, wakes the tester"}]
   forge:
     issues:

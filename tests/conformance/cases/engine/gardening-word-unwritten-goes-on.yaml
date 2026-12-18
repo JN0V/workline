@@ -1,0 +1,27 @@
+case: engine/gardening-word-unwritten-goes-on
+about: >
+  Gardening leaves a role's branch as it is, its commits unread, and the
+  forge then fails to list the merge requests it would say it on. The
+  word not written is a warning naming the branch; the run goes on, and
+  never fails the follow job, the merge policy after it included.
+given:
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+    - "git checkout -qb workline/developer/3 && printf 'mul() { :; }\\n' >> lib.sh && git commit -qam 'feat: a first part for #3' -m 'Workline-Role: developer' && printf 'More.\\n' >> lib.sh && git commit -qam 'feat: the rest for #3' -m 'Workline-Role: developer' && git push -q origin workline/developer/3 && git checkout -q main"
+    - "printf 'More.\\n' >> README.md && git commit -qam 'docs: more' && git push -q origin main"
+    - "c=$(git rev-parse workline/developer/3~1) && git branch -q -D workline/developer/3 && rm .git/objects/$(echo $c | cut -c1-2)/$(echo $c | cut -c3-)"
+  forge:
+    merge-requests-unread: "the forge answered 502"
+    merge-requests:
+      - {id: 2, branch: workline/developer/3, base: main, title: "Multiply two numbers", body: "Closes #3", labels: [], comments: []}
+run: {follow: [--gardening, --base, main]}
+expect:
+  status: pass
+  findings:
+    - {rule: not-rebuilt, level: warn, where: workline/developer/3, message: "its commits could not be read: git log"}
+    - {rule: not-said, level: warn, where: workline/developer/3, message: "its merge request's state comment could not be written: the forge answered 502"}
+  no-findings: [{rule: follow-failed}]
+  forge:
+    merge-requests:
+      - {id: 2, closed: false, comments: 0}

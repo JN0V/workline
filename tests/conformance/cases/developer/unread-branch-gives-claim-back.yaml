@@ -1,0 +1,47 @@
+case: developer/unread-branch-gives-claim-back
+about: >
+  The developer ran on the tester's Draft; before its apply, the tester
+  rewrote its branch, so the commit the developer started from is gone
+  from the clone, and git cannot read the developer's branch past it.
+  That read failing is no person's commit: the branch is never said
+  left to a person. Its pull request does not open, the git error said
+  in the claim's own comment, the claim given back: the next run takes
+  the issue again (unopened-gives-claim-back).
+given:
+  repo: tested-draft
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-3 && git checkout -q main"
+    - "git checkout -q -b workline/developer/3 && printf 'More.\\n' >> README.md && git commit -qam 'feat: a first try for #3' -m 'Workline-Role: developer' && git push -q origin workline/developer/3 && git checkout -q main && git branch -q -D workline/developer/3"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        labels: ["workline:ready"]
+        body: "## Need\n\nI want to multiply.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n"
+    merge-requests:
+      - id: 1
+        branch: workline/tester/issue-3
+        draft: true
+        comments: ["The tests of #3, frozen.\n\n<!-- workline:tester-record {\"issue\":3,\"base\":\"main\",\"files\":{\"tests/test_mul_by_zero.sh\":\"8f123a0bacbd681063880b867df38dd216784b97\",\"tests/test_mul_two_by_three.sh\":\"2dee0641bd7a79057ade7bff5af43b603125f543\"}} -->\n<!-- workline:sticky=tester/tests -->"]
+run:
+  develop: [--no-apply]
+  ai: "fake:developer-writes-mul"
+  then: resume
+  apply-from:
+    setup:
+      - "git checkout -q workline/tester/issue-3 && git commit -q --amend -m 'test: the acceptance tests of #3, again' -m 'Workline-Role: tester' && git push -q -f origin workline/tester/issue-3 && git checkout -q main"
+      - "git reflog expire --expire=now --all && git gc -q --prune=now"
+expect:
+  status: block
+  summary: "its merge request did not open"
+  findings: [{rule: not-opened, where: workline/developer/3, message: "the commits of workline/developer/3 could not be read: git log"}]
+  no-findings: [{rule: not-proposed}, {rule: engine-error}]
+  forge:
+    issues:
+      - id: 3
+        labels: ["workline:ready"]
+        comments: 1
+        comment-contains: ["**The developer** gives this issue back.", "could not be read", "bad object", "takes it again at a next run, once"]
+        comment-lacks: ["left to", "a person committed"]

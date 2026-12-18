@@ -15,6 +15,7 @@ import (
 	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/runner"
 )
 
@@ -91,6 +92,16 @@ func Follow(o FollowOptions) *runner.Result {
 		return fail(err)
 	}
 	n, rebuilt, closed, later, draftsRebuilt := 0, 0, 0, 0, 0
+	mrs := &openRequests{f: f} // listed once, at the first word on one
+	// say keeps gardening's word on the merge request from branch in its
+	// state comment; with create false, only where it said one before.
+	// A word due and not written is a warning, the run going on.
+	say := func(branch, why string, create bool) {
+		if err := gardeningSaid(f, mrs, branch, base, why, create); err != nil {
+			res.Findings = append(res.Findings, verdict.Finding{Rule: "not-said", Level: "warn", Where: branch,
+				Message: "its merge request's state comment could not be written: " + err.Error()})
+		}
+	}
 	for _, branch := range oldestDraftsFirst(repo, base, open, local) {
 		role, _, ok := strings.Cut(strings.TrimPrefix(branch, "workline/"), "/")
 		if !ok || !gardening {
@@ -108,9 +119,15 @@ func Follow(o FollowOptions) *runner.Result {
 		switch finding.Rule {
 		case "":
 			continue
+		case "on-tip", "merges":
+			// Left without a word in the run; a word gardening left on
+			// its merge request before no longer holds: taken back.
+			say(branch, finding.Message, false)
+			continue
 		case "no-longer-applies":
 			res.Status = verdict.Human
 		case "rebuilt":
+			say(branch, onTip(base), false)
 			rebuilt++
 			if role == "tester" {
 				draftsRebuilt++
@@ -118,6 +135,8 @@ func Follow(o FollowOptions) *runner.Result {
 		case "due-later":
 			later++
 			continue
+		case "not-rebuilt", "conflict-unread":
+			say(branch, finding.Message, true)
 		case "closed":
 			// The forge's own close, its comment saying why; the branch
 			// is deleted with it, when the line made it, and the next run of the task proposes again from main.
@@ -178,6 +197,54 @@ func Follow(o FollowOptions) *runner.Result {
 	return res
 }
 
+// gardeningSaid says in the state comment of the merge request from
+// branch, edited in place, what gardening did with it when base last
+// moved: why it left it as it is, where a person waiting for it looks,
+// never in a job's log alone; with create false, only where it said so
+// before, so that word stays true once the branch is rebuilt or merges
+// again. A merge request from a fork under the same branch name is not
+// the role's. With create false and the merge requests unlisted, no
+// word is known to be there: nothing is said, the next run tries again.
+func gardeningSaid(f forge.Forge, mrs *openRequests, branch, base, why string, create bool) error {
+	all, err := mrs.list()
+	if err != nil {
+		if !create {
+			return nil
+		}
+		return err
+	}
+	i := slices.IndexFunc(all, func(m forge.MergeRequest) bool { return m.Here && m.Branch == branch })
+	if i < 0 {
+		return nil
+	}
+	body := fmt.Sprintf("**workline's gardening**, when %s last moved: %s.", base, why)
+	return f.Sticky(forge.Target{Kind: "merge-request", ID: all[i].ID}, record.Inert(body), forge.Marker("sticky=line/state"), create)
+}
+
+// openRequests are the forge's open merge requests, listed at first need
+// and at most once a run: a listing refused is not asked again for each
+// branch, its error kept for each word that needs it.
+type openRequests struct {
+	f    forge.Forge
+	read bool
+	all  []forge.MergeRequest
+	err  error
+}
+
+func (o *openRequests) list() ([]forge.MergeRequest, error) {
+	if !o.read {
+		o.all, o.err = o.f.ListMergeRequests()
+		o.read = true
+	}
+	return o.all, o.err
+}
+
+// onTip is gardening's word on a merge request on base's tip, rebuilt
+// there or brought there by its author: the same either way, so the next
+// run, finding it there, edits nothing (it still reads the merge
+// request's comments to see that).
+func onTip(base string) string { return fmt.Sprintf("it is on %s's tip now", base) }
+
 // maxDraftRebuilds is how many tester drafts one gardening run rebuilds.
 const maxDraftRebuilds = 5
 
@@ -217,16 +284,18 @@ func oldestDraftsFirst(repo, base string, open []string, local bool) []string {
 }
 
 // followMay rebuilds one role's branch on base's tip, and says what it did;
-// nothing when the branch is on base's tip already. A branch with nothing
-// left to merge is said `closed`, for Follow to close. It pushes the rebuilt
-// branch only with mayPush: else it says `due-later`, the branch left as it is.
+// `on-tip` when the branch is on base's tip already, `merges` for one a
+// person committed to that still merges: neither is a finding of the run.
+// A branch with nothing left to merge is said `closed`, for Follow to
+// close. It pushes the rebuilt branch only with mayPush: else it says
+// `due-later`, the branch left as it is.
 func followMay(repo, base, branch, role string, local, mayPush bool) (verdict.Finding, error) {
 	baseTip, tip, err := runner.Tips(repo, base, branch, local)
 	if err != nil || tip == "" {
 		return verdict.Finding{}, err
 	}
 	if _, err := runner.Git(repo, nil, "merge-base", "--is-ancestor", baseTip, tip); err == nil {
-		return verdict.Finding{}, nil // on base's tip already
+		return verdict.Finding{Rule: "on-tip", Where: branch, Message: onTip(base)}, nil
 	}
 	// The forge lists the branches, not where they go: a branch that did not
 	// leave from base's history goes elsewhere, a maintenance branch, and is
@@ -238,7 +307,13 @@ func followMay(repo, base, branch, role string, local, mayPush bool) (verdict.Fi
 				Message: fmt.Sprintf("it did not leave from %s, so its merge request goes into another branch: not rebuilt on %s", base, base)}, nil
 		}
 	}
-	if who := personsCommit(repo, baseTip, tip, role); who != "" {
+	who, err := personsCommit(repo, baseTip, tip, role)
+	if err != nil {
+		// A read that failed is no person's commit: said, never skipped.
+		return verdict.Finding{Rule: "not-rebuilt", Level: "warn", Where: branch,
+			Message: fmt.Sprintf("its commits could not be read: %v: neither rebuilt nor closed", err)}, nil
+	}
+	if who != "" {
 		// Theirs now: said only when it no longer merges, as the forge
 		// shows it — git's own merge, in memory — or when that could not
 		// be told, never as a conflict it may not be.
@@ -251,7 +326,8 @@ func followMay(repo, base, branch, role string, local, mayPush bool) (verdict.Fi
 			return verdict.Finding{Rule: "not-rebuilt", Level: "warn", Where: branch,
 				Message: fmt.Sprintf("in conflict with %s, and %s: left to them, to rebase or close", base, who)}, nil
 		}
-		return verdict.Finding{}, nil
+		return verdict.Finding{Rule: "merges", Where: branch,
+			Message: fmt.Sprintf("%s, and it merges with %s: left to them", who, base)}, nil
 	}
 	tree, clashes, err := redo(repo, baseTip, tip)
 	if err != nil {
@@ -395,7 +471,7 @@ func unheaded(doc string, drop func(line string) bool) string {
 
 // personsCommit names the first commit of the branch, past base, the role
 // did not make: one without its trailer, or a merge. "" when all are its.
-func personsCommit(repo, baseTip, tip, role string) string {
+func personsCommit(repo, baseTip, tip, role string) (string, error) {
 	return runner.PersonsCommitPast(repo, []string{baseTip}, tip, role, false)
 }
 

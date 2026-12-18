@@ -143,7 +143,9 @@ type Record struct {
 	Ran string `json:"ran,omitempty"`
 	// Claim: what the line woke the developer on a claim with no pull
 	// request for, to let it go (claimwait.go, #1084) — `hours:<when the
-	// claim began>`, `body:<the body's hash>` —: woken once for it.
+	// claim began>`, `body:<the body's hash>` —: woken once for it; or
+	// `said:<the hash of what was said>`: what the claim waits on said
+	// once in the state comment, said again when that changes.
 	Claim string `json:"claim,omitempty"`
 	// Spent: the fresh tokens (agent.Call.Fresh) of each run a step made
 	// on the issue, by role, in order (ADR-0064, step 2): kept through
@@ -223,6 +225,9 @@ type StateWrite struct {
 	Stale   string `json:"stale,omitempty"`
 	Kept    string `json:"kept,omitempty"`
 	Seen    string `json:"seen,omitempty"`
+	// Claim: what a claim with no pull request waits on (claimwait.go),
+	// said in the state comment, its record as it was.
+	Claim string `json:"claim,omitempty"`
 	// Own: the runs the step itself added to Record.Spent, by role: the
 	// rest of each list is what the record had when the step read it.
 	Own map[string]int `json:"own,omitempty"`
@@ -637,6 +642,11 @@ func writeState(f forge.Forge, cfg *routing.Config, repo string, w StateWrite, r
 		data, _ := json.Marshal(w.Record)
 		body = record.Said("workline's line", "waits to start this issue's next step", w.Waits,
 			"the next event on it, or the hourly reconcile, starts it when there is room; a person may raise the limit in routing.wip") +
+			"\n\n<!-- workline:" + recordMark + string(data) + " -->"
+	case w.Claim != "":
+		data, _ := json.Marshal(w.Record)
+		body = record.Said("workline's line", "waits on the developer's claim on this issue", w.Claim,
+			"the developer's pull request; else, at the time said, the line acts on the claim") +
 			"\n\n<!-- workline:" + recordMark + string(data) + " -->"
 	case w.Repro != "":
 		var err error

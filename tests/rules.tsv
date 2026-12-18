@@ -376,7 +376,10 @@ closed	engine	internal/line/landing/follow.go
 conflict-unread	engine	internal/line/landing/follow.go
 due-later	engine	internal/line/landing/follow.go
 follow-failed	engine	internal/line/landing/follow.go
+merges	engine	internal/line/landing/follow.go
 not-rebuilt	engine	internal/line/landing/follow.go
+not-said	engine	internal/line/landing/follow.go
+on-tip	engine	internal/line/landing/follow.go
 rebuilt	engine	internal/line/landing/follow.go
 verdict-not-kept	engine	internal/line/landing/follow.go
 engine-error	engine	internal/runner/fromrun.go
