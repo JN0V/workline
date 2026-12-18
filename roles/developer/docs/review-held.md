@@ -44,6 +44,10 @@ A round pushes no new head, so the reviewer is not asked again: a block
 its agent holds wrong, or cannot fix, would leave the pull request as
 it is.
 
+- **Silent, asked once more**: an answer with no fix, no note and
+  nothing listed is asked again in the same run, told to fix the block
+  or say why it cannot or why it is wrong; one that says why goes on at
+  once. An agent that failed is not asked again.
 - **The issue goes `workline:blocked`, for a person**: its comment names
   the findings and the agent's note.
 - **Unless** a red check, a frozen test or an objection holds it: those
@@ -66,7 +70,8 @@ nothing asked again.
 
 - **Silent, asked once more**: an answer with no fix, no note and
   nothing listed is asked again in the same run, told to fix the check
-  or say why it cannot; one that says why goes on at once.
+  or say why it cannot; one that says why goes on at once. An agent
+  that failed is not asked again.
 - **The issue goes `workline:blocked`, for a person**: its comment names
   the checks, the agent's note, where its objections to frozen tests
   went, and the end of the check's log.

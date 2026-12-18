@@ -8,6 +8,7 @@ package developer
 // ADR-0065's change 2 (#921): the Scope is a hint now, nothing is asked.
 
 import (
+	"cmp"
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
@@ -58,6 +59,19 @@ func redChecks(asked []devmark.Asked) []string {
 	for _, x := range asked {
 		if (x.Holds == checkHolds || x.Holds == mergeRedHolds) && !slices.Contains(out, x.Where) {
 			out = append(out, x.Where)
+		}
+	}
+	return out
+}
+
+// reviewBlocks are the reviewer's findings that block, a round asked
+// (#2926): each one's place, its text when it has none.
+func reviewBlocks(asked []devmark.Asked) []string {
+	var out []string
+	for _, x := range asked {
+		at := cmp.Or(x.Where, x.Text)
+		if x.Holds == "blocks" && !slices.Contains(out, at) {
+			out = append(out, at)
 		}
 	}
 	return out
