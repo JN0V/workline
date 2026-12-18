@@ -300,16 +300,20 @@ func TestPersonsCommitPastARewrittenDraft(t *testing.T) {
 	run("commit", "-q", "--amend", "--allow-empty", "-m", "test: one, again", "-m", runner.OwnTrailer+": tester")
 	from := run("rev-parse", "HEAD")
 
-	if who := runner.PersonsCommitPast(repo, []string{"main", from}, dev, "developer", true); who != "" {
-		t.Errorf("the tester's old commit read as a person's: %s", who)
+	if who, err := runner.PersonsCommitPast(repo, []string{"main", from}, dev, "developer", true); who != "" || err != nil {
+		t.Errorf("the tester's old commit read as a person's: %s, %v", who, err)
 	}
-	if who := runner.PersonsCommitPast(repo, []string{"main", from}, dev, "developer", false); who == "" {
+	if who, _ := runner.PersonsCommitPast(repo, []string{"main", from}, dev, "developer", false); who == "" {
 		t.Error("without anyRole, the tester's old commit is not the developer's; want it named")
 	}
 	run("checkout", "-q", "workline/developer/1")
 	run("commit", "-q", "--allow-empty", "-m", "fix: a person's")
 	dev = run("rev-parse", "HEAD")
-	if who := runner.PersonsCommitPast(repo, []string{"main", from}, dev, "developer", true); !strings.Contains(who, "a person's") {
+	if who, _ := runner.PersonsCommitPast(repo, []string{"main", from}, dev, "developer", true); !strings.Contains(who, "a person's") {
 		t.Errorf("a person's commit: %q; want it named", who)
+	}
+	// A commit gone from the clone is no person's: the read fails, said.
+	if who, err := runner.PersonsCommitPast(repo, []string{"main", strings.Repeat("1", 40)}, dev, "developer", true); who != "" || err == nil {
+		t.Errorf("an unread commit: %q, %v; want no person's commit and an error", who, err)
 	}
 }

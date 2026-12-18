@@ -238,7 +238,13 @@ func followMay(repo, base, branch, role string, local, mayPush bool) (verdict.Fi
 				Message: fmt.Sprintf("it did not leave from %s, so its merge request goes into another branch: not rebuilt on %s", base, base)}, nil
 		}
 	}
-	if who := personsCommit(repo, baseTip, tip, role); who != "" {
+	who, err := personsCommit(repo, baseTip, tip, role)
+	if err != nil {
+		// A read that failed is no person's commit: said, never skipped.
+		return verdict.Finding{Rule: "not-rebuilt", Level: "warn", Where: branch,
+			Message: fmt.Sprintf("its commits could not be read: %v: neither rebuilt nor closed", err)}, nil
+	}
+	if who != "" {
 		// Theirs now: said only when it no longer merges, as the forge
 		// shows it — git's own merge, in memory — or when that could not
 		// be told, never as a conflict it may not be.
@@ -395,7 +401,7 @@ func unheaded(doc string, drop func(line string) bool) string {
 
 // personsCommit names the first commit of the branch, past base, the role
 // did not make: one without its trailer, or a merge. "" when all are its.
-func personsCommit(repo, baseTip, tip, role string) string {
+func personsCommit(repo, baseTip, tip, role string) (string, error) {
 	return runner.PersonsCommitPast(repo, []string{baseTip}, tip, role, false)
 }
 
