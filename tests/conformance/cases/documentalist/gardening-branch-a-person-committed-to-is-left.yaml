@@ -23,5 +23,5 @@ expect:
   summary-file: ["workline follow", "workline/documentalist/suspect", "in conflict with main", "a word more"]
   forge:
     merge-requests:
-      - {id: 4, closed: false, comments: 1, comment-contains: ["not rebuilt on main: in conflict with main, and a person committed to it"]}
+      - {id: 4, closed: false, comments: 1, comment-contains: ["when main last moved: in conflict with main, and a person committed to it"]}
       - {id: 5, closed: false, comments: 0}

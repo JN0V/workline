@@ -92,7 +92,12 @@ func Follow(o FollowOptions) *runner.Result {
 		return fail(err)
 	}
 	n, rebuilt, closed, later, draftsRebuilt := 0, 0, 0, 0, 0
-	var mrs []forge.MergeRequest // read once, for the first not rebuilt
+	var mrs []forge.MergeRequest // read once, at the first word on one
+	// say keeps gardening's word on the merge request from branch in its
+	// state comment; with create false, only where it said one before.
+	say := func(branch, why string, create bool) error {
+		return gardeningSaid(f, &mrs, branch, base, why, create)
+	}
 	for _, branch := range oldestDraftsFirst(repo, base, open, local) {
 		role, _, ok := strings.Cut(strings.TrimPrefix(branch, "workline/"), "/")
 		if !ok || !gardening {
@@ -110,9 +115,19 @@ func Follow(o FollowOptions) *runner.Result {
 		switch finding.Rule {
 		case "":
 			continue
+		case "on-tip", "merges":
+			// Left without a word in the run; a word gardening left on
+			// its merge request before no longer holds: taken back.
+			if err := say(branch, finding.Message, false); err != nil {
+				return fail(err)
+			}
+			continue
 		case "no-longer-applies":
 			res.Status = verdict.Human
 		case "rebuilt":
+			if err := say(branch, onTip(base), false); err != nil {
+				return fail(err)
+			}
 			rebuilt++
 			if role == "tester" {
 				draftsRebuilt++
@@ -121,7 +136,7 @@ func Follow(o FollowOptions) *runner.Result {
 			later++
 			continue
 		case "not-rebuilt", "conflict-unread":
-			if err := notRebuiltSaid(f, &mrs, branch, base, finding.Message); err != nil {
+			if err := say(branch, finding.Message, true); err != nil {
 				return fail(err)
 			}
 		case "closed":
@@ -184,11 +199,13 @@ func Follow(o FollowOptions) *runner.Result {
 	return res
 }
 
-// notRebuiltSaid says why gardening left the merge request from branch as
-// it is in its state comment, edited in place: where a person waiting
-// for it looks, never in a job's log alone. mrs: the open merge
-// requests, read at first need.
-func notRebuiltSaid(f forge.Forge, mrs *[]forge.MergeRequest, branch, base, why string) error {
+// gardeningSaid says in the state comment of the merge request from
+// branch, edited in place, what gardening did with it when base last
+// moved: why it left it as it is, where a person waiting for it looks,
+// never in a job's log alone; with create false, only where it said so
+// before, so that word stays true once the branch is rebuilt or merges
+// again. mrs: the open merge requests, read at first need.
+func gardeningSaid(f forge.Forge, mrs *[]forge.MergeRequest, branch, base, why string, create bool) error {
 	if *mrs == nil {
 		all, err := f.ListMergeRequests()
 		if err != nil {
@@ -200,9 +217,14 @@ func notRebuiltSaid(f forge.Forge, mrs *[]forge.MergeRequest, branch, base, why 
 	if i < 0 {
 		return nil
 	}
-	body := fmt.Sprintf("**workline's gardening** left this pull request as it is, not rebuilt on %s: %s.", base, why)
-	return f.Sticky(forge.Target{Kind: "merge-request", ID: (*mrs)[i].ID}, record.Inert(body), forge.Marker("sticky=line/state"), true)
+	body := fmt.Sprintf("**workline's gardening**, when %s last moved: %s.", base, why)
+	return f.Sticky(forge.Target{Kind: "merge-request", ID: (*mrs)[i].ID}, record.Inert(body), forge.Marker("sticky=line/state"), create)
 }
+
+// onTip is gardening's word on a merge request on base's tip, rebuilt
+// there or brought there by its author: the same either way, so the next
+// run, finding it there, edits nothing.
+func onTip(base string) string { return fmt.Sprintf("it is on %s's tip now", base) }
 
 // maxDraftRebuilds is how many tester drafts one gardening run rebuilds.
 const maxDraftRebuilds = 5
@@ -243,16 +265,18 @@ func oldestDraftsFirst(repo, base string, open []string, local bool) []string {
 }
 
 // followMay rebuilds one role's branch on base's tip, and says what it did;
-// nothing when the branch is on base's tip already. A branch with nothing
-// left to merge is said `closed`, for Follow to close. It pushes the rebuilt
-// branch only with mayPush: else it says `due-later`, the branch left as it is.
+// `on-tip` when the branch is on base's tip already, `merges` for one a
+// person committed to that still merges: neither is a finding of the run.
+// A branch with nothing left to merge is said `closed`, for Follow to
+// close. It pushes the rebuilt branch only with mayPush: else it says
+// `due-later`, the branch left as it is.
 func followMay(repo, base, branch, role string, local, mayPush bool) (verdict.Finding, error) {
 	baseTip, tip, err := runner.Tips(repo, base, branch, local)
 	if err != nil || tip == "" {
 		return verdict.Finding{}, err
 	}
 	if _, err := runner.Git(repo, nil, "merge-base", "--is-ancestor", baseTip, tip); err == nil {
-		return verdict.Finding{}, nil // on base's tip already
+		return verdict.Finding{Rule: "on-tip", Where: branch, Message: onTip(base)}, nil
 	}
 	// The forge lists the branches, not where they go: a branch that did not
 	// leave from base's history goes elsewhere, a maintenance branch, and is
@@ -283,7 +307,8 @@ func followMay(repo, base, branch, role string, local, mayPush bool) (verdict.Fi
 			return verdict.Finding{Rule: "not-rebuilt", Level: "warn", Where: branch,
 				Message: fmt.Sprintf("in conflict with %s, and %s: left to them, to rebase or close", base, who)}, nil
 		}
-		return verdict.Finding{}, nil
+		return verdict.Finding{Rule: "merges", Where: branch,
+			Message: fmt.Sprintf("%s, and it merges with %s: left to them", who, base)}, nil
 	}
 	tree, clashes, err := redo(repo, baseTip, tip)
 	if err != nil {

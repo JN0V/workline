@@ -1,0 +1,36 @@
+case: engine/gardening-word-taken-back
+about: >
+  Gardening said on three pull requests of the roles why it left them as
+  they were. Since then, #2's branch is behind main again and rebuilt,
+  #3's has a person's commit and merges with main, and #4's was brought
+  to main's tip. What gardening said no longer holds: each of their
+  state comments is edited in place to what is true now, and the run
+  has no finding of it. #5, rebuilt, got no word before, and gets none.
+given:
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+    - "git checkout -qb workline/developer/3 && printf 'mul() { :; }\\n' >> lib.sh && git commit -qam 'feat: multiply for #3' -m 'Workline-Role: developer' && git push -q origin workline/developer/3 && git checkout -q main"
+    - "git checkout -qb workline/developer/4 && printf 'div() { :; }\\n' >> lib.sh && git commit -qam 'feat: divide for #4' -m 'Workline-Role: developer' && printf 'A note.\\n' > note.md && git add note.md && git commit -qm 'docs: a note by hand' && git push -q origin workline/developer/4 && git checkout -q main"
+    - "git checkout -qb workline/developer/6 && printf 'sub() { :; }\\n' > sub.sh && git add sub.sh && git commit -qm 'feat: subtract for #6' -m 'Workline-Role: developer' && git push -q origin workline/developer/6 && git checkout -q main"
+    - "printf 'More.\\n' >> README.md && git commit -qam 'docs: more' && git push -q origin main"
+    - "git checkout -qb workline/developer/5 && printf 'add() { :; }\\n' > add.sh && git add add.sh && git commit -qm 'feat: add for #5' -m 'Workline-Role: developer' && git push -q origin workline/developer/5 && git checkout -q main"
+  forge:
+    merge-requests:
+      - {id: 2, branch: workline/developer/3, base: main, labels: [], comments: ["**workline's gardening**, when main last moved: its commits could not be read: git log: fatal: bad object: neither rebuilt nor closed.\n\n<!-- workline:sticky=line/state -->"]}
+      - {id: 3, branch: workline/developer/4, base: main, labels: [], comments: ["**workline's gardening**, when main last moved: in conflict with main, and a person committed to it: left to them, to rebase or close.\n\n<!-- workline:sticky=line/state -->"]}
+      - {id: 4, branch: workline/developer/5, base: main, labels: [], comments: ["**workline's gardening**, when main last moved: in conflict with main, and a person committed to it: left to them, to rebase or close.\n\n<!-- workline:sticky=line/state -->"]}
+      - {id: 5, branch: workline/developer/6, base: main, labels: [], comments: []}
+run: {follow: [--gardening, --base, main]}
+expect:
+  status: pass
+  findings:
+    - {rule: rebuilt, where: workline/developer/3}
+    - {rule: rebuilt, where: workline/developer/6}
+  no-findings: [{rule: not-rebuilt}, {rule: conflict-unread}, {rule: closed}, {rule: merges}, {rule: on-tip}, {rule: not-said}, {rule: follow-failed}]
+  forge:
+    merge-requests:
+      - {id: 2, closed: false, comments: 1, comment-contains: ["when main last moved: it is on main's tip now"], comment-lacks: ["could not be read"]}
+      - {id: 3, closed: false, comments: 1, comment-contains: ["when main last moved: a person committed to it", "docs: a note by hand", "and it merges with main: left to them"], comment-lacks: ["in conflict"]}
+      - {id: 4, closed: false, comments: 1, comment-contains: ["when main last moved: it is on main's tip now"], comment-lacks: ["in conflict"]}
+      - {id: 5, closed: false, comments: 0}

@@ -45,8 +45,8 @@ func TestFollowAPersonsBranch(t *testing.T) {
 	run("commit", "-q", "-m", "docs: elsewhere")
 
 	branch := "workline/documentalist/suspect"
-	if f, err := followMay(repo, "main", branch, "documentalist", true, true); err != nil || f.Rule != "" {
-		t.Errorf("merging still: %+v, %v; want nothing said", f, err)
+	if f, err := followMay(repo, "main", branch, "documentalist", true, true); err != nil || f.Rule != "merges" {
+		t.Errorf("merging still: %+v, %v; want merges, no finding of the run", f, err)
 	}
 	was := conflicts
 	defer func() { conflicts = was }()

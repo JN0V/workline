@@ -4,7 +4,7 @@ about: >
   of it is missing from the clone. A read that failed is no person's
   commit: the branch is neither rebuilt nor closed, the run goes on, and
   a finding names the branch and the git error. The pull request's state
-  comment says it was not rebuilt, where a person waiting for it looks.
+  comment says it was left as it is, where a person waiting for it looks.
 given:
   repo: tested
   setup:
@@ -26,4 +26,4 @@ expect:
       - id: 2
         closed: false
         comments: 1
-        comment-contains: ["not rebuilt on main", "its commits could not be read: git log"]
+        comment-contains: ["when main last moved: its commits could not be read: git log"]
