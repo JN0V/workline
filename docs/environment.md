@@ -16,6 +16,7 @@ sources:
 checked: e81df7b34
 verified: agent:claude-code
 judged: e343388
+reader: 63952e40ffb3
 ---
 # The environment
 

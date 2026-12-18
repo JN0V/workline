@@ -54,7 +54,7 @@ sources:
   - roles/reviewer/role.yaml#settings.specs-per-run
 checked: e81df7b34
 verified: agent:claude-code
-reader: ce73d8d5f995
+reader: 59a0b3a17636
 ---
 # Configuration
 
@@ -130,15 +130,17 @@ A project's `settings` for a role are merged into the role's at every
 depth; a list replaces the default whole, a `null` removes it
 ([role-adapting.md](spec/role-adapting.md#settings)).
 
-A setting the role does not read, old or mistyped, is said once by
-each of its runs (`setting-gone`, a warning), by its path
-(`roles.reviewer.settings.parts-max`), and the run goes on without it:
-one its `role.yaml` declares in neither `settings` nor `levels`, inside a
-setting whose keys the role names too (`acts.<kind>.max`). `issues-max`,
-how many issues a role's run opens (3 by default), and the agent's caps
-(`ai-max-tokens`, `ai-max-seconds`, `ai-max-turns`) are read for every
-role. The settings of a role that does not exist are said the same way,
-the roles that do named.
+- A setting the role does not read, old or mistyped, is said once by
+  each of its runs (`setting-gone`, a warning), by its path
+  (`roles.reviewer.settings.parts-max`), and the run goes on without it.
+- Not read: one its `role.yaml` declares in neither `settings` nor
+  `levels`, inside a setting whose keys the role names too
+  (`acts.<kind>.max`).
+- Read for every role: `issues-max`, how many issues a role's run opens
+  (3 by default), and the agent's caps (`ai-max-tokens`,
+  `ai-max-seconds`, `ai-max-turns`).
+- The settings of a role that does not exist are said the same way,
+  the roles that do named.
 
 ## Your own config
 
