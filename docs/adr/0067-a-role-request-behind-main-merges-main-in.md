@@ -276,6 +276,36 @@ merge/queue-head-failed-behind-round-next-updated,
 merge/local-behind-same-file-merged-by-the-developer,
 merge/local-behind-merged-red-fixed-by-the-agent.
 
+## Amendment (2026-12-18, [#2556]): a red merge is pushed, the next round fixes it
+
+The maintainer's decision of 2026-12-03, on [#2556].
+
+- **Why**: a merge round that settled its conflicts but turned a test
+  outside them red pushed nothing, its issue blocked for a person: the
+  round may not edit that test, and no round after it was asked.
+- **Pushed, its red said**, as a review round pushes its own red: the
+  round's comment and its proof's finding name the tests; a red on
+  `main` too is not counted. The same for a round behind `main` whose
+  agent's fix leaves the merge red.
+- **The next round is asked them**, as a finding, from the developer's
+  record: the merge's own reds, then those still red after a round
+  asked them. A frozen one is the tester's, by an objection. A round
+  with no fix for them, nor an objection, blocks the issue for a
+  person, as a red check does; the round cap holds, its hand-off
+  naming the tests.
+- **Unchanged**: markers left, or edits that do not apply, push
+  nothing, a person's; an edit beyond the conflict and `main`'s files
+  is refused. "A loop of rounds", below, is still not chosen: the
+  merge round is one, the rounds after it review rounds.
+
+Conformance: developer/merge-round-red-pushed-next-fixes,
+developer/merge-round-red-refused-edit-still-refused,
+developer/merge-round-red-frozen-test-objected,
+developer/merge-round-red-stays-past-the-cap,
+developer/merge-round-dropping-main-red-pushed (was
+merge-round-dropping-main-not-pushed),
+merge/local-behind-red-edit-elsewhere-refused.
+
 ## Not chosen
 
 - **A rebase**: rewrites the reviewed and the tester's commits, and
@@ -295,4 +325,5 @@ merge/local-behind-merged-red-fixed-by-the-agent.
 [#1370]: https://github.com/JN0V/workline/issues/1370
 [#1513]: https://github.com/JN0V/workline/issues/1513
 [#1676]: https://github.com/JN0V/workline/issues/1676
+[#2556]: https://github.com/JN0V/workline/issues/2556
 [#2697]: https://github.com/JN0V/workline/issues/2697

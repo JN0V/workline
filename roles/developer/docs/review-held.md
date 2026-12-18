@@ -42,8 +42,9 @@ of the product owner.
 
 ## A red check it does not fix
 
-A project check is asked once a head: a round on it that keeps no fix
-would leave the pull request red,
+A project check is asked once a head, and so is a test its merge of
+`main` left red ([behind main](conflict.md#a-red-on-the-merge)): a
+round on it that keeps no fix would leave the pull request red,
 nothing asked again ([#938](https://github.com/JN0V/workline/issues/938),
 [ADR-0059](../../../docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md#amendment-2026-11-03-a-red-check-with-no-fix-blocks-for-a-person)).
 

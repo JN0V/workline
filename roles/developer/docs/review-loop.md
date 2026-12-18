@@ -53,6 +53,7 @@ step 6).
 - **What it asks the agent**: the findings that block, and those that
   warn and are Important, each warning once
   ([below](#a-warning-owed-an-answer)); a gate's new finding; a project check red;
+  a test its merge of `main` left red ([behind main](conflict.md#a-red-on-the-merge));
   a person's comment, as a finding; the issue's new body. Nits are
   never asked: a round that runs anyway shows them, optional.
 - **Test findings**: asked in its own round as any finding, nothing
