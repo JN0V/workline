@@ -4,7 +4,7 @@ sources:
   - roles/developer/code/widen.go
   - roles/developer/code/rewrite.go
   - internal/line/issue/devmark
-checked: 4478a894
+checked: f684ac93
 verified: agent:claude-code
 ---
 # A round with no fix pushed

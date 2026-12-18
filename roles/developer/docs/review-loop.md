@@ -11,7 +11,7 @@ sources:
   - defaults/ci/github/workline-develop.yml
   - defaults/ci/gitlab/workline.gitlab-ci.yml
   - internal/line/issue/devmark
-checked: 4478a894
+checked: f684ac93
 verified: agent:claude-code
 ---
 # The review loop
