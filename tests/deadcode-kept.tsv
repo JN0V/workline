@@ -8,6 +8,7 @@
 # is no longer reported is stale. One line a function, tab-separated; the
 # function as deadcode names it, its package path under the module.
 internal/runner/agent.Hook	the simulator's tests hook their agent under hook:<name>
+internal/runner/agent.Forget	the simulator's tick forgets a login refused in it, as a new process does
 internal/runner/contract.Registry.Names	tests/ and the runner's tests check the roles joined
 internal/runner/contract.UseForTest	the engine's, the line's and the roles' tests run on fixture roles
 internal/runner/judge.AskVerdict	the evaluation asks its judge as a run does
