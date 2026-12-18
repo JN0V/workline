@@ -1,5 +1,60 @@
 # Changelog
 
+## [0.110.0](https://github.com/JN0V/workline/compare/v0.109.0...v0.110.0) (2026-12-18)
+
+
+### ⚠ BREAKING CHANGES
+
+* **reviewer:** read the whole change, in parts past one call ([#3029](https://github.com/JN0V/workline/issues/3029))
+
+### Features
+
+* **committer:** weigh a long message, never refuse it on length ([#3061](https://github.com/JN0V/workline/issues/3061)) ([0e06d19](https://github.com/JN0V/workline/commit/0e06d199bc673030692c85673892e88fbd9eb3ab))
+* **developer:** a frozen test is a floor, the rest tested ([#2990](https://github.com/JN0V/workline/issues/2990)) ([a1de625](https://github.com/JN0V/workline/commit/a1de62584f2b15e31947ef472b3f600413c28aa2))
+* **developer:** the issue wins over a frozen test it rules out ([#2989](https://github.com/JN0V/workline/issues/2989)) ([eb5fb50](https://github.com/JN0V/workline/commit/eb5fb5081cb4e434e9942ba58c1877d9725f02cf))
+* **engine:** a cut input says where the rest lies ([#3074](https://github.com/JN0V/workline/issues/3074)) ([ecab31e](https://github.com/JN0V/workline/commit/ecab31e45805e8cd33cfcf00c08066ba2efbba57))
+* **engine:** a kind of task may name its own rules ([#3068](https://github.com/JN0V/workline/issues/3068)) ([95c9151](https://github.com/JN0V/workline/commit/95c9151f476866909a45647ae38ca9be1a048899))
+* **engine:** read a task past its context budget in parts ([#3052](https://github.com/JN0V/workline/issues/3052)) ([3156eb0](https://github.com/JN0V/workline/commit/3156eb04f2d7dfe4dfef096449d12568abe28b47))
+* **engine:** say a count out of its range in one sentence ([#3089](https://github.com/JN0V/workline/issues/3089)) ([6fafe66](https://github.com/JN0V/workline/commit/6fafe66b10cdd734d3c89eb13f2b894aac28bbc2))
+* **engine:** say a count past its indicator in one sentence ([#3093](https://github.com/JN0V/workline/issues/3093)) ([ca21ce7](https://github.com/JN0V/workline/commit/ca21ce7229982c6c66fa575df9cf0b06e26d1e2a))
+* **engine:** warn once on a setting a role does not read ([#3114](https://github.com/JN0V/workline/issues/3114)) ([f684ac9](https://github.com/JN0V/workline/commit/f684ac93cb6cfceab1ec0db8a9e4c924d5b22202))
+* **line:** the product owner weighs an issue at max-hops ([#3075](https://github.com/JN0V/workline/issues/3075)) ([d87fab1](https://github.com/JN0V/workline/commit/d87fab15fcef3b9d88773a445f34e20771cb099f))
+* **product-owner:** a weigh act answers the line's question ([#3060](https://github.com/JN0V/workline/issues/3060)) ([c790947](https://github.com/JN0V/workline/commit/c790947578fbbb3ef21e55c12739acaff7cfb1a7))
+* **reviewer:** read the whole change, in parts past one call ([#3029](https://github.com/JN0V/workline/issues/3029)) ([a67579d](https://github.com/JN0V/workline/commit/a67579de65418cf542bb6c0a83e24c8a24c66793))
+* **role:** a role declares its counts, with kind and unit ([#3086](https://github.com/JN0V/workline/issues/3086)) ([a8c4e32](https://github.com/JN0V/workline/commit/a8c4e32698246b3f5b7777e3a1d395dcc6726171))
+* **steer:** name the CODEOWNERS rule that owns every file ([#3040](https://github.com/JN0V/workline/issues/3040)) ([3e4ecb5](https://github.com/JN0V/workline/commit/3e4ecb5b7ae99d6e12f944af955214a6f4bffab1))
+* the backstop sends an issue to the product owner ([#2999](https://github.com/JN0V/workline/issues/2999)) ([136b269](https://github.com/JN0V/workline/commit/136b269f6ce3dbb4da2aca0166442f43a268df19))
+
+
+### Bug Fixes
+
+* **developer:** a red frozen test that fits is the developer's ([#2992](https://github.com/JN0V/workline/issues/2992)) ([8dd058c](https://github.com/JN0V/workline/commit/8dd058cae017d2fc259f6040ea7415592bb39b18))
+* **developer:** block for a person on a block held wrong ([#3138](https://github.com/JN0V/workline/issues/3138)) ([b10df2d](https://github.com/JN0V/workline/commit/b10df2d21f0ea6809c65dfd466ef7236c7ab6e61))
+* **developer:** push a red merge for the next round to fix ([#3122](https://github.com/JN0V/workline/issues/3122)) ([04597e5](https://github.com/JN0V/workline/commit/04597e52b78ccfb2f4c96dd823759e8bce98740e))
+* **developer:** show an item left with its `to` as a map ([#2995](https://github.com/JN0V/workline/issues/2995)) ([5cf797d](https://github.com/JN0V/workline/commit/5cf797d1fd28355049b904e59e01954fdf370bbe))
+* **engine:** take a stale yes off before the comment hold ([#3137](https://github.com/JN0V/workline/issues/3137)) ([1b2b59c](https://github.com/JN0V/workline/commit/1b2b59cae492dc119bb5bdf4dd00a4ec9b438650))
+* **evaluation:** count a person's yes on a round's issue ([#3120](https://github.com/JN0V/workline/issues/3120)) ([4de2cc2](https://github.com/JN0V/workline/commit/4de2cc2b1160b7c0dee8fbf6a352b319c82e32e7))
+* **evaluation:** keep the harness's config out of a run's diff ([#2993](https://github.com/JN0V/workline/issues/2993)) ([e2cc621](https://github.com/JN0V/workline/commit/e2cc6211d5cb2f4483ea9f158cf7d07f10b84f8a))
+* **evaluation:** score a round's cases readied by rule ([#3064](https://github.com/JN0V/workline/issues/3064)) ([a173687](https://github.com/JN0V/workline/commit/a173687686312db8174d332f9e928fec3d001e95))
+* **evaluation:** the kotlin copy needs a Java compiler ([#3051](https://github.com/JN0V/workline/issues/3051)) ([7a01175](https://github.com/JN0V/workline/commit/7a01175dccdab4ab08578475642594c844146759))
+* **evaluation:** the meaning scorer checks its judge first ([#3046](https://github.com/JN0V/workline/issues/3046)) ([10dd995](https://github.com/JN0V/workline/commit/10dd995f029668d0cc39c6e5549c5fda724012c9))
+* **evaluation:** the meaning scorer reads its judge as the line ([#3065](https://github.com/JN0V/workline/issues/3065)) ([2aa94ec](https://github.com/JN0V/workline/commit/2aa94ecdfe8c64a166c6ec65add970221eac73e0))
+* **product-owner:** a size in a Scope is an estimate ([#3002](https://github.com/JN0V/workline/issues/3002)) ([231f2df](https://github.com/JN0V/workline/commit/231f2dfa9660b0268e9f78d1c68c3b88d482cf92))
+* **product-owner:** leave a prose Validation to the tester ([#3069](https://github.com/JN0V/workline/issues/3069)) ([9f1cf9e](https://github.com/JN0V/workline/commit/9f1cf9ecbb3f280683c55719f7bc1c7fcb25e669))
+* read path lists git quotes with -z, untrimmed ([#2997](https://github.com/JN0V/workline/issues/2997)) ([fab1e38](https://github.com/JN0V/workline/commit/fab1e382538939b645557ebc8f19683fbb2bac59))
+* **reviewer:** say each cut of what the reader is given ([#3043](https://github.com/JN0V/workline/issues/3043)) ([17cd57d](https://github.com/JN0V/workline/commit/17cd57d863b48663b5df9f2a4816c5bd6a8b8e98))
+* **reviewer:** say on the pull request it was not reviewed ([#3141](https://github.com/JN0V/workline/issues/3141)) ([ebd2526](https://github.com/JN0V/workline/commit/ebd2526b0adfb767ca925ca8e7261782f1436b23))
+* **round:** ready a copy's bugs with no person's yes ([#3119](https://github.com/JN0V/workline/issues/3119)) ([e9badb9](https://github.com/JN0V/workline/commit/e9badb914ea4683c97607387ada5ec59f903f43c))
+* **runner:** an unread branch is no person's commit ([#3123](https://github.com/JN0V/workline/issues/3123)) ([a8ea581](https://github.com/JN0V/workline/commit/a8ea58122e1cc0a47f752d1b43fdb56b765aed96))
+* **runner:** ask no agent after its login is refused ([#3121](https://github.com/JN0V/workline/issues/3121)) ([70ab95f](https://github.com/JN0V/workline/commit/70ab95f1a0fedd693cbacab45bdebe7110593e5f))
+* **states:** in refine, nothing due waits on its reporter ([#3139](https://github.com/JN0V/workline/issues/3139)) ([4354e3b](https://github.com/JN0V/workline/commit/4354e3bd594c5b5f8cd69a6111cadb598e444de0))
+* **tester:** name who weighs a Draft's unproven scenario ([#3057](https://github.com/JN0V/workline/issues/3057)) ([05fa5d8](https://github.com/JN0V/workline/commit/05fa5d834e5805282508aa1e7762e4f64ac59a73))
+* **tester:** retry a test command that cannot run on the base ([#3047](https://github.com/JN0V/workline/issues/3047)) ([2c8b787](https://github.com/JN0V/workline/commit/2c8b787ef7f5fc195f6002d4f6c5ce4bd926e8b8))
+* **test:** tier test declares size-indicator-lines as tiered ([#3092](https://github.com/JN0V/workline/issues/3092)) ([29af502](https://github.com/JN0V/workline/commit/29af502e4a647a7a8b3eef2e8c6a912947b4c1d1))
+* the binary prints doc links from one table, at its tag ([#3008](https://github.com/JN0V/workline/issues/3008)) ([cd2e26e](https://github.com/JN0V/workline/commit/cd2e26ebb33f09f128f7dda23e890385af2a1ca6))
+* the product owner answers a finding on its text on top ([#3048](https://github.com/JN0V/workline/issues/3048)) ([b93b95a](https://github.com/JN0V/workline/commit/b93b95a4e02acae55a973b7595b1bf1f05353d87))
+* the round's drive shows every issue's state on each pass ([#3041](https://github.com/JN0V/workline/issues/3041)) ([84aa4ee](https://github.com/JN0V/workline/commit/84aa4ee53c1ec599b31bc828239b96ae302d2e07))
+
 ## [0.109.0](https://github.com/JN0V/workline/compare/v0.108.0...v0.109.0) (2026-12-15)
 
 
