@@ -24,9 +24,7 @@ flowchart LR
 
 ## A fix beyond the Scope
 
-The issue's Scope is a hint, not a fence
-([ADR-0065, change 2](../../../docs/adr/0065-code-only-what-converges-language-knowledge-in-packs.md#2-scope-as-paths-a-hint-not-a-fence)):
-a round's fix in a file beyond it is made there and pushed, never asked
+The issue's Scope is a hint, not a fence: a round's fix in a file beyond it is made there and pushed, never asked
 of the product owner.
 
 - **Its reason**: one line in `.workline/beyond.yaml`, as for the first
@@ -35,7 +33,7 @@ of the product owner.
   where the reviewer's `intent` lens reads it with the commits not
   reviewed yet; in the round's comment; in the record.
 - **Before**: such a round asked the product owner to widen the Scope
-  and blocked its issue ([#921](https://github.com/JN0V/workline/issues/921));
+  and blocked its issue;
   an issue still blocked by such an ask is read as before.
 
 ## A reviewer's block it does not fix
@@ -85,9 +83,7 @@ nothing asked again.
 ## A finding against a frozen test
 
 A review finding whose fix turns a frozen test red is the tester's to
-settle, never the round's to force
-([#987](https://github.com/JN0V/workline/issues/987),
-[ADR-0059](../../../docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md#amendment-2026-11-04-an-objection-waits-for-the-tester-a-green-head-is-kept)).
+settle, never the round's to force.
 
 - **Its agent is told**: never undo the code a frozen test needs; object
   to the test.

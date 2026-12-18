@@ -27,16 +27,14 @@ flowchart LR
   run --> person
 ```
 
-The developer fixes the review of its own pull request
-([ADR-0054](../../../docs/adr/0054-the-developer-takes-a-ready-issue-to-a-pull-request.md#the-same-developer-fixes-the-reviews-findings),
-step 6).
+The developer fixes the review of its own pull request.
 
 ## A round
 
 - **A fresh run**, woken by the reviewer's verdict, the gates' report,
   a project check red or a person's comment on a pull request from
   `workline/developer/<n>`, in its conversation or in a thread on a
-  line ([#1438](https://github.com/JN0V/workline/issues/1438)):
+  line:
   `workline develop --merge-request <n>`.
   - **A yes's trace asks nothing**: a comment by the account that put
     `workline:accepted` (or `-whole`), within two minutes of the label,
@@ -84,7 +82,7 @@ step 6).
   the [auditor](../../auditor/README.md), holds each round's turns,
   tokens and tools.
 - **The reviewer decides a finding is fixed**
-  ([ADR-0013](../../../docs/adr/0013-what-was-judged-is-not-asked-again.md)).
+  ([its verdict](../../reviewer/docs/verdict.md)).
 
 What a round reads beside the reviewer's verdict, a gate or a check
 red, the issue rewritten: [what a round reads](review-inputs.md). A
@@ -125,8 +123,7 @@ in and settles the markers only, before any finding
 ## A Draft made green
 
 Its pull request opened as a Draft — red, not run whole, or its agent
-failed — is marked ready for review once its rounds make it green
-([#969](https://github.com/JN0V/workline/issues/969)).
+failed — is marked ready for review once its rounds make it green.
 
 - **When**: nothing new is asked, and every project check at its head
   is done and green. With no project check, its last proof green.
@@ -161,20 +158,18 @@ failed — is marked ready for review once its rounds make it green
     ([the audit](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/hard-rules-audit-2026-12/developer-rules.md)).
 - **Past the last round**, no agent: the reviewer and the developer do
   not agree on the findings left. Its issue goes `workline:blocked`, the reason on it and on
-  the pull request
-  ([ADR-0059](../../../docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md#6-disagreements-end-at-the-product-owner-then-blocked));
+  the pull request;
   no person is asked, no label on the pull request. No round runs after
   it.
   - **Only disputes count**: a round that answered a blocking finding
     of the reviewer. A round on a red check, a gate, a tester's rewrite,
     a person's comment or a warning alone is no dispute.
   - **A ceiling of any kind**: twice `review-rounds` (10), every round
-    counted ([#1687](https://github.com/JN0V/workline/issues/1687)) but
+    counted but
     a clean merge of main, which only keeps its branch current; the
-    same failure twice at a head stops its rounds before, said once
-    ([#1769](https://github.com/JN0V/workline/issues/1769)). Rounds
-    are numbered the same way, in their comments and the record; a
-    clean merge of main is listed there unnumbered.
+    same failure twice at a head stops its rounds before, said once.
+    Rounds are numbered the same way, in their comments and the record;
+    a clean merge of main is listed there unnumbered.
 - **At its issue's backstop**, no agent: the issue's runs, the rounds
   counted, reached 4× its normal, 8× at `workline:size/large`
   ([routing](../../../docs/spec/routing.md#the-line-of-states)). No
@@ -195,8 +190,7 @@ failed — is marked ready for review once its rounds make it green
   - A comment the job's own token writes wakes no workflow: the
     reviewer and the gates need the App.
   - **Hourly, the reconciler** starts a round an event missed, one run
-    each, within `reconcile-max`
-    ([#891](https://github.com/JN0V/workline/issues/891)).
+    each, within `reconcile-max`.
   - A comment on any pull request wakes it: a first job, `whose`, reads
     the branch in one call; on another's, nothing else runs.
 - **GitLab**: the project's note webhook, pointed at its own trigger
