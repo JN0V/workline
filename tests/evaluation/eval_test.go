@@ -258,6 +258,7 @@ func evaluate(t *testing.T, pattern string) {
 	id := runID(pass(pattern))
 	read := readCase
 	out := func(*caseFile) string { return "" }
+	unscored := func(*caseFile) string { return "" }
 	var prints *fingerprint.Set
 	held := strings.HasPrefix(pattern, "heldout/")
 	if held { // its grades are in its reference
@@ -285,6 +286,7 @@ func evaluate(t *testing.T, pattern string) {
 			}
 			return ""
 		}
+		unscored = func(c *caseFile) string { return notScored(refs[c.Case]) }
 	}
 	for _, f := range files {
 		c, err := read(f)
@@ -318,58 +320,91 @@ func evaluate(t *testing.T, pattern string) {
 			if c.Output != nil && reached(r) == 0 { // a held-out case measures the role, or nothing
 				t.Fatal(unreached(&c, r))
 			}
-			passed, failed, skipped := grade(&c, r)
-			score := fmt.Sprintf("%d/%d", passed, passed+len(failed))
-			t.Logf("%s — %s, %d agent calls; failed: %s", c.Case, score, r.res.AgentCalls, strings.Join(failed, "; "))
-			keepRun(t, &c, r, score)
-			if c.Review != nil {
-				t.Logf("  measure: %s", r.measure)
-				for _, n := range r.reviewNotes {
-					t.Logf("  finding: %s", n)
+			scoreRun(t, &c, r, unscored(&c), func(score string, failed []string) string {
+				if r.measure == "" {
+					r.measure = split(r.res.Calls)
 				}
-			}
-			if len(failed) > 0 { // what the run said, to see why
-				t.Logf("  applied: %v", r.res.Applied)
-				for _, n := range r.res.Notes {
-					t.Logf("  note: %.600s", n)
+				switch {
+				case held: // a held-out row, told apart from the tuning set's
+					r.measure = strings.TrimSuffix("heldout; "+r.measure, "; ")
+				case strings.HasPrefix(pattern, "replay/") && c.Run.Role == "reviewer" && c.Review == nil: // a set of its own, not recall; not TestEvaluation's verifier cases
+					r.measure = strings.TrimSuffix("graded; "+r.measure, "; ")
 				}
-				// A part whose answer did not read: the answers as they came,
-				// since the run folder goes with the test (#126,
-				// https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/reviewer/docs/tried.md#2026-10-06--intent-and-claims-126).
-				unread, _ := filepath.Glob(filepath.Join(r.res.RunDir, "in", "parts", "*", "unanswered"))
-				for _, u := range unread {
-					name := filepath.Base(filepath.Dir(u))
-					for _, a := range []string{"unread-answer.txt", "agent-answer.txt"} {
-						if data, err := os.ReadFile(filepath.Join(r.res.RunDir, "parts", name, "out", a)); err == nil {
-							t.Logf("  %s, %s:\n%.3000s", name, a, data)
-						}
-					}
-				}
-				// The role's own answer, for an agent that loops: its closing
-				// words say what it did, or why it wrote nothing (ADR-0056).
-				if data, err := os.ReadFile(filepath.Join(r.res.RunDir, "out", "agent-answer.txt")); err == nil {
-					t.Logf("  agent-answer.txt:\n%.3000s", data)
-				}
-				for _, f := range r.res.Findings {
-					if f.Rule != "links-not-checked" {
-						t.Logf("  %s %s: %.300s", f.Rule, f.Where, f.Message)
-					}
-				}
-			}
-			if r.measure == "" {
-				r.measure = split(r.res.Calls)
-			}
-			switch {
-			case held: // a held-out row, told apart from the tuning set's
-				r.measure = strings.TrimSuffix("heldout; "+r.measure, "; ")
-			case strings.HasPrefix(pattern, "replay/") && c.Run.Role == "reviewer" && c.Review == nil: // a set of its own, not recall; not TestEvaluation's verifier cases
-				r.measure = strings.TrimSuffix("graded; "+r.measure, "; ")
-			}
-			r.runID, r.fingerprint = id, printed
-			if err := appendResult(resultRow(version, os.Getenv("WORKLINE_EVAL"), c.Case, score, r, append(failed, skipped...), start)); err != nil {
-				t.Fatal(err)
-			}
+				r.runID, r.fingerprint = id, printed
+				return resultRow(version, os.Getenv("WORKLINE_EVAL"), c.Case, score, r, failed, start)
+			})
 		})
+	}
+}
+
+// notScored says why a held-out case is played but not scored: its
+// reference's verdict is split or pending (heldout.md), the owner's
+// reason after it; "" for a case scored, or one out, never played.
+func notScored(ref reference) string {
+	if ref.Verdict == "split" || ref.Verdict == "pending" {
+		return ref.Verdict + ": " + ref.By
+	}
+	return ""
+}
+
+// scoreRun grades a played case and appends its row, which row writes
+// from its score and the checks failed or skipped. A case not scored
+// (why, from notScored) is neither graded nor written: its act is
+// shown, then it is skipped, with why.
+func scoreRun(t *testing.T, c *caseFile, r *run, why string, row func(score string, failed []string) string) {
+	if why != "" {
+		t.Logf("%s — played, not scored, %d agent calls", c.Case, r.res.AgentCalls)
+		keepRun(t, c, r, "unscored")
+		showAct(t, r)
+		t.Skip("played, its act shown, not scored: " + why)
+	}
+	passed, failed, skipped := grade(c, r)
+	score := fmt.Sprintf("%d/%d", passed, passed+len(failed))
+	t.Logf("%s — %s, %d agent calls; failed: %s", c.Case, score, r.res.AgentCalls, strings.Join(failed, "; "))
+	keepRun(t, c, r, score)
+	if c.Review != nil {
+		t.Logf("  measure: %s", r.measure)
+		for _, n := range r.reviewNotes {
+			t.Logf("  finding: %s", n)
+		}
+	}
+	if len(failed) > 0 { // what the run said, to see why
+		showAct(t, r)
+	}
+	if err := appendResult(row(score, append(failed, skipped...))); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// showAct logs what a run did and said: what it applied, its notes, the
+// answers of parts that did not read, the role's own answer and its
+// findings.
+func showAct(t *testing.T, r *run) {
+	t.Logf("  applied: %v", r.res.Applied)
+	for _, n := range r.res.Notes {
+		t.Logf("  note: %.600s", n)
+	}
+	// A part whose answer did not read: the answers as they came,
+	// since the run folder goes with the test (#126,
+	// https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/roles/reviewer/docs/tried.md#2026-10-06--intent-and-claims-126).
+	unread, _ := filepath.Glob(filepath.Join(r.res.RunDir, "in", "parts", "*", "unanswered"))
+	for _, u := range unread {
+		name := filepath.Base(filepath.Dir(u))
+		for _, a := range []string{"unread-answer.txt", "agent-answer.txt"} {
+			if data, err := os.ReadFile(filepath.Join(r.res.RunDir, "parts", name, "out", a)); err == nil {
+				t.Logf("  %s, %s:\n%.3000s", name, a, data)
+			}
+		}
+	}
+	// The role's own answer, for an agent that loops: its closing
+	// words say what it did, or why it wrote nothing (ADR-0056).
+	if data, err := os.ReadFile(filepath.Join(r.res.RunDir, "out", "agent-answer.txt")); err == nil {
+		t.Logf("  agent-answer.txt:\n%.3000s", data)
+	}
+	for _, f := range r.res.Findings {
+		if f.Rule != "links-not-checked" {
+			t.Logf("  %s %s: %.300s", f.Rule, f.Where, f.Message)
+		}
 	}
 }
 

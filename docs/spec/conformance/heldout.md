@@ -1,5 +1,5 @@
 ---
-sources: [tests/evaluation/heldout_test.go, tests/evaluation/given_test.go, tests/evaluation/heldout/reference.yaml, tests/evaluation/eval_test.go#judgeMaterial, tests/evaluation/eval_test.go#mirrorWith, tests/evaluation/eval_test.go#heldOutClean, tests/evaluation/eval_test.go#heldOutInputs, tests/evaluation/eval_test.go#heldOutVersion, tests/evaluation/eval_test.go#worklineVersion, tests/evaluation/summary/heldout.go, tests/evaluation/fingerprint/fingerprint.go, tests/evaluation/fingerprint/apart_test.go#roundApart, tests/evaluation/summary/before.go, .github/workflows/eval-replay.yml]
+sources: [tests/evaluation/heldout_test.go, tests/evaluation/given_test.go, tests/evaluation/heldout/reference.yaml, tests/evaluation/eval_test.go#judgeMaterial, tests/evaluation/eval_test.go#mirrorWith, tests/evaluation/eval_test.go#heldOutClean, tests/evaluation/eval_test.go#notScored, tests/evaluation/eval_test.go#scoreRun, tests/evaluation/eval_test.go#heldOutInputs, tests/evaluation/eval_test.go#heldOutVersion, tests/evaluation/eval_test.go#worklineVersion, tests/evaluation/summary/heldout.go, tests/evaluation/fingerprint/fingerprint.go, tests/evaluation/fingerprint/apart_test.go#roundApart, tests/evaluation/summary/before.go, .github/workflows/eval-replay.yml]
 checked: 3283cecc2
 ---
 # Held-out set — the owner's judgements, never tuned on
@@ -346,6 +346,11 @@ WORKLINE_EVAL=claude WORKLINE_JUDGE=claude:opus go test -count=3 -timeout 240m \
   the dispatch's run id and run number; a rerun of one case sets
   `WORKLINE_EVAL_RUN` to the run it completes, with `runs` 1 (the
   workflow refuses more: its jobs would share one id).
+- A case `split` or `pending` is played and must reach its role, as
+  any other; its act is logged (what it applied, its notes, the role's
+  answer, its findings) and kept under `WORKLINE_EVAL_KEEP`, then the
+  case is skipped with the reference's `by`: no check is asked, no row
+  is written, so no score counts it. A case `out` is not played.
 - A row names the last commit changing what plays or scores it
   (`heldOutVersion`: `heldOutInputs`, below), whose tree holds what
   played as `HEAD`'s does; not the last commit changing what is

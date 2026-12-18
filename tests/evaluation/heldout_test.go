@@ -944,6 +944,43 @@ func TestHeldOut(t *testing.T) {
 	evaluate(t, "heldout/*/*.yaml")
 }
 
+// TestHeldOutNotScored: given a held-out case played, when its
+// reference is pending or split, then it is skipped with the owner's
+// reason, its checks not asked, and no row reaches results.tsv; when it
+// is send-back or accept, its row is written. With no agent.
+func TestHeldOutNotScored(t *testing.T) {
+	results := filepath.Join(t.TempDir(), "results.tsv")
+	if err := os.WriteFile(results, nil, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("WORKLINE_EVAL_RESULTS", results)
+	t.Setenv("WORKLINE_EVAL_KEEP", "")
+	if why := notScored(reference{Verdict: "out", By: "the owner"}); why != "" {
+		t.Errorf("out: %q, want \"\": a case out is never played", why)
+	}
+	for _, v := range []string{"pending", "split", "send-back", "accept"} {
+		c := &caseFile{Case: "product-owner/wl-1-stub", Grade: []map[string]any{{"status": "ok"}}}
+		r := &run{res: result{Status: "ok", Applied: []string{"comment"}, RunDir: t.TempDir()}}
+		why := notScored(reference{Verdict: v, By: "the owner, 2026-12-18: a stub"})
+		var played *testing.T
+		t.Run(v, func(t *testing.T) {
+			played = t
+			scoreRun(t, c, r, why, func(score string, failed []string) string { return v + "\t" + score })
+		})
+		data, err := os.ReadFile(results)
+		if err != nil {
+			t.Fatal(err)
+		}
+		row := slices.ContainsFunc(strings.Split(string(data), "\n"), func(l string) bool { return strings.HasPrefix(l, v+"\t") })
+		if scored := v == "send-back" || v == "accept"; row != scored || played.Skipped() == scored {
+			t.Errorf("%s: row written %v, skipped %v; want a row %v", v, row, played.Skipped(), scored)
+		}
+		if !strings.Contains(why, "the owner, 2026-12-18") && (v == "pending" || v == "split") {
+			t.Errorf("%s: %q does not give the owner's reason", v, why)
+		}
+	}
+}
+
 // TestHeldOutScorer asks the judge each case's questions on what the role
 // really produced, and says where it agrees with the owner: a case is
 // sent back when a question is answered no. WORKLINE_JUDGE names the
