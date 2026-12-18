@@ -1,11 +1,11 @@
-case: routing/state-accepted-seen-stays-acted
+case: routing/state-accepted-seen-not-due-again
 about: >
   The line's record keeps the labels a step ran on, as its run left
   them (ADR-0063, §3): the same workline:accepted and size tier again,
   the same body and state, run nothing. A label put on before the last
   run, in a record from before the line kept the labels, was seen too;
   a size tier in such a record was seen, put on during that run as it
-  often is.
+  often is. Nothing due, each waits on its reporter, said.
 given:
   repo: tested
   config:
