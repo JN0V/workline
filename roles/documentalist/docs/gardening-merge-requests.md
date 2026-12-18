@@ -41,11 +41,9 @@ there, not committed
   longer as judged.
 - **Not for a doc read in parts that night**: its sources too large to go
   whole, its record says only what changed was read; it is
-  [read in parts](parts.md) instead
-  ([#462](https://github.com/JN0V/workline/issues/462)).
+  [read in parts](parts.md) instead.
 - **The cost**: one listing of the merge requests merged since the oldest
-  such commit, and one read of the comments of each one a doc points to
-  ([ADR-0010, amended](../../../docs/adr/0010-docs-judged-on-the-merge-request-and-by-gardening.md#amendment-2026-10-17-the-commit-a-merge-request-became-stands-for-its-record)).
+  such commit, and one read of the comments of each one a doc points to.
 - **Never a pass by guess**: a listing or a comment unread is said
   (`record-unread`), and the docs are judged again; so is a comment
   carrying its marker that workline's own account did not write
@@ -59,21 +57,18 @@ Run with `--open-merge-request` (the CI templates' scheduled jobs):
   `workline/documentalist/<task>`, with a merge request titled after the
   task, short enough for a squash's ` (#N)`
   ([the squash title](../../committer/README.md#the-squash-title)); running the
-  task again updates it
-  ([ADR-0006](../../../docs/adr/0006-gardening-opens-one-merge-request-per-task.md));
+  task again updates it;
 - while `max-open-merge-requests` of them wait for review, gardening
   proposes nothing (`gardening-paused`), and what it finds is still
   reported;
 - a doc another open merge request changes is left to it until it is
   merged or closed;
-- while a task's own merge request waits, the docs it would judge wait too
-  ([ADR-0013](../../../docs/adr/0013-what-was-judged-is-not-asked-again.md)):
+- while a task's own merge request waits, the docs it would judge wait too:
   the docs judged whole, while `suspect` or `stale` waits;
 - a doc judged in parts waits while any of these merge requests changes
   it — its fix, or only the record of when it was judged —; the next doc
   goes, each run's on a merge request of its own, `fix-<its first doc>`
-  (a short hash added when another doc's has that name)
-  ([ADR-0013, amended 2026-10-14](../../../docs/adr/0013-what-was-judged-is-not-asked-again.md#amendment-2026-10-14-a-doc-waits-while-a-merge-request-holds-it));
+  (a short hash added when another doc's has that name);
 - a doc to split, a repeated passage wait
   while their own merge request does; the next one goes;
 - `records` is proposed again only for a doc it does not hold yet: then
@@ -81,10 +76,7 @@ Run with `--open-merge-request` (the CI templates' scheduled jobs):
 - a task proposed by an earlier round of the same run counts as waiting: a
   CI night judged with `--no-apply` that proposes the docs judged whole
   goes round again, and the docs put off to parts are judged the same
-  night
-  ([ADR-0013, amended](../../../docs/adr/0013-what-was-judged-is-not-asked-again.md#amendment-2026-10-02)).
-  Workline's first nightly had put thirteen off "to a later round" a CI
-  run never had;
+  night;
 - the merge request lists each doc it judged with what became of it: fixed
   and in how many places, still true, or nothing found wrong; `checked`
   moved or `judged` recorded; the code examples a fix wrote, unverified
@@ -96,7 +88,6 @@ Run with `--open-merge-request` (the CI templates' scheduled jobs):
 
 Each night, after applying what it proposed, gardening tends the merge
 requests it opened before (`workline follow --gardening`,
-[ADR-0034, amended](../../../docs/adr/0034-the-release-fix-follows-its-base.md#amendment-2026-10-12-gardenings-merge-requests-follow-too-or-are-closed);
 [the command](../../../docs/commands-follow.md)).
 One the base moved under is:
 

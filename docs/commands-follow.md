@@ -18,8 +18,7 @@ Run when the default branch moves (CI's `follow` job), with no agent.
 - **`--gardening`**, run by gardening's applying job: each merge
   request of a role (`workline/<role>/<task>`) whose base moved under it
   is tended
-  ([ADR-0034, amended](adr/0034-the-release-fix-follows-its-base.md#amendment-2026-10-12-gardenings-merge-requests-follow-too-or-are-closed);
-  [more](../roles/documentalist/docs/gardening-merge-requests.md#when-the-base-moves)):
+  ([more](../roles/documentalist/docs/gardening-merge-requests.md#when-the-base-moves)):
   - rebuilt on the base's new tip and force-pushed, the merge request
     kept (`rebuilt`); one on the tip already is left alone; the
     tester's Drafts, 5 a run at most, the oldest first;
@@ -40,8 +39,7 @@ Run when the default branch moves (CI's `follow` job), with no agent.
     person's that merges again; a comment not written is a warning
     (`not-said`), the run going on.
 - **People's pull requests** are never written to: a conflict with the
-  base, on a doc's `checked` too, is their author's
-  ([ADR-0051](adr/0051-a-check-sits-where-its-catch-is-worth-its-cost.md#cut-3-no-docs-obligation-per-pr)).
+  base, on a doc's `checked` too, is their author's.
 - **The [merge policy](engine/merge-policy.md)**, with `merge:`: auto-merge on
   for each merge request a person accepted, each merging once its own
   head is green.
