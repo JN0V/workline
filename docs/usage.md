@@ -207,9 +207,12 @@ Its quota spent, a timeout, its login refused: the run ends
   annotation naming the cause in the agent's words
   (`API Error: 401 Invalid bearer token`); nothing is written on the
   issue. The forge's notice of a failed run tells you.
-- **Its next try**: the issue's run is not started again within the
-  hour; the next hour's reconcile tries it once. A token set right
-  resumes the line with nothing else to do.
+- **Its next try**: the next reconcile, hourly, starts one run only,
+  the issue waiting longest; the others are said waiting. A token set
+  right resumes the line with nothing else to do: that run passes, and
+  the reconcile after it starts them all.
+- **An issue whose run failed**, whatever the cause, is not started
+  again before the next reconcile.
 
 ## Exit codes
 

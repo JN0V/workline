@@ -155,7 +155,7 @@ routing:
   and the hourly reconciler runs the issue after it
   ([troubleshooting](../../../docs/troubleshooting-limits.md#a-call-tried-again)).
 - **The agent out of reach**: the job fails, its annotation naming why;
-  the issue's run is not started again within the hour
+  the next reconcile starts one run only, the agent's try
   ([an agent out of reach](../../../docs/usage.md#an-agent-out-of-reach)).
 
 Cases: `developer/routing-schedule-runs-developer`,
