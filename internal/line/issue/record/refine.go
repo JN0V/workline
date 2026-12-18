@@ -94,18 +94,9 @@ func HasDraft(body string, st *State) bool {
 }
 
 // ScenariosNoneSilent says an issue's Validation is prose, no scenario
-// the tester reads (#1019). It opened the word an older engine left on an
-// issue it held in refine for it; no ready is held on it now: the
-// product owner or the tester rewrites it, the spec reviewer reads the
-// rewrite.
+// the tester reads (#1019); no ready is held on it: the product owner or
+// the tester rewrites it, the spec reviewer reads the rewrite.
 var ScenariosNoneSilent = "its " + worktext.Name(worktext.Validation) + " names no scenario the tester reads"
-
-// HeldForScenarios says whether the product owner's word on an issue,
-// written by an older engine, is that it held it for its Validation's
-// scenarios: cleared at its next write, never read as a hold.
-func HeldForScenarios(silent string) bool {
-	return strings.HasPrefix(silent, ScenariosNoneSilent)
-}
 
 // ScenariosUnread says whether an issue's Validation names no scenario the
 // tester reads — prose (#1019); Given / When / Then with no name is read,

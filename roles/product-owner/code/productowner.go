@@ -214,9 +214,9 @@ func Pre(runDir, repo string) int {
 		return fail(err)
 	}
 	next := acts.NextMilestone(repo, milestones) // where an issue that slipped goes
-	var capped []int                             // an act proposed only for the cap, or recorded without its act: read again
+	var capped []int                             // an act proposed only for the cap: read again
 	for _, q := range ledger.Record.Proposed {
-		if (q.Capped || q.Undrafted()) && q.Issue > 0 {
+		if q.Capped && q.Issue > 0 {
 			capped = append(capped, q.Issue)
 		}
 	}
@@ -1541,7 +1541,7 @@ func writeIssue(b *strings.Builder, role string, rounds int, is forge.Issue, st 
 		fmt.Fprintf(b, "Waits on: %s — ordered after the open ones; a depend only adds what is missing; an undepend only takes off a link set by the role\n", strings.Join(said, ", "))
 	}
 	fmt.Fprintf(b, "Sections: %s\n", sections(is, st))
-	if st.Silent != "" && !strings.HasPrefix(st.Silent, record.NoTestSilent) && !record.HeldForScenarios(st.Silent) {
+	if st.Silent != "" && !strings.HasPrefix(st.Silent, record.NoTestSilent) {
 		// Read before and left unrefined (#951): refined now, from its
 		// text and the code given, or asked — never left so again.
 		fmt.Fprintf(b, "Left unrefined when last read: %s. Read it as it is now: refine it from its text and the code — or the repository's folders —, propose a correction, or ask its reporter what only they can say. Nothing to add is an answer too: say why in a `note`, which is posted on the issue for its reporter.\n", strings.TrimSuffix(st.Silent, "."))

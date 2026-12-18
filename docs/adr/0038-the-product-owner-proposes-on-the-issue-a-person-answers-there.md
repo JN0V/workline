@@ -502,4 +502,7 @@ evidence), it is gone
   product owner` is read as any other, its record not moved, the issue
   not closed by the role; the state's `plain` and a kept proposal's
   `description`, written before v0.42.0: a state holding one does not
-  read, said each run (`state-broken`) until a person mends its comment.
+  read, said each run (`state-broken`) until a person mends its comment;
+  an older engine's hold for scenarios, cleared; a proposal recorded
+  without its act, read again; an `undone: ready` kept for a move of
+  the line, taken off: one left counts as a person's undo.

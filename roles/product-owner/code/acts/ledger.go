@@ -246,9 +246,6 @@ func ReadLedger(f forge.Backlog, role string, open []forge.Issue, scope []int) (
 			l.Aside[is.ID] = true
 			l.Signs = append(l.Signs, fmt.Sprintf("#%d set aside", is.ID))
 		}
-		if err := pruneMoves(f, is, st); err != nil {
-			return nil, err
-		}
 		l.add(is.ID, st)
 		if record.Accepted(is) && (len(st.Proposed) > 0 || st.Label != "") {
 			l.Signs = append(l.Signs, fmt.Sprintf("#%d accepted", is.ID))
@@ -278,29 +275,6 @@ func ReadLedger(f forge.Backlog, role string, open []forge.Issue, scope []int) (
 	slices.Sort(l.Signs)
 	l.Signs = slices.Compact(l.Signs)
 	return l, nil
-}
-
-// pruneMoves takes off an issue's state the ready undo an earlier engine
-// kept for a move of the line — workline's own account took the label
-// off (MovedBack) —, the last one: no act a person undid, never counted
-// again; the state is written so at the role's next write.
-func pruneMoves(f forge.Backlog, is forge.Issue, st *record.State) error {
-	if record.Readied(is) || !slices.ContainsFunc(st.Undone, func(u record.Undo) bool { return u.Act == "ready" }) {
-		return nil
-	}
-	engine, err := MovedBack(f, is)
-	if err != nil || !engine {
-		return err
-	}
-	// The last one alone: kept for that move; a person's undo before it
-	// stands.
-	for i := len(st.Undone) - 1; i >= 0; i-- {
-		if st.Undone[i].Act == "ready" {
-			st.Undone = slices.Delete(st.Undone, i, i+1)
-			break
-		}
-	}
-	return nil
 }
 
 // setAside says whether a person took the role's label off an issue since
@@ -474,9 +448,8 @@ func (p *Plan) Persist(f forge.Forge, role string) error {
 			st.Silent = why
 		} else if waits := strings.HasPrefix(st.Silent, record.NoTestSilent) && record.NoTestStands(*is, comments, role); is.Closed || p.decidedOn(id) || p.Answers[id] != nil ||
 			// Left for a person after "no test possible": said until it
-			// is answered (#815). A hold for scenarios no test could
-			// name, of an older engine, is no more.
-			len(record.MissingSections(*is, st)) == 0 && !waits || record.HeldForScenarios(st.Silent) {
+			// is answered (#815).
+			len(record.MissingSections(*is, st)) == 0 && !waits {
 			// Acted on, answered, or complete since: nothing left unsaid.
 			st.Silent = ""
 		}

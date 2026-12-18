@@ -822,7 +822,7 @@ func (p *Plan) keepProposed() {
 			settled = true // a person's yes, done or said why not
 		case record.Accepted(p.issues[q.Issue]):
 			settled = true // a yes to the issue: its proposals are done, or left
-		case (q.Capped || q.Undrafted()) && slices.Contains(p.read, q.Issue):
+		case q.Capped && slices.Contains(p.read, q.Issue):
 			settled = true // read again: the agent decided it anew, or not at all
 		}
 		if !settled && !decided[key] {

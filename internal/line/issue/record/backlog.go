@@ -317,8 +317,6 @@ func (s State) Say() string {
 		lines = append(lines, strings.TrimSpace(Said("The product owner", "leaves this issue in refine, for a person", s.Silent,
 			"a person of the project names its proof in a comment, `proof: <kind> — why`, or edits its "+worktext.Name(worktext.Validation)+
 				" so a test checks it; it does not go to its tests again as it stands")))
-	case HeldForScenarios(s.Silent):
-		// An older engine's hold, no more: nothing said.
 	case s.Silent != "":
 		lines = append(lines, strings.TrimSpace(Said("The product owner", "read this issue and did not refine it", s.Silent,
 			"it waits on its reporter: complete it, or answer in a comment, and the product owner reads it again")))
