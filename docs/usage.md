@@ -200,7 +200,9 @@ Its quota spent, a timeout, its login refused: the run ends
 
 - **Its login refused** (a 401: the token is wrong or expired): the
   run asks the agent nothing more, whatever it had left to do, and
-  ends `blocked-external` even where the rules alone would pass.
+  ends `blocked-external` even where the rules alone would pass. At
+  your commit, the hook still goes on where the rules pass, the
+  refusal said.
 - **In the develop workflow on GitHub**, the job fails, its error
   annotation naming the cause in the agent's words
   (`API Error: 401 Invalid bearer token`); nothing is written on the
