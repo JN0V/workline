@@ -512,14 +512,18 @@ func run(o Options, res *Result) error {
 	// (`on-block`): the reviewer's comment, its record in it (#226). The
 	// run still blocks. A proposal pre made itself marked `on-block: true`
 	// tells why too: a refusal written on its issue (docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md, decision 1);
-	// so does what post left in out/on-block.yaml, blocking.
+	// so does what post left in out/on-block.yaml, blocking. A post that
+	// ends blocked-external tells why the same way, its role's `on-block`
+	// alone: the reviewer's comment that the change was not reviewed, which
+	// nothing runs again on the same head (#2927).
 	fallback, _ := intent.Read(filepath.Join(runDir, "in", "fallback.yaml"))
 	tells := func(i intent.Intention) bool {
 		m, _ := i.Value.(map[string]any)
 		b, _ := m["on-block"].(bool)
 		return b && isFallbackOf(i, fallback)
 	}
-	onBlock := res.Status == verdict.Block && (len(r.OnBlock) > 0 || len(said) > 0 || slices.ContainsFunc(intents, tells))
+	onBlock := res.Status == verdict.Block && (len(r.OnBlock) > 0 || len(said) > 0 || slices.ContainsFunc(intents, tells)) ||
+		res.Status == verdict.BlockedExternal && len(r.OnBlock) > 0
 	if onBlock {
 		intents = slices.DeleteFunc(intents, func(i intent.Intention) bool { return !slices.Contains(r.OnBlock, i.Kind) && !tells(i) })
 		intents = append(intents, said...)

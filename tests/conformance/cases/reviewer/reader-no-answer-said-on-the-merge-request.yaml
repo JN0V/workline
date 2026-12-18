@@ -1,0 +1,16 @@
+case: reviewer/reader-no-answer-said-on-the-merge-request
+about: "On a merge request, the one reader gives no answer: the run ends blocked-external, the head held, and its summary comment says the change was not reviewed and what comes next, no commit of it recorded as read (#2927)."
+given:
+  repo: reviewed
+  setup: ["sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'fix: average over the count'"]
+  forge:
+    issues: []
+    merge-requests: [{id: 5, labels: [], comments: []}]
+run: {role: reviewer, event: merge-request, input: {range: main..HEAD}, target: {merge-request: 5}, ai: "fake:reader-refuses"}
+expect:
+  status: blocked-external
+  agent-calls: 1
+  summary: "the change is not reviewed"
+  forge:
+    merge-requests:
+      - {id: 5, comments: 1, comment-contains: ["the reader gave no answer: refused, in none of its forms", "the change is not reviewed", "the next push, or the review's check re-run on this head, asks it again", "<!-- workline:record reviewed= runs="]}

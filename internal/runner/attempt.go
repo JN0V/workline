@@ -230,9 +230,11 @@ func attempt(r *role.Role, o Options, ag agent.Agent, hasTask bool, tier, runDir
 	// leave post moving its issue all the same: the tester's "no test
 	// possible", its label and comment, are applied (#1194).
 	// The verifier asked (verify), post may have changed the proposals
-	// with its verdict: a pass or a block, what it left is applied.
+	// with its verdict: a pass or a block, what it left is applied. So
+	// does a role's post that ends blocked-external, what it left telling
+	// why (on-block).
 	_, verified := os.Stat(filepath.Join(runDir, "out", "shadow", "out"))
-	if v.Status == verdict.Pass || verified == nil && a.intents != nil {
+	if v.Status == verdict.Pass || verified == nil && a.intents != nil || v.Status == verdict.BlockedExternal && len(r.OnBlock) > 0 {
 		if a.intents, err = narrowedByPost(r, o, runDir, line, settings); err != nil {
 			return nil, err
 		}

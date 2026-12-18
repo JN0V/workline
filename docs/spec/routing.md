@@ -767,7 +767,10 @@ whose result moves the issue to the next. The table is the routing's
   (`no-test-unsettled`): never left in refine with nothing due.
 - **Not for an outside failure**: a step that ended
   `blocked-external`, its agent out of reach, keeps no record: the next
-  event or reconciler runs it again.
+  event or reconciler runs it again. A pull request's head is not run
+  again on its own: the next push, or its check re-run, runs it; the
+  reviewer's comment says so
+  ([#2927](https://github.com/JN0V/workline/issues/2927)).
 - **Each run's fresh tokens are counted**
   ([ADR-0064, step 2](../adr/0064-size-is-a-target-not-a-wall.md#1-normal-size-is-measured-per-project)):
   the record keeps, by role, the fresh tokens of each run its steps made

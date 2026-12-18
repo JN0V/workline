@@ -186,9 +186,10 @@ acts: [note]                    # the kinds of act it applies; another is refuse
 part-intentions: [claim]        # what a part of a question answers with (In parts);
                                 # claims when unset; a reviewer's lens, findings;
                                 # the inspector, triages
-on-block: []                    # the kinds a run still applies when post blocks:
-                                # what only says why, every proposal of them, on
-                                # any run (step 5, Apply); none by default
+on-block: []                    # the kinds a run still applies when post blocks,
+                                # or ends blocked-external: what only says why, every
+                                # proposal of them, on any run (step 5, Apply); none
+                                # by default
 on-moved-on: []                 # what a merge request's run still applies once its
                                 # branch moved on from the head judged: what only says
                                 # what that head held (the reviewer's review, the
@@ -609,7 +610,11 @@ token), **apply** (trusted, no AI key).
    proposal of those kinds is applied, the agent's or the role's own, on
    any event. The reviewer's (`comment`, `issue`): its summary comment,
    the record in it, its issues
-   ([#226](https://github.com/JN0V/workline/issues/226)). The
+   ([#226](https://github.com/JN0V/workline/issues/226)). A `post`
+   that ends `blocked-external` applies them the same way, and only
+   them: the reviewer's comment that the change was not reviewed, which
+   nothing runs again on the same head
+   ([#2927](https://github.com/JN0V/workline/issues/2927)). The
    documentalist's (`comment`): each of its comments, as the docs to check on a merge request run without an agent, when a
    derived block's command fails or it cannot tell whether a source
    changed. The run still blocks; judged with `--no-apply`, they wait in
