@@ -8,6 +8,8 @@ sources:
   - cmd/workline/main.go#runRole
   - cmd/workline/main.go#exitFor
   - internal/runner/agent/agent.go#ErrUnavailable
+  - internal/runner/agent/agent.go#Refused
+  - defaults/ci/github/workline-develop.yml#jobs.reconcile
   - internal/runner/agent/claude.go#claude
   - internal/runner/agent/claude.go#claudeTier
   - internal/runner/agent/claude.go#claudeEffort
@@ -18,7 +20,7 @@ sources:
   - internal/runner/agent/command.go#command.Propose
   - internal/forge/forge.go#Open
   - roles/auditor/code/sample.go#Options
-checked: e81df7b34
+checked: bf0254ca8
 verified: agent:claude-code
 ---
 # Using workline
@@ -190,6 +192,31 @@ A script of your own, or Claude Code run this way:
 --ai 'cmd:~/bin/my-agent'
 --ai 'cmd:echo "model: haiku" > "$WORKLINE_CALL"; claude -p --model haiku --tools ""'
 ```
+
+## An agent out of reach
+
+Its quota spent, a timeout, its login refused: the run ends
+`blocked-external`, exit 3.
+
+- **Its login refused** (a 401: the token is wrong or expired): the
+  run asks the agent nothing more, whatever it had left to do, and
+  ends `blocked-external` even where the rules alone would pass. At
+  your commit, the hook still goes on where the rules pass, the
+  refusal said.
+- **In the develop workflow on GitHub**, the job fails at its step
+  `The agent out of reach`, its error annotation naming the cause in the agent's words
+  (`API Error: 401 Invalid bearer token`); nothing is written on the
+  issue. The forge's notice of a failed run tells you.
+- **Its next try**: the next reconcile, hourly, starts one run only,
+  one that asks the agent: a review round due first, else the first
+  issue due whose step does. The others are said waiting in its
+  summary, the tester's answers and the issues whose run asks no agent
+  included: such a run starts the issue's next step at once, which
+  may ask the agent. A token set right resumes the line with nothing
+  else to do: that run passes, and the reconcile after it starts them
+  all.
+- **An issue whose run failed** between two reconciles, whatever the
+  cause, is skipped by the next one; the one after starts it.
 
 ## Exit codes
 

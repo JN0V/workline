@@ -84,6 +84,7 @@ jobs:
     env: {HAS_CLAUDE: "${{ secrets.CLAUDE_CODE_OAUTH_TOKEN != '' }}"}
     outputs:
       proposed: ${{ steps.line.outputs.proposed }}
+      status: ${{ steps.line.outputs.status }}
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 0, persist-credentials: false}   # no token left in .git/config for the agent (ADR-0056)
@@ -181,12 +182,23 @@ jobs:
         if: steps.line.outputs.proposed == 'true'
         with: {name: workline-runs, path: "line.json\n.workline-runs", include-hidden-files: true, retention-days: 1}
 
+      # The agent out of reach (a 401: its token), in a step of its own:
+      # its name is what the reconcile reads to try the agent once a beat,
+      # not once an issue. The agent's words, as an error annotation.
+      - name: The agent out of reach
+        if: steps.line.outputs.status == '3'
+        run: |
+          msg=$(jq -r '[.findings[]? | select(.rule == "agent-unavailable") | .message][0] // empty' line.json 2>/dev/null | head -c 2000 | sed ':a;N;$!ba;s/%/%25/g;s/\r/%0D/g;s/\n/%0A/g')
+          [ -n "$msg" ] || exit 0   # the forge out of reach: the verdict says it
+          echo "::error title=workline::$msg"
+          exit 3
       - name: Verdict
         run: |
           status=${{ steps.line.outputs.status || 0 }}   # 0: not due, the line not run
-          if [ "$status" = 3 ]; then
-            echo "::warning title=workline::the agent could not be reached; the issue waits for the next run"
-            exit 0
+          if [ "${status:-0}" != 0 ]; then
+            # The reason in the log: the summary, as an error annotation.
+            msg=$(jq -r '.summary // empty' line.json 2>/dev/null | head -c 2000 | sed ':a;N;$!ba;s/%/%25/g;s/\r/%0D/g;s/\n/%0A/g')
+            echo "::error title=workline::${msg:-the run ended with status $status, see its result file}"
           fi
           exit "$status"
       # What this job's agent calls spent, a line a run: role, target,
@@ -247,6 +259,8 @@ jobs:
       # that step is due; its run then starts by workflow_dispatch, which
       # the job's own token may start.
       - id: next
+        # The agent out of reach: the issue waits for the next reconcile's try.
+        if: needs.propose.outputs.status != '3'
         env:
           GH_TOKEN: ${{ github.token }}
           ISSUE: ${{ github.event.issue.number || inputs.issue }}
@@ -327,16 +341,19 @@ jobs:
           WORKLINE_APP: ${{ needs.identity.outputs.app }}   # the App whose statuses keep the verdicts read back
         run: |
           wf=$(basename "${GITHUB_WORKFLOW_REF%%@*}")
-          # When the last reconcile ended, said when late: the last of the
-          # reconciler's runs that succeeded, this one still running; read
-          # on past a page of the issues' own runs, newest first.
-          LAST=
+          # When the last reconcile ended, said when late, and when it
+          # started (SINCE): the last of the reconciler's runs that
+          # succeeded, this one still running; read on past a page of the
+          # issues' own runs, newest first.
+          LAST= SINCE=
           for page in 1 2 3 4 5; do
             got=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$wf/runs?event=workflow_dispatch&branch=$GITHUB_REF_NAME&per_page=100&page=$page" \
               --jq '(.workflow_runs | length), ([.workflow_runs[] | select(.display_title == "workline develop reconcile") |
-                select(.conclusion == "success") | .updated_at] | max // empty)') || break
-            LAST=$(printf '%s\n' "$got" | sed -n 2p)
-            [ -z "$LAST" ] && [ "$(printf '%s\n' "$got" | sed -n 1p)" = 100 ] || break
+                select(.conclusion == "success")] | max_by(.updated_at) | select(.) |
+                "\(.updated_at) \(.run_started_at // .created_at // .updated_at)")') || break
+            at=$(printf '%s\n' "$got" | sed -n 2p)
+            [ -z "$at" ] || { LAST=${at%% *}; SINCE=${at#* }; }
+            [ -z "$at" ] && [ "$(printf '%s\n' "$got" | sed -n 1p)" = 100 ] || break
           done
           workline route reconcile --ai none --forge github --open-merge-request --input reconcile=list ${LAST:+--input "last=$LAST"} \
             --summary workline-summary.md --json > due.json
@@ -346,25 +363,69 @@ jobs:
           busy=$(for s in queued in_progress pending waiting; do
             gh run list --workflow "$wf" --status "$s" --limit 100 --json displayTitle --jq '.[].displayTitle'
           done) || busy=
-          for n in $(jq -r '(.due // [])[]' due.json); do
-            if printf '%s\n' "$busy" | grep -qxF "workline develop #$n"; then
-              echo "#$n: a run of it is queued or running" >> "$GITHUB_STEP_SUMMARY"; continue
+          # The issues' and rounds' runs that failed since the last
+          # reconcile started, every page read. One that failed on the
+          # agent out of reach (its step of that name) holds the line to
+          # one run this beat, the agent's try, the one waiting longest:
+          # the agent is the repository's, so is its token. An issue whose
+          # run failed after the last reconcile ended, not that
+          # reconcile's own try, waits for the next one.
+          failed= out= late= tried=
+          if [ -n "$SINCE" ]; then
+            failed=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$wf/runs?status=failure&created=%3E%3D$SINCE&per_page=100" --paginate \
+              --jq '.workflow_runs[] | select(.display_title | test("^workline develop (#|round !)[0-9]+$")) | "\(.id) \(.created_at) \(.display_title)"') || failed=
+            while read -r id at title; do
+              [ -n "$id" ] || continue
+              if [[ "$at" > "$LAST" ]]; then late+="$title"$'\n'; fi
+              if [ -z "$out" ] && [ -n "$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/jobs?per_page=100" --paginate \
+                --jq '.jobs[].steps[]? | select(.name == "The agent out of reach" and .conclusion == "failure") | .name')" ]; then
+                out=$id
+              fi
+            done <<< "$failed"
+          fi
+          # start NAME ASKS ARGS...: starts a run. With the agent out of
+          # reach, the beat's try alone: a run that asks the agent (ASKS
+          # yes), the first due; the others wait, a run that asks none
+          # too: its apply starts the issue's next step at once, which may.
+          start() {
+            if [ -n "$out" ] && [ -n "$tried" ]; then
+              echo "$1: waits, the agent out of reach (run $out); this beat's try is $tried" >> "$GITHUB_STEP_SUMMARY"; return
             fi
-            gh workflow run "$wf" --ref "$GITHUB_REF_NAME" -f issue="$n" ||
-              echo "::warning title=workline::#$n's run not started: the next hour starts it"
-          done
-          # A review round an event missed, on the developer's pull request.
+            if [ -n "$out" ] && [ "$2" != yes ]; then
+              echo "$1: waits, the agent out of reach (run $out); its run asks no agent, so is not this beat's try" >> "$GITHUB_STEP_SUMMARY"; return
+            fi
+            if gh workflow run "$wf" --ref "$GITHUB_REF_NAME" "${@:3}"; then tried=$1
+            else echo "::warning title=workline::$1's run not started: the next hour starts it"; fi
+          }
+          # A review round an event missed, on the developer's pull
+          # request: first, as the engine counts them, work under way
+          # before new work.
           for n in $(jq -r '(.reviews // [])[].id' due.json); do
             if printf '%s\n' "$busy" | grep -qxF "workline develop round !$n"; then
               echo "!$n: a round of it is queued or running" >> "$GITHUB_STEP_SUMMARY"; continue
             fi
-            gh workflow run "$wf" --ref "$GITHUB_REF_NAME" -f pull-request="$n" ||
-              echo "::warning title=workline::!$n's round not started: the next hour starts it"
+            start "!$n" yes -f pull-request="$n"
+          done
+          # The issues due, in the engine's order.
+          noagent=$(jq -r '(.["no-agent"] // [])[]' due.json)
+          for n in $(jq -r '(.due // [])[]' due.json); do
+            if printf '%s\n' "$busy" | grep -qxF "workline develop #$n"; then
+              echo "#$n: a run of it is queued or running" >> "$GITHUB_STEP_SUMMARY"; continue
+            fi
+            if printf '%s' "$late" | grep -qxF "workline develop #$n"; then
+              echo "#$n: a run of it failed since the last reconcile: the next one starts it" >> "$GITHUB_STEP_SUMMARY"; continue
+            fi
+            asks=yes
+            if printf '%s\n' "$noagent" | grep -qxF "$n"; then asks=no; fi
+            start "#$n" "$asks" -f issue="$n"
           done
           # The tester's answer on each Draft an objection waits on, that
           # no comment wakes again: a run that answered one, or stopped
           # first (#1701).
           for b in $(jq -r '(.answers // [])[].branch' due.json); do
+            if [ -n "$out" ]; then
+              echo "$b: its answer waits, the agent out of reach (run $out)" >> "$GITHUB_STEP_SUMMARY"; continue
+            fi
             gh workflow run workline-answer.yml --ref "$GITHUB_REF_NAME" -f branch="$b" ||
               echo "::warning title=workline::the answer on $b not started: the next reconcile starts it"
           done
@@ -501,12 +562,22 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: steps.round.outputs.run != ''
         with: {name: workline-round, path: ".workline-runs", include-hidden-files: true, retention-days: 1}
+      # The agent out of reach, as in the propose job: the reconcile
+      # reads this step's name.
+      - name: The agent out of reach
+        if: steps.round.outputs.status == '3'
+        run: |
+          msg=$(jq -r '[.findings[]? | select(.rule == "agent-unavailable") | .message][0] // empty' round.json 2>/dev/null | head -c 2000 | sed ':a;N;$!ba;s/%/%25/g;s/\r/%0D/g;s/\n/%0A/g')
+          [ -n "$msg" ] || exit 0   # the forge out of reach: the verdict says it
+          echo "::error title=workline::$msg"
+          exit 3
       - name: Verdict
         env: {STATUS: "${{ steps.round.outputs.status }}"}
         run: |
-          if [ "$STATUS" = 3 ]; then
-            echo "::warning title=workline::the agent could not be reached: no round run nor counted; the next verdict, or a comment on the pull request, asks the findings again"
-            exit 0
+          if [ "${STATUS:-0}" != 0 ]; then
+            # The reason in the log: the summary, as an error annotation.
+            msg=$(jq -r '.summary // empty' round.json 2>/dev/null | head -c 2000 | sed ':a;N;$!ba;s/%/%25/g;s/\r/%0D/g;s/\n/%0A/g')
+            echo "::error title=workline::${msg:-the run ended with status $STATUS, see its result file}"
           fi
           exit "${STATUS:-0}"
       # What this job's agent calls spent, a line a run: role, target,

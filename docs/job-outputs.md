@@ -27,7 +27,8 @@ Part of [jobs' needs and outputs](triggers-outputs.md).
   agent call with its model and tokens, and for a line its steps, their
   seconds, its moment and the runs `pending` for `apply`; on the line of
   states, the moves left to `apply` (`states`), and with `--input
-  reconcile=list` the issues due (`due`) and review rounds (`reviews`).
+  reconcile=list` the issues due (`due`), those of them whose run asks
+  no agent (`no-agent`), and review rounds (`reviews`).
 - **Reports**: `--sarif <file>` (GitHub code scanning), `--code-quality
   <file>` (GitLab: `artifacts: reports: codequality`, shown on the merge
   request, every tier). The paths are yours to choose.

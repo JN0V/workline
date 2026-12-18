@@ -76,7 +76,9 @@ step 6).
     tool, one turn a call at most: a claude at its limit reports the
     turn of its refusal), and changed and said nothing: no round counted, one line said on the pull
     request, edited each time; the next run asks the findings again
-    (`round-not-run`).
+    (`round-not-run`). Its login refused (a 401), the round ends
+    `blocked-external` instead, nothing said: the job fails, naming it
+    ([an agent out of reach](../../../docs/usage.md#an-agent-out-of-reach)).
 - **Its record**: one comment on the pull request says each round, what
   was asked and how it ended; its hidden line, for the next run and
   the [auditor](../../auditor/README.md), holds each round's turns,

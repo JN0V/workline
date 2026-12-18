@@ -394,8 +394,12 @@ func run(o Options, res *Result) error {
 		}
 		unasked = taskErr == nil && (!a.askedAgent || a.external || a.unread != "")
 		intents, v, said = a.intents, a.verdict, a.said
-		if a.external && v.Status != verdict.Pass {
+		// Its login refused, the agent is out of reach for every run
+		// after it: a pass on the rules alone would hide it. Said so, a
+		// caller that goes on on the rules alone (a person's commit) can.
+		if a.external && (v.Status != verdict.Pass || agent.Refused() != nil) {
 			res.Status, res.Summary = verdict.BlockedExternal, v.Summary
+			res.LoginRefused = v.Status == verdict.Pass
 			res.Findings = append(res.Findings, v.Findings...)
 			return nil
 		}

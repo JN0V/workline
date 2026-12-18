@@ -48,7 +48,10 @@ type Result struct {
 	// NoVerdict: the run ended with no verdict read from its post
 	// (ErrNoVerdict): nothing it did was applied, its work lost (#953).
 	NoVerdict bool `json:"no-verdict,omitempty"`
-	maxTokens int  // the role's ai-max-tokens: what the run may spend; 0, no cap
+	// LoginRefused: the run passed on its rules alone and is
+	// blocked-external only because its agent's login was refused.
+	LoginRefused bool `json:"login-refused,omitempty"`
+	maxTokens    int  // the role's ai-max-tokens: what the run may spend; 0, no cap
 	// maxSeconds is the role's ai-max-seconds: how long the run may wait on
 	// its agents, their calls' time added up, never what runs between
 	// them (a proof's test run); 0, no cap. waited is the calls' time so

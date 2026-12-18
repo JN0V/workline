@@ -34,6 +34,26 @@ func Transient(err error) bool {
 	return errors.Is(err, ErrUnavailable) && transient.MatchString(err.Error())
 }
 
+// unauthorized is what an agent's provider says of a login it refuses:
+// a 401, its token wrong or expired.
+var unauthorized = regexp.MustCompile(`(?i)api error: 401\b|authentication_error|failed to authenticate`)
+
+// refused is the first call of this process whose login the agent's
+// provider refused; nil before.
+var refused error
+
+// Refused is the call of this process whose login the agent's provider
+// refused, nil before: asked again, every call fails the same, so none is
+// made after it in the process, one run or one beat of the line.
+func Refused() error { return refused }
+
+// Refuse keeps err as Refused when it says the agent's login was refused.
+func Refuse(err error) {
+	if refused == nil && errors.Is(err, ErrUnavailable) && unauthorized.MatchString(err.Error()) {
+		refused = err
+	}
+}
+
 // ErrInvalidOutput means the agent answered, but not with proposals the engine
 // can read. Its answer is dropped, as if it had proposed nothing.
 var ErrInvalidOutput = errors.New("agent answered without valid proposals")
@@ -220,6 +240,11 @@ func Hook(name string, a Agent) func() {
 	hooked[name] = a
 	return func() { delete(hooked, name) }
 }
+
+// Forget ends a beat run in this process, as a new process would: a login
+// refused in it is forgotten. The line's simulator calls it after each
+// tick; the engine, one beat a process, never does.
+func Forget() { refused = nil }
 
 type fake struct{ file string }
 

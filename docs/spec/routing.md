@@ -1130,7 +1130,9 @@ the loop's tick starts it, each `routing.timed.reconcile` gap
   whose next state has a limit and room now, for the job that freed it
   (`state-room`); the summary says them.
 - **`--input reconcile=list`**: it says the issues due (`due` in its
-  result), starts none and writes nothing, for a CI job that starts each
+  result; `no-agent`, those whose run asks no agent: a block the line
+  writes, a move to its tests, a round's backstop), starts none and
+  writes nothing, for a CI job that starts each
   one's own run; with `--input rerun=true`, it still runs again the
   line's runs the API quota killed, `rerun=only` that alone
   ([the command](../commands-reconcile.md)). `--input skip` leaves a

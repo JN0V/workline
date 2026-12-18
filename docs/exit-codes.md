@@ -11,7 +11,7 @@ sources:
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:propose
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:apply
   - defaults/ci/github/workline-apply.yml#jobs.follow.if
-checked: e81df7b34
+checked: bf0254ca8
 verified: agent:claude-code
 ---
 # Exit codes
@@ -23,7 +23,7 @@ Part of [jobs' needs and outputs](triggers-outputs.md).
 | 0 | `pass` | go on |
 | 1 | `block`, or an error | fail the job |
 | 2 | `human`: a person decides | fail, or allow and read the comment |
-| 3 | `blocked-external`: the agent or the forge failed | a warning; run again later |
+| 3 | `blocked-external`: the agent or the forge failed | a warning; run again later; the develop workflow fails ([an agent out of reach](usage.md#an-agent-out-of-reach)) |
 | 64 | the command was misused | fix the job |
 
 An unknown option exits 64 too, never 2. `workline gate` exits 0 or 1;

@@ -101,6 +101,9 @@ func hookCmd(args []string) int {
 		Repo: root, RolesDir: rolesDir, AI: os.Getenv("WORKLINE_AI"), DefaultAI: userDefaultAI(),
 		Inputs: map[string]string{"message": string(data)}, Targets: map[string]string{"message": msgFile},
 	})
+	// The agent's login refused (a 401) where the rules alone passed: the
+	// commit goes on, as with no agent, the refusal said below.
+	refused := loginRefusedOnly(res)
 	quiet := res.Status == verdict.Pass && len(res.Findings) == 0
 	for _, s := range res.Steps {
 		if s.Result != nil && (len(s.Result.Applied) > 0 || len(s.Result.Findings) > 0) {
@@ -128,6 +131,10 @@ func hookCmd(args []string) int {
 	if over != "" {
 		fmt.Fprintln(os.Stderr, "workline: over its budget: "+over)
 	}
+	if refused {
+		fmt.Fprintln(os.Stderr, "workline: the agent's login was refused: the commit goes on with the rules' pass alone")
+		return 0
+	}
 	if res.Status == verdict.Pass {
 		// A rewrite replaced what the person wrote: show what is committed.
 		if now, err := os.ReadFile(msgFile); err == nil && string(now) != string(data) {
@@ -151,6 +158,25 @@ func hookCmd(args []string) int {
 	// is given.
 	fmt.Fprintf(os.Stderr, "commit aborted; your message is kept in %s: to edit it and commit again, git commit -e -F %s\n", args[1], args[1])
 	return 1
+}
+
+// loginRefusedOnly tells a line blocked-external only because its agent's
+// login was refused: one step at least says so, and each step that did
+// not pass passed on its rules alone.
+func loginRefusedOnly(res *states.Result) bool {
+	if res.Status != verdict.BlockedExternal {
+		return false
+	}
+	refused := false
+	for _, s := range res.Steps {
+		if s.Result != nil && s.Result.LoginRefused {
+			refused = true
+		}
+		if s.Status != verdict.Pass && (s.Result == nil || !s.Result.LoginRefused) {
+			return false
+		}
+	}
+	return refused
 }
 
 // prePushQuiet are the findings a push does not need to show: the sizes and

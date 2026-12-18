@@ -1,0 +1,15 @@
+case: committer/hook-long-subject-with-a-refused-login
+about: "A subject of 73 characters at the commit-msg hook, on a person's machine whose agent login is refused (a 401): the rules pass, so the commit goes on with the message as written, as with no agent; the refusal is said, never a reason to abort."
+given:
+  repo: basic
+  setup: ["printf 'fix(parser): stop crashing on an empty input file, and name the file read\\n' > .git/COMMIT_EDITMSG"]
+  env: {WORKLINE_AI: 'cmd:cat > /dev/null; echo "Failed to authenticate. API Error: 401 Invalid bearer token" >&2; exit 1'}
+run: {cli: [hook, commit-msg, .git/COMMIT_EDITMSG]}
+expect:
+  exit: 0
+  stderr:
+    - "API Error: 401 Invalid bearer token"
+    - "workline: the agent's login was refused: the commit goes on with the rules' pass alone"
+  stderr-lacks: ["commit aborted", "instead of yours"]
+  files:
+    .git/COMMIT_EDITMSG: {contains: "fix(parser): stop crashing on an empty input file, and name the file read"}

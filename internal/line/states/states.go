@@ -831,6 +831,7 @@ func reconcile(res *Result, cfg *routing.Config, o runner.Options) *Result {
 		if block != nil && (block.Waits != "" || block.Stale != "" || block.Kept != "" || block.Seen != "" || block.RetestKept != "" || block.Repro != "") { // no agent, no step: outside reconcile-max
 			if list {
 				res.Due = append(res.Due, is.ID)
+				res.NoAgent = append(res.NoAgent, is.ID)
 			} else {
 				keepState(res, cfg, f, spec, o, *block, "")
 			}
@@ -868,11 +869,13 @@ func reconcile(res *Result, cfg *routing.Config, o runner.Options) *Result {
 		}
 		if list {
 			res.Due = append(res.Due, r.write.Issue)
+			res.NoAgent = append(res.NoAgent, r.write.Issue)
 		} else {
 			keepState(res, cfg, f, spec, o, r.write, "")
 		}
 	}
 	res.Due = append(res.Due, stopped...)
+	res.NoAgent = append(res.NoAgent, stopped...)
 	issued := started
 	started -= len(rounds)                           // the issues' alone, said below
 	lines := localLines(res, cfg, f, o, &issued)     // a forge kept here: no job reviews a push (#1324)
