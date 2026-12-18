@@ -2,7 +2,7 @@
 sources: [tests/conformance/runner_test.go, tests/evaluation, tests/simulator]
 checked: cd4435c24
 verified: agent:claude-code
-judged: ae14474
+judged: 4354e3b
 ---
 # Conformance — v1 (draft)
 
