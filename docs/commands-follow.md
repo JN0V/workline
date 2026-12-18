@@ -36,8 +36,9 @@ Run when the default branch moves (CI's `follow` job), with no agent.
   - each `not-rebuilt` and `conflict-unread` is also said in the merge
     request's state comment, edited in place, and edited again once it
     no longer holds: the branch rebuilt or on the base's tip, or a
-    person's that merges again; a comment not written is a warning
-    (`not-said`), the run going on.
+    person's that merges again; a word due and not written is a warning
+    (`not-said`), the run going on; one to take back, when the forge
+    cannot list the merge requests, waits for the next run.
 - **People's pull requests** are never written to: a conflict with the
   base, on a doc's `checked` too, is their author's.
 - **The [merge policy](engine/merge-policy.md)**, with `merge:`: auto-merge on
