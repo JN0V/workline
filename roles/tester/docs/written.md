@@ -12,7 +12,7 @@ sources:
   - roles/tester/prompts/second-reader.md
   - internal/line/issue/record/ready.go#Readied
   - internal/base/verdict/outcome.go#machineKinds
-checked: e81df7b34
+checked: 2ba7d300c
 verified: agent:claude-code
 ---
 # When the tests are written
@@ -33,16 +33,26 @@ Draft nor proof kind stands for back to its tests, by rule, said on it
 ## A second reader
 
 Between the agent's answer and its proof, a second reader reads the
-tests ([#2326](https://github.com/JN0V/workline/issues/2326)): of each,
-the cheapest wrong change to the code it would still pass on, with
+tests ([#2326](https://github.com/JN0V/workline/issues/2326)), with
 [its prompt](../prompts/second-reader.md), as `second-reader: true` in
 its `role.yaml` asks
-([the role contract](../../../docs/spec/role-contract.md)). A test sending 900 bytes
-where the scenario refuses a payload over 600 still passes on a limit
-of 700; one sending 601 does not.
+([the role contract](../../../docs/spec/role-contract.md)). Of each:
+
+- **Clause by clause**: each part of its scenario's Given and Then,
+  with the assertion, or for the Given the setup, that fails if it is
+  wrong; a clause with none is an objection naming it. A Then "the
+  event is delivered, with its reason, to the listener subscribed
+  before" asks three: delivered, its reason, that listener. Its note
+  lists them under its verdict; the tester writes the same list in the
+  test's comment.
+- **The cheapest wrong change** to the code it would still pass on. A
+  test sending 900 bytes where the scenario refuses a payload over 600
+  still passes on a limit of 700; one sending 601 does not.
+
+Its answer and its call:
 
 - **`NO OBJECTION`**: the first answer is the one proven.
-- **An objection**, naming that change: the agent is asked once more,
+- **An objection**, naming that clause or change: the agent is asked once more,
   told it (`out/feedback.md` of the run), its first answer given back;
   its second answer is the one proven, read by no reader again: no
   third round.
