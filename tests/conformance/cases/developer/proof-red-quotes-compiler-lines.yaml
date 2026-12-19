@@ -2,10 +2,10 @@ case: developer/proof-red-quotes-compiler-lines
 about: >
   A review round whose fix does not compile (#1209): Gradle's last lines
   say only BUILD FAILED, the Kotlin compiler's `e:` lines above them say
-  why. The round's proof-red reason quotes the lines the tester's
-  build-errors rows read first, then the build tool's tail, as the
-  tester's own reason does (#1192), so the cause shows without the CI's
-  log.
+  why. The round's proof-red reason quotes the output's last lines, as
+  many as a reason holds, the folder it ran in taken off, whatever the
+  tool (#3165): the compiler's line above Gradle's real footer, 16 lines
+  of it, shows without the CI's log.
 given:
   repo: tested-draft
   setup:
@@ -20,13 +20,28 @@ given:
             printf '<testsuites><testsuite name="tests"><testcase classname="tests" name="test_add" time="0.01"/></testsuite></testsuites>' > {report};
             echo '> Task :app:compileDebugKotlin FAILED';
             echo "e: file://$PWD/app/src/main/java/SettingsScreen.kt:180:62 Unresolved reference 'settings_grid'.";
+            echo '';
             echo 'FAILURE: Build failed with an exception.';
+            echo '';
             echo '* What went wrong:';
             echo "Execution failed for task ':app:compileDebugKotlin'.";
+            echo '> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction';
+            echo '   > Compilation error. See log for more details';
+            echo '';
             echo '* Try:';
+            echo '> Run with --stacktrace option to get the stack trace.';
+            echo '> Run with --info or --debug option to get more log output.';
             echo '> Run with --scan to get full insights.';
             echo '> Get more help at https://help.gradle.org.';
+            echo '';
+            echo 'Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.';
+            echo '';
+            echo "You can use '--warning-mode all' to show the individual deprecation warnings and determine if they are coming from your own scripts or plugins.";
+            echo '';
+            echo 'For more on this, please refer to https://docs.gradle.org/8.7/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.';
+            echo '';
             echo 'BUILD FAILED in 23s';
+            echo '42 actionable tasks: 3 executed, 39 up-to-date';
             exit 1
   forge:
     issues:
@@ -51,6 +66,5 @@ expect:
   status: pass
   summary: "round 1, 1 of 5 on a blocking finding, on merge request 2, its fix pushed, the tests red"
   findings:
-    - {rule: proof-red, where: "merge request 2", message: "the test command failed, no test red: exit status 1: its errors: e: file://"}
-    - {rule: proof-red, where: "merge request 2", message: "SettingsScreen.kt:180:62 Unresolved reference 'settings_grid'.; its output ends: "}
-    - {rule: proof-red, where: "merge request 2", message: "BUILD FAILED in 23s"}
+    - {rule: proof-red, where: "merge request 2", message: "the test command failed, no test red: exit status 1: its output ends: > Task :app:compileDebugKotlin FAILED / e: app/src/main/java/SettingsScreen.kt:180:62 Unresolved reference 'settings_grid'. / FAILURE"}
+    - {rule: proof-red, where: "merge request 2", message: "BUILD FAILED in 23s / 42 actionable tasks: 3 executed, 39 up-to-date"}

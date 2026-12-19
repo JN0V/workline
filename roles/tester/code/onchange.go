@@ -73,8 +73,10 @@ func OnChange(repo, rev string, patches []intent.Intention, s Settings, deadline
 			o.Missing = MissingTools(r.output)
 		}
 		if o.Exit != "" {
-			// The compiler's lines first, then the tail (#1209).
-			o.Exit += ": " + errorLines(r.output, s.BuildErrors, 5)
+			// Its lines as told picks them, as many as a reason holds, its
+			// folder taken off: no run on the base to tell what is new
+			// beside (#3165).
+			o.Exit += ": " + told(unrooted(r.output, rootsOf(tree)), "")
 		}
 		if _, ok := o.Passes(scope.Test); !o.Green() || scope.Test != "" && !ok {
 			break

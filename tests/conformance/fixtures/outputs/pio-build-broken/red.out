@@ -1,0 +1,36 @@
+Verbosity level can be increased via `-v, -vv, or -vvv` option
+Collected 2 tests
+
+Processing test_mul in native environment
+--------------------------------------------------------------------------------
+Building...
+In file included from .pio/libdeps/native/Unity/src/unity.h:22,
+                 from test/test_mul/test_main.cpp:1:
+test/test_mul/test_main.cpp: In function ‘void test_mul()’:
+test/test_mul/test_main.cpp:5:44: error: ‘mul’ was not declared in this scope; did you mean ‘fmul’?
+    5 | void test_mul(void) { TEST_ASSERT_EQUAL(6, mul(2, 3)); }
+      |                                            ^~~
+.pio/libdeps/native/Unity/src/unity_internals.h:897:156: note: in definition of macro ‘UNITY_TEST_ASSERT_EQUAL_INT’
+  897 | #define UNITY_TEST_ASSERT_EQUAL_INT(expected, actual, line, message)                             UnityAssertEqualNumber((UNITY_INT)(expected), (UNITY_INT)(actual), (message), (UNITY_LINE_TYPE)(line), UNITY_DISPLAY_STYLE_INT)
+      |                                                                                                                                                            ^~~~~~
+test/test_mul/test_main.cpp:5:23: note: in expansion of macro ‘TEST_ASSERT_EQUAL’
+    5 | void test_mul(void) { TEST_ASSERT_EQUAL(6, mul(2, 3)); }
+      |                       ^~~~~~~~~~~~~~~~~
+*** [.pio/build/native/test/test_mul/test_main.o] Error 1
+Building stage has failed, see errors above. Use `pio test -vvv` option to enable verbose output.
+----------------- native:test_mul [ERRORED] Took 0.91 seconds -----------------
+
+Processing test_calc in native environment
+--------------------------------------------------------------------------------
+Building...
+Testing...
+test/test_calc/test_main.cpp:6: test_add	[PASSED]
+----------------- native:test_calc [PASSED] Took 0.58 seconds -----------------
+
+=================================== SUMMARY ===================================
+Environment    Test       Status    Duration
+-------------  ---------  --------  ------------
+native         test_mul   ERRORED   00:00:00.911
+native         test_calc  PASSED    00:00:00.580
+================== 2 test cases: 1 succeeded in 00:00:01.491 ==================
+Saved JUnit report to the report.xml

@@ -1,0 +1,29 @@
+case: tester/write-red-read-of-a-noisy-run-shows-its-line
+about: >
+  A project's own script, of a tool workline never heard of, whose 300
+  steps each name a folder and a cache of random hex, new on every run,
+  the base's included: with the new test, its step 180 says `gen:
+  schema.json not found` and its report says nothing of why the test is
+  red. A word holding a digit is not compared, whatever the tool, so the
+  steps are the base's: the red-read and the judge's facts show that
+  line, not 300 lines of noise (#3165).
+given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  config:
+    roles: {tester: {settings: {test-command: 'sh "$FIXTURES/bin/homemade-tests" tests/test_mul_two_by_three.sh {report} 0 noisy'}}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        labels: ["workline:needs-tests"]
+        body: "## Need\n\nI want to multiply two numbers.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n\n---\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n"
+run: {test: [write, --issue, "3"], ai: "fake:tester-red-by-its-assertion"}
+expect:
+  status: pass
+  findings:
+    - {rule: red-read, level: info, where: tests.test_mul_two_by_three, message: "gen: schema.json not found"}
+  run-files:
+    out/judge/red-proof/question.yaml: {contains: ["What the run said that the base's run did not", "gen: schema.json not found"], not-contains: ["more lines)"]}

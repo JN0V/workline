@@ -1,0 +1,29 @@
+case: tester/write-red-read-shows-a-cpp-build-error
+about: >
+  A C++ project built with PlatformIO (a real `pio test` run, kept): the
+  new test calls mul, which the base lacks, and its build breaks. The
+  report says only "Building stage has failed, see errors above"; the
+  compiler's line naming mul is in the output, above. The red-read and
+  the judge's facts quote it: the lines the run said that the base's run
+  did not, whatever the tool, no setting for it (#3165).
+given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  config:
+    roles: {tester: {settings: {test-command: 'sh "$FIXTURES/bin/replay-run" "$FIXTURES/outputs/pio-build-broken" test/test_mul/test_main.cpp {report}'}}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        labels: ["workline:needs-tests"]
+        body: "## Need\n\nI want to multiply two numbers.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n\n---\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n"
+run: {test: [write, --issue, "3"], ai: "fake:tester-writes-pio-mul"}
+expect:
+  status: pass
+  findings:
+    - {rule: red-judged, level: info}
+    - {rule: red-read, level: info, where: "native:test_mul", message: "error: ‘mul’ was not declared in this scope"}
+  run-files:
+    out/judge/red-proof/question.yaml: {contains: ["error: ‘mul’ was not declared in this scope"]}
