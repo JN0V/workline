@@ -297,12 +297,14 @@ hold:
   inspector's triage beside each; the reconciler starts a round an
   event missed ([what a round reads](review-inputs.md)). On every
   forge: GitLab's applying job and the local reconciler write the
-  gates' summary comment too
+  gates' summary comment too, and the issue's wait on a blocked head
+  names who acts: the developer, then the tester its round objected
+  to, or a person
   ([#3175](https://github.com/JN0V/workline/issues/3175)). Cases
   `developer/gate-finding-is-a-round`, `gate-finding-read-once`,
   `gate-finding-of-an-older-head-waits`,
   `local-gate-block-asks-a-round`, `local-gate-block-asked-once-a-head`,
-  `gitlab-gate-block-asks-a-round`,
+  `gitlab-gate-block-asks-a-round`, `gitlab-gate-block-asked-once-a-head`,
   `routing/reconcile-lists-a-developer-round-due`.
 - **A project check red is a round** ([#917](https://github.com/JN0V/workline/issues/917)):
   its CI's checks at its head, workline's own left out, asked once a

@@ -72,8 +72,8 @@ func closedByMR(t *tally, id int) (forge.MergeRequest, bool) {
 
 // mrWaits says what a claim waits on once its pull request mr is open
 // (#1271), naming who acts next. A ready one: its review, its checks and
-// its merge; the developer, when the line's verdict blocks its head. A
-// Draft: the developer's, a round on it at its checks' end or a red one;
+// its merge; when its head is blocked, the developer, or who its round
+// there waits on (blockedWaits). A Draft: the developer's, a round on it at its checks' end or a red one;
 // a person's only when its record says so (a cap reached,
 // its agent failed, its rounds handed off: devmark.DraftHolder). A
 // change to the issue's body is the developer's review round's on mr
@@ -88,10 +88,10 @@ func mrWaits(res *Result, b forge.Backlog, repo string, doing routing.State, is 
 			msg += fmt.Sprintf("; it waits to be brought up to date with %s", r.Conflict)
 		}
 	}
-	if head := blockedAt(b, repo, mr); head != "" {
+	if who, what, ok := blockedWaits(b, repo, mr); ok {
 		// Its line blocks it: no review, check nor merge comes until the
-		// developer mends it (#3175).
-		msg = fmt.Sprintf("its claim, %s, waits on the developer: the line's verdict blocks its pull request #%d at its head %s; what blocks it is said there", doing.Label, mr.ID, wording.Short(head))
+		// developer mends it, or who its round there waits on (#3175).
+		msg = fmt.Sprintf("its claim, %s, waits on %s: %s", doing.Label, who, what)
 	}
 	if why, _, ok := testerBlock(b, repo, mr); ok {
 		// Its verdict is blocked at the tester's green proof: no role
@@ -131,30 +131,87 @@ func refusedOn(b forge.Backlog, repo string, id int, mr forge.MergeRequest) (lan
 	return r, true
 }
 
-// blockedAt is the head of mr, ready, on which the line's verdict kept
-// is red; "" when it is not, none is kept (GitLab keeps none: a round
-// due says it, roundWakes), or the head is not in repo.
-func blockedAt(b forge.Backlog, repo string, mr forge.MergeRequest) string {
-	m, ok := b.(forge.Merger)
-	if !ok || mr.Draft {
-		return ""
+// blockedWaits says who acts next on mr, ready, whose head is blocked,
+// and what blocks it: ok false when its head is not, or not known. The
+// block is the line's verdict kept on the head; on a forge that keeps
+// none (GitLab), the gates' summary comment that says its gates blocked
+// it. The developer acts while its round at that head is still to run
+// (a round due says it, roundWakes); once its record says the round ran
+// there, the tester when it objected to its frozen tests, else a person:
+// no second round comes at the same head.
+func blockedWaits(b forge.Backlog, repo string, mr forge.MergeRequest) (who, what string, ok bool) {
+	f, isForge := b.(forge.Forge)
+	if !isForge || mr.Draft {
+		return "", "", false
 	}
+	head := branchHead(f, repo, mr)
+	if head == "" {
+		return "", "", false
+	}
+	class := ""
+	if m, ok := b.(forge.Merger); ok {
+		if c, _, err := m.Verdict(head); err == nil {
+			class = c
+		}
+	}
+	at := forge.Target{Kind: "merge-request", ID: mr.ID}
+	var kept *forge.Kept
+	switch class {
+	case "red":
+		what = fmt.Sprintf("the line's verdict blocks its pull request #%d at its head %s", mr.ID, wording.Short(head))
+	case "":
+		k, err := forge.ReadKept(f, at)
+		if err != nil {
+			return "", "", false
+		}
+		if c, _ := k.Last(forge.GatesMarker); !sameCommit(forge.GatesBlockedAt(c), head) {
+			return "", "", false
+		}
+		kept = &k
+		what = fmt.Sprintf("its gates block its pull request #%d at its head %s", mr.ID, wording.Short(head))
+	default:
+		return "", "", false
+	}
+	if kept == nil {
+		k, err := forge.ReadKept(f, at)
+		if err != nil {
+			return "the developer", what + "; what blocks it is said there", true
+		}
+		kept = &k
+	}
+	body, _ := kept.Last(forge.Marker("sticky=developer/" + devmark.RecordKey))
+	a, read := devmark.ReadAct(body)
+	w := a.Widen
+	switch {
+	case !read || !sameCommit(a.GatesAt, head) && (w == nil || !sameCommit(w.At, head)):
+		return "the developer", what + "; what blocks it is said there", true
+	case w != nil && sameCommit(w.At, head) && w.Objected && w.Draft != 0:
+		return "the tester", fmt.Sprintf("%s, and the developer's round there objected to its frozen tests on its Draft !%d: the tester keeps or rewrites each", what, w.Draft), true
+	}
+	return "a person", what + ", and the developer's round there asked what blocks it and pushed no fix: no second round comes at this head; a person mends it or sends it back", true
+}
+
+// branchHead is the head of mr's branch in repo; "" when it is not there.
+func branchHead(f forge.Forge, repo string, mr forge.MergeRequest) string {
 	refs := []string{"refs/remotes/origin/" + mr.Branch, "refs/heads/" + mr.Branch}
-	if f, ok := b.(forge.Forge); ok && forge.KeepsBranches(f) {
+	if forge.KeepsBranches(f) {
 		refs = refs[1:]
 	}
 	for _, ref := range refs {
-		out, err := exec.Command("git", "-C", repo, "rev-parse", "-q", "--verify", ref+"^{commit}").Output()
-		if err != nil {
-			continue
+		if out, err := exec.Command("git", "-C", repo, "rev-parse", "-q", "--verify", ref+"^{commit}").Output(); err == nil {
+			return strings.TrimSpace(string(out))
 		}
-		head := strings.TrimSpace(string(out))
-		if class, _, err := m.Verdict(head); err == nil && class == "red" {
-			return head
-		}
-		return ""
 	}
 	return ""
+}
+
+// sameCommit says two ids name one commit, one maybe abbreviated, as a
+// record keeps it.
+func sameCommit(a, b string) bool {
+	if len(a) < 7 || len(b) < 7 {
+		return false
+	}
+	return strings.HasPrefix(a, b) || strings.HasPrefix(b, a)
 }
 
 // draftHolder says who acts next on mr, the developer's Draft.

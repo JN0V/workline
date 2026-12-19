@@ -4,9 +4,10 @@ about: >
   new errcheck findings in the tester's frozen test. Its round asks
   them, the frozen file said: the developer objects to the tester on
   its Draft, never edits the test. Once asked at a head, no second
-  round is due there, and the issue's wait names the developer, never
-  "its review, its checks, then its merge". A new head the gate still
-  blocks makes one due again.
+  round is due there, and the issue's wait names who acts next, the
+  tester its round objected to, never the developer again nor "its
+  review, its checks, then its merge". A new head the gate still blocks
+  makes one due again.
 given:
   repo: local-fix
   setup:
@@ -36,7 +37,8 @@ expect:
   stderr:
     - "objected merge request 2: its objection to the frozen tests is on the tester's Draft !1"
     - "== the same head\npass — reconcile: 0 issues due:"
-    - "  state-waits #3: its claim, workline:developing, waits on the developer: the line's verdict blocks its pull request #2 at its head"
+    - "  state-waits #3: its claim, workline:developing, waits on the tester: the line's verdict blocks its pull request #2 at its head"
+    - ", and the developer's round there objected to its frozen tests on its Draft !1: the tester keeps or rewrites each"
   files:
     .git/workline/merge-requests/1.md: {contains: ["**The developer** objects to the tester's tests of #3", "_On `tests/test_mul_by_zero.sh:4`_"]}
     .git/workline/merge-requests/2.md: {contains: ["### Gates: 3 new findings"]}

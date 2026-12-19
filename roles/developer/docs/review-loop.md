@@ -11,6 +11,7 @@ sources:
   - defaults/ci/github/workline-develop.yml
   - defaults/ci/gitlab/workline.gitlab-ci.yml
   - internal/line/issue/devmark
+  - internal/line/states/claimwait.go#blockedWaits
 checked: f684ac93
 verified: agent:claude-code
 ---
@@ -142,6 +143,10 @@ failed — is marked ready for review once its rounds make it green.
   at a head not read, and no person spoke.
 - **A project check still runs** at its head: the red ones wait for it.
 - **No agent**: the findings wait, no round counted.
+- **A blocked head says who acts**: the issue's state comment names
+  the developer while its round at that head is to run. Once it ran
+  there, it names the tester the round objected to, else a person: no
+  second round comes at the same head.
 
 ## Rounds: five disputes, the five whys offered at three
 
