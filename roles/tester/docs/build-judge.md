@@ -40,7 +40,7 @@ on the base is read by a judge
   that the run on the base without them did not, whatever the tool,
   by their letters (a time, a count, a padding aside), the first 40,
   how many more said (none: the output's last 40 lines, how many above
-  said), clipped and masked, the checkout's folder taken off their
+  said), masked, then clipped, the checkout's folder taken off their
   paths; and, for each name the errors give, whether the base holds it.
 - **Asked once on the same facts**: the agent asked again writes the
   same tests, broken the same way, in the same run or a later one: the
@@ -75,9 +75,9 @@ assertion (JUnit's `<error>`, as a runner writes a build it could not
 finish), or of which the report says nothing, adds the lines the run
 said that the base's run did not, whatever the tool: the compiler's
 line above a build tool's `see errors above`. Its first 20 lines are
-quoted, how many more said; none new, the output's end. Each such line
-is said on the Draft, per test (`red-read`). With an agent, the judge
-reads them all, each test's failure whole as its report says it,
+quoted, how many more said; none new, the output's end. Masked before
+it is cut. Each such line is said on the Draft, per test (`red-read`).
+With an agent, the judge reads them all, each test's failure whole as its report says it,
 every red test: past 30,000 characters of failures, each further test
 by its first line alone, then what the run said, as above. It is asked
 whether each fails on its own assertion on what its scenario says, not

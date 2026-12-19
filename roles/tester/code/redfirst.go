@@ -120,8 +120,10 @@ func (r *redFirst) ranFacts(ran []string, errs []buildError, output string) stri
 // said is what the run with the change's tests on the base said beside
 // the base's run, whatever the tool: the lines its output holds that the
 // base's does not, the first factsLinesMax, how many more said; none,
-// the output's last factsLinesMax, how many above said.
+// the output's last factsLinesMax, how many above said. Masked before
+// it is cut.
 func (r *redFirst) said(b *strings.Builder, output string) {
+	output = mask.Mask(output)
 	title, lines, more := "What the run said that the base's run did not", newLines(output, r.before), ""
 	switch {
 	case len(lines) == 0:
@@ -137,7 +139,7 @@ func (r *redFirst) said(b *strings.Builder, output string) {
 	for i, l := range lines {
 		cut[i] = clipRunes(l, quoteLine)
 	}
-	fmt.Fprintf(b, "\n## %s, on the base with these tests\n\n```\n%s\n```\n%s", title, mask.Mask(strings.Join(cut, "\n")), more)
+	fmt.Fprintf(b, "\n## %s, on the base with these tests\n\n```\n%s\n```\n%s", title, strings.Join(cut, "\n"), more)
 }
 
 // head is the issue and the change's test files, the facts' first part.
@@ -186,33 +188,33 @@ func (r *redFirst) built(b *strings.Builder, errs []buildError, output string) {
 // by an assertion of its own, or of which the report says nothing, adds
 // what the run said beside the base's run (before), whatever the tool: a
 // build's lines, above its summary (#3165); its toldLines first, how
-// many more said. Else the run's output's last lines. Masked, on one
-// line, clipped. Whether that line is the test's Then or its setup is
+// many more said. Else the run's output's last lines. Masked before it
+// is cut, on one line, clipped. Whether that line is the test's Then or its setup is
 // the judge's to read, never a word list's (#2482).
 func failingLine(r ran, id string, output, before string) string {
-	words := unframed(unrooted(r.faults[id], r.roots))
+	words := unframed(mask.Mask(unrooted(r.faults[id], r.roots)))
 	_, erred := r.erred[id]
 	if len(words) > 0 && !erred {
-		return clipRunes(mask.Mask(strings.Join(words[:min(len(words), failingLines)], " / ")), quoteLine) // a report's text opens on why
+		return clipRunes(strings.Join(words[:min(len(words), failingLines)], " / "), quoteLine) // a report's text opens on why
 	}
 	lines := slices.Clone(words)
-	for _, l := range unframed(strings.Join(newLines(output, before), "\n")) {
+	for _, l := range unframed(mask.Mask(strings.Join(newLines(output, before), "\n"))) {
 		if !slices.Contains(lines, l) {
 			lines = append(lines, l)
 		}
 	}
 	switch {
 	case len(lines) > len(words):
-		return mask.Mask(quoted("", lines, toldLines))
+		return quoted("", lines, toldLines)
 	case len(words) > 0:
-		return clipRunes(mask.Mask(strings.Join(words[:min(len(words), failingLines)], " / ")), quoteLine)
+		return clipRunes(strings.Join(words[:min(len(words), failingLines)], " / "), quoteLine)
 	}
-	lines = unframed(output)
+	lines = unframed(mask.Mask(output))
 	if len(lines) == 0 {
 		return "(no line said)"
 	}
 	lines = lines[max(0, len(lines)-failingLines):] // an output ends on why
-	return clipRunes(mask.Mask(strings.Join(lines, " / ")), quoteLine) + " (the run's output: its report says nothing of it)"
+	return clipRunes(strings.Join(lines, " / "), quoteLine) + " (the run's output: its report says nothing of it)"
 }
 
 // unframed is text's lines, trimmed, but the blank ones and a runner's
