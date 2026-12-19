@@ -77,6 +77,7 @@ kind: bug
 size: large
 split-after-tests: true
 answer-held: 1
+answer-asked: which one?
 dropped: sha256:dropped
 asked-on: sha256:asked
 asked-lines: ['sha256:l1', 'sha256:l2']

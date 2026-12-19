@@ -429,6 +429,7 @@ func (p *Plan) Persist(f forge.Forge, role string) error {
 			return err
 		}
 		p.stateOf(id, st)
+		st.AnswerAsked = "" // no longer read: gone once written
 		if h, ok := p.Held[id]; ok {
 			// Its ready held for a person's comment (#1331): those
 			// comments unheard again, read once more by the next run.

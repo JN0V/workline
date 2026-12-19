@@ -1,0 +1,21 @@
+case: product-owner/state-with-answer-asked-still-reads
+about: >
+  A state written before the engine stopped judging a repeat holds
+  `answer-asked`, the question it refused then. The key is no longer set
+  nor read, kept so that such a state still reads: the issue is not held
+  as `state-broken`, Ann's "Not sure." is read, the question asked again
+  is posted as the next round, and the key is gone from the state written.
+given:
+  repo: backlog
+  forge:
+    issues:
+      - {id: 9, title: "Rows lost", body: "Some rows are lost.", author: ann, insider: true, labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nheard: 0\nanswer-held: 1\nanswer-asked: 'Which rows are lost: the last one, or any?'\n```\n\n<!-- workline:sticky=product-owner/state -->", "@ann, to refine this issue: Which rows are lost: the last one, or any?\n\n<!-- workline:product-owner/ask -->", {body: "Not sure.", author: ann, insider: true}]}
+run: {role: product-owner, event: schedule, ai: fake:ask-the-same-again}
+expect:
+  no-findings: [{rule: state-broken}]
+  forge:
+    issues:
+      - {id: 9, comments: 4}
+      - {id: 9, comment-contains: "@ann, thank you; to refine this issue, still: Which rows are lost: the last one, or any?"}
+      - {id: 9, comment-contains: "<!-- workline:product-owner/ask=2 -->"}
+      - {id: 9, comment-lacks: "answer-asked"}
