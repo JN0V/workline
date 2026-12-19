@@ -74,7 +74,8 @@ func closedByMR(t *tally, id int) (forge.MergeRequest, bool) {
 // (#1271), naming who acts next. A ready one: its review, its checks and
 // its merge. A Draft: the developer's, a round on it at its checks' end
 // or a red one; a person's only when its record says so (a cap reached,
-// its agent failed, its rounds handed off: devmark.DraftHolder). A
+// its agent failed, its rounds handed off, its proof not green with no
+// project check to wake a round: devmark.DraftHolder). A
 // change to the issue's body is the developer's review round's on mr
 // (developer.RoundDue): said by the reconciler when due.
 func mrWaits(res *Result, b forge.Backlog, repo string, doing routing.State, is forge.Issue, mr forge.MergeRequest) {

@@ -139,6 +139,7 @@ var (
 	linksPath      = regexp.MustCompile(`^/issues/(\d+)/links$`)
 	closedBy       = regexp.MustCompile(`^/issues/(\d+)/closed_by$`)
 	stateEvents    = regexp.MustCompile(`^/issues/(\d+)/resource_state_events$`)
+	issueLabels    = regexp.MustCompile(`^/issues/(\d+)/resource_label_events$`)
 	commit         = regexp.MustCompile(`^/repository/commits/([0-9a-f]+)$`)
 	commitStatuses = regexp.MustCompile(`^/repository/commits/([0-9a-f]+)/statuses$`)
 	userPath       = regexp.MustCompile(`^/api/v4/users/(\d+)$`) // outside the project's path
@@ -428,7 +429,7 @@ func (m *gitlabMock) serve(s *gitlabState, method, p string, q, form url.Values)
 				source = 2
 			}
 			mr := map[string]any{"iid": it.ID, "source_branch": it.Branch, "target_branch": it.Base,
-				"source_project_id": source, "target_project_id": 1, "title": it.Title,
+				"source_project_id": source, "target_project_id": 1, "title": it.Title, "description": it.Body,
 				"author": map[string]any{"id": 1000 + it.ID, "username": it.Author},
 				"state":  map[bool]string{true: "closed", false: "opened"}[it.Closed],
 				"labels": it.Labels, "draft": it.Draft, "merge_when_pipeline_succeeds": it.AutoMerge}
@@ -678,6 +679,13 @@ func (m *gitlabMock) serve(s *gitlabState, method, p string, q, form url.Values)
 			out = append(out, e)
 		}
 		return out, 200
+	case issueLabels.MatchString(p) && method == "GET":
+		id, _ := strconv.Atoi(issueLabels.FindStringSubmatch(p)[1])
+		it := issue(id)
+		if it == nil {
+			return notFound, 404
+		}
+		return labelEventsOf(it), 200
 	case commit.MatchString(p):
 		sha := commit.FindStringSubmatch(p)[1]
 		for _, it := range s.Issues {
@@ -787,6 +795,9 @@ func (m *gitlabMock) mergeRequest(s *gitlabState, it *forge.FakeItem, part, meth
 		if method == "PUT" && form.Get("state_event") == "close" {
 			it.Closed = true
 		}
+		if v, ok := form["title"]; ok && method == "PUT" { // a draft is a title starting "Draft:"
+			it.Title, it.Draft = strings.CutPrefix(v[0], "Draft: ")
+		}
 		for _, l := range strings.Split(form.Get("add_labels"), ",") {
 			if l != "" && !slices.Contains(it.Labels, l) {
 				it.Labels = append(it.Labels, l)
@@ -821,12 +832,7 @@ func (m *gitlabMock) mergeRequest(s *gitlabState, it *forge.FakeItem, part, meth
 		}
 		return out, 200
 	case part == "/resource_label_events" && method == "GET":
-		out := []map[string]any{}
-		for _, e := range it.LabelEvents {
-			out = append(out, map[string]any{"action": map[bool]string{true: "add", false: "remove"}[e.Added], "created_at": e.Created,
-				"label": map[string]any{"name": e.Label}, "user": map[string]any{"username": e.Author}})
-		}
-		return out, 200
+		return labelEventsOf(it), 200
 	case part == "/diffs" && method == "GET":
 		return diffsOf(git("diff", "--no-color", "--no-ext-diff", "-M", "-U3", base+"..."+head)), 200
 	case part == "/discussions" && method == "GET":
@@ -932,4 +938,15 @@ func newLines(diff string) map[int]int {
 		}
 	}
 	return lines
+}
+
+// labelEventsOf is it's labels set and taken off, as GitLab's
+// resource_label_events lists them.
+func labelEventsOf(it *forge.FakeItem) []map[string]any {
+	out := []map[string]any{}
+	for _, e := range it.LabelEvents {
+		out = append(out, map[string]any{"action": map[bool]string{true: "add", false: "remove"}[e.Added], "created_at": e.Created,
+			"label": map[string]any{"name": e.Label}, "user": map[string]any{"username": e.Author}})
+	}
+	return out
 }
