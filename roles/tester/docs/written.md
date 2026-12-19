@@ -33,9 +33,8 @@ Draft nor proof kind stands for back to its tests, by rule, said on it
 ## A second reader
 
 Between the agent's answer and its proof, a second reader reads the
-tests ([#2326](https://github.com/JN0V/workline/issues/2326)), with
-[its prompt](../prompts/second-reader.md), as `second-reader: true` in
-its `role.yaml` asks
+tests, with [its prompt](../prompts/second-reader.md), as
+`second-reader: true` in its `role.yaml` asks
 ([the role contract](../../../docs/spec/role-contract.md)). Of each:
 
 - **Clause by clause**: each part of its scenario's Given and Then,
