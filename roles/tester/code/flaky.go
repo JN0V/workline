@@ -55,7 +55,7 @@ func flakyFacts(repo, mb string, runs []ran, fl *flaky) string {
 			case res == passed:
 				fmt.Fprintf(&b, "- run %d: passed\n", i+1)
 			default:
-				fmt.Fprintf(&b, "- run %d: red: %s\n", i+1, failingLine(r, f.Where, r.output))
+				fmt.Fprintf(&b, "- run %d: red: %s\n", i+1, failingLine(r, f.Where, r.output, ""))
 			}
 		}
 	}

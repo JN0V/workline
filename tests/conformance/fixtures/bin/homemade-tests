@@ -1,0 +1,39 @@
+#!/bin/sh
+# homemade-tests <file> <report> [errors] [noisy]: a project's own test
+# script, of a tool workline never heard of. It prints 300 lines, a step
+# each, then a summary, and writes tests.test_add green. With <file> in
+# the tree, its step 180 says `gen: schema.json not found`, and the test
+# <file> names is red in the report, no word said of why. With [errors],
+# that step prints that many lines instead, each a file it could not
+# generate: a broken build's flood. With [noisy], each step names a
+# folder and a cache of random hex, new on every run.
+file=$1 report=$2 errors=${3:-0} noisy=${4:-} failed=0
+set --
+if [ -n "$noisy" ]; then
+  set -- $(od -An -N1200 -tx4 /dev/urandom)
+fi
+mkdir -p "$(dirname "$report")"
+cases='<testcase classname="tests" name="test_add" time="0.01"/>'
+if [ -e "$file" ]; then
+  failed=1
+  cases="$cases<testcase classname=\"tests\" name=\"$(basename "$file" .sh)\" time=\"0.01\"><failure/></testcase>"
+fi
+i=1
+while [ $i -le 300 ]; do
+  if [ $i = 180 ] && [ $failed = 1 ]; then
+    if [ "$errors" -gt 0 ]; then
+      awk -v n="$errors" 'BEGIN { for (k = 1; k <= n; k++) printf "gen: out/part%d.json: cannot write part %d\n", k, k }'
+    else
+      echo 'gen: schema.json not found'
+    fi
+  elif [ -n "$noisy" ]; then
+    echo "step $i of 300: done in /tmp/build-$1 (cache $1$i)"
+  else
+    echo "step $i of 300: done"
+  fi
+  [ $# -gt 0 ] && shift
+  i=$((i + 1))
+done
+echo "ran 300 steps; tests written to $report"
+printf '<?xml version="1.0" encoding="UTF-8"?>\n<testsuites><testsuite name="tests">%s</testsuite></testsuites>\n' "$cases" > "$report"
+exit $failed

@@ -1,0 +1,27 @@
+case: tester/write-red-read-shows-a-python-import-error
+about: >
+  A Python project run by pytest (a real run, kept): the new test imports
+  mul, which pkg.calc lacks, and pytest cannot collect it. The test is
+  not built there; the issue names no `mul`, so the judge is asked. Its
+  facts, and the finding a person reads when it is unsure, show the
+  `ImportError` line naming mul (#3165).
+given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-unsure.yaml"}
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  config:
+    roles: {tester: {settings: {test-command: 'sh "$FIXTURES/bin/replay-run" "$FIXTURES/outputs/pytest-import-error" tests/test_mul.py {report}'}}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        labels: ["workline:needs-tests"]
+        body: "## Need\n\nI want to multiply two numbers.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n\n---\n\n## Scope\n\n- `lib.sh`: multiplying beside `add`.\n"
+run: {test: [write, --issue, "3"], ai: "fake:tester-writes-pytest-mul"}
+expect:
+  status: pass
+  findings:
+    - {rule: red-unproven, message: "ImportError: cannot import name 'mul' from 'pkg.calc'"}
+  run-files:
+    out/judge/red-proof/question.yaml: {contains: ["ImportError: cannot import name 'mul' from 'pkg.calc'"]}

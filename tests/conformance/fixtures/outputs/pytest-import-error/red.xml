@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="1" failures="0" skipped="0" tests="1" time="0.189" timestamp="2026-12-19T09:00:00" hostname="host"><testcase classname="" name="tests.test_mul" time="0.000"><error message="collection failure">ImportError while importing test module '@ROOT@/tests/test_mul.py'.
+Hint: make sure your test modules/packages have valid Python names.
+Traceback:
+/usr/lib/python3.10/importlib/__init__.py:126: in import_module
+    return _bootstrap._gcd_import(name[level:], package, level)
+tests/test_mul.py:1: in &lt;module&gt;
+    from pkg.calc import mul
+E   ImportError: cannot import name 'mul' from 'pkg.calc' (@ROOT@/pkg/calc.py)</error></testcase></testsuite></testsuites>
