@@ -1,0 +1,23 @@
+case: routing/red-draft-no-checks-local-waits-on-a-person
+about: >
+  With `forge: local`, no project check runs on the developer's Draft,
+  so none ends to wake its round (#3176). `!2`, a Draft whose last
+  proof is red, waited on "the developer's" round, which never came.
+  Its proof decides: red, it waits on a person, who marks it ready,
+  comments, or takes the claim off. No round runs.
+given:
+  repo: local-fix
+  setup:
+    - "rm .git/verdict.json && sed -i -e 's/^base: main$/base: main\\ndraft: true/' -e 's/\"proof\":{\"result\":\"green\",\"passed\":3}/\"proof\":{\"result\":\"red\",\"passed\":2,\"red\":[\"test_mul_by_zero\"]}/' .git/workline/merge-requests/2.md"
+  config:
+    forge: local
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    routing: {events: {issue: [developer]}}
+run:
+  sh: "workline route reconcile --json > out.json"
+expect:
+  exit: 0
+  files:
+    out.json:
+      contains: ["waits on its pull request #2, a Draft: its last proof is not green (1 test red: test_mul_by_zero), and no project check runs to wake a round: a person marks it ready, comments, or takes the claim off"]
+      lacks: "the developer's, a round on it"
