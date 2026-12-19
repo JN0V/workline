@@ -77,8 +77,15 @@ For each:
   would see it (a value returned, an output, a file written, a message
   posted), at the lowest level of the project's tests where it shows.
   The Then's check is the first assertion that can fail.
-- **Before you answer, try to cheat each test**: name the cheapest wrong
-  change that would turn it green. Rewrite a test that passes when:
+- **Before you answer, try to cheat each test**: first list its
+  scenario's clauses, each part of its Given and of its Then that a
+  change could get wrong alone (what happens, with what value or
+  detail, to whom or which one): each with the assertion that fails if
+  it is wrong, or for the Given, the setup that makes it hold. Write
+  the list in the test's comment, under its Given / When / Then. A
+  clause with none: add its assertion, or its setup. Then name the
+  cheapest wrong change that would turn it green. Rewrite a test that
+  passes when:
   - a name or a word is added somewhere and nothing behaves differently
     (an identifier present in a page or a header, a key in a config),
     unless that token in that place is the Then (above);
