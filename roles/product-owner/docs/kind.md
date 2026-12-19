@@ -23,8 +23,7 @@ flowchart LR
   base proves the bug; **a feature or a task waits** for a person's
   yes at `normal`: a `task` set here merges alone only where the
   project lists `task` in `merge.alone`
-  ([ADR-0060](../../../docs/adr/0060-the-person-is-on-the-loop.md#4-a-person-validates-by-the-issues-kind),
-  [the developer's merge](../../../docs/engine/merge-policy.md#the-developers-code)).
+  ([the developer's merge](../../../docs/engine/merge-policy.md#the-developers-code)).
 - **An issue with no kind** waits for a kind label (`bug`, `enhancement`,
   `task`), even at `enterprising`.
 - **At `merge: {autonomy: enterprising}`**, a feature merges alone too:
