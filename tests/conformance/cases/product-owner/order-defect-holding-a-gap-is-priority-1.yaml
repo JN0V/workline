@@ -1,0 +1,18 @@
+case: product-owner/order-defect-holding-a-gap-is-priority-1
+about: Given an issue of `reviewer G1` blocked by a defect of the line, when the product owner reads the defect's issue, and it links the issue it holds, it gives it priority 1.
+given:
+  repo: backlog
+  config:
+    roles:
+      product-owner:
+        settings: {moved-percent-max: 100, acts: {order: {mode: act}}}
+  forge:
+    issues:
+      - {id: 5, title: "Reviewer misses real changes", body: "The reviewer misses findings on real changes: reviewer G1.", labels: [], blocked-by: [9], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {id: 9, title: "Rows lost on export", body: "Some rows are lost on export. This defect of the line holds #5.", labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+run: {role: product-owner, event: schedule, ai: 'cmd:sh "$FIXTURES/agents/order-by-gaps.sh"'}
+expect:
+  findings: [{rule: done, where: "#9", message: "Set #9's priority to 1"}]
+  forge:
+    issues:
+      - {id: 9, labels: [workline:priority/1], comment-contains: "priority: 1"}

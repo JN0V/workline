@@ -1,0 +1,17 @@
+case: product-owner/order-persons-priority-1-kept-flagged
+about: Given a person set priority 1 on an issue that names no gap, when the product owner reads it, the label stays and its note says in one line that the issue names no gap.
+given:
+  repo: backlog
+  config:
+    roles:
+      product-owner:
+        settings: {moved-percent-max: 100, acts: {order: {mode: act}}}
+  forge:
+    issues:
+      - {id: 9, title: "A typo in the help", body: "The help says `exprot`.", labels: [workline:priority/1], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+run: {role: product-owner, event: schedule, ai: 'cmd:sh "$FIXTURES/agents/order-by-gaps.sh"'}
+expect:
+  findings: [{rule: nothing-proposed, where: "#9"}]
+  forge:
+    issues:
+      - {id: 9, labels: [workline:priority/1], comment-contains: "#9 keeps the priority a person set: it names no gap.", comment-lacks: "priority: 3"}

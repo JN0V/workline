@@ -1,0 +1,19 @@
+case: product-owner/order-new-gap-issue-enters-at-once
+about: Given a new issue naming `tester G2`, when the product owner reads it in its first run, it gets priority 1 in that run.
+given:
+  repo: backlog
+  config:
+    roles:
+      product-owner:
+        settings: {moved-percent-max: 100, acts: {order: {mode: act}}}
+  forge:
+    issues:
+      - {id: 7, title: "Export drops the last row", body: "Every CSV file: the export drops the last row.", labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {id: 12, title: "Judge the kind of an objection", body: "The tester does not judge the kind of an objection: tester G2.", labels: [], comments: []}
+run: {role: product-owner, event: schedule, ai: 'cmd:sh "$FIXTURES/agents/order-by-gaps.sh"'}
+expect:
+  run-files:
+    in/issues-read: {contains: "12"}
+  forge:
+    issues:
+      - {id: 12, labels: ["workline:priority/1"], comments: 1, comment-contains: "priority: 1"}
