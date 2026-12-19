@@ -363,6 +363,33 @@ func TestJudgeMaterialHoldsTheRunsRecord(t *testing.T) {
 	}
 }
 
+// TestJudgeMaterialHoldsTheRecordWhole: a finding and a note read
+// whole, however long; the judge read a cut one as proof the role did
+// not give. A short record reads as before.
+func TestJudgeMaterialHoldsTheRecordWhole(t *testing.T) {
+	c := &caseFile{Case: "tester/x", About: "an issue"}
+	c.Run.Role = "tester"
+	r := &run{repo: t.TempDir()}
+	note, message := strings.Repeat("a…", 1000), strings.Repeat("x", 1000)
+	r.res.Status = "pass"
+	r.res.Findings = []finding{{Rule: "red-read", Where: "t.long", Message: message, Level: "info"}, {Rule: "red-read", Where: "t.short", Message: "fails on the base", Level: "info"}}
+	r.res.Notes = []string{note, "assumes: the fix bounds the store"}
+	got := judgeMaterial(c, r)
+	for _, want := range []string{
+		"- red-read t.long (info): " + message + "\n",
+		"- note, the role's own words: " + note + "\n",
+		"- red-read t.short (info): fails on the base\n",
+		"- note, the role's own words: assumes: the fix bounds the store\n",
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("the judge's material lacks %.120q:\n%s", want, got)
+		}
+	}
+	if strings.Contains(got, "[cut") {
+		t.Errorf("the material cuts the record:\n%s", got)
+	}
+}
+
 // TestKeptRunJudgedAsPlayed: a run kept with the branch it pushed
 // (keepRun since #2777) gives the judge, for TestHeldOutScorerReplay, the
 // sections it gave when played: the branch pushed and the working tree
