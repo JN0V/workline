@@ -101,6 +101,14 @@ func ReadConfig(settings map[string]any) (record.Config, error) {
 		}
 	}
 	acts, _ := settings["acts"].(map[string]any)
+	// A split past its issue's size in a mode the role has, or the run
+	// stops: never dropped unsaid (principle 12).
+	split, _ := acts["split"].(map[string]any)
+	if v, ok := split["too-big"]; ok && v != nil {
+		if s, _ := v.(string); !slices.Contains(TooBigModes, s) {
+			return c, fmt.Errorf("acts.split.too-big: %v is not one of %s", v, strings.Join(TooBigModes, ", "))
+		}
+	}
 	ask, _ := acts["ask"].(map[string]any)
 	if c.Wait, err = record.ReadWait(ask["wait"]); err != nil {
 		return c, err
@@ -130,6 +138,9 @@ func ReadConfig(settings map[string]any) (record.Config, error) {
 	}
 	return c, nil
 }
+
+// TooBigModes are the modes `acts.split.too-big` takes.
+var TooBigModes = []string{record.Act, record.Propose, record.Off}
 
 // countOf is one of the role's counts: its settings name, and where
 // record.Config keeps it.

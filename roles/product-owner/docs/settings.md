@@ -69,7 +69,7 @@ of acts a run, never a wall:
 | `close-duplicate` | act, weigh-at 3 | propose | weigh-at 5 |
 | `kind` | act, weigh-at 10 | propose | weigh-at 20 |
 | `size` | act, weigh-at 3 | propose | weigh-at 5 |
-| `split.too-big` | act: an issue past its size split | propose | |
+| `split.too-big` | act: an issue past its size split; `act`, `propose` or `off`, anything else stops the run; removed, propose | propose | |
 | `close-completed` | act: a bug's parent closed, its own test green on the default branch; any other parent proposed | propose | |
 | `open` | act, weigh-at 30 (importing) | | |
 

@@ -307,8 +307,13 @@ func Decide(f forge.Backlog, repo, role string, cfg record.Config, closes map[in
 			}
 			if c.Do == "split" && c.TooBig && s.Mode == record.Off && !SplitOff(p.config) {
 				// Past the issue's size, split turns on (ADR-0064, §3), in
-				// the mode its settings give it: `split.too-big`.
-				s = record.Setting{Mode: s.TooBig, WeighAt: max(s.WeighAt, 1)}
+				// the mode its settings give it: `split.too-big`, proposed
+				// when the project removed it.
+				mode := s.TooBig
+				if mode == "" {
+					mode = record.Propose
+				}
+				s = record.Setting{Mode: mode, WeighAt: max(s.WeighAt, 1)}
 			}
 			if c.Do == "split" && !c.TooBig && s.Mode == record.Off && p.asked[c.Issue] && !SplitOff(p.config) {
 				// A person asked this split, their comment quoted: on for

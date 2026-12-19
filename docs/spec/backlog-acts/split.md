@@ -94,7 +94,9 @@ a run on it crossed its size, or the product owner predicts it at ready
 - **On where `split` is off by default, never where the project set it
   off** (`split-off`, naming the grant), in the mode of `split.too-big`:
   `act` at `normal` and `enterprising`, `propose` at `cautious`, within
-  `split`'s `max`.
+  `split`'s `max`. `too-big` is `act`, `propose` or `off`: anything
+  else stops the run (principle 12); one the project removed
+  (`too-big: null`) is `propose`.
 - **Only where the run judged the size**: the issue the line woke the
   role on, asked on its size or in refine; else dropped
   (`too-big-unasked`), `split` keeping its mode.
