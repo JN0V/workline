@@ -363,11 +363,10 @@ func TestJudgeMaterialHoldsTheRunsRecord(t *testing.T) {
 	}
 }
 
-// TestJudgeMaterialSaysTheRecordCut: a finding past 800 characters and
-// a note past 1,500 are cut, each said cut with what it left out; the
-// judge read a silent cut as proof the role did not give. A short
-// record reads whole, no mark.
-func TestJudgeMaterialSaysTheRecordCut(t *testing.T) {
+// TestJudgeMaterialHoldsTheRecordWhole: a finding and a note read
+// whole, however long; the judge read a cut one as proof the role did
+// not give. A short record reads as before.
+func TestJudgeMaterialHoldsTheRecordWhole(t *testing.T) {
 	c := &caseFile{Case: "tester/x", About: "an issue"}
 	c.Run.Role = "tester"
 	r := &run{repo: t.TempDir()}
@@ -377,8 +376,8 @@ func TestJudgeMaterialSaysTheRecordCut(t *testing.T) {
 	r.res.Notes = []string{note, "assumes: the fix bounds the store"}
 	got := judgeMaterial(c, r)
 	for _, want := range []string{
-		"- red-read t.long (info): " + message[:800] + " [cut: 200 characters left out]\n",
-		"- note, the role's own words: " + strings.Repeat("a…", 750) + " [cut: 500 characters left out]\n",
+		"- red-read t.long (info): " + message + "\n",
+		"- note, the role's own words: " + note + "\n",
 		"- red-read t.short (info): fails on the base\n",
 		"- note, the role's own words: assumes: the fix bounds the store\n",
 	} {
@@ -386,8 +385,8 @@ func TestJudgeMaterialSaysTheRecordCut(t *testing.T) {
 			t.Errorf("the judge's material lacks %.120q:\n%s", want, got)
 		}
 	}
-	if n := strings.Count(got, "[cut"); n != 2 {
-		t.Errorf("the material says %d cuts, want 2, the short ones whole:\n%s", n, got)
+	if strings.Contains(got, "[cut") {
+		t.Errorf("the material cuts the record:\n%s", got)
 	}
 }
 
