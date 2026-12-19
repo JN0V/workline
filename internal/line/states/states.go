@@ -876,10 +876,10 @@ func reconcile(res *Result, cfg *routing.Config, o runner.Options) *Result {
 	res.Due = append(res.Due, stopped...)
 	res.NoAgent = append(res.NoAgent, stopped...)
 	issued := started
-	started -= len(rounds)                           // the issues' alone, said below
-	lines := localLines(res, cfg, f, o, &issued)     // a forge kept here: no job reviews a push (#1324)
-	answers := localAnswers(res, cfg, f, o, &issued) // nor answers an objection on a Draft (#1265)
-	restored := checksBack(res, f, o)                // a head the opened event missed (#1719)
+	started -= len(rounds)                             // the issues' alone, said below
+	lines := localLines(res, cfg, f, spec, o, &issued) // a forge kept here: no job reviews a push (#1324)
+	answers := localAnswers(res, cfg, f, o, &issued)   // nor answers an objection on a Draft (#1265)
+	restored := checksBack(res, f, o)                  // a head the opened event missed (#1719)
 	switch {
 	case list:
 		res.Summary = fmt.Sprintf("%s: %d %s due:", ReconcileEvent, len(res.Due), wording.Plural(len(res.Due), "issue", "issues"))
