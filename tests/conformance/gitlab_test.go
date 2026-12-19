@@ -431,7 +431,7 @@ func (m *gitlabMock) serve(s *gitlabState, method, p string, q, form url.Values)
 				source = 2
 			}
 			mr := map[string]any{"iid": it.ID, "source_branch": it.Branch, "target_branch": it.Base,
-				"source_project_id": source, "target_project_id": 1, "title": it.Title,
+				"source_project_id": source, "target_project_id": 1, "title": it.Title, "description": it.Body,
 				"author": map[string]any{"id": 1000 + it.ID, "username": it.Author},
 				"state":  map[bool]string{true: "closed", false: "opened"}[it.Closed],
 				"labels": it.Labels, "draft": it.Draft, "merge_when_pipeline_succeeds": it.AutoMerge}
