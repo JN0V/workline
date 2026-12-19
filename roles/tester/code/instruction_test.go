@@ -50,6 +50,7 @@ func TestInstructionListsEachClauseWithItsAssertion(t *testing.T) {
 	for _, want := range []string{
 		"try to cheat each test**: first list its scenario's clauses",
 		"each part of its Given and of its Then",
+		"to whom or which one, when)",
 		"the assertion that fails if it is wrong",
 		"Write the list in the test's comment",
 		"A clause with none: add its assertion",
