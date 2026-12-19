@@ -118,7 +118,8 @@ A commented example of every key, and what its comments point to: [a config exam
   one someone believes in and nothing applies.
 - **A level the top-level `autonomy` does not know**, the levels named.
 - **A level `merge:` does not know**, the levels named; in `alone`, a
-  kind other than `reader` or `contributor`, or `alone` at `cautious`.
+  kind not among `records`, `derived`, `docs`, `reader`, `fix`,
+  `feature`, `task`, `contributor`, the eight named.
 - **A value YAML reads otherwise than written** — a leading zero
   (`0123456`, octal), an `e` between digits (`1234e56`, a float) — saying
   to quote it. A commit written unquoted is a number to YAML when all
