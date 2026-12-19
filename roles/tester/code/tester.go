@@ -1023,11 +1023,13 @@ func told(out, before string) string {
 
 // telling is which of lines, cut their cut, to quote in room runes,
 // joined by " / ", a count in the place of each run of lines left out:
-// all when they fit; else the lines of the rarest kind first; among
-// those of one kind, the first of each run of them below a line of
-// another kind (a stack's top frame), then the latest. A long tail of
+// all when they fit; else the lines in the shortest run of lines of one
+// kind first; among those, the first of each run below a line of
+// another kind (a stack's top frame), then the latest. A long run of
 // lines alike (a module's ok each, a stack's frames, a build's steps)
-// never pushes out a line said once above it, whatever the tool.
+// never pushes out a line above it, whatever the tool; many errors of
+// one form, each a few lines of kinds that take turns, are each in runs
+// of one, so their latest stay.
 func telling(lines, cut []string, room int) []bool {
 	keep := make([]bool, len(lines))
 	if fitting(cut, room) == len(cut) {
@@ -1036,10 +1038,21 @@ func telling(lines, cut []string, room int) []bool {
 		}
 		return keep
 	}
-	kinds, count := make([]string, len(lines)), map[string]int{}
+	kinds := make([]string, len(lines))
 	for i, l := range lines {
 		kinds[i] = kind(l)
-		count[kinds[i]]++
+	}
+	// run is the length of the run of lines of one kind each line is in.
+	run := make([]int, len(lines))
+	for i := 0; i < len(lines); {
+		j := i + 1
+		for j < len(lines) && kinds[j] == kinds[i] {
+			j++
+		}
+		for k := i; k < j; k++ {
+			run[k] = j - i
+		}
+		i = j
 	}
 	order := make([]int, len(lines))
 	for i := range order {
@@ -1047,7 +1060,7 @@ func telling(lines, cut []string, room int) []bool {
 	}
 	opens := func(i int) bool { return i > 0 && kinds[i] != kinds[i-1] }
 	slices.SortStableFunc(order, func(a, b int) int {
-		if c := count[kinds[a]] - count[kinds[b]]; c != 0 {
+		if c := run[a] - run[b]; c != 0 {
 			return c
 		}
 		switch {

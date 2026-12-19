@@ -110,6 +110,22 @@ func TestTold(t *testing.T) {
 			t.Errorf("long tail lacks %q, or past %d runes: %q", want, quoteMax, got)
 		}
 	}
+	// Many errors of one form, each a few lines of kinds that take
+	// turns, whatever the tool: no kind's count pushes the errors out;
+	// the latest stay, and the summary below them.
+	var many strings.Builder
+	many.WriteString("   Compiling foo v0.1.0 (/work/foo)\n")
+	for i := range 20 {
+		fmt.Fprintf(&many, "error[E0425]: cannot find function `mul%d` in this scope\n", i)
+		fmt.Fprintf(&many, "  --> src/lib.rs:%d:5\n   |\n%d |     mul%d(2, 3)\n   |     ^^^^ not found in this scope\n\n", 10+i, 10+i, i)
+	}
+	many.WriteString("error: could not compile `foo` (lib) due to 20 previous errors\n")
+	got = told(many.String(), "")
+	for _, want := range []string{"error[E0425]: cannot find function `mul19`", "error: could not compile `foo` (lib) due to 20 previous errors"} {
+		if !strings.Contains(got, want) || utf8.RuneCountInString(got) > quoteMax {
+			t.Errorf("many errors lack %q, or past %d runes: %q", want, quoteMax, got)
+		}
+	}
 	// One line of tens of KB, and many: each cut, and the whole, the
 	// count kept.
 	long := "e: a/T.kt:1:2 " + strings.Repeat("x", 50000)

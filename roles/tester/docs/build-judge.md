@@ -100,7 +100,7 @@ With no agent, the Draft opens as before, each failing line said.
 
 - **`report-missing`** quotes the lines the run said that the base's
   run did not, whatever the tool, the first; none, or no run on the
-  base to compare, its last lines, or, past what fits, the lines said
-  once before the many alike, each run left out counted. As many as
+  base to compare, its last lines; past what fits, a long run of lines
+  alike gives way first, each run left out counted. As many as
   fit in 2,000 characters, not a count of lines: never only the build
   tool's last lines (`BUILD FAILED`).
