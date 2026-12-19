@@ -278,9 +278,9 @@ func readChain(repo, name, main string, id int, kind string) (*chain, error) {
 // waitsOn is what of a person an open chain waits on, read from the
 // line's own keys, never its prose: its proposal's yes (the label), its
 // product owner's question to its reporter with no answer nor assumption
-// (the issue's record), or its merge request's yes (the finding
-// `waits-for-a-yes` on it in follow's last result the drive kept in log);
-// "" none.
+// (the issue's record) while the issue is in refine, or its merge
+// request's yes (the finding `waits-for-a-yes` on it in follow's last
+// result the drive kept in log); "" none.
 func waitsOn(local *forge.Local, is *forge.LocalItem, mr *forge.LocalItem, log string) string {
 	if is.State != "open" {
 		return ""
@@ -288,12 +288,14 @@ func waitsOn(local *forge.Local, is *forge.LocalItem, mr *forge.LocalItem, log s
 	if slices.Contains(is.Labels, "workline:proposed") && !slices.Contains(is.Labels, "workline:accepted") {
 		return "a person's yes on its proposal"
 	}
-	notes, err := local.Notes(forge.Target{Kind: "issue", ID: is.ID})
-	if as, err2 := local.Issue(is.ID); err == nil && err2 == nil {
-		q, open := issuerecord.Unanswered(notes, issuerecord.Keeper, *as)
-		st, _, _ := issuerecord.ReadState(forge.Bodies(notes), issuerecord.Keeper)
-		if open && (st == nil || st.Assumed < q.Round) {
-			return "its reporter's answer to the product owner's question"
+	if slices.Contains(is.Labels, issuerecord.LabelToRefine) { // the line reads a question in refine only
+		notes, err := local.Notes(forge.Target{Kind: "issue", ID: is.ID})
+		if as, err2 := local.Issue(is.ID); err == nil && err2 == nil {
+			q, open := issuerecord.Unanswered(notes, issuerecord.Keeper, *as)
+			st, _, _ := issuerecord.ReadState(forge.Bodies(notes), issuerecord.Keeper)
+			if open && (st == nil || st.Assumed < q.Round) {
+				return "its reporter's answer to the product owner's question"
+			}
 		}
 	}
 	follows, _ := filepath.Glob(filepath.Join(log, "*-follow.json")) // named for when it ran
@@ -745,10 +747,11 @@ func TestReadChainDriveYesAtMerge(t *testing.T) {
 
 // TestReadChainWaitsOnAPerson: Given a bug whose product owner's question
 // waits on its reporter with no assumption, one whose question a person
-// answered, and a task whose merge request follow last said waits for a
-// person's yes, none merged, When their chains are read, Then the first
-// and the third wait on a person, the second on none, and the summary
-// counts them apart.
+// answered, a task whose merge request follow last said waits for a
+// person's yes, and a ready task whose question nobody answered, none
+// merged, When their chains are read, Then the first and the third wait
+// on a person, the second and the fourth on none (the line reads a
+// question in refine only), and the summary counts them apart.
 func TestReadChainWaitsOnAPerson(t *testing.T) {
 	roundOutsideCI(t)
 	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
@@ -777,7 +780,11 @@ func TestReadChainWaitsOnAPerson(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, id := range []int{asked, answered} {
+	moved, err := local.Open("A task asked about", "Do it too.", []string{"task", "workline:ready"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []int{asked, answered, moved} {
 		if err := local.Comment(forge.Target{Kind: "issue", ID: id}, "Which board does it break on?", forge.Marker(issuerecord.Keeper+"/ask")); err != nil {
 			t.Fatal(err)
 		}
@@ -808,7 +815,7 @@ func TestReadChainWaitsOnAPerson(t *testing.T) {
 		id    int
 		kind  string
 		waits bool
-	}{{asked, "bug", true}, {answered, "bug", false}, {task, "task", true}} {
+	}{{asked, "bug", true}, {answered, "bug", false}, {task, "task", true}, {moved, "task", false}} {
 		ch, err := readChain(repo, "cpp", "main", c.id, c.kind)
 		if err != nil {
 			t.Fatal(err)
@@ -819,7 +826,7 @@ func TestReadChainWaitsOnAPerson(t *testing.T) {
 		chains = append(chains, ch)
 	}
 	sum := roundSummary(roundFile{}, chains, nil)
-	for _, want := range []string{"**Waiting on a person**: 2 of 3 chains", "**Not merged, waiting on no person**: 1 of 3 chains"} {
+	for _, want := range []string{"**Waiting on a person**: 2 of 4 chains", "**Not merged, waiting on no person**: 2 of 4 chains"} {
 		if !strings.Contains(sum, want) {
 			t.Errorf("the summary lacks %q:\n%s", want, sum)
 		}
