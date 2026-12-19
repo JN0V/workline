@@ -1,7 +1,7 @@
 case: tester/wl-2491-reviewer-long-workflow
 about: 'JN0V/workline issue #2491: the reviewer is to read a changed 690-line workflow whole, still say
   input-cut past a new limit, and read as today on a project with the default. The tester reads it on
-  main at bb19edb and writes its acceptance tests on a Draft before any code.'
+  main at bb19edb, before any code.'
 given:
   clone:
     repo: JN0V/workline

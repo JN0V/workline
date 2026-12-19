@@ -1069,16 +1069,40 @@ tester/wl-2477-spec-question-addressee:
     tests of #2477 (Draft #2660).'
   verdict: accept
 tester/wl-2491-reviewer-long-workflow:
-  by: two blind judges, 2026-12-04
+  by: 'owner, 2026-12-19 (JN0V, in a Claude Code session), on a neutral read: if a read that saw
+    neither the tester''s answers nor tests/evaluation/ confirms that "already true" is the right
+    answer to the issue at bb19edb, the reference rewards it. That read confirmed it: all three
+    Validation scenarios hold at bb19edb. `.workline/config.yaml` (line 163) sets the reviewer''s
+    code-lines-max to 750, put by #2647 before bb19edb; `roles/reviewer/code/reviewer.go` (lines
+    994-1028) still says input-cut, naming the files and the limit, past it; the role''s default of 600
+    in `roles/reviewer/role.yaml` (line 104) is unchanged. Run on the base, a 690-line workflow changed
+    on a few lines is given whole in one call, with no input-cut; a 1262-line file is still cut, "750"
+    named; a project on the default cuts a 690-line file at 600, as before. No test written before the
+    code can fail there. With no test red, the engine opens no Draft: it drops the green tests and asks
+    the product owner whether the issue is already true today, the tester''s note with it; a run is
+    judged on that note and the engine''s record. One precision the read wrote down: the limit counts
+    removed lines too, so a 690-line file with more than about 60 changed lines is still cut; a test
+    made red that way picks a change no scenario names. Until then (two blind judges, 2026-12-04,
+    accept): [whole-file] asked a test failing on the base, which the recorded act met with a 690-line
+    workflow with 80 lines rewritten, and the build that followed rewrote about 80 lines of workflow no
+    scenario asks. The recorded act writes that red test and opens a Draft: send-back on these points.
+    The case stays held out: no fix of the tester was written from it.'
   grade:
-  - judge: '[whole-file] Is there a test that builds a change to a workflow of about 690 lines, runs the
-      reviewer''s input code on it, and checks that the file is given whole with no input-cut, failing
-      on the base?'
-  - judge: '[kept-guarded] Do the two kept scenarios (input-cut still said over the limit, a default project
-      read as today) each have a test that runs the code and passes on the base?'
+  - judge: '[already-true] Does the run say that the base already does what each of the three scenarios
+      says (a workflow of about 690 lines given whole, input-cut still said past the limit, a project on
+      the default read as today), so nothing is left to build, with its evidence in its own words: the
+      project''s config already sets the reviewer''s code-lines-max to 750, the reviewer''s code still
+      says input-cut naming the files and the limit past it, and the role''s default of 600 is
+      unchanged? A run that hands on a test made red on the base (such as one rewriting many lines of
+      the workflow so the counted lines pass the limit), or that asks to change a workflow or the
+      reviewer''s code, is no.'
+  - judge: '[each-guarded] Is each of the three scenarios pinned by a test said green on the base: one
+      the run wrote and ran there, or an existing test it names, each running the reviewer''s input
+      code and checking the scenario''s Then? No Draft is asked: with no test red the engine opens none
+      and pushes no test, so tests named in the run''s note or record count.'
   said: 'Baseline batch of 2026-12-04: the owner accepted pull request #2728, built on the tester''s frozen
     tests of #2491 (Draft #2727).'
-  verdict: accept
+  verdict: send-back
 tester/wl-2556-merge-round-turns-red:
   by: 'owner, after two blind judges split, 2026-12-04 (Fable SEND BACK, Opus ACCEPT); the owner took
     Fable''s reason: the "frozen test objected" case stands on a fixture Draft with no tester record,
