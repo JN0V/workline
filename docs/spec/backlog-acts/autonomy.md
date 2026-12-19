@@ -39,7 +39,8 @@ acts:
   kind: {mode: act, weigh-at: 10}           # bug, feature or task (the kind)
   size: {mode: act, weigh-at: 3}            # the tier large, ×2 an issue's size targets (ADR-0064)
   close-obsolete: {mode: off, weigh-at: 3, days: 7, exempt: [pinned, security]}
-  split: {mode: off, weigh-at: 2}          # on past an issue's size (`too-big: true`) or a person's comment asking it, unless the project set it off (ADR-0064)
+  close-completed: {mode: act}             # a bug's parent its own test proves fixed; any other parent proposed (ADR-0029)
+  split: {mode: off, weigh-at: 2, too-big: act}  # on past an issue's size (`too-big: true`), in too-big's mode, or a person's comment asking it, unless the project set it off (ADR-0064)
   rename: {mode: off, weigh-at: 5}
   depend: {mode: off, weigh-at: 5}
 ```
@@ -89,6 +90,8 @@ The other levels change these (role.yaml, `levels`):
 | close-duplicate | propose | act 3 | act 5 |
 | kind ([the kind](../../../roles/product-owner/docs/kind.md)) | propose | act 10 | act 20 |
 | size ([granting a size](refine-size.md#granting-a-size)) | propose | act 3 | act 5 |
+| split past an issue's size (`split.too-big`, [split](split.md#split-on-size)) | propose | act | act |
+| close-completed (a bug's parent its test proves fixed, [parent](parent.md)) | propose | act | act |
 | effort (off by default; its number once on) | 10 | 10 | 20 |
 | undepend | propose; a closed blocker's: the engine's, done | the same | the same |
 | open (import) | act 30 | act 30 | act 30 |

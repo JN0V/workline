@@ -149,7 +149,8 @@ settings:
     kind: {mode: act, weigh-at: 10}   # bug, feature or task, on an issue no kind label tells, or the role's own guess; a person's change kept; weigh-at also paces its light read: that many issues a run, the rest read at the next runs
     size: {mode: act, weigh-at: 3}    # the tier large, ×2 every size target of an issue's runs, when its need is one no part proves apart; x-large a person's (ADR-0064)
     close-obsolete: {mode: off, weigh-at: 3, days: 7, exempt: [pinned, security]}  # announcements and closings together
-    split: {mode: off, weigh-at: 2}   # a need too big for one issue split into 2 or more, linked to it; past about 6, kept with the agent's reason, said (ADR-0022)
+    close-completed: {mode: act}      # a bug's parent closed, all its parts closed and its own test proving its symptom gone on the default branch; any other parent proposed (ADR-0029)
+    split: {mode: off, weigh-at: 2, too-big: act}   # a need too big for one issue split into 2 or more, linked to it; past about 6, kept with the agent's reason, said (ADR-0022); too-big: its mode on an issue past its size, split off but not set off by the project (ADR-0064)
     rename: {mode: off, weigh-at: 5}  # an issue's title; a person's kept
     depend: {mode: off, weigh-at: 5}  # what an issue waits on: the forge's relation, or a line in its body (ADR-0028)
 
@@ -185,6 +186,8 @@ levels:
         kind: {mode: propose}
         size: {mode: propose}
         ask: {weigh-at: 2, rounds: 2, wait: never}
+        close-completed: {mode: propose}
+        split: {too-big: propose}
     normal: {}
     enterprising:
       acts:

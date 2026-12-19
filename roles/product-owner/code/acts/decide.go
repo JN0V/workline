@@ -306,12 +306,14 @@ func Decide(f forge.Backlog, repo, role string, cfg record.Config, closes map[in
 				s = record.Setting{Mode: record.Propose}
 			}
 			if c.Do == "split" && c.TooBig && s.Mode == record.Off && !SplitOff(p.config) {
-				// Past the issue's size, split turns on (ADR-0064, §3):
-				// done at normal and enterprising, proposed at cautious.
-				s = record.Setting{Mode: record.Act, WeighAt: max(s.WeighAt, 1)}
-				if p.config.Level == "cautious" {
-					s.Mode = record.Propose
+				// Past the issue's size, split turns on (ADR-0064, §3), in
+				// the mode its settings give it: `split.too-big`, proposed
+				// when the project removed it.
+				mode := s.TooBig
+				if mode == "" {
+					mode = record.Propose
 				}
+				s = record.Setting{Mode: mode, WeighAt: max(s.WeighAt, 1)}
 			}
 			if c.Do == "split" && !c.TooBig && s.Mode == record.Off && p.asked[c.Issue] && !SplitOff(p.config) {
 				// A person asked this split, their comment quoted: on for
@@ -327,14 +329,12 @@ func Decide(f forge.Backlog, repo, role string, cfg record.Config, closes map[in
 				// never done alone, whatever the project sets.
 				s = record.Setting{Mode: record.Propose}
 			}
-			if c.Do == "close" && c.Parent {
+			if c.Do == "close" && c.Parent && c.Symptom == "" {
 				// A parent is accepted by a person (ADR-0029), but a bug's
 				// whose reporter's symptom its own test proves gone on the
-				// default branch, past cautious (#1212).
+				// default branch, in its kind's mode: `close-completed`
+				// (#1212).
 				s = record.Setting{Mode: record.Propose}
-				if c.Symptom != "" && p.config.Level != "cautious" {
-					s = record.Setting{Mode: record.Act}
-				}
 			}
 			if c.Do == "unready" || c.Do == "unblock" || c.Do == "blocked" || c.Do == "weigh" || c.Do == "assume" {
 				// Back to refine, out of Blocked: cheap, undone by putting
@@ -1185,8 +1185,8 @@ func (p *Plan) checkParent(id int, st *record.State) (rule, why string) {
 
 // bugParent reads a bug's parent's closing against the tester's proof of
 // its reporter's symptom (#1212): green on the default branch once all
-// its parts were closed, c.Symptom says it, the closing done alone past
-// cautious; otherwise why it stays a person's is added to c.Why (a
+// its parts were closed, c.Symptom says it, the closing in its kind's
+// mode (`close-completed`); otherwise why it stays a person's is added to c.Why (a
 // person's yes: to c.Symptom, its tests not merged, #2379). A
 // feature's or a task's parent is left as it is: proposed.
 func (p *Plan) bugParent(c *record.Proposal, st *record.State) {

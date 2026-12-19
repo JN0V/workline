@@ -1,0 +1,16 @@
+case: product-owner/split-too-big-setting-refused
+about: "`acts.split.too-big` is a mode, `act`, `propose` or `off`: anything else (`true`, the proposal's field mixed up with it) stops the run, never read as no split past an issue's size (principle 12)."
+given:
+  repo: backlog
+  config:
+    roles:
+      product-owner:
+        settings: {acts: {split: {too-big: true}}}
+  forge:
+    issues:
+      - {id: 13, title: "Keep the last row in the CSV export", body: "The export drops its last row.", labels: [workline:ready], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+run: {role: product-owner, event: schedule, ai: none}
+expect:
+  status: block
+  findings: [{rule: engine-error, message: "pre exited with code 1"}]
+  agent-calls: 0
