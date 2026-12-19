@@ -2,10 +2,9 @@ case: developer/proof-red-quotes-compiler-lines
 about: >
   A review round whose fix does not compile (#1209): Gradle's last lines
   say only BUILD FAILED, the Kotlin compiler's `e:` lines above them say
-  why. The round's proof-red reason quotes the lines the tester's
-  build-errors rows read first, then the build tool's tail, as the
-  tester's own reason does (#1192), so the cause shows without the CI's
-  log.
+  why. The round's proof-red reason quotes the output's last 15 lines,
+  the folder it ran in taken off, whatever the tool (#3165): the
+  compiler's line above Gradle's summary shows without the CI's log.
 given:
   repo: tested-draft
   setup:
@@ -51,6 +50,5 @@ expect:
   status: pass
   summary: "round 1, 1 of 5 on a blocking finding, on merge request 2, its fix pushed, the tests red"
   findings:
-    - {rule: proof-red, where: "merge request 2", message: "the test command failed, no test red: exit status 1: its errors: e: file://"}
-    - {rule: proof-red, where: "merge request 2", message: "SettingsScreen.kt:180:62 Unresolved reference 'settings_grid'.; its output ends: "}
+    - {rule: proof-red, where: "merge request 2", message: "the test command failed, no test red: exit status 1: its output ends: > Task :app:compileDebugKotlin FAILED / e: app/src/main/java/SettingsScreen.kt:180:62 Unresolved reference 'settings_grid'. / FAILURE"}
     - {rule: proof-red, where: "merge request 2", message: "BUILD FAILED in 23s"}

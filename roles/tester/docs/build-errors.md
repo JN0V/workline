@@ -40,6 +40,11 @@ ecosystem.
   too: `file:///C:/…` and `C:\…` alike, the case not counted
   ([#1183](https://github.com/JN0V/workline/issues/1183)).
 - **A wrong pattern** blocks before any run (`setting-invalid`).
+- **Not what is shown**: a broken build's lines, on the Draft and to
+  the judge, are those the run said that the base's run did not,
+  whatever the tool, row or not
+  ([the judge](build-judge.md#the-judge)). The rows tell a missing name
+  and the tests of a file that did not build.
 - **Set in a project**, the list replaces the defaults whole
   ([how settings merge](../../../docs/config.md#how-settings-merge)).
 

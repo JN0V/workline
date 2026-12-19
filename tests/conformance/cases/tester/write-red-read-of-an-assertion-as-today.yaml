@@ -1,0 +1,23 @@
+case: tester/write-red-read-of-an-assertion-as-today
+about: >
+  A new test red on the base by its own assertion: its red-read is what
+  its report says, its Then's line, as before (#3165); nothing of the
+  run's other lines is added to it.
+given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  config:
+    roles: {tester: {settings: {test-command: 'sh "$FIXTURES/bin/run-tests-said" {report}'}}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        labels: ["workline:needs-tests"]
+        body: "## Need\n\nI want to multiply two numbers.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n\n---\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n"
+run: {test: [write, --issue, "3"], ai: "fake:tester-red-by-its-assertion"}
+expect:
+  status: pass
+  findings:
+    - {rule: red-read, level: info, where: tests.test_mul_two_by_three, message: "tests.test_mul_two_by_three fails on the base on: tests/test_mul_two_by_three.sh failed / Then I get 6: got ''"}

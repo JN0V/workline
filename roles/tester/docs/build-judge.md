@@ -6,6 +6,7 @@ sources:
   - roles/tester/code/redfirst.go#failure
   - roles/tester/code/redfirst.go#redFirst.ranFacts
   - roles/tester/code/redfirst.go#redFirst.facts
+  - roles/tester/code/redfirst.go#redFirst.said
   - roles/tester/code/judged.go#proveJudged
   - roles/tester/code/judged.go#inputKey
   - roles/tester/code/judged.go#judging.answered
@@ -15,7 +16,8 @@ sources:
   - roles/tester/code/judged.go#doubt.broken
   - roles/tester/code/judged.go#doubt.unproven
   - roles/tester/code/build.go#unrooted
-  - roles/tester/code/tester.go#errorLines
+  - roles/tester/code/tester.go#told
+  - roles/tester/code/tester.go#newLines
   - roles/tester/code/tester.go#runIn
   - roles/tester/role.yaml#settings.judge-read-rounds
   - roles/tester/role.yaml#settings.judge-read-lines-max
@@ -34,10 +36,13 @@ on the base is read by a judge
 - **Asked**: "Does each test fail only because what the issue asks for
   does not exist yet, and not by a mistake of its own?"
 - **What it reads, raw**: the issue's text whole, its Scope and
-  scenarios; the change's test files; the compiler's lines and the
-  output's end, clipped and masked, the checkout's folder taken off
-  their paths; and, for each name the errors give, whether the base
-  holds it.
+  scenarios; the change's test files; the lines the run with them said
+  that the run on the base without them did not, whatever the tool,
+  by their letters (a time, a count, a padding aside), the first 40,
+  how many more said
+  (none: the output's last 15 lines), clipped and masked, the
+  checkout's folder taken off their paths; and, for each name the
+  errors give, whether the base holds it.
 - **Asked once on the same facts**: the agent asked again writes the
   same tests, broken the same way, in the same run or a later one: the
   judge's first answer stands, kept beside the project's runs, said on
@@ -66,11 +71,16 @@ What each does to the run: [what follows](build-outcomes.md).
 
 A new test that built and ran on the base and failed is red by the line
 it failed on: what its report says of it (its failure's message and
-text), else the run's output's end. Each such line is said on the Draft,
-per test (`red-read`). With an agent, the judge reads them all, each
-test's failure whole as its report says it (the output's end when it
-says nothing), every red test: past 30,000 characters of failures,
-each further test by its first line alone. It is asked
+text), its first 3 lines. A test red by an error, not by its own
+assertion (JUnit's `<error>`, as a runner writes a build it could not
+finish), or of which the report says nothing, adds the lines the run
+said that the base's run did not, whatever the tool: the compiler's
+line above a build tool's `see errors above`. Its first 20 lines are
+quoted, how many more said; none new, the output's end. Each such line
+is said on the Draft, per test (`red-read`). With an agent, the judge
+reads them all, each test's failure whole as its report says it,
+every red test: past 30,000 characters of failures, each further test
+by its first line alone, then what the run said, as above. It is asked
 whether each fails on its own assertion on what its scenario says, not
 on its setup (a download refused, a variable unset, a dead link)
 ([#2482](https://github.com/JN0V/workline/issues/2482)); no word list
@@ -88,7 +98,7 @@ With no agent, the Draft opens as before, each failing line said.
 
 ## No report
 
-- **`report-missing`** quotes the error lines the `build-errors` rows
-  read, else the lines saying an error, then the output's end: never
-  only the build tool's last line (`BUILD FAILED`)
-  ([#1192](https://github.com/JN0V/workline/issues/1192)).
+- **`report-missing`** quotes the lines the run said that the base's
+  run did not, whatever the tool, the first 10, how many more said;
+  none, or no run on the base to compare, its last 10 lines: never
+  only the build tool's last line (`BUILD FAILED`).

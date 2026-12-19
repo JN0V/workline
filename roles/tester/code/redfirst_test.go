@@ -50,8 +50,8 @@ func TestFactsNames(t *testing.T) {
 		{file: "T.kt", line: "e: T.kt:1:7 Too many arguments for 'restore'.", msg: "Too many arguments for 'restore'.", inTest: true},
 		{file: "T.kt", line: "e: T.kt:2:1 'nextIndex' overrides nothing.", msg: "'nextIndex' overrides nothing.", inTest: true},
 	}
-	got := r.facts(errs, "e: T.kt:1:7 Too many arguments for 'restore'.\nBUILD FAILED\n", nil)
-	for _, want := range []string{"Restore the count.", "### `T.kt`", "check(restore(1, 2))", "e: T.kt:2:1 'nextIndex' overrides nothing.",
+	got := r.facts(errs, "e: T.kt:1:7 Too many arguments for 'restore'.\nBUILD FAILED\n")
+	for _, want := range []string{"Restore the count.", "### `T.kt`", "check(restore(1, 2))", "e: T.kt:1:7 Too many arguments for 'restore'.",
 		"- `restore`: held somewhere in the base's files", "- `nextIndex`: in none of the base's files", "BUILD FAILED"} {
 		if !strings.Contains(got, want) {
 			t.Errorf("facts lack %q:\n%s", want, got)
@@ -59,31 +59,36 @@ func TestFactsNames(t *testing.T) {
 	}
 }
 
-// What a failed run says went wrong: the rows' lines, else the lines
-// saying an error, never one saying there is none; then its last lines.
-func TestErrorLines(t *testing.T) {
-	rows := []BuildErrors{{Error: `^e: (?P<file>.+?\.kt):\d+:\d+ (?P<message>.+)$`}}
-	if got := errorLines("> Task :a\ne: a/T.kt:1:2 Boom\nBUILD FAILED in 8s\n", rows, 1); got != "its errors: e: a/T.kt:1:2 Boom; its output ends: BUILD FAILED in 8s" {
-		t.Errorf("rows: %q", got)
+// What a failed run says went wrong, whatever the tool: the lines it
+// said that the base's run did not, a time, a count or a padding aside,
+// the first n, the rest counted; the base not known, its last lines
+// (#3165).
+func TestTold(t *testing.T) {
+	base := "step 1: ok\nstep 2: ok\nran 2 steps in 0.4s\n"
+	if got := told("step 1: ok\ngen: schema.json not found\nstep  2: ok\nran 12 steps in 10.7s\n", base, 5); got != "beside the base's run, it said: gen: schema.json not found" {
+		t.Errorf("new lines: %q", got)
 	}
-	if got := errorLines("No error found\nerror: kapt failed\nBUILD FAILED\n", rows, 1); got != "its error lines: error: kapt failed; its output ends: BUILD FAILED" {
-		t.Errorf("error lines: %q", got)
+	if got := told("a 1\nb 2\nc 3\n", "z\n", 2); got != "beside the base's run, it said: a 1 / b 2 / (and 1 more lines)" {
+		t.Errorf("counted: %q", got)
 	}
-	if got := errorLines("No error found\nBUILD FAILED\n", rows, 10); got != "no error line in its output; its output ends: No error found / BUILD FAILED" {
-		t.Errorf("tail: %q", got)
+	if got := told("No error found\nBUILD FAILED\n", "", 10); got != "its output ends: No error found / BUILD FAILED" {
+		t.Errorf("no base: %q", got)
 	}
-	// A line quoted as an error is not quoted again in the tail.
-	if got := errorLines("> Task :a\ne: a/T.kt:1:2 Boom\n", rows, 5); got != "its errors: e: a/T.kt:1:2 Boom; its output ends: > Task :a" {
-		t.Errorf("twice: %q", got)
+	if got := told("a\nb\nc\n", "", 2); got != "its output ends (1 lines above): b / c" {
+		t.Errorf("no base, cut: %q", got)
 	}
-	// One line of tens of KB, and many: each cut, and the whole.
+	if got := told(base, base, 5); got != "its output ends: step 1: ok / step 2: ok / ran 2 steps in 0.4s" {
+		t.Errorf("nothing new: %q", got)
+	}
+	// One line of tens of KB, and many: each cut, and the whole, the
+	// count kept.
 	long := "e: a/T.kt:1:2 " + strings.Repeat("x", 50000)
-	got := errorLines(strings.Repeat(long+"\n", 20)+strings.Repeat("y", 50000)+"\n", rows, 10)
+	got := told(strings.Repeat(long+"\n", 20)+strings.Repeat("y", 50000)+"\n", "z", 10)
 	if n := utf8.RuneCountInString(got); n > quoteMax {
 		t.Errorf("%d runes, past %d", n, quoteMax)
 	}
-	if !strings.HasPrefix(got, "its errors: e: a/T.kt:1:2 xxx") || strings.Contains(got, strings.Repeat("x", quoteLine)) || !strings.Contains(got, "x… / ") {
-		t.Errorf("each line not cut at %d runes: %.400q", quoteLine, got)
+	if strings.Contains(got, strings.Repeat("x", quoteLine)) || !strings.Contains(got, "x… / ") || !strings.HasSuffix(got, " / (and 11 more lines)") {
+		t.Errorf("each line not cut at %d runes, or the count lost: %.400q", quoteLine, got)
 	}
 }
 
@@ -98,7 +103,7 @@ func TestRanFactsBoundedOnManyFailures(t *testing.T) {
 	for i := range 132 {
 		ran = append(ran, fmt.Sprintf("pkg.TestWrap%d:\nFailed at wrap_test.go:%d\n%s", i, i, strings.Repeat("\tat frame()\n", 200)))
 	}
-	facts := r.ranFacts(ran, nil, "", nil)
+	facts := r.ranFacts(ran, nil, "")
 	if n := len([]rune(facts)); n > 60000 {
 		t.Errorf("the judge's facts hold %d characters for 132 failures: unbounded", n)
 	}

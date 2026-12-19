@@ -1,0 +1,12 @@
+# A PlatformIO test of mul, which the base lacks: its build breaks
+# (fixtures/outputs/pio-build-broken, a real `pio test` run).
+- patch:
+    file: test/test_mul/test_main.cpp
+    content: |
+      #include <unity.h>
+      #include "calc.h"
+      void setUp(void) {}
+      void tearDown(void) {}
+      void test_mul(void) { TEST_ASSERT_EQUAL(6, mul(2, 3)); }
+      int main(void) { UNITY_BEGIN(); RUN_TEST(test_mul); return UNITY_END(); }
+- covers: {scenario: "Two by three", tests: ["native:test_mul"]}

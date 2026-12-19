@@ -50,8 +50,8 @@ flowchart LR
   the error lines the `build-errors` rows read, and whether the base
   holds a name (`git grep -w`).
 - **No report**: a build that stops at compiling the tests, as Gradle
-  does, writes none. The compiler's lines are read first
-  ([#1192](https://github.com/JN0V/workline/issues/1192)).
+  does, writes none. What the run said that the base's run did not is
+  quoted, whatever the tool ([what it quotes](build-judge.md#no-report)).
 - **The fast path, red at once**: each error lies in the change's tests,
   is a missing name a row reads (`undefined: Mul`, `Unresolved reference
   'mul'`), the base lacks it, and the issue names it verbatim, as a whole

@@ -130,6 +130,10 @@ type Settings struct {
 	// guards, when set, are the tests declared to guard a scenario kept
 	// as today: green on the base, never refused for it.
 	guards []string
+	// before, when set, is the output of the run on the base without the
+	// change's tests, its folder taken off: what a run with them said
+	// beside it is quoted (told).
+	before string
 }
 
 // UnsetRemovals is curator-removals where the settings hold none, a
@@ -212,6 +216,7 @@ func prove(repo, base string, s Settings) proven {
 	if f != nil {
 		return refused(refuse("the red-first check did not run", *f))
 	}
+	s.before = unrooted(baseRun.output, baseRun.roots)
 	// A run that wrote no report is read by its compiler's lines when it
 	// is the one where the change's tests were laid on the base: a build
 	// that stops at the tests' compiling writes none (Gradle's), and that
@@ -281,10 +286,10 @@ func prove(repo, base string, s Settings) proven {
 			out, _ := gitcmd.Output(repo, append([]string{"--literal-pathspecs", "diff", "--no-color", "-U0", ch.base, ch.head, "--"}, ch.other...)...)
 			return changedLines(out)
 		}),
-		test: testFiles(repo, ch.head), at: ch.head, tests: ch.tests}
+		test: testFiles(repo, ch.head), at: ch.head, tests: ch.tests, before: s.before}
 	var dbt *doubt
 	if len(errs) > 0 && !reader.fast(errs) {
-		dbt = &doubt{Facts: reader.facts(errs, unrooted(redRun.output, redRun.roots), s.BuildErrors), Base: ch.base}
+		dbt = &doubt{Facts: reader.facts(errs, unrooted(redRun.output, redRun.roots)), Base: ch.base}
 		for _, e := range errs {
 			dbt.Lines = append(dbt.Lines, e.line)
 			if dbt.Where == "" && e.inTest {
@@ -470,18 +475,18 @@ func prove(repo, base string, s Settings) proven {
 			if redRun.results[id] != failed {
 				continue
 			}
-			line := failingLine(redRun, id, output)
+			line := failingLine(redRun, id, output, s.before)
 			reds = append(reds, id+": "+line)
-			failures = append(failures, failure(redRun, id, output))
+			failures = append(failures, failure(redRun, id, output, s.before))
 			v.Findings = append(v.Findings, verdict.Finding{Rule: "red-read", Level: "info", Where: id,
 				Message: fmt.Sprintf("%s fails on the base on: %s", id, line)})
 		}
 		if len(reds) > 0 {
 			if dbt == nil {
 				dbt = &doubt{Base: ch.base, Where: cmp.Or(first(ch.tests), s.Report)}
-				dbt.Facts = reader.ranFacts(failures, nil, output, s.BuildErrors)
+				dbt.Facts = reader.ranFacts(failures, nil, output)
 			} else {
-				dbt.Facts = reader.ranFacts(failures, errs, output, s.BuildErrors)
+				dbt.Facts = reader.ranFacts(failures, errs, output)
 			}
 			dbt.Ran = reds
 		}
@@ -842,7 +847,7 @@ func runIn(tree string, s Settings, where string) (ran, *verdict.Finding) {
 		// Its output kept: the compiler's lines may say why (#1192).
 		return ran{output: out.String(), failure: said, results: map[string]result{}, suite: map[string]string{}, classless: map[string]bool{}},
 			&verdict.Finding{Rule: "report-missing", Where: s.Report,
-				Message: fmt.Sprintf("the test command wrote no report %s (%s); %s", where, said, errorLines(out.String(), s.BuildErrors, 10))}
+				Message: fmt.Sprintf("the test command wrote no report %s (%s); %s", where, said, told(unrooted(out.String(), rootsOf(tree)), s.before, 10))}
 	}
 	rep := ran{output: out.String(), results: map[string]result{}, suite: map[string]string{}, classless: map[string]bool{}, erred: map[string]string{}, faults: map[string]string{}, reports: found}
 	if runErr != nil {
@@ -973,67 +978,76 @@ func sample(l []string) string {
 	return strings.Join(l[:3], ", ") + fmt.Sprintf(", and %d more", len(l)-3)
 }
 
-// errorLine is a line a build tool or compiler says an error on.
-var errorLine = regexp.MustCompile(`(?i)^(?:e: |error\b|failure:|\S+:\d+(?::\d+)?:? (?:error|e)\b)`)
+// told is what a run's output says, as a reason quotes it, whatever the
+// tool: the lines it holds that before, the base's run's output, does
+// not (newLines), the first n; before not known, or the output saying
+// nothing new, its last n lines. Each line is cut at quoteLine runes,
+// the whole at quoteMax, the lines left out counted.
+func told(out, before string, n int) string {
+	if l := newLines(out, before); len(l) > 0 {
+		return quoted("beside the base's run, it said: ", l, n)
+	}
+	l := outLines(out)
+	switch {
+	case len(l) == 0:
+		return "its output ends: (nothing)"
+	case len(l) > n:
+		return quoted(fmt.Sprintf("its output ends (%d lines above): ", len(l)-n), l[len(l)-n:], n)
+	}
+	return quoted("its output ends: ", l, n)
+}
 
-// errorLines is what a command's output says went wrong, as a reason
-// quotes it: the error lines the build-errors rows read, else the lines
-// saying an error, then its last n lines, a line quoted above left out
-// (#1192, #1209: Gradle's last lines say only BUILD FAILED, the
-// compiler's above them say why). With no error line, it says so, its
-// last lines kept. Each line is cut at quoteLine runes, the whole at
-// quoteMax: a forge's comment holding it has a limit.
-func errorLines(out string, list []BuildErrors, n int) string {
-	rules, _ := compileBuildErrors(list)
-	var read, said []string
-	for _, line := range strings.Split(out, "\n") {
-		line = strings.TrimSpace(line)
-		for _, r := range rules {
-			if r.error.MatchString(line) {
-				read = append(read, line)
-				break
-			}
-		}
-		if errorLine.MatchString(line) {
-			said = append(said, line)
+// newLines is the lines of out, not blank, that before, the base's run's
+// output, does not hold: what the change's tests made the command say,
+// whatever the tool. Its letters alone are compared: a line its base's
+// says with another time, count or padding is the base's. None when
+// before is not known.
+func newLines(out, before string) []string {
+	if strings.TrimSpace(before) == "" {
+		return nil
+	}
+	held := map[string]bool{}
+	for _, l := range outLines(before) {
+		held[letters(l)] = true
+	}
+	var said []string
+	for _, l := range outLines(out) {
+		if !held[letters(l)] {
+			said = append(said, l)
 		}
 	}
-	quoted := map[string]bool{}
-	quote := func(l []string) string {
-		more := ""
-		if len(l) > 5 {
-			l, more = l[:5], fmt.Sprintf(" / and %d more", len(l)-5)
-		}
-		cut := make([]string, len(l))
-		for i, x := range l {
-			quoted[x], cut[i] = true, clipRunes(x, quoteLine)
-		}
-		return strings.Join(cut, " / ") + more
-	}
-	var says string
-	switch {
-	case len(read) > 0:
-		says = "its errors: " + quote(read)
-	case len(said) > 0:
-		says = "its error lines: " + quote(said)
-	default:
-		says = "no error line in its output"
-	}
-	lines := strings.Split(strings.TrimSpace(out), "\n")
-	lines = lines[max(0, len(lines)-n):]
-	var last []string
-	for _, line := range lines {
-		if !quoted[strings.TrimSpace(line)] {
-			last = append(last, clipRunes(line, quoteLine))
+	return said
+}
+
+// letters is a line's letters alone.
+func letters(l string) string { return notLetter.ReplaceAllString(l, "") }
+
+var notLetter = regexp.MustCompile(`\PL+`)
+
+// outLines is s's lines that are not blank, their ends trimmed.
+func outLines(s string) []string {
+	var l []string
+	for _, x := range strings.Split(s, "\n") {
+		if x = strings.TrimRight(x, " \t\r"); strings.TrimSpace(x) != "" {
+			l = append(l, x)
 		}
 	}
-	switch {
-	case strings.TrimSpace(out) == "":
-		says += "; its output ends: (nothing)"
-	case len(last) > 0:
-		says += "; its output ends: " + strings.Join(last, " / ")
+	return l
+}
+
+// quoted is lines on one line after head, the first n, each trimmed and
+// cut at quoteLine runes, the whole at quoteMax, how many it left out
+// said.
+func quoted(head string, lines []string, n int) string {
+	more := ""
+	if len(lines) > n {
+		lines, more = lines[:n], fmt.Sprintf(" / (and %d more lines)", len(lines)-n)
 	}
-	return clipRunes(says, quoteMax)
+	cut := make([]string, len(lines))
+	for i, x := range lines {
+		cut[i] = clipRunes(strings.TrimSpace(x), quoteLine)
+	}
+	return clipRunes(head+strings.Join(cut, " / "), quoteMax-utf8.RuneCountInString(more)) + more
 }
 
 // The most runes a reason quotes of one line of output, and in all.

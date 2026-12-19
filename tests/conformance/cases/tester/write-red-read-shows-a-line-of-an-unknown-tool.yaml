@@ -1,0 +1,27 @@
+case: tester/write-red-read-shows-a-line-of-an-unknown-tool
+about: >
+  A project whose test command is its own script, of a tool workline
+  never heard of, with no setting for it: with the new test, line 180 of
+  its 300 says `gen: schema.json not found`, a summary below it, and its
+  report says nothing of why the test is red. The red-read and the
+  judge's facts show that line, not the summary alone (#3165).
+given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  config:
+    roles: {tester: {settings: {test-command: 'sh "$FIXTURES/bin/homemade-tests" tests/test_mul_two_by_three.sh {report}'}}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        labels: ["workline:needs-tests"]
+        body: "## Need\n\nI want to multiply two numbers.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n\n---\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n"
+run: {test: [write, --issue, "3"], ai: "fake:tester-red-by-its-assertion"}
+expect:
+  status: pass
+  findings:
+    - {rule: red-read, level: info, where: tests.test_mul_two_by_three, message: "gen: schema.json not found"}
+  run-files:
+    out/judge/red-proof/question.yaml: {contains: ["gen: schema.json not found"]}

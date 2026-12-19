@@ -1,0 +1,11 @@
+# A pytest test importing mul, which pkg.calc lacks: pytest cannot
+# collect it (fixtures/outputs/pytest-import-error, a real run).
+- patch:
+    file: tests/test_mul.py
+    content: |
+      from pkg.calc import mul
+
+
+      def test_two_by_three():
+          assert mul(2, 3) == 6
+- covers: {scenario: "Two by three", tests: ["test_two_by_three"]}
