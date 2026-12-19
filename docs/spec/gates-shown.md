@@ -15,6 +15,7 @@ sources:
   - cmd/workline/report/gates.go#inert
   - internal/forge/annotate.go#GatesCheck
   - internal/forge/annotate.go#GatesMarker
+  - internal/forge/annotate.go#GatesBlock
   - internal/forge/forge.go#Marker
   - internal/forge/annotate.go#annotationsPerCall
   - internal/line/landing/annotate.go#ShowGates
@@ -62,6 +63,10 @@ the findings a change adds go, and how
     three places, as many rules as the reviewer's `findings-weigh-at`. On
     the developer's pull request, it wakes a review round, which asks
     each line ([the review loop](../../roles/developer/docs/review-loop.md#a-round)).
+    When a gate blocked the head judged, it holds
+    `<!-- workline:gates-block head=<sha> -->`: on a forge that keeps no
+    verdict (GitLab), the issue's wait reads the block there
+    (`states.blockedWaits`).
 - **Never code scanning** on a merge request: `--sarif` leaves the gates'
   findings out, and the inspector's triage of them.
 - **Nothing to say**: with no new finding and every check passing, no

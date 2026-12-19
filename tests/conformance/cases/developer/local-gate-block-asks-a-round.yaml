@@ -30,4 +30,4 @@ expect:
     - "state-wakes #3: a review round is due on its pull request #2"
   stderr-lacks: ["nothing due"]
   files:
-    .git/workline/merge-requests/2.md: {contains: ["### Gates: 2 new findings", "| `lint` | `shlint` | 2 | 0 |", "<!-- workline:sticky=gates/summary -->"]}
+    .git/workline/merge-requests/2.md: {contains: ["### Gates: 2 new findings", "| `lint` | `shlint` | 2 | 0 |", "<!-- workline:gates-block head=", "<!-- workline:sticky=gates/summary -->"]}

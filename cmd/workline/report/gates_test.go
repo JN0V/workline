@@ -7,6 +7,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/checks/gate"
+	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/states"
 )
 
@@ -134,5 +135,21 @@ func TestGatesSummaryListsWhatTheyLeaveOut(t *testing.T) {
 	}
 	if n := strings.Count(sum, "  - new, "); n != len(found) {
 		t.Errorf("the summary lists %d of %d new findings", n, len(found))
+	}
+}
+
+// A gate that blocked the head is said in a hidden line of the comment,
+// with that head: a forge that keeps no verdict, GitLab, reads the block
+// from it (#3175). Gates that passed say none.
+func TestGatesShownSaysTheBlock(t *testing.T) {
+	head := "abc1234def5678abc1234def5678abc1234def56"
+	found := []gate.Finding{{Check: "lint", Rule: "errcheck", Level: "error", Path: "a.go", Line: 1}}
+	r := gatesRun([]gate.CheckCount{{ID: "lint", Output: "sarif", New: 1}}, found)
+	if c := Gates(r, head).Comment("", 10); forge.GatesBlockedAt(c) != head || !strings.Contains(c, forge.GatesBlock(head)) {
+		t.Errorf("a blocking gate, the comment:\n%s", c)
+	}
+	r.Steps[0].Status = verdict.Pass
+	if c := Gates(r, head).Comment("", 10); forge.GatesBlockedAt(c) != "" {
+		t.Errorf("gates that passed, the comment:\n%s", c)
 	}
 }

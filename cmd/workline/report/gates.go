@@ -6,6 +6,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/checks/gate"
 	"github.com/JN0V/workline/internal/forge"
@@ -23,6 +24,9 @@ type GatesShown struct {
 	New   int // the findings the change adds, every check's
 	Head  string
 	Base  string
+	// Blocks: a gate blocked the line on Head; the comment says so in a
+	// hidden line (forge.GatesBlock) for a forge that keeps no verdict.
+	Blocks bool
 
 	rows    []string // the table's, a check each
 	entries []entry  // the findings, a rule each
@@ -61,6 +65,9 @@ func Gates(r *states.Result, head string) *GatesShown {
 		return groups[key]
 	}
 	for _, s := range r.Steps {
+		if strings.HasPrefix(s.Name, "gate:") && s.Status == verdict.Block {
+			g.Blocks = true
+		}
 		if s.New == nil {
 			continue
 		}
@@ -216,6 +223,9 @@ func (g *GatesShown) Comment(url string, entries int) string {
 			fmt.Fprintf(&b, " %d more are not written there: %s.", g.Left, gatesListAll)
 		}
 		b.WriteString("\n")
+	}
+	if g.Blocks && g.Head != "" {
+		b.WriteString("\n" + forge.GatesBlock(g.Head) + "\n")
 	}
 	return strings.TrimRight(b.String(), "\n")
 }
