@@ -16,10 +16,12 @@ import (
 
 // The tester's second reader (#2326), a role's that sets `second-reader`:
 // between the tester's first answer and its proof, a reader asks of each
-// test the cheapest wrong change to the code it would still pass on; when it names one, the tester answers
-// once more, and that answer is the one proved, no third round. It reads
-// only: the tester's read tree, with read tools alone (claude: Read, Glob,
-// Grep, no shell), or its task alone. With no agent nothing is asked, it
+// test an assertion for each clause of its scenario, then the cheapest
+// wrong change to the code it would still pass on; when it names a clause
+// with none or such a change, the tester answers once more, and that
+// answer is the one proved, no third round. It reads only: the tester's
+// read tree, with read tools alone (claude: Read, Glob, Grep, no shell),
+// or its task alone. With no agent nothing is asked, it
 // no more than the tester.
 const (
 	// secondReaderFacet is the reader's prompt, among the role's.
@@ -30,7 +32,8 @@ const (
 	// given back to the tester as its last refused answer is.
 	secondReaderKept = "refused-0"
 	// objectionWord opens each note of the reader's that objects; its
-	// answer is `NO OBJECTION` when no cheap wrong change passes.
+	// answer is `NO OBJECTION` when each clause has its assertion and no
+	// cheap wrong change passes.
 	objectionWord = "OBJECTION"
 )
 
@@ -87,8 +90,11 @@ func secondRead(ag agent.Agent, req agent.Request, runDir string, res *Result) e
 		return nil
 	}
 	fb := "- second-reader: " + strings.ReplaceAll(objection, "\n", "\n  ") + "\n\n" +
-		"A second reader read your answer: each objection names a change to the code that would leave a test green without doing what its scenario says. " +
-		"For each: tighten the test, its setup or its assertion, so that it fails on that change; or keep it, and say in a `note` why the objection does not hold. " +
+		"A second reader read your answer: each objection names a clause of a test's scenario with no assertion, " +
+		"or a change to the code that would leave a test green without doing what its scenario says. " +
+		"For each: add the assertion that fails if that clause is wrong, or for a clause of the Given the setup that makes it hold; " +
+		"or tighten the test, its setup or its assertion, so that it fails on that change; " +
+		"or keep it, and say in a `note` why the objection does not hold. " +
 		"Change nothing else. This answer is your last: no second reader reads it.\n"
 	if err := readyNextAsk(runDir, fb, secondReaderKept); err != nil {
 		return err

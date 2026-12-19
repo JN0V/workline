@@ -3,7 +3,9 @@ about: >
   A weak test is tightened: the tester's first answer sends 900 bytes
   to a limit of 600, a test a limit of 700 still passes. Its second
   reader objects, naming that change; the tester answers again, and
-  that second answer, sending 601 bytes, is the Draft.
+  that second answer, sending 601 bytes, is the Draft. Its feedback
+  tells both kinds of objection: a clause with no assertion, or a wrong
+  change that passes.
 given:
   env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested
@@ -23,7 +25,12 @@ expect:
   summary: "1 new test, red on the base"
   agent-calls: 4
   run-files:
-    out/feedback.md: {contains: ["limit of 700 bytes"]}
+    out/feedback.md:
+      contains:
+        - "limit of 700 bytes"
+        - "a clause of a test's scenario with no assertion"
+        - "add the assertion that fails if that clause is wrong"
+        - "so that it fails on that change"
   pushed:
     workline/tester/issue-3:
       tests/test_over_600_refused.sh: "refused 601"
