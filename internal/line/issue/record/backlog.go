@@ -123,9 +123,10 @@ type State struct {
 	// comment read in that run, nothing written into the spec. Those
 	// comments stay unheard, read once more; its next `ready` is taken.
 	AnswerHeld int `yaml:"answer-held,omitempty"`
-	// AnswerAsked is the question the role asked again on those comments,
-	// refused as asked before (#2781): the case its hold was for. Empty
-	// when it was a `ready` held.
+	// AnswerAsked was the question the role asked again, refused as
+	// asked before; no longer set, kept so that a state holding it still
+	// reads (the state is read strictly), and read only so that an older
+	// held ask is not told as a held ready. Cleared when written.
 	AnswerAsked string `yaml:"answer-asked,omitempty"`
 	// Dropped is the digest of the body whose Scope rewrite the engine
 	// dropped whole, no line of it valid (#1355): the line wakes the role
@@ -522,9 +523,6 @@ type Proposal struct {
 	// a comment rather than written in the body (an outsider's issue).
 	Round      int  `yaml:"round,omitempty"`
 	ToReporter bool `yaml:"to-reporter,omitempty"`
-	// LeftOut, the engine's: the questions asked before, taken out of it;
-	// said once the act is decided, never when it is dropped.
-	LeftOut []string `yaml:"-"`
 	// Unquoted, the engine's: the sources it left out of a sources named
 	// with no quote, their code given (#1151); said once it is decided.
 	Unquoted []string `yaml:"-"`

@@ -21,8 +21,7 @@ word decides.
   `workline:proposed` off brings nothing back.
 - **Asking a split**: your latest comment saying to split the issue has
   it split, though `split` is off by default — proposed at `cautious`; never where
-  the project set `split` off itself
-  ([#1667](https://github.com/JN0V/workline/issues/1667)).
+  the project set `split` off itself.
 
 On an issue waiting on you, it is "revise":
 
@@ -32,20 +31,17 @@ On an issue waiting on you, it is "revise":
 - 👀 on each comment read, then one line in reply;
 - one revision a run, two at most; past them, one line "left to a person"
   in the summary, and said in its own comment on the issue, edited in
-  place, never a new one
-  ([ADR-0059](../../../docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md#1-every-refusal-claim-wait-or-block-is-on-the-issue)).
+  place, never a new one.
 
 ## 5. The reporter
 
 - **Never asked what the code answers**: the role's own judgement, its
-  prompt says so
-  ([#548](https://github.com/JN0V/workline/issues/548)). An ask beside
-  the code the same run names (`sources`) is asked; that code is read
-  at the next run all the same.
-- **Asked again** only after they answered, never the same question
-  twice, `acts.ask.rounds` times at most
-  ([ADR-0021](../../../docs/adr/0021-the-product-owner-talks-with-the-reporter.md)):
-  a question asked before is left out, the rest of the proposal kept.
+  prompt says so. An ask beside the code the same run names (`sources`)
+  is asked; that code is read at the next run all the same.
+- **Asked again** only after they answered, `acts.ask.rounds` times at
+  most: the agent asks only what the conversation still lacks; whether a
+  question repeats one asked before is its judgement, the engine posts
+  what it asks, and the rounds bound a repeat.
 - **An outsider's issue** gets no section in its body: the engine comments
   to its reporter what it understood and the sections it would write. A
   reply `agreed`, or `workline:accepted`, has them written; with the

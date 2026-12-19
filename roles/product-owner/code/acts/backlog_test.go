@@ -135,80 +135,17 @@ func TestSourceHoldsQuote(t *testing.T) {
 	}
 }
 
-// A text is cut into its questions: a list's items each one, the options
-// of one question kept together, a sentence before it left out.
-func TestQuestions(t *testing.T) {
-	for text, want := range map[string]string{
-		"- Do X\n- Since when?":                        "since when?",
-		"Which do you mean:\n- the CLI or\n- the API?": "which do you mean: - the cli or - the api?",
-		"Thanks. Is it\n1) fast or\n2) slow?":          "is it 1) fast or 2) slow?",
-		"E.g. which file? Does a.go fail?":             "e.g. which file?|does a.go fail?",
-	} {
-		if got := strings.Join(questions(text), "|"); got != want {
-			t.Errorf("questions(%q) = %q, want %q", text, got, want)
-		}
-	}
-}
-
-// A question asked in an earlier comment is told whatever leads it there —
-// the reporter named, the sentence before it, spaces and case aside.
-func TestAskedBefore(t *testing.T) {
+// The conversation with a reporter counts the engine's rounds and whether
+// a person answered the last; a person quoting the engine's comment, its
+// marker inside, answers it.
+func TestReadExchange(t *testing.T) {
 	comments := []string{
-		"@ann, to refine this issue: Which rows are lost: the last one, or any? Since when? Does a.go fail? Is it v1.3? Which file?\n\n" + record.AskMarker("product-owner", 1),
+		"@ann, to refine this issue: Which rows are lost: the last one, or any?\n\n" + record.AskMarker("product-owner", 1),
 		"Not sure.",
-	}
-	for q, want := range map[string]string{
-		"Which rows are lost: the last one, or any?":    "asked-before",
-		"  which ROWS are lost:\nthe last one, or any?": "asked-before",
-		"Is it every export? Since when?":               "", // asked without "Since when?"
-		"Which export?":                                 "",
-		"Or any?":                                       "", // a question that only ends an earlier one is a new one
-		"When?":                                         "", // nor one that ends the lead's
-		"Does b.go fail?":                               "", // a dot in a name is no sentence's end
-		"Does a.go fail?":                               "asked-before",
-		"Thanks! Since when?":                           "asked-before", // a sentence ends at "! "
-		"Is it v1.2?":                                   "",             // a version's dot cuts nothing
-		"Is it v1.3?":                                   "asked-before",
-		"- Since when?":                                 "asked-before", // a list's bullet aside, each form
-		"* Since when?":                                 "asked-before",
-		"• Since when?":                                 "asked-before",
-		"1. Since when?":                                "asked-before",
-		"2) Since when?":                                "asked-before",
-		"Okay. - Since when?":                           "asked-before", // a bullet after a sentence cut
-		"E.g. which file?":                              "",             // "e.g." ends no sentence: not cut to "which file?"
-		"Okay. Which file?":                             "asked-before",
-		"- Do X\n- Since when?":                         "asked-before", // a list's item before it, on its own line
-		"Which file:\n- a.go or\n- which file?":         "",             // options of one question, not items: not cut
-	} {
-		c := record.Proposal{Do: "ask", Questions: q}
-		if rule, _, _ := conversation("product-owner", comments, &c); rule != want {
-			t.Errorf("%q: rule %q, want %q", q, rule, want)
-		}
-	}
-	// Only the question asked before is left out, what leads it kept; an
-	// ask with none left is dropped, a refine keeps its drafts.
-	for _, tc := range []struct{ do, q, kept, rule string }{
-		{"ask", "Since when? Which export?", "Which export?", ""},
-		{"ask", "Thanks. Since when? Which export?", "Thanks. Which export?", ""},
-		{"ask", "Which export?\n- Since when?", "Which export?", ""},
-		{"ask", "Since when? Does a.go fail?", "Since when? Does a.go fail?", "asked-before"},
-		{"refine", "Since when? Does a.go fail?", "", ""},
-		{"refine", "Which export?", "Which export?", ""},
-	} {
-		c := record.Proposal{Do: tc.do, ToReporter: tc.do == "refine", Questions: tc.q}
-		rule, _, left := conversation("product-owner", comments, &c)
-		if rule != tc.rule {
-			t.Errorf("%s %q: rule %q, want %q", tc.do, tc.q, rule, tc.rule)
-		}
-		if rule == "" && (c.Questions != tc.kept || (tc.kept != tc.q) != (len(left) > 0)) {
-			t.Errorf("%s %q: kept %q (left out %q), want %q", tc.do, tc.q, c.Questions, left, tc.kept)
-		}
 	}
 	if e := ReadExchange(append(comments, "@ann, still: Which export?\n\n"+record.AskMarker("product-owner", 2)), "product-owner"); e.Rounds != 2 || e.Answered {
 		t.Errorf("exchange = %+v, want two rounds, the last not answered", e)
 	}
-	// A person quoting the engine's comment, its marker inside, answers it;
-	// it is not a round of the engine's.
 	quoted := "> " + strings.ReplaceAll(comments[0], "\n", "\n> ") + "\n\nSince Monday."
 	if e := ReadExchange([]string{comments[0], quoted}, "product-owner"); e.Rounds != 1 || !e.Answered {
 		t.Errorf("exchange with a quoted ask = %+v, want one round, answered", e)

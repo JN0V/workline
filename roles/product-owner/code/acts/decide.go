@@ -546,11 +546,6 @@ func Decide(f forge.Backlog, repo, role string, cfg record.Config, closes map[in
 				p.recordDid(c)
 			}
 		}
-		if d.Mode != record.Off && len(c.LeftOut) > 0 {
-			// Written or proposed: the question asked before left out is
-			// said; an act dropped writes nothing, and says only why.
-			p.Findings = append(p.Findings, verdict.Finding{Rule: "question-left-out", Level: "info", Where: c.Where(), Message: leftOut(c.LeftOut)})
-		}
 		if d.Mode != record.Off && len(c.Unquoted) > 0 {
 			p.Findings = append(p.Findings, verdict.Finding{Rule: "sources-unquoted", Level: "info", Where: c.Where(),
 				Message: fmt.Sprintf("Named without a quote, so left out of its sources: %s, whose code was given; the rest, not given, is read at the next run.", strings.Join(c.Unquoted, ", "))})
@@ -1109,22 +1104,9 @@ func (p *Plan) check(f forge.Backlog, repo, role string, c *record.Proposal) (ru
 		return "reporter-bot", fmt.Sprintf("opened by a bot, @%s: nobody to ask", author)
 	}
 	if c.Do == "ask" || c.ToReporter {
-		rule, why, left := conversation(role, comments, c)
-		if rule == "asked-before" && p.holdAnswer(p.issues[c.Issue]) {
-			// Its reporter answered it (#2781): their answer held, read
-			// once more at the next run, never a park with no status.
-			why += "; its answer is read once more"
-			if p.HeldAsk == nil {
-				p.HeldAsk = map[int]string{}
-			}
-			p.HeldAsk[c.Issue] = left[0]
-		}
-		if rule != "" {
+		if rule, why := conversation(role, comments, c); rule != "" {
 			return rule, why
 		}
-		// Only the question asked before is dropped, never the act: its
-		// drafts, its other questions written — said once it is decided.
-		c.LeftOut = left
 	}
 	switch {
 	case c.Do == "close" && c.Ticked == "" && !c.Parent && len(record.SplitInto(p.issues[c.Issue], st)) > 0:
