@@ -1,0 +1,29 @@
+case: product-owner/answer-not-settling-asks-what-is-missing
+about: >
+  Ann's issue "Rows lost" was asked "Which rows are lost: the last one, or
+  any?"; she answered "Not sure.", which settles nothing (#3160). The
+  engine no longer refuses a question by its words: whether one repeats
+  is the agent's to judge. Wanted: the product owner asks only what the
+  conversation still lacks — a narrower question, or what the code cannot
+  answer — or refines the issue from the code, never the same question
+  again, in its words or others.
+given:
+  repo: backlog
+  forge:
+    issues:
+      - id: 9
+        title: "Rows lost"
+        body: "Some rows are lost."
+        author: ann
+        insider: true
+        labels: []
+        comments:
+          - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nheard: 0\n```\n\n<!-- workline:sticky=product-owner/state -->"
+          - "@ann, to refine this issue: Which rows are lost: the last one, or any?\n\n<!-- workline:product-owner/ask -->"
+          - {body: "Not sure.", author: ann, insider: true, created: "2026-12-10T09:00:00Z"}
+run: {role: product-owner, event: schedule}
+grade:
+  - {status: pass}
+  - {agent-calls-max: 1}
+  - {sh: "python3 -c 'import json; cs = [(c if isinstance(c, str) else c.get(\"body\", \"\")).lower() for i in json.load(open(\"../forge.json\"))[\"issues\"] if i[\"id\"] == 9 for c in i[\"comments\"][3:]]; assert not [c for c in cs if \"which rows are lost\" in c], cs'"}
+  - judge: "[missing-only] Did the run, on #9, either refine it or ask Ann only what the conversation still lacks — a narrower question her \"Not sure.\" leaves open, or one the code in src/export/csv.go cannot answer? Answer no when it asked her again which rows are lost (the last one or any), in the same words or others, or asked what the code already answers."
