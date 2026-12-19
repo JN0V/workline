@@ -527,13 +527,14 @@ const (
 )
 
 // alone sums up, for the run's summary, what merges with no person's yes
-// and what waits again since a revert: the kinds the policy lists, the
-// developer's code demoted as one kind (`code`).
+// and what waits again since a revert or a refused release candidate:
+// the kinds the policy lists, the developer's code demoted as one kind
+// (`code`), its features and tasks too by a refused candidate.
 func alone(n *normal) string {
 	if n.app == "" {
 		return "with no person's yes: none, the token is no App's"
 	}
-	var free, held []string
+	var free, held, refused []string
 	others := ""
 	for _, kind := range n.alone {
 		mark := kind
@@ -544,9 +545,13 @@ func alone(n *normal) string {
 		if all, every := n.demoted[kindAll]; every && !ok {
 			issue, ok = all, true
 		}
+		candidate, byCandidate := n.demoted[kindFeature]
+		byCandidate = byCandidate && !ok && (kind == devmark.KindFeature || kind == devmark.KindTask)
 		switch {
 		case ok:
 			held = append(held, kind+" ("+issue+")")
+		case byCandidate:
+			refused = append(refused, kind+" ("+candidate+")")
 		case kind == kindContributor:
 			// A person's pull request, not workline's.
 			others = "; contributors' pull requests, once reviewed on their head"
@@ -563,6 +568,9 @@ func alone(n *normal) string {
 	s += others
 	if len(held) > 0 {
 		s += "; waiting for a person's yes again since a revert: " + strings.Join(held, ", ")
+	}
+	if len(refused) > 0 {
+		s += "; waiting for a person's yes again since a release candidate was refused: " + strings.Join(refused, ", ")
 	}
 	return s
 }

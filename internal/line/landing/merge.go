@@ -907,7 +907,8 @@ func mergePolicy(f forge.Forge, o FollowOptions, local bool, res *runner.Result,
 	}
 	// Where the policy lists a kind: the App workline's own work comes
 	// from, the pages agents read, the kinds that merge alone, those
-	// waiting for a person's yes again since a revert.
+	// waiting for a person's yes again since a revert or a refused
+	// release candidate.
 	var n *normal
 	if kinds := (&role.Merge{Autonomy: o.Merge, Alone: o.Alone}).Kinds(); len(kinds) > 0 {
 		tip, err := remoteTip(o.Repo, o.Base)
