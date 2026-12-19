@@ -63,11 +63,12 @@ The [merge policy](engine/merge-policy.md) acts only with `merge:` in
   merge; one who may puts it again.
 - `verdict-missing`: no verdict of the line on that head yet; it waits
   for the next propose job.
-- `waits-for-a-yes`, at `normal`: workline's pull request with a push, a
-  commit or a page not its own, or of a kind a revert sent back to a
-  person's yes — someone who may push and merge closes the issue it names
-  to restore it —; the developer's feature or task, or a fix whose bug no
-  test reproduced; the release tool's always.
+- `waits-for-a-yes`, where a kind merges alone: workline's pull request
+  with a push, a commit or a page not its own, or of a kind a revert sent
+  back to a person's yes — someone who may push and merge closes the
+  issue it names to restore it —; a kind `merge.alone` does not list (at
+  `normal`, the developer's feature or task), or a fix whose bug no test
+  reproduced; the release tool's always.
 - `merge-app-unknown`: at `normal`, the token is a person's, or the forge
   does not say its App (GitHub: `WORKLINE_APP`): nothing merges alone.
 - `merge-record-lost`: at `normal`, no mark of the App's on the base's last
