@@ -222,9 +222,11 @@ Cases in `tests/conformance/cases/tester/`:
   at its last turn with no answer resumed once, tools off, to answer
   (case `tester/write-answers-at-the-turn-cap`).
 - **A second reader** of the tests, before their proof: it asks of each
+  an assertion for each clause of its scenario, a clause with none an
+  objection ([#3171](https://github.com/JN0V/workline/pull/3171)), then
   the cheapest wrong change to the code it would still pass on (a limit
   of 700 where the scenario says 600, a test sending 900 bytes); naming
-  one, the tester answers once more, that answer the Draft, no third
+  either, the tester answers once more, that answer the Draft, no third
   round; it reads only, no edit, no command; with no agent, none
   ([how](written.md#a-second-reader)); its task read in parts past the
   context budget on a large Scope, never cut; its answer in prose, unread, asked again
