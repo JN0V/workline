@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.1.0-rc.2](https://github.com/JN0V/workline/compare/v1.0.0-rc.2...v1.1.0-rc.2) (2026-12-19)
+
+
+### Features
+
+* **merge:** list the kinds that merge with no yes ([#3163](https://github.com/JN0V/workline/issues/3163)) ([e7174d5](https://github.com/JN0V/workline/commit/e7174d5bec1d57dfde7d883b9c994822d1be4d64))
+* **tester:** second reader asks an assertion per clause ([#3171](https://github.com/JN0V/workline/issues/3171)) ([745d5eb](https://github.com/JN0V/workline/commit/745d5ebd85ac28a63c671a650e9c2f39f2ae0111))
+
+
+### Bug Fixes
+
+* **evaluation:** the judge's record says its cuts ([#3170](https://github.com/JN0V/workline/issues/3170)) ([66c2878](https://github.com/JN0V/workline/commit/66c28784c2e20211480447400b7043934ea33bd6))
+
 ## [1.0.0-rc.2](https://github.com/JN0V/workline/compare/v1.0.0-rc.1...v1.0.0-rc.2) (2026-12-19)
 
 
