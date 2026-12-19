@@ -72,8 +72,9 @@ func closedByMR(t *tally, id int) (forge.MergeRequest, bool) {
 
 // mrWaits says what a claim waits on once its pull request mr is open
 // (#1271), naming who acts next. A ready one: its review, its checks and
-// its merge. A Draft: the developer's, a round on it at its checks' end
-// or a red one; a person's only when its record says so (a cap reached,
+// its merge; the developer, when the line's verdict blocks its head. A
+// Draft: the developer's, a round on it at its checks' end or a red one;
+// a person's only when its record says so (a cap reached,
 // its agent failed, its rounds handed off: devmark.DraftHolder). A
 // change to the issue's body is the developer's review round's on mr
 // (developer.RoundDue): said by the reconciler when due.
@@ -86,6 +87,11 @@ func mrWaits(res *Result, b forge.Backlog, repo string, doing routing.State, is 
 		if r.Conflict != "" {
 			msg += fmt.Sprintf("; it waits to be brought up to date with %s", r.Conflict)
 		}
+	}
+	if head := blockedAt(b, repo, mr); head != "" {
+		// Its line blocks it: no review, check nor merge comes until the
+		// developer mends it (#3175).
+		msg = fmt.Sprintf("its claim, %s, waits on the developer: the line's verdict blocks its pull request #%d at its head %s; what blocks it is said there", doing.Label, mr.ID, wording.Short(head))
 	}
 	if why, _, ok := testerBlock(b, repo, mr); ok {
 		// Its verdict is blocked at the tester's green proof: no role
@@ -123,6 +129,32 @@ func refusedOn(b forge.Backlog, repo string, id int, mr forge.MergeRequest) (lan
 		}
 	}
 	return r, true
+}
+
+// blockedAt is the head of mr, ready, on which the line's verdict kept
+// is red; "" when it is not, none is kept (GitLab keeps none: a round
+// due says it, roundWakes), or the head is not in repo.
+func blockedAt(b forge.Backlog, repo string, mr forge.MergeRequest) string {
+	m, ok := b.(forge.Merger)
+	if !ok || mr.Draft {
+		return ""
+	}
+	refs := []string{"refs/remotes/origin/" + mr.Branch, "refs/heads/" + mr.Branch}
+	if f, ok := b.(forge.Forge); ok && forge.KeepsBranches(f) {
+		refs = refs[1:]
+	}
+	for _, ref := range refs {
+		out, err := exec.Command("git", "-C", repo, "rev-parse", "-q", "--verify", ref+"^{commit}").Output()
+		if err != nil {
+			continue
+		}
+		head := strings.TrimSpace(string(out))
+		if class, _, err := m.Verdict(head); err == nil && class == "red" {
+			return head
+		}
+		return ""
+	}
+	return ""
 }
 
 // draftHolder says who acts next on mr, the developer's Draft.
