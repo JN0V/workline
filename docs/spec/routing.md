@@ -728,7 +728,9 @@ whose result moves the issue to the next. The table is the routing's
   project's. Its run's `ready` held for them, nothing written into the
   spec (`answer-held` in its state), the step is due once more
   (`state-comment-held`; `answer-held` in the record), never again on
-  the same comments.
+  the same comments. Held in the tick its run ran, it waits for the
+  next run, the time said (`state-waits`), never left with no status
+  ([#3153](https://github.com/JN0V/workline/issues/3153)).
 - **Left unrefined, due again**
   ([ADR-0059, amended](../adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md#amendment-2026-11-03-an-issue-left-unrefined-is-woken-again)):
   in refine, acted on, the product owner's state shows it read the body

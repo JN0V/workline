@@ -208,7 +208,12 @@ func decide(res *Result, f stepFacts) (*stateStep, *StateWrite, error) {
 			// Held in this very tick: read once more at the next one.
 			// A second run of the same role on one issue in the same
 			// tick spends tokens on what the first just read (SameTick).
+			// It waits on that time, said, never with no status (#3153).
+			ran, _ := time.Parse(time.RFC3339, rec.Ran)
+			res.Findings = append(res.Findings, verdict.Finding{Rule: "state-waits", Level: "info", Where: where,
+				Message: "the product owner's run held a person's comment it read, its ready held or their question asked again: read once more at the next run, from " + ran.Add(SameTick).UTC().Format(time.RFC3339)})
 			res.Waiting = append(res.Waiting, is.ID)
+			return nil, nil, nil
 		case held && rec.AnswerHeld != n:
 			// Its ready held for their word, nothing of it written in
 			// the spec, or the question they answered asked again
