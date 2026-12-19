@@ -88,6 +88,28 @@ func TestTold(t *testing.T) {
 	if !strings.HasPrefix(got, "its output ends (") || !strings.HasSuffix(got, "step of a long build / the end") || utf8.RuneCountInString(got) > quoteMax {
 		t.Errorf("long, no base: %.200q", got)
 	}
+	// A long tail below the compiler's line, whatever the tool: many
+	// modules' ok, then a stack's frames. Lines alike give way to a line
+	// said once; what is left out is counted in its place.
+	var tail strings.Builder
+	for i := range 150 {
+		fmt.Fprintf(&tail, "ok  \texample.com/app/module%d\t0.%03ds\n", i, i)
+	}
+	tail.WriteString("Exception in thread \"main\" java.lang.IllegalStateException: worker stopped\n")
+	for i := range 40 {
+		fmt.Fprintf(&tail, "\tat org.example.Worker.step%d(Worker.java:%d)\n", i, 100+i)
+	}
+	got = told("> Task :app:compileDebugKotlin FAILED\n"+
+		"e: app/src/main/java/SettingsScreen.kt:180:62 Unresolved reference 'settings_grid'.\n"+tail.String()+"FAIL\n", "")
+	for _, want := range []string{
+		"its output ends: > Task :app:compileDebugKotlin FAILED / e: app/src/main/java/SettingsScreen.kt:180:62 Unresolved reference 'settings_grid'. / (",
+		" lines left out) / ", "IllegalStateException: worker stopped / at org.example.Worker.step0(Worker.java:100) / (",
+		"at org.example.Worker.step39(Worker.java:139) / FAIL",
+	} {
+		if !strings.Contains(got, want) || utf8.RuneCountInString(got) > quoteMax {
+			t.Errorf("long tail lacks %q, or past %d runes: %q", want, quoteMax, got)
+		}
+	}
 	// One line of tens of KB, and many: each cut, and the whole, the
 	// count kept.
 	long := "e: a/T.kt:1:2 " + strings.Repeat("x", 50000)

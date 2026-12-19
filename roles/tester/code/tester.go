@@ -981,9 +981,10 @@ func sample(l []string) string {
 // told is what a run's output says, as a reason quotes it, whatever the
 // tool: the lines it holds that before, the base's run's output, does
 // not (newLines), the first; before not known, or the output saying
-// nothing new, its last lines. As many as fit in quoteMax, each cut at
-// quoteLine runes, the lines left out counted: no count of lines, so a
-// compiler's line above a build tool's long summary still shows.
+// nothing new, its lines as telling picks them. As many as fit in
+// quoteMax, each cut at quoteLine runes, the lines left out counted: no
+// count of lines, so a compiler's line above a build tool's long
+// summary, or above many lines alike, still shows.
 func told(out, before string) string {
 	if l := newLines(out, before); len(l) > 0 {
 		return quoted("beside the base's run, it said: ", l, len(l))
@@ -992,12 +993,93 @@ func told(out, before string) string {
 	if len(l) == 0 {
 		return "its output ends: (nothing)"
 	}
-	end, above := ending(l, len(l), quoteMax-len("its output ends (99999999 lines above): "))
-	if above == 0 {
-		return "its output ends: " + strings.Join(end, " / ")
+	cut, room := cutLines(l), quoteMax-len("its output ends (99999999 lines above): ")
+	keep := telling(l, cut, room)
+	first := slices.Index(keep, true)
+	var parts []string
+	if first < 0 || !slices.Contains(keep[first:], false) { // its end alone: as many as fit
+		parts, first = ending(l, len(l), room)
+	} else {
+		gap := 0
+		for i := first; i < len(cut); i++ {
+			if !keep[i] {
+				gap++
+				continue
+			}
+			if gap > 0 {
+				parts, gap = append(parts, fmt.Sprintf("(%d lines left out)", gap)), 0
+			}
+			parts = append(parts, cut[i])
+		}
+		if gap > 0 {
+			parts = append(parts, fmt.Sprintf("(%d lines left out)", gap))
+		}
 	}
-	return fmt.Sprintf("its output ends (%d lines above): %s", above, strings.Join(end, " / "))
+	if first == 0 {
+		return "its output ends: " + strings.Join(parts, " / ")
+	}
+	return fmt.Sprintf("its output ends (%d lines above): %s", first, strings.Join(parts, " / "))
 }
+
+// telling is which of lines, cut their cut, to quote in room runes,
+// joined by " / ", a count in the place of each run of lines left out:
+// all when they fit; else the lines of the rarest kind first; among
+// those of one kind, the first of each run of them below a line of
+// another kind (a stack's top frame), then the latest. A long tail of
+// lines alike (a module's ok each, a stack's frames, a build's steps)
+// never pushes out a line said once above it, whatever the tool.
+func telling(lines, cut []string, room int) []bool {
+	keep := make([]bool, len(lines))
+	if fitting(cut, room) == len(cut) {
+		for i := range keep {
+			keep[i] = true
+		}
+		return keep
+	}
+	kinds, count := make([]string, len(lines)), map[string]int{}
+	for i, l := range lines {
+		kinds[i] = kind(l)
+		count[kinds[i]]++
+	}
+	order := make([]int, len(lines))
+	for i := range order {
+		order[i] = len(lines) - 1 - i // the latest first
+	}
+	opens := func(i int) bool { return i > 0 && kinds[i] != kinds[i-1] }
+	slices.SortStableFunc(order, func(a, b int) int {
+		if c := count[kinds[a]] - count[kinds[b]]; c != 0 {
+			return c
+		}
+		switch {
+		case opens(a) && !opens(b):
+			return -1
+		case opens(b) && !opens(a):
+			return 1
+		}
+		return 0
+	})
+	for _, i := range order {
+		// Each line kept holds room for its separators and a count of
+		// the lines left out after it.
+		if n := utf8.RuneCountInString(cut[i]) + len(" / (99999999 lines left out) / "); n <= room {
+			keep[i], room = true, room-n
+		}
+	}
+	return keep
+}
+
+// kind is what a line opens with, whatever the tool: whether it is
+// indented, and its first word holding no digit.
+func kind(l string) string {
+	k := strings.TrimLeft(l, " \t")
+	w := word.FindString(withDigit.ReplaceAllString(k, " "))
+	if len(k) < len(l) {
+		return " " + w
+	}
+	return w
+}
+
+var word = regexp.MustCompile(`\pL+`)
 
 // newLines is the lines of out, not blank, that before, the base's run's
 // output, does not hold: what the change's tests made the command say,
