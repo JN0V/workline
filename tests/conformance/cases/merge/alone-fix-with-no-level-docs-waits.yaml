@@ -1,0 +1,25 @@
+case: merge/alone-fix-with-no-level-docs-waits
+about: "What `merge.alone` does not list waits (#3125): with `merge: {alone: [fix]}`, no level, the documentalist's pull request changing a doc page — workline's own, its head's verdict passed — waits for a person's yes, said once on it with how to list its kind. The summary names the one kind that merges alone."
+given:
+  repo: documented
+  config: {merge: {alone: [fix]}}
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+    - "git checkout -qb workline/documentalist/suspect && sed -i 's/one hour/one hour, renewed/' docs/tech/auth.md && GIT_COMMITTER_NAME=workline-bot git commit -qam 'docs: bring the docs in line with the code' -m 'Workline-Role: documentalist' && git push -q origin workline/documentalist/suspect && git checkout -q main"
+  forge:
+    statuses:
+      - {commit: "main", name: workline/merge-read, state: success, description: "reverts read; held:", by: workline-bot}
+      - {commit: "workline/documentalist/suspect", name: workline/verdict, state: success, description: "pass: the line passed, every agent's review whole", by: workline-bot}
+    merge-requests:
+      - {id: 9, branch: workline/documentalist/suspect, base: main, author: workline-bot, bot: true, title: "docs: bring the docs in line with the code", labels: [], comments: [],
+         pushes: [{head: workline/documentalist/suspect, at: "2026-01-04T09:00:00Z", by: workline-bot}]}
+run: {follow: [--base, main], summary: true}
+expect:
+  status: pass
+  findings:
+    - {rule: waits-for-a-yes, where: "#9", message: "workline's own docs (it changes doc pages a role wrote), which merges with no person's yes only once `merge.alone` lists it"}
+  no-findings: [{rule: auto-merge-on}, {rule: merged-at-once}]
+  summary-file: ["merge policy (cautious; with no person's yes: workline's own merge requests, fix)"]
+  forge:
+    merge-requests:
+      - {id: 9, auto-merge: false, comment-contains: ["**Waiting for a person's yes**", "add `docs` to `merge.alone`", "workline:merge-waits=docs"]}

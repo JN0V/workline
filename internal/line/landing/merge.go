@@ -22,6 +22,7 @@ import (
 	"github.com/JN0V/workline/internal/line/issue/testmark"
 	"github.com/JN0V/workline/internal/runner"
 	"github.com/JN0V/workline/internal/runner/contract"
+	"github.com/JN0V/workline/internal/runner/role"
 )
 
 // The merge policy (docs/adr/0042-the-engine-merges-by-the-projects-policy.md): `workline follow` turns the forge's own
@@ -904,12 +905,11 @@ func mergePolicy(f forge.Forge, o FollowOptions, local bool, res *runner.Result,
 			}
 		}
 	}
-	// At `normal`: the App workline's own work comes from, the pages agents
-	// read, the kinds the project lets merge alone besides the routine
-	// ones, those waiting for a person's yes again since a revert — said
-	// where the level is set.
+	// Where the policy lists a kind: the App workline's own work comes
+	// from, the pages agents read, the kinds that merge alone, those
+	// waiting for a person's yes again since a revert.
 	var n *normal
-	if byPolicy(o.Merge) {
+	if kinds := (&role.Merge{Autonomy: o.Merge, Alone: o.Alone}).Kinds(); len(kinds) > 0 {
 		tip, err := remoteTip(o.Repo, o.Base)
 		if local {
 			tip, err = runner.Git(o.Repo, nil, "rev-parse", "--verify", "refs/heads/"+o.Base)
@@ -917,7 +917,7 @@ func mergePolicy(f forge.Forge, o FollowOptions, local bool, res *runner.Result,
 		if err != nil {
 			return "", err
 		}
-		n = &normal{alone: o.Alone, local: local}
+		n = &normal{alone: kinds, local: local}
 		if n.app, n.committer, err = forge.App(f); err != nil {
 			if errors.Is(err, forge.ErrUnreachable) && !forge.Refused(err) {
 				return "", err
@@ -949,7 +949,7 @@ func mergePolicy(f forge.Forge, o FollowOptions, local bool, res *runner.Result,
 			continue
 		case !slices.ContainsFunc(mr.Labels, accepted) && !mr.AutoMerge && !routineCandidate(o, n, mr) && !contributorCandidate(o, n, mr):
 			switch {
-			case byPolicy(o.Merge) && o.Release != nil && o.Release(mr.Branch):
+			case n != nil && o.Release != nil && o.Release(mr.Branch):
 				res.Findings = append(res.Findings, verdict.Finding{Rule: "waits-for-a-yes", Where: forge.MergeRef(f, mr.ID),
 					Message: "the release tool's: merging it is the decision to release, never made with no person's yes; the label `workline:accepted`"})
 			case !mr.Here:

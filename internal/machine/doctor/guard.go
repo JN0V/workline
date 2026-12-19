@@ -229,7 +229,7 @@ func guardedDoc() string { return doclink.URL(doclink.NeverAlone) }
 // developer runs. A catch-all rule, holding every file, is warned with
 // its line: the developer then changes nothing.
 func guardedList(r *Report, o Options, cfg *role.ProjectConfig, line *routing.Config) {
-	byPolicy := cfg.Merge != nil && (cfg.Merge.Autonomy == "normal" || cfg.Merge.Autonomy == "enterprising")
+	byPolicy := cfg.Merge != nil && len(cfg.Merge.Kinds()) > 0
 	if !byPolicy && !routesRole(line, "developer") {
 		return
 	}

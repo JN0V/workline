@@ -55,7 +55,7 @@ func TestWeighSaysBehindForATesterBlock(t *testing.T) {
 		t.Fatal(err)
 	}
 	hand := map[string]kept{head: {class: verdictRed, why: "the line's verdict on its head is block (tester): tester-test-wrong", rules: []string{"tester-test-wrong"}}}
-	n := &normal{local: true, app: forge.LocalApp, steers: func(string) string { return "" }}
+	n := &normal{local: true, app: forge.LocalApp, steers: func(string) string { return "" }, alone: []string{"records", "derived", "docs", "fix"}}
 	o := FollowOptions{Repo: repo, Base: "main", Merge: runner.MergeNormal}
 	res := &runner.Result{}
 	if _, err := weigh(l, l, o, true, mr, res, hand, n); err != nil {

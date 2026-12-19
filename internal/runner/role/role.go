@@ -380,9 +380,10 @@ type ProjectConfig struct {
 // Merge is the project's merge policy: which pull requests `workline
 // follow` turns the forge's auto-merge on for (ADR-0042).
 type Merge struct {
+	// Autonomy is the policy's level; none, `cautious`.
 	Autonomy string `yaml:"autonomy"`
-	// Alone are the kinds of workline's own pull requests that wait for a
-	// person's yes at `normal` the project lets merge with none (MergeAlone).
+	// Alone are the kinds the project lets merge with no person's yes,
+	// besides its level's (MergeAlone, Kinds).
 	Alone []string `yaml:"alone"`
 }
 
@@ -393,13 +394,34 @@ type Merge struct {
 // release candidate (ADR-0060).
 var MergeLevels = []string{"cautious", "normal", "enterprising"}
 
-// MergeAlone are the kinds of pull requests that wait for a person's yes
-// at `normal` until the project lets them merge with none (`merge:
-// {alone: [...]}`, ADR-0042 amended): `reader`, an agent's rewording of
-// pages for their reader; `contributor`, a person's account's pull
-// request an independent review judged ready on its head
+// MergeAlone are the kinds of pull requests `merge.alone` may list, to
+// merge with no person's yes once their gates pass: workline's own
+// routine ones (`records`, `derived`, `docs`, `reader`), the developer's
+// code by its issue's kind (`fix`, `feature`, `task`), and `contributor`,
+// a person's account's pull request an independent review judged ready
+// on its head
 // (docs/adr/0079-a-contributors-pull-request-merges-on-an-independent-review.md).
-var MergeAlone = []string{"reader", "contributor"}
+// A release tool's, a fork's, and a path CODEOWNERS or the steering files
+// list never merge so, whatever is listed.
+var MergeAlone = []string{"records", "derived", "docs", "reader", "fix", "feature", "task", "contributor"}
+
+// mergeByLevel are the kinds each level lets merge with no person's yes.
+var mergeByLevel = map[string][]string{
+	"normal":       {"records", "derived", "docs", "fix"},
+	"enterprising": {"records", "derived", "docs", "fix", "feature", "task"},
+}
+
+// Kinds are the kinds that merge with no person's yes: the level's, and
+// those `merge.alone` lists, in MergeAlone's order.
+func (m *Merge) Kinds() []string {
+	var kinds []string
+	for _, k := range MergeAlone {
+		if slices.Contains(mergeByLevel[m.Autonomy], k) || slices.Contains(m.Alone, k) {
+			kinds = append(kinds, k)
+		}
+	}
+	return kinds
+}
 
 // LoadProjectConfig reads <repo>/.workline/config.yaml. A missing file is an
 // empty config; an unreadable or invalid one is an error.
@@ -428,6 +450,9 @@ func LoadProjectConfig(repo string) (*ProjectConfig, error) {
 	if c.Autonomy != "" && !slices.Contains(AutonomyLevels, c.Autonomy) {
 		return nil, &ConfigError{fmt.Sprintf("autonomy is %q: the levels are %s", c.Autonomy, strings.Join(AutonomyLevels, ", "))}
 	}
+	if c.Merge != nil && c.Merge.Autonomy == "" {
+		c.Merge.Autonomy = "cautious"
+	}
 	if c.Merge != nil && !slices.Contains(MergeLevels, c.Merge.Autonomy) {
 		return nil, &ConfigError{fmt.Sprintf("merge.autonomy is %q: the levels are %s", c.Merge.Autonomy, strings.Join(MergeLevels, ", "))}
 	}
@@ -436,9 +461,6 @@ func LoadProjectConfig(repo string) (*ProjectConfig, error) {
 			if !slices.Contains(MergeAlone, kind) {
 				return nil, &ConfigError{fmt.Sprintf("merge.alone lists %q: the kinds it may let merge alone are %s", kind, strings.Join(MergeAlone, ", "))}
 			}
-		}
-		if len(c.Merge.Alone) > 0 && c.Merge.Autonomy == "cautious" {
-			return nil, &ConfigError{fmt.Sprintf("merge.alone lets kinds merge with no person's yes, which only autonomy normal or enterprising does: autonomy is %q", c.Merge.Autonomy)}
 		}
 	}
 	return &c, nil

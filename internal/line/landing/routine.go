@@ -13,21 +13,14 @@ import (
 	"github.com/JN0V/workline/internal/line/issue/devmark"
 	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/runner"
-	"github.com/JN0V/workline/internal/runner/role"
 )
 
-// The merge policy's `normal` level (docs/adr/0042-the-engine-merges-by-the-projects-policy.md, amended): workline's own
+// The kinds the merge policy lists (docs/adr/0042-the-engine-merges-by-the-projects-policy.md, amended): workline's own
 // routine merge requests — as the forge says it: opened and pushed by the
 // App, its commits and pages workline's — merge with no person's yes, the
-// line passed on the head; a kind of role.MergeAlone (`reader`) only once
-// the project lets it. Each is recorded on it; a revert of one sends its
-// kind back to a person's yes (demote.go).
-
-// byPolicy says whether a merge level lets workline's own merge requests
-// merge with no person's yes: `normal` and `enterprising`.
-func byPolicy(level string) bool {
-	return level == runner.MergeNormal || level == runner.MergeEnterprising
-}
+// line passed on the head, once their kind is listed (FollowOptions.Alone).
+// Each is recorded on it; a revert of one sends its kind back to a
+// person's yes (demote.go).
 
 // The kinds of workline's routine merge requests, told by what their change
 // is, never by their branch's name nor a trailer: the higher wins.
@@ -56,11 +49,11 @@ var kindSays = map[string]string{
 	kindReader:  "it rewords pages an agent read for their reader",
 }
 
-// normal is what `normal` reads once a run: the App workline's token writes
-// as and the name its jobs commit with ("" a person's token: nothing is
-// workline's own), the pages agents are told to read, the kinds of
-// role.MergeAlone the project lets merge alone, and the kinds waiting for
-// a person's yes again, each with the issue that keeps it.
+// normal is what the policy reads once a run, where it lists a kind: the
+// App workline's token writes as and the name its jobs commit with (""
+// a person's token: nothing is workline's own), the pages agents are told
+// to read, the kinds that merge alone (role.MergeAlone), and the kinds
+// waiting for a person's yes again, each with the issue that keeps it.
 type normal struct {
 	app, committer string
 	// local: the local forge, which keeps no author and names no
@@ -90,14 +83,14 @@ func byApp(author, app string, local bool) bool {
 	return app != "" && (author == app || local && author == "")
 }
 
-// asked says whether a kind waits for a person's yes until the project
-// lets it merge alone (`merge.alone`), and has not.
+// asked says whether a kind waits for a person's yes: the policy does not
+// list it.
 func (n *normal) asked(kind string) bool {
-	return slices.Contains(role.MergeAlone, kind) && !slices.Contains(n.alone, kind)
+	return !slices.Contains(n.alone, kind)
 }
 
 // routineCandidate says whether a merge request may be workline's own
-// routine one, at `normal`: from a role's branch of this repository
+// routine one, the policy listing a kind: from a role's branch of this repository
 // (`workline/<role>/<task>`), opened by workline's App, not a release
 // tool's. Who pushed, its commits, pages, kind and verdict are weighed
 // after (weighRoutine).
@@ -295,7 +288,7 @@ type weighed struct {
 }
 
 // weighRoutine weighs one of workline's own merge requests no person said
-// yes to, at `normal`, and does what the policy says of it: auto-merge on
+// yes to, the policy listing a kind, and does what the policy says of it: auto-merge on
 // and the yes held on its head with no person's yes, the merge recorded on
 // it; or why it waits for a person's. It returns it when it is accepted.
 func weighRoutine(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *normal, hand map[string]kept) (*inLine, error) {
@@ -370,13 +363,13 @@ func weighRoutine(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *
 		// Said once on it, where a person reviewing looks: how to accept
 		// it, and how to let its kind merge alone.
 		t := forge.Target{Kind: "merge-request", ID: mr.ID}
-		body := fmt.Sprintf("**Waiting for a person's yes**: this is workline's own %s merge request — %s. The project's merge policy is `%s`, but this kind merges with no person's yes only once the project lets it.\n\n- To accept this one, put the label `%s`.\n- To let workline's %s merge requests merge alone, add the kind to the policy in `.workline/config.yaml`: `merge: {autonomy: %s, alone: [%s]}`.",
-			kind, kindSays[kind], o.Merge, record.AcceptedLabel(f), kind, o.Merge, kind)
+		body := fmt.Sprintf("**Waiting for a person's yes**: this is workline's own %s merge request — %s. The project's merge policy is `%s`, but this kind merges with no person's yes only once `merge.alone` lists it.\n\n- To accept this one, put the label `%s`.\n- To let workline's %s merge requests merge alone, add `%s` to `merge.alone` in `.workline/config.yaml`.",
+			kind, kindSays[kind], o.Merge, record.AcceptedLabel(f), kind, kind)
 		// A call, naming the project's settings' owner: a person gives the yes, and only a new comment mails them (docs/adr/0076-one-state-comment-a-new-one-only-when-a-person-must-act.md, §3: a new comment only when a person must act).
 		if err := forge.Call(f, t, forge.Whom(f, o.Repo, 0), body, forge.Marker("merge-waits="+kind), ""); err != nil {
 			return nil, err
 		}
-		return waits("", fmt.Sprintf("workline's own %s (%s), which merges with no person's yes only once the project lets it, `merge: {autonomy: %s, alone: [%s]}`", kind, kindSays[kind], o.Merge, kind))
+		return waits("", fmt.Sprintf("workline's own %s (%s), which merges with no person's yes only once `merge.alone` lists it", kind, kindSays[kind]))
 	}
 	return admit(f, m, o, w, n, hand, waits, kind, kindSays[kind])
 }
@@ -534,35 +527,30 @@ const (
 )
 
 // alone sums up, for the run's summary, what merges with no person's yes
-// at `normal`, what waits again since a revert, and what waits until the
-// project lets it merge alone.
+// and what waits again since a revert: the kinds the policy lists, the
+// developer's code demoted as one kind (`code`).
 func alone(n *normal) string {
 	if n.app == "" {
 		return "with no person's yes: none, the token is no App's"
 	}
-	var free, held, asked []string
+	var free, held []string
 	others := ""
-	for _, kind := range mergeKinds {
-		if kind == kindContributor {
-			// A person's pull request, not workline's: said only once let.
-			if !n.asked(kind) && n.demoted[kind] == "" && n.demoted[kindAll] == "" {
-				others = "; contributors' pull requests, once reviewed on their head"
-			}
-			if n.asked(kind) {
-				continue
-			}
+	for _, kind := range n.alone {
+		mark := kind
+		if slices.Contains([]string{devmark.KindFix, devmark.KindFeature, devmark.KindTask}, kind) {
+			mark = kindCode
 		}
-		if n.asked(kind) {
-			asked = append(asked, kind)
-			continue
-		}
-		issue, ok := n.demoted[kind]
+		issue, ok := n.demoted[mark]
 		if all, every := n.demoted[kindAll]; every && !ok {
 			issue, ok = all, true
 		}
-		if ok {
+		switch {
+		case ok:
 			held = append(held, kind+" ("+issue+")")
-		} else if kind != kindContributor {
+		case kind == kindContributor:
+			// A person's pull request, not workline's.
+			others = "; contributors' pull requests, once reviewed on their head"
+		default:
 			free = append(free, kind)
 		}
 	}
@@ -575,9 +563,6 @@ func alone(n *normal) string {
 	s += others
 	if len(held) > 0 {
 		s += "; waiting for a person's yes again since a revert: " + strings.Join(held, ", ")
-	}
-	if len(asked) > 0 {
-		s += "; only with a person's yes, until `merge.alone` lists them: " + strings.Join(asked, ", ")
 	}
 	return s
 }
