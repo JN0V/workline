@@ -97,7 +97,6 @@ already-proposed	product-owner	roles/product-owner/code/acts/ask.go
 already-split	product-owner	roles/product-owner/code/acts/decide.go
 announced	product-owner	roles/product-owner/code/acts/obsolete.go
 ask-empty	product-owner	roles/product-owner/code/acts/refine.go
-asked-before	product-owner	roles/product-owner/code/acts/ask.go
 asks-spent	product-owner	roles/product-owner/code/acts/decide.go
 bug-tests-first	product-owner	roles/product-owner/code/acts/split.go
 bug-tests-unread	product-owner	roles/product-owner/code/acts/split.go
@@ -150,7 +149,6 @@ priority-level	product-owner	roles/product-owner/code/acts/decide.go
 priority-once	product-owner	roles/product-owner/code/acts/decide.go
 priority-same	product-owner	roles/product-owner/code/acts/decide.go
 proposed	product-owner	roles/product-owner/code/acts/decide.go
-question-left-out	product-owner	roles/product-owner/code/acts/decide.go
 ready-looks-done	product-owner	roles/product-owner/code/acts/decide.go
 rename-title	product-owner	roles/product-owner/code/acts/split.go
 repeated	product-owner	roles/product-owner/code/acts/decide.go

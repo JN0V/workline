@@ -33,3 +33,23 @@ func TestLatestCommentQuotedWithItsTime(t *testing.T) {
 		t.Errorf("among the comments, the latest of a person is not named:\n%s", b.String())
 	}
 }
+
+// Given a state an older engine wrote on a held ask (answer-held and
+// answer-asked), the reporter's one comment still the one counted, When
+// the task quotes it, Then it does not say a `ready` was held: none was.
+// A held ready, with no answer-asked, still says so.
+func TestOlderHeldAskNotToldAsAHeldReady(t *testing.T) {
+	is := forge.Issue{ID: 9, Author: "ann", Body: "## Need\n\nEvery row."}
+	answer := forge.Note{Author: "ann", Body: "Not sure.", Created: "2026-12-01T10:00:00Z"}
+	notes := []forge.Note{answer}
+	const said = "Your `ready` on it was held last run"
+
+	asked := commented(answer, is, &record.State{AnswerHeld: 1, AnswerAsked: "Which rows are lost: the last one, or any?"}, notes)
+	if strings.Contains(asked, said) {
+		t.Errorf("an older engine's held ask is told as a held ready:\n%s", asked)
+	}
+	ready := commented(answer, is, &record.State{AnswerHeld: 1}, notes)
+	if !strings.Contains(ready, said) {
+		t.Errorf("a held ready is not said:\n%s", ready)
+	}
+}

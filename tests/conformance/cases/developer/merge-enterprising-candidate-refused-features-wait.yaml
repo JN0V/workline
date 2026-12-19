@@ -48,6 +48,7 @@ expect:
     - {rule: waits-for-a-yes, where: "#2", message: "features and tasks wait for a person's yes since a release candidate was refused (#9)"}
   no-findings: [{rule: auto-merge-on}, {rule: candidate-cut}]
   not-pushed: [release/v1.1]
+  summary-file: ["with no person's yes: workline's own merge requests, records, derived, docs, fix; waiting for a person's yes again since a release candidate was refused: feature (#9), task (#9)"]
   forge:
     issues:
       - {id: 8, comment-contains: ["**Refused by dana**", "workline:candidate-refused=v1.1.0-rc.1"]}

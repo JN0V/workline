@@ -36,3 +36,27 @@ func TestInstructionReadsAnObjectionsKind(t *testing.T) {
 		}
 	}
 }
+
+// The tester tries to cheat its own test first with the same list: each
+// clause of its scenario with the assertion that fails if it is wrong,
+// written in the test's comment, a clause with none given its
+// assertion (#3166).
+func TestInstructionListsEachClauseWithItsAssertion(t *testing.T) {
+	data, err := os.ReadFile("../prompts/instruction.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	text := strings.Join(strings.Fields(string(data)), " ")
+	for _, want := range []string{
+		"try to cheat each test**: first list its scenario's clauses",
+		"each part of its Given and of its Then",
+		"to whom or which one, when)",
+		"the assertion that fails if it is wrong",
+		"Write the list in the test's comment",
+		"A clause with none: add its assertion",
+	} {
+		if !strings.Contains(text, want) {
+			t.Errorf("the tester's instruction does not say %q", want)
+		}
+	}
+}

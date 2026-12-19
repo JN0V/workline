@@ -57,7 +57,7 @@ func unreproducedWaitAfter(t *testing.T, reds ...bool) []string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	n := &normal{local: true, app: forge.LocalApp, steers: func(string) string { return "" }}
+	n := &normal{local: true, app: forge.LocalApp, steers: func(string) string { return "" }, alone: []string{"records", "derived", "docs", "fix"}}
 	o := FollowOptions{Repo: repo, Base: "main", Merge: runner.MergeNormal}
 	var waits []string
 	for _, red := range reds {

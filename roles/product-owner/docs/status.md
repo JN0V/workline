@@ -135,7 +135,8 @@ in [tests/evaluation/cases/product-owner](../../../tests/evaluation/cases/produc
   person's text on top read as the Need,
   `ready-reads-a-persons-text-on-top`.
 - **Refining, the reporter asked**: `refine-*`, `answer-read-*`,
-  `ask-the-reporter-once`, `same-question-*`, `asked-before-*`,
+  `ask-the-reporter-once`, `asked-again-posted-as-next-round`,
+  `proposal-keeps-its-questions`,
   `rounds-capped-then-person`, `ready-checked-by-the-engine`; an
   outsider's issue proposed to its reporter: `outsider-*`,
   `*-reply-agrees`, `stranger-reply-not-agreement`, `agreed-*`.

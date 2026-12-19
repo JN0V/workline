@@ -61,7 +61,7 @@ func refusedWaitComment(t *testing.T, conflict, red bool) string {
 	if red {
 		hand[head] = kept{class: verdictRed, why: "the line's verdict on its head is block (tester): tester-test-wrong", rules: []string{"tester-test-wrong"}}
 	}
-	n := &normal{local: true, app: forge.LocalApp, steers: func(string) string { return "" }, demoted: map[string]string{kindFeature: "#7"}}
+	n := &normal{local: true, app: forge.LocalApp, steers: func(string) string { return "" }, alone: []string{"records", "derived", "docs", "fix", "feature", "task"}, demoted: map[string]string{kindFeature: "#7"}}
 	o := FollowOptions{Repo: repo, Base: "main", Merge: runner.MergeEnterprising}
 	if _, err := weigh(l, l, o, true, mr, &runner.Result{}, hand, n); err != nil {
 		t.Fatal(err)

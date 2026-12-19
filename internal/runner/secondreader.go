@@ -1,6 +1,9 @@
 package runner
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -16,10 +19,12 @@ import (
 
 // The tester's second reader (#2326), a role's that sets `second-reader`:
 // between the tester's first answer and its proof, a reader asks of each
-// test the cheapest wrong change to the code it would still pass on; when it names one, the tester answers
-// once more, and that answer is the one proved, no third round. It reads
-// only: the tester's read tree, with read tools alone (claude: Read, Glob,
-// Grep, no shell), or its task alone. With no agent nothing is asked, it
+// test an assertion for each clause of its scenario, then the cheapest
+// wrong change to the code it would still pass on; when it names a clause
+// with none or such a change, the tester answers once more, and that
+// answer is the one proved, no third round. It reads only: the tester's
+// read tree, with read tools alone (claude: Read, Glob, Grep, no shell),
+// or its task alone. With no agent nothing is asked, it
 // no more than the tester.
 const (
 	// secondReaderFacet is the reader's prompt, among the role's.
@@ -30,7 +35,8 @@ const (
 	// given back to the tester as its last refused answer is.
 	secondReaderKept = "refused-0"
 	// objectionWord opens each note of the reader's that objects; its
-	// answer is `NO OBJECTION` when no cheap wrong change passes.
+	// answer is `NO OBJECTION` when each clause has its assertion and no
+	// cheap wrong change passes.
 	objectionWord = "OBJECTION"
 )
 
@@ -87,8 +93,11 @@ func secondRead(ag agent.Agent, req agent.Request, runDir string, res *Result) e
 		return nil
 	}
 	fb := "- second-reader: " + strings.ReplaceAll(objection, "\n", "\n  ") + "\n\n" +
-		"A second reader read your answer: each objection names a change to the code that would leave a test green without doing what its scenario says. " +
-		"For each: tighten the test, its setup or its assertion, so that it fails on that change; or keep it, and say in a `note` why the objection does not hold. " +
+		"A second reader read your answer: each objection names a clause of a test's scenario with no assertion, " +
+		"or a change to the code that would leave a test green without doing what its scenario says. " +
+		"For each: add the assertion that fails if that clause is wrong, or for a clause of the Given the setup that makes it hold; " +
+		"or tighten the test, its setup or its assertion, so that it fails on that change; " +
+		"or keep it, and say in a `note` why the objection does not hold. " +
 		"Change nothing else. This answer is your last: no second reader reads it.\n"
 	if err := readyNextAsk(runDir, fb, secondReaderKept); err != nil {
 		return err
@@ -148,6 +157,18 @@ func readSecond(ag agent.Agent, req agent.Request, runDir string, res *Result) (
 	if err := writeReaderTask(rreq, string(task), string(answer)); err != nil {
 		return "", err.Error(), ""
 	}
+	// Its reading of this same input, had in an earlier run of the
+	// project ended since (a machine error after it), is its answer: it
+	// is not asked again on the same input (#3154).
+	key := readerKey(string(task), string(answer))
+	if kept, ok := keptReading(runDir, key); ok {
+		if err := os.WriteFile(filepath.Join(dir, "out", "intentions.yaml"), []byte(kept), 0o644); err != nil {
+			return "", err.Error(), ""
+		}
+		phase("tester", "the tester's second reader read this same answer on this same task in an earlier run: its reading is kept, it is not asked again")
+		objection, other, _ := readerAnswer(filepath.Join(dir, "out", "intentions.yaml"))
+		return objection, "", other
+	}
 	// An answer that cannot be read, prose in place of its list, is asked
 	// again once, told why; read neither time, it is said, never taken
 	// for no objection (#2326).
@@ -167,6 +188,7 @@ func readSecond(ag agent.Agent, req agent.Request, runDir string, res *Result) (
 			objection, other, unread = readerAnswer(filepath.Join(dir, "out", "intentions.yaml"))
 		}
 		if unread == "" {
+			keepReading(runDir, key, filepath.Join(dir, "out", "intentions.yaml"))
 			return objection, "", other
 		}
 		if ask == 1 {
@@ -174,6 +196,49 @@ func readSecond(ag agent.Agent, req agent.Request, runDir string, res *Result) (
 		}
 	}
 	return "", "its answer could not be read, asked twice: " + unread + " (second-reader/out/" + secondReaderKept + "-answer.txt, second-reader/out/agent-answer.txt)", ""
+}
+
+// readingsFile keeps, in the project's runs folder beside the runs, the
+// second reader's readable answers by their input: a later run, in the
+// step or the next tick, finds what an earlier one got, as the judge's
+// answers are kept (roles/tester/code/judged.go).
+const readingsFile = "second-reader.json"
+
+// readerKey is the second reader's input, digested: its task, the
+// tester's and its answer.
+func readerKey(task, answer string) string {
+	sum := sha256.Sum256([]byte(readerTask(task, answer)))
+	return hex.EncodeToString(sum[:])
+}
+
+// keptReading is the reader's answer kept for key by an earlier run of
+// the project, if any.
+func keptReading(runDir, key string) (string, bool) {
+	kept := map[string]string{}
+	data, err := os.ReadFile(filepath.Join(filepath.Dir(runDir), readingsFile))
+	if err != nil || json.Unmarshal(data, &kept) != nil {
+		return "", false
+	}
+	a, ok := kept[key]
+	return a, ok
+}
+
+// keepReading keeps the reader's answer at path under key, for a later
+// run; one it cannot keep is asked again then, no more.
+func keepReading(runDir, key, path string) {
+	answer, err := os.ReadFile(path)
+	if err != nil {
+		return
+	}
+	file := filepath.Join(filepath.Dir(runDir), readingsFile)
+	kept := map[string]string{}
+	if data, err := os.ReadFile(file); err == nil {
+		_ = json.Unmarshal(data, &kept) // unreadable: started anew
+	}
+	kept[key] = string(answer)
+	if data, err := json.Marshal(kept); err == nil {
+		_ = os.WriteFile(file, data, 0o644)
+	}
 }
 
 // readerAgain is what the second reader is told when its answer could not

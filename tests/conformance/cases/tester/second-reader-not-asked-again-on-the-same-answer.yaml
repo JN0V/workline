@@ -1,0 +1,25 @@
+case: tester/second-reader-not-asked-again-on-the-same-answer
+about: >
+  A run's tester answers, its second reader says NO OBJECTION, then the
+  tester's next call fails: a machine error ends the run. Run again, the
+  tester gives the same answer on the same task: its reader's reading of
+  that same input is reused, not asked again (#3154). Five agent calls,
+  not six: the tester, its reader, the failed call; then the tester and
+  its failed call again.
+given:
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+  forge:
+    issues:
+      - id: 3
+        title: "Add two numbers"
+        labels: ["workline:needs-tests"]
+        body: "## Need\n\nWhen I total two amounts, I want their sum, so I need not add by hand.\n\n## Validation\n\n- **Two and three:** Given the library, When I add 2 and 3, Then I get 5.\n\n---\n\n## Verification\n\nA test a scenario, in tests/.\n\n## Scope\n\n- `lib.sh`: `add`.\n"
+run: {test: [write, --issue, "3"], ai: "cmd:sh $FIXTURES/agents/tester-second-reader-then-fails.sh", then: again}
+expect:
+  agent-calls: 5
+  status: blocked-external
+  again-status: blocked-external

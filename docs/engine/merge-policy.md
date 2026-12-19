@@ -40,6 +40,7 @@ each merges once its own head is green. No agent is called.
 merge: {autonomy: cautious}   # off unless set: no auto-merge is touched
                               # normal: workline's own routine work with no yes, below
                               # enterprising: features and tasks too, a person tries the candidate
+merge: {alone: [fix]}         # or the kinds that merge with no yes, listed
 ```
 
 ## What it does
@@ -221,6 +222,35 @@ back, but for the pushes that add nothing a person must read.
   never workline's routine docs, never the developer's
   ([its bounds](../../roles/developer/docs/bounds.md)).
 
+## The kinds that merge with no yes
+
+```yaml
+merge: {alone: [fix]}   # a reproduced bug's fix alone; a docs fix waits for a yes
+```
+
+`merge.alone` lists the kinds that merge with no person's yes once
+their gates pass; every other one waits for a yes, as at `cautious`.
+
+- **Eight kinds**: workline's own `records`, `derived`, `docs` and
+  `reader` ([below](#normal-routine-work-with-no-yes)); the developer's
+  `fix`, `feature` and `task`, by the issue it closes
+  ([its code](#the-developers-code)); a person's `contributor` pull
+  request ([a contributor's](#a-contributors-pull-request)). Another
+  name stops `workline follow`, the eight named.
+- **A level is a list**, `alone` adding to it:
+  - none, or `cautious`: nothing;
+  - `normal`: `records`, `derived`, `docs`, `fix`;
+  - `enterprising`: those, `feature` and `task`, each put in a
+    milestone ([below](#enterprising-features-too-the-yes-on-the-candidate)).
+- **`feature` or `task` listed, the level not `enterprising`**: it
+  merges once its gates pass, with no milestone and no release
+  candidate, so no person tries it before it ships. List it knowing
+  that.
+- **What a list never lifts**: the release tool's pull request, a
+  fork's, and one changing a path
+  [never merged alone](#what-never-merges-alone) wait for a yes,
+  whatever is listed.
+
 ## `normal`: routine work with no yes
 
 ```yaml
@@ -259,7 +289,7 @@ too; everything else waits for a yes, as at `cautious`.
   [at `cautious`](#the-veto-is-the-forges).
 - **Each one recorded**: a comment on it, edited in place — no person's
   yes, its kind, why —, and the job's summary, which says which kinds merge
-  alone and which wait. Its head's checks still running, the comment
+  alone. Its head's checks still running, the comment
   says it merges once they pass, never before.
 - **Never alone**: the release tool's, a fork's, a person's — but a
   contributor's reviewed on its head, where the project lets it
@@ -280,9 +310,9 @@ too; everything else waits for a yes, as at `cautious`.
 - **It waits for a person's yes**, the label `workline:accepted`, as at
   `cautious`: a rewording may change what a page says, and only a person
   reading it sees that.
-- **Said twice**: in the job's summary, and once on the pull request, a
-  comment naming the label and the setting below, and the first owner
-  `CODEOWNERS` names for `.workline/`.
+- **Said once on the pull request**: a comment naming the label and the
+  setting below, and the first owner `CODEOWNERS` names for `.workline/`.
+  Any kind `merge.alone` does not list waits the same way.
 - **To let it merge alone**, a project's choice:
 
   ```yaml
@@ -315,10 +345,11 @@ too; everything else waits for a yes, as at `cautious`.
 
 A fix alone, a feature with a yes.
 
-- **A fifth kind, `code`**: the developer's pull request for an issue
-  its labels call a fix, every gate passed and no finding of
-  the reviewer's open that blocks or is Important; findings it cannot
-  read from the reviewer's record hold it.
+- **The developer's pull request**, for an issue its labels call a fix
+  (at `normal`), a feature or a task (where listed): every gate passed
+  and no finding of the reviewer's open that blocks or is Important;
+  findings it cannot read from the reviewer's record hold it. Recorded
+  as one kind, `code`: a revert demotes all three.
 - **Told by the issue it closes**, never by the agent, nor the branch's
   name, nor the commit's subject. Its labels, whole names, case aside;
   GitHub's issue types are not read:
@@ -344,8 +375,11 @@ A fix alone, a feature with a yes.
 - **A fix, once its bug was reproduced**: its code starts from the
   tester's Draft, whose tests failed on the base; else it waits for a
   person's yes, kept on it and edited at each head.
-- **A feature or a task waits for a person's yes**, said once on it: a
-  `task` is a label an agent may put; `merge.alone` does not take it.
+- **A kind not listed waits for a person's yes**, said once on it: a
+  feature or a task at `normal`, unless `merge.alone` lists it. A
+  `task` is a label an agent may put: list it knowing that. A feature
+  or a task listed with no `enterprising` merges with no release
+  candidate ([the kinds](#the-kinds-that-merge-with-no-yes)).
 - **The comment that asks for the yes says what the label alone will
   not mend**: a red verdict on the head, or a conflict with main. The
   pull request merges once the line passes on a new head, or once it is
@@ -582,7 +616,7 @@ what it did, or why it turned nothing on.
 | `merge-state-unread`, `verdict-unread` | its state or its head's verdict could not be read: left as it is; whether the base runs the forge's own merge queue or train, unread: none held behind it updated |
 | `auto-merge-refused`, `label-not-made` | the forge refused to turn auto-merge on, or to make the label |
 | `refusal-unsaid` | a refused merge, said on the request and its issue (a conflict's files named), could not be written there |
-| `waits-for-a-yes` | at `normal`: the release tool's, or one from a fork; a push, a commit or a page not workline's; a kind demoted; `reader`, not let merge alone; the developer's feature or task, a fix whose bug no test reproduced, a fix no review read at its head, or a finding open; "a contributor's, but …" |
+| `waits-for-a-yes` | where a kind merges alone: the release tool's, or one from a fork; a push, a commit or a page not workline's; a kind demoted; a kind `merge.alone` does not list; a fix whose bug no test reproduced, a fix no review read at its head, or a finding open; "a contributor's, but …" |
 | `merge-app-unknown` | the token is no App's: nothing merges alone |
 | `merge-demoted`, `demotion-unrecorded` | a revert of one merged alone read: its kind demoted, its issue opened or not |
 | `revert-unread` | a revert tied to no merge request: every kind demoted |

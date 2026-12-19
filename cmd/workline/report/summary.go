@@ -235,7 +235,7 @@ var plain = []string{"proposals-waiting", "undone-past", "next-more", "setting-g
 // the product owner's agent wrote (roles/product-owner/code/acts): said in
 // plain words, one line an issue, no rule's name.
 var heldBack = []string{"no-quote", "nothing-to-refine", "section-kept", "not-ready", "ask-empty", "already-asked",
-	"already-proposed", "asked-before", "question-left-out", "sources-unquoted", "not-agreed", "not-accepted", "close-reason", "already-open", "once-a-run",
+	"already-proposed", "sources-unquoted", "not-agreed", "not-accepted", "close-reason", "already-open", "once-a-run",
 	"drafts-proposed", "undone-here", "outsider-evidence", "reporter-outside",
 	"spec-not-reviewed", "spec-findings-open", "priority-level", "priority-kept", "priority-same", "priority-elsewhere", "priority-no-label", "priority-once", "priority-changed",
 	"effort-level", "effort-nowhere", "effort-unread", "effort-elsewhere", "effort-no-label", "effort-kept", "effort-once", "effort-changed", "effort-parent", "priority-blind", "effort-blind", "priority-hidden", "effort-hidden", "title-kept",

@@ -1630,10 +1630,10 @@ func runRecord(r *run) string {
 		if f.Level != "" && f.Level != "block" {
 			level = f.Level
 		}
-		fmt.Fprintf(&b, "- %s (%s): %.800s\n", strings.TrimSpace(f.Rule+" "+f.Where), level, f.Message)
+		fmt.Fprintf(&b, "- %s (%s): %s\n", strings.TrimSpace(f.Rule+" "+f.Where), level, f.Message)
 	}
 	for _, n := range r.res.Notes {
-		fmt.Fprintf(&b, "- note, the role's own words: %.1500s\n", n)
+		fmt.Fprintf(&b, "- note, the role's own words: %s\n", n)
 	}
 	return b.String()
 }

@@ -13,7 +13,9 @@
   a fork goes by its yes and its checks ([#1043],
   [amendment](#amendment-2026-11-04-1043-a-fork-goes-by-its-yes-and-its-checks));
   a person who read it whole takes a review not whole ([#1107],
-  [amendment](#amendment-2026-11-05-1107-a-person-who-read-it-whole-takes-a-review-not-whole))
+  [amendment](#amendment-2026-11-05-1107-a-person-who-read-it-whole-takes-a-review-not-whole));
+  `merge.alone` lists the kinds that merge alone ([#3125],
+  [amendment](#amendment-2026-12-18-3125-mergealone-lists-the-kinds-that-merge-alone))
 - **Date:** 2026-10-12
 - **Decided by:** the maintainer, its direction (2026-10-12), after four
   agents argued role or not
@@ -632,6 +634,31 @@ local-no-policy-no-merge, local-dirty-base-merges-nothing,
 local-route-keeps-its-verdict; TestLocalAutoMergeMerges,
 TestLocalAutoMergeRefuses, TestLocalMergeStateAndVerdict.
 
+## Amendment (2026-12-18, [#3125]): `merge.alone` lists the kinds that merge alone
+
+The owner's decision of 2026-12-18: the merge policy becomes routing
+data, a list a person reads as what it does.
+
+- **`merge.alone` is the list** of kinds that merge with no person's
+  yes once their gates pass: `records`, `derived`, `docs`, `reader`,
+  `fix`, `feature`, `task`, `contributor`. Another name stops `follow`,
+  the eight named.
+- **A level reads as its list**, `alone` adding to it, until one knob
+  replaces both: `normal`, `records`, `derived`, `docs`, `fix`;
+  `enterprising`, `feature` and `task` too; `cautious`, or no level,
+  none. `merge: {alone: [fix]}` is valid; `alone` at `cautious` is no
+  longer refused: the 2026-10-17 check on it is lifted.
+- **What no list lifts**: the release tool's pull request, a fork's,
+  and a path CODEOWNERS or the steering files list; the guards stay
+  code.
+- **`task`** may be listed
+  ([ADR-0073, amended](0073-a-task-that-changes-no-behaviour-may-merge-alone.md#amendment-2026-12-18-a-project-may-list-task)).
+
+Conformance: merge/alone-fix-with-no-level-merges,
+alone-fix-with-no-level-docs-waits, alone-task-merges-when-listed,
+alone-every-kind-floor-waits, alone-unknown-kind-refused;
+TestMergeKinds.
+
 [ADR-0005]: 0005-independence-takes-the-best-level-available.md
 [ADR-0011]: 0011-the-review-is-on-the-merge-request-not-the-push.md
 [ADR-0016]: 0016-writes-go-where-the-project-lives.md
@@ -662,3 +689,4 @@ TestLocalAutoMergeRefuses, TestLocalMergeStateAndVerdict.
 [#1107]: https://github.com/JN0V/workline/issues/1107
 [#1282]: https://github.com/JN0V/workline/issues/1282
 [#1322]: https://github.com/JN0V/workline/issues/1322
+[#3125]: https://github.com/JN0V/workline/issues/3125

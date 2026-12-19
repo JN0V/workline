@@ -9,10 +9,11 @@ sources:
   - internal/runner/apply.go#unmoved
   - internal/runner/secondreader.go#secondRead
   - internal/runner/secondreader.go#readerAnswer
+  - internal/runner/secondreader.go#keptReading
   - roles/tester/prompts/second-reader.md
   - internal/line/issue/record/ready.go#Readied
   - internal/base/verdict/outcome.go#machineKinds
-checked: e81df7b34
+checked: 2ba7d300c
 verified: agent:claude-code
 ---
 # When the tests are written
@@ -33,16 +34,25 @@ Draft nor proof kind stands for back to its tests, by rule, said on it
 ## A second reader
 
 Between the agent's answer and its proof, a second reader reads the
-tests ([#2326](https://github.com/JN0V/workline/issues/2326)): of each,
-the cheapest wrong change to the code it would still pass on, with
-[its prompt](../prompts/second-reader.md), as `second-reader: true` in
-its `role.yaml` asks
-([the role contract](../../../docs/spec/role-contract.md)). A test sending 900 bytes
-where the scenario refuses a payload over 600 still passes on a limit
-of 700; one sending 601 does not.
+tests, with [its prompt](../prompts/second-reader.md), as
+`second-reader: true` in its `role.yaml` asks
+([the role contract](../../../docs/spec/role-contract.md)). Of each:
+
+- **Clause by clause**: each part of its scenario's Given and Then,
+  with the assertion, or for the Given the setup, that fails if it is
+  wrong; a clause with none is an objection naming it. A Then "the
+  event is delivered, with its reason, to the listener subscribed
+  before" asks three: delivered, its reason, that listener. Its note
+  lists them under its verdict; the tester writes the same list in the
+  test's comment.
+- **The cheapest wrong change** to the code it would still pass on. A
+  test sending 900 bytes where the scenario refuses a payload over 600
+  still passes on a limit of 700; one sending 601 does not.
+
+Its answer and its call:
 
 - **`NO OBJECTION`**: the first answer is the one proven.
-- **An objection**, naming that change: the agent is asked once more,
+- **An objection**, naming that clause or change: the agent is asked once more,
   told it (`out/feedback.md` of the run), its first answer given back;
   its second answer is the one proven, read by no reader again: no
   third round.
@@ -52,6 +62,10 @@ of 700; one sending 601 does not.
 - **Once a run**, on the first answer that reads and holds a test: one
   that could not be read, asked again, leaves the reader to the answer
   that follows; an answer asked again for a refusal is not read again.
+- **Once an input**: a reading it could read is kept in the project's
+  runs folder, by its task and the answer it read. A later run whose
+  tester gives that same answer on that same task, after a run that
+  ended on an error, takes that reading: the reader is not asked again.
 - **Past the context budget**: its task is the tester's and its
   answer, which together may pass the tester's `context.budget` on a
   large Scope. Nothing is cut then: the reader reads its task in parts

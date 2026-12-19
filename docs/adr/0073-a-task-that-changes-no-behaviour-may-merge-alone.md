@@ -1,7 +1,9 @@
 # ADR-0073: A task that changes no behaviour may merge alone, where the project lets it
 
 - **Status:** accepted (built); removed on 2026-12-14
-  ([amendment](#amendment-2026-12-14-task-merges-by-the-judge-removed))
+  ([amendment](#amendment-2026-12-14-task-merges-by-the-judge-removed));
+  `task` listable again, with no judge, on 2026-12-18
+  ([amendment](#amendment-2026-12-18-a-project-may-list-task))
 - **Date:** 2026-11-25
 - **Decided by:** the maintainer, 2026-11-25
 - **Amends:** [ADR-0060 §4](0060-the-person-is-on-the-loop.md#4-a-person-validates-by-the-issues-kind)
@@ -130,3 +132,20 @@ no finding open that blocks or is Important. Then:
   it merges by its milestone's release candidate, unchanged.
 - **Brought back**, if ever, by a new ADR: a judge's answer the line
   writes again, measured before any task merges on it, as above.
+
+## Amendment 2026-12-18: a project may list `task`
+
+- **Decided by:** the owner, 2026-12-18
+  ([#3125](https://github.com/JN0V/workline/issues/3125)).
+- **Why**: the merge policy becomes routing data: `merge.alone` lists
+  the kinds that merge with no person's yes, each a project's explicit
+  choice. Refusing one kind there is a rule the list does not need.
+- **Decision**:
+  - `merge.alone` may list `task`. A task then merges once its gates
+    pass, as a fix does: every gate passed, the reviewer's verdict on its
+    head, no finding open that blocks or is Important. No judge is
+    asked; the 2026-12-14 amendment still holds for the judge and for
+    `merge.shadow`.
+  - No level lists it at `normal`: a task there waits for a person's yes
+    unless the project lists it. At `enterprising` it merges by its
+    milestone's release candidate, unchanged.

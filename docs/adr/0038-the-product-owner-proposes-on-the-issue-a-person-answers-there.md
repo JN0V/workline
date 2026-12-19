@@ -294,7 +294,10 @@ The next run
   engine dropped the whole refine
   ([ADR-0021](0021-the-product-owner-talks-with-the-reporter.md)'s "never
   the same question twice"). Now only that question is left out, said in
-  the summary; an `ask` with none left is still dropped.
+  the summary; an `ask` with none left is still dropped. (No longer
+  holds since 2026-12-19: a repeat is the agent's to judge, a proposal
+  posted whole, [ADR-0021](0021-the-product-owner-talks-with-the-reporter.md)
+  as amended by [#3169](https://github.com/JN0V/workline/pull/3169).)
 - **Read again once**: `backlog.Reading` is 2. An issue a comment
   brought back, read under the older way and left aside, is read again
   once — the comment written after the label came off, by the forge's

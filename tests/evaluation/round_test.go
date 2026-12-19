@@ -51,9 +51,10 @@ type chain struct {
 	requestState     string // the developer's merge request: open, merged, closed; "" none
 	head, verdict    string // its branch's tip, and the line's verdict class on it
 	personYes        bool   // a person's workline:accepted on its issue or its merge request
-	driveYes         bool   // the issue's workline:accepted given by the drive (--accept), never a person's
+	driveYes         bool   // a workline:accepted the drive gave (--accept), on the issue or its merge request, never a person's
 	fresh            int    // the fresh tokens of every run on the issue or its merge requests
 	lastWords        string // the line's last comment on the issue, its first line
+	waits            string // what of a person the chain waits on, not merged (waitsOn); "" none
 	runs             []chainRun
 	kept             map[string]*result // the runs' results the drive kept, by run folder (keptResults)
 	lost             []string           // its runs the engine dropped and no drive kept
@@ -152,15 +153,18 @@ func readChain(repo, name, main string, id int, kind string) (*chain, error) {
 	}
 	ch.state, ch.labels = is.State, is.Labels
 	// The drive's yes (round-l.sh drive --accept) is kept beside the copy,
-	// a line "<when>\t<issue>\t<pass>" each: the local forge keeps no
-	// history of an issue's labels, nor who set them.
+	// a line "<when>\t<issue>\t<pass>" each, "!<n>" for a merge request:
+	// the local forge keeps no history of an issue's labels, nor who set
+	// a merge request's.
+	byDrive := map[string]bool{}
 	if data, err := os.ReadFile(filepath.Join(filepath.Dir(repo), "log", "accepted.tsv")); err == nil {
 		for _, l := range strings.Split(string(data), "\n") {
-			if f := strings.Split(l, "\t"); len(f) > 1 && f[1] == strconv.Itoa(id) {
-				ch.driveYes = true
+			if f := strings.Split(l, "\t"); len(f) > 1 {
+				byDrive[f[1]] = true
 			}
 		}
 	}
+	ch.driveYes = byDrive[strconv.Itoa(id)]
 	// A person's yes on the issue, never the drive's: the label still on
 	// it, or, once the product owner acted on it and took it off, an act
 	// its record keeps as done on a yes.
@@ -191,12 +195,14 @@ func readChain(repo, name, main string, id int, kind string) (*chain, error) {
 	if mr := ch.request; mr != nil {
 		tip, _ := exec.Command("git", "-C", repo, "rev-parse", "-q", "--verify", "refs/heads/"+mr.Branch).Output()
 		ch.head = strings.TrimSpace(string(tip))
+		drove := byDrive["!"+strconv.Itoa(mr.ID)]
+		ch.driveYes = ch.driveYes || drove
 		last := ""
 		for _, e := range mr.Events {
 			if e.Head != "" {
 				last = e.Head
 			}
-			ch.personYes = ch.personYes || e.Label == "workline:accepted" && e.Added
+			ch.personYes = ch.personYes || !drove && e.Label == "workline:accepted" && e.Added
 		}
 		if ch.head == "" {
 			ch.head = last // its branch gone: the last head an event names
@@ -207,6 +213,9 @@ func readChain(repo, name, main string, id int, kind string) (*chain, error) {
 	}
 	if ch.verdict == "" {
 		ch.verdict = "none"
+	}
+	if ch.requestState != "merged" {
+		ch.waits = waitsOn(local, is, ch.request, filepath.Join(filepath.Dir(repo), "log"))
 	}
 	common, err := exec.Command("git", "-C", repo, "rev-parse", "--path-format=absolute", "--git-common-dir").Output()
 	if err != nil {
@@ -264,6 +273,47 @@ func readChain(repo, name, main string, id int, kind string) (*chain, error) {
 		}
 	}
 	return ch, nil
+}
+
+// waitsOn is what of a person an open chain waits on, read from the
+// line's own keys, never its prose: its proposal's yes (the label), its
+// product owner's question to its reporter with no answer nor assumption
+// (the issue's record) while the issue is in refine, or its merge
+// request's yes (the finding `waits-for-a-yes` on it in follow's last
+// result the drive kept in log, unless the merge request bears
+// workline:accepted since, whoever set it); "" none.
+func waitsOn(local *forge.Local, is *forge.LocalItem, mr *forge.LocalItem, log string) string {
+	if is.State != "open" {
+		return ""
+	}
+	if slices.Contains(is.Labels, "workline:proposed") && !slices.Contains(is.Labels, "workline:accepted") {
+		return "a person's yes on its proposal"
+	}
+	if slices.Contains(is.Labels, issuerecord.LabelToRefine) { // the line reads a question in refine only
+		notes, err := local.Notes(forge.Target{Kind: "issue", ID: is.ID})
+		if as, err2 := local.Issue(is.ID); err == nil && err2 == nil {
+			q, open := issuerecord.Unanswered(notes, issuerecord.Keeper, *as)
+			st, _, _ := issuerecord.ReadState(forge.Bodies(notes), issuerecord.Keeper)
+			if open && (st == nil || st.Assumed < q.Round) {
+				return "its reporter's answer to the product owner's question"
+			}
+		}
+	}
+	follows, _ := filepath.Glob(filepath.Join(log, "*-follow.json")) // named for when it ran
+	if mr == nil || local.StateOf(mr) != "open" || len(follows) == 0 || slices.Contains(mr.Labels, issuerecord.LabelAccepted) {
+		return ""
+	}
+	var last struct {
+		Findings []verdict.Finding `json:"findings"`
+	}
+	if data, err := os.ReadFile(follows[len(follows)-1]); err == nil && json.Unmarshal(data, &last) == nil {
+		for _, f := range last.Findings {
+			if f.Rule == "waits-for-a-yes" && f.Where == fmt.Sprintf("!%d", mr.ID) {
+				return fmt.Sprintf("a person's yes on its merge request !%d", mr.ID)
+			}
+		}
+	}
+	return ""
 }
 
 // runCalls are a run folder's agent calls, its out/calls.jsonl.
@@ -472,7 +522,7 @@ func writeForge(repo, file string) error {
 // and set"), then lists each case's score.
 func roundSummary(round roundFile, chains []*chain, caseRows []string) string {
 	var b strings.Builder
-	green, bugs, bugsAlone, merged, driven := 0, 0, 0, 0, 0
+	green, bugs, bugsAlone, merged, driven, waiting := 0, 0, 0, 0, 0, 0
 	var open []*chain
 	for _, ch := range chains {
 		if ch.verdict == "pass" {
@@ -486,6 +536,9 @@ func roundSummary(round roundFile, chains []*chain, caseRows []string) string {
 		if ch.driveYes {
 			driven++
 		}
+		if ch.waits != "" {
+			waiting++
+		}
 		if ch.kind == "bug" {
 			bugs++
 			if ch.requestState == "merged" && !ch.personYes {
@@ -496,14 +549,19 @@ func roundSummary(round roundFile, chains []*chain, caseRows []string) string {
 	fmt.Fprintf(&b, "# Round L, scored\n\n- Candidate: %s (`%.9s`); %d chains on %d copies.\n", round.Workline, round.Candidate, len(chains), len(round.Copies))
 	fmt.Fprintf(&b, "- **Reviewed and green**: %d of %d (the bar: 11 of 12): the developer's merge request, the line's verdict `pass` on its last head.\n", green, len(chains))
 	fmt.Fprintf(&b, "- **Bugs merged with no person's yes**: %d of %d bugs (the bar: every bug); %d chains merged in all.\n", bugsAlone, bugs, merged)
-	fmt.Fprintf(&b, "- **The drive's yes** (`--accept`), a task's or an enhancement's proposal accepted: %d of %d chains; never counted as a person's yes, nor a merge's.\n", driven, len(chains))
-	fmt.Fprintf(&b, "- **Silent stalls, blocks after a person's answer** (the bars: 0 and 0): not counted here; each chain not merged, with the line's last words on its issue, for the person to read:\n\n")
+	fmt.Fprintf(&b, "- **The drive's yes** (`--accept`), a task's or an enhancement's proposal or merge request accepted: %d of %d chains; never counted as a person's yes, nor a merge's.\n", driven, len(chains))
+	fmt.Fprintf(&b, "- **Waiting on a person**: %d of %d chains, not merged: a yes, or a reporter's answer, the round does not give; never a stall.\n", waiting, len(chains))
+	fmt.Fprintf(&b, "- **Not merged, waiting on no person**: %d of %d chains (the bars: no silent stall, no block after a person's answer; which each is, the person reads). Each chain not merged, with what it waits on, and the line's last words on its issue:\n\n", len(open)-waiting, len(chains))
 	if len(open) == 0 {
 		b.WriteString("  None.\n")
 	}
 	for _, ch := range open {
 		state := slices.DeleteFunc(slices.Clone(ch.labels), func(l string) bool { return !strings.HasPrefix(l, "workline:") })
-		fmt.Fprintf(&b, "  - %s #%d (%s, %s %v): %s\n", ch.copy, ch.issue, ch.kind, ch.state, state, ch.lastWords)
+		waits := "no person"
+		if ch.waits != "" {
+			waits = ch.waits
+		}
+		fmt.Fprintf(&b, "  - %s #%d (%s, %s %v), waits on %s: %s\n", ch.copy, ch.issue, ch.kind, ch.state, state, waits, ch.lastWords)
 	}
 	b.WriteString("\n## Against the recorded judgements\n\nEach replay case the chain's issue came from: its checks and points passed of those asked, on the chain's branches and forge.\n\n")
 	if len(caseRows) == 0 {
@@ -632,8 +690,160 @@ func TestReadChainDriveYes(t *testing.T) {
 	if o, err := readChain(repo, "cpp", "", other, "task"); err != nil || o.driveYes {
 		t.Fatalf("the other issue: the drive's yes %v, %v: want none", o != nil && o.driveYes, err)
 	}
-	if sum := roundSummary(roundFile{}, []*chain{ch}, nil); !strings.Contains(sum, "**The drive's yes** (`--accept`), a task's or an enhancement's proposal accepted: 1 of 1 chains") {
+	if sum := roundSummary(roundFile{}, []*chain{ch}, nil); !strings.Contains(sum, "**The drive's yes** (`--accept`), a task's or an enhancement's proposal or merge request accepted: 1 of 1 chains") {
 		t.Errorf("the summary does not count the drive's yes:\n%s", sum)
+	}
+}
+
+// TestReadChainDriveYesAtMerge: Given a merged task whose merge request
+// the drive labelled workline:accepted (round-l.sh drive --accept), When
+// its chain is read, Then the yes is the drive's, never a person's.
+func TestReadChainDriveYesAtMerge(t *testing.T) {
+	roundOutsideCI(t)
+	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
+	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
+	cp := t.TempDir()
+	repo := filepath.Join(cp, "repo")
+	gitIn := func(args ...string) {
+		t.Helper()
+		if out, err := exec.Command("git", append([]string{"-C", repo, "-c", "user.name=T", "-c", "user.email=t@example.invalid"}, args...)...).CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, out)
+		}
+	}
+	for _, d := range []string{repo, filepath.Join(cp, "log")} {
+		if err := os.MkdirAll(d, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	gitIn("init", "-q", "-b", "main")
+	gitIn("commit", "-q", "--allow-empty", "-m", "base")
+	local := &forge.Local{Repo: repo}
+	id, err := local.Open("A task", "Do it.", []string{"task"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	branch := fmt.Sprintf("workline/developer/%d", id)
+	gitIn("checkout", "-q", "-b", branch)
+	gitIn("commit", "-q", "--allow-empty", "-m", "feat: do it")
+	mr, err := local.OpenMergeRequest(branch, "main", "feat: do it", fmt.Sprintf("Closes #%d", id), false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := local.Label(forge.Target{Kind: "merge-request", ID: mr}, []string{"workline:accepted"}, nil); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(cp, "log", "accepted.tsv"), fmt.Appendf(nil, "20261218T000000Z\t!%d\t7\n", mr), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	gitIn("checkout", "-q", "main")
+	gitIn("merge", "-q", "--no-ff", "-m", "merge", branch)
+	ch, err := readChain(repo, "cpp", "main", id, "task")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ch.requestState != "merged" || !ch.driveYes || ch.personYes {
+		t.Fatalf("request %s, the drive's yes %v, a person's %v: want merged, true, false", ch.requestState, ch.driveYes, ch.personYes)
+	}
+}
+
+// TestReadChainWaitsOnAPerson: Given a bug whose product owner's question
+// waits on its reporter with no assumption, one whose question a person
+// answered, two tasks whose merge request follow last said waits for a
+// person's yes, the second's labelled workline:accepted since, and a
+// ready task whose question nobody answered, none merged, When their
+// chains are read, Then the first bug and the first task wait on a
+// person, the others on none (the line reads a question in refine only;
+// a yes given is not waited for), and the summary counts them apart.
+func TestReadChainWaitsOnAPerson(t *testing.T) {
+	roundOutsideCI(t)
+	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
+	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
+	cp := t.TempDir()
+	repo := filepath.Join(cp, "repo")
+	for _, d := range []string{repo, filepath.Join(cp, "log")} {
+		if err := os.MkdirAll(d, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	gitIn := func(args ...string) {
+		t.Helper()
+		if out, err := exec.Command("git", append([]string{"-C", repo, "-c", "user.name=T", "-c", "user.email=t@example.invalid"}, args...)...).CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, out)
+		}
+	}
+	gitIn("init", "-q", "-b", "main")
+	gitIn("commit", "-q", "--allow-empty", "-m", "base")
+	local := &forge.Local{Repo: repo}
+	asked, err := local.Open("A bug", "It breaks.", []string{"bug", "workline:to-refine"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	answered, err := local.Open("Another bug", "It breaks too.", []string{"bug", "workline:to-refine"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	moved, err := local.Open("A task asked about", "Do it too.", []string{"task", "workline:ready"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, id := range []int{asked, answered, moved} {
+		if err := local.Comment(forge.Target{Kind: "issue", ID: id}, "Which board does it break on?", forge.Marker(issuerecord.Keeper+"/ask")); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := local.Answer(forge.Target{Kind: "issue", ID: answered}, "On the ESP32."); err != nil {
+		t.Fatal(err)
+	}
+	// Two tasks whose merge request follow last said waits for a yes; the
+	// second's was labelled after it, as the drive does at its last pass.
+	var tasks, mrs []int
+	for _, title := range []string{"A task", "A task accepted since"} {
+		task, err := local.Open(title, "Do it.", []string{"task", "workline:ready"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		branch := fmt.Sprintf("workline/developer/%d", task)
+		gitIn("checkout", "-q", "-b", branch)
+		gitIn("commit", "-q", "--allow-empty", "-m", "feat: do it")
+		mr, err := local.OpenMergeRequest(branch, "main", "feat: do it", fmt.Sprintf("Closes #%d", task), false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		gitIn("checkout", "-q", "main")
+		tasks, mrs = append(tasks, task), append(mrs, mr)
+	}
+	if err := local.Label(forge.Target{Kind: "merge-request", ID: mrs[1]}, []string{"workline:accepted"}, nil); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(cp, "log", "accepted.tsv"), fmt.Appendf(nil, "20261218T000500Z\t!%d\t1\n", mrs[1]), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	follow := fmt.Sprintf(`{"status": "pass", "findings": [{"rule": "waits-for-a-yes", "where": "!%d", "message": "a task"}, {"rule": "waits-for-a-yes", "where": "!%d", "message": "a task"}]}`, mrs[0], mrs[1])
+	for at, body := range map[string]string{"20261218T000000Z": `{"status": "pass"}`, "20261218T000500Z": follow} {
+		if err := os.WriteFile(filepath.Join(cp, "log", at+"-follow.json"), []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var chains []*chain
+	for _, c := range []struct {
+		id    int
+		kind  string
+		waits bool
+	}{{asked, "bug", true}, {answered, "bug", false}, {tasks[0], "task", true}, {tasks[1], "task", false}, {moved, "task", false}} {
+		ch, err := readChain(repo, "cpp", "main", c.id, c.kind)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if (ch.waits != "") != c.waits {
+			t.Errorf("#%d waits on a person: %q, want %v", c.id, ch.waits, c.waits)
+		}
+		chains = append(chains, ch)
+	}
+	sum := roundSummary(roundFile{}, chains, nil)
+	for _, want := range []string{"**Waiting on a person**: 2 of 5 chains", "**Not merged, waiting on no person**: 3 of 5 chains"} {
+		if !strings.Contains(sum, want) {
+			t.Errorf("the summary lacks %q:\n%s", want, sum)
+		}
 	}
 }
 

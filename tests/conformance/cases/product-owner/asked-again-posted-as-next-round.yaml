@@ -1,0 +1,18 @@
+case: product-owner/asked-again-posted-as-next-round
+about: >
+  Ann answered "Not sure." to a question, which settled nothing; the
+  agent asks it again. Whether a question repeats is the agent's to judge,
+  never the engine's by its words: the ask is posted as the next round,
+  thanking her, its round numbered in its marker.
+given:
+  repo: backlog
+  forge:
+    issues:
+      - {id: 9, title: "Rows lost", body: "Some rows are lost.", author: ann, insider: true, labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nheard: 0\n```\n\n<!-- workline:sticky=product-owner/state -->", "@ann, to refine this issue: Which rows are lost: the last one, or any?\n\n<!-- workline:product-owner/ask -->", {body: "Not sure.", author: ann, insider: true}]}
+run: {role: product-owner, event: schedule, ai: fake:ask-the-same-again}
+expect:
+  forge:
+    issues:
+      - {id: 9, comments: 4}
+      - {id: 9, comment-contains: "@ann, thank you; to refine this issue, still: Which rows are lost: the last one, or any?"}
+      - {id: 9, comment-contains: "<!-- workline:product-owner/ask=2 -->"}

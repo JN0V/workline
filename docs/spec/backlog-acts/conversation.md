@@ -18,11 +18,13 @@ issue's comments are the record; the state does not copy them.
 | Check | Otherwise |
 |---|---|
 | A person commented after the last round (a comment not ending with an engine marker: one quoting the engine's is a person's) | Dropped: `already-asked`, or `already-proposed` for a text; nothing written |
-| No question the act holds — each from the sentence before it (". " or "! " then a capital; "e.g. Which" cuts too) or its list item's line (one starting with a capital) to its `?`, the bullet, spaces and case aside — is one an earlier round asked, its lead ("to refine this issue:", "What it still needs:") aside | That question left out, from its sentence or its list item to its `?`, the rest of the act written — a refine's drafts, its other questions (`question-left-out`, info, said "The question "…" was asked before, so it was left out; the rest was kept." once the act is done or proposed, never of one dropped later); an `ask` with no question left is dropped: `asked-before`; a person's answer read in that run is held, as a held `ready`'s is, read once more at the next tick, the question kept in the state (`answer-asked`): the next task names it and says not to ask it again, their answer in the comments |
 | Rounds before it under `acts.ask.rounds` (three) | Proposed on the issue: "Settle #N with its reporter, written to 3 times already", the questions or the text it would write (`asks-spent`) |
 
 A later ask thanks the reporter ("thank you; to refine this issue,
-still: …"). An ask unanswered past `acts.ask.wait` is taken as the
+still: …"). Whether a question repeats one asked before is the agent's to
+judge from the conversation, never the engine's by its words: an ask, or
+a proposal's questions, is written as the agent wrote it, and the rounds
+bound it. An ask unanswered past `acts.ask.wait` is taken as the
 role's assumption, written on the issue, never a product choice
 ([a question nobody answers](refine-questions.md#a-question-nobody-answers)); a
 proposal to an outsider never times out: their issue is theirs. The agent is given the conversation in order — the engine's

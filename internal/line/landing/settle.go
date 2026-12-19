@@ -35,9 +35,8 @@ type FollowOptions struct {
 	// cautious}`); "" none: no merge request's auto-merge is touched
 	// (docs/adr/0042-the-engine-merges-by-the-projects-policy.md, merge.go).
 	Merge string
-	// Alone are the kinds that wait for a person's yes at `normal` the
-	// project lets merge with none (`merge: {alone: [reader]}`,
-	// role.MergeAlone).
+	// Alone are the kinds the project lets merge with no person's yes
+	// besides its level's (`merge: {alone: [fix]}`, role.MergeAlone).
 	Alone []string
 	// Verdict is a file holding the line's verdict on a merge request's
 	// head (`workline route --verdict`), kept first, for the merge policy;
