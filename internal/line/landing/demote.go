@@ -248,7 +248,7 @@ func demotions(f forge.Forge, o FollowOptions, baseTip, app string, local bool, 
 		switch {
 		case errors.Is(err, forge.ErrNoMark):
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "merge-unmarked", Level: "warn",
-				Message: "at `" + o.Merge + "`, this forge keeps no mark only workline's App writes: which reverts were read cannot be known, so nothing merges with no person's yes"})
+				Message: "where the merge policy lists a kind, this forge keeps no mark only workline's App writes: which reverts were read cannot be known, so nothing merges with no person's yes"})
 			return map[string]string{kindAll: "no mark on this forge"}, nil
 		case err != nil && errors.Is(err, forge.ErrUnreachable) && !forge.Refused(err):
 			return nil, err
