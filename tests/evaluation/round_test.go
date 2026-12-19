@@ -51,7 +51,7 @@ type chain struct {
 	requestState     string // the developer's merge request: open, merged, closed; "" none
 	head, verdict    string // its branch's tip, and the line's verdict class on it
 	personYes        bool   // a person's workline:accepted on its issue or its merge request
-	driveYes         bool   // the issue's workline:accepted given by the drive (--accept), never a person's
+	driveYes         bool   // a workline:accepted the drive gave (--accept), on the issue or its merge request, never a person's
 	fresh            int    // the fresh tokens of every run on the issue or its merge requests
 	lastWords        string // the line's last comment on the issue, its first line
 	runs             []chainRun
@@ -152,15 +152,18 @@ func readChain(repo, name, main string, id int, kind string) (*chain, error) {
 	}
 	ch.state, ch.labels = is.State, is.Labels
 	// The drive's yes (round-l.sh drive --accept) is kept beside the copy,
-	// a line "<when>\t<issue>\t<pass>" each: the local forge keeps no
-	// history of an issue's labels, nor who set them.
+	// a line "<when>\t<issue>\t<pass>" each, "!<n>" for a merge request:
+	// the local forge keeps no history of an issue's labels, nor who set
+	// a merge request's.
+	byDrive := map[string]bool{}
 	if data, err := os.ReadFile(filepath.Join(filepath.Dir(repo), "log", "accepted.tsv")); err == nil {
 		for _, l := range strings.Split(string(data), "\n") {
-			if f := strings.Split(l, "\t"); len(f) > 1 && f[1] == strconv.Itoa(id) {
-				ch.driveYes = true
+			if f := strings.Split(l, "\t"); len(f) > 1 {
+				byDrive[f[1]] = true
 			}
 		}
 	}
+	ch.driveYes = byDrive[strconv.Itoa(id)]
 	// A person's yes on the issue, never the drive's: the label still on
 	// it, or, once the product owner acted on it and took it off, an act
 	// its record keeps as done on a yes.
@@ -191,12 +194,14 @@ func readChain(repo, name, main string, id int, kind string) (*chain, error) {
 	if mr := ch.request; mr != nil {
 		tip, _ := exec.Command("git", "-C", repo, "rev-parse", "-q", "--verify", "refs/heads/"+mr.Branch).Output()
 		ch.head = strings.TrimSpace(string(tip))
+		drove := byDrive["!"+strconv.Itoa(mr.ID)]
+		ch.driveYes = ch.driveYes || drove
 		last := ""
 		for _, e := range mr.Events {
 			if e.Head != "" {
 				last = e.Head
 			}
-			ch.personYes = ch.personYes || e.Label == "workline:accepted" && e.Added
+			ch.personYes = ch.personYes || !drove && e.Label == "workline:accepted" && e.Added
 		}
 		if ch.head == "" {
 			ch.head = last // its branch gone: the last head an event names
@@ -496,7 +501,7 @@ func roundSummary(round roundFile, chains []*chain, caseRows []string) string {
 	fmt.Fprintf(&b, "# Round L, scored\n\n- Candidate: %s (`%.9s`); %d chains on %d copies.\n", round.Workline, round.Candidate, len(chains), len(round.Copies))
 	fmt.Fprintf(&b, "- **Reviewed and green**: %d of %d (the bar: 11 of 12): the developer's merge request, the line's verdict `pass` on its last head.\n", green, len(chains))
 	fmt.Fprintf(&b, "- **Bugs merged with no person's yes**: %d of %d bugs (the bar: every bug); %d chains merged in all.\n", bugsAlone, bugs, merged)
-	fmt.Fprintf(&b, "- **The drive's yes** (`--accept`), a task's or an enhancement's proposal accepted: %d of %d chains; never counted as a person's yes, nor a merge's.\n", driven, len(chains))
+	fmt.Fprintf(&b, "- **The drive's yes** (`--accept`), a task's or an enhancement's proposal or merge request accepted: %d of %d chains; never counted as a person's yes, nor a merge's.\n", driven, len(chains))
 	fmt.Fprintf(&b, "- **Silent stalls, blocks after a person's answer** (the bars: 0 and 0): not counted here; each chain not merged, with the line's last words on its issue, for the person to read:\n\n")
 	if len(open) == 0 {
 		b.WriteString("  None.\n")
@@ -632,8 +637,59 @@ func TestReadChainDriveYes(t *testing.T) {
 	if o, err := readChain(repo, "cpp", "", other, "task"); err != nil || o.driveYes {
 		t.Fatalf("the other issue: the drive's yes %v, %v: want none", o != nil && o.driveYes, err)
 	}
-	if sum := roundSummary(roundFile{}, []*chain{ch}, nil); !strings.Contains(sum, "**The drive's yes** (`--accept`), a task's or an enhancement's proposal accepted: 1 of 1 chains") {
+	if sum := roundSummary(roundFile{}, []*chain{ch}, nil); !strings.Contains(sum, "**The drive's yes** (`--accept`), a task's or an enhancement's proposal or merge request accepted: 1 of 1 chains") {
 		t.Errorf("the summary does not count the drive's yes:\n%s", sum)
+	}
+}
+
+// TestReadChainDriveYesAtMerge: Given a merged task whose merge request
+// the drive labelled workline:accepted (round-l.sh drive --accept), When
+// its chain is read, Then the yes is the drive's, never a person's.
+func TestReadChainDriveYesAtMerge(t *testing.T) {
+	roundOutsideCI(t)
+	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
+	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
+	cp := t.TempDir()
+	repo := filepath.Join(cp, "repo")
+	gitIn := func(args ...string) {
+		t.Helper()
+		if out, err := exec.Command("git", append([]string{"-C", repo, "-c", "user.name=T", "-c", "user.email=t@example.invalid"}, args...)...).CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, out)
+		}
+	}
+	for _, d := range []string{repo, filepath.Join(cp, "log")} {
+		if err := os.MkdirAll(d, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	gitIn("init", "-q", "-b", "main")
+	gitIn("commit", "-q", "--allow-empty", "-m", "base")
+	local := &forge.Local{Repo: repo}
+	id, err := local.Open("A task", "Do it.", []string{"task"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	branch := fmt.Sprintf("workline/developer/%d", id)
+	gitIn("checkout", "-q", "-b", branch)
+	gitIn("commit", "-q", "--allow-empty", "-m", "feat: do it")
+	mr, err := local.OpenMergeRequest(branch, "main", "feat: do it", fmt.Sprintf("Closes #%d", id), false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := local.Label(forge.Target{Kind: "merge-request", ID: mr}, []string{"workline:accepted"}, nil); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(cp, "log", "accepted.tsv"), fmt.Appendf(nil, "20261218T000000Z\t!%d\t7\n", mr), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	gitIn("checkout", "-q", "main")
+	gitIn("merge", "-q", "--no-ff", "-m", "merge", branch)
+	ch, err := readChain(repo, "cpp", "main", id, "task")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ch.requestState != "merged" || !ch.driveYes || ch.personYes {
+		t.Fatalf("request %s, the drive's yes %v, a person's %v: want merged, true, false", ch.requestState, ch.driveYes, ch.personYes)
 	}
 }
 

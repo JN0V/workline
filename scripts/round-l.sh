@@ -21,9 +21,10 @@ usage: round-l.sh prepare <dir> [--candidate <commit>] [--only cpp,kotlin,go,pyt
            its run folders in <copy>/runs/
            (--ai: none, claude or cmd:<command>; default none; --passes 1;
            --every 300 seconds between passes); a task or an enhancement
-           showing workline:proposed waits on a person's yes: --accept
-           gives it, workline:accepted, kept in <copy>/log/accepted.tsv;
-           never a bug's. Each pass prints, a line a
+           showing workline:proposed, and its merge request follow says
+           waits for one, wait on a person's yes: --accept gives it,
+           workline:accepted, kept in <copy>/log/accepted.tsv; never a
+           bug's. Each pass prints, a line a
            copy, its issues and merge requests: number, state, labels.
            After --idle passes in a row (default 6) where every copy's
            reconcile said `nothing due`, it says so once (--idle 0:
@@ -113,12 +114,32 @@ copies() { # the copies prepared, or those --only names
   done
 }
 
-proposed() { # a copy's open issues showing workline:proposed, not accepted yet: "<n>" or "<n> bug"
-  "$wl" issues --repo "$1" 2>/dev/null | while IFS= read -r line; do
-    [[ $line =~ ^#([0-9]+)\ +open\ .*\[([^]]*)\]$ ]] || continue
-    labels=", ${BASH_REMATCH[2]},"
-    [[ $labels == *", workline:proposed,"* && $labels != *", workline:accepted,"* ]] || continue
-    if [[ $labels == *", bug,"* ]]; then echo "${BASH_REMATCH[1]} bug"; else echo "${BASH_REMATCH[1]}"; fi
+labels() { # a line of `workline issues`: its labels, as ", a, b," ("" none)
+  local re='  \[([^]]*)\](  \([^)]*\))?$'
+  if [[ $1 =~ $re ]]; then echo ", ${BASH_REMATCH[1]},"; fi
+}
+
+yeses() { # what on a copy waits on a person's yes, a line each "<ref>\t<why>", why ending ", a bug" for a bug's
+  # An open issue showing workline:proposed, not accepted yet; a developer's
+  # merge request, not accepted yet, that follow (its JSON, $2) said
+  # waits for one: its finding `waits-for-a-yes`.
+  local list line l bug mr n
+  list=$("$wl" issues --repo "$1" 2>/dev/null) || return 0
+  while IFS= read -r line; do
+    [[ $line =~ ^#([0-9]+)\ +open\  ]] || continue
+    n=${BASH_REMATCH[1]} l=$(labels "$line") bug=
+    [[ $l == *", workline:proposed,"* && $l != *", workline:accepted,"* ]] || continue
+    [[ $l != *", bug,"* ]] || bug=", a bug"
+    printf '#%s\tworkline:proposed%s\n' "$n" "$bug"
+  done <<<"$list"
+  for mr in $(awk '/^      "rule": /{w = /"waits-for-a-yes"/} w && /^      "where": "![0-9]+"/{gsub(/[^0-9]/, ""); print; w = 0}' "$2" 2>/dev/null); do
+    line=$(grep -E "^!$mr +open " <<<"$list") || continue
+    [[ $line =~ \(workline/developer/([0-9]+)\ into\ [^\)]*\)$ ]] || continue
+    n=${BASH_REMATCH[1]} bug=
+    [[ $(labels "$line") != *", workline:accepted,"* ]] || continue
+    l=$(grep -E "^#$n " <<<"$list") || continue # its issue unread: no yes, a bug's maybe
+    [[ $(labels "$l") != *", bug,"* ]] || bug=", a bug"
+    printf '!%s\tthe merge of #%s%s\n' "$mr" "$n" "$bug"
   done
 }
 
@@ -187,23 +208,25 @@ drive)
         mkdir -p "$dir/$c/runs"
         cp -a -u "$runs/." "$dir/$c/runs/" || { echo "$c: its run folders not kept"; failed=$((failed + 1)); }
       fi
-      # A proposal on a task or an enhancement waits on a person's yes.
-      # --accept gives it at this pass, as a person would by command; the
-      # scorer reads accepted.tsv and never counts it as a person's. A
-      # bug's is never given: the round's bar is bugs merged with none.
-      while read -r n kind; do
-        if [ "$accept" = 0 ] || [ "$kind" = bug ]; then
-          echo "pass $p, $c: #$n waits on a person's yes (workline:proposed${kind:+, a bug})"
+      # A proposal on a task or an enhancement waits on a person's yes, as
+      # does its developer's merge request. --accept gives it at this pass,
+      # as a person would by command; the scorer reads accepted.tsv and
+      # never counts it as a person's. A bug's is never given: the round's
+      # bar is bugs merged with none.
+      while IFS=$'\t' read -r ref why; do
+        n=${ref#\#}
+        if [ "$accept" = 0 ] || [[ $why == *", a bug" ]]; then
+          echo "pass $p, $c: $ref waits on a person's yes ($why)"
         elif step "$wl" issues label "$n" --add workline:accepted --repo "$repo" >/dev/null 2>"$log/$at-accept-$n.err"; then
           rm -f "$log/$at-accept-$n.err"
           printf '%s\t%s\t%s\n' "$at" "$n" "$p" >>"$log/accepted.tsv"
-          echo "pass $p, $c: #$n labelled workline:accepted, the drive's yes (--accept), not a person's"
+          echo "pass $p, $c: $ref labelled workline:accepted, the drive's yes (--accept), not a person's"
           moved=1
         else
-          echo "$c: #$n not labelled workline:accepted (read $log/$at-accept-$n.err)"
+          echo "$c: $ref not labelled workline:accepted (read $log/$at-accept-$n.err)"
           failed=$((failed + 1)) moved=1
         fi
-      done < <(proposed "$repo")
+      done < <(yeses "$repo" "$log/$at-follow.json")
       echo "pass $p, $c: $(states "$repo" "$log/$at-issues.err")"
     done
     if [ "$moved" -eq 1 ]; then idles=0; else idles=$((idles + 1)); fi

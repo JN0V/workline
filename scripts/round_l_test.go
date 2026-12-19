@@ -262,8 +262,9 @@ func TestRoundDriveCountsAFailedStepAsNoIdlePass(t *testing.T) {
 // is a fake: it logs each call, lists the issues as `workline issues`
 // does, and labels as it would. The copy holds a task and an
 // enhancement at workline:proposed, a bug at workline:proposed, an issue
-// already accepted, and one still to refine.
-func proposedRound(t *testing.T) (dir, calls string) {
+// already accepted, and one still to refine; a merge request of the
+// bug's and one of the task's. follow prints follow, its JSON.
+func proposedRound(t *testing.T, follow string) (dir, calls string) {
 	t.Helper()
 	dir = t.TempDir()
 	calls = filepath.Join(dir, "calls.log")
@@ -281,11 +282,13 @@ func proposedRound(t *testing.T) (dir, calls string) {
 #3418 open    Add a mode  [enhancement, workline:to-refine, workline:proposed]
 #3419 open    Add a flag  [enhancement, workline:proposed, workline:accepted]
 !1    open    fix: it breaks  [workline:proposed]  (workline/developer/168 into main)
+!2    open    feat: add a sensor  (workline/developer/167 into main)
 `
 	fake := `#!/usr/bin/env bash
 echo "$*" >> "` + calls + `"
 case "$1" in
-  route|follow) echo '{}' ;;
+  route) echo '{}' ;;
+  follow) printf '%s\n' '` + follow + `' ;;
   issues) if [ "$2" = label ]; then echo "#$3 labelled"; else printf '%s' '` + list + `'; fi ;;
   *) exit 1 ;;
 esac
@@ -309,7 +312,7 @@ esac
 // each workline:accepted at that pass, its log says so and keeps it for
 // the scorer; a bug's yes, and one already given, it never gives.
 func TestRoundDriveAccepts(t *testing.T) {
-	dir, calls := proposedRound(t)
+	dir, calls := proposedRound(t, "{}")
 	out, code := drive(t, dir, "--accept")
 	if code != 0 {
 		t.Fatalf("exit %d, want 0:\n%s", code, out)
@@ -355,7 +358,7 @@ func TestRoundDriveAccepts(t *testing.T) {
 // task or an enhancement shows workline:proposed, Then nothing is
 // labelled and its pass line says the issue waits on a person's yes.
 func TestRoundDriveWaits(t *testing.T) {
-	dir, calls := proposedRound(t)
+	dir, calls := proposedRound(t, "{}")
 	out, code := drive(t, dir)
 	if code != 0 {
 		t.Fatalf("exit %d, want 0:\n%s", code, out)
@@ -380,6 +383,60 @@ func TestRoundDriveWaits(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(dir, "cpp", "log", "accepted.tsv")); err == nil {
 		t.Error("accepted.tsv written with no --accept")
+	}
+}
+
+// waitsAtMerge is follow's JSON, as the engine prints it, saying the
+// bug's merge request !1 and the task's !2 wait for a person's yes.
+const waitsAtMerge = `{
+  "status": "pass",
+  "summary": "merge policy (normal)",
+  "findings": [
+    {
+      "rule": "waits-for-a-yes",
+      "where": "!1",
+      "message": "from the developer branch, but it changes docs: it waits for a yes, the label ` + "`workline:accepted`" + `"
+    },
+    {
+      "rule": "waits-for-a-yes",
+      "where": "!2",
+      "message": "a task: it waits for a yes, the label ` + "`workline:accepted`" + `"
+    }
+  ],
+  "agent-calls": 0
+}`
+
+// TestRoundDriveAcceptsAtMerge: Given a drive started with --accept,
+// When follow says a task's merge request waits for a person's yes, Then
+// the drive labels it workline:accepted at that pass, its log says so
+// and keeps it for the scorer; a bug's merge request it never labels.
+func TestRoundDriveAcceptsAtMerge(t *testing.T) {
+	dir, calls := proposedRound(t, waitsAtMerge)
+	out, code := drive(t, dir, "--accept")
+	if code != 0 {
+		t.Fatalf("exit %d, want 0:\n%s", code, out)
+	}
+	for _, want := range []string{
+		"pass 1, cpp: !2 labelled workline:accepted, the drive's yes (--accept), not a person's",
+		"pass 1, cpp: !1 waits on a person's yes (the merge of #168, a bug)",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("the drive's log lacks %q:\n%s", want, out)
+		}
+	}
+	log, err := os.ReadFile(calls)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(log), "issues label !2 --add workline:accepted --repo ") || strings.Contains(string(log), "issues label !1") {
+		t.Errorf("want !2 labelled, never !1:\n%s", log)
+	}
+	kept, err := os.ReadFile(filepath.Join(dir, "cpp", "log", "accepted.tsv"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(kept), "\t!2\t1\n") || strings.Contains(string(kept), "!1") {
+		t.Errorf("accepted.tsv:\n%s\nwant !2 at pass 1, never !1", kept)
 	}
 }
 
