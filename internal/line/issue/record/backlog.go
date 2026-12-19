@@ -124,8 +124,9 @@ type State struct {
 	// comments stay unheard, read once more; its next `ready` is taken.
 	AnswerHeld int `yaml:"answer-held,omitempty"`
 	// AnswerAsked was the question the role asked again, refused as
-	// asked before; no longer set nor read, kept so that a state holding
-	// it still reads (the state is read strictly). Cleared when written.
+	// asked before; no longer set, kept so that a state holding it still
+	// reads (the state is read strictly), and read only so that an older
+	// held ask is not told as a held ready. Cleared when written.
 	AnswerAsked string `yaml:"answer-asked,omitempty"`
 	// Dropped is the digest of the body whose Scope rewrite the engine
 	// dropped whole, no line of it valid (#1355): the line wakes the role

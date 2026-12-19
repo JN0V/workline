@@ -56,7 +56,7 @@ drafts-told: '3f9a1c0e2b7d@2026-10-09T08:00:00Z'  # the wait its drafts got no a
 size: large                              # the size tier the role granted, once: taken off, a person's (Split on size)
 split-after-tests: true                  # a bug predicted past its size at refine: split once its tests are written (Split on size)
 answer-held: 1                           # the counted comments it held when its ready was held: read once more
-answer-asked: 'Which rows are lost?'     # an older engine's question refused as asked before: still read, no longer set nor acted on, gone once the state is written
+answer-asked: 'Which rows are lost?'     # an older engine's question refused as asked before: still read, no longer set; its held ask is not told as a held ready; gone once the state is written
 dropped: 3f9a1c0e2b7d                    # the body whose Scope rewrite was dropped whole: the line wakes the role on it again, once
 asked-on: 3f9a1c0e2b7d                   # the body the role last asked its reporter on, moved onto each body the line writes since (Questions that time out)
 asked-lines: [1c2d3e4f, 9a8b7c6d]        # that body's lines and those the line wrote since: a `ready` quoting words outside them quotes a person's answer

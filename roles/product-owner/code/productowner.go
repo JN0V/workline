@@ -1296,9 +1296,11 @@ func commented(n forge.Note, is forge.Issue, st *record.State, notes []forge.Not
 			fmt.Fprintf(&b, "> %s\n\n", strings.ReplaceAll(quoteOf(f, is, marker.ReplaceAllString(f.Body, "")), "\n", "\n> "))
 		}
 		b.WriteString(latestWord)
-		if st.AnswerHeld > 0 && st.AnswerHeld == len(record.Counted(notes, is)) {
+		if st.AnswerHeld > 0 && st.AnswerHeld == len(record.Counted(notes, is)) && st.AnswerAsked == "" {
 			// Its ready held for them last run (#1331): read again, line
 			// by line against the spec, before a ready taken this time.
+			// An older engine's held ask (answer-asked) is no held ready:
+			// not said so.
 			b.WriteString("Your `ready` on it was held last run: you read these comments and wrote nothing of them. ")
 			fmt.Fprintf(&b, "Check each against the spec, line by line: "+
 				"what one settles that the spec leaves out or says otherwise goes into the %s with a `refine`. Propose `ready` again only if the spec already says all of it: it is taken this time.\n", worktext.Name(worktext.Scope))
