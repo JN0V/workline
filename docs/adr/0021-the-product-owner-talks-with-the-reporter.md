@@ -1,6 +1,9 @@
 # ADR-0021: The product owner talks with the reporter, a few rounds, then a person
 
-- **Status:** proposed; amended 2026-10-05 (a reply that agrees)
+- **Status:** proposed; amended 2026-10-05 (a reply that agrees);
+  amended 2026-12-19 (a repeat is the agent's to judge)
+- **Amended:** 2026-12-19, a repeat is the agent's to judge, not a check
+  ([#3169](https://github.com/JN0V/workline/pull/3169))
 - **Date:** 2026-10-05
 - **Builds on:** ADR-0018 (the product owner; "an issue opened by someone
   outside the project is theirs"), principles 1, 4, 6, 7, 14
@@ -20,6 +23,11 @@ when it is a decision (no-response: the author only; Dependabot, Copilot:
 a writer only); that rounds are few; and that none asks a narrower question
 after an answer — the follow-up is a person's.
 
+Amended 2026-12-19 ([#3169](https://github.com/JN0V/workline/pull/3169),
+for [#3160](https://github.com/JN0V/workline/issues/3160)): the check on
+a question's words refused a follow-up an answer had not settled, and
+passed the same question reworded.
+
 ## Decision
 
 **A conversation of rounds.** Each comment the role writes to a reporter —
@@ -34,9 +42,9 @@ state comment does not copy them.
 - **The answer is read**: the issue is read again (a person commented), its
   conversation given to the agent in order, with the rounds spent. It
   refines, proposes ready, or asks what is missing.
-- **Never the same question twice**, as a check: a question an earlier
-  round holds, spaces and case aside, drops the ask (`asked-before`).
-  Telling a paraphrase is the agent's, told so.
+- **Never the same question twice**, the agent's to judge from the
+  conversation, as its prompt says; the engine posts what it asks, by no
+  check on its words, and the rounds below bound a repeat.
 - **A few rounds, then a person**: three (`acts.ask.rounds`); past them,
   what the role would write is proposed in the report, "settle it with its
   reporter" — never closed on silence.
@@ -115,16 +123,3 @@ agreement" held because none was known. Now:
   (`not-agreed`) — never taken from the agent's answer.
 - **The agent is told who wrote each comment**: its reporter, of the
   project, outside it, a bot. A stranger's word is still an answer to read.
-
-## Amendment (2026-12-19): a question asked before is the agent's to judge
-
-- **"Never the same question twice", the agent's, not a check**
-  ([#3160](https://github.com/JN0V/workline/issues/3160)): the engine
-  matched words, so it refused a question an answer had not settled and
-  passed one reworded. The agent judges a repeat from the conversation,
-  as its prompt says; the engine keeps the mechanics: the reporter named,
-  the round numbered in its marker, one round before an answer, and
-  `acts.ask.rounds`, which bounds a repeat. `asked-before` and
-  `question-left-out` are gone, and the state's `answer-asked`: a state
-  holding it does not read, said each run (`state-broken`) until a
-  person mends its comment.
