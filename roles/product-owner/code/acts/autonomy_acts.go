@@ -189,6 +189,9 @@ type KindMode struct {
 	Drafts  string // refine: Need and Validation proposed when "propose"
 	Origin  string
 	Undone  bool
+	// TooBigOff: split, no split past an issue's size either, its
+	// too-big off or split set off by the project.
+	TooBigOff bool
 }
 
 // Modes lists each kind of act's mode; undone are the kinds people undid
@@ -208,6 +211,7 @@ func Modes(c record.Config, undone []string) []KindMode {
 			m.Origin = record.FromSetting // not in the role's settings: the project removed it
 		}
 		m.Undone = slices.Contains(undone, kind) && m.Mode == record.Act
+		m.TooBigOff = kind == "split" && (s.TooBig == record.Off || SplitOff(c))
 		out = append(out, m)
 	}
 	return out
@@ -224,13 +228,13 @@ func (m KindMode) Say() string {
 		what += fmt.Sprintf(", %s and %s drafts proposed", worktext.Name(worktext.Need), worktext.Name(worktext.Validation))
 	}
 	what += " (" + m.Origin + ")"
-	if strings.HasPrefix(m.Kind, "close-") && m.Mode == record.Off {
+	if strings.HasPrefix(m.Kind, "close-") && m.Mode == record.Off && !m.TooBigOff {
 		what += "; write one all the same when the evidence settles it: said on the issue for a person to close, never closed by the role"
 	}
 	if m.Undone {
 		what += "; people undid it often across the issues (undone-weigh-at): weigh each — act where the evidence is plain, `to-person` with why where a person should decide"
 	}
-	if m.Kind == "split" && m.Mode == record.Off {
+	if m.Kind == "split" && m.Mode == record.Off && !m.TooBigOff {
 		what += "; on, `too-big: true`, for an issue the task says is past its size"
 	}
 	return what

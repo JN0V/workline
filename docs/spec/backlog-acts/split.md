@@ -96,7 +96,9 @@ a run on it crossed its size, or the product owner predicts it at ready
   `act` at `normal` and `enterprising`, `propose` at `cautious`, within
   `split`'s `max`. `too-big` is `act`, `propose` or `off`: anything
   else stops the run (principle 12); one the project removed
-  (`too-big: null`) is `propose`.
+  (`too-big: null`) is `propose`. The task tells the agent split is on
+  past an issue's size only where it is: not at `too-big: off`, nor
+  with `split` set off.
 - **Only where the run judged the size**: the issue the line woke the
   role on, asked on its size or in refine; else dropped
   (`too-big-unasked`), `split` keeping its mode.
