@@ -376,8 +376,9 @@ workline:apply:
     - *bot
     - git remote set-url origin "https://oauth2:${WORKLINE_GITLAB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
     # The gates' summary comment, what they found the change adds: the
-    # developer's review round reads it.
-    - '[ ! -s gates.json ] || workline apply --gates gates.json --from-merge-request "$CI_MERGE_REQUEST_IID" --head "${CI_MERGE_REQUEST_SOURCE_BRANCH_SHA:-$CI_COMMIT_SHA}" --forge gitlab'
+    # developer's review round reads it. Its failure is said; the
+    # reviewer's apply below runs all the same.
+    - '[ ! -s gates.json ] || workline apply --gates gates.json --from-merge-request "$CI_MERGE_REQUEST_IID" --head "${CI_MERGE_REQUEST_SOURCE_BRANCH_SHA:-$CI_COMMIT_SHA}" --forge gitlab || echo "workline: the gates'' summary comment not written"'
     - workline apply --line line.json --summary workline-summary.md --summary workline-summary.html
   after_script: [*summary, *tally]
   artifacts:
