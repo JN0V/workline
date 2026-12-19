@@ -90,7 +90,7 @@ The keys of `.workline/config.yaml`, in two tables.
 | `gates.<name>` | `criteria`, `checks` (`id`, `run`, `output`, `max`, `optional`, `timeout`, `fix`; on a merge request `new`, `base-timeout`, `config`), `enforce` ([gates](spec/gates.md)) |
 | `repos.<name>` | `url`, `branch`: other repositories docs may name ([multi-repo](spec/multi-repo.md)) |
 | `release` | `branches` (the release tool's), `tags` (`v*`) |
-| `merge` | `autonomy: cautious`: the forge merges what a person accepted; `normal`: workline's own routine work too, a reproduced bug's fix among it, with no yes; `enterprising`: the developer's features and tasks too, a person's yes on the milestone's [release candidate](release-candidate.md); `alone: [reader]`: the reader's rewordings too; `alone: [contributor]`: a person's pull request reviewed on its head too ([merge policy](engine/merge-policy.md)); off unless set |
+| `merge` | `autonomy: cautious`: the forge merges what a person accepted; `normal`: workline's own routine work too, a reproduced bug's fix among it, with no yes; `enterprising`: the developer's features and tasks too, a person's yes on the milestone's [release candidate](release-candidate.md); `alone`: the kinds that merge with no yes besides the level's, any of `records`, `derived`, `docs`, `reader`, `fix`, `feature`, `task`, `contributor`, with no level the only ones ([the kinds](engine/merge-policy.md#the-kinds-that-merge-with-no-yes)); off unless set |
 
 ## Keys: routing, packs
 
