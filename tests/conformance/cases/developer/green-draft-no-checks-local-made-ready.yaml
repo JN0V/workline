@@ -1,0 +1,21 @@
+case: developer/green-draft-no-checks-local-made-ready
+about: >
+  With `forge: local`, no project check runs on the developer's Draft
+  (#3176): its last proof decides. `!2`, a Draft whose proof is green,
+  nothing asked, is marked ready for review at the reconcile, its round
+  asking no agent.
+given:
+  repo: local-fix
+  setup:
+    - "rm .git/verdict.json && sed -i -e 's/^base: main$/base: main\\ndraft: true/' .git/workline/merge-requests/2.md"
+  config:
+    forge: local
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    routing: {events: {issue: [developer]}}
+run:
+  sh: "workline route reconcile --ai none"
+expect:
+  exit: 0
+  stderr: ["1 review round due, run: merge request 2", "round-ran !2"]
+  files:
+    .git/workline/merge-requests/2.md: {contains: ["marked ready for review"], lacks: "draft: true"}

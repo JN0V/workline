@@ -385,6 +385,15 @@ hold:
   `developer/green-draft-made-ready`, `green-draft-capped-stays-draft`,
   `red-check-round-keeps-draft`, `routing/reconcile-lists-a-green-draft`.
   Tried: its pull request's `## Tried`.
+- **A red Draft with no project check waited on the developer** ([#3176](https://github.com/JN0V/workline/issues/3176)):
+  on the local forge and GitLab, no check ends to wake its round. Now
+  its last proof decides: green, marked ready; not green, its issue
+  waits on a person ([a Draft made green](review-loop.md#a-draft-made-green)).
+  Cases `developer/green-draft-no-checks-local-made-ready`,
+  `green-draft-no-checks-gitlab-made-ready`,
+  `routing/red-draft-no-checks-local-waits-on-a-person`,
+  `red-draft-no-checks-gitlab-waits-on-a-person`. Tried: its pull
+  request's `## Tried`.
 - **A test finding on code went to the tester** ([#1265](https://github.com/JN0V/workline/issues/1265)):
   deleted on 2026-12-13 with four other rules nothing needed (the
   developer's report, §5 B): the reviewer's one reader writes no tests

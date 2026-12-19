@@ -134,6 +134,9 @@ failed — is marked ready for review once its rounds make it green.
   the merge policy take it from there.
 - **A Draft kept**: a cap reached in its record, or its agent failed
   with no round since, said in the verdict: a person marks it ready.
+  With no project check, on the local forge or GitLab, its last proof
+  not green: no check ends to wake a round, so its issue says it waits
+  on a person, who marks it ready, comments, or takes the claim off.
 
 ## When nothing runs
 

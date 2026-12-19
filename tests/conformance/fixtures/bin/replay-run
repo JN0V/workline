@@ -1,0 +1,18 @@
+#!/bin/sh
+# replay-run <data> <file> <report>: a test command's real run played
+# back, whatever its tool: with <file> in the tree, the run the change's
+# test broke (<data>/red.out and red.xml, exit 1), else the base's
+# (base.out and base.xml, exit 0). @ROOT@ in them is the folder it runs in.
+#
+# The runs kept, in fixtures/outputs/:
+# - pio-build-broken: `pio test -e native` (PlatformIO 6.2.0, g++), a new
+#   test calling `mul`, which the code lacks. PlatformIO declares its
+#   reports `encoding='utf8'`; kept as `UTF-8`, which the tester reads.
+# - pytest-import-error: `python -m pytest -q` (pytest 9.0.2), a new
+#   test importing `mul`, which `pkg.calc` lacks.
+data=$1 file=$2 report=$3 run=base status=0
+if [ -e "$file" ]; then run=red status=1; fi
+mkdir -p "$(dirname "$report")"
+sed "s#@ROOT@#$PWD#g" "$data/$run.out"
+sed "s#@ROOT@#$PWD#g" "$data/$run.xml" > "$report"
+exit $status

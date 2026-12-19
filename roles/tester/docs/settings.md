@@ -36,7 +36,7 @@ defaults from [role.yaml](../role.yaml).
 
 | Key | Default | |
 |---|---|---|
-| `build-errors` | Go, Kotlin, Java, Gradle, pytest | how a broken build's errors and missing names read, by ecosystem ([page](missing-name.md)) |
+| `build-errors` | Go, Kotlin, Java, Gradle, pytest | how a broken build's missing names, and the tests of a file that did not build, read, by ecosystem; what is shown of a broken build needs none ([page](missing-name.md)) |
 | `judge-read-rounds`, `judge-read-lines-max` | 2, 400 | what the judge of a broken build may read of the base before it answers ([page](build-judge.md#the-judge)) |
 
 ## What the agent gets and may spend

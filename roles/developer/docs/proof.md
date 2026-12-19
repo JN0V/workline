@@ -43,11 +43,12 @@ flowchart LR
   error the line runs again
   ([#1083](https://github.com/JN0V/workline/issues/1083);
   [the record](../../../docs/spec/routing.md#once-a-state-the-record)).
-- **The command's failure quoted**: the compiler's lines first, as the
-  tester's `build-errors` rows read them, then the build tool's last
-  lines, a line quoted above left out; none read, the reason says so.
-  Each line is cut at 300 characters, the whole at 2,000
-  ([#1209](https://github.com/JN0V/workline/issues/1209)). A secret's
+- **The command's failure quoted**: its lines, whatever the tool, the
+  folder it ran in taken off their paths, each cut at 300, as many as
+  fit in 2,000 characters. Past that, the latest lines stay, but a run
+  of lines alike (a module's ok each, a stack's frames) that takes over
+  half of that room gives way, its first line kept, so a line above it
+  stays. Each run left out is counted in its place. A secret's
   value shows `***`, masked before the cut
   ([secrets in quoted output](../../../docs/environment.md#secrets-in-quoted-output)).
 - **Not run whole**: no `test-command`, a patch that does not apply, no

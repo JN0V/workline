@@ -1,0 +1,2 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<testsuites name="@ROOT@" platformio_version="6.2.0" tests="1" errors="0" failures="0" time="0.7069888114929199"><testsuite name="native:test_calc" tests="1" errors="0" failures="0" skipped="0" time="0.7069888114929199" timestamp="2026-12-19T09:00:00"><testcase name="test_add" time="0" status="PASSED" file="test/test_calc/test_main.cpp" line="6" /></testsuite></testsuites>

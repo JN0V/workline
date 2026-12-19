@@ -1,0 +1,35 @@
+case: routing/red-draft-no-checks-gitlab-waits-on-a-person
+about: >
+  On GitLab, whose project checks the line does not read, no check ends
+  to wake the developer's round on its Draft (#3176). #5, a Draft whose
+  last proof is red, waited on "the developer's" round, which never
+  came. Its proof decides: red, it waits on a person, who marks it
+  ready, comments, or takes the claim off.
+given:
+  repo: tested-draft
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git checkout -q -b workline/developer/4 && git push -q origin main workline/developer/4 && git checkout -q main"
+  config:
+    routing: {events: {issue: [developer]}}
+  forge:
+    issues:
+      - {id: 4, title: "Divide two numbers", labels: ["workline:developing"], body: "## Need\n\nI want to divide.\n"}
+    merge-requests:
+      - id: 5
+        branch: workline/developer/4
+        title: "Divide two numbers"
+        body: "Closes #4"
+        draft: true
+        comments:
+          - {author: workline-bot, body: "**The developer**'s record.\n\n<!-- workline:developer-act {\"act\":\"code\",\"wrote-mark\":\"0b706ab72786\",\"issue\":4,\"body\":\"0d3401a95172\",\"code\":[\"lib.sh\"],\"proof\":{\"result\":\"red\",\"passed\":2,\"red\":[\"test_div_by_zero\"]},\"round\":1,\"review-runs\":1} -->\n<!-- workline:sticky=developer/code -->"}
+          - {author: workline-bot, body: "**workline reviewer** — 0 findings on the change.\n\n<!-- workline:record reviewed=1111111 runs=1 -->\n<!-- workline:sticky=reviewer/summary -->"}
+run: {route: reconcile, open-merge-request: true, ai: none, forge: gitlab}
+expect:
+  status: pass
+  agent-calls: 0
+  findings:
+    - {rule: state-waits, level: info, where: "#4", message: "its claim, workline:developing, waits on its pull request #5, a Draft: its last proof is not green (1 test red: test_div_by_zero), and no project check runs to wake a round: a person marks it ready, comments, or takes the claim off; a change to its body is the developer's, at a review round on it"}
+  no-findings: [{rule: review-round-due}]
+  forge:
+    merge-requests:
+      - {id: 5, draft: true, comments: 2}

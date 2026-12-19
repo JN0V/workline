@@ -101,6 +101,14 @@ func ReadConfig(settings map[string]any) (record.Config, error) {
 		}
 	}
 	acts, _ := settings["acts"].(map[string]any)
+	// A split past its issue's size in a mode the role has, or the run
+	// stops: never dropped unsaid (principle 12).
+	split, _ := acts["split"].(map[string]any)
+	if v, ok := split["too-big"]; ok && v != nil {
+		if s, _ := v.(string); !slices.Contains(TooBigModes, s) {
+			return c, fmt.Errorf("acts.split.too-big: %v is not one of %s", v, strings.Join(TooBigModes, ", "))
+		}
+	}
 	ask, _ := acts["ask"].(map[string]any)
 	if c.Wait, err = record.ReadWait(ask["wait"]); err != nil {
 		return c, err
@@ -130,6 +138,9 @@ func ReadConfig(settings map[string]any) (record.Config, error) {
 	}
 	return c, nil
 }
+
+// TooBigModes are the modes `acts.split.too-big` takes.
+var TooBigModes = []string{record.Act, record.Propose, record.Off}
 
 // countOf is one of the role's counts: its settings name, and where
 // record.Config keeps it.
@@ -163,7 +174,7 @@ func same(a, b record.Setting) bool {
 		}
 		return *s.Days
 	}
-	return a.Mode == b.Mode && a.WeighAt == b.WeighAt && a.Rounds == b.Rounds && a.Drafts == b.Drafts &&
+	return a.Mode == b.Mode && a.WeighAt == b.WeighAt && a.Rounds == b.Rounds && a.Drafts == b.Drafts && a.TooBig == b.TooBig &&
 		days(a) == days(b) && slices.Equal(a.Exempt, b.Exempt)
 }
 
@@ -178,6 +189,9 @@ type KindMode struct {
 	Drafts  string // refine: Need and Validation proposed when "propose"
 	Origin  string
 	Undone  bool
+	// TooBigOff: split, no split past an issue's size either, its
+	// too-big off or split set off by the project.
+	TooBigOff bool
 }
 
 // Modes lists each kind of act's mode; undone are the kinds people undid
@@ -197,6 +211,7 @@ func Modes(c record.Config, undone []string) []KindMode {
 			m.Origin = record.FromSetting // not in the role's settings: the project removed it
 		}
 		m.Undone = slices.Contains(undone, kind) && m.Mode == record.Act
+		m.TooBigOff = kind == "split" && (s.TooBig == record.Off || SplitOff(c))
 		out = append(out, m)
 	}
 	return out
@@ -213,13 +228,13 @@ func (m KindMode) Say() string {
 		what += fmt.Sprintf(", %s and %s drafts proposed", worktext.Name(worktext.Need), worktext.Name(worktext.Validation))
 	}
 	what += " (" + m.Origin + ")"
-	if strings.HasPrefix(m.Kind, "close-") && m.Mode == record.Off {
+	if strings.HasPrefix(m.Kind, "close-") && m.Mode == record.Off && !m.TooBigOff {
 		what += "; write one all the same when the evidence settles it: said on the issue for a person to close, never closed by the role"
 	}
 	if m.Undone {
 		what += "; people undid it often across the issues (undone-weigh-at): weigh each — act where the evidence is plain, `to-person` with why where a person should decide"
 	}
-	if m.Kind == "split" && m.Mode == record.Off {
+	if m.Kind == "split" && m.Mode == record.Off && !m.TooBigOff {
 		what += "; on, `too-big: true`, for an issue the task says is past its size"
 	}
 	return what

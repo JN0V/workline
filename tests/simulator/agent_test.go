@@ -170,8 +170,15 @@ func (a *simAgent) Propose(r agent.Request) (agent.Call, error) {
 		// The tester's judge of a broken build (ADR-0065), as a real one
 		// reads it: red when each compiler line names the fix the issue
 		// adds (fixed_<n>, fixed<n>), the test's own mistake otherwise.
+		// The compiler's lines are in the block of what the run said on
+		// the base, whatever its title: the lines new beside the base's
+		// run, or the output's end.
 		note := "yes: each error names the fix the issue adds."
-		errs, _, _ := strings.Cut(string(task)[strings.Index(string(task), "## The build's errors"):], "\nThe output")
+		_, errs, ok := strings.Cut(string(task), ", on the base with these tests\n\n```\n")
+		if !ok {
+			panic("sim: the judge of a broken build reads no block of what the run said")
+		}
+		errs, _, _ = strings.Cut(errs, "\n```")
 		for _, l := range strings.Split(errs, "\n") {
 			if strings.Contains(l, ": ") && !strings.Contains(l, "fixed") {
 				note = "no: " + strings.NewReplacer(`"`, `'`, `\`, `/`).Replace(strings.TrimSpace(l))

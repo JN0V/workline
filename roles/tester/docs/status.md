@@ -180,9 +180,11 @@ Cases in `tests/conformance/cases/tester/`:
   Beside tests red there, the Draft opens: the red ones kept, the green
   ones listed unproven, not asked again; trial #56's real answer
   replayed so ([#2872](https://github.com/JN0V/workline/issues/2872)).
+  The project's lint runs on them all, as when each is red
+  ([#3177](https://github.com/JN0V/workline/issues/3177)).
   Cases `tester/write-green-beside-red-listed`,
   `replay-trial-56-green-beside-red-listed`,
-  `bug-green-beside-red-listed`.
+  `bug-green-beside-red-listed`, `write-green-beside-red-lints`.
 - **A scenario with no test declared**, or its declared test not
   found, after one re-ask: the Draft opens and lists it **Not proven**,
   never blocked on the agent's word

@@ -647,6 +647,7 @@ type Setting struct {
 	Days    *int     // close-obsolete: the days an announcement waits; ObsoleteDays when nil
 	Exempt  []string // close-obsolete: labels that keep an issue from it; DefaultExempt when nil
 	Drafts  string   // refine: propose has Need and Validation drafts proposed, Scope and Verification written (ADR-0026)
+	TooBig  string   // split: the mode of a split past its issue's size, `split` itself off (ADR-0064, §3)
 }
 
 // Weighed is a `weigh` act's answer to the line's question: "person"

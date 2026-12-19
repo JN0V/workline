@@ -178,6 +178,9 @@ func Settings(settings map[string]any) map[string]record.Setting {
 		if d, ok := m["drafts"].(string); ok {
 			s.Drafts = d
 		}
+		if b, ok := m["too-big"].(string); ok {
+			s.TooBig = b
+		}
 		if l, ok := m["exempt"].([]any); ok {
 			s.Exempt = []string{}
 			for _, v := range l {

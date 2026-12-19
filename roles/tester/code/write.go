@@ -800,10 +800,11 @@ func proveOnBase(repo, base string, patches []intent.Intention, s Settings) (pro
 		p.v.Findings = append(p.v.Findings, verdict.Finding{Rule: "proof-scope", Level: "info", Where: "draft-command",
 			Message: "run on the folders holding the tests alone, " + strings.Join(pkgs, " ") + ": the pull request's own checks run the whole suite"})
 	}
-	if p.v.Status == verdict.Pass {
+	if p.v.Status == verdict.Pass || len(greenBeside(*p.v, p.added, s.guards, files)) > 0 {
 		// The lint, past the build's own errors in the tests: a missing
 		// name, or an error the judge is to read; a judge's no makes the
-		// lint moot.
+		// lint moot. Tests green beside red ones are linted too: post
+		// keeps them in the Draft (#3177).
 		rules, _ := compileBuildErrors(s.BuildErrors) // prove said a bad one
 		if lint := lintTests(repo, tree, base, missingNamed(files, rules, p.errs, rootsOf(tree)...)); lint != nil {
 			p.v = lint
