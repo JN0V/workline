@@ -145,6 +145,10 @@ parent-accepted-by-a-person	product-owner	roles/product-owner/code/acts/decide.g
 parent-not-proposed	product-owner	roles/product-owner/code/acts/decide.go
 parent-not-split	product-owner	roles/product-owner/code/acts/decide.go
 parent-part-open	product-owner	roles/product-owner/code/acts/decide.go
+person-part	product-owner	roles/product-owner/code/acts/person.go
+person-rename	product-owner	roles/product-owner/code/acts/person.go
+person-split	product-owner	roles/product-owner/code/acts/person.go
+person-unread	product-owner	roles/product-owner/code/acts/person.go
 priority-kept	product-owner	roles/product-owner/code/acts/decide.go
 priority-level	product-owner	roles/product-owner/code/acts/decide.go
 priority-once	product-owner	roles/product-owner/code/acts/decide.go

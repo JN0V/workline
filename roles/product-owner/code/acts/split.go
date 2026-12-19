@@ -260,3 +260,10 @@ func SplitOff(c record.Config) bool {
 	s, ok := c.Acts["split"]
 	return ok && s.Mode == record.Off && slices.Contains(c.ModeSet, "split")
 }
+
+// RenameOff says whether the project turned `rename` off itself, writing
+// its mode, not by the role's default (SplitOff).
+func RenameOff(c record.Config) bool {
+	s, ok := c.Acts["rename"]
+	return ok && s.Mode == record.Off && slices.Contains(c.ModeSet, "rename")
+}

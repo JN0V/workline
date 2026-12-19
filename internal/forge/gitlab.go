@@ -1889,3 +1889,43 @@ func (g *gitlab) RetitleMergeRequest(id int, title string) error {
 	_, err = g.api("-X", "PUT", path(Target{Kind: "merge-request", ID: id}), "-f", "title="+title)
 	return err
 }
+
+// assign adds login to the issue's assignees (Assign): GitLab takes them
+// by user id, all of them at once, so those it has are kept.
+func (g *gitlab) assign(id int, login string) error {
+	out, err := g.api("users?username=" + url.QueryEscape(login))
+	if err != nil {
+		return err
+	}
+	var users []struct {
+		ID int `json:"id"`
+	}
+	if err := decode(out, &users); err != nil {
+		return err
+	}
+	if len(users) == 0 {
+		return fmt.Errorf("%w: GitLab knows no user %q", errRefused, login)
+	}
+	out, err = g.api(path(Target{Kind: "issue", ID: id}))
+	if err != nil {
+		return err
+	}
+	var is struct {
+		Assignees []struct {
+			ID int `json:"id"`
+		} `json:"assignees"`
+	}
+	if err := decode(out, &is); err != nil {
+		return err
+	}
+	args := []string{"-X", "PUT", path(Target{Kind: "issue", ID: id})}
+	for _, a := range is.Assignees {
+		if a.ID == users[0].ID {
+			return nil
+		}
+		args = append(args, "-f", fmt.Sprintf("assignee_ids[]=%d", a.ID))
+	}
+	args = append(args, "-f", fmt.Sprintf("assignee_ids[]=%d", users[0].ID))
+	_, err = g.api(args...)
+	return err
+}

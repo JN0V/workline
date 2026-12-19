@@ -130,23 +130,23 @@ a `verification` you give is left out. What each holds:
 
 **What the line cannot write.** The developer never changes the files
 the CI runs from — `.github/workflows/**`, `.github/actions/**`,
-`.gitlab-ci.yml`, `.gitlab/ci/**`, `.workline/**`: only a person does.
-Before you propose `ready`, read the Scope for a change to one of them,
-whoever wrote it:
+`.gitlab-ci.yml`, `.gitlab/ci/**`, `.workline/**` — nor a file
+CODEOWNERS guards: only a person does. In refine, read the Scope for a
+change to one of them, whoever wrote it:
 
 - with code or docs to change besides, propose `split`, without
   `too-big`: the line's part, and the person's part, its title starting
-  `For a person:`, its `scope` those files and what changes in them.
-  Where the task shows `split` off, the engine drops that split: propose
-  no `ready` then: `ask` its reporter once, naming those files, to
-  split it or write them, no `sources` beside it;
-- when such files are all it asks, propose no `ready`: `ask` its
-  reporter, once, who writes them, saying the line cannot. Once a
-  person answers that they write them, leave those files to that
-  person and go on as usual;
-- a file named only to explain is no change: go on as usual;
+  `For a person: `, its `scope` and `sources` those files alone and
+  what changes in them; `why` says they are files only a person
+  changes. It is done though `split` is off by default; the engine
+  assigns that part to the owner of the project's settings;
+- when such files are all it asks, never split it: propose `rename`,
+  its title starting `For a person: `, `why` saying so. It is done
+  though `rename` is off by default, the issue assigned as a part is;
+- a file named only to explain, or left as it is, is no change: refine
+  and ready it as usual;
 - an issue whose title starts `For a person:` is that part already:
-  leave it to the person, never `ready`.
+  never split it again nor retitle it; ready it only as any other.
 
 **What an issue quotes.** An issue may quote code that is not on this
 branch: a role read it on a pull request's head, or it changed since.
