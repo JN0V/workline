@@ -280,7 +280,8 @@ func readChain(repo, name, main string, id int, kind string) (*chain, error) {
 // product owner's question to its reporter with no answer nor assumption
 // (the issue's record) while the issue is in refine, or its merge
 // request's yes (the finding `waits-for-a-yes` on it in follow's last
-// result the drive kept in log); "" none.
+// result the drive kept in log, unless the merge request bears
+// workline:accepted since, whoever set it); "" none.
 func waitsOn(local *forge.Local, is *forge.LocalItem, mr *forge.LocalItem, log string) string {
 	if is.State != "open" {
 		return ""
@@ -299,7 +300,7 @@ func waitsOn(local *forge.Local, is *forge.LocalItem, mr *forge.LocalItem, log s
 		}
 	}
 	follows, _ := filepath.Glob(filepath.Join(log, "*-follow.json")) // named for when it ran
-	if mr == nil || local.StateOf(mr) != "open" || len(follows) == 0 {
+	if mr == nil || local.StateOf(mr) != "open" || len(follows) == 0 || slices.Contains(mr.Labels, issuerecord.LabelAccepted) {
 		return ""
 	}
 	var last struct {
@@ -747,11 +748,12 @@ func TestReadChainDriveYesAtMerge(t *testing.T) {
 
 // TestReadChainWaitsOnAPerson: Given a bug whose product owner's question
 // waits on its reporter with no assumption, one whose question a person
-// answered, a task whose merge request follow last said waits for a
-// person's yes, and a ready task whose question nobody answered, none
-// merged, When their chains are read, Then the first and the third wait
-// on a person, the second and the fourth on none (the line reads a
-// question in refine only), and the summary counts them apart.
+// answered, two tasks whose merge request follow last said waits for a
+// person's yes, the second's labelled workline:accepted since, and a
+// ready task whose question nobody answered, none merged, When their
+// chains are read, Then the first bug and the first task wait on a
+// person, the others on none (the line reads a question in refine only;
+// a yes given is not waited for), and the summary counts them apart.
 func TestReadChainWaitsOnAPerson(t *testing.T) {
 	roundOutsideCI(t)
 	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
@@ -792,19 +794,31 @@ func TestReadChainWaitsOnAPerson(t *testing.T) {
 	if err := local.Answer(forge.Target{Kind: "issue", ID: answered}, "On the ESP32."); err != nil {
 		t.Fatal(err)
 	}
-	task, err := local.Open("A task", "Do it.", []string{"task", "workline:ready"})
-	if err != nil {
+	// Two tasks whose merge request follow last said waits for a yes; the
+	// second's was labelled after it, as the drive does at its last pass.
+	var tasks, mrs []int
+	for _, title := range []string{"A task", "A task accepted since"} {
+		task, err := local.Open(title, "Do it.", []string{"task", "workline:ready"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		branch := fmt.Sprintf("workline/developer/%d", task)
+		gitIn("checkout", "-q", "-b", branch)
+		gitIn("commit", "-q", "--allow-empty", "-m", "feat: do it")
+		mr, err := local.OpenMergeRequest(branch, "main", "feat: do it", fmt.Sprintf("Closes #%d", task), false)
+		if err != nil {
+			t.Fatal(err)
+		}
+		gitIn("checkout", "-q", "main")
+		tasks, mrs = append(tasks, task), append(mrs, mr)
+	}
+	if err := local.Label(forge.Target{Kind: "merge-request", ID: mrs[1]}, []string{"workline:accepted"}, nil); err != nil {
 		t.Fatal(err)
 	}
-	branch := fmt.Sprintf("workline/developer/%d", task)
-	gitIn("checkout", "-q", "-b", branch)
-	gitIn("commit", "-q", "--allow-empty", "-m", "feat: do it")
-	mr, err := local.OpenMergeRequest(branch, "main", "feat: do it", fmt.Sprintf("Closes #%d", task), false)
-	if err != nil {
+	if err := os.WriteFile(filepath.Join(cp, "log", "accepted.tsv"), fmt.Appendf(nil, "20261218T000500Z\t!%d\t1\n", mrs[1]), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	gitIn("checkout", "-q", "main")
-	follow := fmt.Sprintf(`{"status": "pass", "findings": [{"rule": "waits-for-a-yes", "where": "!%d", "message": "a task"}]}`, mr)
+	follow := fmt.Sprintf(`{"status": "pass", "findings": [{"rule": "waits-for-a-yes", "where": "!%d", "message": "a task"}, {"rule": "waits-for-a-yes", "where": "!%d", "message": "a task"}]}`, mrs[0], mrs[1])
 	for at, body := range map[string]string{"20261218T000000Z": `{"status": "pass"}`, "20261218T000500Z": follow} {
 		if err := os.WriteFile(filepath.Join(cp, "log", at+"-follow.json"), []byte(body), 0o644); err != nil {
 			t.Fatal(err)
@@ -815,7 +829,7 @@ func TestReadChainWaitsOnAPerson(t *testing.T) {
 		id    int
 		kind  string
 		waits bool
-	}{{asked, "bug", true}, {answered, "bug", false}, {task, "task", true}, {moved, "task", false}} {
+	}{{asked, "bug", true}, {answered, "bug", false}, {tasks[0], "task", true}, {tasks[1], "task", false}, {moved, "task", false}} {
 		ch, err := readChain(repo, "cpp", "main", c.id, c.kind)
 		if err != nil {
 			t.Fatal(err)
@@ -826,7 +840,7 @@ func TestReadChainWaitsOnAPerson(t *testing.T) {
 		chains = append(chains, ch)
 	}
 	sum := roundSummary(roundFile{}, chains, nil)
-	for _, want := range []string{"**Waiting on a person**: 2 of 4 chains", "**Not merged, waiting on no person**: 2 of 4 chains"} {
+	for _, want := range []string{"**Waiting on a person**: 2 of 5 chains", "**Not merged, waiting on no person**: 3 of 5 chains"} {
 		if !strings.Contains(sum, want) {
 			t.Errorf("the summary lacks %q:\n%s", want, sum)
 		}
