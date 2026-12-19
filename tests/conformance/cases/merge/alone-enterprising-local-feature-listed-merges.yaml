@@ -1,0 +1,22 @@
+case: merge/alone-enterprising-local-feature-listed-merges
+about: >
+  `enterprising` on the local forge, `feature` listed (#3125): no
+  release candidate is cut there, so the level is read as `normal`, and
+  the warning says features merge only where `merge.alone` lists them.
+  The developer's merge request for #3, an issue labelled
+  `enhancement`, every gate passed on its head, merges with no person's
+  yes: the list still holds.
+given:
+  repo: local-fix
+  config: {forge: local, merge: {autonomy: enterprising, alone: [feature]}}
+  setup:
+    - "sed -i 's/labels: \\[bug,/labels: [enhancement,/' .git/workline/issues/3.md"
+run: {follow: [--base, main, --verdict, .git/verdict.json], forge: local}
+expect:
+  status: pass
+  findings:
+    - {rule: candidate-unsupported, message: "features and tasks merge with no person's yes only where `merge.alone` lists them"}
+    - {rule: merged-at-once, where: "!2", message: "with no person's yes, workline's own code — the developer's code for #3, a feature: its issue labelled `enhancement` —"}
+  no-findings: [{rule: waits-for-a-yes}]
+  files:
+    lib.sh: {contains: "mul()"}
