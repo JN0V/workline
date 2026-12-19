@@ -90,10 +90,12 @@ scripts/round-l.sh score ~/round-l --judge claude:opus@medium
     - `forge: local` and `merge: {autonomy: normal}`, so a bug merges
       by policy ([the line with no forge](../local-line.md));
     - the product owner's `acts.ask.wait: 30m`, so a bug's question
-      with no answer gets the role's assumption, and its drafts are
-      taken as written, within a drive of 60 passes 5 minutes apart;
-      the default 24 h outlasts it
-      ([how long a question waits](../../roles/product-owner/docs/settings.md#how-long-a-question-waits));
+      with no answer wakes the role to weigh its assumption, and its
+      drafts are taken as written, within a drive of 60 passes 5
+      minutes apart; the default 24 h outlasts it
+      ([how long a question waits](../../roles/product-owner/docs/settings.md#how-long-a-question-waits)).
+      Woken, it may take none: the question then waits on its
+      reporter, whom the drive does not play;
   - its own git hooks, handing over to the candidate, never to the
     person's installed engine;
   - its three issues opened at `workline:to-refine`, under their real
@@ -111,7 +113,9 @@ scripts/round-l.sh score ~/round-l --judge claude:opus@medium
   `workline follow`, as the round of 2026-11-11 did every 5 minutes
   ([#1266](https://github.com/JN0V/workline/issues/1266)). Each run's
   result is kept in `<copy>/log/`. The person answers on the copies,
-  as on any local line: `workline issues label`, `comment`.
+  as on any local line: `workline issues label`, `comment`; the drive
+  answers no question, and the score counts a chain whose question
+  waits on its reporter as waiting on a person.
   - **A person's yes**: a task's or an enhancement's proposal waits
     on it (`workline:proposed`), and each pass says which issue waits.
     The person gives it by hand at any pass, on that copy:
@@ -243,10 +247,15 @@ round's folder, then the meaning scorer on the reviewer's findings.
   - the drive's yes: the issues and merge requests it accepted
     (`accepted.tsv`), shown apart (`drive's yes` in `chains.tsv`),
     never counted as a person's yes;
-  - silent stalls and blocks after a person's answer (the bars: 0 and
-    0) are **not counted**: each chain not merged is listed with its
-    state and the line's last words on its issue, for the person to
-    read.
+  - waiting on a person: a chain not merged whose proposal waits on a
+    yes (`workline:proposed`), whose product owner's question has no
+    answer nor assumption (its record on the issue), or whose merge
+    request `follow` last said `waits-for-a-yes`: never a stall;
+  - not merged, waiting on no person: counted; silent stalls and
+    blocks after a person's answer (the bars: 0 and 0) are among them,
+    not told apart: each chain not merged is listed with what it waits
+    on, its state and the line's last words on its issue, for the
+    person to read.
 - **Its place**: `round_test.go` sits among the harness's files, but a
   held-out measure's fingerprint leaves it out, as it leaves out
   `tests/evaluation/round/` (`tests/evaluation/fingerprint`): it reads
