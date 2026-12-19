@@ -1,5 +1,23 @@
 # Changelog
 
+## [1.0.0-rc.2](https://github.com/JN0V/workline/compare/v1.0.0-rc.1...v1.0.0-rc.2) (2026-12-19)
+
+
+### Features
+
+* **round:** the drive gives a task's yes at merge too ([#3161](https://github.com/JN0V/workline/issues/3161)) ([1192eff](https://github.com/JN0V/workline/commit/1192eff6ab608e373d7cbfed5ce2c39573fd910c))
+
+
+### Bug Fixes
+
+* **scripts:** seeds summary reads lines with OutputType ([#3157](https://github.com/JN0V/workline/issues/3157)) ([207653c](https://github.com/JN0V/workline/commit/207653cfe9f1b6f5c3b9aaee8111eb6c510b6e64))
+* **states:** an answer held this tick waits, said ([#3158](https://github.com/JN0V/workline/issues/3158)) ([2ba7d30](https://github.com/JN0V/workline/commit/2ba7d300c11d89711d14e796741de21b59dcda9e))
+
+
+### Tests
+
+* **tester:** second reader asked again on the same answer ([47ed64a](https://github.com/JN0V/workline/commit/47ed64a2c54ea369ba8e9be369736110bd8a7a77))
+
 ## [1.0.0-rc.1](https://github.com/JN0V/workline/compare/v0.110.0...v1.0.0-rc.1) (2026-12-18)
 
 
