@@ -38,8 +38,9 @@ on the base is read by a judge
 - **What it reads, raw**: the issue's text whole, its Scope and
   scenarios; the change's test files; the lines the run with them said
   that the run on the base without them did not, whatever the tool,
-  by their letters (a time, a count, a padding aside), the first 40,
-  how many more said (none: the output's last 40 lines, how many above
+  by their letters, a padding and any word holding a digit (a time, a
+  count, a hash, a temporary name) left aside, the first 40, how many
+  more said (none: the output's last 40 lines, how many above
   said), masked, then clipped, the checkout's folder taken off their
   paths; and, for each name the errors give, whether the base holds it.
 - **Asked once on the same facts**: the agent asked again writes the

@@ -2,6 +2,7 @@ package tester
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 	"testing"
 	"unicode/utf8"
@@ -104,6 +105,28 @@ func TestTold(t *testing.T) {
 // written, Then each red test is named, its failure whole while the
 // failures' budget lasts, its first line past it: the facts stay within
 // that budget and a line a test, not 132 stacks.
+// A run that says a hash, a temporary name or a time anew each time,
+// whatever the tool: those lines are the base's, so the line its new
+// tests made it say is the only new one, never crowded out (#3165).
+func TestNewLinesOfANoisyRun(t *testing.T) {
+	noisy := func(token string) string {
+		var b strings.Builder
+		for i := range 60 {
+			fmt.Fprintf(&b, "step %d: done at 10:%02d:07.%s in /tmp/build-%s (cache %s_%d)\n", i, i, token, token, token, i)
+		}
+		return b.String()
+	}
+	base := noisy("3fa9c2e1") + "ran 60 steps\n"
+	out := noisy("9b1d77aa") + "gen: schema.json not found\nran 60 steps\n"
+	if got := newLines(out, base); !slices.Equal(got, []string{"gen: schema.json not found"}) {
+		t.Errorf("new lines: %q", got)
+	}
+	// A word of its own, not a token, still tells a line apart.
+	if got := newLines("undefined: lastDriftMillis\n", "undefined: firstDriftMillis\n"); len(got) != 1 {
+		t.Errorf("a name taken for noise: %q", got)
+	}
+}
+
 func TestRanFactsBoundedOnManyFailures(t *testing.T) {
 	r := &redFirst{issue: "Count the wraps.", code: func() string { return "" }}
 	var ran []string

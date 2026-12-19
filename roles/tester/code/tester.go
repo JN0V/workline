@@ -1001,30 +1001,37 @@ func told(out, before string) string {
 
 // newLines is the lines of out, not blank, that before, the base's run's
 // output, does not hold: what the change's tests made the command say,
-// whatever the tool. Its letters alone are compared: a line its base's
-// says with another time, count or padding is the base's. None when
-// before is not known.
+// whatever the tool. Their shapes alone are compared: a line its base's
+// says with another time, count, padding, hash or temporary name is the
+// base's. None when before is not known.
 func newLines(out, before string) []string {
 	if strings.TrimSpace(before) == "" {
 		return nil
 	}
 	held := map[string]bool{}
 	for _, l := range outLines(before) {
-		held[letters(l)] = true
+		held[shape(l)] = true
 	}
 	var said []string
 	for _, l := range outLines(out) {
-		if !held[letters(l)] {
+		if !held[shape(l)] {
 			said = append(said, l)
 		}
 	}
 	return said
 }
 
-// letters is a line's letters alone.
-func letters(l string) string { return notLetter.ReplaceAllString(l, "") }
+// shape is a line's letters alone, but those of a word that holds a
+// digit: a hash, a temporary name, a time, which a run says anew each
+// time, whatever the tool.
+func shape(l string) string {
+	return notLetter.ReplaceAllString(withDigit.ReplaceAllString(l, ""), "")
+}
 
-var notLetter = regexp.MustCompile(`\PL+`)
+var (
+	notLetter = regexp.MustCompile(`\PL+`)
+	withDigit = regexp.MustCompile(`[\pL\pN]*\pN[\pL\pN]*`)
+)
 
 // outLines is s's lines that are not blank, their ends trimmed.
 func outLines(s string) []string {
