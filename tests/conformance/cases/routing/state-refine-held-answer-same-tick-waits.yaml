@@ -1,0 +1,33 @@
+case: routing/state-refine-held-answer-same-tick-waits
+about: >
+  An answer held in this very tick waits, said (#3153): the product
+  owner asked Ann's answered question again, refused, her answer held
+  (`answer-held` in its state); the line ran it on #9 30 s ago, within
+  the same tick. Not run twice in a tick, and never left with no
+  status: it waits on the time its answer is read once more
+  (`state-waits`), then is due (routing/state-refine-held-answer-wakes-once-more).
+given:
+  env: {WORKLINE_CLOCK: "2026-11-08T07:00:30Z"}
+  repo: backlog
+  config:
+    routing: {events: {issue: [product-owner]}}
+  forge:
+    issues:
+      - id: 9
+        title: "Rows lost"
+        labels: [workline:to-refine]
+        labeled: {"workline:to-refine": "2026-11-01T19:59:38Z"}
+        author: ann
+        insider: true
+        body: "Some rows are lost."
+        comments:
+          - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nheard: 0\nanswer-held: 1\nanswer-asked: 'Which rows are lost: the last one, or any?'\n```\n\n<!-- workline:sticky=product-owner/state -->"
+          - "@ann, to refine this issue: Which rows are lost: the last one, or any?\n\n<!-- workline:product-owner/ask -->"
+          - {body: "Not sure.", author: ann, insider: true}
+          - "**workline's line** last woke the product owner on this issue, in its state refine (1 state step so far).\n\n<!-- workline:line-record {\"v\":1,\"state\":\"refine\",\"body\":\"3d0bbf8d1e6a\",\"labeled\":\"2026-11-01T19:59:38Z\",\"hops\":1,\"heard\":1,\"ran\":\"2026-11-08T07:00:00Z\"} -->\n<!-- workline:sticky=line/state -->"
+run: {route: issue, target: {issue: 9}, ai: none, input: {reconcile: list}}
+expect:
+  status: pass
+  agent-calls: 0
+  findings: [{rule: state-waits, level: info, where: "#9", message: "read once more at the next run, from 2026-11-08T07:01:00Z"}]
+  no-findings: [{rule: state-acted}, {rule: state-comment-held}, {rule: state-comment}]
