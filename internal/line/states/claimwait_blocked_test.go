@@ -56,22 +56,29 @@ func TestBlockedPullRequestWaitsOnWhoActsNext(t *testing.T) {
 		verdict  string // the class kept on head; "" none, as GitLab
 		comments []string
 		want     string
+		edited   bool // another account edited the comments last
 	}{
-		{"passed", "pass", []string{ran}, "waits on its pull request #2: its review, its checks, then its merge"},
-		{"no record", "red", nil, "waits on the developer: the line's verdict blocks its pull request #2 at its head " + head[:7] + "; what blocks it is said there"},
-		{"round before this head", "red", []string{before}, "waits on the developer: the line's verdict blocks"},
-		{"round objected here", "red", []string{objected}, "waits on the tester: the line's verdict blocks its pull request #2 at its head " + head[:7] + ", and the developer's round there objected to its frozen tests on its Draft !1"},
-		{"round ran here", "red", []string{ran}, "waits on a person: the line's verdict blocks its pull request #2 at its head " + head[:7] + ", and the developer's round there asked what blocks it and pushed no fix: no second round comes at this head"},
-		{"no verdict, gates passed", "", []string{gates(""), ran}, "waits on its pull request #2: its review, its checks, then its merge"},
-		{"no verdict, gates blocked another head", "", []string{gates("3333333333333333333333333333333333333333")}, "waits on its pull request #2: its review, its checks, then its merge"},
-		{"no verdict, gates blocked", "", []string{gates(head)}, "waits on the developer: its gates block its pull request #2 at its head " + head[:7]},
-		{"no verdict, gates blocked, round objected here", "", []string{gates(head), objected}, "waits on the tester: its gates block"},
-		{"no verdict, gates blocked, round ran here", "", []string{gates(head), ran}, "waits on a person: its gates block"},
+		{"passed", "pass", []string{ran}, "waits on its pull request #2: its review, its checks, then its merge", false},
+		{"no record", "red", nil, "waits on the developer: the line's verdict blocks its pull request #2 at its head " + head[:7] + "; what blocks it is said there", false},
+		{"round before this head", "red", []string{before}, "waits on the developer: the line's verdict blocks", false},
+		{"round objected here", "red", []string{objected}, "waits on the tester: the line's verdict blocks its pull request #2 at its head " + head[:7] + ", and the developer's round there objected to its frozen tests on its Draft !1", false},
+		{"round ran here", "red", []string{ran}, "waits on a person: the line's verdict blocks its pull request #2 at its head " + head[:7] + ", and the developer's round there asked what blocks it and pushed no fix: no second round comes at this head", false},
+		{"no verdict, gates passed", "", []string{gates(""), ran}, "waits on its pull request #2: its review, its checks, then its merge", false},
+		{"no verdict, gates blocked another head", "", []string{gates("3333333333333333333333333333333333333333")}, "waits on its pull request #2: its review, its checks, then its merge", false},
+		{"no verdict, gates blocked", "", []string{gates(head)}, "waits on the developer: its gates block its pull request #2 at its head " + head[:7], false},
+		{"no verdict, gates blocked, round objected here", "", []string{gates(head), objected}, "waits on the tester: its gates block", false},
+		{"no verdict, gates blocked, round ran here", "", []string{gates(head), ran}, "waits on a person: its gates block", false},
+		{"no verdict, gates' comment edited by another", "", []string{gates(head)}, "waits on its pull request #2: its review, its checks, then its merge", true},
+		{"record edited by another", "red", []string{ran}, "waits on the developer: the line's verdict blocks", true},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			var notes []forge.FakeComment
 			for _, b := range c.comments {
-				notes = append(notes, forge.FakeComment{Body: b})
+				n := forge.FakeComment{Body: b}
+				if c.edited {
+					n.Editor = "mallory"
+				}
+				notes = append(notes, n)
 			}
 			data, _ := json.Marshal(forge.FakeState{
 				Issues:        []forge.FakeItem{{ID: 3, Title: "Multiply", Labels: []string{}}},

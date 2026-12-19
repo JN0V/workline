@@ -138,7 +138,9 @@ func refusedOn(b forge.Backlog, repo string, id int, mr forge.MergeRequest) (lan
 // it. The developer acts while its round at that head is still to run
 // (a round due says it, roundWakes); once its record says the round ran
 // there, the tester when it objected to its frozen tests, else a person:
-// no second round comes at the same head.
+// no second round comes at the same head. A comment another account
+// edited last is not read: a gates' comment so edited says no block, a
+// record so edited no round.
 func blockedWaits(b forge.Backlog, repo string, mr forge.MergeRequest) (who, what string, ok bool) {
 	f, isForge := b.(forge.Forge)
 	if !isForge || mr.Draft {
@@ -164,7 +166,7 @@ func blockedWaits(b forge.Backlog, repo string, mr forge.MergeRequest) (who, wha
 		if err != nil {
 			return "", "", false
 		}
-		if c, _ := k.Last(forge.GatesMarker); !sameCommit(forge.GatesBlockedAt(c), head) {
+		if c, read := k.Last(forge.GatesMarker); !read || !sameCommit(forge.GatesBlockedAt(c), head) {
 			return "", "", false
 		}
 		kept = &k
@@ -179,11 +181,11 @@ func blockedWaits(b forge.Backlog, repo string, mr forge.MergeRequest) (who, wha
 		}
 		kept = &k
 	}
-	body, _ := kept.Last(forge.Marker("sticky=developer/" + devmark.RecordKey))
+	body, own := kept.Last(forge.Marker("sticky=developer/" + devmark.RecordKey))
 	a, read := devmark.ReadAct(body)
 	w := a.Widen
 	switch {
-	case !read || !sameCommit(a.GatesAt, head) && (w == nil || !sameCommit(w.At, head)):
+	case !own || !read || !sameCommit(a.GatesAt, head) && (w == nil || !sameCommit(w.At, head)):
 		return "the developer", what + "; what blocks it is said there", true
 	case w != nil && sameCommit(w.At, head) && w.Objected && w.Draft != 0:
 		return "the tester", fmt.Sprintf("%s, and the developer's round there objected to its frozen tests on its Draft !%d: the tester keeps or rewrites each", what, w.Draft), true
