@@ -115,3 +115,16 @@ agreement" held because none was known. Now:
   (`not-agreed`) — never taken from the agent's answer.
 - **The agent is told who wrote each comment**: its reporter, of the
   project, outside it, a bot. A stranger's word is still an answer to read.
+
+## Amendment (2026-12-19): a question asked before is the agent's to judge
+
+- **"Never the same question twice", the agent's, not a check**
+  ([#3160](https://github.com/JN0V/workline/issues/3160)): the engine
+  matched words, so it refused a question an answer had not settled and
+  passed one reworded. The agent judges a repeat from the conversation,
+  as its prompt says; the engine keeps the mechanics: the reporter named,
+  the round numbered in its marker, one round before an answer, and
+  `acts.ask.rounds`, which bounds a repeat. `asked-before` and
+  `question-left-out` are gone, and the state's `answer-asked`: a state
+  holding it does not read, said each run (`state-broken`) until a
+  person mends its comment.

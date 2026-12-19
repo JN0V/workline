@@ -42,10 +42,12 @@ On an issue waiting on you, it is "revise":
   ([#548](https://github.com/JN0V/workline/issues/548)). An ask beside
   the code the same run names (`sources`) is asked; that code is read
   at the next run all the same.
-- **Asked again** only after they answered, never the same question
-  twice, `acts.ask.rounds` times at most
+- **Asked again** only after they answered, `acts.ask.rounds` times at
+  most
   ([ADR-0021](../../../docs/adr/0021-the-product-owner-talks-with-the-reporter.md)):
-  a question asked before is left out, the rest of the proposal kept.
+  the agent asks only what the conversation still lacks; whether a
+  question repeats one asked before is its judgement, the engine posts
+  what it asks, and the rounds bound a repeat.
 - **An outsider's issue** gets no section in its body: the engine comments
   to its reporter what it understood and the sections it would write. A
   reply `agreed`, or `workline:accepted`, has them written; with the

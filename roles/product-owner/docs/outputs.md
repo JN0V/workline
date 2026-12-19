@@ -93,7 +93,7 @@ read-only, grouped, one line an issue linked to its page:
 - **next to build**: the first ready issues of the order;
 - **stuck**: what waits on a person past `stuck-days`;
 - **held back by the engine**: what the agent wrote and the engine did
-  not do, and why — a question asked before left out, the rest written;
+  not do, and why — an ask before the reporter answered the last one;
   nothing for you to do.
 
 Each group lists 10 issues, then "and N more"; the waiting groups link

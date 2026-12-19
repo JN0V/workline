@@ -3,7 +3,6 @@ package acts
 import (
 	"fmt"
 	"regexp"
-	"slices"
 	"strings"
 
 	"go.yaml.in/yaml/v3"
@@ -58,12 +57,11 @@ const actionsBot = "github-actions[bot]"
 var openedKey = regexp.MustCompile(`(?m)^<!-- workline:(import|issue|opened-by)=[^\n]*-->[ \t\r]*$`)
 
 // Exchange is the conversation with an issue's reporter, read from its
-// comments: the engine's asks and proposals, in order, and whether a
-// person wrote after the last one.
+// comments: how many times the engine asked or proposed, and whether a
+// person wrote after the last of them.
 type Exchange struct {
-	Rounds   int      // the engine's comments to the reporter
-	Answered bool     // a person's comment after the last of them
-	Asked    []string // each one's text, its marker left out
+	Rounds   int  // the engine's comments to the reporter
+	Answered bool // a person's comment after the last of them
 }
 
 // ReadExchange reads the conversation with an issue's reporter.
@@ -75,7 +73,6 @@ func ReadExchange(comments []string, role string) Exchange {
 		case record.Round(c, role):
 			e.Rounds++
 			e.Answered = false
-			e.Asked = append(e.Asked, askedIn(c))
 		case !engine:
 			e.Answered = true
 		}
@@ -83,135 +80,21 @@ func ReadExchange(comments []string, role string) Exchange {
 	return e
 }
 
-// The leads the engine writes before the questions: an ask's (Ask), and a
-// proposal's paragraph of what it still needs (ProposalComment).
-var askLead = regexp.MustCompile(`(?is)^.*?to refine this issue(?:, still)?: `)
-
-const needsLead = "**What it still needs:** "
-
-// askedIn is the questions an engine comment asked, its lead and marker
-// left out: in a proposal, only what it still needs.
-func askedIn(comment string) string {
-	c := strings.TrimSpace(record.EngineMarkerPattern.ReplaceAllString(comment, ""))
-	if _, rest, ok := strings.Cut(c, needsLead); ok {
-		line, _, _ := strings.Cut(rest, "\n\n")
-		return line
-	}
-	if strings.Contains(comment, "/proposal=") {
-		return "" // a proposal that needed nothing asked nothing
-	}
-	return askLead.ReplaceAllString(c, "")
-}
-
 // conversation checks an ask, or a refine proposed to an outsider, against
-// the conversation so far: never twice without an answer, never the same
-// question twice; it sets the round the comment would be. A question
-// asked before is left out, the rest of the act kept (left): an ask with
-// no question left is dropped, a refine keeps its drafts.
-func conversation(role string, comments []string, c *record.Proposal) (rule, why string, left []string) {
+// the conversation so far: never twice without an answer; it sets the
+// round the comment would be. Whether a question repeats one asked before
+// is the agent's to judge from the conversation, never the engine's by its
+// words; the rounds bound it (RoundsMax).
+func conversation(role string, comments []string, c *record.Proposal) (rule, why string) {
 	e := ReadExchange(comments, role)
 	if e.Rounds > 0 && !e.Answered {
 		if c.Do == "ask" {
-			return "already-asked", "its reporter was asked and has not answered since: an issue is asked again only after an answer", nil
+			return "already-asked", "its reporter was asked and has not answered since: an issue is asked again only after an answer"
 		}
-		return "already-proposed", "its reporter was proposed a text, or asked, and has not answered since: nothing more is written before an answer", nil
+		return "already-proposed", "its reporter was proposed a text, or asked, and has not answered since: nothing more is written before an answer"
 	}
-	// The same question, whole: the leads the engine wrote are not in
-	// e.Asked (ReadExchange).
-	var asked []string
-	for _, a := range e.Asked {
-		asked = append(asked, questions(a)...)
-	}
-	kept, left := withoutAsked(c.Questions, asked)
-	if len(left) > 0 && c.Do == "ask" && len(questions(kept)) == 0 {
-		return "asked-before", fmt.Sprintf("%q was asked before: a question is never asked twice", left[0]), left
-	}
-	c.Questions = kept
 	c.Round = e.Rounds + 1
-	return "", "", left
-}
-
-// withoutAsked is a text of questions with those asked before left out,
-// each from where it starts — its sentence or its list item — to its
-// "?"; what comes before it stays. No question left, nothing is. left
-// are the questions taken out, as written.
-func withoutAsked(text string, asked []string) (kept string, left []string) {
-	var b strings.Builder
-	for _, part := range strings.SplitAfter(text, "?") {
-		start, q := question(part)
-		if q == "" || !slices.Contains(asked, q) {
-			b.WriteString(part)
-			continue
-		}
-		b.WriteString(part[:start])
-		left = append(left, bullet.ReplaceAllString(record.Squeeze(part[start:]), ""))
-	}
-	if len(left) == 0 {
-		return text, nil
-	}
-	if kept = strings.TrimSpace(b.String()); len(questions(kept)) == 0 {
-		kept = ""
-	}
-	return kept, left
-}
-
-// leftOut says, in plain words, the questions a refine or an ask was
-// written without.
-func leftOut(left []string) string {
-	quoted := make([]string, len(left))
-	for i, q := range left {
-		quoted[i] = `"` + q + `"`
-	}
-	if len(left) == 1 {
-		return fmt.Sprintf("The question %s was asked before, so it was left out; the rest was kept.", quoted[0])
-	}
-	return fmt.Sprintf("The questions %s were asked before, so they were left out; the rest was kept.", record.And(quoted))
-}
-
-// sentenceEnd is where a sentence ends before a question, spaces as
-// written.
-var sentenceEnd = regexp.MustCompile(`[.!]\s+(?:[-*•]\s+|\d+[.)]\s+)?\p{Lu}`)
-
-// listItem starts a list's item on a line of its own, a sentence of its
-// own: an option of one question ("- the CLI or") starts in lower case.
-var listItem = regexp.MustCompile(`\n\s*(?:[-*•]|\d+[.)])\s+\p{Lu}`)
-
-// bullet is a list's bullet or number before a question.
-var bullet = regexp.MustCompile(`^\s*(?:[-*•]|\d+[.)])\s+`)
-
-// questions cuts a text into its questions, each squeezed and lowercased,
-// to tell one asked before.
-func questions(text string) []string {
-	var out []string
-	for _, part := range strings.SplitAfter(text, "?") {
-		if _, q := question(part); q != "" {
-			out = append(out, q)
-		}
-	}
-	return out
-}
-
-// question is where the question a part of a text ends with starts, and
-// that question squeezed and lowercased; "" when the part ends with none.
-func question(part string) (start int, q string) {
-	if !strings.HasSuffix(part, "?") {
-		return 0, ""
-	}
-	// A list's item on a line of its own is a question of its own.
-	if m := listItem.FindAllStringIndex(part, -1); len(m) > 0 {
-		start = m[len(m)-1][0]
-	}
-	// The question alone, not the sentence before it: a sentence ends at a
-	// "." or "!", spaces, then a capital — perhaps after a bullet —, not at
-	// a file's or a version's dot, nor at "e.g.".
-	if m := sentenceEnd.FindAllStringIndex(part[start:], -1); len(m) > 0 {
-		start += m[len(m)-1][0] + 1
-	}
-	text := bullet.ReplaceAllString(record.Squeeze(part[start:]), "") // a list's bullet or number aside
-	if q = strings.ToLower(strings.Trim(text, " *")); len(q) > 3 {
-		return start, q
-	}
-	return start, ""
+	return "", ""
 }
 
 // Ask is the comment asking the reporter what is missing; a later round

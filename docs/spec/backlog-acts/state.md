@@ -55,8 +55,7 @@ told: 2                                  # the round the agent was told is unans
 drafts-told: '3f9a1c0e2b7d@2026-10-09T08:00:00Z'  # the wait its drafts got no answer for, by body and since when, the agent was told to weigh: once, until either changes
 size: large                              # the size tier the role granted, once: taken off, a person's (Split on size)
 split-after-tests: true                  # a bug predicted past its size at refine: split once its tests are written (Split on size)
-answer-held: 1                           # the counted comments it held when its ready, or a question they answered asked again, was held: read once more
-answer-asked: 'Which rows are lost?'     # that question, when the hold was for it: the next task names it and says not to ask it again
+answer-held: 1                           # the counted comments it held when its ready was held: read once more
 dropped: 3f9a1c0e2b7d                    # the body whose Scope rewrite was dropped whole: the line wakes the role on it again, once
 asked-on: 3f9a1c0e2b7d                   # the body the role last asked its reporter on, moved onto each body the line writes since (Questions that time out)
 asked-lines: [1c2d3e4f, 9a8b7c6d]        # that body's lines and those the line wrote since: a `ready` quoting words outside them quotes a person's answer
