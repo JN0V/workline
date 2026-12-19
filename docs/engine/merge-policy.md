@@ -242,6 +242,10 @@ their gates pass; every other one waits for a yes, as at `cautious`.
   - `normal`: `records`, `derived`, `docs`, `fix`;
   - `enterprising`: those, `feature` and `task`, each put in a
     milestone ([below](#enterprising-features-too-the-yes-on-the-candidate)).
+- **`feature` or `task` listed, the level not `enterprising`**: it
+  merges once its gates pass, with no milestone and no release
+  candidate, so no person tries it before it ships. List it knowing
+  that.
 - **What a list never lifts**: the release tool's pull request, a
   fork's, and one changing a path
   [never merged alone](#what-never-merges-alone) wait for a yes,
@@ -373,7 +377,9 @@ A fix alone, a feature with a yes.
   person's yes, kept on it and edited at each head.
 - **A kind not listed waits for a person's yes**, said once on it: a
   feature or a task at `normal`, unless `merge.alone` lists it. A
-  `task` is a label an agent may put: list it knowing that.
+  `task` is a label an agent may put: list it knowing that. A feature
+  or a task listed with no `enterprising` merges with no release
+  candidate ([the kinds](#the-kinds-that-merge-with-no-yes)).
 - **The comment that asks for the yes says what the label alone will
   not mend**: a red verdict on the head, or a conflict with main. The
   pull request merges once the line passes on a new head, or once it is
