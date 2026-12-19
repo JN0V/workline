@@ -30,8 +30,7 @@ workline issues show !2               # what the line found on it
   [the merge](local-line-merge.md). A new head is reviewed at the next
   reconcile.
 - **A block is said on `!2`**: which step blocked, its findings, what
-  you can do, in one comment edited at each run
-  ([#1327](https://github.com/JN0V/workline/issues/1327)). What the
+  you can do, in one comment edited at each run. What the
   gates found the change adds is in the gates' summary comment, as in
   CI ([what the findings become](gates-findings.md)).
 - **A review round**: a finding, a gate's among them, or your comment
