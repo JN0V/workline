@@ -249,8 +249,10 @@ round's folder, then the meaning scorer on the reviewer's findings.
     never counted as a person's yes;
   - waiting on a person: a chain not merged whose proposal waits on a
     yes (`workline:proposed`), whose product owner's question has no
-    answer nor assumption (its record on the issue), or whose merge
-    request `follow` last said `waits-for-a-yes`: never a stall;
+    answer nor assumption (its record on the issue) while the issue is
+    in refine, as the line reads it, or whose merge request, not
+    labelled `workline:accepted` since, `follow` last said
+    `waits-for-a-yes`: never a stall;
   - not merged, waiting on no person: counted; silent stalls and
     blocks after a person's answer (the bars: 0 and 0) are among them,
     not told apart: each chain not merged is listed with what it waits
