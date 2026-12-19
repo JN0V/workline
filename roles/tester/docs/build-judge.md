@@ -21,7 +21,7 @@ sources:
   - roles/tester/code/tester.go#runIn
   - roles/tester/role.yaml#settings.judge-read-rounds
   - roles/tester/role.yaml#settings.judge-read-lines-max
-checked: d6ed7459e
+checked: 3d56f32d8
 verified: agent:claude-code
 ---
 # The judge of a broken build
