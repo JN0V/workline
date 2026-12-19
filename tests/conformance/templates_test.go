@@ -1616,9 +1616,6 @@ func TestForkIsFollowedWithNoVerdict(t *testing.T) {
 	}
 }
 
-// The documentalist's findings on a pull request reach the applying job,
-// though the line proposed nothing, and that job may write the check
-// holding them (#412): code scanning no longer gets them.
 // GitLab's applying job shows the gates' result, workline:gates's, in their
 // summary comment: the developer's review round reads it, as on GitHub
 // (#3175).
@@ -1640,6 +1637,9 @@ func TestGitLabApplyShowsTheGates(t *testing.T) {
 	}
 }
 
+// The documentalist's findings on a pull request reach the applying job,
+// though the line proposed nothing, and that job may write the check
+// holding them (#412): code scanning no longer gets them.
 func TestGitHubFindingsReachTheApplyingJob(t *testing.T) {
 	type workflow struct {
 		Jobs map[string]struct {
