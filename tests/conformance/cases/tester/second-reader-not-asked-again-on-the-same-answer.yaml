@@ -1,5 +1,4 @@
 case: tester/second-reader-not-asked-again-on-the-same-answer
-red: "#3154"
 about: >
   A run's tester answers, its second reader says NO OBJECTION, then the
   tester's next call fails: a machine error ends the run. Run again, the

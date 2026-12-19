@@ -1,6 +1,9 @@
 package runner
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
@@ -148,6 +151,18 @@ func readSecond(ag agent.Agent, req agent.Request, runDir string, res *Result) (
 	if err := writeReaderTask(rreq, string(task), string(answer)); err != nil {
 		return "", err.Error(), ""
 	}
+	// Its reading of this same input, had in an earlier run of the
+	// project ended since (a machine error after it), is its answer: it
+	// is not asked again on the same input (#3154).
+	key := readerKey(string(task), string(answer))
+	if kept, ok := keptReading(runDir, key); ok {
+		if err := os.WriteFile(filepath.Join(dir, "out", "intentions.yaml"), []byte(kept), 0o644); err != nil {
+			return "", err.Error(), ""
+		}
+		phase("tester", "the tester's second reader read this same answer on this same task in an earlier run: its reading is kept, it is not asked again")
+		objection, other, _ := readerAnswer(filepath.Join(dir, "out", "intentions.yaml"))
+		return objection, "", other
+	}
 	// An answer that cannot be read, prose in place of its list, is asked
 	// again once, told why; read neither time, it is said, never taken
 	// for no objection (#2326).
@@ -167,6 +182,7 @@ func readSecond(ag agent.Agent, req agent.Request, runDir string, res *Result) (
 			objection, other, unread = readerAnswer(filepath.Join(dir, "out", "intentions.yaml"))
 		}
 		if unread == "" {
+			keepReading(runDir, key, filepath.Join(dir, "out", "intentions.yaml"))
 			return objection, "", other
 		}
 		if ask == 1 {
@@ -174,6 +190,49 @@ func readSecond(ag agent.Agent, req agent.Request, runDir string, res *Result) (
 		}
 	}
 	return "", "its answer could not be read, asked twice: " + unread + " (second-reader/out/" + secondReaderKept + "-answer.txt, second-reader/out/agent-answer.txt)", ""
+}
+
+// readingsFile keeps, in the project's runs folder beside the runs, the
+// second reader's readable answers by their input: a later run, in the
+// step or the next tick, finds what an earlier one got, as the judge's
+// answers are kept (roles/tester/code/judged.go).
+const readingsFile = "second-reader.json"
+
+// readerKey is the second reader's input, digested: its task, the
+// tester's and its answer.
+func readerKey(task, answer string) string {
+	sum := sha256.Sum256([]byte(readerTask(task, answer)))
+	return hex.EncodeToString(sum[:])
+}
+
+// keptReading is the reader's answer kept for key by an earlier run of
+// the project, if any.
+func keptReading(runDir, key string) (string, bool) {
+	kept := map[string]string{}
+	data, err := os.ReadFile(filepath.Join(filepath.Dir(runDir), readingsFile))
+	if err != nil || json.Unmarshal(data, &kept) != nil {
+		return "", false
+	}
+	a, ok := kept[key]
+	return a, ok
+}
+
+// keepReading keeps the reader's answer at path under key, for a later
+// run; one it cannot keep is asked again then, no more.
+func keepReading(runDir, key, path string) {
+	answer, err := os.ReadFile(path)
+	if err != nil {
+		return
+	}
+	file := filepath.Join(filepath.Dir(runDir), readingsFile)
+	kept := map[string]string{}
+	if data, err := os.ReadFile(file); err == nil {
+		_ = json.Unmarshal(data, &kept) // unreadable: started anew
+	}
+	kept[key] = string(answer)
+	if data, err := json.Marshal(kept); err == nil {
+		_ = os.WriteFile(file, data, 0o644)
+	}
 }
 
 // readerAgain is what the second reader is told when its answer could not

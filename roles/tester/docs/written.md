@@ -9,6 +9,7 @@ sources:
   - internal/runner/apply.go#unmoved
   - internal/runner/secondreader.go#secondRead
   - internal/runner/secondreader.go#readerAnswer
+  - internal/runner/secondreader.go#keptReading
   - roles/tester/prompts/second-reader.md
   - internal/line/issue/record/ready.go#Readied
   - internal/base/verdict/outcome.go#machineKinds
@@ -52,6 +53,10 @@ of 700; one sending 601 does not.
 - **Once a run**, on the first answer that reads and holds a test: one
   that could not be read, asked again, leaves the reader to the answer
   that follows; an answer asked again for a refusal is not read again.
+- **Once an input**: a reading it could read is kept in the project's
+  runs folder, by its task and the answer it read. A later run whose
+  tester gives that same answer on that same task, after a run that
+  ended on an error, takes that reading: the reader is not asked again.
 - **Past the context budget**: its task is the tester's and its
   answer, which together may pass the tester's `context.budget` on a
   large Scope. Nothing is cut then: the reader reads its task in parts
