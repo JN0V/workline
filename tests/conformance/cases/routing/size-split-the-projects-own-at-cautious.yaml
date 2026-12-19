@@ -1,0 +1,36 @@
+case: routing/size-split-the-projects-own-at-cautious
+about: >
+  A project's own mode for a split past an issue's size holds over the
+  level: at cautious, the project wrote `split: {too-big: act}`. Asked
+  on #3's size, the product owner splits it, `too-big: true`: #4 and #5
+  are opened, as at normal, and #3 stays blocked for a person; the
+  setting is one the role reads, nothing said of it.
+given:
+  repo: tested
+  setup:
+    - "mkdir -p src && echo '# a wide file' > src/wide.sh && git add src && git commit -qm 'src' && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  env: {WORKLINE_CLOCK: "2026-11-05T08:00:00Z"}
+  config:
+    roles:
+      tester: {settings: {test-command: "sh run-tests.sh {report}", ai-max-tokens: 1000}}
+      product-owner: {settings: {autonomy: cautious, acts: {split: {too-big: act}}}}
+    routing: {events: {issue: [product-owner, tester]}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply and divide two numbers"
+        labels: ["workline:needs-tests"]
+        author: ann
+        insider: true
+        body: "## Need\n\nI want to multiply and divide.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n- **Six by three:** Given the library, When I divide 6 by 3, Then I get 2.\n\n---\n\n## Scope\n\n- `src/wide.sh`\n"
+run: {route: reconcile, open-merge-request: true, ai: "cmd:sh $FIXTURES/agents/past-its-cap.sh tester size-split.sh 3 big blocked", then: again}
+expect:
+  agent-calls: 2
+  findings:
+    - {rule: state-revisit, level: info, where: "#3", message: "the tester's run on it crossed its size"}
+  no-findings: [{rule: setting-gone}]
+  forge:
+    issues:
+      - {id: 3, labels: ["workline:blocked"], comment-contains: ["split: [4, 5]"]}
+      - {id: 4, title: "Multiply two numbers", labels: ["workline:to-refine", "workline:draft"]}
+      - {id: 5, title: "Divide two numbers"}

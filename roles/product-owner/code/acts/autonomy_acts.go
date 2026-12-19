@@ -163,7 +163,7 @@ func same(a, b record.Setting) bool {
 		}
 		return *s.Days
 	}
-	return a.Mode == b.Mode && a.WeighAt == b.WeighAt && a.Rounds == b.Rounds && a.Drafts == b.Drafts &&
+	return a.Mode == b.Mode && a.WeighAt == b.WeighAt && a.Rounds == b.Rounds && a.Drafts == b.Drafts && a.TooBig == b.TooBig &&
 		days(a) == days(b) && slices.Equal(a.Exempt, b.Exempt)
 }
 

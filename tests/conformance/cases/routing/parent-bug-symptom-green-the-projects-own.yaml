@@ -1,0 +1,49 @@
+case: routing/parent-bug-symptom-green-the-projects-own
+about: >
+  A project's own mode for closing a bug's parent holds over the level:
+  at cautious, the project wrote `close-completed: {mode: act}`. Both
+  parts of bug #3 are closed and the tester proves its reproduction
+  tests green on main: the product owner closes #3 alone, as at normal,
+  the tests named; the setting is one the role reads, nothing said of it.
+given:
+  repo: tested-draft
+  setup:
+    - "git checkout -q main && printf 'mul() { echo $(($1 * $2)); }\n' >> lib.sh && git commit -qam 'fix: multiply'"
+  config:
+    roles:
+      tester: {settings: {test-command: "sh run-tests.sh {report}"}}
+      product-owner: {settings: {autonomy: cautious, acts: {close-completed: {mode: act}}}}
+    routing: {events: {issue: [product-owner, tester]}}
+  forge:
+    sub-issues: true
+    merge-requests:
+      - id: 1
+        branch: workline/tester/issue-3
+        base: main
+        draft: true
+        body: "The acceptance tests of #3."
+        comments: ["The tests of #3, frozen.\n\n<!-- workline:tester-record {\"issue\":3,\"base\":\"main~1\",\"files\":{\"tests/test_mul_by_zero.sh\":\"8f123a0bacbd681063880b867df38dd216784b97\",\"tests/test_mul_two_by_three.sh\":\"2dee0641bd7a79057ade7bff5af43b603125f543\"},\"tests\":[\"tests.test_mul_by_zero\",\"tests.test_mul_two_by_three\"]} -->\n<!-- workline:sticky=tester/tests -->"]
+    issues:
+      - id: 3
+        title: "Multiplying gives a wrong total"
+        labels: [bug]
+        author: ann
+        insider: true
+        body: "## Need\n\nI multiply and the total is wrong.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n- **By zero:** Given the library, When I multiply 5 by 0, Then I get 0.\n\n## Verification\n\n- A shell test a scenario.\n\n## Scope\n\nlib.sh"
+        comments:
+          - "```yaml\nsources: [lib.sh]\nconfirmed: d8c4dff\njudged: d8c4dff\nsplit: [6, 7]\n```\n\n<!-- workline:sticky=product-owner/state -->"
+      - {id: 6, title: "Multiply two numbers", body: "Part of #3.", labels: [], parent: 3, closed: true, reason: completed, closed-by: [{kind: pull-request, ref: "#13", text: "fix: multiply"}]}
+      - {id: 7, title: "Multiply by zero", body: "Part of #3.", labels: [], parent: 3, closed: true, reason: completed, closed-by: [{kind: pull-request, ref: "#14", text: "fix: multiply by zero"}]}
+run: {route: reconcile, open-merge-request: true, ai: "fake:blocked-three"}
+expect:
+  status: pass
+  agent-calls: 0
+  findings:
+    - {rule: state-parent-symptom, level: info, where: "#3"}
+  no-findings: [{rule: setting-gone}, {rule: parent-to-accept}]
+  forge:
+    issues:
+      - id: 3
+        closed: true
+        comment-contains:
+          - "Fixed: its parts are closed, and its reproduction tests `tests.test_mul_by_zero`, `tests.test_mul_two_by_three` green on main"
