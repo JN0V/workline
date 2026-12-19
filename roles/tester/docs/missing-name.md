@@ -9,7 +9,7 @@ sources:
   - roles/tester/code/build.go#namedIn
   - roles/tester/code/judged.go#doubt.waiting
   - roles/tester/code/junit.go#readJUnit
-checked: 3d56f32d8
+checked: 2ba7d300c
 verified: agent:claude-code
 ---
 # A broken build, red for the right reason
