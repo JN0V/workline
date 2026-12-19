@@ -61,33 +61,40 @@ func TestFactsNames(t *testing.T) {
 
 // What a failed run says went wrong, whatever the tool: the lines it
 // said that the base's run did not, a time, a count or a padding aside,
-// the first n, the rest counted; the base not known, its last lines
+// the first, as many as a reason holds, the rest counted; the base not
+// known, its last lines, as many as a reason holds, how many above said
 // (#3165).
 func TestTold(t *testing.T) {
 	base := "step 1: ok\nstep 2: ok\nran 2 steps in 0.4s\n"
-	if got := told("step 1: ok\ngen: schema.json not found\nstep  2: ok\nran 12 steps in 10.7s\n", base, 5); got != "beside the base's run, it said: gen: schema.json not found" {
+	if got := told("step 1: ok\ngen: schema.json not found\nstep  2: ok\nran 12 steps in 10.7s\n", base); got != "beside the base's run, it said: gen: schema.json not found" {
 		t.Errorf("new lines: %q", got)
 	}
-	if got := told("a 1\nb 2\nc 3\n", "z\n", 2); got != "beside the base's run, it said: a 1 / b 2 / (and 1 more lines)" {
-		t.Errorf("counted: %q", got)
-	}
-	if got := told("No error found\nBUILD FAILED\n", "", 10); got != "its output ends: No error found / BUILD FAILED" {
+	if got := told("No error found\nBUILD FAILED\n", ""); got != "its output ends: No error found / BUILD FAILED" {
 		t.Errorf("no base: %q", got)
 	}
-	if got := told("a\nb\nc\n", "", 2); got != "its output ends (1 lines above): b / c" {
-		t.Errorf("no base, cut: %q", got)
-	}
-	if got := told(base, base, 5); got != "its output ends: step 1: ok / step 2: ok / ran 2 steps in 0.4s" {
+	if got := told(base, base); got != "its output ends: step 1: ok / step 2: ok / ran 2 steps in 0.4s" {
 		t.Errorf("nothing new: %q", got)
+	}
+	// Gradle's real footer, 16 lines below the compiler's line: no count
+	// of lines cuts it away.
+	gradle := "> Task :app:compileDebugKotlin FAILED\n" +
+		"e: app/src/main/java/SettingsScreen.kt:180:62 Unresolved reference 'settings_grid'.\n" + gradleFooter
+	if got := told(gradle, ""); !strings.HasPrefix(got, "its output ends: > Task :app:compileDebugKotlin FAILED / e: app/src/main/java/SettingsScreen.kt:180:62") {
+		t.Errorf("gradle: %q", got)
+	}
+	// Past what a reason holds, the last lines, how many above said.
+	got := told(strings.Repeat("step of a long build\n", 500)+"the end\n", "")
+	if !strings.HasPrefix(got, "its output ends (") || !strings.HasSuffix(got, "step of a long build / the end") || utf8.RuneCountInString(got) > quoteMax {
+		t.Errorf("long, no base: %.200q", got)
 	}
 	// One line of tens of KB, and many: each cut, and the whole, the
 	// count kept.
 	long := "e: a/T.kt:1:2 " + strings.Repeat("x", 50000)
-	got := told(strings.Repeat(long+"\n", 20)+strings.Repeat("y", 50000)+"\n", "z", 10)
+	got = told(strings.Repeat(long+"\n", 20)+strings.Repeat("y", 50000)+"\n", "z")
 	if n := utf8.RuneCountInString(got); n > quoteMax {
 		t.Errorf("%d runes, past %d", n, quoteMax)
 	}
-	if strings.Contains(got, strings.Repeat("x", quoteLine)) || !strings.Contains(got, "x… / ") || !strings.HasSuffix(got, " / (and 11 more lines)") {
+	if strings.Contains(got, strings.Repeat("x", quoteLine)) || !strings.Contains(got, "x… / ") || !strings.HasSuffix(got, " / (and 15 more lines)") {
 		t.Errorf("each line not cut at %d runes, or the count lost: %.400q", quoteLine, got)
 	}
 }
@@ -116,3 +123,29 @@ func TestRanFactsBoundedOnManyFailures(t *testing.T) {
 		t.Error("the first failure not given whole")
 	}
 }
+
+// gradleFooter is what Gradle 8 prints below a Kotlin compiler's error,
+// a deprecation note with it.
+const gradleFooter = `
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':app:compileDebugKotlin'.
+> A failure occurred while executing org.jetbrains.kotlin.compilerRunner.GradleCompilerRunnerWithWorkers$GradleKotlinCompilerWorkAction
+   > Compilation error. See log for more details
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 9.0.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they are coming from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/8.7/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD FAILED in 23s
+42 actionable tasks: 3 executed, 39 up-to-date
+`

@@ -43,9 +43,9 @@ flowchart LR
   error the line runs again
   ([#1083](https://github.com/JN0V/workline/issues/1083);
   [the record](../../../docs/spec/routing.md#once-a-state-the-record)).
-- **The command's failure quoted**: its last 15 lines, whatever the
-  tool, the folder it ran in taken off their paths, how many above
-  said. Each line is cut at 300 characters, the whole at 2,000. A secret's
+- **The command's failure quoted**: its last lines, whatever the
+  tool, the folder it ran in taken off their paths, as many as fit in
+  2,000 characters, each cut at 300, how many above said. A secret's
   value shows `***`, masked before the cut
   ([secrets in quoted output](../../../docs/environment.md#secrets-in-quoted-output)).
 - **Not run whole**: no `test-command`, a patch that does not apply, no

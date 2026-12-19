@@ -120,15 +120,17 @@ func (r *redFirst) ranFacts(ran []string, errs []buildError, output string) stri
 // said is what the run with the change's tests on the base said beside
 // the base's run, whatever the tool: the lines its output holds that the
 // base's does not, the first factsLinesMax, how many more said; none,
-// the output's last lines.
+// the output's last factsLinesMax, how many above said.
 func (r *redFirst) said(b *strings.Builder, output string) {
-	title, lines := "What the run said that the base's run did not", newLines(output, r.before)
-	if len(lines) == 0 {
+	title, lines, more := "What the run said that the base's run did not", newLines(output, r.before), ""
+	switch {
+	case len(lines) == 0:
 		all := outLines(output)
-		title, lines = "The output's end", all[max(0, len(all)-15):]
-	}
-	more := ""
-	if len(lines) > factsLinesMax {
+		title, lines = "The output's end", all[max(0, len(all)-factsLinesMax):]
+		if len(all) > len(lines) {
+			more = fmt.Sprintf("(%d lines above)\n", len(all)-len(lines))
+		}
+	case len(lines) > factsLinesMax:
 		lines, more = lines[:factsLinesMax], fmt.Sprintf("(and %d more lines)\n", len(lines)-factsLinesMax)
 	}
 	cut := make([]string, len(lines))

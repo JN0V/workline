@@ -847,7 +847,7 @@ func runIn(tree string, s Settings, where string) (ran, *verdict.Finding) {
 		// Its output kept: the compiler's lines may say why (#1192).
 		return ran{output: out.String(), failure: said, results: map[string]result{}, suite: map[string]string{}, classless: map[string]bool{}},
 			&verdict.Finding{Rule: "report-missing", Where: s.Report,
-				Message: fmt.Sprintf("the test command wrote no report %s (%s); %s", where, said, told(unrooted(out.String(), rootsOf(tree)), s.before, 10))}
+				Message: fmt.Sprintf("the test command wrote no report %s (%s); %s", where, said, told(unrooted(out.String(), rootsOf(tree)), s.before))}
 	}
 	rep := ran{output: out.String(), results: map[string]result{}, suite: map[string]string{}, classless: map[string]bool{}, erred: map[string]string{}, faults: map[string]string{}, reports: found}
 	if runErr != nil {
@@ -980,21 +980,23 @@ func sample(l []string) string {
 
 // told is what a run's output says, as a reason quotes it, whatever the
 // tool: the lines it holds that before, the base's run's output, does
-// not (newLines), the first n; before not known, or the output saying
-// nothing new, its last n lines. Each line is cut at quoteLine runes,
-// the whole at quoteMax, the lines left out counted.
-func told(out, before string, n int) string {
+// not (newLines), the first; before not known, or the output saying
+// nothing new, its last lines. As many as fit in quoteMax, each cut at
+// quoteLine runes, the lines left out counted: no count of lines, so a
+// compiler's line above a build tool's long summary still shows.
+func told(out, before string) string {
 	if l := newLines(out, before); len(l) > 0 {
-		return quoted("beside the base's run, it said: ", l, n)
+		return quoted("beside the base's run, it said: ", l, len(l))
 	}
 	l := outLines(out)
-	switch {
-	case len(l) == 0:
+	if len(l) == 0 {
 		return "its output ends: (nothing)"
-	case len(l) > n:
-		return quoted(fmt.Sprintf("its output ends (%d lines above): ", len(l)-n), l[len(l)-n:], n)
 	}
-	return quoted("its output ends: ", l, n)
+	end, above := ending(l, len(l), quoteMax-len("its output ends (99999999 lines above): "))
+	if above == 0 {
+		return "its output ends: " + strings.Join(end, " / ")
+	}
+	return fmt.Sprintf("its output ends (%d lines above): %s", above, strings.Join(end, " / "))
 }
 
 // newLines is the lines of out, not blank, that before, the base's run's
@@ -1035,19 +1037,50 @@ func outLines(s string) []string {
 	return l
 }
 
-// quoted is lines on one line after head, the first n, each trimmed and
-// cut at quoteLine runes, the whole at quoteMax, how many it left out
-// said.
+// quoted is lines on one line after head, the first n at most, each
+// trimmed and cut at quoteLine runes, as many as fit in quoteMax, how
+// many it left out said.
 func quoted(head string, lines []string, n int) string {
-	more := ""
-	if len(lines) > n {
-		lines, more = lines[:n], fmt.Sprintf(" / (and %d more lines)", len(lines)-n)
+	cut := cutLines(lines)
+	k := fitting(cut[:min(n, len(cut))], quoteMax-utf8.RuneCountInString(head)-len(" / (and 99999999 more lines)"))
+	s := head + strings.Join(cut[:k], " / ")
+	if k < len(cut) {
+		s += fmt.Sprintf(" / (and %d more lines)", len(cut)-k)
 	}
+	return s
+}
+
+// ending is the last of lines, n at most, each trimmed and cut at
+// quoteLine runes, as many as fit in room runes joined by " / ", and how
+// many above them it left out.
+func ending(lines []string, n, room int) ([]string, int) {
+	cut := cutLines(lines)
+	last := cut[len(cut)-min(n, len(cut)):]
+	slices.Reverse(last)
+	k := fitting(last, room)
+	slices.Reverse(last)
+	return last[len(last)-k:], len(cut) - k
+}
+
+// cutLines is lines, each trimmed and cut at quoteLine runes.
+func cutLines(lines []string) []string {
 	cut := make([]string, len(lines))
 	for i, x := range lines {
 		cut[i] = clipRunes(strings.TrimSpace(x), quoteLine)
 	}
-	return clipRunes(head+strings.Join(cut, " / "), quoteMax-utf8.RuneCountInString(more)) + more
+	return cut
+}
+
+// fitting is how many of lines, from the first, fit in room runes joined
+// by " / "; one at least, when there is one, cut at quoteLine.
+func fitting(lines []string, room int) int {
+	used := 0
+	for k, l := range lines {
+		if used += utf8.RuneCountInString(l) + len(" / "); k > 0 && used > room {
+			return k
+		}
+	}
+	return len(lines)
 }
 
 // The most runes a reason quotes of one line of output, and in all.

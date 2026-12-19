@@ -39,10 +39,9 @@ on the base is read by a judge
   scenarios; the change's test files; the lines the run with them said
   that the run on the base without them did not, whatever the tool,
   by their letters (a time, a count, a padding aside), the first 40,
-  how many more said
-  (none: the output's last 15 lines), clipped and masked, the
-  checkout's folder taken off their paths; and, for each name the
-  errors give, whether the base holds it.
+  how many more said (none: the output's last 40 lines, how many above
+  said), clipped and masked, the checkout's folder taken off their
+  paths; and, for each name the errors give, whether the base holds it.
 - **Asked once on the same facts**: the agent asked again writes the
   same tests, broken the same way, in the same run or a later one: the
   judge's first answer stands, kept beside the project's runs, said on
@@ -99,6 +98,7 @@ With no agent, the Draft opens as before, each failing line said.
 ## No report
 
 - **`report-missing`** quotes the lines the run said that the base's
-  run did not, whatever the tool, the first 10, how many more said;
-  none, or no run on the base to compare, its last 10 lines: never
-  only the build tool's last line (`BUILD FAILED`).
+  run did not, whatever the tool, the first; none, or no run on the
+  base to compare, its last lines, how many above said. As many as fit
+  in 2,000 characters, not a count of lines: never only the build
+  tool's last lines (`BUILD FAILED`).

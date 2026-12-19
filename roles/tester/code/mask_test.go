@@ -15,7 +15,7 @@ func TestCommandOutputMasked(t *testing.T) {
 	if f == nil || f.Rule != "report-missing" {
 		t.Fatalf("runIn: %+v, want report-missing", f)
 	}
-	for what, got := range map[string]string{"finding": f.Message, "output": r.output, "reason": told(r.output, "", 5)} {
+	for what, got := range map[string]string{"finding": f.Message, "output": r.output, "reason": told(r.output, "")} {
 		if strings.Contains(got, "fake-value") || !strings.Contains(got, "error: login refused for ***") {
 			t.Errorf("%s not masked: %q", what, got)
 		}
