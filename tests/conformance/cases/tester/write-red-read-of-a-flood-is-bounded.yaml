@@ -1,8 +1,9 @@
 case: tester/write-red-read-of-a-flood-is-bounded
 about: >
-  A broken build that prints 20,000 lines of errors: the red-read and the
-  judge's facts quote a stated number of them, the first, and say how
-  many were left out (#3165).
+  A broken build that prints 20,000 lines of errors, the report saying
+  nothing of why its test is red: the red-read quotes the run's last 20
+  of them, the judge's facts the first 40, and each says how many were
+  left out (#3165).
 given:
   env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
   repo: tested
@@ -20,7 +21,7 @@ run: {test: [write, --issue, "3"], ai: "fake:tester-red-by-its-assertion"}
 expect:
   status: pass
   findings:
-    - {rule: red-read, level: info, where: tests.test_mul_two_by_three, message: "gen: out/part1.json: cannot write part 1 / "}
-    - {rule: red-read, level: info, where: tests.test_mul_two_by_three, message: "(and 19980 more lines)"}
+    - {rule: red-read, level: info, where: tests.test_mul_two_by_three, message: "fails on the base on: (19980 lines above) gen: out/part19981.json: cannot write part 19981 / "}
+    - {rule: red-read, level: info, where: tests.test_mul_two_by_three, message: "gen: out/part20000.json: cannot write part 20000 (the run's output: its report says nothing of it)"}
   run-files:
     out/judge/red-proof/question.yaml: {contains: ["gen: out/part40.json: cannot write part 40", "(and 19960 more lines)"], not-contains: ["part41.json"]}

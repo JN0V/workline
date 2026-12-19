@@ -184,37 +184,48 @@ func (r *redFirst) built(b *strings.Builder, errs []buildError, output string) {
 
 // failingLine is the line a red test failed on, as the run read it: what
 // its report says of it (its failure's message and text, a runner's
-// framing lines left out), its first lines. A test red by an error, not
-// by an assertion of its own, or of which the report says nothing, adds
-// what the run said beside the base's run (before), whatever the tool: a
-// build's lines, above its summary (#3165); its toldLines first, how
-// many more said. Else the run's output's last lines. Masked before it
-// is cut, on one line, clipped. Whether that line is the test's Then or its setup is
-// the judge's to read, never a word list's (#2482).
+// framing lines left out), its first failingLines. A test red by an
+// error, not by an assertion of its own, adds after them what the run
+// said beside the base's run (before), whatever the tool: a build's
+// lines, above its summary (#3165); toldLines in all, how many more
+// said. A test of which the report says nothing is quoted the run's
+// last such lines, toldLines at most, how many above said, else the
+// output's last lines: lines of the whole run, which may be another
+// test's, said so. Masked before it is cut, on one line, clipped.
+// Whether that line is the test's Then or its setup is the judge's to
+// read, never a word list's (#2482).
 func failingLine(r ran, id string, output, before string) string {
 	words := unframed(mask.Mask(unrooted(r.faults[id], r.roots)))
-	_, erred := r.erred[id]
-	if len(words) > 0 && !erred {
-		return clipRunes(strings.Join(words[:min(len(words), failingLines)], " / "), quoteLine) // a report's text opens on why
+	opening := words[:min(len(words), failingLines)]
+	if _, erred := r.erred[id]; len(words) > 0 && !erred {
+		return clipRunes(strings.Join(opening, " / "), quoteLine) // a report's text opens on why
 	}
-	lines := slices.Clone(words)
+	var said []string
 	for _, l := range unframed(mask.Mask(strings.Join(newLines(output, before), "\n"))) {
-		if !slices.Contains(lines, l) {
-			lines = append(lines, l)
+		if !slices.Contains(words, l) && !slices.Contains(said, l) {
+			said = append(said, l)
 		}
 	}
 	switch {
-	case len(lines) > len(words):
-		return quoted("", lines, toldLines)
+	case len(words) > 0 && len(said) > 0:
+		return quoted("", append(slices.Clone(opening), said...), toldLines)
 	case len(words) > 0:
-		return clipRunes(strings.Join(words[:min(len(words), failingLines)], " / "), quoteLine)
+		return clipRunes(strings.Join(opening, " / "), quoteLine)
 	}
-	lines = unframed(mask.Mask(output))
+	const fromOutput = " (the run's output: its report says nothing of it)"
+	if len(said) > 0 {
+		end, above := ending(said, toldLines, quoteMax-len("(99999999 lines above) ")-len(fromOutput))
+		if above > 0 {
+			return fmt.Sprintf("(%d lines above) %s%s", above, strings.Join(end, " / "), fromOutput)
+		}
+		return strings.Join(end, " / ") + fromOutput
+	}
+	lines := unframed(mask.Mask(output))
 	if len(lines) == 0 {
 		return "(no line said)"
 	}
 	lines = lines[max(0, len(lines)-failingLines):] // an output ends on why
-	return clipRunes(strings.Join(lines, " / "), quoteLine) + " (the run's output: its report says nothing of it)"
+	return clipRunes(strings.Join(lines, " / "), quoteLine) + fromOutput
 }
 
 // unframed is text's lines, trimmed, but the blank ones and a runner's
@@ -234,10 +245,11 @@ func unframed(text string) []string {
 var framing = regexp.MustCompile(`^(?:=== (?:RUN|PAUSE|CONT|NAME)\b|--- (?:FAIL|PASS|SKIP):|FAIL$|exit status \d+$)`)
 
 // failingLines is how many lines of a red test failingLine quotes, and
-// of the run's output a failure takes when its report says nothing of
-// it: the end of a whole suite's output, never another test's lines.
-// toldLines, how many it quotes of a test red by an error, with what
-// the run said beside the base's.
+// of the run's output when its report says nothing of it and the run
+// said nothing new beside the base's. toldLines, how many it quotes of
+// a test red by an error, its report's first lines and what the run
+// said beside the base's, or of what the run said for a test its report
+// says nothing of: the whole run's lines, never told apart by test.
 const (
 	failingLines = 3
 	toldLines    = 20

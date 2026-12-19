@@ -72,12 +72,14 @@ A new test that built and ran on the base and failed is red by the line
 it failed on: what its report says of it (its failure's message and
 text), its first 3 lines. A test red by an error, not by its own
 assertion (JUnit's `<error>`, as a runner writes a build it could not
-finish), or of which the report says nothing, adds the lines the run
-said that the base's run did not, whatever the tool: the compiler's
-line above a build tool's `see errors above`. Its first 20 lines are
-quoted, how many more said; none new, the output's end. Masked before
-it is cut. Each such line is said on the Draft, per test (`red-read`).
-With an agent, the judge reads them all, each test's failure whole as its report says it,
+finish), adds after them the lines the run said that the base's run
+did not, whatever the tool: the compiler's line above a build tool's
+`see errors above`; 20 lines in all, how many more said. A test of
+which the report says nothing is quoted the last 20 of those lines,
+how many above said, else the output's last 3 lines, marked as the
+run's output: they are the whole run's, and may be another test's.
+Masked before it is cut. Each such line is said on the Draft, per test
+(`red-read`). With an agent, the judge reads them all, each test's failure whole as its report says it,
 every red test: past 30,000 characters of failures, each further test
 by its first line alone, then what the run said, as above. It is asked
 whether each fails on its own assertion on what its scenario says, not

@@ -1,6 +1,7 @@
 package tester
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -94,12 +95,39 @@ func TestRedAtRunTimeAsksOfTheFailingLine(t *testing.T) {
 	}
 }
 
-// A test its report says nothing of takes its line from the run's
-// output's end: a line another test printed earlier is not quoted.
+// A test its report says nothing of is quoted what the run said beside
+// the base's run, its end: the base's lines, a count aside, are left
+// out; what is left is the whole run's, maybe another test's, and said
+// to be the run's output, never its own words.
 func TestFailingLineFromTheOutputTakesItsEnd(t *testing.T) {
+	before := "TestAdd: ok\nok 1\n"
 	output := "TestFetch: curl: (22) The requested URL returned error: 404\nok 1\nok 2\nmul 2 3: got 5, want 6\n"
-	got := failingLine(ran{faults: map[string]string{}}, "pkg.TestMul", output, "")
-	if strings.Contains(got, "404") {
-		t.Errorf("failing line = %q: want the output's end, no line of another test", got)
+	got := failingLine(ran{faults: map[string]string{}}, "pkg.TestMul", output, before)
+	if want := "TestFetch: curl: (22) The requested URL returned error: 404 / mul 2 3: got 5, want 6 (the run's output: its report says nothing of it)"; got != want {
+		t.Errorf("failing line = %q, want %q", got, want)
+	}
+	var many strings.Builder
+	for i := range 30 {
+		fmt.Fprintf(&many, "gen: part %c failed\n", 'A'+i)
+	}
+	got = failingLine(ran{faults: map[string]string{}}, "pkg.TestMul", many.String()+"mul 2 3: got 5, want 6\n", before)
+	if !strings.HasPrefix(got, fmt.Sprintf("(%d lines above) ", 31-toldLines)) || !strings.Contains(got, "/ mul 2 3: got 5, want 6 (the run's output") || strings.Contains(got, "part A ") {
+		t.Errorf("failing line = %q: want the run's last %d new lines, how many above said", got, toldLines)
+	}
+}
+
+// A test red by an error whose report's text is long, a stack trace,
+// is quoted its first lines, then what the run said beside the base's:
+// the new line is never cut away by the trace.
+func TestFailingLineOfALongErrorShowsWhatIsNew(t *testing.T) {
+	var trace strings.Builder
+	trace.WriteString("java.lang.IllegalStateException: boom\n")
+	for i := range 25 {
+		fmt.Fprintf(&trace, "\tat com.x.Calc.frame%d(Calc.java:%d)\n", i, i)
+	}
+	r := ran{faults: map[string]string{"x.CalcTest.mul": trace.String()}, erred: map[string]string{"x.CalcTest.mul": ""}}
+	got := failingLine(r, "x.CalcTest.mul", "base\nnew line of why\n", "base\n")
+	if want := "java.lang.IllegalStateException: boom / at com.x.Calc.frame0(Calc.java:0) / at com.x.Calc.frame1(Calc.java:1) / new line of why"; got != want {
+		t.Errorf("failing line = %q, want %q", got, want)
 	}
 }
