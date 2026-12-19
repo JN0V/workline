@@ -363,6 +363,34 @@ func TestJudgeMaterialHoldsTheRunsRecord(t *testing.T) {
 	}
 }
 
+// TestJudgeMaterialSaysTheRecordCut: a finding past 800 characters and
+// a note past 1,500 are cut, each said cut with what it left out; the
+// judge read a silent cut as proof the role did not give. A short
+// record reads whole, no mark.
+func TestJudgeMaterialSaysTheRecordCut(t *testing.T) {
+	c := &caseFile{Case: "tester/x", About: "an issue"}
+	c.Run.Role = "tester"
+	r := &run{repo: t.TempDir()}
+	note, message := strings.Repeat("a…", 1000), strings.Repeat("x", 1000)
+	r.res.Status = "pass"
+	r.res.Findings = []finding{{Rule: "red-read", Where: "t.long", Message: message, Level: "info"}, {Rule: "red-read", Where: "t.short", Message: "fails on the base", Level: "info"}}
+	r.res.Notes = []string{note, "assumes: the fix bounds the store"}
+	got := judgeMaterial(c, r)
+	for _, want := range []string{
+		"- red-read t.long (info): " + message[:800] + " [cut: 200 characters left out]\n",
+		"- note, the role's own words: " + strings.Repeat("a…", 750) + " [cut: 500 characters left out]\n",
+		"- red-read t.short (info): fails on the base\n",
+		"- note, the role's own words: assumes: the fix bounds the store\n",
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("the judge's material lacks %.120q:\n%s", want, got)
+		}
+	}
+	if n := strings.Count(got, "[cut"); n != 2 {
+		t.Errorf("the material says %d cuts, want 2, the short ones whole:\n%s", n, got)
+	}
+}
+
 // TestKeptRunJudgedAsPlayed: a run kept with the branch it pushed
 // (keepRun since #2777) gives the judge, for TestHeldOutScorerReplay, the
 // sections it gave when played: the branch pushed and the working tree

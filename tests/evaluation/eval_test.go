@@ -1630,10 +1630,10 @@ func runRecord(r *run) string {
 		if f.Level != "" && f.Level != "block" {
 			level = f.Level
 		}
-		fmt.Fprintf(&b, "- %s (%s): %.800s\n", strings.TrimSpace(f.Rule+" "+f.Where), level, f.Message)
+		fmt.Fprintf(&b, "- %s (%s): %s\n", strings.TrimSpace(f.Rule+" "+f.Where), level, cutWords(f.Message, 800))
 	}
 	for _, n := range r.res.Notes {
-		fmt.Fprintf(&b, "- note, the role's own words: %.1500s\n", n)
+		fmt.Fprintf(&b, "- note, the role's own words: %s\n", cutWords(n, 1500))
 	}
 	return b.String()
 }
@@ -1644,6 +1644,16 @@ func cut(diff []byte, n int) []byte {
 		return diff
 	}
 	return append(diff[:n:n], "\n[cut]\n"...)
+}
+
+// cutWords keeps the first n characters of a run's words, said cut with
+// how many it left out: a silent cut reads as proof the role did not give.
+func cutWords(s string, n int) string {
+	r := []rune(s)
+	if len(r) <= n {
+		return s
+	}
+	return fmt.Sprintf("%s [cut: %d characters left out]", string(r[:n]), len(r)-n)
 }
 
 // originBranches are the branches of the case's origin, the bare
