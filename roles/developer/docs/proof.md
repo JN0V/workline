@@ -45,10 +45,10 @@ flowchart LR
   [the record](../../../docs/spec/routing.md#once-a-state-the-record)).
 - **The command's failure quoted**: its lines, whatever the tool, the
   folder it ran in taken off their paths, each cut at 300, as many as
-  fit in 2,000 characters. Past that, a long run of lines alike (a
-  module's ok each, a stack's frames) gives way first, so a line above
-  it stays; else the latest lines stay. Each run left out is counted in
-  its place. A secret's
+  fit in 2,000 characters. Past that, the latest lines stay, but a run
+  of lines alike (a module's ok each, a stack's frames) that takes over
+  half of that room gives way, its first line kept, so a line above it
+  stays. Each run left out is counted in its place. A secret's
   value shows `***`, masked before the cut
   ([secrets in quoted output](../../../docs/environment.md#secrets-in-quoted-output)).
 - **Not run whole**: no `test-command`, a patch that does not apply, no

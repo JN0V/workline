@@ -1023,13 +1023,12 @@ func told(out, before string) string {
 
 // telling is which of lines, cut their cut, to quote in room runes,
 // joined by " / ", a count in the place of each run of lines left out:
-// all when they fit; else the lines in the shortest run of lines of one
-// kind first; among those, the first of each run below a line of
-// another kind (a stack's top frame), then the latest. A long run of
-// lines alike (a module's ok each, a stack's frames, a build's steps)
-// never pushes out a line above it, whatever the tool; many errors of
-// one form, each a few lines of kinds that take turns, are each in runs
-// of one, so their latest stay.
+// all when they fit; else the latest, but that a line of a run of lines
+// of one kind taking over half the room gives way to the others, unless
+// it opens that run below a line of another kind (a stack's top frame).
+// So a long run of lines alike (a module's ok each, a stack's frames, a
+// build's steps) never pushes out a line above it, whatever the tool;
+// lines whose kinds take turns, or a short run, end as a plain end.
 func telling(lines, cut []string, room int) []bool {
 	keep := make([]bool, len(lines))
 	if fitting(cut, room) == len(cut) {
@@ -1042,15 +1041,16 @@ func telling(lines, cut []string, room int) []bool {
 	for i, l := range lines {
 		kinds[i] = kind(l)
 	}
-	// run is the length of the run of lines of one kind each line is in.
-	run := make([]int, len(lines))
+	// yields is whether a line gives way: in a run of lines of one kind
+	// whose cut lines, joined, take over half the room, not its opener.
+	yields := make([]bool, len(lines))
 	for i := 0; i < len(lines); {
-		j := i + 1
-		for j < len(lines) && kinds[j] == kinds[i] {
-			j++
+		j, size := i, 0
+		for ; j < len(lines) && kinds[j] == kinds[i]; j++ {
+			size += utf8.RuneCountInString(cut[j]) + len(" / ")
 		}
 		for k := i; k < j; k++ {
-			run[k] = j - i
+			yields[k] = size > room/2 && (k > i || i == 0)
 		}
 		i = j
 	}
@@ -1058,16 +1058,12 @@ func telling(lines, cut []string, room int) []bool {
 	for i := range order {
 		order[i] = len(lines) - 1 - i // the latest first
 	}
-	opens := func(i int) bool { return i > 0 && kinds[i] != kinds[i-1] }
 	slices.SortStableFunc(order, func(a, b int) int {
-		if c := run[a] - run[b]; c != 0 {
-			return c
-		}
 		switch {
-		case opens(a) && !opens(b):
-			return -1
-		case opens(b) && !opens(a):
+		case yields[a] && !yields[b]:
 			return 1
+		case yields[b] && !yields[a]:
+			return -1
 		}
 		return 0
 	})

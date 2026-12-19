@@ -48,6 +48,6 @@ expect:
   status: pass
   summary: "round 1, 1 of 5 on a blocking finding, on merge request 2, its fix pushed, the tests red"
   findings:
-    - {rule: proof-red, where: "merge request 2", message: "the test command failed, no test red: exit status 1: its output ends: > Task :app:compileDebugKotlin FAILED / e: app/src/main/java/SettingsScreen.kt:180:62 Unresolved reference 'settings_grid'. / ("}
+    - {rule: proof-red, where: "merge request 2", message: "the test command failed, no test red: exit status 1: its output ends: > Task :app:compileDebugKotlin FAILED / e: app/src/main/java/SettingsScreen.kt:180:62 Unresolved reference 'settings_grid'. / ok  "}
     - {rule: proof-red, where: "merge request 2", message: " lines left out) / Exception in thread \"main\" java.lang.IllegalStateException: worker stopped / at org.example.Worker.step0(Worker.java:100) / ("}
     - {rule: proof-red, where: "merge request 2", message: "at org.example.Worker.step39(Worker.java:139) / FAIL"}

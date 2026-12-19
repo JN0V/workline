@@ -89,8 +89,9 @@ func TestTold(t *testing.T) {
 		t.Errorf("long, no base: %.200q", got)
 	}
 	// A long tail below the compiler's line, whatever the tool: many
-	// modules' ok, then a stack's frames. Lines alike give way to a line
-	// said once; what is left out is counted in its place.
+	// modules' ok, then a stack's frames. Each run takes over half the
+	// room, so its lines but its first give way to the lines above;
+	// what is left out is counted in its place.
 	var tail strings.Builder
 	for i := range 150 {
 		fmt.Fprintf(&tail, "ok  \texample.com/app/module%d\t0.%03ds\n", i, i)
@@ -102,8 +103,8 @@ func TestTold(t *testing.T) {
 	got = told("> Task :app:compileDebugKotlin FAILED\n"+
 		"e: app/src/main/java/SettingsScreen.kt:180:62 Unresolved reference 'settings_grid'.\n"+tail.String()+"FAIL\n", "")
 	for _, want := range []string{
-		"its output ends: > Task :app:compileDebugKotlin FAILED / e: app/src/main/java/SettingsScreen.kt:180:62 Unresolved reference 'settings_grid'. / (",
-		" lines left out) / ", "IllegalStateException: worker stopped / at org.example.Worker.step0(Worker.java:100) / (",
+		"its output ends: > Task :app:compileDebugKotlin FAILED / e: app/src/main/java/SettingsScreen.kt:180:62 Unresolved reference 'settings_grid'. / ok  \texample.com/app/module0\t0.000s / (149 lines left out) / ",
+		"IllegalStateException: worker stopped / at org.example.Worker.step0(Worker.java:100) / (",
 		"at org.example.Worker.step39(Worker.java:139) / FAIL",
 	} {
 		if !strings.Contains(got, want) || utf8.RuneCountInString(got) > quoteMax {
@@ -125,6 +126,53 @@ func TestTold(t *testing.T) {
 		if !strings.Contains(got, want) || utf8.RuneCountInString(got) > quoteMax {
 			t.Errorf("many errors lack %q, or past %d runes: %q", want, quoteMax, got)
 		}
+	}
+	// A short block of errors at the end, below noise whose two kinds
+	// take turns, whatever the tool: no run there takes half the room,
+	// so the end stays as a plain end keeps it.
+	var verbose strings.Builder
+	for i := range 100 {
+		fmt.Fprintf(&verbose, "=== RUN   TestThing%d\n--- PASS: TestThing%d (0.00s)\n", i, i)
+	}
+	verbose.WriteString("FAIL\nFAIL\texample.com/pkg\t0.012s\nFAIL\n")
+	var pytest strings.Builder
+	for i := range 10 {
+		fmt.Fprintf(&pytest, "____ test_compute_%d ____\n\n    def test_compute_%d():\n        value = compute(%d)\n>       assert value == 42\n"+
+			"E       AssertionError: assert 41 == 42\nE        +  where 41 = compute(%d)\n\ntests/test_compute.py:%d: AssertionError\n", i, i, i, i, 10+i)
+	}
+	pytest.WriteString("==== short test summary info ====\n")
+	for i := range 10 {
+		fmt.Fprintf(&pytest, "FAILED tests/test_compute.py::test_compute_%d - AssertionError: assert 41 == 42\n", i)
+	}
+	pytest.WriteString("==== 10 failed in 0.12s ====\n")
+	for _, c := range []struct{ out, want string }{
+		{verbose.String(), "--- PASS: TestThing99 (0.00s) / FAIL / FAIL\texample.com/pkg\t0.012s / FAIL"},
+		{pytest.String(), "E       AssertionError: assert 41 == 42 / E        +  where 41 = compute(9) / tests/test_compute.py:19: AssertionError / ==== short test summary info ==== / FAILED tests/test_compute.py::test_compute_0"},
+	} {
+		got = told(c.out, "")
+		if !strings.Contains(got, c.want) || !strings.HasSuffix(got, outLines(c.out)[len(outLines(c.out))-1]) || utf8.RuneCountInString(got) > quoteMax {
+			t.Errorf("short block at the end lacks %q, or past %d runes: %q", c.want, quoteMax, got)
+		}
+	}
+	// Noise lines naming random tokens, whatever the tool: beside the
+	// base's run, they are its lines; with no base, a word holding a
+	// digit is no kind's, so they are one long run, and give way to the
+	// line among them.
+	noise := func(token string, from, to int) string {
+		var b strings.Builder
+		for i := from; i < to; i++ {
+			fmt.Fprintf(&b, "step %d: done at 10:%02d:07.%s in /tmp/build-%s (cache %s_%d)\n", i, i%60, token, token, token, i)
+		}
+		return b.String()
+	}
+	noisy := noise("9b1d77aa", 0, 180) + "gen: schema.json not found\n" + noise("9b1d77aa", 180, 300)
+	if got := told(noisy, noise("3fa9c2e1", 0, 300)); got != "beside the base's run, it said: gen: schema.json not found" {
+		t.Errorf("noise beside the base: %q", got)
+	}
+	got = told(noisy, "")
+	if !strings.HasPrefix(got, "its output ends (180 lines above): gen: schema.json not found / step 180: ") ||
+		!strings.HasSuffix(got, "(cache 9b1d77aa_299)") || utf8.RuneCountInString(got) > quoteMax {
+		t.Errorf("noise, no base: %q", got)
 	}
 	// One line of tens of KB, and many: each cut, and the whole, the
 	// count kept.
