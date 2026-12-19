@@ -55,7 +55,7 @@ func TestWeighSaysTheWaitOnABlockingFinding(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	n := &normal{local: true, app: forge.LocalApp, steers: func(string) string { return "" }}
+	n := &normal{local: true, app: forge.LocalApp, steers: func(string) string { return "" }, alone: []string{"records", "derived", "docs", "fix"}}
 	o := FollowOptions{Repo: repo, Base: "main", Merge: runner.MergeNormal}
 	hand := map[string]kept{}
 	weighOnce := func() *runner.Result {

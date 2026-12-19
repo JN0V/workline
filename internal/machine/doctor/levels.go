@@ -3,6 +3,7 @@ package doctor
 import (
 	"fmt"
 	"slices"
+	"strings"
 
 	"github.com/JN0V/workline/internal/base/doclink"
 	"github.com/JN0V/workline/internal/line/states/routing"
@@ -69,8 +70,16 @@ func levels(r *Report, o Options, cfg *role.ProjectConfig, line *routing.Config)
 	}
 	switch {
 	case cfg.Merge != nil:
+		alone := "nothing merges with no person's yes"
+		if kinds := cfg.Merge.Kinds(); len(kinds) > 0 {
+			alone = "with no person's yes, once their gates pass: " + strings.Join(kinds, ", ")
+		}
+		at := ""
+		if cfg.Merge.Autonomy != "cautious" {
+			at = " at " + cfg.Merge.Autonomy
+		}
 		r.add(Check{Area: "repository", Rule: "level", Where: "merge", Level: OK,
-			Message: fmt.Sprintf("the merge runs at %s, its own key (merge: {autonomy: %s}), whatever the project's default", cfg.Merge.Autonomy, cfg.Merge.Autonomy)})
+			Message: fmt.Sprintf("the merge runs%s by its own key, `merge`, whatever the project's default: %s", at, alone)})
 	case cfg.Autonomy != "":
 		r.add(Check{Area: "repository", Rule: "level-unused", Where: "merge", Level: Note,
 			Message: fmt.Sprintf("no merge policy: the project's default, %s, turns no auto-merge on; the merge keeps its own key, `merge: {autonomy: …}`", cfg.Autonomy),

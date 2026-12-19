@@ -1,0 +1,20 @@
+case: merge/alone-fix-with-no-level-merges
+about: >
+  A project lists the kinds that merge with no person's yes, no level
+  (#3125): with `forge: local` and `merge: {alone: [fix]}`, the
+  developer's fix of a reproduced bug, `!2`, every gate passed on its
+  head, merges with no person's yes: `workline follow` merges it into
+  main and closes #3.
+given:
+  repo: local-fix
+  config: {forge: local, merge: {alone: [fix]}}
+run: {follow: [--base, main, --verdict, .git/verdict.json], forge: local}
+expect:
+  status: pass
+  findings:
+    - {rule: merged-at-once, where: "!2", message: "with no person's yes, workline's own code — the developer's code for #3, a fix: its issue labelled `bug` —, from a role's branch of this clone"}
+    - {rule: issue-closed, where: "#3", message: "!2, which says it closes it, is merged into main"}
+  no-findings: [{rule: waits-for-a-yes}]
+  files:
+    lib.sh: {contains: "mul()"}
+    .git/workline/merge-requests/2.md: {contains: ["state: merged", "workline:merged-alone=code"]}

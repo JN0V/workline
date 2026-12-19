@@ -16,15 +16,16 @@ import (
 	"github.com/JN0V/workline/internal/runner/contract"
 )
 
-// The developer's code at `normal` and `enterprising` (docs/adr/0054-the-developer-takes-a-ready-issue-to-a-pull-request.md, step 7;
+// The developer's code (docs/adr/0054-the-developer-takes-a-ready-issue-to-a-pull-request.md, step 7;
 // docs/adr/0060-the-person-is-on-the-loop.md): its pull request,
 // workline's own as the forge says it, merges with no person's yes when
-// the issue it closes is a fix, every gate passed, the reviewer's verdict
-// on its head (docs/adr/0065-code-only-what-converges-language-knowledge-in-packs.md, change 2), no finding of the reviewer's open and
-// its bug reproduced, the tester's test red on the
-// base (docs/adr/0060-the-person-is-on-the-loop.md); a feature or a task waits for a person's yes, but at
-// `enterprising`, where it goes into a milestone whose release candidate
-// a person tries (candidate.go). The kind is the issue's labels', never
+// the policy lists the kind of the issue it closes (`fix` at `normal`;
+// `feature` and `task` too at `enterprising`, where each goes into a
+// milestone whose release candidate a person tries, candidate.go), every
+// gate passed, the reviewer's verdict on its head
+// (docs/adr/0065-code-only-what-converges-language-knowledge-in-packs.md, change 2), no finding of the reviewer's open and,
+// a fix, its bug reproduced, the tester's test red on the base
+// (docs/adr/0060-the-person-is-on-the-loop.md). The kind is the issue's labels', never
 // the agent's say (docs/engine/merge-policy.md#the-developers-code).
 
 // codeRoles are the roles whose commits a developer's branch holds: the
@@ -81,12 +82,12 @@ func weighCode(f forge.Forge, m forge.Merger, o FollowOptions, w weighed, n *nor
 			return nil, err
 		}
 		return waits("", fmt.Sprintf("%s: whether it is a feature, a label on #%d says (`bug`, `enhancement`, `task`)", d.Says(), d.Issue))
-	case d.WaitsForAYes() && o.Merge != runner.MergeEnterprising:
+	case n.asked(d.Kind):
 		// Said once on it, where a person reviewing looks, the decision's
 		// record for the auditor (docs/adr/0046-the-auditor-re-checks-every-roles-acts.md).
 		t := forge.Target{Kind: "merge-request", ID: w.mr.ID}
-		body := fmt.Sprintf("**Waiting for a person's yes**: this is %s. The project's merge policy is `%s`: the developer's fix of a reproduced bug merges once every gate passes, a feature or a task waits for a person's yes.\n\n- To accept this one, put the label `%s`.\n- A bug? Change the label on #%d.",
-			d.Says(), o.Merge, record.AcceptedLabel(f), d.Issue)
+		body := fmt.Sprintf("**Waiting for a person's yes**: this is %s. The project's merge policy is `%s`: the developer's code merges once every gate passes only where `merge.alone` lists its kind, and `%s` is not listed.\n\n- To accept this one, put the label `%s`.\n- Another kind? Change the label on #%d.",
+			d.Says(), o.Merge, d.Kind, record.AcceptedLabel(f), d.Issue)
 		body += freed(f, w, d) + headTrouble(o, m, hand, w)
 		if err := f.Sticky(t, body, forge.Marker("merge-waits="+d.Kind), true); err != nil {
 			return nil, err

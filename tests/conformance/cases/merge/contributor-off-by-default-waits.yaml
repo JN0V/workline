@@ -24,7 +24,7 @@ run: {follow: [--base, main], summary: true}
 expect:
   status: pass
   no-findings: [{rule: auto-merge-on}, {rule: merged-at-once}, {rule: waits-for-a-yes, where: "#7"}]
-  summary-file: ["merge policy (normal; with no person's yes: workline's own merge requests, records, derived, docs, reader, code): none accepted into main"]
+  summary-file: ["merge policy (normal; with no person's yes: workline's own merge requests, records, derived, docs, reader, fix): none accepted into main"]
   forge:
     merge-requests:
       - {id: 7, auto-merge: false, comments: 1}

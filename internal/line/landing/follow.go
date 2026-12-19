@@ -162,9 +162,9 @@ func Follow(o FollowOptions) *runner.Result {
 	o.Base = base
 	if local && o.Merge == runner.MergeEnterprising {
 		// No release candidate is cut here for a person to try: a feature
-		// would merge with nobody's yes at all.
+		// would merge with nobody's yes at all, but where `alone` lists it.
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "candidate-unsupported", Level: "warn",
-			Message: "at `enterprising`, the local forge cuts no release candidate for a person to try: features and tasks wait for a person's yes, as at `normal`"})
+			Message: "at `enterprising`, the local forge cuts no release candidate for a person to try: features and tasks merge with no person's yes only where `merge.alone` lists them"})
 		o.Merge = runner.MergeNormal
 	}
 	if o.Merge == runner.MergeEnterprising {

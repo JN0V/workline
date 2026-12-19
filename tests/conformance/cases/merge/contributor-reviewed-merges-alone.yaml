@@ -27,7 +27,7 @@ expect:
     - {rule: auto-merge-on, where: "#7", message: "with no person's yes, a contributor's pull request — opened and pushed by dana, the reviewer's summary on its head"}
   no-findings: [{rule: waits-for-a-yes}, {rule: merge-app-unknown}]
   not-pushed: [feat/sessions]
-  summary-file: ["with no person's yes: workline's own merge requests, records, derived, docs, code; contributors' pull requests, once reviewed on their head"]
+  summary-file: ["with no person's yes: workline's own merge requests, records, derived, docs, fix; contributors' pull requests, once reviewed on their head"]
   forge:
     merge-requests:
       - {id: 7, auto-merge: true, labels: [], comment-contains: ["Merging with no person's yes", "a contributor's pull request", "workline:merged-alone=contributor"]}

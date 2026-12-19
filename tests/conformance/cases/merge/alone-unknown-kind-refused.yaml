@@ -1,9 +1,9 @@
 case: merge/alone-unknown-kind-refused
-about: "`merge.alone` names only a kind that waits for a person's yes at `normal` (#438): `docs` merges alone there already, and a kind the engine does not know would let nothing. `workline follow` stops before touching anything, the kinds named."
+about: "`merge.alone` names only kinds the engine knows (#3125): `hotfix` is none, and a kind it does not know would let nothing merge. `workline follow` stops before touching anything, the eight kinds named."
 given:
   repo: documented
-  config: {merge: {autonomy: normal, alone: [docs]}}
+  config: {merge: {alone: [hotfix]}}
 run: {cli: [follow, --base, main]}
 expect:
   exit: 64
-  stderr: [".workline/config.yaml: merge.alone lists \"docs\": the kinds it may let merge alone are reader"]
+  stderr: [".workline/config.yaml: merge.alone lists \"hotfix\": the kinds it may let merge alone are records, derived, docs, reader, fix, feature, task, contributor"]

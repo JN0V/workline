@@ -64,7 +64,7 @@ question	internal/line/issue/record/proof.go	(package)	"Already true today? The 
 judgement	roles/product-owner/code/acts/proof_acts.go	checkProof	"not moved to ready: a proof kind is the tester's to record; the product owner picks one only where the tester found no test possible — a ready alone sends it to its tests"
 judgement	internal/line/issue/record/say.go	Offer	"it looks like a duplicate of #%d"
 question	internal/line/landing/code.go	weighCode	"**Waiting for a person's yes**: this is %s, but %s. The project's merge policy is `%s`: a bug's fix merges once a test that failed on the base proves the bug and every gate passes.\n\n- To accept this one, put the label `%s`.\n- Not a bug? Change the label on #%d."
-question	internal/line/landing/code.go	weighCode	"**Waiting for a person's yes**: this is %s. The project's merge policy is `%s`: the developer's fix of a reproduced bug merges once every gate passes, a feature or a task waits for a person's yes.\n\n- To accept this one, put the label `%s`.\n- A bug? Change the label on #%d."
+question	internal/line/landing/code.go	weighCode	"**Waiting for a person's yes**: this is %s. The project's merge policy is `%s`: the developer's code merges once every gate passes only where `merge.alone` lists its kind, and `%s` is not listed.\n\n- To accept this one, put the label `%s`.\n- Another kind? Change the label on #%d."
 judgement	internal/runner/attempt.go	attempt	"; anything found there belongs in an issue"
 question	internal/runner/reask.go	unreadFeedback	"- agent-invalid-output, answer %d: %s\n"
 question	internal/runner/reask.go	unreadFeedback	"None of your %d answers could be read, each for its reason, the first first:\n\n"

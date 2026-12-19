@@ -68,7 +68,7 @@ func waitCalls(t *testing.T) (push func() string, review func(head string, owed 
 			t.Fatal(err)
 		}
 	}
-	n := &normal{local: true, app: forge.LocalApp, steers: func(string) string { return "" }}
+	n := &normal{local: true, app: forge.LocalApp, steers: func(string) string { return "" }, alone: []string{"records", "derived", "docs", "fix"}}
 	o := FollowOptions{Repo: repo, Base: "main", Merge: runner.MergeNormal}
 	weighOnce = func() {
 		t.Helper()

@@ -190,7 +190,7 @@ func MergeSaid(f forge.Forge, id int) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	for _, marker := range []string{"merged-alone=code", "merge-waits=" + KindFeature, "merge-waits=" + KindTask, "merge-waits=" + Unreproduced, "merge-waits=" + Unreviewed, "merge-waits=findings"} {
+	for _, marker := range []string{"merged-alone=code", "merge-waits=" + KindFix, "merge-waits=" + KindFeature, "merge-waits=" + KindTask, "merge-waits=" + Unreproduced, "merge-waits=" + Unreviewed, "merge-waits=findings"} {
 		if body, whole := kept.Last(forge.Marker(marker)); body != "" && whole {
 			said, _, _ := strings.Cut(body, "\n")
 			return strings.TrimSpace(said), nil
@@ -200,7 +200,7 @@ func MergeSaid(f forge.Forge, id int) (string, error) {
 }
 
 // WaitsSaid opens the comment that says a developer's pull request waits
-// for a person's yes (merge-waits=feature or task); FreedSaid is what that
+// for a person's yes (merge-waits=fix, feature or task); FreedSaid is what that
 // comment adds once nothing else is left on it: no reviewer finding open
 // (#2589).
 const (
@@ -210,7 +210,7 @@ const (
 
 // WaitsOnlyForAYes says the developer's pull request mr waits for nothing
 // but a person's yes (#2589): its "Waiting for a person's yes" comment,
-// a feature's or a task's, is workline's own and its last word on it, no
+// a fix's, a feature's or a task's, is workline's own and its last word on it, no
 // person commented since but those its developer's record lists as heard,
 // answered in a round (#2670), no reviewer's finding is open on it, and every
 // check on its branch's tip is green. Such a request holds none of its
@@ -237,7 +237,7 @@ func WaitsOnlyForAYes(f forge.Forge, mr forge.MergeRequest) bool {
 		}
 	}
 	waits := ""
-	for _, kind := range []string{KindFeature, KindTask} {
+	for _, kind := range []string{KindFix, KindFeature, KindTask} {
 		marker := forge.Marker("merge-waits=" + kind)
 		if body, whole := kept.Last(marker); body != "" {
 			if !whole || kept.PersonSince(marker, heard...) {

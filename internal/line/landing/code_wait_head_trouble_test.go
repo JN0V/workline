@@ -78,7 +78,7 @@ func codeWaitComment(t *testing.T, conflict, red bool, review, key string) strin
 	if red {
 		hand[head] = kept{class: verdictRed, why: "the line's verdict on its head is block (tester): tester-test-wrong", rules: []string{"tester-test-wrong"}}
 	}
-	n := &normal{local: true, app: forge.LocalApp, steers: func(string) string { return "" }}
+	n := &normal{local: true, app: forge.LocalApp, steers: func(string) string { return "" }, alone: []string{"records", "derived", "docs", "fix"}}
 	o := FollowOptions{Repo: repo, Base: "main", Merge: runner.MergeNormal}
 	if _, err := weigh(l, l, o, true, mr, &runner.Result{}, hand, n); err != nil {
 		t.Fatal(err)
