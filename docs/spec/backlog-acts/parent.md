@@ -2,7 +2,7 @@
 type: reference
 sources: [roles/product-owner/code/acts/parent.go, roles/product-owner/role.yaml, internal/line/issue/record/symptom.go, roles/product-owner/code/productowner.go, internal/line/states/parent.go, internal/forge/forge.go, internal/forge/github.go, internal/forge/gitlab.go]
 status: draft
-checked: a835fdcf3
+checked: 85501d94a
 verified: agent:claude-code
 ---
 # A parent and its parts
