@@ -92,8 +92,9 @@ a run on it crossed its size, or the product owner predicts it at ready
 ([its size at ready](refine-size.md#its-size-at-ready)).
 
 - **On where `split` is off by default, never where the project set it
-  off** (`split-off`, naming the grant): `act` at `normal` and
-  `enterprising`, `propose` at `cautious`, within `split`'s `max`.
+  off** (`split-off`, naming the grant), in the mode of `split.too-big`:
+  `act` at `normal` and `enterprising`, `propose` at `cautious`, within
+  `split`'s `max`.
 - **Only where the run judged the size**: the issue the line woke the
   role on, asked on its size or in refine; else dropped
   (`too-big-unasked`), `split` keeping its mode.

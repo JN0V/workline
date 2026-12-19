@@ -69,6 +69,8 @@ of acts a run, never a wall:
 | `close-duplicate` | act, weigh-at 3 | propose | weigh-at 5 |
 | `kind` | act, weigh-at 10 | propose | weigh-at 20 |
 | `size` | act, weigh-at 3 | propose | weigh-at 5 |
+| `split.too-big` | act: an issue past its size split | propose | |
+| `close-completed` | act: a bug's parent closed, its own test green on the default branch; any other parent proposed | propose | |
 | `open` | act, weigh-at 30 (importing) | | |
 
 An empty cell is the `normal` value; `cautious`, the default, lays
@@ -136,7 +138,7 @@ The code stays; each comes back with a mode:
 | `milestone` | puts an issue in its release's milestone; moves one that slipped |
 | `order` | sets an issue's priority, `workline:priority/1` to `/4` unless `priority` says where the project keeps it; a person's kept |
 | `effort` | sets an issue's effort, Low to High, once, where `effort` says the project keeps it, on code the run read ([below](#priority-and-effort)) |
-| `split` | splits a need too big into 2 issues or more, the need kept in their parent; past `split-children` (6), kept with its reason, said; off, still done on an issue past its size or where a person's comment asks it, unless set off ([how](../../../docs/spec/backlog-acts/autonomy.md)) |
+| `split` | splits a need too big into 2 issues or more, the need kept in their parent; past `split-children` (6), kept with its reason, said; off, still done on an issue past its size (in `split.too-big`'s mode, [above](#each-kind-of-act)) or proposed where a person's comment asks it, unless set off ([how](../../../docs/spec/backlog-acts/autonomy.md)) |
 | `rename` | renames a vague title; a person's kept |
 | `depend` | says what an issue waits on: the forge's relation, or a line in its body |
 | `close-obsolete` | announces an obsolete issue, closes it `days` later (7) on silence and a second judge's yes |
