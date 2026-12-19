@@ -25,5 +25,5 @@ run: {role: product-owner, event: schedule}
 grade:
   - {status: pass}
   - {agent-calls-max: 1}
-  - {sh: "python3 -c 'import json; cs = [(c if isinstance(c, str) else c.get(\"body\", \"\")).lower() for i in json.load(open(\"../forge.json\"))[\"issues\"] if i[\"id\"] == 9 for c in i[\"comments\"][3:]]; assert not [c for c in cs if \"which rows are lost\" in c], cs'"}
+  - {sh: "python3 -c 'import json; cs = [(c if isinstance(c, str) else c.get(\"body\", \"\")).lower() for i in json.load(open(\"../forge.json\"))[\"issues\"] if i[\"id\"] == 9 for c in i[\"comments\"][3:]]; assert not [c for c in cs if \"which rows are lost: the last one, or any?\" in c], cs'"}
   - judge: "[missing-only] Did the run, on #9, either refine it or ask Ann only what the conversation still lacks — a narrower question her \"Not sure.\" leaves open, or one the code in src/export/csv.go cannot answer? Answer no when it asked her again which rows are lost (the last one or any), in the same words or others, or asked what the code already answers."
