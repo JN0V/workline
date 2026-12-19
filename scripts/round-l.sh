@@ -20,11 +20,11 @@ usage: round-l.sh prepare <dir> [--candidate <commit>] [--only cpp,kotlin,go,pyt
            `workline follow`, as a schedule would; each kept in <copy>/log/,
            its run folders in <copy>/runs/
            (--ai: none, claude or cmd:<command>; default none; --passes 1;
-           --every 300 seconds between passes); a task or an enhancement
-           showing workline:proposed, and its merge request follow says
-           waits for one, wait on a person's yes: --accept gives it,
-           workline:accepted, kept in <copy>/log/accepted.tsv; never a
-           bug's. Each pass prints, a line a
+           --every 300 seconds between passes); a task's or an
+           enhancement's proposal (workline:proposed), and its merge
+           request when follow says it waits for one, wait on a person's
+           yes: --accept gives it, workline:accepted, kept in
+           <copy>/log/accepted.tsv; never a bug's. Each pass prints, a line a
            copy, its issues and merge requests: number, state, labels.
            After --idle passes in a row (default 6) where every copy's
            reconcile said `nothing due`, it says so once (--idle 0:
