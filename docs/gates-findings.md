@@ -13,6 +13,7 @@ sources:
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:gates
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:base
   - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:main
+  - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:apply
   - tests/conformance/cases/gates/code-quality-fingerprint-kept-when-moved.yaml
 checked: e81df7b34
 verified: agent:claude-code
@@ -52,6 +53,8 @@ found the change adds:
 
 ## On GitLab
 
+- **One summary comment**, as on GitHub, written by `workline:apply`
+  from `workline:gates`'s result; no check, no annotation.
 - **The job's Code Quality report** holds the findings the change adds,
   each as severe as its tool says. The merge request's widget shows it on
   every tier; Ultimate puts each beside its line.

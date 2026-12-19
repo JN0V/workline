@@ -59,8 +59,8 @@ The templates need the first release after v0.35.0.
 
 - **On GitHub**: the check `workline gates` beside each line, and one
   summary comment ([on GitHub](gates-findings.md#on-github)).
-- **On GitLab**: the job's Code Quality report
-  ([on GitLab](gates-findings.md#on-gitlab)).
+- **On GitLab**: the job's Code Quality report, and one summary
+  comment ([on GitLab](gates-findings.md#on-gitlab)).
 - **A fork's pull request**: told, not shown beside the lines
   ([a fork's pull request](gates-fork.md)).
 - **The inspector's triage** of what they found, apart from the verdict

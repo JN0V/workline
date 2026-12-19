@@ -52,6 +52,12 @@ func (r *Result) HeadVerdict(head string) landing.HeadVerdict {
 	return v
 }
 
+// ShowGates shows on a merge request what its line's gates found the
+// change adds, as `workline apply --gates` does in CI: the summary
+// comment that wakes the developer's review round. Set by the command,
+// whose report writes it; nil shows nothing.
+var ShowGates func(from runner.FromMergeRequest, r *Result) []verdict.Finding
+
 // runsHere says the reconciler runs the merge requests' events itself:
 // a forge kept in this clone, on a person's machine, not listing, its
 // acts applied (a run that applies nothing starts none).
@@ -96,7 +102,7 @@ func CheckedOut(repo, branch string) string {
 // up to reconcile-max (started), and keeps its verdict there. A draft
 // waits to be marked ready: the merge policy merges none. It returns how
 // many it ran.
-func localLines(res *Result, cfg *routing.Config, f forge.Forge, o runner.Options, started *int) int {
+func localLines(res *Result, cfg *routing.Config, f forge.Forge, spec string, o runner.Options, started *int) int {
 	m, ok := f.(forge.Merger)
 	if !ok || len(cfg.Events["merge-request"]) == 0 || !runsHere(f, o) {
 		return 0
@@ -155,6 +161,9 @@ func localLines(res *Result, cfg *routing.Config, f forge.Forge, o runner.Option
 			}
 			if err := landing.SayVerdict(f, mr.ID, v); err != nil { // kept all the same (#1327)
 				kept.Message += "; not said on the merge request: " + err.Error()
+			}
+			if ShowGates != nil { // no job shows them here
+				res.Findings = append(res.Findings, ShowGates(runner.FromMergeRequest{Repo: o.Repo, RolesDir: o.RolesDir, Forge: spec, ID: mr.ID, Head: head}, r)...)
 			}
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "line-ran", Level: "info", Where: where,
 				Message: fmt.Sprintf("its merge-request line ran on %s: %s; %s", wording.Short(head), r.Summary, kept.Message)})

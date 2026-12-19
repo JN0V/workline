@@ -99,9 +99,10 @@ type GatesToShow struct {
 // check GatesCheck on the head judged, which open no conversation, then
 // one summary comment, edited on each push. With nothing to say, no check
 // is written, and a comment an earlier push left is edited to say so;
-// none is posted. What became of them is a finding, never an error; a
+// none is posted. What became of them is a finding, never an error. A
 // forge that takes no check (GitLab, whose Code Quality report shows
-// them) is shown nothing here.
+// them; the local forge) gets the comment alone: it wakes the
+// developer's review round there too.
 func ShowGates(from runner.FromMergeRequest, g GatesToShow) []verdict.Finding {
 	not := func(why string) verdict.Finding {
 		return verdict.Finding{Rule: "gates-not-shown", Where: forge.GatesCheck, Level: "warn",
@@ -111,10 +112,7 @@ func ShowGates(from runner.FromMergeRequest, g GatesToShow) []verdict.Finding {
 	if err != nil {
 		return []verdict.Finding{not(err.Error())}
 	}
-	a, ok := f.(forge.Annotator)
-	if !ok {
-		return nil
-	}
+	a, annotates := f.(forge.Annotator)
 	// The merge request the run names must have the head judged as its
 	// head still: the number is the run's word, and its branch moved on,
 	// the run of its new head shows its own.
@@ -135,7 +133,7 @@ func ShowGates(from runner.FromMergeRequest, g GatesToShow) []verdict.Finding {
 	}
 	var said []verdict.Finding
 	url := ""
-	if g.Worth && len(g.Notes) > 0 {
+	if annotates && g.Worth && len(g.Notes) > 0 {
 		if url, err = a.Annotate(from.Head, forge.GatesCheck, g.Title, g.Summary, g.Notes); err != nil {
 			why := forge.Said(err)
 			if forge.Refused(err) && !strings.Contains(why, "checks: write") {
@@ -154,11 +152,14 @@ func ShowGates(from runner.FromMergeRequest, g GatesToShow) []verdict.Finding {
 	if !g.Worth {
 		return said
 	}
-	where := "beside their lines on " + runner.Short(from.Head)
-	if url != "" {
-		where = "beside their lines, " + url
+	where := "" // no check on this forge: the comment alone
+	switch {
+	case url != "":
+		where = "beside their lines, " + url + "; "
+	case annotates:
+		where = "beside their lines on " + runner.Short(from.Head) + "; "
 	}
 	return append(said, verdict.Finding{Rule: "gates-shown", Where: forge.GatesCheck, Level: "warn",
-		Message: fmt.Sprintf("%d new %s of the gates, %s; counted in the summary comment on %s", g.New,
+		Message: fmt.Sprintf("%d new %s of the gates, %scounted in the summary comment on %s", g.New,
 			map[bool]string{true: "finding", false: "findings"}[g.New == 1], where, to)})
 }

@@ -48,7 +48,8 @@
 #          scopes `api` and `write_repository`: one glab command in
 #          docs/ci-gitlab.md makes and stores it; CI_JOB_TOKEN reaches no issue) and
 #          no AI key. A doc fix goes in one comment on the merge request,
-#          never on its branch.
+#          never on its branch. The gates' summary comment too: what they
+#          found the change adds, which the developer's review round asks.
 #
 # Both variables are masked, and NOT protected: GitLab gives a protected
 # variable only to protected branches, never to a merge request's. Anyone who
@@ -363,7 +364,7 @@ workline:apply:
   extends: .workline
   stage: deploy
   environment: *environment
-  needs: [workline:propose]
+  needs: [workline:propose, workline:gates]   # workline:gates's gates.json, shown below
   interruptible: false
   resource_group: workline-review-$CI_MERGE_REQUEST_IID   # one review at a time, with workline:propose
   rules:                            # also when the propose job failed: a blocked merge request still gets the reviewer's comment
@@ -374,6 +375,9 @@ workline:apply:
     - export GITLAB_TOKEN=$WORKLINE_GITLAB_TOKEN
     - *bot
     - git remote set-url origin "https://oauth2:${WORKLINE_GITLAB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
+    # The gates' summary comment, what they found the change adds: the
+    # developer's review round reads it.
+    - '[ ! -s gates.json ] || workline apply --gates gates.json --from-merge-request "$CI_MERGE_REQUEST_IID" --head "${CI_MERGE_REQUEST_SOURCE_BRANCH_SHA:-$CI_COMMIT_SHA}" --forge gitlab'
     - workline apply --line line.json --summary workline-summary.md --summary workline-summary.html
   after_script: [*summary, *tally]
   artifacts:

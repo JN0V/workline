@@ -1,0 +1,33 @@
+case: developer/local-gate-block-asks-a-round
+about: >
+  With `forge: local`, a gate that blocks the developer's request wakes
+  its review round, as on GitHub: the reconciler runs the request's line
+  on its new head, `gate:lint` blocks it on 2 new errcheck findings, both
+  in the tester's frozen test, and writes the gates' summary comment
+  beside the line's verdict. The next reconcile finds the round due and
+  asks both findings, each at its place: never "nothing due" while the
+  issue's wait names a review, checks and a merge nobody will deliver.
+given:
+  repo: local-fix
+  setup:
+    - "old=$(git rev-parse workline/tester/issue-3) && git checkout -q workline/tester/issue-3 && sed -i '2a rm -f out.tmp\\nrm -f err.tmp' tests/test_mul_by_zero.sh && git commit -qam 'test: clean up after #3' && git checkout -q workline/developer/3 && git rebase -q workline/tester/issue-3 && sed -i \"s/$old/$(git rev-parse workline/tester/issue-3)/\" .git/workline/merge-requests/2.md && git checkout -q main && rm .git/verdict.json"
+  env: {PATH: "$FIXTURES/bin:$PATH"}
+  config:
+    forge: local
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    routing: {events: {issue: [developer], merge-request: ["gate:lint"]}}
+    gates: {lint: {checks: [{id: shlint, run: "shlint {out}/lint.sarif", output: sarif, max: {error: 0}}]}}
+run:
+  sh: >
+    workline route reconcile --ai none &&
+    workline route reconcile --ai none
+expect:
+  exit: 0
+  stderr:
+    - "line-ran !2: its merge-request line ran on"
+    - "1 review round due, run: merge request 2"
+    - "a gate's new finding `tests/test_mul_by_zero.sh:3`: **`errcheck`**, 2 new: `tests/test_mul_by_zero.sh:3`, `tests/test_mul_by_zero.sh:4`"
+    - "state-wakes #3: a review round is due on its pull request #2"
+  stderr-lacks: ["nothing due"]
+  files:
+    .git/workline/merge-requests/2.md: {contains: ["### Gates: 2 new findings", "| `lint` | `shlint` | 2 | 0 |", "<!-- workline:sticky=gates/summary -->"]}

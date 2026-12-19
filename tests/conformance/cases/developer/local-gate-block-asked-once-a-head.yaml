@@ -1,0 +1,42 @@
+case: developer/local-gate-block-asked-once-a-head
+about: >
+  With `forge: local`, `gate:lint` blocks the developer's request on 2
+  new errcheck findings in the tester's frozen test. Its round asks
+  them, the frozen file said: the developer objects to the tester on
+  its Draft, never edits the test. Once asked at a head, no second
+  round is due there, and the issue's wait names the developer, never
+  "its review, its checks, then its merge". A new head the gate still
+  blocks makes one due again.
+given:
+  repo: local-fix
+  setup:
+    - "old=$(git rev-parse workline/tester/issue-3) && git checkout -q workline/tester/issue-3 && sed -i '2a rm -f out.tmp\\nrm -f err.tmp' tests/test_mul_by_zero.sh && git commit -qam 'test: clean up after #3' && git checkout -q workline/developer/3 && git rebase -q workline/tester/issue-3 && sed -i \"s/$old/$(git rev-parse workline/tester/issue-3)/\" .git/workline/merge-requests/2.md && git checkout -q main && rm .git/verdict.json"
+    - "printf '\\n<!-- workline-comment -->\\nThe tests of #3, frozen.\\n\\n<!-- workline:tester-record {\"issue\":3,\"base\":\"main\",\"files\":{\"tests/test_mul_by_zero.sh\":\"%s\",\"tests/test_mul_two_by_three.sh\":\"%s\"}} -->\\n<!-- workline:sticky=tester/tests -->\\n' $(git rev-parse workline/tester/issue-3:tests/test_mul_by_zero.sh) $(git rev-parse workline/tester/issue-3:tests/test_mul_two_by_three.sh) >> .git/workline/merge-requests/1.md"
+  env: {PATH: "$FIXTURES/bin:$PATH"}
+  config:
+    forge: local
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    routing: {events: {issue: [developer], merge-request: ["gate:lint"]}}
+    gates: {lint: {checks: [{id: shlint, run: "shlint {out}/lint.sarif", output: sarif, max: {error: 0}}]}}
+run:
+  sh: >
+    workline route reconcile --ai none &&
+    workline route reconcile --ai "fake:$FIXTURES/agents/developer-objects.yaml" &&
+    grep -c 'tests/test_mul_by_zero.sh:4`. Exit status of `rm` is not checked. It lies in a frozen test, read-only to you: object to that test' .git/workline/runs/*-developer/in/task.md &&
+    echo '== the same head' >&2 &&
+    workline route reconcile --ai none --input reconcile=list &&
+    { workline route reconcile --ai none --input reconcile=list --json | grep -c '"reviews"' || true; } &&
+    git checkout -q workline/developer/3 && printf 'rm -f x.tmp\n' > tests/test_extra.sh && git add tests/test_extra.sh && git commit -qm 'fix: clean x too' && git checkout -q main &&
+    workline route reconcile --ai none &&
+    echo '== a new head' >&2 &&
+    { workline route reconcile --ai none --input reconcile=list --json | grep -c '"reviews"' || true; }
+expect:
+  exit: 0
+  stdout: ["1\n0\n1\n"]
+  stderr:
+    - "objected merge request 2: its objection to the frozen tests is on the tester's Draft !1"
+    - "== the same head\npass — reconcile: 0 issues due:"
+    - "  state-waits #3: its claim, workline:developing, waits on the developer: the line's verdict blocks its pull request #2 at its head"
+  files:
+    .git/workline/merge-requests/1.md: {contains: ["**The developer** objects to the tester's tests of #3", "_On `tests/test_mul_by_zero.sh:4`_"]}
+    .git/workline/merge-requests/2.md: {contains: ["### Gates: 3 new findings"]}

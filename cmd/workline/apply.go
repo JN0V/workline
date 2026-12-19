@@ -535,9 +535,7 @@ func nothingToApply(noted []verdict.Finding, summaryFiles []string, asJSON bool)
 
 // showGates shows on the merge request what its gates found the change
 // adds, from the result a run of the gates alone printed in its own CI
-// run: data that run's code could have written, capped and defused. The
-// summary comment lists as many rules as the reviewer's `findings-weigh-at`
-// lets it list findings (docs/adr/0049-the-inspector-judges-the-new-findings-of-the-projects-tools.md).
+// run: data that run's code could have written, capped and defused.
 func showGates(from runner.FromMergeRequest, file string) ([]verdict.Finding, error) {
 	data, err := os.ReadFile(file)
 	if err != nil {
@@ -547,7 +545,16 @@ func showGates(from runner.FromMergeRequest, file string) ([]verdict.Finding, er
 	if err := json.Unmarshal(data, &r); err != nil {
 		return nil, fmt.Errorf("--gates %s: %v", file, err)
 	}
-	g := wlreport.Gates(&r, from.Head)
+	return gatesShown(from, &r), nil
+}
+
+// gatesShown shows on the merge request what the gates of r, a run of
+// its line, found the change adds: from a CI job's result, or from the
+// reconciler's run on a forge kept in this clone (states.ShowGates). The
+// summary comment lists as many rules as the reviewer's `findings-weigh-at`
+// lets it list findings (docs/adr/0049-the-inspector-judges-the-new-findings-of-the-projects-tools.md).
+func gatesShown(from runner.FromMergeRequest, r *states.Result) []verdict.Finding {
+	g := wlreport.Gates(r, from.Head)
 	entries := 10 // the reviewer's default
 	if cfg, err := role.LoadProjectConfig(from.Repo); err == nil {
 		// A whole number from 1, however it was read: YAML's int, JSON's
@@ -568,7 +575,7 @@ func showGates(from runner.FromMergeRequest, file string) ([]verdict.Finding, er
 		}
 	}
 	return landing.ShowGates(from, landing.GatesToShow{Notes: g.Notes, Title: g.Title(), Summary: g.Summary(),
-		Comment: func(url string) string { return g.Comment(url, entries) }, Worth: g.Worth(), New: g.New}), nil
+		Comment: func(url string) string { return g.Comment(url, entries) }, Worth: g.Worth(), New: g.New})
 }
 
 // fromMergeRequest is what `apply --from-merge-request` takes from this

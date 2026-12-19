@@ -1619,6 +1619,27 @@ func TestForkIsFollowedWithNoVerdict(t *testing.T) {
 // The documentalist's findings on a pull request reach the applying job,
 // though the line proposed nothing, and that job may write the check
 // holding them (#412): code scanning no longer gets them.
+// GitLab's applying job shows the gates' result, workline:gates's, in their
+// summary comment: the developer's review round reads it, as on GitHub
+// (#3175).
+func TestGitLabApplyShowsTheGates(t *testing.T) {
+	data, err := os.ReadFile("../../defaults/ci/gitlab/workline.gitlab-ci.yml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var top map[string]any
+	if err := yaml.Unmarshal(data, &top); err != nil {
+		t.Fatal(err)
+	}
+	job, _ := top["workline:apply"].(map[string]any)
+	if needs := fmt.Sprint(job["needs"]); !strings.Contains(needs, "workline:gates") {
+		t.Errorf("workline:apply needs %s: workline:gates's gates.json never reaches it", needs)
+	}
+	if script := fmt.Sprint(job["script"]); !strings.Contains(script, "workline apply --gates gates.json --from-merge-request") {
+		t.Errorf("workline:apply shows no gates' summary comment: %s", script)
+	}
+}
+
 func TestGitHubFindingsReachTheApplyingJob(t *testing.T) {
 	type workflow struct {
 		Jobs map[string]struct {

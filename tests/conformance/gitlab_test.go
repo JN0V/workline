@@ -144,6 +144,9 @@ var (
 	userPath       = regexp.MustCompile(`^/api/v4/users/(\d+)$`) // outside the project's path
 )
 
+// issueLabelEvents is an issue's labels set and taken off.
+var issueLabelEvents = regexp.MustCompile(`^/issues/(\d+)/resource_label_events$`)
+
 const defaultTokenUser = "workline-bot"
 
 func (m *gitlabMock) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -676,6 +679,19 @@ func (m *gitlabMock) serve(s *gitlabState, method, p string, q, form url.Values)
 				}
 			}
 			out = append(out, e)
+		}
+		return out, 200
+	case issueLabelEvents.MatchString(p):
+		// Its labels set and taken off, with who, as a merge request's.
+		id, _ := strconv.Atoi(issueLabelEvents.FindStringSubmatch(p)[1])
+		it := issue(id)
+		if it == nil {
+			return notFound, 404
+		}
+		out := []map[string]any{}
+		for _, e := range it.LabelEvents {
+			out = append(out, map[string]any{"action": map[bool]string{true: "add", false: "remove"}[e.Added], "created_at": e.Created,
+				"label": map[string]any{"name": e.Label}, "user": map[string]any{"username": e.Author}})
 		}
 		return out, 200
 	case commit.MatchString(p):
