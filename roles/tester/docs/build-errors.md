@@ -35,10 +35,8 @@ ecosystem.
 
 - **The file, from the repository's root**: an absolute path or a
   `file://` URI under the folder the tests ran in is read from there,
-  as Gradle prints Kotlin's and javac's errors
-  ([#1177](https://github.com/JN0V/workline/issues/1177)). On Windows
-  too: `file:///C:/…` and `C:\…` alike, the case not counted
-  ([#1183](https://github.com/JN0V/workline/issues/1183)).
+  as Gradle prints Kotlin's and javac's errors. On Windows too:
+  `file:///C:/…` and `C:\…` alike, the case not counted.
 - **A wrong pattern** blocks before any run (`setting-invalid`).
 - **Not what is shown**: a broken build's lines, on the Draft and to
   the judge, are those the run said that the base's run did not,

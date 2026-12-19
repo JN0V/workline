@@ -83,10 +83,8 @@ Masked before it is cut. Each such line is said on the Draft, per test
 every red test: past 30,000 characters of failures, each further test
 by its first line alone, then what the run said, as above. It is asked
 whether each fails on its own assertion on what its scenario says, not
-on its setup (a download refused, a variable unset, a dead link)
-([#2482](https://github.com/JN0V/workline/issues/2482)); no word list
-decides it for the judge, one call a Draft
-([ADR-0078 §2](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only)); with no agent,
+on its setup (a download refused, a variable unset, a dead link); no
+word list decides it for the judge, one call a Draft; with no agent,
 the red stands, its lines said:
 
 | The judge | The proof |
