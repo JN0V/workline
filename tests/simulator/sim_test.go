@@ -142,10 +142,11 @@ var traces = func() []trace {
 		trace{name: "trial-34-needs-person", file: "trial-34", end: "done", by: one("product-owner", needsPerson), who: person{late: 2}},
 		// #2781: the person answers the product owner's question, and it
 		// asks the same again (seed 1045): posted as the next round since
-		// #3160, never an issue left with no status. From #19 as it was
-		// opened: as the trial left it, blocked, it is read again only in
-		// a week, past the run's end.
-		trace{name: "trial-19-asks-twice", file: "trial-19", fresh: true, end: "done", by: map[string][]outcome{"product-owner": {malformed, waiting, waiting}}, who: person{late: 2}},
+		// #3160, never an issue left with no status. A seeded wait judges
+		// its question a repeat (#3181): the repeat is asks-again's. From
+		// #19 as it was opened: as the trial left it, blocked, it is read
+		// again only in a week, past the run's end.
+		trace{name: "trial-19-asks-twice", file: "trial-19", fresh: true, end: "done", by: map[string][]outcome{"product-owner": {malformed, waiting, asksAgain}}, who: person{late: 2}},
 		// #1061: the developer's new test file beside its Scope, alone,
 		// as the trial's round wrote it: beside the Scope, no ask.
 		trace{name: "trial-35-test-beside", file: "trial-35", fresh: true, end: "done", by: one("developer", testBeside)},

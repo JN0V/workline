@@ -58,6 +58,12 @@ const (
 	// a person's answer it read, where progress writes it into the
 	// Scope first (#1331, #2767).
 	ignoresAnswer outcome = "ignores-answer"
+	// asksAgain: the product owner's question asked again, the one its
+	// task shows asked before (its needs-person's, else its wait's): a
+	// repeat its prompt says not to ask, which the engine posts as the
+	// next round (#2781, #3153). No seed draws it (scriptOf): only a
+	// named run asks for it.
+	asksAgain outcome = "asks-again"
 )
 
 func (o outcome) machine() bool {
@@ -297,8 +303,18 @@ func (a *simAgent) answerOf(kind outcome, role string, task []byte) (outcome, st
 		return kind, "- ready: {issue: [not, a, number\n"
 	case kind == waiting && role == "tester" || kind == refused:
 		return refused, ask
+	case role == "product-owner" && (kind == waiting && strings.Contains(string(task), askQuestion) ||
+		kind == needsPerson && strings.Contains(string(task), personQuestion)):
+		// Its question asked before, answered or not, the agent judges a
+		// repeat as its prompt says: it asks it no more and goes on with
+		// what it has, its progress (#3181).
+		return progress, a.progressOf(role, task)
 	case kind == waiting:
 		return kind, ask
+	case kind == asksAgain && role == "product-owner" && strings.Contains(string(task), personQuestion):
+		return needsPerson, personAsk
+	case kind == asksAgain && role == "product-owner":
+		return waiting, ask
 	case kind == ignoresAnswer && role == "product-owner":
 		return kind, productOwnerOf(task)
 	case kind == hunk && role == "tester":
@@ -397,14 +413,24 @@ func (a *simAgent) answerOf(kind outcome, role string, task []byte) (outcome, st
 		// applied, the file listed (ADR-0065, change 2); no one asked.
 		return kind, a.progressOf(role, task) + patch(outside(a.codeHeader(task)), "#pragma once\n// what the fix needs here\n")
 	case kind == needsPerson && role == "product-owner":
-		return kind, "- ask: {issue: ISSUE, questions: \"Which of the two screens shows it?\", why: \"only the reporter saw it\"}\n"
+		return kind, personAsk
 	}
 	return progress, a.progressOf(role, task)
 }
 
 // ask is a question to a person: the product owner's wait. The tester
 // may not ask: its ask is refused, a machine error (refused).
-const ask = "- ask: {issue: ISSUE, questions: \"Which one is meant?\", why: \"two readings\"}\n"
+const ask = "- ask: {issue: ISSUE, questions: \"" + askQuestion + "\", why: \"two readings\"}\n"
+
+// askQuestion is the question ask asks.
+const askQuestion = "Which one is meant?"
+
+// personAsk is the product owner's needs-person: a question only its
+// reporter can answer.
+const personAsk = "- ask: {issue: ISSUE, questions: \"" + personQuestion + "\", why: \"only the reporter saw it\"}\n"
+
+// personQuestion is the question personAsk asks.
+const personQuestion = "Which of the two screens shows it?"
 
 // fix is the developer's code: what the tester's tests call.
 const fix = "\nnamespace DomoticsCore {\ninline bool fixed_ISSUE() { return true; }\n}  // namespace DomoticsCore\n"
