@@ -251,8 +251,10 @@ drive)
       while IFS=$'\t' read -r n text; do
         [ -n "$text" ] || continue
         awk -F'\t' -v n="$n" '$2 == n { f = 1 } END { exit !f }' "$log/answered.tsv" 2>/dev/null && continue
-        "$wl" issues --repo "$repo" 2>/dev/null | grep -qE "^#$n +open " || continue
-        "$wl" issues show "$n" --repo "$repo" 2>/dev/null | grep -qF '<!-- workline:product-owner/ask' || continue
+        # grep reads to the end, never -q: under pipefail, the engine
+        # writing on after a match into a closed pipe fails the check.
+        "$wl" issues --repo "$repo" 2>/dev/null | grep -E "^#$n +open " >/dev/null || continue
+        "$wl" issues show "$n" --repo "$repo" 2>/dev/null | grep -F '<!-- workline:product-owner/ask' >/dev/null || continue
         said="$text"$'\n\n'"(Its reporter's answer as the recorded history holds it, given by Round L's drive, not by a person.)"
         if step "$wl" issues comment "$n" --body "$said" --repo "$repo" >/dev/null 2>"$log/$at-answer-$n.err"; then
           rm -f "$log/$at-answer-$n.err"

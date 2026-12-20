@@ -445,8 +445,10 @@ func TestRoundDriveAcceptsAtMerge(t *testing.T) {
 // answeredRound is a prepared round folder with one copy, cpp, its
 // round.yaml as prepare writes it (yaml.v3): #168 holds its reporter's
 // recorded answer, #170 too but closed, #189 none. Its engine is a fake
-// that lists them, shows an issue as <copy>/show-<n> holds it, and keeps
-// each comment's text in <copy>/comments, a line each.
+// that lists them, then, a moment later, as the engine does in a write
+// of its own, the merge requests; shows an issue as <copy>/show-<n>
+// holds it, a later comment written after; and keeps each comment's text
+// in <copy>/comments, a line each.
 func answeredRound(t *testing.T, answer string) (dir string) {
 	t.Helper()
 	dir = t.TempDir()
@@ -482,13 +484,14 @@ func answeredRound(t *testing.T, answer string) (dir string) {
 		t.Fatal(err)
 	}
 	list := "#168  open    It breaks  [bug, workline:to-refine]\n#170  closed  Closed  [bug]\n#189  open    It breaks too  [bug, workline:to-refine]\n"
+	requests := "!5  open  fix: it breaks  [workline:developing]  (workline/developer/168 into main)\n!6  open  fix: it breaks too  (workline/developer/189 into main)\n"
 	fake := `#!/usr/bin/env bash
 for a; do [ "$prev" = --repo ] && copy=$(dirname "$a"); prev=$a; done
 case "$1 $2" in
   "route reconcile"|"follow --repo") echo '{}' ;;
-  "issues show") cat "$copy/show-$3" 2>/dev/null || echo "It breaks — open" ;;
+  "issues show") cat "$copy/show-$3" 2>/dev/null || echo "It breaks — open"; sleep 0.2; printf '%s\n' '' '---' '' 'A later comment.' ;;
   "issues comment") [ "$4" = --body ] || exit 64; printf '#%s %s\n' "$3" "$5" | tr '\n' ' ' >> "$copy/comments"; echo >> "$copy/comments"; echo "#$3 commented" ;;
-  "issues --repo") printf '%s' '` + list + `' ;;
+  "issues --repo") printf '%s' '` + list + `'; sleep 0.2; printf '%s' '` + requests + `' ;;
   *) exit 64 ;;
 esac
 `
@@ -506,7 +509,9 @@ const askedShow = "It breaks — open  [bug, workline:to-refine]\n\nIt breaks.\n
 	"Which fix do you want: re-implement the CPU load, or remove it?\n\n<!-- workline:product-owner/ask -->\n"
 
 // TestRoundDriveAnswersAsRecorded: Given a bug whose recorded history
-// holds its reporter's answer, When the drive passes before its product
+// holds its reporter's answer, its engine writing the list and the issue
+// in more than one write, merge requests after the issues as the real
+// one does (the drive runs under pipefail), When the drive passes before its product
 // owner asked, Then it posts nothing; When the question is open, Then
 // the drive posts the answer once, as round.yaml holds it, said on the
 // issue to be the drive's, kept in the copy's log; never on a closed
