@@ -147,7 +147,7 @@ func SpecHold(is forge.Issue, comments []string) (rule, why string) {
 	case r.Stopped:
 		return "spec-rounds-spent", fmt.Sprintf("the reviewer's findings still open after %d rounds: a person's to decide, as the reviewer's comment on it asks (%s, or %s by hand)", r.Round, LabelAccepted, LabelReady)
 	case r.Body != BodyDigest(is.Body):
-		return "spec-not-reviewed", "its spec changed since the reviewer read it: ready once it reads it again and no important finding is open"
+		return "spec-not-reviewed", "its spec changed since the reviewer read it: held until it reads it again with no important finding open, or a person accepts it (" + LabelAccepted + ")"
 	case r.Open > 0 && r.Testers():
 		// Its findings lie in the tester's Verification alone (ADR-0066):
 		// the tester answers them as it writes its tests, in needs-tests.
