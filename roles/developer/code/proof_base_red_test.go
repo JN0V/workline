@@ -213,7 +213,7 @@ func TestRoundSortsItsOwnRedFromTheBases(t *testing.T) {
 }
 
 // Base not run
-// Given the base cannot be tested (no time left),
+// Given the base cannot be tested (its run stopped),
 // When the proof ends,
 // Then it says the reds are unsorted, and does not call them the change's.
 func TestBaseNotRunLeavesTheRedsUnsorted(t *testing.T) {
