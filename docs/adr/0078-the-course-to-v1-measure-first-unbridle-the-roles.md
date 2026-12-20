@@ -1233,9 +1233,13 @@ the next round; Round L on `5054f7c4c` keeps its score:
   never a yes on a merge.
 - **Waits planned before the round**: the chains allowed to end on a
   person's wait are listed per issue, from the recorded history, in
-  `copies.yaml`, written into `round.yaml` at prepare. A chain that
-  ends on a wait not listed is a miss. The one chain in twelve absorbs
-  a single surprise.
+  `copies.yaml`, written into `round.yaml` at prepare. Each names the
+  kind of wait it allows: its reporter's answer to the product owner's
+  question, a person's yes on its proposal, or on its merge request. A
+  chain that ends on a wait not listed, or on a wait of another kind
+  than listed, is a miss: a plan allows the wait the history holds,
+  never any wait on that issue. The one chain in twelve absorbs a
+  single surprise.
 - **The waits left are the owner's to judge**: the score lists each
   chain not merged, who the line says it waits on, since when, whether
   the issue says it, whether the round planned it. Reading them is the

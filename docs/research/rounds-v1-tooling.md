@@ -161,9 +161,12 @@ scripts/round-l.sh score ~/round-l --judge claude:opus@medium
   commit, the `main` the chains start from, each issue with the replay
   cases that hold it, and the round's plan from `copies.yaml`, written
   before the round:
-  - `waits`: the person's wait its chain may end on, and why, from the
-    recorded history; a chain that ends on a wait not planned is a
-    miss;
+  - `waits`: the person's wait its chain may end on, from the
+    recorded history: its kind, `on` (`answer`, its reporter's answer
+    to the product owner's question; `proposal`, a yes on its proposal;
+    `merge-request`, a yes on its merge request), and `why`. A chain
+    that ends on a wait not planned, or of another kind than planned,
+    is a miss;
   - `answer`: its reporter's answer as the recorded history gives it,
     one line, which the drive posts (below). A plan naming an issue the
     copy does not seed is refused.
@@ -273,8 +276,9 @@ round's folder, then the meaning scorer on the reviewer's findings.
     and record) while the issue is in refine, read first; its proposal
     at `workline:proposed`; or its merge request, not labelled
     `workline:accepted` since, that `follow` last said
-    `waits-for-a-yes`. One `round.yaml` planned is counted apart; one
-    it did not is a miss (the bar: 0);
+    `waits-for-a-yes`. One `round.yaml` planned, of that kind, is
+    counted apart; one it did not, or of another kind, is a miss (the
+    bar: 0);
   - a silent stall: a chain not merged, no person's wait said on the
     issue, whatever reconcile says (the bar: 0);
   - a block after a person's answer: a chain the drive answered, not
