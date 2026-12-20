@@ -1,0 +1,47 @@
+case: routing/red-draft-person-said-on-the-issue
+about: >
+  The developer's Draft #5, its last proof red, with no project check to
+  wake a round, waits on a person (#3176). The line said it in its log
+  alone: the issue's state comment, where that person looks, still said
+  the line last woke the developer (#3186). Now that comment says the
+  claim waits on a person, who marks it ready, comments, or takes the
+  claim off; no one is mentioned, the pull request's opening was the
+  call; the line run again with nothing changed writes nothing new.
+given:
+  repo: tested-draft
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git checkout -q -b workline/developer/4 && git push -q origin main workline/developer/4 && git checkout -q main"
+  config:
+    routing: {events: {issue: [developer]}}
+  forge:
+    issues:
+      - id: 4
+        title: "Divide two numbers"
+        labels: ["workline:developing"]
+        body: "## Need\n\nI want to divide.\n"
+        comments:
+          - "**workline's line** last woke the developer on this issue, in its state ready (1 state step so far). Edited by the engine, not by hand.\n\n<!-- workline:line-record {\"state\":\"ready\",\"body\":\"0d3401a95172\",\"hops\":1,\"v\":1} -->\n<!-- workline:sticky=line/state -->"
+    merge-requests:
+      - id: 5
+        branch: workline/developer/4
+        title: "Divide two numbers"
+        body: "Closes #4"
+        draft: true
+        comments:
+          - {author: workline-bot, body: "**The developer**'s record.\n\n<!-- workline:developer-act {\"act\":\"code\",\"wrote-mark\":\"0b706ab72786\",\"issue\":4,\"body\":\"0d3401a95172\",\"code\":[\"lib.sh\"],\"proof\":{\"result\":\"red\",\"passed\":2,\"red\":[\"test_div_by_zero\"]},\"round\":1,\"review-runs\":1} -->\n<!-- workline:sticky=developer/code -->"}
+run: {route: reconcile, open-merge-request: true, ai: none, forge: gitlab, then: again}
+expect:
+  status: pass
+  agent-calls: 0
+  findings:
+    - {rule: state-waits, level: info, where: "#4", message: "a Draft: its last proof is not green (1 test red: test_div_by_zero), and no project check runs to wake a round: a person marks it ready, comments, or takes the claim off"}
+  no-findings: [{rule: review-round-due}, {rule: state-unwritten}]
+  forge:
+    issues:
+      - id: 4
+        labels: ["workline:developing"]
+        comments: 1
+        comment-contains: ["**workline's line** waits on the developer's claim on this issue", "waits on its pull request #5, a Draft: its last proof is not green (1 test red: test_div_by_zero), and no project check runs to wake a round: a person marks it ready, comments, or takes the claim off", "\"claim\":\"said:"]
+        comment-lacks: ["last woke the developer", "@"]
+    merge-requests:
+      - {id: 5, draft: true, comments: 1}

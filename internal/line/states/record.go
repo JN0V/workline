@@ -225,8 +225,9 @@ type StateWrite struct {
 	Stale   string `json:"stale,omitempty"`
 	Kept    string `json:"kept,omitempty"`
 	Seen    string `json:"seen,omitempty"`
-	// Claim: what a claim with no pull request waits on (claimwait.go),
-	// said in the state comment, its record as it was.
+	// Claim: what a claim with no pull request, or its Draft a person
+	// holds, waits on (claimwait.go), said in the state comment, its
+	// record as it was.
 	Claim string `json:"claim,omitempty"`
 	// Own: the runs the step itself added to Record.Spent, by role: the
 	// rest of each list is what the record had when the step read it.
@@ -646,7 +647,7 @@ func writeState(f forge.Forge, cfg *routing.Config, repo string, w StateWrite, r
 	case w.Claim != "":
 		data, _ := json.Marshal(w.Record)
 		body = record.Said("workline's line", "waits on the developer's claim on this issue", w.Claim,
-			"the developer's pull request; else, at the time said, the line acts on the claim") +
+			"what the Why says: the developer's pull request, or a person's act on its Draft; else, at a time said, the line acts on the claim") +
 			"\n\n<!-- workline:" + recordMark + string(data) + " -->"
 	case w.Repro != "":
 		var err error

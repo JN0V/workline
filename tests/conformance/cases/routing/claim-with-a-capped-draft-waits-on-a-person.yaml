@@ -3,7 +3,7 @@ about: >
   A claimed issue whose developer's Draft holds a cap reached in its
   record (#1271): no round makes it ready, the developer's checks green
   or not. Its wait names a person, and why: the record's cap. Nothing
-  runs, nothing is written.
+  runs; the issue's state comment says that wait (#3186).
 given:
   repo: tested-draft
   setup:
@@ -34,6 +34,6 @@ expect:
   no-findings: [{rule: state-wakes}, {rule: review-round-due}]
   forge:
     issues:
-      - {id: 4, labels: ["workline:developing"], comments: 0}
+      - {id: 4, labels: ["workline:developing"], comments: 1, comment-contains: ["a Draft: its record holds a cap reached (ai-max-turns): a person marks it ready"]}
     merge-requests:
       - {id: 5, draft: true, comments: 2}
