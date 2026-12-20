@@ -1091,6 +1091,7 @@ From [the review's
 | 12-16 | Reviewer and product owner lots, 3 runs after each. The "after" measure |
 | 12-17 | Candidate day: `1.0.0-rc.1`, 3,000 seeds, Round L, Round G, 6 held-out runs |
 | 12-18 | The V1 decision, at the earliest |
+| 12-20 | Round L on `f1b5f2857`: 11 of 12 chains reviewed and green, 3,000 seeds green. `1.0.0-rc.3` |
 
 - **The earliest V1 decision is Friday 12-18**, every role passing its
   first measure. **Likely 12-19 to 12-21**: the tester scored 5.32 on
