@@ -44,6 +44,12 @@ type copyDef struct {
 	Config     map[string]any `yaml:"config"` // set over the project's .workline/config.yaml
 	Issues     []int          `yaml:"issues"` // drawn from the replay cases holding them
 	IssueFiles []string       `yaml:"issue-files"`
+	// Waits: the issues allowed to end on a person's wait, each why, planned
+	// from the recorded history before the round. Answers: the reporter's
+	// answer the recorded history holds, one line, which the drive gives
+	// when the product owner asks (scripts/round-l.sh).
+	Waits   map[int]string `yaml:"waits"`
+	Answers map[int]string `yaml:"answers"`
 }
 
 // Round is round.yaml: what was prepared, for the scorer.
@@ -73,6 +79,8 @@ type Seeded struct {
 	Title  string   `yaml:"title"`
 	Cases  []string `yaml:"cases,omitempty"`  // the replay cases holding it: its recorded judgements
 	Source string   `yaml:"source,omitempty"` // an issue file's: the real item it was written from
+	Waits  string   `yaml:"waits,omitempty"`  // the person's wait it may end on, planned: copies.yaml's waits
+	Answer string   `yaml:"answer,omitempty"` // its reporter's recorded answer, the drive's to give
 }
 
 func main() {
@@ -249,7 +257,8 @@ func prepareCopy(dir, wl, base string, c copyDef, replay, held map[string][]case
 		if err := renumber(repo, id, is.ID); err != nil {
 			return rc, err
 		}
-		rc.Issues = append(rc.Issues, Seeded{ID: is.ID, Kind: is.Kind, Title: is.Title, Cases: is.Cases, Source: is.Source})
+		rc.Issues = append(rc.Issues, Seeded{ID: is.ID, Kind: is.Kind, Title: is.Title, Cases: is.Cases, Source: is.Source,
+			Waits: c.Waits[is.ID], Answer: c.Answers[is.ID]})
 	}
 	// The doctor twice: its report read, then written for the person.
 	report, err := exec.Command(wl, "doctor", "--repo", repo, "--json").Output()
@@ -342,6 +351,18 @@ func seedsOf(c copyDef, base string, replay, held map[string][]caseIssue) ([]cas
 			is.Cases = append(is.Cases, x.Case)
 		}
 		issues[i] = is
+	}
+	// A planned wait or an answer names an issue the copy seeds; an answer
+	// is one line, as the drive reads it from round.yaml.
+	for what, m := range map[string]map[int]string{"waits": c.Waits, "answers": c.Answers} {
+		for id, text := range m {
+			if !slices.ContainsFunc(issues, func(is caseIssue) bool { return is.ID == id }) {
+				return nil, fmt.Errorf("%s names #%d, which the copy does not seed", what, id)
+			}
+			if strings.TrimSpace(text) == "" || what == "answers" && strings.Contains(text, "\n") {
+				return nil, fmt.Errorf("%s of #%d: one line of text is needed", what, id)
+			}
+		}
 	}
 	return issues, nil
 }

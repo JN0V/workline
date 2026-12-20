@@ -151,7 +151,14 @@ scripts/round-l.sh score ~/round-l --judge claude:opus@medium
     ends there. `--idle 0` says nothing.
 - **round.yaml** records the engine, its commit, and each copy: its
   commit, the `main` the chains start from, each issue with the replay
-  cases that hold it.
+  cases that hold it, and the round's plan from `copies.yaml`, written
+  before the round:
+  - `waits`: the person's wait its chain may end on, and why, from the
+    recorded history; a chain that ends on a wait not planned is a
+    miss;
+  - `answer`: its reporter's answer as the recorded history gives it,
+    one line, which the drive posts (below). A plan naming an issue the
+    copy does not seed is refused.
 
 ### The copies
 
