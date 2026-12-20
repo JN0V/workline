@@ -86,7 +86,10 @@ scripts/round-l.sh score ~/round-l --judge claude:opus@medium
   - the project's own `.workline/config.yaml` at that commit, the
     copy's `config` over it, both over `autonomy: normal`: a copy that
     sets no level of its own has a product owner that readies a bug
-    with no person's yes; one that sets it keeps it. Set over all:
+    with no person's yes; one that sets it keeps it. Each key is set
+    on the project's file as read: its other values keep their style
+    and comments, so a test of the copy that reads a line of its config
+    passes on the round's base as at the copy's commit. Set over all:
     - `forge: local` and `merge: {autonomy: normal}`, so a bug merges
       by policy ([the line with no forge](../local-line.md));
     - the product owner's `acts.ask.wait: 30m`, so a bug's question

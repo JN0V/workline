@@ -146,6 +146,52 @@ func TestLineConfigAskWait(t *testing.T) {
 	}
 }
 
+// TestLineConfigKeepsOwnLines: Given a copy whose config holds a
+// flow-style line and a comment, When prepare writes the round's
+// settings into it, Then both are still there as written, and the
+// round's settings are set: the go copy's own test reads its nightly
+// line with a regexp.
+func TestLineConfigKeepsOwnLines(t *testing.T) {
+	repo := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(repo, ".workline"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	own := "routing:\n  # The nightly at the time its cron had.\n  timed:\n    reconcile: {gap: 15}\n    nightly: {at: \"17 2 * * *\"}\n"
+	if err := os.WriteFile(filepath.Join(repo, ".workline", "config.yaml"), []byte(own), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := lineConfig(repo, t.TempDir(), nil); err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(filepath.Join(repo, ".workline", "config.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(data), own) {
+		t.Errorf("the project's own lines are not kept as written:\n%s", data)
+	}
+	var cfg struct {
+		Forge string `yaml:"forge"`
+		Roles struct {
+			ProductOwner struct {
+				Settings struct {
+					Acts struct {
+						Ask struct {
+							Wait string `yaml:"wait"`
+						} `yaml:"ask"`
+					} `yaml:"acts"`
+				} `yaml:"settings"`
+			} `yaml:"product-owner"`
+		} `yaml:"roles"`
+	}
+	if err := yaml.Unmarshal(data, &cfg); err != nil {
+		t.Fatal(err)
+	}
+	if cfg.Forge != "local" || cfg.Roles.ProductOwner.Settings.Acts.Ask.Wait != askWait {
+		t.Errorf("the round's settings are not set:\n%s", data)
+	}
+}
+
 // TestLineConfigAutonomy: Given a copy whose config sets no autonomy,
 // When prepare writes its line, Then its product owner readies an issue,
 // a bug too, with no person's yes; Given a copy whose config sets its

@@ -356,49 +356,90 @@ const askWait = "30m"
 // policy at `normal`, the product owner's questions and drafts waiting
 // askWait, the copy's own settings over it, {copy} its folder. A copy
 // that sets no autonomy of its own gets `normal`: its product owner
-// readies a bug with no person's yes.
+// readies a bug with no person's yes. The keys are set on the project's
+// YAML as read: its other lines are kept as written, its comments too.
 func lineConfig(repo, dir string, set map[string]any) error {
 	file := filepath.Join(repo, ".workline", "config.yaml")
-	own := map[string]any{}
+	var doc yaml.Node
 	if data, err := os.ReadFile(file); err == nil {
-		if err := yaml.Unmarshal(data, &own); err != nil {
+		if err := yaml.Unmarshal(data, &doc); err != nil {
 			return fmt.Errorf("%s: %v", file, err)
 		}
 	}
-	cfg := overlay(overlay(map[string]any{"autonomy": "normal"}, own), set)
-	cfg = overlay(cfg, map[string]any{
+	if doc.Kind == 0 {
+		doc = yaml.Node{Kind: yaml.DocumentNode, Content: []*yaml.Node{{Kind: yaml.MappingNode, Tag: "!!map"}}}
+	}
+	cfg := doc.Content[0]
+	if cfg.Kind != yaml.MappingNode {
+		return fmt.Errorf("%s: not a mapping", file)
+	}
+	var under map[string]any
+	if valueOf(cfg, "autonomy") == nil {
+		under = map[string]any{"autonomy": "normal"}
+	}
+	for _, over := range []map[string]any{under, set, {
 		"forge": "local",
 		"merge": map[string]any{"autonomy": "normal"},
 		"roles": map[string]any{"product-owner": map[string]any{"settings": map[string]any{
 			"acts": map[string]any{"ask": map[string]any{"wait": askWait}},
 		}}},
-	})
-	data, err := yaml.Marshal(cfg)
-	if err != nil {
+	}} {
+		if err := overlay(cfg, over); err != nil {
+			return err
+		}
+	}
+	var out bytes.Buffer
+	enc := yaml.NewEncoder(&out)
+	enc.SetIndent(2)
+	if err := enc.Encode(&doc); err != nil {
+		return err
+	}
+	if err := enc.Close(); err != nil {
 		return err
 	}
 	if err := os.MkdirAll(filepath.Dir(file), 0o755); err != nil {
 		return err
 	}
-	return os.WriteFile(file, []byte(strings.ReplaceAll(string(data), "{copy}", dir)), 0o644)
+	return os.WriteFile(file, []byte(strings.ReplaceAll(out.String(), "{copy}", dir)), 0o644)
 }
 
-// overlay sets over's keys on base, maps merged key by key.
-func overlay(base, over map[string]any) map[string]any {
-	out := map[string]any{}
-	for k, v := range base {
-		out[k] = v
+// overlay sets over's keys on the mapping m, maps merged key by key,
+// each node it does not set kept as written.
+func overlay(m *yaml.Node, over map[string]any) error {
+	keys := make([]string, 0, len(over))
+	for k := range over {
+		keys = append(keys, k)
 	}
-	for k, v := range over {
-		b, ok1 := out[k].(map[string]any)
-		o, ok2 := v.(map[string]any)
-		if ok1 && ok2 {
-			out[k] = overlay(b, o)
-		} else {
-			out[k] = v
+	sort.Strings(keys)
+	for _, k := range keys {
+		at := valueOf(m, k)
+		if sub, ok := over[k].(map[string]any); ok && at != nil && at.Kind == yaml.MappingNode {
+			if err := overlay(at, sub); err != nil {
+				return err
+			}
+			continue
+		}
+		var v yaml.Node
+		if err := v.Encode(over[k]); err != nil {
+			return err
+		}
+		if at != nil {
+			*at = v
+			continue
+		}
+		m.Content = append(m.Content, &yaml.Node{Kind: yaml.ScalarNode, Tag: "!!str", Value: k}, &v)
+	}
+	return nil
+}
+
+// valueOf is the value of key k in the mapping m, nil when m holds none.
+func valueOf(m *yaml.Node, k string) *yaml.Node {
+	for i := 0; i+1 < len(m.Content); i += 2 {
+		if m.Content[i].Value == k {
+			return m.Content[i+1]
 		}
 	}
-	return out
+	return nil
 }
 
 // renumber gives the issue the local forge opened as from its real
