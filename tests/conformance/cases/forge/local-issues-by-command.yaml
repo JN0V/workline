@@ -18,5 +18,5 @@ expect:
   exit: 0
   stdout: ["#1 opened", "#2 opened", "Total an order — open  [workline:accepted]", "Yes, as proposed."]
   files:
-    .git/workline/issues/1.md: {contains: ["title: Total an order", "## Need\n\nA total.", "workline:accepted", "<!-- workline-comment -->\nYes, as proposed."], lacks: "workline:to-refine"}
+    .git/workline/issues/1.md: {contains: ["title: Total an order", "## Need\n\nA total.", "labels: ['workline:accepted']", "<!-- workline-comment -->\nYes, as proposed."]}
     .git/workline/issues/2.md: {contains: "title: Second"}

@@ -24,7 +24,7 @@ run:
     workline follow --base main --verdict .git/verdict.json &&
     workline route reconcile --ai "cmd:sh $FIXTURES/agents/developer-settles-conflict.sh" &&
     EDIT=note workline route reconcile --ai "cmd:sh $FIXTURES/agents/developer-settles-conflict.sh" &&
-    grep -c 'workline:blocked' .git/workline/issues/3.md &&
+    grep -c '^labels:.*workline:blocked' .git/workline/issues/3.md &&
     git checkout -q workline/developer/3 &&
     printf '[ "$(grep -c "() {" lib.sh)" = 3 ]\n' > tests/test_lib_lists.sh &&
     git commit -qam 'test: count mul() too' &&
@@ -32,7 +32,7 @@ run:
     sed -i 's/workline:blocked/workline:ready/' .git/workline/issues/3.md &&
     EDIT=note workline route reconcile --ai "cmd:sh $FIXTURES/agents/developer-settles-conflict.sh" &&
     grep -o '"result":"no-code"' .git/workline/merge-requests/2.md | wc -l &&
-    { grep -c 'workline:blocked' .git/workline/issues/3.md || true; } &&
+    { grep -c '^labels:.*workline:blocked' .git/workline/issues/3.md || true; } &&
     { EDIT=note workline route reconcile --ai "cmd:sh $FIXTURES/agents/developer-settles-conflict.sh" 2>&1 | grep -c 'round-ran' || true; }
 expect:
   exit: 0

@@ -49,4 +49,4 @@ expect:
   files:
     tests/test_mul_two_by_three.sh: {exists: false}
     .git/workline/merge-requests/1.md: {contains: ["branch: workline/tester/issue-3", "draft: true"]}
-    .git/workline/issues/3.md: {contains: "workline:ready", lacks: "workline:needs-tests"}
+    .git/workline/issues/3.md: {contains: "labels: ['workline:ready']"}

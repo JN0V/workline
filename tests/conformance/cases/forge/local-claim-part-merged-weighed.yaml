@@ -1,0 +1,63 @@
+case: forge/local-claim-part-merged-weighed
+about: >
+  With `forge: local`, the developer's merge request merged as part of
+  the issue, `Part of #3`, a part left for a person: the issue stays
+  open and claimed. Its claim put on through the forge is dated, so
+  past claim-hours, on the body its agent ran on, the product owner
+  weighs what is left, as on a forge that dates labels
+  (routing/claim-part-of-merged-weighed): asked, it judged a person
+  decides, and the line blocks the issue for a person.
+given:
+  repo: tested
+  env: {WORKLINE_CLOCK: "2026-11-05T09:00:00Z"}
+  setup:
+    - "git checkout -qb workline/developer/3 && echo 'mul() { echo $(($1 * $2)); }' >> lib.sh && git commit -qam 'feat: multiply' && git checkout -q main && git merge -q --ff-only workline/developer/3"
+    - |
+      mkdir -p .git/workline/issues .git/workline/merge-requests && cat > .git/workline/issues/3.md <<'IS'
+      ---
+      title: "Multiply"
+      state: open
+      labels: []
+      ---
+
+      ## Need
+
+      I want to multiply.
+
+      <!-- workline-comment -->
+      <!-- workline:line-record {"state":"ready","body":"0","hops":1,"v":1,"weigh":{"key":"claim:2026-11-04T08:00:00Z","asked":"2026-11-05T08:30:00Z","answer":"person","why":"The workflow file left is only the owner's to change."}} -->
+      <!-- workline:sticky=line/state -->
+
+      <!-- workline-comment -->
+      **The developer** takes this issue.
+
+      <!-- workline:developer-act {"act":"code","issue":3,"code":["lib.sh"],"body":"8a828a06be19"} -->
+      <!-- workline:sticky=developer/claim -->
+      IS
+      cat > .git/workline/merge-requests/5.md <<'MR'
+      ---
+      title: "feat: multiply"
+      state: open
+      labels: []
+      branch: workline/developer/3
+      base: main
+      ---
+
+      Part of #3
+
+      ## Left for a person
+
+      - `.github/workflows/ci.yml`: in the issue's Scope, only a person changes it.
+      MR
+  config:
+    forge: local
+    routing: {events: {issue: [developer]}}
+run:
+  sh: >
+    WORKLINE_CLOCK=2026-11-04T08:00:00Z workline issues label 3 --add workline:developing &&
+    workline route reconcile --open-merge-request --ai none
+expect:
+  files:
+    .git/workline/issues/3.md:
+      contains: ["workline:blocked", "its claim, workline:developing put on 2026-11-04, passed claim-hours (24) with its body unchanged", "a person decides"]
+      lacks: "does not say when it began"
