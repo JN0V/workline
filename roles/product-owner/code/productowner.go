@@ -1942,7 +1942,7 @@ func writeFolders(b *strings.Builder, tracked map[string]bool) {
 		list = list[:foldersMax]
 	}
 	slices.Sort(list)
-	fmt.Fprintf(b, "# The repository's folders\n\nAn issue above names no file: name the files or folders its %s touches from these, in `sources` (a folder named is given with its files at the next run); no line is quoted from a folder.\n\n- %s\n%s\n", worktext.Name(worktext.Scope), strings.Join(list, "\n- "), more)
+	fmt.Fprintf(b, "# The repository's folders\n\nAn issue above names no file: name the files or folders its %s touches from these, in `sources` (a folder named is given with its files when the issue is read again); no line is quoted from a folder.\n\n- %s\n%s\n", worktext.Name(worktext.Scope), strings.Join(list, "\n- "), more)
 }
 
 // askOf is what the picker is asked for an issue: its title, its body

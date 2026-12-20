@@ -60,8 +60,9 @@ which is — from the names the issue uses and the code given — propose
 a line quoted from one of them that shows it when the task gives that
 code. Sources the task gives none of are named with no line quoted. When the task gives no code, only the
 repository's folders, name them from those: "no code was given" is
-never a reason to name none. The issue is read again, with that code,
-at the next run.
+never a reason to name none. That code is given when the issue is
+read again: naming it wakes an issue that still lacks a section, never
+one that holds your drafts.
 
 **Refine** every issue you read that is not closed and lacks a section:
 propose `refine`, `ask` or a `close` for it in this run — it is your

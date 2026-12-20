@@ -38,3 +38,11 @@ func TestDraftsWeighSaysItIsTheOne(t *testing.T) {
 		}
 	}
 }
+
+// The system prompt the agent reads at a weigh promises no next run
+// either: named code wakes no issue that holds drafts (#3184).
+func TestInstructionPromisesNoNextRun(t *testing.T) {
+	if text := instruction(t); strings.Contains(text, "next run") {
+		t.Errorf("the prompt promises a next run the line may not give")
+	}
+}
