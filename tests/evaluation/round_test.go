@@ -193,7 +193,7 @@ func readChain(repo, name, main string, id int, kind string) (*chain, error) {
 			slices.ContainsFunc(st.Did, func(d issuerecord.Did) bool { return d.Yes != "" })
 	}
 	for i := len(is.Comments) - 1; i >= 0 && ch.lastWords == ""; i-- {
-		if line := firstLine(strings.TrimSpace(is.Comments[i])); line != "" {
+		if line := firstLine(strings.TrimSpace(is.Comments[i])); line != "" && !strings.Contains(is.Comments[i], "given by Round L's drive, not by a person.)") {
 			ch.lastWords = fmt.Sprintf("%.200s", line)
 		}
 	}
@@ -957,9 +957,11 @@ func TestReadChainWaitsOnAPerson(t *testing.T) {
 // TestReadChainWaitReadOnTheIssue: Given a task whose developer's merge
 // request is a Draft, reconcile saying in its last two runs, after one
 // that said nothing, that it waits on a person to mark it ready, and
-// nothing on the issue saying so, When its chain is read and the round
-// scored, Then it waits on no person as the issue says it: a silent
-// stall, listed with the line's words since the first of those runs.
+// nothing on the issue saying so, its last comment the drive's answer
+// after the line's, When its chain is read and the round scored, Then it
+// waits on no person as the issue says it: a silent stall, listed with
+// the line's words since the first of those runs, its last words the
+// line's, never the drive's.
 func TestReadChainWaitReadOnTheIssue(t *testing.T) {
 	roundOutsideCI(t)
 	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
@@ -1003,9 +1005,18 @@ func TestReadChainWaitReadOnTheIssue(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	if err := local.Comment(forge.Target{Kind: "issue", ID: id}, "Building it.", "<!-- workline:developer -->"); err != nil {
+		t.Fatal(err)
+	}
+	if err := local.Answer(forge.Target{Kind: "issue", ID: id}, "Do it so.\n\n(Its reporter's answer as the recorded history holds it, given by Round L's drive, not by a person.)"); err != nil {
+		t.Fatal(err)
+	}
 	ch, err := readChain(repo, "go", "main", id, "task")
 	if err != nil {
 		t.Fatal(err)
+	}
+	if ch.lastWords != "Building it." {
+		t.Errorf("last words %q, want the line's, not the drive's answer after them", ch.lastWords)
 	}
 	if ch.waits != "" || ch.lineSays != says || ch.since != "20261218T000500Z" {
 		t.Fatalf("waits %q, the line says %q since %q: want none on the issue, reconcile's words since 20261218T000500Z", ch.waits, ch.lineSays, ch.since)
