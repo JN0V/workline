@@ -1,0 +1,41 @@
+case: product-owner/draft-unanswered-changed-by-correct
+about: >
+  At the one weigh of drafts no person answered (#3184), a `refine`
+  keeps the role's drafts as they are. A draft that needs a change is
+  given whole in a `refine` that names it in `correct`, with no
+  `ready`: the new text is proposed on the issue for a person's yes,
+  the body left as it is, and no `section-kept` warns of a rewrite
+  dropped. The task says so, and that a `ready` goes alone.
+given:
+  repo: backlog
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
+  forge:
+    issues:
+      - id: 9
+        title: "workline version --verbose=false"
+        author: ann
+        insider: true
+        labels: [workline:to-refine, workline:draft]
+        labeled: {"workline:draft": "2026-10-01T09:00:00Z"}
+        body: "## Need\n\nWhen I run `workline version --verbose=false`, I want the plain line, so my scripts read it.\n\n## Validation\n\n<!-- workline:draft -->\n\n- **Plain line:** Given workline installed, When I run `workline version --verbose=false`, Then it prints one line.\n\n---\n\n## Verification\n\nA test runs the command and reads one line.\n\n## Scope\n\nsrc/export/csv.go"
+        comments:
+          - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"
+run: {role: product-owner, event: schedule, ai: fake:correct-own-draft-nine}
+expect:
+  status: pass
+  agent-calls: 1
+  run-files:
+    in/task.md:
+      contains: ["A `ready` goes alone, no `refine` of the issue beside it", "give that section whole in a `refine` that names it in `correct`, with no `ready` — the new text is proposed on the issue and written at a person's yes"]
+  findings: [{rule: proposed, where: "#9"}]
+  no-findings: [{rule: section-kept}, {rule: nothing-to-refine}, {rule: done, where: "#9"}]
+  forge:
+    issues:
+      - id: 9
+        labels: [workline:to-refine, workline:draft, workline:proposed]
+        body-contains: "Then it prints one line.\n\n---"
+        body-lacks: ["the version alone", "## Assumptions"]
+        comment-contains: ["Replace its Validation with the corrected text below", "Then it prints one line, the version alone."]

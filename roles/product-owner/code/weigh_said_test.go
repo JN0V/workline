@@ -20,6 +20,11 @@ func TestDraftsWeighSaysItIsTheOne(t *testing.T) {
 			"This is the one time these drafts are weighed",
 			"what you do not ready now waits for a person's yes",
 			"a Scope not confirmed in the code is written `Guessed:` and holds no `ready` back",
+			// A refine beside a ready changed the spec and held the
+			// ready; a refine of its own draft was kept out of the body.
+			"A `ready` goes alone, no `refine` of the issue beside it",
+			"at this weigh a `refine` keeps your drafts as they are",
+			"names it in `correct`, with no `ready`",
 		} {
 			if !strings.Contains(said, want) {
 				t.Errorf("wait %s: the weigh does not say %q:\n%s", w.Say(), want, said)
