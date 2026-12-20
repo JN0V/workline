@@ -1201,6 +1201,54 @@ only judgements and questions.
 - **What it still catches**: a listed line the code no longer writes,
   and a judgement count above main's; the count still only goes down.
 
+## Amendment 2026-12-20: Round L's bars read the line
+
+Proposed in [#3188](https://github.com/JN0V/workline/issues/3188),
+decided when its pull request merges. Round L on `5054f7c4c` scored 7
+of 12 reviewed and green and 5 of 10 bugs merged with no person's
+yes, against bars the scorer had read its own way: "every bug", a
+person's wait taken from a label before the question that held it, a
+wait said only in reconcile's output counted as a person's.
+
+[The bars kept and set](#the-bars-kept-and-set) stand, read so from
+the next round; Round L on `5054f7c4c` keeps its score:
+
+- **11 of 12 chains reach a reviewed green pull request**, counted
+  over all 12. No chain is taken out after the round: a denominator
+  set after the round moves with the result.
+- **Bugs merge with no person's yes**: by policy. A bug that merged
+  passes when no person's yes was given; a bug not merged is not
+  counted here, it counts in the first bar.
+- **0 silent stall**: a chain not merged whose wait on a person the
+  issue does not say, from the line's keys on it (its product owner's
+  question unanswered, its proposal's label, its merge request's yes
+  as `follow` says it), never its prose, is a silent stall, whatever
+  reconcile's output says.
+- **0 block after a person's answer**, tested: where a chain's recorded
+  history holds its reporter's answer, the round's drive gives it when
+  the product owner asks, said on the issue to be the drive's and
+  logged. A chain it answered that ends not merged with no person's
+  wait said since is a block. An answer to a product choice is a
+  person stating the need ([principle 1](../PRINCIPLES.md#who-decides-who-works)),
+  never a yes on a merge.
+- **Waits planned before the round**: the chains allowed to end on a
+  person's wait are listed per issue, from the recorded history, in
+  `copies.yaml`, written into `round.yaml` at prepare. A chain that
+  ends on a wait not listed is a miss. The one chain in twelve absorbs
+  a single surprise.
+- **The waits left are the owner's to judge**: the score lists each
+  chain not merged, who the line says it waits on, since when, whether
+  the issue says it, whether the round planned it. Reading them is the
+  judged chains gate ([decision 11](#the-gates-and-the-date)); no
+  verdict on a wait is automated. An AI judge, if added later as a
+  first sort, may fail a wait, never pass one alone
+  ([principle 15](../PRINCIPLES.md#failing-borrowing-guessing)).
+- **Not a bar**: "never follows a role's promise of a next run". It is
+  one bug written as a bar, which only prose shows.
+- **What it costs**: no engine change; the round's tooling alone
+  (`tests/evaluation/round/`, `scripts/round-l.sh`,
+  `tests/evaluation/round_test.go`).
+
 ## Gate log
 
 One dated line per gate: measure, value, pass or fail.
