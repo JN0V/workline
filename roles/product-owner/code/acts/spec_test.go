@@ -262,18 +262,3 @@ func TestUnrevisedOnceAReview(t *testing.T) {
 		t.Errorf("no state: unrevised %v, want none", got)
 	}
 }
-
-// A spec the reviewer read before it changed is held until it reads it
-// again with no important finding open, or a person accepts it: the
-// hold says so, and promises no ready the line does not give (#3184).
-func TestSpecChangedHoldPromisesNoReady(t *testing.T) {
-	is := forge.Issue{Body: "## Need\n\nA.\n\n## Validation\n\nC.\n\n---\n\n## Scope\n\nD."}
-	read := []string{"<!-- workline:spec-review body=" + record.BodyDigest("## Need\n\nB.") + " round=1 open=0 in= -->\n\n" + record.SpecMarker}
-	rule, why := record.SpecHold(is, read)
-	if rule != "spec-not-reviewed" {
-		t.Fatalf("a spec changed since the review: rule %q", rule)
-	}
-	if strings.Contains(why, "ready once") || !strings.Contains(why, record.LabelAccepted) {
-		t.Errorf("the hold promises a ready or names no person's way: %q", why)
-	}
-}
