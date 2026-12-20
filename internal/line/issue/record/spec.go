@@ -139,7 +139,7 @@ func SpecHold(is forge.Issue, comments []string) (rule, why string) {
 	case err != nil:
 		return SpecRecordUnread, SpecUnread(err)
 	case r == nil:
-		return "spec-not-reviewed", "the reviewer has not read its spec yet: ready once it has and no important finding is open, or a person accepts it (" + LabelAccepted + ")"
+		return "spec-not-reviewed", "the reviewer has not read its spec yet: held until it has read it with no important finding open, or a person accepts it (" + LabelAccepted + ")"
 	case r.Stopped && r.Open > 0 && r.Testers():
 		// Its rounds spent on findings in the tester's Verification alone:
 		// none a person's, the tester answers them as it writes its tests.
