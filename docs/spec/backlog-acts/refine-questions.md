@@ -49,9 +49,10 @@ assumption, written on the issue, and the issue goes on.
   told once a wait (`State.DraftsTold`) and weighs them, told this is
   the one weigh: its `ready` takes them as written, its draft marks out,
   a line under Assumptions saying so, a Scope not confirmed in the code
-  written `Guessed:`; or it leaves them to a person — asks again, or
-  says in a `note` what would not hold —, its `why` the reason. What it
-  does not ready waits on a person's yes.
+  written `Guessed:`; or it leaves them to a person: it asks again, its
+  question saying what would not hold, or it proposes nothing on them.
+  It offers no `note`: at a weigh none is posted. What it does not
+  ready waits on a person's yes.
   The engine readies nothing on the delay alone; with no agent it says
   the drafts wait for one (`drafts-wait-judgement`). At `cautious`, `ready` still needs a person;
   so does a draft whose issue's question waits with no answer nor

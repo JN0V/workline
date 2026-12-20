@@ -25,6 +25,11 @@ func TestDraftsWeighSaysItIsTheOne(t *testing.T) {
 				t.Errorf("wait %s: the weigh does not say %q:\n%s", w.Say(), want, said)
 			}
 		}
+		// A note on an issue whose sections are all there is posted
+		// nowhere: the weigh offers only ways that reach the issue.
+		if strings.Contains(said, "`note`") {
+			t.Errorf("wait %s: the weigh offers a `note`, which no one reads:\n%s", w.Say(), said)
+		}
 		task := said + modes(cfg, nil, 30, 0)
 		for _, lie := range []string{"next run", "`refine` to rewrite", "rewritten or asked again"} {
 			if strings.Contains(task, lie) {

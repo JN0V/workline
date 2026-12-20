@@ -627,7 +627,7 @@ func Pre(runDir, repo string) int {
 		case silent, weigh:
 			// Its question, or its drafts, unanswered past the delay: read
 			// once, for the agent to weigh — its assumption, its drafts
-			// readied, rewritten or asked again.
+			// readied, or left to a person.
 			answered = append(answered, d)
 		case slices.Contains(capped, is.ID):
 			again = append(again, d)
@@ -2087,7 +2087,7 @@ func draftsDueSaid(w record.Delay, names []string) string {
 	if len(names) > 1 {
 		drafts = "drafts"
 	}
-	return fmt.Sprintf("Unanswered drafts: no person answered your %s %s %s. This is the one time these drafts are weighed: nothing is taken on the delay alone, and what you do not ready now waits for a person's yes. `ready` when they hold as written — taken as your assumptions, said under %s for a person to correct; a %s not confirmed in the code is written `Guessed:` and holds no `ready` back. Otherwise leave them to a person: `ask` again what only the reporter can say, or say in a `note` what would not hold. Your `why` says which and why. A product choice left open is never taken: it waits for the person, and your `why` says so. A person is asked only where you judge one must decide.\n",
+	return fmt.Sprintf("Unanswered drafts: no person answered your %s %s %s. This is the one time these drafts are weighed: nothing is taken on the delay alone, and what you do not ready now waits for a person's yes. `ready` when they hold as written — taken as your assumptions, said under %s for a person to correct; a %s not confirmed in the code is written `Guessed:` and holds no `ready` back. Otherwise leave them to a person: `ask` again, saying what would not hold or what only the reporter can say — the question is posted on the issue; or propose nothing on them, and they wait for a person's yes as written. The `why` of a `ready` or an `ask` says why. A product choice left open is never taken: it waits for the person, and your `why` says so. A person is asked only where you judge one must decide.\n",
 		record.And(names), drafts, waited, record.AssumptionsName, worktext.Name(worktext.Scope))
 }
 
