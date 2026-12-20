@@ -303,10 +303,11 @@ func (a *simAgent) answerOf(kind outcome, role string, task []byte) (outcome, st
 		return kind, "- ready: {issue: [not, a, number\n"
 	case kind == waiting && role == "tester" || kind == refused:
 		return refused, ask
-	case kind == waiting && role == "product-owner" && strings.Contains(string(task), askQuestion):
-		// Its question asked before and answered, the agent judges a
-		// repeat as its prompt says: it asks it no more and takes the
-		// answer, its progress (#3181).
+	case role == "product-owner" && (kind == waiting && strings.Contains(string(task), askQuestion) ||
+		kind == needsPerson && strings.Contains(string(task), personQuestion)):
+		// Its question asked before, answered or not, the agent judges a
+		// repeat as its prompt says: it asks it no more and goes on with
+		// what it has, its progress (#3181).
 		return progress, a.progressOf(role, task)
 	case kind == waiting:
 		return kind, ask
