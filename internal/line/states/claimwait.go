@@ -78,8 +78,10 @@ func closedByMR(t *tally, id int) (forge.MergeRequest, bool) {
 // so (a cap reached, its agent failed, its rounds handed off, its proof
 // not green with no project check to wake a round: devmark.DraftHolder). A
 // change to the issue's body is the developer's review round's on mr
-// (developer.RoundDue): said by the reconciler when due.
-func mrWaits(res *Result, b forge.Backlog, repo string, doing routing.State, is forge.Issue, mr forge.MergeRequest) {
+// (developer.RoundDue): said by the reconciler when due. held: what it
+// says when a person holds its Draft, for the issue's state comment;
+// "" else.
+func mrWaits(res *Result, b forge.Backlog, repo string, doing routing.State, is forge.Issue, mr forge.MergeRequest) (held string) {
 	msg := fmt.Sprintf("its claim, %s, waits on its pull request #%d: its review, its checks, then its merge", doing.Label, mr.ID)
 	if r, ok := refusedOn(b, repo, is.ID, mr); ok {
 		// Its merge was due and the forge refused it: said, never a
@@ -99,11 +101,18 @@ func mrWaits(res *Result, b forge.Backlog, repo string, doing routing.State, is 
 		// reads that step, a person does (#1502).
 		msg = fmt.Sprintf("its claim, %s, waits on a person: the line's verdict on its pull request #%d is blocked at the tester step, the green proof that could not run here (%s)", doing.Label, mr.ID, why)
 	}
+	person := false
 	if mr.Draft {
-		msg = fmt.Sprintf("its claim, %s, waits on its pull request #%d, a Draft: ", doing.Label, mr.ID) + draftHolder(b, mr)
+		var who string
+		who, person = draftHolder(b, mr)
+		msg = fmt.Sprintf("its claim, %s, waits on its pull request #%d, a Draft: ", doing.Label, mr.ID) + who
 	}
-	res.Findings = append(res.Findings, verdict.Finding{Rule: "state-waits", Level: "info", Where: fmt.Sprintf("#%d", is.ID),
-		Message: msg + "; a change to its body is the developer's, at a review round on it"})
+	msg += "; a change to its body is the developer's, at a review round on it"
+	res.Findings = append(res.Findings, verdict.Finding{Rule: "state-waits", Level: "info", Where: fmt.Sprintf("#%d", is.ID), Message: msg})
+	if person {
+		return msg
+	}
+	return ""
 }
 
 // refusedOn is the refused merge of merge request mr that issue id's
@@ -217,25 +226,27 @@ func sameCommit(a, b string) bool {
 	return strings.HasPrefix(a, b) || strings.HasPrefix(b, a)
 }
 
-// draftHolder says who acts next on mr, the developer's Draft.
-func draftHolder(b forge.Backlog, mr forge.MergeRequest) string {
+// draftHolder says who acts next on mr, the developer's Draft, and
+// whether a person does.
+func draftHolder(b forge.Backlog, mr forge.MergeRequest) (string, bool) {
 	f, ok := b.(forge.Forge)
 	if !ok {
-		return "the developer's, a round on it once its checks end or one is red"
+		return "the developer's, a round on it once its checks end or one is red", false
 	}
 	why, err := devmark.DraftHolder(f, mr)
 	switch {
 	case err != nil:
-		return "who holds it not read (" + forge.Said(err) + ")"
+		return "who holds it not read (" + forge.Said(err) + ")", false
 	case why != "":
-		return why
+		return why, true
 	}
-	return "the developer's, a round on it once its checks end or one is red"
+	return "the developer's, a round on it once its checks end or one is red", false
 }
 
 // claimStep reads an issue the developer claimed: done false when it
 // holds no claim; what it waits on when an open merge request closes it
-// (its round, read elsewhere: roundsDue). Else the developer's step when its claim is to be let go,
+// (its round, read elsewhere: roundsDue), said in the issue's state
+// comment, once, when a person holds its Draft (#3186). Else the developer's step when its claim is to be let go,
 // claim-hours passed or its body changed since the claim, once for
 // that; none, the day it is let go said, while it waits. A claim whose
 // pull request merged part of it, or a person closed, on the body it has
@@ -253,13 +264,23 @@ func claimStep(res *Result, cfg *routing.Config, b forge.Backlog, t *tally, s ro
 	if err := t.mergeRequests(b, "whether a claim has its pull request"); err != nil {
 		return nil, nil, false, err
 	}
+	held := ""
 	if mr, ok := closedByMR(t, is.ID); ok {
-		mrWaits(res, b, t.repo, doing, is, mr)
-		return nil, nil, true, nil
+		if held = mrWaits(res, b, t.repo, doing, is, mr); held == "" {
+			return nil, nil, true, nil
+		}
 	}
 	rec, had, _, _, notes, err := readRecordAll(b, is.ID)
 	if err != nil {
 		return nil, nil, false, err
+	}
+	now := rec
+	if !had {
+		now = Record{State: s.Name, Body: bodyHash(is.Body), V: recordV}
+	}
+	if held != "" {
+		// A person holds its Draft: said where they look, once (#3186).
+		return claimSaidOnce(rec, now, is.ID, held)
 	}
 	trail, err := b.Trail(is.ID, doing.Label)
 	if err != nil {
@@ -268,10 +289,6 @@ func claimStep(res *Result, cfg *routing.Config, b forge.Backlog, t *tally, s ro
 	where, h := fmt.Sprintf("#%d", is.ID), t.claimHours()
 	at, dated := record.Moment(trail.Labeled)
 	free := at.Add(time.Duration(h) * time.Hour)
-	now := rec
-	if !had {
-		now = Record{State: s.Name, Body: bodyHash(is.Body), V: recordV}
-	}
 	act := devmark.ClaimActIn(forge.Bodies(notes))
 	same := devmark.SpentOnSameBody(b, act, is.Body)
 	key, why := "", ""
@@ -332,16 +349,26 @@ func claimStep(res *Result, cfg *routing.Config, b forge.Backlog, t *tally, s ro
 			msg += ": the forge does not say when it began; let go on a change to its body"
 		}
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "state-waits", Level: "info", Where: where, Message: msg})
-		said := claimSaid + bodyHash(msg)
-		if key != "" || rec.Claim == said {
-			return nil, nil, true, nil // woken already, or said: once is enough
+		if key != "" {
+			return nil, nil, true, nil // woken already
 		}
-		now.Claim = said
-		return nil, &StateWrite{Issue: is.ID, Record: now, Claim: msg}, true, nil
+		return claimSaidOnce(rec, now, is.ID, msg)
 	}
 	now.Claim, now.Ran = key, clock().UTC().Format(time.RFC3339)
 	res.Findings = append(res.Findings, verdict.Finding{Rule: "state-wakes", Level: "info", Where: where, Message: why})
 	return &stateStep{role: developerRole, write: StateWrite{Issue: is.ID, Record: now}, from: s, since: at, rec: rec, tier: record.SizeTier(is.Labels)}, nil, true, nil
+}
+
+// claimSaidOnce says msg, what a claim waits on, in the issue's state
+// comment: now, its record, written with it; nothing when rec says it
+// already.
+func claimSaidOnce(rec, now Record, id int, msg string) (*stateStep, *StateWrite, bool, error) {
+	said := claimSaid + bodyHash(msg)
+	if rec.Claim == said {
+		return nil, nil, true, nil // said: once is enough
+	}
+	now.Claim = said
+	return nil, &StateWrite{Issue: id, Record: now, Claim: msg}, true, nil
 }
 
 // noCodeWaits is the line's word on an issue its developer's claim let
