@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	wlclock "github.com/JN0V/workline/internal/base/clock"
 	"github.com/JN0V/workline/internal/base/gitcmd"
 )
 
@@ -71,10 +72,11 @@ func (l *Local) tip(branch string) string {
 	return strings.TrimSpace(string(out))
 }
 
-// labelled records on a merge request each label set or taken off, with
-// the head its branch is on: the history a forge keeps of its labels.
+// labelled records on an item each label set or taken off, with the head
+// its branch is on: the history a forge keeps of its labels. An issue has
+// no branch: its events carry no head.
 func (l *Local) labelled(it *LocalItem, add, remove []string) {
-	at, head := time.Now().UTC().Format(time.RFC3339), l.tip(it.Branch)
+	at, head := wlclock.Now().UTC().Format(time.RFC3339), l.tip(it.Branch)
 	for _, a := range add {
 		if !slices.Contains(it.Labels, a) {
 			it.Events = append(it.Events, LocalEvent{Label: a, Added: true, At: at, Head: head})

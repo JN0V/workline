@@ -43,7 +43,7 @@ expect:
     - {rule: state-cleared, where: "#1"}
   no-findings: [{where: "#2"}]
   files:
-    .git/workline/issues/1.md: {contains: ["state: closed", "Closed by !1, merged into main."], lacks: "workline:developing"}
+    .git/workline/issues/1.md: {contains: ["state: closed", "Closed by !1, merged into main.", "labels: [bug]"]}
     .git/workline/merge-requests/1.md: {contains: "state: merged"}
     .git/workline/issues/2.md: {contains: ["state: open", "workline:developing"]}
     .git/workline/merge-requests/2.md: {contains: "state: open"}

@@ -154,3 +154,62 @@ func TestLocalBacklog(t *testing.T) {
 		t.Fatalf("Milestones = %v, %v", ms, err)
 	}
 }
+
+// An issue's label put on through the forge is dated, as a merge
+// request's is: Trail says when it last got it; taken off and put on
+// again, the last time. A label with no event, put on by hand, is not.
+func TestLocalTrailDatesAnIssuesLabel(t *testing.T) {
+	for _, v := range []string{"CI", "GITHUB_ACTIONS", "GITLAB_CI"} {
+		t.Setenv(v, "")
+	}
+	repo := t.TempDir()
+	if out, err := exec.Command("git", "init", "-q", repo).CombinedOutput(); err != nil {
+		t.Fatal(string(out))
+	}
+	l := &Local{Repo: repo}
+	id, err := l.OpenIssue("Claimed", "The body.", Marker("run=1"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	is := Target{Kind: "issue", ID: id}
+	trail := func() string {
+		t.Helper()
+		tr, err := l.Trail(id, "workline:developing")
+		if err != nil {
+			t.Fatal(err)
+		}
+		return tr.Labeled
+	}
+	if got := trail(); got != "" {
+		t.Fatalf("no label yet, Labeled = %q", got)
+	}
+	t.Setenv("WORKLINE_CLOCK", "2026-11-04T08:00:00Z")
+	if err := l.Label(is, []string{"workline:developing"}, nil); err != nil {
+		t.Fatal(err)
+	}
+	if got := trail(); got != "2026-11-04T08:00:00Z" {
+		t.Fatalf("Labeled = %q, want when it was put on", got)
+	}
+	t.Setenv("WORKLINE_CLOCK", "2026-11-05T09:00:00Z")
+	if err := l.Label(is, nil, []string{"workline:developing"}); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("WORKLINE_CLOCK", "2026-11-06T10:00:00Z")
+	if err := l.Label(is, []string{"workline:developing"}, nil); err != nil {
+		t.Fatal(err)
+	}
+	if got := trail(); got != "2026-11-06T10:00:00Z" {
+		t.Fatalf("Labeled = %q, want the last time it was put on", got)
+	}
+	it, err := l.Item("issue", id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	it.Labels, it.Events = append(it.Labels, "by-hand"), nil
+	if err := l.save("issue", it); err != nil {
+		t.Fatal(err)
+	}
+	if tr, _ := l.Trail(id, "by-hand"); tr.Labeled != "" {
+		t.Fatalf("a label with no event dated %q", tr.Labeled)
+	}
+}

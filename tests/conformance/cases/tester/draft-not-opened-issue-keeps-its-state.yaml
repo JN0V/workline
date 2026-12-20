@@ -47,4 +47,4 @@ expect:
   no-findings: [{rule: state-moved}]
   files:
     .git/workline/merge-requests/1.md: {exists: false}
-    .git/workline/issues/3.md: {contains: ["workline:needs-tests", "**The tester** keeps this issue in tests.", "its Draft did not open: `git commit"], lacks: "workline:ready"}
+    .git/workline/issues/3.md: {contains: ["workline:needs-tests", "**The tester** keeps this issue in tests.", "its Draft did not open: `git commit"], lacks: "'workline:ready'"}

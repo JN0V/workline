@@ -24,4 +24,4 @@ run: {route: ready, item: 8, forge: local}
 expect:
   status: pass
   files:
-    .git/workline/issues/8.md: {contains: "workline:ready", lacks: "to-refine"}
+    .git/workline/issues/8.md: {contains: "labels: ['workline:ready']"}

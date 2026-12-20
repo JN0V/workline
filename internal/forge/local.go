@@ -40,8 +40,9 @@ type LocalItem struct {
 	Branch    string   `yaml:"branch,omitempty"` // a merge request's local branch
 	Base      string   `yaml:"base,omitempty"`
 	Draft     bool     `yaml:"draft,omitempty"` // a merge request opened as a draft
-	// Events are a merge request's labels set and taken off, the head
-	// each was on (local_merge.go): a person's yes covers that head.
+	// Events are an item's labels set and taken off, when, and on a
+	// merge request the head each was on (local_merge.go): a person's
+	// yes covers that head.
 	Events   []LocalEvent `yaml:"events,omitempty"`
 	Body     string       `yaml:"-"`
 	Comments []string     `yaml:"-"`
@@ -337,8 +338,7 @@ func (l *Local) Notes(t Target) ([]Note, error) {
 	return notes, nil
 }
 
-// LabelEvents: the local forge keeps no history: it does not say who set
-// a label.
+// LabelEvents: the local forge does not say who set an issue's label.
 func (l *Local) LabelEvents(id int) ([]LabelEvent, error) { return nil, nil }
 
 // React: the local forge has no reactions; nothing to do.
@@ -377,9 +377,7 @@ func (l *Local) Sticky(t Target, body, marker string, create bool) error {
 
 func (l *Local) Label(t Target, add, remove []string) error {
 	return l.change(t, func(it *LocalItem) {
-		if t.Kind == "merge-request" {
-			l.labelled(it, add, remove)
-		}
+		l.labelled(it, add, remove)
 		for _, a := range add {
 			if !slices.Contains(it.Labels, a) {
 				it.Labels = append(it.Labels, a)
@@ -661,9 +659,21 @@ func (l *Local) SetMilestone(id int, title string) error {
 // Closers: the local forge does not link what closed an issue.
 func (l *Local) Closers(id int) ([]Closer, error) { return nil, nil }
 
-// Trail: the local forge keeps no history, nor links: it does not say
-// when an issue got a label (ADR-0031).
-func (l *Local) Trail(id int, label string) (Trail, error) { return Trail{}, nil }
+// Trail is when an issue last got a label, from its events; "" for one
+// put on by hand, with none. The local forge keeps no links (ADR-0031).
+func (l *Local) Trail(id int, label string) (Trail, error) {
+	it, err := l.Item("issue", id)
+	if err != nil {
+		return Trail{}, err
+	}
+	var t Trail
+	for _, e := range it.Events {
+		if e.Label == label && e.Added {
+			t.Labeled = e.At
+		}
+	}
+	return t, nil
+}
 
 // Settled is a merge request merged outside the forge, and the issues its
 // merge closed.

@@ -116,8 +116,8 @@ A claim no pull request followed is let go by the developer's next run,
 on any event, with or without an agent:
 
 - **When**: `claim-hours` (24 by default) since the forge says the label
-  was put on (GitHub's issue timeline, GitLab's label events), and no
-  open pull request says `Closes #n` or `Part of #n`.
+  was put on (GitHub's issue timeline, GitLab's label events, the local
+  forge's own), and no open pull request says `Closes #n` or `Part of #n`.
 - **Sooner, a new body**: a claim whose agent wrote no code is let go
   at once when the issue's body changed since the claim read it.
 - **Woken for it**: Doing wakes no role, so the line's reconciler wakes

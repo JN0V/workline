@@ -1,0 +1,40 @@
+case: forge/local-issue-claim-dated
+about: >
+  With `forge: local`, the developer's claim put on an issue through the
+  forge, with no merge request: the local forge dates an issue's label
+  as it dates a merge request's, so the issue's state comment says when
+  the claim is let go, never that the forge does not say when it began.
+given:
+  repo: tested
+  env: {WORKLINE_CLOCK: "2026-11-05T08:00:00Z"}
+  setup:
+    - |
+      mkdir -p .git/workline/issues && cat > .git/workline/issues/3.md <<'IS'
+      ---
+      title: "Multiply"
+      state: open
+      labels: []
+      ---
+
+      ## Need
+
+      I want to multiply.
+
+      <!-- workline-comment -->
+      **The developer** takes this issue.
+
+      <!-- workline:developer-act {"act":"pick","issue":3,"body":"8a828a06be19"} -->
+      <!-- workline:sticky=developer/claim -->
+      IS
+  config:
+    forge: local
+    routing: {events: {issue: [developer]}}
+run:
+  sh: >
+    workline issues label 3 --add workline:developing &&
+    workline route reconcile --open-merge-request --ai none
+expect:
+  files:
+    .git/workline/issues/3.md:
+      contains: ["at: \"2026-11-05T08:00:00Z\"", "**workline's line** waits on the developer's claim on this issue", "has no pull request: let go on 2026-11-06 08:00 UTC (claim-hours: 24)"]
+      lacks: "does not say when it began"
