@@ -53,6 +53,9 @@ func main() {
 	contract.BackstopAsked = states.BackstopAsked
 	contract.IssueNormal = states.IssueNormal
 	contract.SpentSaid = states.SpentSaid
+	// The reconciler shows the gates on a forge kept in this clone as a
+	// CI job does: their summary comment wakes the developer's round.
+	states.ShowGates = gatesShown
 	// The auditor's panel asks the engine's judge.
 	contract.AskJudge = judge.Ask
 	// Every link printed reads the docs of this release.

@@ -36,6 +36,29 @@ const GatesCheck = "workline gates"
 // edited on each push; the developer's review round reads it.
 var GatesMarker = Marker("sticky=gates/summary")
 
+// gatesBlockKey starts the hidden line of the gates' summary comment
+// that names the head its gates blocked (GatesBlock).
+const gatesBlockKey = "gates-block head="
+
+// GatesBlock is the hidden line the gates' summary comment holds when
+// its gates blocked head: a forge that keeps no verdict (GitLab) says
+// the block from it.
+func GatesBlock(head string) string { return Marker(gatesBlockKey + head) }
+
+// GatesBlockedAt is the head a gates' summary comment says its gates
+// blocked; "" when it says none.
+func GatesBlockedAt(comment string) string {
+	_, rest, ok := strings.Cut(comment, "<!-- workline:"+gatesBlockKey)
+	if !ok {
+		return ""
+	}
+	head, _, ok := strings.Cut(rest, " -->")
+	if !ok || len(head) < 7 || len(head) > 64 || strings.Trim(head, "0123456789abcdef") != "" {
+		return ""
+	}
+	return head
+}
+
 // Annotator is a forge that shows findings beside a commit's lines with
 // no conversation to resolve: GitHub's check runs, the simulated forge's
 // checks. A check written again on the same head is a newer one; the

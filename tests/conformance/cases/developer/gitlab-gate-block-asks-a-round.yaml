@@ -1,0 +1,44 @@
+case: developer/gitlab-gate-block-asks-a-round
+about: >
+  On GitLab, a gate that blocks the developer's merge request wakes its
+  review round, as on GitHub: the applying job shows the gates' result,
+  `gate:lint`'s 2 new errcheck findings in the tester's frozen test, in
+  the gates' summary comment, though GitLab takes no check's
+  annotations. The reconcile then finds the round due on its head.
+given:
+  repo: tested-draft
+  setup:
+    - "git checkout -q workline/tester/issue-3 && sed -i '2a rm -f out.tmp\\nrm -f err.tmp' tests/test_mul_by_zero.sh && git commit -qam 'test: clean up after #3' && git checkout -q -b workline/developer/3 && printf 'add() { echo $(($1 + $2)); }\\nmul() { echo $(($1 * $2)); }\\n' > lib.sh && git commit -qam 'feat: mul for #3' -m 'Workline-Role: developer' && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-3 workline/developer/3"
+  env: {PATH: "$FIXTURES/bin:$PATH"}
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    routing: {events: {issue: [developer], merge-request: ["gate:lint"]}}
+    gates: {lint: {checks: [{id: shlint, run: "shlint {out}/lint.sarif", output: sarif, max: {error: 0}}]}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        labels: ["workline:developing"]
+        body: "## Need\n\nI want to multiply.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n"
+    merge-requests:
+      - id: 2
+        branch: workline/developer/3
+        title: "Multiply two numbers"
+        body: "Closes #3"
+        comments:
+          - {author: workline-bot, body: "**The developer**'s record of this pull request, for its next runs and the auditor.\n\n<!-- workline:developer-act {\"act\":\"code\",\"wrote-mark\":\"f899367d3a03\",\"issue\":3,\"code\":[\"lib.sh\"],\"round\":1,\"review-runs\":1} -->\n<!-- workline:sticky=developer/code -->"}
+          - {author: workline-bot, body: "**workline reviewer** — 0 findings on the change.\n\n<!-- workline:record reviewed=1111111 runs=1 -->\n<!-- workline:sticky=reviewer/summary -->"}
+run:
+  forge: gitlab
+  sh: >
+    { workline route merge-request --gates-only --forge none --input range=main..workline/developer/3 --json > gates.json || true; } &&
+    workline apply --gates gates.json --from-merge-request 2 --head "$(git rev-parse workline/developer/3)" --forge gitlab &&
+    workline route reconcile --ai none --forge gitlab --input reconcile=list --json | grep -c '"reviews"'
+expect:
+  exit: 0
+  stdout: ["1\n"]
+  stderr: ["2 new findings of the gates, counted in the summary comment on merge-request #2"]
+  forge:
+    merge-requests:
+      - id: 2
+        comment-contains: ["### Gates: 2 new findings", "**`errcheck`**, 2 new: `tests/test_mul_by_zero.sh:3`, `tests/test_mul_by_zero.sh:4`"]

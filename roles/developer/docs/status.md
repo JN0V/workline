@@ -295,9 +295,16 @@ hold:
 - **A gate red is a round** ([#891](https://github.com/JN0V/workline/issues/891)):
   the gates' new findings at its head asked once a report, the
   inspector's triage beside each; the reconciler starts a round an
-  event missed ([what a round reads](review-inputs.md)). Cases
+  event missed ([what a round reads](review-inputs.md)). On every
+  forge: GitLab's applying job and the local reconciler write the
+  gates' summary comment too, and the issue's wait on a blocked head
+  names who acts: the developer, then the tester its round objected
+  to, or a person
+  ([#3175](https://github.com/JN0V/workline/issues/3175)). Cases
   `developer/gate-finding-is-a-round`, `gate-finding-read-once`,
   `gate-finding-of-an-older-head-waits`,
+  `local-gate-block-asks-a-round`, `local-gate-block-asked-once-a-head`,
+  `gitlab-gate-block-asks-a-round`, `gitlab-gate-block-asked-once-a-head`,
   `routing/reconcile-lists-a-developer-round-due`.
 - **A project check red is a round** ([#917](https://github.com/JN0V/workline/issues/917)):
   its CI's checks at its head, workline's own left out, asked once a
@@ -568,11 +575,10 @@ column ([the try](https://github.com/JN0V/workline/pull/747#tried)).
 Each an open issue, on either side of 1.0
 ([ADR-0052](../../../docs/adr/0052-v1-0-when-the-core-roles-are-out-of-beta.md#amendment-2026-11-15-v10-is-the-v1-accepted)):
 
-- **A failed pipeline or a gate red on GitLab**: the project's checks
+- **A failed pipeline on GitLab**: the project's checks
   are read on GitHub only; on GitLab, the merge request's head
   pipeline and its failed jobs' traces would be the round's input, a
-  pipeline event its wake; its gates show in the Code Quality report,
-  no comment a round reads. So a Draft made green is not marked ready
+  pipeline event its wake. So a Draft made green is not marked ready
   there yet ([#969](https://github.com/JN0V/workline/issues/969)). The
   reviewer's verdict and a person's comment still wake a round there
   (after 1.0, [#1381](https://github.com/JN0V/workline/issues/1381)).

@@ -11,6 +11,7 @@ sources:
   - defaults/ci/github/workline-develop.yml
   - defaults/ci/gitlab/workline.gitlab-ci.yml
   - internal/line/issue/devmark
+  - internal/line/states/claimwait.go#blockedWaits
 checked: f684ac93
 verified: agent:claude-code
 ---
@@ -145,6 +146,10 @@ failed — is marked ready for review once its rounds make it green.
   at a head not read, and no person spoke.
 - **A project check still runs** at its head: the red ones wait for it.
 - **No agent**: the findings wait, no round counted.
+- **A blocked head says who acts**: the issue's state comment names
+  the developer while its round at that head is to run. Once it ran
+  there, it names the tester the round objected to, else a person: no
+  second round comes at the same head.
 
 ## Rounds: five disputes, the five whys offered at three
 
@@ -200,9 +205,9 @@ failed — is marked ready for review once its rounds make it green.
   URL, starts a pipeline with `WORKLINE_TASK=review`; `MR_IID` and
   `MR_SOURCE_BRANCH` from a tool until the engine reads the event
   itself ([with GitLab alone](../../../docs/gitlab-trigger.md#a-label-or-a-comment-with-gitlab-alone)).
-  The hourly reconcile starts a round an event missed. GitLab shows the
-  gates in its Code Quality report, no comment: a gate red is no round
-  there yet, nor a failed pipeline.
+  The hourly reconcile starts a round an event missed. The gates'
+  summary comment, which `workline:apply` writes, is a round as on
+  GitHub; a failed pipeline is none yet.
 - **Off by default**: it runs only on the developer's own pull
   requests, which exist only where a project routes the developer
   ([the triggers](triggers.md)).

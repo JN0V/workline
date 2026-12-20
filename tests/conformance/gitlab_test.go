@@ -680,6 +680,7 @@ func (m *gitlabMock) serve(s *gitlabState, method, p string, q, form url.Values)
 		}
 		return out, 200
 	case issueLabels.MatchString(p) && method == "GET":
+		// Its labels set and taken off, with who, as a merge request's.
 		id, _ := strconv.Atoi(issueLabels.FindStringSubmatch(p)[1])
 		it := issue(id)
 		if it == nil {

@@ -1616,6 +1616,38 @@ func TestForkIsFollowedWithNoVerdict(t *testing.T) {
 	}
 }
 
+// GitLab's applying job shows the gates' result, workline:gates's, in their
+// summary comment: the developer's review round reads it, as on GitHub
+// (#3175). That comment failing is said, and the reviewer's apply still
+// runs.
+func TestGitLabApplyShowsTheGates(t *testing.T) {
+	data, err := os.ReadFile("../../defaults/ci/gitlab/workline.gitlab-ci.yml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var top map[string]any
+	if err := yaml.Unmarshal(data, &top); err != nil {
+		t.Fatal(err)
+	}
+	job, _ := top["workline:apply"].(map[string]any)
+	if needs := fmt.Sprint(job["needs"]); !strings.Contains(needs, "workline:gates") {
+		t.Errorf("workline:apply needs %s: workline:gates's gates.json never reaches it", needs)
+	}
+	script, _ := job["script"].([]any)
+	shown := false
+	for _, l := range script {
+		if line := fmt.Sprint(l); strings.Contains(line, "workline apply --gates gates.json --from-merge-request") {
+			shown = true
+			if !strings.Contains(line, "|| echo") {
+				t.Errorf("workline:apply stops at the gates' summary comment failing, before the reviewer's apply: %s", line)
+			}
+		}
+	}
+	if !shown {
+		t.Errorf("workline:apply shows no gates' summary comment: %v", script)
+	}
+}
+
 // The documentalist's findings on a pull request reach the applying job,
 // though the line proposed nothing, and that job may write the check
 // holding them (#412): code scanning no longer gets them.

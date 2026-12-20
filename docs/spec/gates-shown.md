@@ -15,12 +15,16 @@ sources:
   - cmd/workline/report/gates.go#inert
   - internal/forge/annotate.go#GatesCheck
   - internal/forge/annotate.go#GatesMarker
+  - internal/forge/annotate.go#GatesBlock
   - internal/forge/forge.go#Marker
   - internal/forge/annotate.go#annotationsPerCall
   - internal/line/landing/annotate.go#ShowGates
-  - cmd/workline/main.go#showGates
-  - cmd/workline/main.go#fromMergeRequest
+  - cmd/workline/apply.go#showGates
+  - cmd/workline/apply.go#gatesShown
+  - cmd/workline/apply.go#fromMergeRequest
   - defaults/ci/github/workline-apply.yml#jobs.apply
+  - defaults/ci/gitlab/workline.gitlab-ci.yml#workline:apply
+  - internal/line/states/localreview.go#localLines
 checked: e2e165c2d
 verified: agent:claude-code
 ---
@@ -46,16 +50,23 @@ the findings a change adds go, and how
   `check_name` `gate:<gate>/<check>/<rule>`, its severity the tool's
   level (`error` major, `warning` minor, `note` info), its fingerprint
   the one above. GitLab compares the report with the target branch's.
-- **GitHub, a check and one comment** (`apply --gates <file>
+- **A check and one comment** (`apply --gates <file>
   --from-merge-request <n> --head <sha>`), in the job holding the write
-  token and no AI key:
-  - the annotations of the check `workline gates` on the head judged,
-    fifty a call, 500 at most, the rest counted;
+  token and no AI key (GitHub's workline-apply.yml, GitLab's
+  `workline:apply`); on the local forge, the reconciler, after the
+  merge-request line it runs (`states.ShowGates`):
+  - on GitHub, the annotations of the check `workline gates` on the
+    head judged, fifty a call, 500 at most, the rest counted; a forge
+    that takes no check gets the comment alone;
   - one summary comment (`<!-- workline:sticky=gates/summary -->`),
     edited on each push: a row per check, a line per rule with its first
     three places, as many rules as the reviewer's `findings-weigh-at`. On
     the developer's pull request, it wakes a review round, which asks
     each line ([the review loop](../../roles/developer/docs/review-loop.md#a-round)).
+    When a gate blocked the head judged, it holds
+    `<!-- workline:gates-block head=<sha> -->`: on a forge that keeps no
+    verdict (GitLab), the issue's wait reads the block there
+    (`states.blockedWaits`).
 - **Never code scanning** on a merge request: `--sarif` leaves the gates'
   findings out, and the inspector's triage of them.
 - **Nothing to say**: with no new finding and every check passing, no
