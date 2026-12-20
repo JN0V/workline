@@ -229,3 +229,99 @@ func TestBaseNotRunLeavesTheRedsUnsorted(t *testing.T) {
 		t.Errorf("the proof calls the unsorted reds the change's:\n%s", body)
 	}
 }
+
+// testerTakes joins a fixture tester as testerGives does, each run
+// taking its time: the change's changeTakes, the base's baseTakes. A run
+// whose deadline comes first stops there, with the finding the tester
+// gives a run stopped past its deadline.
+func testerTakes(t *testing.T, change, base contract.TestOutcome, changeTakes, baseTakes time.Duration) {
+	t.Helper()
+	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
+	t.Setenv("GIT_CONFIG_SYSTEM", os.DevNull)
+	t.Setenv("WORKLINE_FORGE", "")
+	t.Setenv("WORKLINE_ROLES_DIR", "../..")
+	r := contract.NewRegistry()
+	r.Join("tester", contract.Role{Tests: &contract.Tests{
+		CommandRuns: func(string, string, map[string]any) (string, *verdict.Finding, error) {
+			return "fake", nil, nil
+		},
+		Settings: func(map[string]any) (contract.TestSettings, error) {
+			return contract.TestSettings{Command: "fake"}, nil
+		},
+		OnChange: func(_, rev string, patches []intent.Intention, _ contract.TestSettings, deadline time.Time, _ contract.TestScope) (contract.TestOutcome, *verdict.Finding) {
+			o, takes := base, baseTakes
+			if len(patches) > 0 {
+				o, takes = change, changeTakes
+			}
+			if !deadline.IsZero() && time.Until(deadline) < takes {
+				time.Sleep(time.Until(deadline))
+				return contract.TestOutcome{}, &verdict.Finding{Rule: "proof-over-time", Where: "curator-proof-seconds",
+					Message: "the proof ran past its time budget on the change: stopped; no proof, nothing proposed"}
+			}
+			time.Sleep(takes)
+			o.At, o.Runs = rev, 1
+			return o, nil
+		},
+	}})
+	t.Cleanup(contract.UseForTest(r))
+}
+
+// Base sorted in its own window
+// Given touched tests that take 0.6 of proof-seconds on the base as on
+// the change, and one test red on the base,
+// When the developer's proof runs a change,
+// Then the base run ends and that test is listed "red on the base too",
+// not counted as the change's.
+func TestBaseRunsInItsOwnWindow(t *testing.T) {
+	testerTakes(t,
+		contract.TestOutcome{Passed: []string{"T.ok"}, Red: []string{"T.base"}, Exit: "exit status 1"},
+		contract.TestOutcome{Passed: []string{"T.ok"}, Red: []string{"T.base"}, Exit: "exit status 1"},
+		600*time.Millisecond, 600*time.Millisecond)
+	repo := gitRepo(t, map[string]string{"src/lib.go": "package lib\n"})
+	p, c := Prove(repo, "", []intent.Intention{{Kind: "patch", Value: libDiff}}, nil, nil, Settings{ProofSeconds: 1})
+	if p.Result != devmark.Green || len(p.Red) != 0 || p.Unsorted != "" || c != nil {
+		t.Errorf("proof = %+v, cap = %+v; want green, the base run in its own window", p, c)
+	}
+	if l := linesWith(devmark.ProofLines(p, nil), "red on the base too"); len(l) == 0 || !strings.Contains(strings.Join(l, "\n"), "T.base") {
+		t.Errorf("the Verification does not list T.base as red on the base too:\n%s", devmark.ProofLines(p, nil))
+	}
+}
+
+// Base run stopped, named right
+// Given touched tests that run past proof-seconds on the base,
+// When the base run is stopped,
+// Then the reds stay unsorted, the reason naming the base's run stopped
+// at proof-seconds, neither curator-proof-seconds nor "on the change".
+func TestBaseRunStoppedSaysProofSeconds(t *testing.T) {
+	testerTakes(t,
+		contract.TestOutcome{Passed: []string{"T.ok"}, Red: []string{"T.base"}, Exit: "exit status 1"},
+		contract.TestOutcome{Passed: []string{"T.ok"}, Red: []string{"T.base"}, Exit: "exit status 1"},
+		0, 2*time.Second)
+	repo := gitRepo(t, map[string]string{"src/lib.go": "package lib\n"})
+	p, _ := Prove(repo, "", []intent.Intention{{Kind: "patch", Value: libDiff}}, nil, nil, Settings{ProofSeconds: 1})
+	if p.Result != devmark.Red || len(p.Red) != 1 || len(p.OnBase) != 0 {
+		t.Errorf("proof = %+v; want red, T.base unsorted", p)
+	}
+	said := devmark.ProofLines(p, nil) + ProofFindings("#3", p, nil)[0].Message
+	if !strings.Contains(said, "the base's run stopped at proof-seconds (1 s)") {
+		t.Errorf("the reason does not name the base's run stopped at proof-seconds (1 s):\n%s", said)
+	}
+	for _, wrong := range []string{"curator-proof-seconds", "on the change"} {
+		if strings.Contains(said, wrong) {
+			t.Errorf("the reason names %q:\n%s", wrong, said)
+		}
+	}
+}
+
+// Given the base run stopped at the tester's suite-max-seconds, when the
+// proof ends, then its reason names that setting, not proof-seconds.
+func TestBaseRunStoppedSaysSuiteMaxSeconds(t *testing.T) {
+	testerGives(t,
+		contract.TestOutcome{Passed: []string{"T.ok"}, Red: []string{"T.base"}, Exit: "exit status 1"},
+		contract.TestOutcome{},
+		&verdict.Finding{Rule: "proof-over-time", Where: "suite-max-seconds", Message: "the run on the change stopped at the cap suite-max-seconds"})
+	_, body := openedPR(t, map[string]string{})
+	if !strings.Contains(body, "the base's run stopped at suite-max-seconds") || strings.Contains(body, "on the change") {
+		t.Errorf("the reason does not name the base's run stopped at suite-max-seconds:\n%s", body)
+	}
+}

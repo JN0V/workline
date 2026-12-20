@@ -21,7 +21,7 @@ func TestRecordHoldsNoColourCodes(t *testing.T) {
 	testerGives(t,
 		contract.TestOutcome{Passed: []string{"T.ok"}, Red: []string{"T.base"}, Exit: "exit status 1"},
 		contract.TestOutcome{},
-		&verdict.Finding{Rule: "proof-over-time", Where: "proof-seconds", Message: "\x1b[31mFAIL\x1b[0m stopped past its seconds"})
+		&verdict.Finding{Rule: "report-missing", Where: "test-report", Message: "\x1b[31mFAIL\x1b[0m stopped past its seconds"})
 	repo := gitRepo(t, map[string]string{"src/lib.go": "package lib\n"})
 	runDir := t.TempDir()
 	for _, d := range []string{"in", "out"} {

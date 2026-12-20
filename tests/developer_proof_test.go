@@ -161,6 +161,9 @@ func TestProveStoppedPastItsSeconds(t *testing.T) {
 	if p.Result != devmark.Unproven || c == nil || c.Setting != "proof-seconds" || c.Allows != 1 {
 		t.Fatalf("proof = %+v, cap = %+v; want unproven, the proof-seconds cap", p, c)
 	}
+	if p.Why != "the test command ran past 1 s: stopped" {
+		t.Errorf("why = %q, want the test command ran past 1 s: stopped", p.Why)
+	}
 	f := developer.ProofFindings("#3", p, []devmark.Cap{*c})
 	if len(f) != 2 || f[1].Rule != "cap-reached" || f[1].Where != "proof-seconds" {
 		t.Errorf("findings = %+v, want proof-not-run then cap-reached on proof-seconds", f)

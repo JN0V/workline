@@ -159,7 +159,7 @@ func Prove(repo, at string, patches []intent.Intention, also []string, n *Flaky,
 		// on a commit, no patches, sorts them when asked: the merge
 		// round's, whose merge is the commit (#2555).
 		if p.Result == devmark.Red && len(p.Red) > 0 && p.Passed > 0 && (len(patches) > 0 || s.sortCommit) {
-			sortReds(&p, repo, at, ts, deadline, scope)
+			sortReds(&p, repo, at, ts, s.ProofSeconds, scope)
 		}
 		return p, nil
 	}
@@ -179,11 +179,11 @@ func Prove(repo, at string, patches []intent.Intention, also []string, n *Flaky,
 // sortReds sorts the reds of p, the proof of a change on at, against
 // the base (#2487), as the tester's green proof reads its base (#2449):
 // they run again on the base, main's tip (at itself, its patches aside, when main
-// is none), the same tests, within the proof's deadline. A red there too
-// is the base's, not counted; the rest are the change's. All counted
-// gone, the proof is green. The base not run, the reds stay, unsorted:
-// said, never called the change's.
-func sortReds(p *devmark.Proof, repo, at string, ts contract.TestSettings, deadline time.Time, scope contract.TestScope) {
+// is none), the same tests, in a window of its own of seconds, the
+// proof-seconds (#3183). A red there too is the base's, not counted; the
+// rest are the change's. All counted gone, the proof is green. The base
+// not run, the reds stay, unsorted: said, never called the change's.
+func sortReds(p *devmark.Proof, repo, at string, ts contract.TestSettings, seconds int, scope contract.TestScope) {
 	reds := p.Red
 	if len(reds) > 0 {
 		base := at
@@ -192,12 +192,19 @@ func sortReds(p *devmark.Proof, repo, at string, ts contract.TestSettings, deadl
 				base = tip
 			}
 		}
-		if !deadline.IsZero() && !time.Now().Before(deadline) {
-			p.Unsorted = "no time left of the proof's seconds"
-			return
+		var deadline time.Time
+		if seconds > 0 {
+			deadline = time.Now().Add(time.Duration(seconds) * time.Second)
 		}
 		o, f := contract.BuiltinTests().OnChange(repo, base, nil, ts, deadline, scope)
 		switch {
+		case f != nil && f.Rule == "proof-over-time":
+			set, n := "proof-seconds", seconds
+			if f.Where == "suite-max-seconds" {
+				set, n = f.Where, ts.SuiteMaxSeconds
+			}
+			p.Unsorted = fmt.Sprintf("the base's run stopped at %s (%d s)", set, n)
+			return
 		case f != nil:
 			p.Unsorted = strings.TrimSpace(f.Where + ": " + f.Message)
 			return
