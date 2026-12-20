@@ -214,7 +214,10 @@ step 1):
   a person. A role with no form today for a kind answers its progress.
   The product owner's wait asks one question; once that question was
   asked before, its wait is a repeat, which its prompt says not to ask:
-  it takes the answer, its progress.
+  it takes the answer, its progress. A named run asks the repeat
+  itself (`asks-again`, which no seed draws), for the engine to post it
+  as the next round (`trial-19-asks-twice`,
+  `TestAskedAgainLeavesAStatus`).
   The tester's wait is an ask it may not use: refused whole, a machine
   error, as a named trace too
   ([#1124](https://github.com/JN0V/workline/issues/1124)).

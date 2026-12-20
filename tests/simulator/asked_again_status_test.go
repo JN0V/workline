@@ -11,9 +11,9 @@ import (
 // the issue waits on the next run, then is due (#3153).
 func TestAskedAgainLeavesAStatus(t *testing.T) {
 	for _, r := range []struct{ trace, script string }{
-		{"trial-4-fresh", "needs-person,needs-person"},
-		{"trial-4-fresh", "needs-person,malformed,needs-engine,waiting,needs-person"},
-		{"workline-1002", "needs-person,malformed,needs-person"},
+		{"trial-4-fresh", "needs-person,asks-again"},
+		{"trial-4-fresh", "needs-person,malformed,needs-engine,waiting,asks-again"},
+		{"workline-1002", "needs-person,malformed,asks-again"},
 	} {
 		t.Run(r.trace+"/"+r.script, func(t *testing.T) {
 			i := slices.IndexFunc(traces, func(tr trace) bool { return tr.name == r.trace })
