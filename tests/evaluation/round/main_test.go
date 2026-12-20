@@ -256,3 +256,94 @@ func TestKotlinNeedsCompiler(t *testing.T) {
 		t.Errorf("missing on a machine with no Java compiler: %v, want javac", got)
 	}
 }
+
+// TestPrepareWritesThePlan: Given a copies file whose copy plans a
+// person's wait on one issue and holds its reporter's recorded answer
+// on another, When prepare makes the copy, Then round.yaml holds each
+// issue's planned wait, its kind and why, and answer, written before the
+// round, and the other issue neither; and a plan naming an issue the
+// copy does not seed, a wait of no kind known or with no why, or an
+// answer of more than one line, is refused.
+func TestPrepareWritesThePlan(t *testing.T) {
+	for _, v := range []string{"GITHUB_ACTIONS", "GITLAB_CI", "CI"} {
+		t.Setenv(v, "") // the local forge writes on a person's machine alone
+	}
+	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
+	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
+	t.Setenv("XDG_CACHE_HOME", t.TempDir())
+	t.Setenv("HOME", t.TempDir()) // the test's own: its cache in a folder of its own
+	cache, err := os.UserCacheDir()
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The copy's mirror, where prepare looks for it, with one commit.
+	work := t.TempDir()
+	for _, step := range [][]string{
+		{"init", "-q", "-b", "main", work},
+		{"-C", work, "-c", "user.name=T", "-c", "user.email=t@example.invalid", "commit", "-q", "--allow-empty", "-m", "base"},
+		{"clone", "-q", "--mirror", work, filepath.Join(cache, "workline", "eval-mirrors", "o_r.git")},
+	} {
+		if out, err := exec.Command("git", step...).CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v\n%s", step, err, out)
+		}
+	}
+	at, err := exec.Command("git", "-C", work, "rev-parse", "HEAD").Output()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defs := t.TempDir()
+	answer := "Remove it: nothing replaces it, the reporter's choice."
+	files := map[string]string{
+		"issues/r-7.md": "---\ntitle: It breaks\nsource: https://github.com/o/r/issues/7\n---\nIt breaks.\n",
+		"issues/r-8.md": "---\ntitle: It breaks too\nsource: https://github.com/o/r/issues/8\n---\nIt breaks too.\n",
+		"issues/r-9.md": "---\ntitle: It breaks again\nsource: https://github.com/o/r/issues/9\n---\nIt breaks again.\n",
+		"copies.yaml": fmt.Sprintf("copies:\n  - name: x\n    repo: o/r\n    at: %s\n    issue-files: [issues/r-7.md, issues/r-8.md, issues/r-9.md]\n"+
+			"    waits: {8: {on: merge-request, why: \"its recorded merge took a person's yes\"}}\n    answers: {7: %q}\n", strings.TrimSpace(string(at)), answer),
+		"workline": "#!/bin/sh\ncase $1 in version) echo 'workline 0.0.0-test' ;; doctor) echo '{\"status\": \"pass\"}' ;; esac\n",
+	}
+	for name, body := range files {
+		if err := os.MkdirAll(filepath.Dir(filepath.Join(defs, name)), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(defs, name), []byte(body), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	dir := t.TempDir()
+	if err := prepare(dir, filepath.Join(defs, "workline"), "", "", filepath.Join(defs, "copies.yaml")); err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(filepath.Join(dir, "round.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var round Round
+	if err := yaml.Unmarshal(data, &round); err != nil {
+		t.Fatal(err)
+	}
+	if len(round.Copies) != 1 || len(round.Copies[0].Issues) != 3 {
+		t.Fatalf("round.yaml:\n%s", data)
+	}
+	want := map[int][3]string{7: {"", "", answer}, 8: {"merge-request", "its recorded merge took a person's yes", ""}, 9: {"", "", ""}}
+	for _, is := range round.Copies[0].Issues {
+		got := [3]string{"", "", is.Answer}
+		if is.Waits != nil {
+			got[0], got[1] = is.Waits.On, is.Waits.Why
+		}
+		if got != want[is.ID] {
+			t.Errorf("#%d: planned wait's kind and why, and answer %q, want %q", is.ID, got, want[is.ID])
+		}
+	}
+	for _, plan := range []copyDef{
+		{Waits: map[int]Wait{5: {"merge-request", "a yes"}}},
+		{Waits: map[int]Wait{7: {"a person's yes on its merge request", "a yes"}}},
+		{Waits: map[int]Wait{7: {"proposal", ""}}},
+		{Answers: map[int]string{5: "Remove it."}},
+		{Answers: map[int]string{7: "Remove it.\nNow."}},
+	} {
+		plan.Repo, plan.IssueFiles = "o/r", []string{"issues/r-7.md"}
+		if _, err := seedsOf(plan, defs, nil, nil); err == nil {
+			t.Errorf("a plan %v %v is not refused", plan.Waits, plan.Answers)
+		}
+	}
+}

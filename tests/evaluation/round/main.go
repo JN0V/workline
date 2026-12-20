@@ -44,7 +44,26 @@ type copyDef struct {
 	Config     map[string]any `yaml:"config"` // set over the project's .workline/config.yaml
 	Issues     []int          `yaml:"issues"` // drawn from the replay cases holding them
 	IssueFiles []string       `yaml:"issue-files"`
+	// Waits: the issues allowed to end on a person's wait, each its kind
+	// and why, planned from the recorded history before the round.
+	// Answers: the reporter's answer the recorded history holds, one line,
+	// which the drive gives when the product owner asks (scripts/round-l.sh).
+	Waits   map[int]Wait   `yaml:"waits"`
+	Answers map[int]string `yaml:"answers"`
 }
+
+// Wait is a person's wait a chain may end on, planned before the round:
+// its kind, which the scorer holds the wait the issue says to
+// (tests/evaluation/round_test.go, waitsOn), and why.
+type Wait struct {
+	On  string `yaml:"on"` // one of waitKinds
+	Why string `yaml:"why"`
+}
+
+// waitKinds are the waits on a person the issue says, as the scorer
+// names them: its reporter's answer to its product owner's question, a
+// person's yes on its proposal, a person's yes on its merge request.
+var waitKinds = []string{"answer", "proposal", "merge-request"}
 
 // Round is round.yaml: what was prepared, for the scorer.
 type Round struct {
@@ -73,6 +92,8 @@ type Seeded struct {
 	Title  string   `yaml:"title"`
 	Cases  []string `yaml:"cases,omitempty"`  // the replay cases holding it: its recorded judgements
 	Source string   `yaml:"source,omitempty"` // an issue file's: the real item it was written from
+	Waits  *Wait    `yaml:"waits,omitempty"`  // the person's wait it may end on, planned: copies.yaml's waits
+	Answer string   `yaml:"answer,omitempty"` // its reporter's recorded answer, the drive's to give
 }
 
 func main() {
@@ -249,7 +270,11 @@ func prepareCopy(dir, wl, base string, c copyDef, replay, held map[string][]case
 		if err := renumber(repo, id, is.ID); err != nil {
 			return rc, err
 		}
-		rc.Issues = append(rc.Issues, Seeded{ID: is.ID, Kind: is.Kind, Title: is.Title, Cases: is.Cases, Source: is.Source})
+		s := Seeded{ID: is.ID, Kind: is.Kind, Title: is.Title, Cases: is.Cases, Source: is.Source, Answer: c.Answers[is.ID]}
+		if w, ok := c.Waits[is.ID]; ok {
+			s.Waits = &w
+		}
+		rc.Issues = append(rc.Issues, s)
 	}
 	// The doctor twice: its report read, then written for the person.
 	report, err := exec.Command(wl, "doctor", "--repo", repo, "--json").Output()
@@ -342,6 +367,31 @@ func seedsOf(c copyDef, base string, replay, held map[string][]caseIssue) ([]cas
 			is.Cases = append(is.Cases, x.Case)
 		}
 		issues[i] = is
+	}
+	// A planned wait or an answer names an issue the copy seeds; a wait
+	// names its kind and why; an answer is one line, as the drive reads it
+	// from round.yaml.
+	seeds := func(what string, id int) error {
+		if !slices.ContainsFunc(issues, func(is caseIssue) bool { return is.ID == id }) {
+			return fmt.Errorf("%s names #%d, which the copy does not seed", what, id)
+		}
+		return nil
+	}
+	for id, w := range c.Waits {
+		if err := seeds("waits", id); err != nil {
+			return nil, err
+		}
+		if !slices.Contains(waitKinds, w.On) || strings.TrimSpace(w.Why) == "" {
+			return nil, fmt.Errorf("waits of #%d: its kind, on: one of %s, and why are needed", id, strings.Join(waitKinds, ", "))
+		}
+	}
+	for id, text := range c.Answers {
+		if err := seeds("answers", id); err != nil {
+			return nil, err
+		}
+		if strings.TrimSpace(text) == "" || strings.Contains(text, "\n") {
+			return nil, fmt.Errorf("answers of #%d: one line of text is needed", id)
+		}
 	}
 	return issues, nil
 }

@@ -9,6 +9,14 @@
 # An issue whose recorded body asks for what a local forge cannot do
 # takes an issue file too: the replay cases holding its number still
 # score its chain, their bodies left as recorded.
+# waits lists, per issue, the person's wait its chain may end on, planned
+# before the round from the recorded history: its kind, on (answer: its
+# reporter's answer to the product owner's question; proposal: a
+# person's yes on its proposal; merge-request: a person's yes on its
+# merge request), and why. A chain that ends on a wait not listed, or of
+# another kind than listed, is a miss. answers holds, per issue, its reporter's
+# answer as the recorded history gives it, one line: the drive posts it
+# once the product owner asks, said the drive's.
 # {copy} in setup and config is the copy's folder (its repo, origin.git
 # and venv beside it). docs/research/rounds-v1-tooling.md says how each
 # was chosen.
@@ -19,6 +27,14 @@ copies:
     at: c42c667e603286ad0653c75ba5a60deacfecd78d
     needs: [pio]
     issues: [168, 167, 189]
+    waits:
+      # Merged as pull request 251 on the owner's label, after an
+      # independent review (replay case reviewer/clean-dc-251-ha-command-path).
+      189: {on: merge-request, why: its recorded merge took a person's yes}
+    answers:
+      # The choice its merged fix made: pull request 240, commit 9ed2d12,
+      # its changelog.
+      168: "Remove it: take the CPU load figure out everywhere (the SystemInfo field, the WebUI field and chart, the example, the docs), with a changelog note. Neither ESP32 nor ESP8266 offers an idle-time measure through the HAL, so nothing replaces it."
   - name: kotlin
     language: Kotlin
     repo: JN0V/TraceGlass

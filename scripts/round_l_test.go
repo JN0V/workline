@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"go.yaml.in/yaml/v3"
 )
 
 // fakeEngine is a round's engine for the drive: `route reconcile` says
@@ -437,6 +439,122 @@ func TestRoundDriveAcceptsAtMerge(t *testing.T) {
 	}
 	if !strings.Contains(string(kept), "\t!2\t1\n") || strings.Contains(string(kept), "!1") {
 		t.Errorf("accepted.tsv:\n%s\nwant !2 at pass 1, never !1", kept)
+	}
+}
+
+// answeredRound is a prepared round folder with one copy, cpp, its
+// round.yaml as prepare writes it (yaml.v3): #168 holds its reporter's
+// recorded answer, #170 too but closed, #189 none but a wait planned,
+// its why reading as a key. Its engine is a fake that lists them, then,
+// a moment later, as the engine does in a write of its own, the merge
+// requests; shows an issue as <copy>/show-<n> holds it, a later comment
+// written after; and keeps each comment's text in <copy>/comments, a
+// line each.
+func answeredRound(t *testing.T, answer string) (dir string) {
+	t.Helper()
+	dir = t.TempDir()
+	repo := filepath.Join(dir, "cpp", "repo")
+	if out, err := exec.Command("git", "init", "-q", "-b", "main", repo).CombinedOutput(); err != nil {
+		t.Fatalf("git init: %v\n%s", err, out)
+	}
+	if out, err := exec.Command("git", "-C", repo, "-c", "user.name=T", "-c", "user.email=t@example.invalid",
+		"commit", "-q", "--allow-empty", "-m", "base").CombinedOutput(); err != nil {
+		t.Fatalf("git commit: %v\n%s", err, out)
+	}
+	type wait struct {
+		On  string `yaml:"on"`
+		Why string `yaml:"why"`
+	}
+	type seeded struct {
+		ID     int      `yaml:"id"`
+		Kind   string   `yaml:"kind"`
+		Title  string   `yaml:"title"`
+		Cases  []string `yaml:"cases,omitempty"`
+		Waits  *wait    `yaml:"waits,omitempty"`
+		Answer string   `yaml:"answer,omitempty"`
+	}
+	type copyOf struct {
+		Name   string   `yaml:"name"`
+		Issues []seeded `yaml:"issues"`
+	}
+	round, err := yaml.Marshal(struct {
+		Candidate string   `yaml:"candidate"`
+		Copies    []copyOf `yaml:"copies"`
+	}{"0123456789", []copyOf{{"cpp", []seeded{
+		{ID: 168, Kind: "bug", Title: "answer: a title that reads as a key", Cases: []string{"developer/dc-240"}, Answer: answer},
+		{ID: 170, Kind: "bug", Title: "Closed", Answer: "Not this one."},
+		{ID: 189, Kind: "bug", Title: "It breaks too", Waits: &wait{"merge-request", "answer: its recorded merge took a yes"}},
+	}}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	list := "#168  open    It breaks  [bug, workline:to-refine]\n#170  closed  Closed  [bug]\n#189  open    It breaks too  [bug, workline:to-refine]\n"
+	requests := "!5  open  fix: it breaks  [workline:developing]  (workline/developer/168 into main)\n!6  open  fix: it breaks too  (workline/developer/189 into main)\n"
+	fake := `#!/usr/bin/env bash
+for a; do [ "$prev" = --repo ] && copy=$(dirname "$a"); prev=$a; done
+case "$1 $2" in
+  "route reconcile"|"follow --repo") echo '{}' ;;
+  "issues show") cat "$copy/show-$3" 2>/dev/null || echo "It breaks — open"; sleep 0.2; printf '%s\n' '' '---' '' 'A later comment.' ;;
+  "issues comment") [ "$4" = --body ] || exit 64; printf '#%s %s\n' "$3" "$5" | tr '\n' ' ' >> "$copy/comments"; echo >> "$copy/comments"; echo "#$3 commented" ;;
+  "issues --repo") printf '%s' '` + list + `'; sleep 0.2; printf '%s' '` + requests + `' ;;
+  *) exit 64 ;;
+esac
+`
+	write(t, filepath.Join(dir, "bin", "workline"), fake)
+	if err := os.Chmod(filepath.Join(dir, "bin", "workline"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	write(t, filepath.Join(dir, "round.yaml"), string(round))
+	return dir
+}
+
+// askedShow is `workline issues show` on an issue whose product owner
+// asked its reporter a question: its comment ends with the role's mark.
+const askedShow = "It breaks — open  [bug, workline:to-refine]\n\nIt breaks.\n\n---\n\n" +
+	"Which fix do you want: re-implement the CPU load, or remove it?\n\n<!-- workline:product-owner/ask -->\n"
+
+// TestRoundDriveAnswersAsRecorded: Given a bug whose recorded history
+// holds its reporter's answer, its engine writing the list and the issue
+// in more than one write, merge requests after the issues as the real
+// one does (the drive runs under pipefail), When the drive passes before its product
+// owner asked, Then it posts nothing; When the question is open, Then
+// the drive posts the answer once, as round.yaml holds it, said on the
+// issue to be the drive's, kept in the copy's log; never on a closed
+// issue, nor on one with no answer recorded.
+func TestRoundDriveAnswersAsRecorded(t *testing.T) {
+	answer := "Remove it: nothing replaces it, the reporter's choice."
+	dir := answeredRound(t, answer)
+	cp := filepath.Join(dir, "cpp")
+	if out, code := drive(t, dir); code != 0 || strings.Contains(out, "answered") {
+		t.Fatalf("no question asked: exit %d, want 0 and no answer:\n%s", code, out)
+	}
+	if _, err := os.Stat(filepath.Join(cp, "comments")); err == nil {
+		t.Fatal("an answer posted before the product owner asked")
+	}
+	for _, n := range []string{"168", "170", "189"} {
+		write(t, filepath.Join(cp, "show-"+n), askedShow)
+	}
+	out, code := drive(t, dir, "--passes", "3")
+	if code != 0 {
+		t.Fatalf("exit %d, want 0:\n%s", code, out)
+	}
+	if want := "pass 1, cpp: #168 answered as its recorded history holds it: the drive's answer, not a person's"; !strings.Contains(out, want) {
+		t.Errorf("the drive's log lacks %q:\n%s", want, out)
+	}
+	comments, err := os.ReadFile(filepath.Join(cp, "comments"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rows := strings.Split(strings.TrimSpace(string(comments)), "\n"); len(rows) != 1 ||
+		!strings.HasPrefix(rows[0], "#168 "+answer+" ") || !strings.Contains(rows[0], "Round L's drive") || strings.Contains(rows[0], "<!--") {
+		t.Errorf("the comments posted:\n%s\nwant one, on #168, the answer as recorded, said the drive's in words", comments)
+	}
+	kept, err := os.ReadFile(filepath.Join(cp, "log", "answered.tsv"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rows := strings.Split(strings.TrimSpace(string(kept)), "\n"); len(rows) != 1 || !strings.HasSuffix(rows[0], "\t168\t1") {
+		t.Errorf("answered.tsv:\n%s\nwant #168 at pass 1, once", kept)
 	}
 }
 

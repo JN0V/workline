@@ -13,6 +13,7 @@ sources:
   - tests/evaluation/round_test.go#readChain
   - tests/evaluation/round_test.go#keptResults
   - tests/evaluation/round_test.go#roundSummary
+  - tests/evaluation/round_test.go#waitsOn
   - tests/evaluation/meaning/main.go#askerOf
   - tests/simulator/check_test.go#seeds
   - tests/evaluation/fingerprint/fingerprint.go#New
@@ -95,7 +96,8 @@ scripts/round-l.sh score ~/round-l --judge claude:opus@medium
       minutes apart; the default 24 h outlasts it
       ([how long a question waits](../../roles/product-owner/docs/settings.md#how-long-a-question-waits)).
       Woken, it may take none: the question then waits on its
-      reporter, whom the drive does not play;
+      reporter, whom the drive plays only where the recorded history
+      holds the answer (below);
   - its own git hooks, handing over to the candidate, never to the
     person's installed engine;
   - its three issues opened at `workline:to-refine`, under their real
@@ -113,9 +115,15 @@ scripts/round-l.sh score ~/round-l --judge claude:opus@medium
   `workline follow`, as the round of 2026-11-11 did every 5 minutes
   ([#1266](https://github.com/JN0V/workline/issues/1266)). Each run's
   result is kept in `<copy>/log/`. The person answers on the copies,
-  as on any local line: `workline issues label`, `comment`; the drive
-  answers no question, and the score counts a chain whose question
-  waits on its reporter as waiting on a person.
+  as on any local line: `workline issues label`, `comment`.
+  - **A reporter's answer**: where the product owner asked its
+    reporter (its mark `product-owner/ask` on an open issue) and
+    `round.yaml` holds the answer from the recorded history, the drive
+    posts it once, with `workline issues comment`, its text followed by
+    a line saying it is the drive's, not a person's; the pass says so,
+    and `<copy>/log/answered.tsv` keeps it (when, the issue, the pass).
+    The score counts it as the drive's answer, never as a person's yes.
+    Any other question waits on its reporter.
   - **A person's yes**: a task's or an enhancement's proposal waits
     on it (`workline:proposed`), and each pass says which issue waits.
     The person gives it by hand at any pass, on that copy:
@@ -151,7 +159,17 @@ scripts/round-l.sh score ~/round-l --judge claude:opus@medium
     ends there. `--idle 0` says nothing.
 - **round.yaml** records the engine, its commit, and each copy: its
   commit, the `main` the chains start from, each issue with the replay
-  cases that hold it.
+  cases that hold it, and the round's plan from `copies.yaml`, written
+  before the round:
+  - `waits`: the person's wait its chain may end on, from the
+    recorded history: its kind, `on` (`answer`, its reporter's answer
+    to the product owner's question; `proposal`, a yes on its proposal;
+    `merge-request`, a yes on its merge request), and `why`. A chain
+    that ends on a wait not planned, or of another kind than planned,
+    is a miss;
+  - `answer`: its reporter's answer as the recorded history gives it,
+    one line, which the drive posts (below). A plan naming an issue the
+    copy does not seed is refused.
 
 ### The copies
 
@@ -238,26 +256,39 @@ round's folder, then the meaning scorer on the reviewer's findings.
   - a role that asked its agent nothing there but acted by its rules
     alone (it readied the issue): its checks are scored, the row says
     `by rule: no agent call` and the acts.
-- **The bars**, in `score/summary.md`:
+- **The bars**, in `score/summary.md`, each counted over every chain,
+  none taken out after the round, each said met or not
+  ([the amendment of 2026-12-20](../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#amendment-2026-12-20-round-ls-bars-read-the-line)):
   - reviewed and green: the developer's merge request, the line's
-    verdict `pass` on its last head (the bar: 11 of 12);
-  - bugs merged with no person's yes (the bar: every bug): a person's
-    `workline:accepted` on the merge request, or on the issue, there
-    still or kept by the product owner's record of an act done on it;
-  - the drive's yes: the issues and merge requests it accepted
-    (`accepted.tsv`), shown apart (`drive's yes` in `chains.tsv`),
-    never counted as a person's yes;
-  - waiting on a person: a chain not merged whose proposal waits on a
-    yes (`workline:proposed`), whose product owner's question has no
-    answer nor assumption (its record on the issue) while the issue is
-    in refine, as the line reads it, or whose merge request, not
-    labelled `workline:accepted` since, `follow` last said
-    `waits-for-a-yes`: never a stall;
-  - not merged, waiting on no person: counted; silent stalls and
-    blocks after a person's answer (the bars: 0 and 0) are among them,
-    not told apart: each chain not merged is listed with what it waits
-    on, its state and the line's last words on its issue, for the
-    person to read.
+    verdict `pass` on its last head (the bar: 11 of 12, one short at
+    most);
+  - bugs merged with no person's yes, of the bugs merged (the bar:
+    each, a bug merging by policy): a person's `workline:accepted` on
+    the merge request, or on the issue, there still or kept by the
+    product owner's record of an act done on it. A bug not merged is
+    not counted here: it counts in reviewed and green;
+  - the drive's yes and the drive's answers (`accepted.tsv`,
+    `answered.tsv`), shown apart (`drive's yes`, `drive's answer` in
+    `chains.tsv`), never counted as a person's yes;
+  - a person's wait the issue says, on a chain not merged, read from
+    the line's keys on the issue, never its prose: its product owner's
+    question to its reporter with no answer nor assumption (its mark
+    and record) while the issue is in refine, read first; its proposal
+    at `workline:proposed`; or its merge request, not labelled
+    `workline:accepted` since, that `follow` last said
+    `waits-for-a-yes`. One `round.yaml` planned, of that kind, is
+    counted apart; one it did not, or of another kind, is a miss (the
+    bar: 0);
+  - a silent stall: a chain not merged, no person's wait said on the
+    issue, whatever reconcile says (the bar: 0);
+  - a block after a person's answer: a chain the drive answered, not
+    merged, no person's wait said on the issue since (the bar: 0);
+  - each chain not merged, listed for the owner to judge its wait:
+    what the line says it waits on, the message of its last
+    reconcile's `state-waits` on it, as written, since the first of the
+    reconcile runs in a row that said one; what the issue says; whether
+    the round planned it; its labels; and the line's last words on its
+    issue. The verdict on each is the owner's.
 - **Its place**: `round_test.go` sits among the harness's files, but a
   held-out measure's fingerprint leaves it out, as it leaves out
   `tests/evaluation/round/` (`tests/evaluation/fingerprint`): it reads
@@ -266,7 +297,8 @@ round's folder, then the meaning scorer on the reviewer's findings.
   variable nor method on a harness type in it, none of its names used
   by another harness file.
 - **Files**: `score/chains.tsv` (a row a chain: state, merge request,
-  verdict, merged, a person's yes, the drive's yes, fresh tokens),
+  verdict, merged, a person's yes, the drive's yes, the drive's
+  answer, fresh tokens),
   `score/cases.tsv`, `score/meaning/` with a judge.
 
 ## What none of this does
@@ -275,9 +307,10 @@ round's folder, then the meaning scorer on the reviewer's findings.
   GitLab chain** have no script here: they run on real forges, under
   the person's accounts, as [`scripts/try-release.sh`](../../scripts/try-release.sh)
   does for one copy.
-- **Silent stall** is not judged by the scorer: the simulator's oracle
-  (`tests/simulator/check_test.go`) judges it on traces, not on a
-  copy's records.
+- **Silent stall** is counted by the scorer from the line's keys on
+  the issue, never judged: the verdict on each wait listed is the
+  owner's; the simulator's oracle (`tests/simulator/check_test.go`)
+  judges it on traces.
 - **A held-out measure**: the rounds use tune-set cases only; a chain
   that passes on them proves the chain runs on real code, less about
   judgement ([the gates' review](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/course-v1-gates-2026-12/README.md#1-which-projects-can-carry-the-live-part)).
