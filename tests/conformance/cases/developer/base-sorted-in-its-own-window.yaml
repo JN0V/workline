@@ -1,19 +1,19 @@
 case: developer/base-sorted-in-its-own-window
 about: >
   The base's run sorts the reds in a window of its own of proof-seconds
-  (#3183): main holds tests/test_slow.sh, 3 s and red. The change's run
-  takes 3 s of the 5 s proof-seconds, the base's 3 s more: it ends,
+  (#3183): main holds tests/test_slow.sh, 6 s and red. The change's run
+  takes 6 s of the 10 s proof-seconds, the base's 6 s more: it ends,
   test_slow red there too, not counted. The pull request opens ready,
   its Verification listing test_slow red on the base too.
 given:
   repo: tested-draft
   setup:
-    - "git checkout -q main && printf 'sleep 3\\nexit 1\\n' > tests/test_slow.sh && git add tests/test_slow.sh && git commit -qm 'test: slow, red'"
+    - "git checkout -q main && printf 'sleep 6\\nexit 1\\n' > tests/test_slow.sh && git add tests/test_slow.sh && git commit -qm 'test: slow, red'"
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-3"
   config:
     roles:
       tester: {settings: {test-command: "sh run-tests.sh {report}"}}
-      developer: {settings: {proof-seconds: 5}}
+      developer: {settings: {proof-seconds: 10}}
   forge:
     issues:
       - id: 3
