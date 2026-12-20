@@ -53,7 +53,7 @@ judgement	roles/product-owner/code/acts/decide.go	Comment	"Not planned: not wort
 judgement	internal/line/issue/record/backlog.go	answers	"- close the issue: it should not exist"
 question	internal/line/issue/record/backlog.go	answers	"- comment: it revises what it proposes"
 judgement	roles/product-owner/code/acts/decide.go	check	"not closed: the role closes a duplicate, an issue the code made obsolete, or proposes one as not planned; %q is none of them"
-judgement	roles/product-owner/code/acts/refine.go	checkRefining	"nothing written: no code of #%d was given in this run, so its %s would be a guess. Name the code it is about with `sources`: its %[2]s is written from that code at the next run"
+judgement	roles/product-owner/code/acts/refine.go	checkRefining	"nothing written: no code of #%d was given in this run, so its %s would be a guess. Name the code it is about with `sources`: its %[2]s is written once that code is given"
 question	internal/line/issue/record/decide.go	Describe	"%s #%d `%s`, a %s: %s Wrong? Change the label; the role does not set it again."
 question	internal/line/issue/record/decide.go	Describe	"%s #%d `%s`: %s Every size target of its runs ×%d. Wrong? Take the label off; the role does not grant it again."
 question	internal/line/issue/record/decide.go	Describe	"%s #%d as not planned, if a person of the project agrees: %s %s"

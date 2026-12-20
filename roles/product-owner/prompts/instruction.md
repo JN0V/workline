@@ -245,7 +245,7 @@ draft at all, and write instead:
   when the code
   given is not the issue's, propose `sources` instead. An `ask` beside a
   `sources` for the same issue is asked: ask only what the code you
-  name cannot answer, the rest waits for that code at the next run;
+  name cannot answer, the rest waits for that code;
 - a `close` as obsolete, its code quoted, when the code given already
   does what it asks; with `close-obsolete` off, it is said on the issue
   for a person to close.

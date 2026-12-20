@@ -251,7 +251,7 @@ func (p *Plan) checkRefining(f forge.Backlog, repo, role string, c *record.Propo
 		if len(added) == 0 && len(c.Correct) == 0 && unread != "" {
 			// Its Scope alone, left out: nothing keeps its paths. The
 			// agent names them with a sources, no line quoted.
-			return "scope-unread", fmt.Sprintf("nothing written: no code of #%d was given in this run, so its %s would be a guess. Name the code it is about with `sources`: its %[2]s is written from that code at the next run", c.Issue, worktext.Name(worktext.Scope))
+			return "scope-unread", fmt.Sprintf("nothing written: no code of #%d was given in this run, so its %s would be a guess. Name the code it is about with `sources`: its %[2]s is written once that code is given", c.Issue, worktext.Name(worktext.Scope))
 		}
 		if unread != "" {
 			p.Findings = append(p.Findings, verdict.Finding{Rule: "scope-unread", Level: "info", Where: c.Where(), Message: unread})
