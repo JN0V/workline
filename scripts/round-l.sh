@@ -24,7 +24,10 @@ usage: round-l.sh prepare <dir> [--candidate <commit>] [--only cpp,kotlin,go,pyt
            enhancement's proposal (workline:proposed), and its merge
            request when follow says it waits for one, wait on a person's
            yes: --accept gives it, workline:accepted, kept in
-           <copy>/log/accepted.tsv; never a bug's. Each pass prints, a line a
+           <copy>/log/accepted.tsv; never a bug's. An issue whose product
+           owner asked its reporter, and whose answer round.yaml holds from
+           the recorded history, gets it once, the drive's, kept in
+           <copy>/log/answered.tsv. Each pass prints, a line a
            copy, its issues and merge requests: number, state, labels.
            After --idle passes in a row (default 6) where every copy's
            reconcile said `nothing due`, it says so once (--idle 0:
@@ -143,6 +146,19 @@ yeses() { # what on a copy waits on a person's yes, a line each "<ref>\t<why>", 
   done
 }
 
+answers() { # a copy's recorded answers in round.yaml, a line each "<issue>\t<answer>"
+  # As prepare writes it (yaml.v3): `- id: <n>` opens an issue, its
+  # answer one line, plain or 'single-quoted' with '' for a quote.
+  awk -v copy="$1" '
+    /^ *- name: / { c = $0; sub(/^ *- name: /, "", c) }
+    /^ *- id: [0-9]+$/ { id = $NF }
+    c == copy && /^ *answer: / {
+      a = $0; sub(/^ *answer: /, "", a)
+      if (a ~ /^\047.*\047$/) { a = substr(a, 2, length(a) - 2); gsub(/\047\047/, "\047", a) }
+      print id "\t" a
+    }' "$dir/round.yaml"
+}
+
 case $cmd in
 prepare)
   sha=$(git -C "$root" rev-parse --verify -q "$candidate^{commit}") || { echo "refused: no commit $candidate" >&2; exit 3; }
@@ -227,6 +243,27 @@ drive)
           failed=$((failed + 1)) moved=1
         fi
       done < <(yeses "$repo" "$log/$at-follow.json")
+      # An open issue whose product owner asked its reporter (its mark
+      # `product-owner/ask` on the issue), and whose recorded history
+      # holds the answer: the drive gives it once, as its reporter did,
+      # said on the issue to be the drive's and kept in answered.tsv. The
+      # scorer counts it as the drive's answer, never as a person's yes.
+      while IFS=$'\t' read -r n text; do
+        [ -n "$text" ] || continue
+        awk -F'\t' -v n="$n" '$2 == n { f = 1 } END { exit !f }' "$log/answered.tsv" 2>/dev/null && continue
+        "$wl" issues --repo "$repo" 2>/dev/null | grep -qE "^#$n +open " || continue
+        "$wl" issues show "$n" --repo "$repo" 2>/dev/null | grep -qF '<!-- workline:product-owner/ask' || continue
+        said="$text"$'\n\n'"(Its reporter's answer as the recorded history holds it, given by Round L's drive, not by a person.)"
+        if step "$wl" issues comment "$n" --body "$said" --repo "$repo" >/dev/null 2>"$log/$at-answer-$n.err"; then
+          rm -f "$log/$at-answer-$n.err"
+          printf '%s\t%s\t%s\n' "$at" "$n" "$p" >>"$log/answered.tsv"
+          echo "pass $p, $c: #$n answered as its recorded history holds it: the drive's answer, not a person's"
+          moved=1
+        else
+          echo "$c: #$n not answered (read $log/$at-answer-$n.err)"
+          failed=$((failed + 1)) moved=1
+        fi
+      done < <(answers "$c")
       echo "pass $p, $c: $(states "$repo" "$log/$at-issues.err")"
     done
     if [ "$moved" -eq 1 ]; then idles=0; else idles=$((idles + 1)); fi

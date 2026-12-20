@@ -113,9 +113,15 @@ scripts/round-l.sh score ~/round-l --judge claude:opus@medium
   `workline follow`, as the round of 2026-11-11 did every 5 minutes
   ([#1266](https://github.com/JN0V/workline/issues/1266)). Each run's
   result is kept in `<copy>/log/`. The person answers on the copies,
-  as on any local line: `workline issues label`, `comment`; the drive
-  answers no question, and the score counts a chain whose question
-  waits on its reporter as waiting on a person.
+  as on any local line: `workline issues label`, `comment`.
+  - **A reporter's answer**: where the product owner asked its
+    reporter (its mark `product-owner/ask` on an open issue) and
+    `round.yaml` holds the answer from the recorded history, the drive
+    posts it once, with `workline issues comment`, its text followed by
+    a line saying it is the drive's, not a person's; the pass says so,
+    and `<copy>/log/answered.tsv` keeps it (when, the issue, the pass).
+    The score counts it as the drive's answer, never as a person's yes.
+    Any other question waits on its reporter.
   - **A person's yes**: a task's or an enhancement's proposal waits
     on it (`workline:proposed`), and each pass says which issue waits.
     The person gives it by hand at any pass, on that copy:
