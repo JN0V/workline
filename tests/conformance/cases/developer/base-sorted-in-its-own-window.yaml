@@ -1,0 +1,39 @@
+case: developer/base-sorted-in-its-own-window
+about: >
+  The base's run sorts the reds in a window of its own of proof-seconds
+  (#3183): main holds tests/test_slow.sh, 6 s and red. The change's run
+  takes 6 s of the 10 s proof-seconds, the base's 6 s more: it ends,
+  test_slow red there too, not counted. The pull request opens ready,
+  its Verification listing test_slow red on the base too.
+given:
+  repo: tested-draft
+  setup:
+    - "git checkout -q main && printf 'sleep 6\\nexit 1\\n' > tests/test_slow.sh && git add tests/test_slow.sh && git commit -qm 'test: slow, red'"
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-3"
+  config:
+    roles:
+      tester: {settings: {test-command: "sh run-tests.sh {report}"}}
+      developer: {settings: {proof-seconds: 10}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        labels: ["workline:ready"]
+        body: "## Need\n\nI want to multiply.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n"
+    merge-requests:
+      - id: 1
+        branch: workline/tester/issue-3
+        draft: true
+        comments: ["The tests of #3, frozen.\n\n<!-- workline:tester-record {\"issue\":3,\"base\":\"main\",\"files\":{\"tests/test_mul_by_zero.sh\":\"8f123a0bacbd681063880b867df38dd216784b97\",\"tests/test_mul_two_by_three.sh\":\"2dee0641bd7a79057ade7bff5af43b603125f543\"}} -->\n<!-- workline:sticky=tester/tests -->"]
+run: {develop: [], ai: "fake:developer-writes-mul"}
+expect:
+  status: pass
+  summary: "took #3; proven green, its pull request ready"
+  findings: [{rule: proof-green, level: info, where: "#3", message: "red on the base too, not counted: tests.test_slow"}]
+  no-findings: [{rule: proof-red}, {rule: cap-reached}]
+  forge:
+    merge-requests:
+      - id: 2
+        branch: workline/developer/3
+        draft: false
+        body-contains: ["Closes #3", "red on the base too", "tests.test_slow"]

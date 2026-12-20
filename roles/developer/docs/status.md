@@ -631,8 +631,9 @@ either, until a person takes the label off):
   ([ADR-0054](../../../docs/adr/0054-the-developer-takes-a-ready-issue-to-a-pull-request.md#it-proves-locally-first))
   do not run in it; the pull request's checks run the gates. The
   agent's wait (`ai-max-seconds`) and the tests' (`proof-seconds`) are
-  two caps whose defaults sum to the ADR's 30 min a run; a project
-  raising one is not held to the sum (parked,
+  two caps whose defaults sum to the ADR's 30 min a run; the base's
+  run that sorts its reds takes a window of `proof-seconds` more; a
+  project raising one is not held to the sum (parked,
   [#1387](https://github.com/JN0V/workline/issues/1387)).
 
 Tries on real use (parked,

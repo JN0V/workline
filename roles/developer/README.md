@@ -110,7 +110,7 @@ In `.workline/config.yaml`, under `roles: {developer: {settings: …}}`:
 | `ai-max-tokens` | 500000 | the fresh tokens a run's agent calls may spend, cache reads apart; reached, a Draft |
 | `ai-max-turns` | 300 | the turns one call of its agent may take; reached, a Draft |
 | `ai-max-seconds` | 3600 | what a run waits on its agent, then kills it; reached, a Draft |
-| `proof-seconds` | 900 | how long the project's tests may run on its code; past it, a Draft |
+| `proof-seconds` | 900 | how long one run of the project's tests may take, on its code or on the base; past it, a Draft |
 | `proof-command` | none | the tests on the folders its change touches, `{packages}` in it; none, the whole suite ([the proof](docs/proof.md#what-runs)) |
 | `review-rounds` | 5 | the review rounds disputing a blocking finding on its pull request (twice it of any kind but a clean merge of `main`), then a person ([rounds](docs/review-loop.md#rounds-five-disputes-the-five-whys-offered-at-three)) |
 | the tester's `test-paths`, `test-homes` | the generic ones | the one definition of a test file: a new test file whose code lives beside the Scope is not listed beyond it ([the bounds](docs/bounds.md#what-it-checks)) |
@@ -132,4 +132,5 @@ A setting the role does not read is said, a warning, and the run goes on
 - **The code**: one agent call a run, `ai-max-tokens` at most; on Opus,
   about 2.5 times the fresh tokens of Sonnet with the old prompt, 2
   times Sonnet with its checklist ([the model](docs/agent.md#the-model)).
-- **The proof**: one run of the project's tests, `proof-seconds` at most.
+- **The proof**: one run of the project's tests, `proof-seconds` at most;
+  with reds, one more on the base, as long at most.

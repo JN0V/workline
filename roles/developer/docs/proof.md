@@ -56,20 +56,19 @@ flowchart LR
 
 ## The base's reds
 
-Only the reds its change adds count
-([#2487](https://github.com/JN0V/workline/issues/2487)), in an issue
-run, in each review round and in a merge round, the merge with `main`
-proven as a commit
-([#2555](https://github.com/JN0V/workline/issues/2555)), as the tester's green proof reads its
-base ([#2449](https://github.com/JN0V/workline/issues/2449)):
+Only the reds its change adds count, in an issue run, in each review
+round and in a merge round, the merge with `main` proven as a commit,
+as the tester's green proof reads its base:
 
 - **Red on the base too**: the reds, the same tests run again on
-  the base, `main`'s tip, within `proof-seconds`; a test red there too
-  is not counted, listed "red on the base too" in the Verification.
+  the base, `main`'s tip, in a window of their own of `proof-seconds`;
+  a test red there too is not counted, listed "red on the base too" in
+  the Verification.
 - **Its own**: a red the base passes, or lacks: counted, a Draft
   naming it. None left, the proof is green, the pull request ready.
-- **The base not run** (no time left, its run failed): the reds stay,
-  said unsorted, never called the change's; a Draft still.
+- **The base not run** (its run stopped at `proof-seconds` or the
+  tester's `suite-max-seconds`, or failed): the reds stay, said
+  unsorted, never called the change's; a Draft still.
 - **Not sorted**: a run where no test passed, a proof with no code of
   its own (a tester's Draft proven as it is), and a flaky-n-of-n proof.
   A merge of the base is sorted: the developer's, clean or its red
@@ -157,7 +156,7 @@ Step 3 of
 | `ai-max-tokens` | 500000 | the run's agent calls spent it in fresh tokens, as the agent reports them |
 | `ai-max-turns` | 300 | one agent call took them all, as it reports it |
 | `ai-max-seconds` | 3600 | the engine stops waiting and kills the agent |
-| `proof-seconds` | 900 | the tests stopped past it; each run also at the tester's `suite-max-seconds` ([#1425](https://github.com/JN0V/workline/issues/1425)) |
+| `proof-seconds` | 900 | the tests stopped past it, the base's run in a window of its own; each run also at the tester's `suite-max-seconds` |
 
 - **Fresh tokens**: the input not read from cache, cache writes
   included, and the output. An agent that loops reads its context
