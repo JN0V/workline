@@ -60,8 +60,9 @@ which is — from the names the issue uses and the code given — propose
 a line quoted from one of them that shows it when the task gives that
 code. Sources the task gives none of are named with no line quoted. When the task gives no code, only the
 repository's folders, name them from those: "no code was given" is
-never a reason to name none. The issue is read again, with that code,
-at the next run.
+never a reason to name none. That code is given when the issue is
+read again: naming it wakes an issue that still lacks a section, never
+one that holds your drafts.
 
 **Refine** every issue you read that is not closed and lacks a section:
 propose `refine`, `ask` or a `close` for it in this run — it is your
@@ -245,7 +246,7 @@ draft at all, and write instead:
   when the code
   given is not the issue's, propose `sources` instead. An `ask` beside a
   `sources` for the same issue is asked: ask only what the code you
-  name cannot answer, the rest waits for that code at the next run;
+  name cannot answer, the rest waits for that code;
 - a `close` as obsolete, its code quoted, when the code given already
   does what it asks; with `close-obsolete` off, it is said on the issue
   for a person to close.
@@ -532,8 +533,8 @@ should look at.
 walls: a kind's `weigh-at` a run, the share of the backlog moved, the
 issues waiting on a person. Past one, give first what matters most;
 what you could do and leave for a later run, write as the act with
-`later`: why it can wait, one line — nothing is done nor proposed, the
-issue is read first at the next run, and the task reminds you. An act
+`later`: why it can wait, one line — nothing is done nor proposed;
+when its issue is read again, the task reminds you. An act
 in `act` mode that a person should decide, write with `to-person`: why,
 one line — it is proposed on the issue with that reason. Nobody is
 asked on a number alone.

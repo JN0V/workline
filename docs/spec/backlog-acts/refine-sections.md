@@ -13,7 +13,8 @@ Part of [Refining to ready](refine.md): the sections a `refine` adds, the Scope 
   which stays as it is; one there but empty — an issue form's field left
   `_No response_` — is filled in place (an issue form writes its fields as
   `### ` headings, read as `## ` ones). A section with text — a person's,
-  or one the role wrote before — is never rewritten (`section-kept`), but
+  or one the role wrote before — is never rewritten (`section-kept`, a
+  warning naming it), but
   one the role may rewrite to answer the reviewer or a person's comment:
   the Scope always, whoever wrote it
   ([ADR-0060](../../adr/0060-the-person-is-on-the-loop.md)); the Need,

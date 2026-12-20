@@ -565,7 +565,7 @@ func Pre(runDir, repo string) int {
 		}
 		// Drafts no person answered past the delay wake the agent's
 		// judgement, never a ready by the clock alone: it weighs them,
-		// told once a wait — ready as written, rewritten, or asked again.
+		// told once a wait — ready as written, or left to a person.
 		weigh := false
 		if !aside && !record.Readied(is) && record.OnlyDrafts(is, st) && !record.Marked(is) && (!open || st.Assumed >= silence.Round) {
 			due, since, err := draftsDue(b, is, notes, cfg.Wait.For(is), now)
@@ -627,7 +627,7 @@ func Pre(runDir, repo string) int {
 		case silent, weigh:
 			// Its question, or its drafts, unanswered past the delay: read
 			// once, for the agent to weigh — its assumption, its drafts
-			// readied, rewritten or asked again.
+			// readied, or left to a person.
 			answered = append(answered, d)
 		case slices.Contains(capped, is.ID):
 			again = append(again, d)
@@ -1942,7 +1942,7 @@ func writeFolders(b *strings.Builder, tracked map[string]bool) {
 		list = list[:foldersMax]
 	}
 	slices.Sort(list)
-	fmt.Fprintf(b, "# The repository's folders\n\nAn issue above names no file: name the files or folders its %s touches from these, in `sources` (a folder named is given with its files at the next run); no line is quoted from a folder.\n\n- %s\n%s\n", worktext.Name(worktext.Scope), strings.Join(list, "\n- "), more)
+	fmt.Fprintf(b, "# The repository's folders\n\nAn issue above names no file: name the files or folders its %s touches from these, in `sources` (a folder named is given with its files when the issue is read again); no line is quoted from a folder.\n\n- %s\n%s\n", worktext.Name(worktext.Scope), strings.Join(list, "\n- "), more)
 }
 
 // askOf is what the picker is asked for an issue: its title, its body
@@ -2033,7 +2033,7 @@ func weighSays(cfg record.Config, backlog, waiting int) string {
 	if waiting >= cfg.ProposalsWeighAt {
 		s += fmt.Sprintf("%d issues wait on a person's answer already (proposals-weigh-at: %d): propose only what a person must decide now. ", waiting, cfg.ProposalsWeighAt)
 	}
-	return s + "An act you leave for a later run: write it with `later`, why it can wait, in one line — nothing is done nor proposed, its issue is read first at the next run. An act in `act` mode a person should decide: write it with `to-person`, why, in one line — proposed on its issue with that reason. Nobody is asked on a number alone.\n\n"
+	return s + "An act you leave for a later run: write it with `later`, why it can wait, in one line — nothing is done nor proposed; when its issue is read again, the task reminds you of it. An act in `act` mode a person should decide: write it with `to-person`, why, in one line — proposed on its issue with that reason. Nobody is asked on a number alone.\n\n"
 }
 
 // waitSays tells the agent how long a question waits for its answer
@@ -2046,7 +2046,7 @@ func waitSays(w record.Delay) string {
 	case w.D == 0:
 		return fmt.Sprintf("A question you ask does not wait (acts.ask.wait 0): beside each `ask`, give an `assume` for the same issue — your best answer to it, in a plain sentence, more only when one cannot hold it, written on the issue under %s for the person to correct — and go on as if it were the answer: refine, `ready` when evident. Your drafts wait for no answer: weigh them at once, `ready` when they hold as written. A feature's question is a product choice and waits for its answer, whatever the level (acts.ask.wait never): on a feature, write no `assume`, and no `ready` while it waits.\n\n", record.AssumptionsName)
 	}
-	return fmt.Sprintf("A question you ask waits %s for its answer (acts.ask.wait): the task says when one got none; then give an `assume`, your best answer, and go on. Drafts with no answer for as long are given back to you to weigh: ready as written, rewritten or asked again, never taken by the engine on the delay. A feature's question is a product choice and waits for its answer, whatever the level (acts.ask.wait never): on a feature, write no `assume`, and no `ready` while it waits.\n\n", w.Say())
+	return fmt.Sprintf("A question you ask waits %s for its answer (acts.ask.wait): the task says when one got none; then give an `assume`, your best answer, and go on. Drafts with no answer for as long are given back to you to weigh once: ready as written, or left to a person, never taken by the engine on the delay. A feature's question is a product choice and waits for its answer, whatever the level (acts.ask.wait never): on a feature, write no `assume`, and no `ready` while it waits.\n\n", w.Say())
 }
 
 // timedOutSaid tells the agent its question got no answer for the delay:
@@ -2076,7 +2076,8 @@ func draftsDue(b forge.Backlog, is forge.Issue, notes []forge.Note, w record.Del
 }
 
 // draftsDueSaid asks the agent to weigh its drafts no person answered
-// for the delay: nothing is taken by the delay alone.
+// for the delay: nothing is taken by the delay alone, and this weigh is
+// the one: what it does not ready waits on a person's yes (#3184).
 func draftsDueSaid(w record.Delay, names []string) string {
 	waited := "with no wait (acts.ask.wait 0)"
 	if w.D > 0 {
@@ -2086,8 +2087,8 @@ func draftsDueSaid(w record.Delay, names []string) string {
 	if len(names) > 1 {
 		drafts = "drafts"
 	}
-	return fmt.Sprintf("Unanswered drafts: no person answered your %s %s %s. Nothing is taken on the delay alone: weigh them now. `ready` when they hold as written — taken as your assumptions, said under %s for a person to correct; `refine` to rewrite what would not hold; or `ask` again what only the reporter can say. Your `why` says which and why. A product choice left open is never taken: it waits for the person, and your `why` says so. A person is asked only where you judge one must decide.\n",
-		record.And(names), drafts, waited, record.AssumptionsName)
+	return fmt.Sprintf("Unanswered drafts: no person answered your %s %s %s. This is the one time these drafts are weighed: nothing is taken on the delay alone, and what you do not ready now waits for a person's yes. `ready` when they hold as written — taken as your assumptions, said under %s for a person to correct; a %s not confirmed in the code holds no `ready` back: the `ready` takes it as written, its `why` naming the paths that are a guess. A `ready` goes alone, no `refine` of the issue beside it: a `refine` changes what the `ready` takes as written. A draft that needs a change is not ready now: at this weigh a `refine` keeps your drafts as they are, unless this task asks you to rewrite them; give that section whole in a `refine` that names it in `correct`, with no `ready` — the new text is proposed on the issue and written at a person's yes. Otherwise leave them to a person: `ask` again, saying what would not hold or what only the reporter can say — the question is posted on the issue; or propose nothing on them, and they wait for a person's yes as written. The `why` of each act says why. A product choice left open is never taken: it waits for the person, and your `why` says so. A person is asked only where you judge one must decide.\n",
+		record.And(names), drafts, waited, record.AssumptionsName, worktext.Name(worktext.Scope))
 }
 
 // levelSays is what each autonomy level means for the agent (ADR-0038).

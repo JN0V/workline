@@ -1,0 +1,40 @@
+case: product-owner/draft-unanswered-refine-keeps-it
+about: >
+  At the one weigh of drafts no person answered (#3184), a plain
+  `refine` of the role's own Validation draft, with no review nor
+  comment to answer, is kept out of the body, as its task says: the
+  draft stays as written, and the run says nothing was written
+  (`nothing-to-refine`; beside a section it does write, `section-kept`
+  warns). A change goes through `correct`
+  (draft-unanswered-changed-by-correct).
+given:
+  repo: backlog
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
+  forge:
+    issues:
+      - id: 9
+        title: "workline version --verbose=false"
+        author: ann
+        insider: true
+        labels: [workline:to-refine, workline:draft]
+        labeled: {"workline:draft": "2026-10-01T09:00:00Z"}
+        body: "## Need\n\nWhen I run `workline version --verbose=false`, I want the plain line, so my scripts read it.\n\n## Validation\n\n<!-- workline:draft -->\n\n- **Plain line:** Given workline installed, When I run `workline version --verbose=false`, Then it prints one line.\n\n---\n\n## Verification\n\nA test runs the command and reads one line.\n\n## Scope\n\nsrc/export/csv.go"
+        comments:
+          - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"
+run: {role: product-owner, event: schedule, ai: fake:refine-own-draft-nine}
+expect:
+  status: pass
+  agent-calls: 1
+  run-files:
+    in/task.md:
+      contains: ["at this weigh a `refine` keeps your drafts as they are"]
+  findings: [{rule: nothing-to-refine, where: "#9"}]
+  forge:
+    issues:
+      - id: 9
+        labels: [workline:to-refine, workline:draft, workline:proposed]
+        body-contains: "Then it prints one line.\n\n---"
+        body-lacks: "the version alone"

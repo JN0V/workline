@@ -32,7 +32,7 @@ run: {role: product-owner, event: schedule, ai: fake:refine-scope-no-code}
 expect:
   findings:
     - {rule: scope-unread, where: "#9", message: "its Scope is written from that code"}
-    - {rule: scope-unread, where: "#10", message: "Name the code it is about with `sources`"}
+    - {rule: scope-unread, where: "#10", message: "Name the code it is about with `sources`: its Scope is written once that code is given"}
   no-findings: [{rule: nothing-to-refine, where: "#10"}]
   forge:
     issues:

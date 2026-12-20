@@ -139,7 +139,7 @@ func SpecHold(is forge.Issue, comments []string) (rule, why string) {
 	case err != nil:
 		return SpecRecordUnread, SpecUnread(err)
 	case r == nil:
-		return "spec-not-reviewed", "the reviewer has not read its spec yet: ready once it has and no important finding is open, or a person accepts it (" + LabelAccepted + ")"
+		return "spec-not-reviewed", "the reviewer has not read its spec yet: held until it has read it with no important finding open, or a person accepts it (" + LabelAccepted + ")"
 	case r.Stopped && r.Open > 0 && r.Testers():
 		// Its rounds spent on findings in the tester's Verification alone:
 		// none a person's, the tester answers them as it writes its tests.
@@ -147,7 +147,7 @@ func SpecHold(is forge.Issue, comments []string) (rule, why string) {
 	case r.Stopped:
 		return "spec-rounds-spent", fmt.Sprintf("the reviewer's findings still open after %d rounds: a person's to decide, as the reviewer's comment on it asks (%s, or %s by hand)", r.Round, LabelAccepted, LabelReady)
 	case r.Body != BodyDigest(is.Body):
-		return "spec-not-reviewed", "its spec changed since the reviewer read it: ready once it reads it again and no important finding is open"
+		return "spec-not-reviewed", "its spec changed since the reviewer read it: held until it reads it again with no important finding open, or a person accepts it (" + LabelAccepted + ")"
 	case r.Open > 0 && r.Testers():
 		// Its findings lie in the tester's Verification alone (ADR-0066):
 		// the tester answers them as it writes its tests, in needs-tests.

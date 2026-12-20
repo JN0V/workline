@@ -1,0 +1,6 @@
+# #9's Validation is the role's own draft, weighed once: rewritten by a
+# plain `refine`, with no `correct` (#3184).
+- refine:
+    issue: 9
+    validation: "- **Plain line:** Given workline installed, When I run `workline version --verbose=false`, Then it prints one line, the version alone."
+    why: "The version command prints the version alone on its line: the scenario says what that line holds."
