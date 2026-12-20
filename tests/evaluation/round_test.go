@@ -30,14 +30,31 @@ type roundFile struct {
 		Repo   string `yaml:"repo"`
 		Main   string `yaml:"main"`
 		Issues []struct {
-			ID     int      `yaml:"id"`
-			Kind   string   `yaml:"kind"`
-			Title  string   `yaml:"title"`
-			Cases  []string `yaml:"cases"`
-			Source string   `yaml:"source"`
-			Waits  string   `yaml:"waits"` // the person's wait its chain may end on, planned at prepare
+			ID     int         `yaml:"id"`
+			Kind   string      `yaml:"kind"`
+			Title  string      `yaml:"title"`
+			Cases  []string    `yaml:"cases"`
+			Source string      `yaml:"source"`
+			Waits  plannedWait `yaml:"waits"` // the person's wait its chain may end on, planned at prepare
 		} `yaml:"issues"`
 	} `yaml:"copies"`
+}
+
+// plannedWait is a person's wait round.yaml lets a chain end on, as
+// prepare writes it (tests/evaluation/round, Wait): its kind, one of
+// waitSays, and why. A chain ending on a wait of another kind is a miss.
+type plannedWait struct {
+	On  string `yaml:"on"`
+	Why string `yaml:"why"`
+}
+
+// waitSays is each kind of wait on a person the issue says (waitsOn),
+// in words: its reporter's answer to its product owner's question, a
+// person's yes on its proposal, on its merge request.
+var waitSays = map[string]string{
+	"answer":        "its reporter's answer to the product owner's question",
+	"proposal":      "a person's yes on its proposal",
+	"merge-request": "a person's yes on its merge request",
 }
 
 // chain is one issue carried by the line on a copy, as its local forge,
@@ -49,16 +66,16 @@ type chain struct {
 	state            string   // the issue: open or closed
 	labels           []string // the issue's, at the end
 	request          *forge.LocalItem
-	requestState     string // the developer's merge request: open, merged, closed; "" none
-	head, verdict    string // its branch's tip, and the line's verdict class on it
-	personYes        bool   // a person's workline:accepted on its issue or its merge request
-	driveYes         bool   // a workline:accepted the drive gave (--accept), on the issue or its merge request, never a person's
-	answered         bool   // the drive gave its reporter's recorded answer (answered.tsv), never a person's yes
-	fresh            int    // the fresh tokens of every run on the issue or its merge requests
-	lastWords        string // the line's last comment on the issue, its first line
-	waits            string // what of a person the chain waits on, said on the issue, not merged (waitsOn); "" none
-	lineSays, since  string // what reconcile last said it waits on, and since when, not merged (lineSays); "" none
-	planned          string // the person's wait round.yaml lets it end on; "" none
+	requestState     string      // the developer's merge request: open, merged, closed; "" none
+	head, verdict    string      // its branch's tip, and the line's verdict class on it
+	personYes        bool        // a person's workline:accepted on its issue or its merge request
+	driveYes         bool        // a workline:accepted the drive gave (--accept), on the issue or its merge request, never a person's
+	answered         bool        // the drive gave its reporter's recorded answer (answered.tsv), never a person's yes
+	fresh            int         // the fresh tokens of every run on the issue or its merge requests
+	lastWords        string      // the line's last comment on the issue, its first line
+	waitKind, waits  string      // what of a person the chain waits on, said on the issue, not merged: its kind and its words (waitsOn); "" none
+	lineSays, since  string      // what reconcile last said it waits on, and since when, not merged (lineSays); "" none
+	planned          plannedWait // the person's wait round.yaml lets it end on; its On "" none
 	runs             []chainRun
 	kept             map[string]*result // the runs' results the drive kept, by run folder (keptResults)
 	lost             []string           // its runs the engine dropped and no drive kept
@@ -104,7 +121,9 @@ func TestRoundChains(t *testing.T) {
 			if err != nil {
 				t.Fatalf("%s #%d: %v", cp.Name, is.ID, err)
 			}
-			ch.planned = is.Waits
+			if ch.planned = is.Waits; ch.planned.On != "" && waitSays[ch.planned.On] == "" {
+				t.Errorf("%s #%d: round.yaml plans a wait on %q, of no kind the scorer reads (%v)", cp.Name, is.ID, ch.planned.On, slices.Sorted(maps.Keys(waitSays)))
+			}
 			chains = append(chains, ch)
 			if len(ch.lost) > 0 {
 				t.Errorf("%s #%d: %d runs dropped by the engine, kept by no drive (scripts/round-l.sh drive keeps them): %v; its cases and fresh tokens are not whole",
@@ -215,7 +234,7 @@ func readChain(repo, name, main string, id int, kind string) (*chain, error) {
 		ch.verdict = "none"
 	}
 	if ch.requestState != "merged" {
-		ch.waits = waitsOn(local, is, ch.request, log)
+		ch.waitKind, ch.waits = waitsOn(local, is, ch.request, log)
 		ch.lineSays, ch.since = lineSays(log, id)
 	}
 	common, err := exec.Command("git", "-C", repo, "rev-parse", "--path-format=absolute", "--git-common-dir").Output()
@@ -283,11 +302,12 @@ func readChain(repo, name, main string, id int, kind string) (*chain, error) {
 // proposal's yes (the label), or its merge request's yes (the finding
 // `waits-for-a-yes` on it in follow's last result the drive kept in log,
 // unless the merge request bears workline:accepted since, whoever set
-// it); "" none. The question first: a proposal asking its reporter
-// waits on their answer before any yes.
-func waitsOn(local *forge.Local, is *forge.LocalItem, mr *forge.LocalItem, log string) string {
+// it); its kind, a key of waitSays, and its words; "", "" none. The
+// question first: a proposal asking its reporter waits on their answer
+// before any yes.
+func waitsOn(local *forge.Local, is *forge.LocalItem, mr *forge.LocalItem, log string) (kind, says string) {
 	if is.State != "open" {
-		return ""
+		return "", ""
 	}
 	if slices.Contains(is.Labels, issuerecord.LabelToRefine) { // the line reads a question in refine only
 		notes, err := local.Notes(forge.Target{Kind: "issue", ID: is.ID})
@@ -295,16 +315,16 @@ func waitsOn(local *forge.Local, is *forge.LocalItem, mr *forge.LocalItem, log s
 			q, open := issuerecord.Unanswered(notes, issuerecord.Keeper, *as)
 			st, _, _ := issuerecord.ReadState(forge.Bodies(notes), issuerecord.Keeper)
 			if open && (st == nil || st.Assumed < q.Round) {
-				return "its reporter's answer to the product owner's question"
+				return "answer", waitSays["answer"]
 			}
 		}
 	}
 	if slices.Contains(is.Labels, "workline:proposed") && !slices.Contains(is.Labels, "workline:accepted") {
-		return "a person's yes on its proposal"
+		return "proposal", waitSays["proposal"]
 	}
 	follows, _ := filepath.Glob(filepath.Join(log, "*-follow.json")) // named for when it ran
 	if mr == nil || local.StateOf(mr) != "open" || len(follows) == 0 || slices.Contains(mr.Labels, issuerecord.LabelAccepted) {
-		return ""
+		return "", ""
 	}
 	var last struct {
 		Findings []verdict.Finding `json:"findings"`
@@ -312,11 +332,11 @@ func waitsOn(local *forge.Local, is *forge.LocalItem, mr *forge.LocalItem, log s
 	if data, err := os.ReadFile(follows[len(follows)-1]); err == nil && json.Unmarshal(data, &last) == nil {
 		for _, f := range last.Findings {
 			if f.Rule == "waits-for-a-yes" && f.Where == fmt.Sprintf("!%d", mr.ID) {
-				return fmt.Sprintf("a person's yes on its merge request !%d", mr.ID)
+				return "merge-request", fmt.Sprintf("%s !%d", waitSays["merge-request"], mr.ID)
 			}
 		}
 	}
-	return ""
+	return "", ""
 }
 
 // lineSays is what reconcile last said issue id waits on, and since
@@ -595,7 +615,7 @@ func roundSummary(round roundFile, chains []*chain, caseRows []string) string {
 		}
 		open = append(open, ch)
 		switch {
-		case ch.waits != "" && ch.planned != "":
+		case ch.waits != "" && ch.waitKind == ch.planned.On:
 			planned++
 		case ch.waits != "":
 			unplanned++
@@ -617,7 +637,7 @@ func roundSummary(round roundFile, chains []*chain, caseRows []string) string {
 	fmt.Fprintf(&b, "- **Bugs merged with no person's yes**: %d of %d bugs merged (the bar: each, a bug merging by policy): %s. A bug not merged is not counted here: it counts in reviewed and green. %d chains merged in all.\n", bugsAlone, bugsMerged, met(bugsAlone == bugsMerged), merged)
 	fmt.Fprintf(&b, "- **The drive's yes** (`--accept`), a task's or an enhancement's proposal or merge request accepted: %d of %d chains; never counted as a person's yes, nor a merge's.\n", driven, n)
 	fmt.Fprintf(&b, "- **The drive's answers**, its reporter's as the recorded history holds them (`answered.tsv`): %d of %d chains; never counted as a person's yes.\n", answered, n)
-	fmt.Fprintf(&b, "- **Ended on a person's wait the issue says**: %d of %d chains, not merged: %d planned before the round (`round.yaml`), %d not, each a miss (the bar: 0 not planned): %s. The issue says it: its product owner's question unanswered, its proposal at `workline:proposed`, or its merge request's yes as `follow` last said.\n", planned+unplanned, n, planned, unplanned, met(unplanned == 0))
+	fmt.Fprintf(&b, "- **Ended on a person's wait the issue says**: %d of %d chains, not merged: %d planned before the round (`round.yaml`), %d not, each a miss: a wait not planned, or of another kind than planned (the bar: 0 miss): %s. The issue says it: its product owner's question unanswered, its proposal at `workline:proposed`, or its merge request's yes as `follow` last said.\n", planned+unplanned, n, planned, unplanned, met(unplanned == 0))
 	fmt.Fprintf(&b, "- **Silent stalls**: %d of %d chains, not merged, no person's wait said on the issue, whatever reconcile says (the bar: 0): %s.\n", stalls, n, met(stalls == 0))
 	fmt.Fprintf(&b, "- **Blocks after a person's answer**: %d of %d chains the drive answered, not merged, no person's wait said on the issue since (the bar: 0): %s.\n", blocks, answered, met(blocks == 0))
 	b.WriteString("- **Each chain not merged**, its wait the owner's to judge: what the line says it waits on (reconcile's last `state-waits`) and since when, what the issue says, whether the round planned it, its labels, and the line's last words on its issue:\n\n")
@@ -633,8 +653,11 @@ func roundSummary(round roundFile, chains []*chain, caseRows []string) string {
 		if ch.waits != "" {
 			issue = ch.waits
 		}
-		if ch.planned != "" {
-			plan = ch.planned
+		if ch.planned.On != "" {
+			plan = fmt.Sprintf("%s, %s", waitSays[ch.planned.On], ch.planned.Why)
+			if ch.waits != "" && ch.waitKind != ch.planned.On {
+				plan += "; not the wait the issue says: a miss"
+			}
 		}
 		fmt.Fprintf(&b, "  - %s #%d (%s, %s %v): the line says: %s; the issue says: %s; planned: %s; last words: %s\n", ch.copy, ch.issue, ch.kind, ch.state, state, says, issue, plan, ch.lastWords)
 	}
@@ -829,7 +852,8 @@ func TestReadChainDriveYesAtMerge(t *testing.T) {
 // person's yes, the second's labelled workline:accepted since, and a
 // ready task whose question nobody answered, none merged, When their
 // chains are read, Then the first bug and the first task wait on a
-// person, the others on none (the line reads a question in refine only;
+// person, its reporter's answer and a yes on its merge request, the
+// others on none (the line reads a question in refine only;
 // a yes given is not waited for), and the summary counts them apart.
 func TestReadChainWaitsOnAPerson(t *testing.T) {
 	roundOutsideCI(t)
@@ -916,8 +940,11 @@ func TestReadChainWaitsOnAPerson(t *testing.T) {
 		}
 		chains = append(chains, ch)
 	}
-	if w := chains[0].waits; w != "its reporter's answer to the product owner's question" {
-		t.Errorf("the bug asked, its drafts proposed, waits on %q, want its reporter's answer", w)
+	if w := chains[0].waits; w != "its reporter's answer to the product owner's question" || chains[0].waitKind != "answer" {
+		t.Errorf("the bug asked, its drafts proposed, waits on %q (%s), want its reporter's answer", w, chains[0].waitKind)
+	}
+	if k := chains[2].waitKind; k != "merge-request" {
+		t.Errorf("the task whose merge request waits for a yes: its wait's kind %q, want merge-request", k)
 	}
 	sum := roundSummary(roundFile{}, chains, nil)
 	for _, want := range []string{"**Ended on a person's wait the issue says**: 2 of 5 chains", "**Silent stalls**: 3 of 5 chains"} {
@@ -996,61 +1023,71 @@ func TestReadChainWaitReadOnTheIssue(t *testing.T) {
 }
 
 // TestRoundFileReadsThePlan: Given round.yaml as prepare writes it, an
-// issue's planned wait in it, When the scorer reads it, Then that issue
-// has its wait planned and the other none.
+// issue's planned wait in it, its kind and why, When the scorer reads
+// it, Then that issue has its wait planned and the other none.
 func TestRoundFileReadsThePlan(t *testing.T) {
 	var round roundFile
 	data := "copies:\n    - name: cpp\n      issues:\n        - id: 168\n          kind: bug\n          answer: 'Remove it: nothing replaces it.'\n" +
-		"        - id: 189\n          kind: bug\n          waits: a person's yes on its merge request\n"
+		"        - id: 189\n          kind: bug\n          waits:\n            on: merge-request\n            why: its recorded merge took a person's yes\n"
 	if err := yaml.Unmarshal([]byte(data), &round); err != nil {
 		t.Fatal(err)
 	}
-	if is := round.Copies[0].Issues; is[0].Waits != "" || is[1].Waits != "a person's yes on its merge request" {
-		t.Errorf("planned: #168 %q, #189 %q: want none, then its wait", is[0].Waits, is[1].Waits)
+	want := plannedWait{On: "merge-request", Why: "its recorded merge took a person's yes"}
+	if is := round.Copies[0].Issues; is[0].Waits != (plannedWait{}) || is[1].Waits != want {
+		t.Errorf("planned: #168 %+v, #189 %+v: want none, then %+v", is[0].Waits, is[1].Waits, want)
 	}
 }
 
-// TestRoundSummaryBars: Given a round of 12 chains, 8 merged (6 bugs
+// TestRoundSummaryBars: Given a round of 12 chains, 7 merged (5 bugs
 // with no person's yes, one bug with one, a task the drive accepted)
-// and 4 bugs not merged (one green, waiting on a person's yes the round
-// planned; one waiting on its reporter, not planned; one the drive
-// answered, waiting on no one since; one the line says waits, the issue
-// not), When it is scored, Then every bar counts all 12 chains or the
-// bugs merged, says met or not, and lists each wait for the owner; and
-// Given 11 green bugs merged with no yes and one wait planned, Then
-// every bar is met.
+// and 5 bugs not merged (one green, waiting on a person's yes on its
+// merge request as the round planned; one waiting on its reporter, not
+// planned; one waiting on a yes on its proposal, the round having
+// planned one on its merge request; one the drive answered, waiting on
+// no one since; one the line says waits, the issue not), When it is
+// scored, Then every bar counts all 12 chains or the bugs merged, says
+// met or not, the wait of another kind than planned a miss, and lists
+// each wait for the owner; and Given 11 green bugs merged with no yes
+// and one wait planned, Then every bar is met.
 func TestRoundSummaryBars(t *testing.T) {
 	var chains []*chain
-	for i := 1; i <= 8; i++ {
+	for i := 1; i <= 7; i++ {
 		ch := &chain{copy: "cpp", issue: i, kind: "bug", state: "closed", requestState: "merged", verdict: "pass"}
 		switch i {
-		case 7:
+		case 6:
 			ch.personYes = true
-		case 8:
+		case 7:
 			ch.kind, ch.driveYes = "task", true
 		}
 		chains = append(chains, ch)
 	}
-	open := func(id int, verdict, waits, planned string, answered bool, says string) *chain {
-		return &chain{copy: "go", issue: id, kind: "bug", state: "open", requestState: "open", verdict: verdict,
-			waits: waits, planned: planned, answered: answered, lineSays: says, since: "20261218T000500Z"}
+	open := func(id int, verdict, kind string, planned plannedWait, answered bool, says string) *chain {
+		ch := &chain{copy: "go", issue: id, kind: "bug", state: "open", requestState: "open", verdict: verdict,
+			waitKind: kind, waits: waitSays[kind], planned: planned, answered: answered, lineSays: says, since: "20261218T000500Z"}
+		if kind == "merge-request" {
+			ch.waits += fmt.Sprintf(" !%d", id)
+		}
+		return ch
 	}
+	onMerge := plannedWait{On: "merge-request", Why: "its recorded merge took a person's yes"}
 	chains = append(chains,
-		open(9, "pass", "a person's yes on its merge request !9", "a person's yes on its merge request, as its recorded merge took one", false, "its merge waits for a yes"),
-		open(10, "none", "its reporter's answer to the product owner's question", "", false, ""),
-		open(11, "none", "", "", true, ""),
-		open(12, "none", "", "", false, "its claim waits on its pull request #3, a Draft: a person marks it ready"))
+		open(8, "pass", "merge-request", onMerge, false, "its merge waits for a yes"),
+		open(9, "none", "answer", plannedWait{}, false, ""),
+		open(10, "none", "proposal", onMerge, false, ""),
+		open(11, "none", "", plannedWait{}, true, ""),
+		open(12, "none", "", plannedWait{}, false, "its claim waits on its pull request #3, a Draft: a person marks it ready"))
 	sum := roundSummary(roundFile{}, chains, nil)
 	for _, want := range []string{
-		"**Reviewed and green**: 9 of 12, every chain counted (the bar: 11 of 12, one short at most): not met.",
-		"**Bugs merged with no person's yes**: 6 of 7 bugs merged (the bar: each, a bug merging by policy): not met.",
+		"**Reviewed and green**: 8 of 12, every chain counted (the bar: 11 of 12, one short at most): not met.",
+		"**Bugs merged with no person's yes**: 5 of 6 bugs merged (the bar: each, a bug merging by policy): not met.",
 		"**The drive's yes** (`--accept`), a task's or an enhancement's proposal or merge request accepted: 1 of 12 chains",
 		"**The drive's answers**, its reporter's as the recorded history holds them (`answered.tsv`): 1 of 12 chains",
-		"**Ended on a person's wait the issue says**: 2 of 12 chains, not merged: 1 planned before the round (`round.yaml`), 1 not, each a miss (the bar: 0 not planned): not met.",
+		"**Ended on a person's wait the issue says**: 3 of 12 chains, not merged: 1 planned before the round (`round.yaml`), 2 not, each a miss: a wait not planned, or of another kind than planned (the bar: 0 miss): not met.",
 		"**Silent stalls**: 1 of 12 chains, not merged, no person's wait said on the issue, whatever reconcile says (the bar: 0): not met.",
 		"**Blocks after a person's answer**: 1 of 1 chains the drive answered, not merged, no person's wait said on the issue since (the bar: 0): not met.",
-		"go #9 (bug, open []): the line says: its merge waits for a yes (since 20261218T000500Z); the issue says: a person's yes on its merge request !9; planned: a person's yes on its merge request, as its recorded merge took one;",
-		"go #10 (bug, open []): the line says: nothing; the issue says: its reporter's answer to the product owner's question; planned: no;",
+		"go #8 (bug, open []): the line says: its merge waits for a yes (since 20261218T000500Z); the issue says: a person's yes on its merge request !8; planned: a person's yes on its merge request, its recorded merge took a person's yes;",
+		"go #9 (bug, open []): the line says: nothing; the issue says: its reporter's answer to the product owner's question; planned: no;",
+		"go #10 (bug, open []): the line says: nothing; the issue says: a person's yes on its proposal; planned: a person's yes on its merge request, its recorded merge took a person's yes; not the wait the issue says: a miss;",
 		"go #12 (bug, open []): the line says: its claim waits on its pull request #3, a Draft: a person marks it ready (since 20261218T000500Z); the issue says: no person's wait; planned: no;",
 	} {
 		if !strings.Contains(sum, want) {
@@ -1064,9 +1101,9 @@ func TestRoundSummaryBars(t *testing.T) {
 	for i := 1; i <= 11; i++ {
 		held = append(held, &chain{copy: "cpp", issue: i, kind: "bug", state: "closed", requestState: "merged", verdict: "pass"})
 	}
-	held = append(held, open(12, "none", "a person's yes on its merge request !12", "a person's yes on its merge request", false, ""))
+	held = append(held, open(12, "none", "merge-request", onMerge, false, ""))
 	sum = roundSummary(roundFile{}, held, nil)
-	if c := strings.Count(sum, ": met."); c != 5 || strings.Contains(sum, "not met") {
+	if c := strings.Count(sum, ": met."); c != 5 || strings.Contains(sum, "not met") || strings.Contains(sum, "a miss;") {
 		t.Errorf("11 green bugs merged with no yes and one wait planned: %d bars met, want all 5:\n%s", c, sum)
 	}
 }

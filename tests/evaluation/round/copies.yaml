@@ -10,8 +10,11 @@
 # takes an issue file too: the replay cases holding its number still
 # score its chain, their bodies left as recorded.
 # waits lists, per issue, the person's wait its chain may end on, planned
-# before the round from the recorded history: a chain that ends on a
-# wait not listed is a miss. answers holds, per issue, its reporter's
+# before the round from the recorded history: its kind, on (answer: its
+# reporter's answer to the product owner's question; proposal: a
+# person's yes on its proposal; merge-request: a person's yes on its
+# merge request), and why. A chain that ends on a wait not listed, or of
+# another kind than listed, is a miss. answers holds, per issue, its reporter's
 # answer as the recorded history gives it, one line: the drive posts it
 # once the product owner asks, said the drive's.
 # {copy} in setup and config is the copy's folder (its repo, origin.git
@@ -27,7 +30,7 @@ copies:
     waits:
       # Merged as pull request 251 on the owner's label, after an
       # independent review (replay case reviewer/clean-dc-251-ha-command-path).
-      189: a person's yes on its merge request, as its recorded merge took one
+      189: {on: merge-request, why: its recorded merge took a person's yes}
     answers:
       # The choice its merged fix made: pull request 240, commit 9ed2d12,
       # its changelog.

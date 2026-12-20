@@ -444,11 +444,12 @@ func TestRoundDriveAcceptsAtMerge(t *testing.T) {
 
 // answeredRound is a prepared round folder with one copy, cpp, its
 // round.yaml as prepare writes it (yaml.v3): #168 holds its reporter's
-// recorded answer, #170 too but closed, #189 none. Its engine is a fake
-// that lists them, then, a moment later, as the engine does in a write
-// of its own, the merge requests; shows an issue as <copy>/show-<n>
-// holds it, a later comment written after; and keeps each comment's text
-// in <copy>/comments, a line each.
+// recorded answer, #170 too but closed, #189 none but a wait planned,
+// its why reading as a key. Its engine is a fake that lists them, then,
+// a moment later, as the engine does in a write of its own, the merge
+// requests; shows an issue as <copy>/show-<n> holds it, a later comment
+// written after; and keeps each comment's text in <copy>/comments, a
+// line each.
 func answeredRound(t *testing.T, answer string) (dir string) {
 	t.Helper()
 	dir = t.TempDir()
@@ -460,12 +461,16 @@ func answeredRound(t *testing.T, answer string) (dir string) {
 		"commit", "-q", "--allow-empty", "-m", "base").CombinedOutput(); err != nil {
 		t.Fatalf("git commit: %v\n%s", err, out)
 	}
+	type wait struct {
+		On  string `yaml:"on"`
+		Why string `yaml:"why"`
+	}
 	type seeded struct {
 		ID     int      `yaml:"id"`
 		Kind   string   `yaml:"kind"`
 		Title  string   `yaml:"title"`
 		Cases  []string `yaml:"cases,omitempty"`
-		Waits  string   `yaml:"waits,omitempty"`
+		Waits  *wait    `yaml:"waits,omitempty"`
 		Answer string   `yaml:"answer,omitempty"`
 	}
 	type copyOf struct {
@@ -478,7 +483,7 @@ func answeredRound(t *testing.T, answer string) (dir string) {
 	}{"0123456789", []copyOf{{"cpp", []seeded{
 		{ID: 168, Kind: "bug", Title: "answer: a title that reads as a key", Cases: []string{"developer/dc-240"}, Answer: answer},
 		{ID: 170, Kind: "bug", Title: "Closed", Answer: "Not this one."},
-		{ID: 189, Kind: "bug", Title: "It breaks too", Waits: "a person's yes on its merge request"},
+		{ID: 189, Kind: "bug", Title: "It breaks too", Waits: &wait{"merge-request", "answer: its recorded merge took a yes"}},
 	}}}})
 	if err != nil {
 		t.Fatal(err)

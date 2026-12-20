@@ -260,9 +260,10 @@ func TestKotlinNeedsCompiler(t *testing.T) {
 // TestPrepareWritesThePlan: Given a copies file whose copy plans a
 // person's wait on one issue and holds its reporter's recorded answer
 // on another, When prepare makes the copy, Then round.yaml holds each
-// issue's planned wait and answer, written before the round, and the
-// other issue neither; and a plan naming an issue the copy does not seed
-// is refused.
+// issue's planned wait, its kind and why, and answer, written before the
+// round, and the other issue neither; and a plan naming an issue the
+// copy does not seed, a wait of no kind known or with no why, or an
+// answer of more than one line, is refused.
 func TestPrepareWritesThePlan(t *testing.T) {
 	for _, v := range []string{"GITHUB_ACTIONS", "GITLAB_CI", "CI"} {
 		t.Setenv(v, "") // the local forge writes on a person's machine alone
@@ -297,7 +298,7 @@ func TestPrepareWritesThePlan(t *testing.T) {
 		"issues/r-8.md": "---\ntitle: It breaks too\nsource: https://github.com/o/r/issues/8\n---\nIt breaks too.\n",
 		"issues/r-9.md": "---\ntitle: It breaks again\nsource: https://github.com/o/r/issues/9\n---\nIt breaks again.\n",
 		"copies.yaml": fmt.Sprintf("copies:\n  - name: x\n    repo: o/r\n    at: %s\n    issue-files: [issues/r-7.md, issues/r-8.md, issues/r-9.md]\n"+
-			"    waits: {8: \"a person's yes on its merge request\"}\n    answers: {7: %q}\n", strings.TrimSpace(string(at)), answer),
+			"    waits: {8: {on: merge-request, why: \"its recorded merge took a person's yes\"}}\n    answers: {7: %q}\n", strings.TrimSpace(string(at)), answer),
 		"workline": "#!/bin/sh\ncase $1 in version) echo 'workline 0.0.0-test' ;; doctor) echo '{\"status\": \"pass\"}' ;; esac\n",
 	}
 	for name, body := range files {
@@ -323,13 +324,23 @@ func TestPrepareWritesThePlan(t *testing.T) {
 	if len(round.Copies) != 1 || len(round.Copies[0].Issues) != 3 {
 		t.Fatalf("round.yaml:\n%s", data)
 	}
-	want := map[int][2]string{7: {"", answer}, 8: {"a person's yes on its merge request", ""}, 9: {"", ""}}
+	want := map[int][3]string{7: {"", "", answer}, 8: {"merge-request", "its recorded merge took a person's yes", ""}, 9: {"", "", ""}}
 	for _, is := range round.Copies[0].Issues {
-		if got := [2]string{is.Waits, is.Answer}; got != want[is.ID] {
-			t.Errorf("#%d: planned wait and answer %q, want %q", is.ID, got, want[is.ID])
+		got := [3]string{"", "", is.Answer}
+		if is.Waits != nil {
+			got[0], got[1] = is.Waits.On, is.Waits.Why
+		}
+		if got != want[is.ID] {
+			t.Errorf("#%d: planned wait's kind and why, and answer %q, want %q", is.ID, got, want[is.ID])
 		}
 	}
-	for _, plan := range []copyDef{{Waits: map[int]string{5: "a yes"}}, {Answers: map[int]string{5: "Remove it."}}, {Answers: map[int]string{7: "Remove it.\nNow."}}} {
+	for _, plan := range []copyDef{
+		{Waits: map[int]Wait{5: {"merge-request", "a yes"}}},
+		{Waits: map[int]Wait{7: {"a person's yes on its merge request", "a yes"}}},
+		{Waits: map[int]Wait{7: {"proposal", ""}}},
+		{Answers: map[int]string{5: "Remove it."}},
+		{Answers: map[int]string{7: "Remove it.\nNow."}},
+	} {
 		plan.Repo, plan.IssueFiles = "o/r", []string{"issues/r-7.md"}
 		if _, err := seedsOf(plan, defs, nil, nil); err == nil {
 			t.Errorf("a plan %v %v is not refused", plan.Waits, plan.Answers)
