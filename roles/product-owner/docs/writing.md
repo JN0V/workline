@@ -190,7 +190,8 @@ the product owner goes on with its best answer, written plainly.
   here, or edit its line under Assumptions in the issue, to change it."
 - **A draft unanswered** past the delay is weighed once by the product
   owner: taken as written, its line saying so, or left for your yes,
-  its reason said. Never taken on the delay alone.
+  with any change it proposes, its reason said. Never taken on the
+  delay alone.
 - **To correct one**: answer on the issue, or edit its line. Your answer
   marks the line "Answered by @you", and the product owner reworks what
   it built on it, back to refine if it was ready.
