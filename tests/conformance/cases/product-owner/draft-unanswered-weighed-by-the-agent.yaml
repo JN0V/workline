@@ -5,7 +5,10 @@ about: >
   got workline:draft — is given to the agent to weigh, told so in its
   task. Its `ready`, with its reason, takes the draft as written: its
   mark out, an assumption line said, the issue to ready. One drafted
-  inside the delay waits, not told.
+  inside the delay waits, not told. The task says this is the one weigh
+  (#3184): what is not readied now waits for a person's yes, a Scope not
+  confirmed in the code is written `Guessed:` and holds no `ready` back,
+  and no sentence promises a next run nor a `refine` of its drafts.
 given:
   config:
     roles:
@@ -38,7 +41,8 @@ expect:
   agent-calls: 1
   run-files:
     in/task.md:
-      contains: ["Unanswered drafts: no person answered your Validation draft for 24 h (acts.ask.wait). Nothing is taken on the delay alone: weigh them now."]
+      contains: ["Unanswered drafts: no person answered your Validation draft for 24 h (acts.ask.wait). This is the one time these drafts are weighed: nothing is taken on the delay alone, and what you do not ready now waits for a person's yes.", "a Scope not confirmed in the code is written `Guessed:` and holds no `ready` back"]
+      not-contains: ["next run", "`refine` to rewrite"]
   forge:
     issues:
       - id: 9

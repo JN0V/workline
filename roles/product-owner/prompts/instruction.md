@@ -532,8 +532,8 @@ should look at.
 walls: a kind's `weigh-at` a run, the share of the backlog moved, the
 issues waiting on a person. Past one, give first what matters most;
 what you could do and leave for a later run, write as the act with
-`later`: why it can wait, one line — nothing is done nor proposed, the
-issue is read first at the next run, and the task reminds you. An act
+`later`: why it can wait, one line — nothing is done nor proposed;
+when its issue is read again, the task reminds you. An act
 in `act` mode that a person should decide, write with `to-person`: why,
 one line — it is proposed on the issue with that reason. Nobody is
 asked on a number alone.

@@ -46,9 +46,12 @@ assumption, written on the issue, and the issue goes on.
   accepted, all that keeps the issue from ready (`record.OnlyDrafts`),
   waits the same delay, from when the forge says the issue got
   `workline:draft`, or a person's later comment. Past it, the agent is
-  told once a wait (`State.DraftsTold`) and weighs them: its `ready`
-  takes them as written, its draft marks out, a line under Assumptions
-  saying so; or it rewrites them, or asks again, its `why` the reason.
+  told once a wait (`State.DraftsTold`) and weighs them, told this is
+  the one weigh: its `ready` takes them as written, its draft marks out,
+  a line under Assumptions saying so, a Scope not confirmed in the code
+  written `Guessed:`; or it leaves them to a person — asks again, or
+  says in a `note` what would not hold —, its `why` the reason. What it
+  does not ready waits on a person's yes.
   The engine readies nothing on the delay alone; with no agent it says
   the drafts wait for one (`drafts-wait-judgement`). At `cautious`, `ready` still needs a person;
   so does a draft whose issue's question waits with no answer nor

@@ -1,0 +1,35 @@
+package productowner
+
+import (
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/JN0V/workline/internal/line/issue/record"
+)
+
+// The drafts no person answered are weighed once: the line gives them
+// to the agent on one wait, then they wait on a person's yes (#3184).
+// Its task said "`refine` to rewrite what would not hold", and promised
+// a next run the line never gave: the agent waited for it.
+func TestDraftsWeighSaysItIsTheOne(t *testing.T) {
+	for _, w := range []record.Delay{{D: 24 * time.Hour}, {D: 30 * time.Minute}, {}} {
+		cfg := record.Config{MovedPercent: 20, ProposalsWeighAt: 10, Wait: w}
+		said := draftsDueSaid(w, []string{"Need", "Validation"})
+		for _, want := range []string{
+			"This is the one time these drafts are weighed",
+			"what you do not ready now waits for a person's yes",
+			"a Scope not confirmed in the code is written `Guessed:` and holds no `ready` back",
+		} {
+			if !strings.Contains(said, want) {
+				t.Errorf("wait %s: the weigh does not say %q:\n%s", w.Say(), want, said)
+			}
+		}
+		task := said + modes(cfg, nil, 30, 0)
+		for _, lie := range []string{"next run", "`refine` to rewrite", "rewritten or asked again"} {
+			if strings.Contains(task, lie) {
+				t.Errorf("wait %s: the weigh's task promises %q:\n%s", w.Say(), lie, task)
+			}
+		}
+	}
+}

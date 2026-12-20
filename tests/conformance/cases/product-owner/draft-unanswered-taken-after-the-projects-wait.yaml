@@ -35,7 +35,7 @@ expect:
   agent-calls: 1
   run-files:
     in/task.md:
-      contains: ["Unanswered drafts: no person answered your Validation draft for 30 min (acts.ask.wait). Nothing is taken on the delay alone: weigh them now."]
+      contains: ["Unanswered drafts: no person answered your Validation draft for 30 min (acts.ask.wait). This is the one time these drafts are weighed: nothing is taken on the delay alone, and what you do not ready now waits for a person's yes."]
   forge:
     issues:
       - id: 9
