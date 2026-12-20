@@ -212,6 +212,9 @@ step 1):
   progress, [#1262](https://github.com/JN0V/workline/issues/1262)), a test or code
   that does not build, needs-input from the engine, the product owner or
   a person. A role with no form today for a kind answers its progress.
+  The product owner's wait asks one question; once that question was
+  asked before, its wait is a repeat, which its prompt says not to ask:
+  it takes the answer, its progress.
   The tester's wait is an ask it may not use: refused whole, a machine
   error, as a named trace too
   ([#1124](https://github.com/JN0V/workline/issues/1124)).

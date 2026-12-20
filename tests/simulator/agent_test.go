@@ -297,6 +297,11 @@ func (a *simAgent) answerOf(kind outcome, role string, task []byte) (outcome, st
 		return kind, "- ready: {issue: [not, a, number\n"
 	case kind == waiting && role == "tester" || kind == refused:
 		return refused, ask
+	case kind == waiting && role == "product-owner" && strings.Contains(string(task), askQuestion):
+		// Its question asked before and answered, the agent judges a
+		// repeat as its prompt says: it asks it no more and takes the
+		// answer, its progress (#3181).
+		return progress, a.progressOf(role, task)
 	case kind == waiting:
 		return kind, ask
 	case kind == ignoresAnswer && role == "product-owner":
@@ -404,7 +409,10 @@ func (a *simAgent) answerOf(kind outcome, role string, task []byte) (outcome, st
 
 // ask is a question to a person: the product owner's wait. The tester
 // may not ask: its ask is refused, a machine error (refused).
-const ask = "- ask: {issue: ISSUE, questions: \"Which one is meant?\", why: \"two readings\"}\n"
+const ask = "- ask: {issue: ISSUE, questions: \"" + askQuestion + "\", why: \"two readings\"}\n"
+
+// askQuestion is the question ask asks.
+const askQuestion = "Which one is meant?"
 
 // fix is the developer's code: what the tester's tests call.
 const fix = "\nnamespace DomoticsCore {\ninline bool fixed_ISSUE() { return true; }\n}  // namespace DomoticsCore\n"
