@@ -54,8 +54,8 @@ assumption, written on the issue, and the issue goes on.
   would not hold, or it proposes nothing on them. It offers no `note`:
   at a weigh none is posted. What it does not ready waits on a person's
   yes. Its `ready` goes alone, no `refine` beside it. A `refine` keeps
-  its drafts as they are, unless it answers a review or a comment; a
-  draft that needs a change is given whole in a `refine` naming it in
+  its drafts as they are, unless the task gives them to it to rewrite;
+  a draft that needs a change is given whole in a `refine` naming it in
   `correct`, with no `ready`: proposed on the issue, written at a
   person's yes.
   The engine readies nothing on the delay alone; with no agent it says

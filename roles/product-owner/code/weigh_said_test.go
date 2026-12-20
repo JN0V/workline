@@ -37,8 +37,9 @@ func TestDraftsWeighSaysItIsTheOne(t *testing.T) {
 		}
 		task := said + modes(cfg, nil, 30, 0)
 		// A Scope written `Guessed:` at the weigh is a refine beside the
-		// ready, which holds it.
-		for _, lie := range []string{"next run", "`refine` to rewrite", "rewritten or asked again", "is written `Guessed:` and holds no"} {
+		// ready, which holds it; one rewritten for a review alone misses
+		// a no-test or a `Draft:` mark.
+		for _, lie := range []string{"next run", "`refine` to rewrite", "rewritten or asked again", "is written `Guessed:` and holds no", "for a review or a comment"} {
 			if strings.Contains(task, lie) {
 				t.Errorf("wait %s: the weigh's task promises %q:\n%s", w.Say(), lie, task)
 			}
