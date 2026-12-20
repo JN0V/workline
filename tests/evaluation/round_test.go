@@ -41,20 +41,29 @@ type roundFile struct {
 }
 
 // plannedWait is a person's wait round.yaml lets a chain end on, as
-// prepare writes it (tests/evaluation/round, Wait): its kind, one of
-// waitSays, and why. A chain ending on a wait of another kind is a miss.
+// prepare writes it (tests/evaluation/round, Wait): its kind, one
+// waitSays knows, and why. A chain ending on a wait of another kind is
+// a miss.
 type plannedWait struct {
 	On  string `yaml:"on"`
 	Why string `yaml:"why"`
 }
 
-// waitSays is each kind of wait on a person the issue says (waitsOn),
-// in words: its reporter's answer to its product owner's question, a
-// person's yes on its proposal, on its merge request.
-var waitSays = map[string]string{
-	"answer":        "its reporter's answer to the product owner's question",
-	"proposal":      "a person's yes on its proposal",
-	"merge-request": "a person's yes on its merge request",
+// waitSays is a kind of wait on a person the issue says (waitsOn), in
+// words: answer, its reporter's answer to its product owner's question;
+// proposal, a person's yes on its proposal; merge-request, on its merge
+// request; "" a kind it does not know. A function, as the round's
+// tooling declares no package variable (tests/evaluation/fingerprint).
+func waitSays(kind string) string {
+	switch kind {
+	case "answer":
+		return "its reporter's answer to the product owner's question"
+	case "proposal":
+		return "a person's yes on its proposal"
+	case "merge-request":
+		return "a person's yes on its merge request"
+	}
+	return ""
 }
 
 // chain is one issue carried by the line on a copy, as its local forge,
@@ -121,8 +130,8 @@ func TestRoundChains(t *testing.T) {
 			if err != nil {
 				t.Fatalf("%s #%d: %v", cp.Name, is.ID, err)
 			}
-			if ch.planned = is.Waits; ch.planned.On != "" && waitSays[ch.planned.On] == "" {
-				t.Errorf("%s #%d: round.yaml plans a wait on %q, of no kind the scorer reads (%v)", cp.Name, is.ID, ch.planned.On, slices.Sorted(maps.Keys(waitSays)))
+			if ch.planned = is.Waits; ch.planned.On != "" && waitSays(ch.planned.On) == "" {
+				t.Errorf("%s #%d: round.yaml plans a wait on %q, of no kind the scorer reads (answer, proposal, merge-request)", cp.Name, is.ID, ch.planned.On)
 			}
 			chains = append(chains, ch)
 			if len(ch.lost) > 0 {
@@ -302,7 +311,7 @@ func readChain(repo, name, main string, id int, kind string) (*chain, error) {
 // proposal's yes (the label), or its merge request's yes (the finding
 // `waits-for-a-yes` on it in follow's last result the drive kept in log,
 // unless the merge request bears workline:accepted since, whoever set
-// it); its kind, a key of waitSays, and its words; "", "" none. The
+// it); its kind, one waitSays knows, and its words; "", "" none. The
 // question first: a proposal asking its reporter waits on their answer
 // before any yes.
 func waitsOn(local *forge.Local, is *forge.LocalItem, mr *forge.LocalItem, log string) (kind, says string) {
@@ -315,12 +324,12 @@ func waitsOn(local *forge.Local, is *forge.LocalItem, mr *forge.LocalItem, log s
 			q, open := issuerecord.Unanswered(notes, issuerecord.Keeper, *as)
 			st, _, _ := issuerecord.ReadState(forge.Bodies(notes), issuerecord.Keeper)
 			if open && (st == nil || st.Assumed < q.Round) {
-				return "answer", waitSays["answer"]
+				return "answer", waitSays("answer")
 			}
 		}
 	}
 	if slices.Contains(is.Labels, "workline:proposed") && !slices.Contains(is.Labels, "workline:accepted") {
-		return "proposal", waitSays["proposal"]
+		return "proposal", waitSays("proposal")
 	}
 	follows, _ := filepath.Glob(filepath.Join(log, "*-follow.json")) // named for when it ran
 	if mr == nil || local.StateOf(mr) != "open" || len(follows) == 0 || slices.Contains(mr.Labels, issuerecord.LabelAccepted) {
@@ -332,7 +341,7 @@ func waitsOn(local *forge.Local, is *forge.LocalItem, mr *forge.LocalItem, log s
 	if data, err := os.ReadFile(follows[len(follows)-1]); err == nil && json.Unmarshal(data, &last) == nil {
 		for _, f := range last.Findings {
 			if f.Rule == "waits-for-a-yes" && f.Where == fmt.Sprintf("!%d", mr.ID) {
-				return "merge-request", fmt.Sprintf("%s !%d", waitSays["merge-request"], mr.ID)
+				return "merge-request", fmt.Sprintf("%s !%d", waitSays("merge-request"), mr.ID)
 			}
 		}
 	}
@@ -654,7 +663,7 @@ func roundSummary(round roundFile, chains []*chain, caseRows []string) string {
 			issue = ch.waits
 		}
 		if ch.planned.On != "" {
-			plan = fmt.Sprintf("%s, %s", waitSays[ch.planned.On], ch.planned.Why)
+			plan = fmt.Sprintf("%s, %s", waitSays(ch.planned.On), ch.planned.Why)
 			if ch.waits != "" && ch.waitKind != ch.planned.On {
 				plan += "; not the wait the issue says: a miss"
 			}
@@ -1074,7 +1083,7 @@ func TestRoundSummaryBars(t *testing.T) {
 	}
 	open := func(id int, verdict, kind string, planned plannedWait, answered bool, says string) *chain {
 		ch := &chain{copy: "go", issue: id, kind: "bug", state: "open", requestState: "open", verdict: verdict,
-			waitKind: kind, waits: waitSays[kind], planned: planned, answered: answered, lineSays: says, since: "20261218T000500Z"}
+			waitKind: kind, waits: waitSays(kind), planned: planned, answered: answered, lineSays: says, since: "20261218T000500Z"}
 		if kind == "merge-request" {
 			ch.waits += fmt.Sprintf(" !%d", id)
 		}
