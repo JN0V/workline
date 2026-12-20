@@ -263,7 +263,7 @@ func (p *Plan) checkRefining(f forge.Backlog, repo, role string, c *record.Propo
 			return "nothing-to-refine", "nothing written: the sections it drafted are in the issue already, never rewritten"
 		}
 		if len(kept) > 0 {
-			p.Findings = append(p.Findings, verdict.Finding{Rule: "section-kept", Where: c.Where(),
+			p.Findings = append(p.Findings, verdict.Finding{Rule: "section-kept", Level: "warn", Where: c.Where(),
 				Message: "already in the body, left as it is: " + strings.Join(kept, ", ")})
 		}
 	case "ready":

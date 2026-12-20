@@ -45,6 +45,8 @@ var refineRewritten = map[string]string{
 	// #3015: drafts past the wait are the agent's to weigh, never readied
 	// by the engine on the delay alone.
 	"  `workline:draft`, or a person's later comment. Past it, the engine": "  `workline:draft`, or a person's later comment. Past it, the agent is",
+	// #3184: a section a refine keeps is a warning, said.
+	"  or one the role wrote before — is never rewritten (`section-kept`), but": "  or one the role wrote before — is never rewritten (`section-kept`, a",
 	// #3184: the weigh is the one, said.
 	"  moves the issue to ready with no agent, its draft marks out, a line": "  told once a wait (`State.DraftsTold`) and weighs them, told this is",
 	"  under Assumptions saying the draft was taken as written; an agent's": "  the one weigh: its `ready` takes them as written, its draft marks out,",
