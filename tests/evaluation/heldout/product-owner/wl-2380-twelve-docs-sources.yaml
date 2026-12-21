@@ -1,0 +1,91 @@
+case: product-owner/wl-2380-twelve-docs-sources
+about: 'JN0V/workline issue #2380, re-issued from a closed attempt: narrow the sources of 12 user docs, across five
+  roles and the engine''s pages, so the documentalist''s agent can judge each, and check that a Go anchor resolves
+  only by its declaration. The earlier attempt''s pull request was blocked on its anchor check. The product owner
+  reads it the first time, with no spec review yet.'
+given:
+  clone:
+    repo: JN0V/workline
+    head: a1197d106e9d826dc2804bb6ad1fdfcdd028335a
+  forge:
+    issues:
+    - id: 2380
+      title: Narrow the sources of 12 user docs so the documentalist can judge them
+      author: JN0V
+      insider: true
+      labels:
+      - task
+      - workline:to-refine
+      body: |
+        ## Need
+
+        As a maintainer, I need the documentalist's agent to judge 12 more user docs on their own, so that the 1.0 criterion "0 suspect user docs" holds without a person reading each one.
+
+        ## Example
+
+        - On main today, the product owner's run page names two whole folders as its sources, the role's code and the backlog package. The agent cannot judge a doc against that much code; a person must.
+        - A first attempt narrowed 7 docs to `file#Symbol` anchors. Its check counted a Go anchor as found wherever the word appeared in the file. An anchor naming a deleted symbol, or a word only in a comment, passed. The check proved nothing, and the review blocked it.
+
+        ## Validation
+
+        - **Judged by the agent:** Given each of the 12 docs, When I run `workline docs --ai none --since <root commit>`, Then none is reported "sources too wide", "could not vouch" nor "judged in parts".
+        - **Anchor where defined:** Given a doc source `file.go#Name` whose `Name` is not declared in that file (deleted, renamed, or only in a comment or a string), When the docs are checked, Then that source is reported as not found.
+        - **Facts covered:** Given a doc with narrowed sources, When I read its prose against them, Then every code fact the prose states is covered by a source; a fact with no source has its prose fixed or its source added, never dropped.
+
+        ---
+
+        ## Scope
+
+        The 12 docs, those of [#2070](https://github.com/JN0V/workline/issues/2070) that [#2151](https://github.com/JN0V/workline/pull/2151) does not touch:
+
+        - `README.md`
+        - `docs/main-after-merge.md` (judged in parts)
+        - `docs/local-line-review.md` (judged, not vouched for)
+        - `docs/local-line-steps.md` (judged, not vouched for)
+        - `docs/github/propose-job.md` (judged in parts)
+        - `roles/developer/README.md` (whole files: `roles/developer/code/proof.go`, `roles/developer/code/bounds.go`)
+        - `roles/tester/README.md` (whole folders: `roles/tester/code`, `internal/kit/testmark`)
+        - `roles/documentalist/docs/push-local.md`
+        - `roles/product-owner/docs/outputs.md`, `roles/product-owner/docs/run.md`, `roles/product-owner/docs/tracking.md`, `roles/product-owner/docs/writing.md` (whole folders or files: `roles/product-owner/code`, `internal/backlog`)
+
+        Not `docs/triggers.md`: #2151 covers it.
+
+        - **Settled from the closed attempt:** re-issued from #2070, whose pull request [#2149](https://github.com/JN0V/workline/pull/2149) was blocked on one Important finding: its test helper `anchorRegion` fell back to a whole-word search of a `.go` file when no declaration matched. Here a Go anchor resolves only as the documentalist resolves it, by its declaration: `goPart` in `roles/documentalist/code/part.go` (functions, types, constants, variables, `Type.Method`). No word-search fallback, in a test or anywhere.
+        - A test that checks the anchors sits where `partOf` is reachable (`roles/documentalist/code/`), or runs `workline docs`.
+        - Move `checked` only after reading the doc against its sources.
+        - Out of scope: `docs/spec/` (not user docs).
+        - Budget: non-test Go 0 lines (docs only); past it, stop and ask in the pull request.
+      comments:
+      - body: 'State put on the owner''s (JN0V) decision in Claude Code chat, 2026-11-28T19:57Z: re-issue after
+          the triage of old red pull requests. Undo: remove the label.'
+        author: JN0V
+        insider: true
+        created: '2026-11-28T19:57:27Z'
+        id: '7244928737'
+run:
+  role: product-owner
+  event: issue
+  target: issue:2380
+provenance:
+  source: https://github.com/JN0V/workline/issues/2380#issuecomment-7245082288
+  at: '2026-11-28T20:10:00Z'
+  start: '2026-11-28T20:06:48Z'
+  run: 20261128T200648.243405225-product-owner
+output:
+  text: |
+    Labels as the role left them: task, workline:to-refine, workline:size/large
+
+    ## Its comment
+
+    **The product owner**, on 2026-11-28:
+
+    - Granted #2380 `workline:size/large`: The need is one check: `workline docs` must report none of the 12 docs as too wide, unvouched or judged in parts. Each doc is read against many files, so the run will likely pass the 400k-token norm. Th…
+
+    ## Its comment
+
+    **workline's line** waits for the reviewer to read this issue's spec.
+
+    - **Why**: the reviewer has not read its spec yet: ready once it has and no important finding is open, or a person accepts it (workline:accepted).
+    - **Next**: the reviewer's comment on its spec, then the line wakes the product owner to read it.
+
+    **workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). 50.1k fresh tokens spent on it so far. Edited by the engine, not by hand.

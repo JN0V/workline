@@ -1,0 +1,71 @@
+case: product-owner/dc-140-tls-dates-known-limit
+about: 'JN0V/DomoticsCore issue #140, a roadmap row (BUG-94): on ESP32 the MQTT client accepts a broker certificate
+  outside its validity dates, because the Arduino core''s mbedTLS is built without date checks; the ESP8266 checks
+  them. The row rates it LOW, argues why, and records a maintainer''s decision of 2026-10-01 on it, with a possible
+  later fix. The issue has no label. The product owner reads it.'
+given:
+  clone:
+    repo: JN0V/DomoticsCore
+    head: 81774f5ad6234f0d51589f7b971ec981a0a3fb68
+  forge:
+    issues:
+    - id: 140
+      title: 'BUG-94 — MQTT: on ESP32, a broker certificate is accepted outside its validity dates'
+      author: JN0V
+      insider: true
+      labels: []
+      body: |-
+        ### BUG-94 — MQTT: on ESP32, a broker certificate is accepted outside its validity dates [LOW] — **NEW (2026-10-01, by BUG-88's board run)**
+
+        - **Files**: `MQTT_ESP32.h` (`WiFiClientSecure`), against the Arduino core's
+          prebuilt mbedTLS.
+        - **Problem**: the core 2.0.17 is built with `CONFIG_MBEDTLS_HAVE_TIME_DATE`
+          unset, so mbedTLS checks the chain and the name but never the dates. The
+          WROOM-32D connected over TLS before NTP had set its clock. BearSSL on the
+          ESP8266 does check them.
+        - **Consequence**: an expired or not-yet-valid broker certificate signed by the
+          configured CA is accepted on ESP32 only.
+        - **LOW, argued**: the chain to the firmware's CA still holds, and the default
+          is Espressif's, chosen so that a connection before SNTP does not fail.
+        - **Decided (maintainer, 2026-10-01)**: kept as a known limit, the framework's
+          default unchanged. A possible fix later: compare the peer certificate's dates
+          with a synced clock after the handshake (`getPeerCertificate()`).
+
+        Opened from `docs/CODE-ROADMAP.md`, lines 3131 to 3145 by the product-owner role.
+
+        <!-- workline:import=docs/CODE-ROADMAP.md:1c293e51eb0b -->
+      comments:
+      - body: |-
+          What workline knows of this issue; edited by the engine, not by hand.
+
+          ```yaml
+          sources: []
+          confirmed: 26b2ee0
+          judged: 0944d89
+          body: ddd551d8b65d
+          heard: 0
+          rules: 2
+          ```
+
+          <!-- workline:sticky=product-owner/state -->
+        author: JN0V
+        insider: true
+        created: '2026-10-04T08:20:48Z'
+        id: '5978057467'
+run:
+  role: product-owner
+  event: issue
+  target: issue:140
+provenance:
+  source: https://github.com/JN0V/DomoticsCore/issues/140#issuecomment-5978057467
+  at: '2026-11-19T10:26:14Z'
+  start: '2026-10-29T08:34:15Z'
+output:
+  text: |
+    Labels as the role left them: bug
+
+    ## Its comment
+
+    **The product owner**, on 2026-11-19:
+
+    - Labelled #140 `bug`, a bug: an expired or not-yet-valid broker certificate is accepted on ESP32 because mbedTLS does not check dates; ESP8266 does Wrong? Change the label; the role does not set it again.

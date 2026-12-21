@@ -1,0 +1,122 @@
+case: product-owner/dc-152-build-leftovers-three-findings
+about: 'JN0V/DomoticsCore issue #152, a roadmap row (CI-16) holding three build leftovers, one decision each: four
+  tests/unit projects no workflow builds, a glob in tools/local_ci.sh that matches nothing, and -I flags in twelve
+  native manifests that a later change made a second route to every header. It has no Need, Validation nor Scope
+  yet. The product owner reads it.'
+given:
+  clone:
+    repo: JN0V/DomoticsCore
+    head: aea913dd18dbc9ba46a097d7ac9ce395d4cacb72
+  forge:
+    issues:
+    - id: 152
+      title: 'CI-16 — build leftovers: four unbuilt tests/unit projects, a dead glob, redundant -I flags'
+      author: JN0V
+      insider: true
+      labels:
+      - task
+      - workline:proposed
+      body: |-
+        ### CI-16 — the build's leftovers: four unbuilt `tests/unit` projects, a glob that matches nothing, and the `-I` flags CI-15 made redundant [LOW] — **NEW (2026-09-20, by the deferred-work purge)**
+
+        - **Parked by**: CI-15's lot, 2026-09-15.
+        - **Files**: `tests/unit/{01,02,05,06}`, `tools/local_ci.sh:28`, the
+          `[env:native]` of twelve component manifests.
+        - **Three findings, one decision each**:
+          1. `tests/unit/01`, `02`, `05` and `06` are `esp32dev` projects no workflow
+             builds; `06-webui-refactor` reaches the components through
+             `lib_extra_dirs = ../../../../` with `deep+` — a third in-place mechanism
+             the CI guards do not see. Whether the four should exist is the decision.
+          2. `tools/local_ci.sh:28` globs `tests/unit/test_*_isolated`, which matches
+             nothing.
+          3. the `-I../DomoticsCore-X/include` flags in every native manifest are a
+             second route to every header now that the LDF reads the components in
+             place; removing them is its own change with its own check — every
+             include resolving through the LDF alone.
+        - **Refs**: CI-15, CI-7 (the same script).
+
+        Opened from `docs/CODE-ROADMAP.md`, lines 5866 to 5882 by the product-owner role.
+
+        <!-- workline:import=docs/CODE-ROADMAP.md:3e0382f5ec40 -->
+      comments:
+      - body: |-
+          **The product owner**, on 2026-11-18:
+
+          - Labelled #152 `task`, a task: build leftovers cleanup: unbuilt projects, dead glob, redundant flags; no behaviour change Wrong? Change the label; the role does not set it again.
+
+          - **Proposes**: Move #152 out of the milestone "v2.14.0", released: no open milestone to move it to. slipped: v2.14.0 is released (its tag exists).
+
+          **Your answer:**
+
+          - label `workline:accepted`: yes, done at its next run
+          - comment: it revises what it proposes
+          - take `workline:proposed` off: not now
+          - close the issue: it should not exist
+
+          <!-- What workline knows of this issue, edited by the engine, not by hand.
+          ```yaml
+          sources: [tools/local_ci.sh]
+          confirmed: 26b2ee0
+          judged: 34a495f
+          body: aae13e812a98
+          proposed:
+              - act: milestone
+                line: 'Move #152 out of the milestone "v2.14.0", released: no open milestone to move it to. slipped: v2.14.0 is released (its tag exists).'
+                proposal:
+                  do: milestone
+                  issue: 152
+                  quote: null
+                  why: 'slipped: v2.14.0 is released (its tag exists).'
+                  from: v2.14.0
+                  before: no priority, milestone v2.14.0
+                since: "2026-11-26"
+          did:
+              - act: kind
+                level: normal
+                day: "2026-11-18"
+                at: 81774f5
+                model: claude:claude-sonnet-5-5
+                body: aae13e812a98
+                line: 'Labelled #152 `task`, a task: build leftovers cleanup: unbuilt projects, dead glob, redundant flags; no behaviour change Wrong? Change the label; the role does not set it again.'
+          label: workline:proposed
+          kind: task
+          ```
+          -->
+
+          <!-- workline:sticky=product-owner/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-26T11:06:36Z'
+        id: '7190278543'
+        app: '5138140'
+run:
+  role: product-owner
+  event: issue
+  target: issue:152
+provenance:
+  source: https://github.com/JN0V/DomoticsCore/issues/152#issuecomment-7656208966
+  at: '2026-12-12T17:10:28Z'
+  start: '2026-12-12T17:07:42Z'
+  run: 20261212T170742.177886467-product-owner
+output:
+  text: |
+    Labels as the role left them: task, workline:proposed
+
+    ## Its comment
+
+    **The product owner**, on 2026-12-12:
+
+    - Asked the reporter a question, in the comment below.
+
+    - **Proposes**: Move #152 out of the milestone "v2.14.0", released: no open milestone to move it to. slipped: v2.14.0 is released (its tag exists).
+
+    **Your answer:**
+
+    - label `workline:accepted`: yes, done at its next run
+    - comment: it revises what it proposes
+    - take `workline:proposed` off: not now
+    - close the issue: it should not exist
+
+    ## Its comment
+
+    @JN0V, to refine this issue: Should the four `esp32dev` projects `tests/unit/01`, `02`, `05` and `06` stay (and be built by a workflow) or be deleted? The glob in `tools/local_ci.sh` line 28 and the redundant `-I` flags can then be handled as separate changes.

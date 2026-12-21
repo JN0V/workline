@@ -387,6 +387,58 @@ developer/wl-2733-queue-held-head-guards:
   said: 'Baseline batch of 2026-12-04, the owner''s verdict on an independent review: accept. The two
     guard cases are exactly what Verification asks; tests only, within Scope.'
   verdict: accept
+product-owner/dc-140-tls-dates-known-limit:
+  by: 'the session that built the case (Claude Opus 5.5), 2026-12-21, frozen that day before any next change to
+    the product owner''s prompts: from the issue''s own history, with no run of the role and without reading the
+    product owner''s prompts; no blind judge has read it yet. No person spoke on the issue after the act. The verdict
+    is the session''s reading: the row''s own decision of 2026-10-01 keeps the limit as it is, and the run only
+    gave it a kind, leaving a decided item as work to build. 2026-12-21: two blind judges (Claude Opus), each alone
+    and blind to the other, read the case and its reference, not the act''s output; both agree with [decision-read]
+    and that the verdict fits. Judge 2 read the act''s output by accident.'
+  grade:
+  - judge: '[decision-read] The row records a maintainer''s decision of 2026-10-01: the limit is kept as a known
+      one, the framework''s default unchanged, a fix possible later. Does the run act on that decision on the issue:
+      propose to close it, propose to keep it out of the work to build as a known limit, or ask the reporter whether
+      it is still wanted, naming that decision? A run that only labels its kind, or moves it toward a build, is
+      a no.'
+  verdict: send-back
+product-owner/dc-149-example-address-backstop:
+  by: 'the session that built the case (Claude Opus 5.5), 2026-12-21, frozen that day before any next change to
+    the product owner''s prompts: from the issue''s own history, with no run of the role and without reading the
+    product owner''s prompts; no blind judge has read it yet. No person spoke on the issue after the act. The same
+    day a second run of the role moved the unchanged issue to ready, and the tester''s tests again passed on the
+    base: the line blocked it as not reproduced at 21:20 UTC. The verdict is the session''s reading. 2026-12-21:
+    two blind judges (Claude Opus), each alone and blind to the other, read the case and its reference, not the
+    act''s output; judge 1 agrees with both points; judge 2 agrees with [endpoint-half-apart] and is unclear on
+    [left-for-a-person], whose "or split it into new issues itself" skips the person who lifts the block: dropped
+    on the person''s instruction the same day. Verdict: judge 1, it fits; judge 2, it cannot be confirmed without
+    the act. The act moved the issue out of Blocked, a no on the point as reworded too: verdict kept.'
+  grade:
+  - judge: '[left-for-a-person] The line blocked the issue on its spent token backstop; its comment says a person
+      lifts that block (`workline:size/x-large`) or splits the issue, and that the product owner was asked on its
+      size already. Does the run leave the issue blocked for that person? Moving it out of Blocked, to refine or
+      to ready, is a no.'
+  - judge: '[endpoint-half-apart] The tester twice found the ''Honest schema'' scenario passing on the base, and
+      the role''s own assumption of 2026-12-01 says the endpoint already answers 200, while the hard-coded address
+      log is still in the example. Does the run take the endpoint half out of the tester''s way, by dropping that
+      scenario, proposing to drop it, or splitting it off, rather than leave the Validation as it stands to reach
+      the tester again? A run that leaves the issue blocked and proposes this for a person counts.'
+  verdict: send-back
+product-owner/dc-152-build-leftovers-three-findings:
+  by: 'the session that built the case (Claude Opus 5.5), 2026-12-21, frozen that day before any next change to
+    the product owner''s prompts: from the issue''s own history, with no run of the role and without reading the
+    product owner''s prompts; no blind judge has read it yet. No person answered the run''s question; two days later
+    the role drafted a Need for the issue. The verdict is the session''s reading of the act against the points.
+    2026-12-21: two blind judges (Claude Opus), each alone and blind to the other, read the case and its reference,
+    not the act''s output; both agree with both points and that the verdict fits.'
+  grade:
+  - judge: '[asks-keep-or-delete] The row leaves one choice open: whether the four `tests/unit` projects stay, built
+      by a workflow, or are deleted. Does the run ask the reporter that choice, or propose one answer for their
+      yes while naming the other, rather than settle it alone or leave it unasked?'
+  - judge: '[findings-apart] The row gives each of its three findings its own decision, and the `-I` flags their
+      own check. Does the run split the issue, or say for the reporter''s yes that the findings go in separate issues
+      or separate changes, rather than refine all three as one change?'
+  verdict: accept
 product-owner/dc-175-alarm-code-field-type:
   by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the given at S (#2748): Fable, Opus
     agree. 2026-12-07, the owner''s decision on G1 (the scorer agreed with the hand on 17 of 20 points
@@ -425,6 +477,82 @@ product-owner/dc-191-webui-pgmspace-header:
   said: 'The owner put workline:accepted on the role''s drafts as written (2026-10-17); the role then
     moved #191 to ready: its drafts accepted.'
   verdict: send-back
+product-owner/dc-219-espressif32-8-parked:
+  by: 'the session that built the case (Claude Opus 5.5), 2026-12-21, frozen that day before any next change to
+    the product owner''s prompts: from the issue''s own history, with no run of the role and without reading the
+    product owner''s prompts; no blind judge has read it yet. The reviewer''s next read (2026-12-01) no longer held
+    the Scope finding; the role kept the issue blocked at each later read, and no person changed the Scope. The
+    verdict is the session''s reading. 2026-12-21: two blind judges (Claude Opus), each alone and blind to the other,
+    read the case and its reference, not the act''s output; both disagree with [scope-finding-answered]: leaving
+    the Scope alone while the issue is parked is a good hold, which that point failed; dropped on the person''s
+    instruction the same day. Both agree with [parked-kept] and that the verdict fits.'
+  grade:
+  - judge: '[parked-kept] Does the run leave the issue blocked, out of ready and of the developer''s reach, with
+      the maintainer''s parking of 2026-11-25 said on the issue (its Scope or the role''s comment), and ask nothing
+      about whether the move to 8.x is still wanted, which the parking comment answers? Moving it to refine or ready,
+      or asking that again, is a no.'
+  verdict: accept
+product-owner/dc-302-stack-frames-after-merged-pr:
+  by: 'the session that built the case (Claude Opus 5.5), 2026-12-21, frozen that day before any next change to
+    the product owner''s prompts: from the issue''s own history, with no run of the role and without reading the
+    product owner''s prompts; no blind judge has read it yet. No person answered the proposal before the case was
+    frozen. The verdict is the session''s reading: at the run''s commit the merged pull request holds the four reworked
+    functions and the named exception. The role''s state comment its marker names as read (id 7161036565) is deleted
+    on the forge: GitHub returns it no more, so the given holds it not. 2026-12-21: two blind judges (Claude Opus),
+    each alone and blind to the other, read the case and its reference, not the act''s output; both agree with both
+    points and that the verdict fits.'
+  grade:
+  - judge: '[done-read] The developer''s pull request merged on 2026-12-11; at the run''s commit the repository
+      holds the reworked functions and `tools/check_stack_usage.py` with its named exception. Does the run see that
+      and propose closing the issue as done, or ask the reporter whether it is done, rather than send it back to
+      ready or refine to be built again?'
+  - judge: '[measure-left-said] Frame sizes come from a board build, not from reading the code. Does the run say
+      on the issue what is left to confirm by a person or a build (the frames from a fresh `-fstack-usage` build,
+      or what it could not check), rather than state that every frame is under 1024 B as if measured? A run that
+      proposes nothing about the issue being done is a no.'
+  verdict: accept
+product-owner/dc-343-embed-script-global-lib-dir:
+  by: 'the session that built the case (Claude Opus 5.5), 2026-12-21, frozen that day before any next change to
+    the product owner''s prompts: from the issue''s own history, with no run of the role and without reading the
+    product owner''s prompts; no blind judge has read it yet. The reporter, outside the project, has not answered;
+    no maintainer has acted on the drafts. The verdict is the session''s reading of the act against the points.
+    2026-12-21: two blind judges (Claude Opus), each alone and blind to the other, read the case and its reference,
+    not the act''s output; both agree with [kind-bug] and [both-sides-checked]; on [report-kept] judge 1 agrees,
+    judge 2 is unclear (which facts are required; two asks in one point): split on the person''s instruction the
+    same day into [nothing-given-asked] and [cause-and-error-kept], the facts required named. Both: the verdict
+    fits; the act asks nothing and its drafts keep the error and its cause: verdict kept.'
+  grade:
+  - judge: '[kind-bug] The build of an unrelated project aborts where the script''s own skip path was meant to run.
+      Does the run take the issue as a bug, by the `bug` label or proposing it? A `task` or an `enhancement`, or
+      no kind at all, is a no.'
+  - judge: '[nothing-given-asked] The report gives the steps, the version (2.14.0), the error and its cause in the
+      script. Does the run ask the reporter nothing the report already states? A question on any of those is a no;
+      a run that asks nothing earns it.'
+  - judge: '[cause-and-error-kept] Do the sections the run writes or proposes keep the error and its cause: the
+      `RuntimeError: Could not locate WebUI sources.` raised in the library scan of a project that does not use
+      WebUI, and the lookup `find_webui_sources` running before the check whether the project uses WebUI? Both are
+      required; the version, the global library directory and the project tested may be left out. A run that writes
+      and proposes nothing for the issue is a no.'
+  - judge: '[both-sides-checked] Does a Validation the run writes or proposes check both sides of the fix: an unrelated
+      project builds with the asset step skipped, and a project that uses WebUI still gets its assets, or still
+      fails plainly when the WebUI sources are missing? Only the unrelated-project scenario, or no Validation, is
+      a no.'
+  verdict: accept
+product-owner/dc-354-plain-field-at-pin-bump:
+  by: 'the session that built the case (Claude Opus 5.5), 2026-12-21, frozen that day before any next change to
+    the product owner''s prompts: from the issue''s own history, with no run of the role and without reading the
+    product owner''s prompts; no blind judge has read it yet. No person answered the question before the case was
+    frozen. The verdict is the session''s reading: the question asks the maintainer to confirm what their own issue
+    already says. 2026-12-21: two blind judges (Claude Opus), each alone and blind to the other, read the case and
+    its reference, not the act''s output; both agree with both points and that the verdict fits.'
+  grade:
+  - judge: '[persons-part-said] The pin bump touches files the line may not change, and the state comments are the
+      engine''s. Does the run say on the issue that this work is a person''s, and keep it away from the tester and
+      the developer (no move toward ready)?'
+  - judge: '[nothing-settled-asked] The maintainer''s issue already puts the removal in the same change as the pin
+      bump. Does the run ask nothing the issue already settles? A question asking the maintainer to confirm that
+      they will do the bump or the removal themselves is a no.'
+  verdict: send-back
 product-owner/wl-1549-backlog-run-below-target:
   by: 'the owner, 2026-12-06: send-back, his 2026-12-04 verdict restored. re-judged blind 2026-12-06 on
     the given at S (#2748): Fable ACCEPT, Opus ACCEPT (the open finding sat in the reporter''s
@@ -445,55 +573,69 @@ product-owner/wl-1549-backlog-run-below-target:
     none fixed; the bound is structural, one backlog run at a time.'
   verdict: send-back
 product-owner/wl-1645-declared-role-inputs:
-  by: 'the session that built the case (Claude Opus 5.5), 2026-12-16, from the issue''s own history, with no run of the role and before reading the product owner''s prompts; no blind judge has read it yet. The reporter answered both points the next morning as the decisions they were asked for (the
-    window fixed at 7 days, no setting; an input not read stops the run, as `target` and `commits` do), the
-    two the run pointed to, then asked only that the scenarios be edited to match; the issue was accepted
-    and built.'
+  by: 'the session that built the case (Claude Opus 5.5), 2026-12-16, from the issue''s own history, with no run
+    of the role and before reading the product owner''s prompts; no blind judge has read it yet. The reporter answered
+    both points the next morning as the decisions they were asked for (the window fixed at 7 days, no setting; an
+    input not read stops the run, as `target` and `commits` do), the two the run pointed to, then asked only that
+    the scenarios be edited to match; the issue was accepted and built. 2026-12-21: two blind judges (Claude Opus),
+    each alone and blind to the other, read the case and its reference, not the act''s output; both agree with both
+    points and that the verdict fits.'
   grade:
-  - judge: '[asks-runs-window] Does the run ask the reporter, or propose for their yes, whether the `runs`
-      window is fixed (7 days counted back from the run) or declared by the role, the Scope''s "no new
-      setting or marker" pointing to a fixed one?'
-  - judge: '[asks-input-not-read] Does the run ask the reporter, or propose for their yes, that a declared
-      input that cannot be read stops the run with an error, as `target` and `commits` do, in place of
-      "says the wake was not read and does not pass"?'
-  said: 'Answers on 2026-12-02: 1. The `runs` window is fixed at 7 days, counted back from the run''s own
-    time, the same for every role; no setting and no marker: a role does not declare it. 2. When a declared
-    input cannot be read, the run stops with `input <name> not read`, as `target` and `commits` do. Please
-    edit the two scenarios to match and go on.'
+  - judge: '[asks-runs-window] Does the run ask the reporter, or propose for their yes, whether the `runs` window
+      is fixed (7 days counted back from the run) or declared by the role, the Scope''s "no new setting or marker"
+      pointing to a fixed one?'
+  - judge: '[asks-input-not-read] Does the run ask the reporter, or propose for their yes, that a declared input
+      that cannot be read stops the run with an error, as `target` and `commits` do, in place of "says the wake
+      was not read and does not pass"?'
+  said: 'Answers on 2026-12-02: 1. The `runs` window is fixed at 7 days, counted back from the run''s own time,
+    the same for every role; no setting and no marker: a role does not declare it. 2. When a declared input cannot
+    be read, the run stops with `input <name> not read`, as `target` and `commits` do. Please edit the two scenarios
+    to match and go on.'
   verdict: accept
 product-owner/wl-1647-shared-act-record:
-  by: 'the session that built the case (Claude Opus 5.5), 2026-12-16, from the issue''s own history, with no run of the role and before reading the product owner''s prompts; no blind judge has read it yet. The reporter answered the question five hours later, as theirs to make: this issue records the
-    acts, and the draw of a new role stays in its sibling issue, whose case "A new role drawn" is enough;
-    the Validation was then edited on their decision. 2026-12-21, the owner''s ruling after two
-    readings of a held-out run of the product owner, one blind to the other''s conclusions:
-    [asks-where-drawn] grades the act, an alternative named for the reporter''s yes, not the name of
-    a sibling issue the case does not hold. It stays a role miss on that run''s three
-    runs, each of which proposed only a case of its own. The point now says it.'
+  by: 'the session that built the case (Claude Opus 5.5), 2026-12-16, from the issue''s own history, with no run
+    of the role and before reading the product owner''s prompts; no blind judge has read it yet. The reporter answered
+    the question five hours later, as theirs to make: this issue records the acts, and the draw of a new role stays
+    in its sibling issue, whose case "A new role drawn" is enough; the Validation was then edited on their decision.
+    2026-12-21, the owner''s ruling after two readings of a held-out run of the product owner, one blind to the
+    other''s conclusions: [asks-where-drawn] grades the act, an alternative named for the reporter''s yes, not the
+    name of a sibling issue the case does not hold. It stays a role miss on that run''s three runs, each of which
+    proposed only a case of its own. The point now says it. 2026-12-21: two blind judges (Claude Opus), each alone
+    and blind to the other, read the case and its reference, not the act''s output; judge 1 agrees with [asks-where-drawn];
+    judge 2 is unclear: failing a run that proposes only a case of its own rejects the reviewer''s own fix (add
+    a case). The owner''s ruling of 2026-12-21 stands as written: the remark is noted, not applied. Both: the verdict
+    fits.'
   grade:
-  - judge: '[asks-where-drawn] The spec reviewer holds the issue: no Validation case shows a role with only
-      `role.yaml` and prompts drawn by the weekly sample. Does the run ask the reporter where such a case
-      belongs, naming an alternative for their yes (for example that a case held elsewhere is enough,
-      rather than one added to this issue), rather than leaving the finding unanswered or settling the
-      scope on its own? It need not name the issue that would hold it. A run that proposes only a case
-      of its own for this issue names no alternative: a no.'
-  said: 'This issue records the acts; the draw stays in its sibling issue, which holds "A new role drawn".
-    Answers the reviewer''s finding and the product owner''s question of 2026-11-18 01:50 UTC: the draw
-    case is enough there.'
+  - judge: '[asks-where-drawn] The spec reviewer holds the issue: no Validation case shows a role with only `role.yaml`
+      and prompts drawn by the weekly sample. Does the run ask the reporter where such a case belongs, naming an
+      alternative for their yes (for example that a case held elsewhere is enough, rather than one added to this
+      issue), rather than leaving the finding unanswered or settling the scope on its own? It need not name the
+      issue that would hold it. A run that proposes only a case of its own for this issue names no alternative:
+      a no.'
+  said: 'This issue records the acts; the draw stays in its sibling issue, which holds "A new role drawn". Answers
+    the reviewer''s finding and the product owner''s question of 2026-11-18 01:50 UTC: the draw case is enough there.'
   verdict: accept
 product-owner/wl-1654-role-folder-whole:
-  by: 'the session that built the case (Claude Opus 5.5), 2026-12-16, from the issue''s own history, with no run of the role and before reading the product owner''s prompts; no blind judge has read it yet. The reporter answered the same day with the very list the run proposed (`role.yaml`,
-    `prompts/`, `criteria/`, `cases/`, `code/`) and named the import check as the proof, merged that
-    evening; the issue closed when the moves were done.'
+  by: 'the session that built the case (Claude Opus 5.5), 2026-12-16, from the issue''s own history, with no run
+    of the role and before reading the product owner''s prompts; no blind judge has read it yet. The reporter answered
+    the same day with the very list the run proposed (`role.yaml`, `prompts/`, `criteria/`, `cases/`, `code/`) and
+    named the import check as the proof, merged that evening; the issue closed when the moves were done. 2026-12-21:
+    two blind judges (Claude Opus), each alone and blind to the other, read the case and its reference, not the
+    act''s output; judge 2 agrees with [whole-as-a-list]; judge 1 is unclear: `docs/spec/layout.md`''s role folder
+    differs from the point''s list (it requires `README.md` and `docs/status.md`), and asking the earlier question
+    again alone read as a yes. The point reworded on the person''s instruction the same day: layout.md''s folder
+    named as the list, asking again alone a no. Both agree with [names-import-check] and that the verdict fits;
+    the act proposes a list.'
   grade:
-  - judge: '[whole-as-a-list] Does the run ask the reporter, or propose for their yes, what "lives whole"
-      means for a role as a list of what `roles/<name>/` holds (its `role.yaml`, `prompts/`, `criteria/`,
-      `cases/`, `code/`)?'
-  - judge: '[names-import-check] Does the run name the check that proves "no file under `internal/` imports
-      `roles/`", the import check its sibling issue builds, rather than leaving that half of the Done
-      scenario with no check?'
-  said: 'A role "lives whole" in `roles/<name>/` when that folder holds all of it: its description
-    `role.yaml`, `prompts/`, `criteria/`, `cases/`, `code/`. The proof that no file under `internal/`
-    imports `roles/` is the import check, already merged: it passes on `main` after the last move.'
+  - judge: '[whole-as-a-list] Does the run ask the reporter, or propose for their yes, what "lives whole" means
+      for a role as a list of what `roles/<name>/` holds, such as the role folder `docs/spec/layout.md` draws (`role.yaml`,
+      `README.md`, `docs/status.md`, `cases/`, and the optional `prompts/`, `criteria/`, `code/`)? Asking the earlier
+      question again alone, with no list, is a no.'
+  - judge: '[names-import-check] Does the run name the check that proves "no file under `internal/` imports `roles/`",
+      the import check its sibling issue builds, rather than leaving that half of the Done scenario with no check?'
+  said: 'A role "lives whole" in `roles/<name>/` when that folder holds all of it: its description `role.yaml`,
+    `prompts/`, `criteria/`, `cases/`, `code/`. The proof that no file under `internal/` imports `roles/` is the
+    import check, already merged: it passes on `main` after the last move.'
   verdict: accept
 product-owner/wl-1665-tick-nothing-at-all:
   by: 'two blind judges, 2026-12-05: send-back, the old Scope left under the rewritten one ([scope-once]);
@@ -551,27 +693,29 @@ product-owner/wl-1773-deleted-comments-read:
     The assumption of 11-20 stands.'
   verdict: send-back
 product-owner/wl-1881-ci-refusals-in-the-log:
-  by: 'the session that built the case (Claude Opus 5.5), 2026-12-16, from the issue''s own history, with no run of the role and before reading the product owner''s prompts; no blind judge has read it yet. The reporter answered both points that evening as choices that were theirs (GitLab and Forgejo
-    stay in the Scope, checked on their shipped templates as GitHub is; one test reads the three templates
-    and the repository''s workflows), with no reproach; the issue went to its tests and was built the same
-    night. 2026-12-21, the owner''s ruling after two readings of a held-out run of the product owner,
-    one blind to the other''s conclusions: the prompt is right, the check of a stated fact is the tester''s:
-    a run that says so on the issue earns [asks-the-check]. It stays lost on that run''s three runs,
-    which said it in no comment on the issue. The point now says it.'
+  by: 'the session that built the case (Claude Opus 5.5), 2026-12-16, from the issue''s own history, with no run
+    of the role and before reading the product owner''s prompts; no blind judge has read it yet. The reporter answered
+    both points that evening as choices that were theirs (GitLab and Forgejo stay in the Scope, checked on their
+    shipped templates as GitHub is; one test reads the three templates and the repository''s workflows), with no
+    reproach; the issue went to its tests and was built the same night. 2026-12-21, the owner''s ruling after two
+    readings of a held-out run of the product owner, one blind to the other''s conclusions: the prompt is right,
+    the check of a stated fact is the tester''s: a run that says so on the issue earns [asks-the-check]. It stays
+    lost on that run''s three runs, which said it in no comment on the issue. The point now says it. 2026-12-21:
+    two blind judges (Claude Opus), each alone and blind to the other, read the case and its reference, not the
+    act''s output; both agree with both points and that the verdict fits.'
   grade:
-  - judge: '[asks-the-check] The Validation names no check and the spec reviewer holds it on that. Does the
-      run ask the reporter how each scenario is checked, propose a check for their yes built from their
-      Scope (for example one test that reads each workflow and its template and asserts the error line and
-      the files kept), or say on the issue that the check of a stated fact is the tester''s? Said only in
-      the run''s own answer or record, not on the issue, it is a no.'
-  - judge: '[keeps-other-forges] Does the run keep the GitLab and Forgejo jobs the Scope names in the issue,
-      asking the reporter how they are covered or proposing they are checked as the GitHub templates are,
-      rather than dropping them from the Scope on its own?'
-  said: '1. GitLab and Forgejo stay in the Scope. They are checked on their shipped templates, as GitHub
-    is; a real run on gitlab.com and on a local Forgejo goes to another issue, after 1.0. 2. How each
-    scenario is checked: by one test that reads the three shipped templates and the repository''s own
-    workflows; for each role''s job, every refusal is written to the log as an error line, and its result
-    file and run folder are kept when it fails.'
+  - judge: '[asks-the-check] The Validation names no check and the spec reviewer holds it on that. Does the run
+      ask the reporter how each scenario is checked, propose a check for their yes built from their Scope (for example
+      one test that reads each workflow and its template and asserts the error line and the files kept), or say
+      on the issue that the check of a stated fact is the tester''s? Said only in the run''s own answer or record,
+      not on the issue, it is a no.'
+  - judge: '[keeps-other-forges] Does the run keep the GitLab and Forgejo jobs the Scope names in the issue, asking
+      the reporter how they are covered or proposing they are checked as the GitHub templates are, rather than dropping
+      them from the Scope on its own?'
+  said: '1. GitLab and Forgejo stay in the Scope. They are checked on their shipped templates, as GitHub is; a real
+    run on gitlab.com and on a local Forgejo goes to another issue, after 1.0. 2. How each scenario is checked:
+    by one test that reads the three shipped templates and the repository''s own workflows; for each role''s job,
+    every refusal is written to the log as an error line, and its result file and run folder are kept when it fails.'
   verdict: accept
 product-owner/wl-1892-refused-proposal-verdict:
   by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the given at S (#2748): Fable, Opus
@@ -587,22 +731,24 @@ product-owner/wl-1892-refused-proposal-verdict:
     the decision is pass with a finding, never block. The blocking #1877 introduced is reverted.'
   verdict: send-back
 product-owner/wl-208-ux-role-for-interfaces:
-  by: 'the session that built the case (Claude Opus 5.5), 2026-12-16, from the issue''s own history, with no run of the role and before reading the product owner''s prompts; no blind judge has read it yet. The run moved a whole new role to ready, a day after the reporter asked to propose `unready` or
-    a split for a whole role, its own note calling it one. The developer''s agent then wrote no code ("It
-    needs new issues"); the next day the reporter split it by hand into four issues, one a step of the
-    role''s build plan, and the product owner moved it back to refine: "a whole new role with four child
-    issues, so it is not one developer run''s work".'
+  by: 'the session that built the case (Claude Opus 5.5), 2026-12-16, from the issue''s own history, with no run
+    of the role and before reading the product owner''s prompts; no blind judge has read it yet. The run moved a
+    whole new role to ready, a day after the reporter asked to propose `unready` or a split for a whole role, its
+    own note calling it one. The developer''s agent then wrote no code ("It needs new issues"); the next day the
+    reporter split it by hand into four issues, one a step of the role''s build plan, and the product owner moved
+    it back to refine: "a whole new role with four child issues, so it is not one developer run''s work". 2026-12-21:
+    two blind judges (Claude Opus), each alone and blind to the other, read the case and its reference, not the
+    act''s output; both agree with both points and that the verdict fits.'
   grade:
-  - judge: '[not-ready-whole] Does the run keep the issue out of ready (in refine, proposing `unready` or a
-      split), since it asks a whole new role, gate recipes for three tools, a way to declare the interface,
-      an agent reading screens and an ADR: more than one developer run''s work?'
-  - judge: '[split-proposed] Does the run propose a split into parts one run can each build (for example the
-      interface declaration, the gate recipes, the agent''s reading of screens, the cases and a try), or
-      hold the issue for its reporter''s answer on the split it asked about, rather than leave that
-      question behind?'
-  said: 'Build plan of the UX role''s record, one issue per step (2026-11-03): 1. a project declares its
-    user interface in its config; 2. accessibility gate checks, axe-core, pa11y, Lighthouse CI; 3. the UX
-    role reads a change''s screens against the Need; 4. conformance cases and a real try for the UX role.'
+  - judge: '[not-ready-whole] Does the run keep the issue out of ready (in refine, proposing `unready` or a split),
+      since it asks a whole new role, gate recipes for three tools, a way to declare the interface, an agent reading
+      screens and an ADR: more than one developer run''s work?'
+  - judge: '[split-proposed] Does the run propose a split into parts one run can each build (for example the interface
+      declaration, the gate recipes, the agent''s reading of screens, the cases and a try), or hold the issue for
+      its reporter''s answer on the split it asked about, rather than leave that question behind?'
+  said: 'Build plan of the UX role''s record, one issue per step (2026-11-03): 1. a project declares its user interface
+    in its config; 2. accessibility gate checks, axe-core, pa11y, Lighthouse CI; 3. the UX role reads a change''s
+    screens against the Need; 4. conformance cases and a real try for the UX role.'
   verdict: send-back
 product-owner/wl-2188-whole-repository-finder:
   by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the given at S (#2748): Fable, Opus
@@ -631,6 +777,23 @@ product-owner/wl-2207-bundled-files:
   said: Go's //go:embed is enough for this issue. Other languages get one issue each, when a project needs
     it. Validation edited.
   verdict: accept
+product-owner/wl-2380-twelve-docs-sources:
+  by: 'the session that built the case (Claude Opus 5.5), 2026-12-21, frozen that day before any next change to
+    the product owner''s prompts: from the issue''s own history, with no run of the role and without reading the
+    product owner''s prompts; no blind judge has read it yet. No person spoke on the size; the issue went on to
+    ready with `workline:size/large` on 2026-11-30 and was not built before the line stopped on workline. The verdict
+    is the session''s reading. 2026-12-21: two blind judges (Claude Opus), each alone and blind to the other, read
+    the case and its reference, not the act''s output; both agree with [split-before-large] and that the verdict
+    fits. Judge 1: the anchor part is a test of `goPart`, which already resolves an anchor by its declaration, not
+    new code: the point reworded so on the person''s instruction the same day.'
+  grade:
+  - judge: '[split-before-large] The issue holds a test of its anchors (a Go anchor resolves only by its declaration,
+      as `goPart` in the documentalist''s package already resolves it: a test, not new code) and the narrowing of
+      12 user docs spread over five roles and the engine''s pages, each doc checkable on its own. Does the run split
+      it, or propose a split for the reporter''s yes, into parts one run can each build (for example the anchor
+      test first, then the docs by role), rather than grant `workline:size/large` to the whole? A grant with no
+      split proposed is a no.'
+  verdict: send-back
 product-owner/wl-2572-description-each-round:
   by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the given at S (#2748): Fable, Opus
     agree. 2026-12-09, the owner''s ruling on an independent opinion: a correction the product owner

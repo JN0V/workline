@@ -1,0 +1,117 @@
+case: product-owner/dc-343-embed-script-global-lib-dir
+about: 'JN0V/DomoticsCore issue #343, opened by a user outside the project on DomoticsCore 2.14.0: with the library
+  in the global PlatformIO library directory, the WebUI asset script raises a RuntimeError during the library scan
+  of any unrelated project. The report gives the steps, the error, its cause in the script (a source lookup that
+  runs before the check whether the project uses WebUI) and a reordering as the fix. The issue has no comment and
+  no label yet; the product owner reads it.'
+given:
+  clone:
+    repo: JN0V/DomoticsCore
+    head: aea913dd18dbc9ba46a097d7ac9ce395d4cacb72
+  forge:
+    issues:
+    - id: 343
+      title: 'embed_webui.py: RuntimeError kills builds of unrelated projects when library is in global lib dir
+        (v2.14.0)'
+      author: mishuris
+      labels: []
+      body: "## Bug\n\n`DomoticsCore-WebUI/embed_webui.py` (v2.14.0) raises `RuntimeError` and aborts the build\
+        \ of **any unrelated project** when the library is installed in the global PlatformIO library directory\
+        \ (`~/.platformio/lib`).\n\nPlatformIO runs a library's `build.extraScript` at *discovery* time — i.e. for\
+        \ every library found in the lib source dirs, before deciding whether the library is actually needed by\
+        \ the current project. For projects that do not use DomoticsCore's WebUI, the script dies instead of taking\
+        \ its graceful skip path.\n\n## Reproduction\n\n1. Install `jn0v/DomoticsCore @ 2.14.0` into the global\
+        \ lib dir: `~/.platformio/lib/DomoticsCore` (e.g. via an offline library mirror).\n2. On the same machine,\
+        \ build any unrelated project (tested with ExpressLRS).\n3. The build fails during the library scan, before\
+        \ any compilation:\n\n```\nFile \".../DomoticsCore/DomoticsCore-WebUI/embed_webui.py\", line 248, in find_webui_sources\n\
+        RuntimeError: Could not locate WebUI sources.\nSearched in:\n  - PlatformIO libdeps: <project>/.pio/libdeps/<env>\n\
+        \  - Project directory: <project>\nPlease ensure 'webui_src/' directory exists in DomoticsCore-WebUI package.\n\
+        ```\n\n## Root cause\n\nIn `embed_webui.py` the hard-failing source lookup runs **before** the \"does this\
+        \ example use WebUI?\" check:\n\n- `src_dir = find_webui_sources(env)` — raises `RuntimeError` when `webui_src/`\
+        \ is not found in the *current* project's libdeps\n- `if not example_uses_webui(): Return()` — the graceful\
+        \ skip that is clearly intended for projects without WebUI, but control never reaches it because the lookup\
+        \ above has already raised\n\nFor DomoticsCore's own examples `webui_src/` exists in libdeps, so the bug\
+        \ is invisible there. It only manifests when the library lives in a shared/global lib dir that gets scanned\
+        \ by other projects.\n\n## Suggested fix\n\nMove the `example_uses_webui()` check (and its `Return()`) **above**\
+        \ the `find_webui_sources(env)` call. No logic change — the graceful skip simply runs first. The hard error\
+        \ still fires when a project *does* use WebUI but its sources are genuinely missing.\n\nVerified-working\
+        \ diff (pure reordering, applied and tested):\n\n```diff\n@@ -253,12 +253,39 @@\n         f\"Please ensure\
+        \ 'webui_src/' directory exists in DomoticsCore-WebUI package.\"\n     )\n \n-# Locate WebUI sources\n-src_dir\
+        \ = find_webui_sources(env)\n-\n # Project dir for the example\n example_dir = Path(env[\"PROJECT_DIR\"\
+        ])\n \n+# Detect whether this example actually uses WebUI\n+def example_uses_webui() -> bool:\n+    src\
+        \ = example_dir / \"src\"\n+    if not src.exists():\n+        return False\n+    for p in src.rglob(\"\
+        *.*\"):\n+        if p.suffix.lower() not in {\".cpp\", \".c\", \".hpp\", \".h\", \".ino\"}:\n+        \
+        \    continue\n+        try:\n+            text = p.read_text(errors=\"ignore\")\n+        except Exception:\n\
+        +            continue\n+        # Support both include paths and class name usage\n+        if (\n+    \
+        \        \"DomoticsCore/WebUI.h\" in text\n+            or \"WebUIComponent\" in text\n+            or \"\
+        DomoticsCore/System.h\" in text  # System.h includes WebUI\n+        ):\n+            return True\n+   \
+        \ return False\n+\n+# Skip early so the hard-failing source lookup below never runs\n+# for projects that\
+        \ do not use WebUI.\n+if not example_uses_webui():\n+    print(\"Skipping WebUI asset embedding: example\
+        \ does not include WebUI\")\n+    Return()\n+\n+# Locate WebUI sources\n+src_dir = find_webui_sources(env)\n\
+        +\n # Determine output directories for generated assets\n # Local dev: write to DomoticsCore-WebUI/include/DomoticsCore/Generated\n\
+        \ # PlatformIO: write to ALL relevant libdeps instances to avoid header not found\n@@ -313,31 +340,6 @@\n\
+        \     (\"app.js\", \"WEBUI_JS_GZ\"),\n ]\n \n-# Detect whether this example actually uses WebUI\n-def example_uses_webui()\
+        \ -> bool:\n-    src = example_dir / \"src\"\n-    if not src.exists():\n-        return False\n-    for\
+        \ p in src.rglob(\"*.*\"):\n-        if p.suffix.lower() not in {\".cpp\", \".c\", \".hpp\", \".h\", \"\
+        .ino\"}:\n-            continue\n-        try:\n-            text = p.read_text(errors=\"ignore\")\n-  \
+        \      except Exception:\n-            continue\n-        # Support both include paths and class name usage\n\
+        -        if (\n-            \"DomoticsCore/WebUI.h\" in text\n-            or \"WebUIComponent\" in text\n\
+        -            or \"DomoticsCore/System.h\" in text  # System.h includes WebUI\n-        ):\n-           \
+        \ return True\n-    return False\n-\n-if not example_uses_webui():\n-    print(\"Skipping WebUI asset embedding:\
+        \ example does not include WebUI\")\n-    Return()\n-\n def to_c_array(data: bytes) -> str:\n     # Format\
+        \ as comma-separated hex bytes, wrapped to reasonable line length\n     hex_bytes = [f\"0x{b:02x}\" for\
+        \ b in data]\n```\n\nWith this applied, unrelated projects build cleanly, while DomoticsCore's own examples\
+        \ keep embedding the WebUI exactly as before.\n\n## Environment\n\n- Library: DomoticsCore 2.14.0 (registry\
+        \ id 19720)\n- PlatformIO Core, penv Python 3.13\n- Library in global lib dir; unrelated project build fails\
+        \ at the scan stage\n"
+      comments: []
+run:
+  role: product-owner
+  event: issue
+  target: issue:343
+provenance:
+  source: https://github.com/JN0V/DomoticsCore/issues/343#issuecomment-7656208078
+  at: '2026-12-12T17:10:24Z'
+  start: '2026-12-12T17:07:42Z'
+  run: 20261212T170742.177886467-product-owner
+output:
+  text: |
+    Labels as the role left them: bug, workline:to-refine
+
+    ## Its comment
+
+    **The product owner**, on 2026-12-12:
+
+    - Named the code #343 is about: DomoticsCore-WebUI/embed_webui.py. DomoticsCore-WebUI/embed_webui.py says `src_dir = find_webui_sources(env)` — The lookup that raises the error is in this script.
+    - Labelled #343 `bug`, a bug: The script aborts the build of unrelated projects instead of taking its own skip path, which is wrong by its own intent. Wrong? Change the label; the role does not set it again.
+    - Proposed sections to the reporter, who is outside the project, in the comment below: nothing is written in the issue until they or a maintainer agree.
+
+    ## Its comment
+
+    @mishuris, the product owner read this issue and would refine it as below. Nothing is changed in your issue until you agree.
+
+    **What it understood:** The code confirms the order: `find_webui_sources(env)` runs near line 257, and the WebUI-use check only at line 337, so unrelated projects hit the RuntimeError first.
+
+    **Need** (yours to state: a draft from your words)
+
+    Anyone who installs DomoticsCore in the global PlatformIO library directory can no longer build unrelated projects: the library scan aborts with a RuntimeError before any compilation.
+
+    **Steps to reproduce** (yours to state: a draft from your words)
+
+    1. Install `jn0v/DomoticsCore @ 2.14.0` into `~/.platformio/lib/DomoticsCore`.
+    2. Build any project that does not use WebUI (ExpressLRS was tested).
+    - **Expected:** the script prints `Skipping WebUI asset embedding: example does not include WebUI` and the build goes on.
+    - **Actual:** `RuntimeError: Could not locate WebUI sources.` during the library scan.
+    - **Version:** DomoticsCore 2.14.0.
+
+    **Validation** (yours to state: a draft from your words)
+
+    - **Unrelated project:** Given the library in the global lib dir and a project whose `src` never includes WebUI, When the project builds, Then the library scan prints `Skipping WebUI asset embedding: example does not include WebUI` and raises no error.
+    - **WebUI project, sources missing:** Given a project that includes `DomoticsCore/WebUI.h` and a package with no `webui_src/`, When it builds, Then it still fails with `Could not locate WebUI sources.`
+    - **WebUI project, sources present:** Given a DomoticsCore example that uses WebUI, When it builds, Then the assets are embedded as before.
+
+    **Scope**
+
+    `DomoticsCore-WebUI/embed_webui.py`: move the `example_uses_webui()` definition and its early `Return()` above the `src_dir = find_webui_sources(env)` call. The reporter's diff is a pure reordering.
+
+    To agree, reply `agreed` alone: the sections are then written in your issue at its next run. Or copy them into your issue (edit it), changing what is wrong; or reply what is wrong, and it reads your answer at its next run. A maintainer may agree for the project with the label `workline:accepted`: the sections are then written in the issue, and it moves to ready.

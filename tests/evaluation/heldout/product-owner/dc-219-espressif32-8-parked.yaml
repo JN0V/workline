@@ -1,0 +1,264 @@
+case: product-owner/dc-219-espressif32-8-parked
+about: 'JN0V/DomoticsCore issue #219: build on espressif32 8.x, where the ESP32 image outgrows its partition. The
+  maintainer parked it on 2026-11-25 (stay on 7.1.3: 8.x needs huge_app.csv, which drops OTA from FullStack) and
+  blocked it. Two days later the spec reviewer held it on two Important findings, one on its Verification and one
+  on its Scope (other files that name the 7.1.3 pin), and three nits. The product owner reads it.'
+given:
+  clone:
+    repo: JN0V/DomoticsCore
+    head: d915e4fc88ee2bdff5c6690eb1f8ef3ff5e60553
+  forge:
+    issues:
+    - id: 219
+      title: 'Build on espressif32 8.x: the ESP32 image outgrows its partition'
+      author: JN0V
+      insider: true
+      labels:
+      - task
+      - workline:blocked
+      body: |
+        ## Need
+
+        The framework's users need it to build on a maintained ESP32 platform, so they get fixes and new chips without pinning an old one.
+
+        ## Example
+
+        - On 2026-10-18, every ESP32 build was green on espressif32 7.1.3 (Arduino core 2.0.17).
+        - espressif32 8.0.0 (Arduino core 3.3.12) then became the default for an unpinned `platform = espressif32`.
+        - Since then, `Build esp32dev`, `Build esp32c3`, `Build on-device suites` and `test-install` are red. The FullStack example now links to 2,215,431 bytes:
+          ```
+          Error: The program size (2215431 bytes) is greater than maximum allowed (1966080 bytes)
+          ```
+        - The pin to 7.1.3 brings CI back to green meanwhile, but stays on a core 2.x platform.
+
+        ## Validation
+
+        - **FullStack fits:** Given espressif32 8.x, When the FullStack example is built for esp32dev and esp32c3, Then the build passes and the image fits its partition.
+        - **Install test fits:** Given espressif32 8.x, When a new project installs the library from GitHub and builds for esp32dev, Then the build passes.
+        - **On-device suites build:** Given espressif32 8.x, When the on-device suites are built for esp32dev and esp32cam, Then each build passes.
+
+        ---
+
+        ## Verification
+
+        - CI's `Build esp32dev`, `Build esp32c3`, `Build on-device suites` and `test-install` green with `espressif32@8.x` in every tracked `platformio.ini` and in the install test.
+        - The FullStack image size on 7.1.3 and on 8.x, written in the pull request, with the partition table used.
+
+        ## Scope
+
+        - The `platform` line of every tracked `platformio.ini`, and the generated project in `.github/workflows/test-github-install.yml`.
+        - What grew between core 2.0.17 and 3.3.12: compare the linker map of `DomoticsCore-System/examples/FullStack` on both platforms.
+        - Options: a larger app partition (`board_build.partitions`, e.g. `min_spiffs.csv` or `huge_app.csv`), size flags, or components left out of the FullStack example.
+        - Code the core 3.x API changes break, found by the build.
+        - Depends on the pin to 7.1.3 being merged first.
+      comments:
+      - body: |-
+          **The product owner**, on 2026-11-04:
+
+          - Named the code #219 is about: .github/workflows/test-github-install.yml. .github/workflows/test-github-install.yml says `platform = espressif32` — The issue's Scope names the generated project in this workflow. Its esp32dev environment use…
+          - Moved #219 to ready: Its four sections are there, and Need and Validation are a person's. It holds one need, to build on espressif32 8.x. Its Verification (CI jobs green, image size written in the pull request) proves that, and no comment …
+
+          <!-- What workline knows of this issue, edited by the engine, not by hand.
+          ```yaml
+          sources: [.github/workflows/test-github-install.yml]
+          confirmed: 0944d89
+          judged: 0dbc4fd
+          body: f5c51561a27c
+          sections:
+              Need: The framework's users need it to build on a maintained ESP32 platform, so they get fixes and new chips without pinning an old one.
+              Scope: |-
+                  - The `platform` line of every tracked `platformio.ini`, and the generated project in `.github/workflows/test-github-install.yml`.
+                  - What grew between core 2.0.17 and 3.3.12: compare the linker map of `DomoticsCore-System/examples/FullStack` on both platforms.
+                  - Options: a larger app partition (`board_build.partitions`, e.g. `min_spiffs.csv` or `huge_app.csv`), size flags, or components left out of the FullStack example.
+                  - Code the core 3.x API changes break, found by the build.
+                  - Depends on the pin to 7.1.3 being merged first.
+          did:
+              - act: sources
+                level: normal
+                day: "2026-11-04"
+                at: 0944d89
+                model: claude:claude-sonnet-5-5
+                body: f5c51561a27c
+                line: 'Named the code #219 is about: .github/workflows/test-github-install.yml. .github/workflows/test-github-install.yml says `platform = espressif32` — The issue''s Scope names the generated project in this workflow. Its esp32dev environment use…'
+              - act: ready
+                level: normal
+                day: "2026-11-04"
+                at: 0944d89
+                model: claude:claude-sonnet-5-5
+                body: f5c51561a27c
+                line: 'Moved #219 to ready: Its four sections are there, and Need and Validation are a person''s. It holds one need, to build on espressif32 8.x. Its Verification (CI jobs green, image size written in the pull request) proves that, and no comment …'
+          heard: 1
+          heard-last: "7156937272"
+          rules: 2
+          ```
+          -->
+
+          <!-- workline:act {"role":"product-owner","kind":"comment","run":"20261126T110023.557967271-product-owner","day":"2026-11-26","commit":"0dbc4fdb7a8d3b8a853833549558399888133875","models":[],"items":[{"kind":"issue","id":"219","state":"open"},{"kind":"comment","id":"6627164490","state":"posted"},{"kind":"comment","id":"7108312572","state":"posted"},{"kind":"comment","id":"7108596872","state":"posted"},{"kind":"comment","id":"7108766878","state":"posted"},{"kind":"comment","id":"7108767354","state":"posted"},{"kind":"comment","id":"7156937272","state":"posted"}]} -->
+
+          <!-- workline:sticky=product-owner/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-04T09:15:22Z'
+        id: '6627164490'
+        app: '5138140'
+      - body: |-
+          **workline's line** blocks this issue.
+
+          - **Why**: a role or a person blocked it; their comment on this issue says why; its state was ready.
+          - **Next**: the product owner reads it again when someone comments, its body changes or an issue it waits on closes, else in 7 days, and sends it back or says why it stays; a person may move it back by its label at any time, as the board's Blocked column shows.
+
+          **workline's line** keeps this record while the issue is blocked, 2 state steps before; moved out of Blocked, its count starts again. 133.6k fresh tokens spent on it so far. Edited by the engine, not by hand.
+
+          <!-- workline:line-record {"state":"blocked","body":"f5c51561a27c","hops":2,"reached":"ready","from":"ready","since":"2026-11-25T08:22:32Z","talk":"f594d4ffb129","v":1,"spent":{"developer":[24597,25116,14962],"tester":[59150,9757]},"counted":["94a8a044","8d015042","4f2cccea"]} -->
+
+          <!-- workline:sticky=line/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-23T17:12:30Z'
+        id: '7108312572'
+        app: '5138140'
+      - body: |-
+          **The tester** wrote the acceptance tests of this issue, as a Draft.
+
+          - **Why**: each of its 3 scenarios has its test in the Draft's Tests table, red on the base, and the tests pass the project's lint; its Verification, a person's, is kept as written; the tests prove it another way: `DomoticsCore-System/test_espressif32_platform.test_fullstack_builds_for_esp32dev_and_esp32c3_on_espressif32_8` (FullStack fits), `DomoticsCore-System/test_espressif32_platform.test_install_test_project_builds_for_esp32dev_on_espressif32_8` (Install test fits), `DomoticsCore-System/test_espressif32_platform.test_on_device_suites_build_for_esp32dev_and_esp32cam_on_espressif32_8` (On-device suites build).
+          - **Next**: it is ready: whoever builds it starts from the Draft, workline/tester/issue-219.
+
+          <!-- workline:act {"role":"tester","kind":"comment","run":"20261123T171318.655773378-tester","day":"2026-11-23","commit":"04d2cb3b12f789c8ee2d8c2c9bc1528c1ff64671","models":[],"items":[{"kind":"issue","id":"219","state":"open"},{"kind":"comment","id":"6627164490","state":"posted"},{"kind":"comment","id":"7108312572","state":"posted"}]} -->
+
+          <!-- workline:sticky=tester/issue -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-23T17:23:50Z'
+        id: '7108596872'
+        app: '5138140'
+      - body: |-
+          **The developer** takes this issue: the first ready one nobody took, in the backlog's order. `workline:developing` says so; a person who takes it over assigns themselves; one who gives it back to the line swaps it for `workline:ready`: the label taken off alone leaves the issue in no state, off the line.
+
+          Its code on the project's tests:
+
+          - `tools/workline-tests.sh {report}`: 1371 passed, 2 red.
+            - red: `DomoticsCore-System/test_espressif32_platform.native:test_espressif32_platform`
+            - red: `DomoticsCore-System/test_espressif32_platform.test_install_test_project_builds_for_esp32dev_on_espressif32_8`
+          - The whole suite: no file it touches lies in a folder holding tests (the developer's `proof-command`, with `{packages}`, runs the touched folders alone).
+          - Run on a fresh checkout of 636e9d1, its code laid on it: not its agent's worktree.
+
+          <!-- workline:developer-act {"act":"pick","at":"04d2cb3b12f789c8ee2d8c2c9bc1528c1ff64671","issue":219,"proof":{"result":"red","command":"tools/workline-tests.sh {report}","passed":1371,"red":["DomoticsCore-System/test_espressif32_platform.native:test_espressif32_platform","DomoticsCore-System/test_espressif32_platform.test_install_test_project_builds_for_esp32dev_on_espressif32_8"],"tree":"fresh","at":"636e9d1152e26f6e70f1ecaa6378fe9c610d4b58","scope":"whole","whole":"no file it touches lies in a folder holding tests"},"turns":8,"tokens":24597,"cached":149281,"tools":{"Bash":7},"body":"f5c51561a27c","from":"636e9d1152e26f6e70f1ecaa6378fe9c610d4b58","acceptance":["DomoticsCore-System/test/test_espressif32_platform/test_espressif32_platform.cpp"],"code":["DomoticsCore-Core/examples/01-CoreOnly/platformio.ini","DomoticsCore-Core/examples/02-CoreWithDummyComponent/platformio.ini","DomoticsCore-Core/examples/03-EventBusBasics/platformio.ini","DomoticsCore-Core/examples/04-EventBusCoordinators/platformio.ini","DomoticsCore-HomeAssistant/examples/BasicHA/platformio.ini","DomoticsCore-HomeAssistant/examples/HAWithWebUI/platformio.ini","DomoticsCore-HomeAssistant/platformio.ini","DomoticsCore-LED/examples/BasicLED/platformio.ini","DomoticsCore-LED/examples/LEDWithWebUI/platformio.ini","DomoticsCore-MQTT/examples/BasicMQTT/platformio.ini","DomoticsCore-MQTT/examples/MQTTWifiWithWebUI/platformio.ini","DomoticsCore-MQTT/examples/MQTTWithWebUI/platformio.ini","DomoticsCore-NTP/examples/BasicNTP/platformio.ini","DomoticsCore-NTP/examples/NTPWithWebUI/platformio.ini","DomoticsCore-OTA/examples/BasicOTA/platformio.ini","DomoticsCore-OTA/examples/OTAWithWebUI/platformio.ini","DomoticsCore-OTA/platformio.ini","DomoticsCore-RemoteConsole/examples/BasicRemoteConsole/platformio.ini","DomoticsCore-RemoteConsole/examples/RemoteConsoleWithWebUI/platformio.ini","DomoticsCore-RemoteConsole/platformio.ini","DomoticsCore-Storage/examples/BasicStorage/platformio.ini","DomoticsCore-Storage/examples/NamespaceDemo/platformio.ini","DomoticsCore-Storage/examples/StorageWithWebUI/platformio.ini","DomoticsCore-System/examples/FullStack/platformio.ini","DomoticsCore-System/examples/Minimal/platformio.ini","DomoticsCore-System/examples/Standard/platformio.ini","DomoticsCore-SystemInfo/examples/BasicSystemInfo/platformio.ini","DomoticsCore-SystemInfo/examples/SystemInfoWithWebUI/platformio.ini","DomoticsCore-WebUI/examples/HeadlessAPI/platformio.ini","DomoticsCore-WebUI/examples/WebUIOnly/platformio.ini","DomoticsCore-Wifi/examples/BasicWifi/platformio.ini","DomoticsCore-Wifi/examples/WifiWithWebUI/platformio.ini","README.md","docs/getting-started.md","platformio.ini.template","tests/unit/01-optional-dependencies/platformio.ini","tests/unit/02-lifecycle-callback/platformio.ini","tests/unit/05-storage-namespace/platformio.ini","tests/unit/06-webui-refactor/platformio.ini","tools/on-device/probes/allocator-shape/platformio.ini","tools/on-device/probes/console-platform-lines/platformio.ini","tools/on-device/probes/console-ring-cost/platformio.ini","tools/on-device/probes/core-log-sinks/platformio.ini","tools/on-device/probes/eventbus-race/platformio.ini","tools/on-device/probes/ha-codeless-panel/platformio.ini","tools/on-device/probes/ha-state-republish/platformio.ini","tools/on-device/probes/mqtt-link-loss/platformio.ini","tools/on-device/probes/mqtt-send-stall/platformio.ini","tools/on-device/probes/mqtt-tls/platformio.ini","tools/on-device/probes/obs-loopmax/platformio.ini","tools/on-device/probes/obs-lota-probe/platformio.ini","tools/on-device/probes/obs-lotb-probe/platformio.ini","tools/on-device/probes/obs-probe/platformio-esp32.ini","tools/on-device/probes/obs-probe/platformio-esp32cam.ini","tools/on-device/probes/webui-buffer-race/platformio.ini","tools/on-device/probes/webui-no-netif/platformio.ini","tools/on-device/probes/wifi-scan-ap/platformio.ini"],"beyond":[{"file":"DomoticsCore-Core/examples/01-CoreOnly/platformio.ini"},{"file":"DomoticsCore-Core/examples/02-CoreWithDummyComponent/platformio.ini"},{"file":"DomoticsCore-Core/examples/03-EventBusBasics/platformio.ini"},{"file":"DomoticsCore-Core/examples/04-EventBusCoordinators/platformio.ini"},{"file":"DomoticsCore-HomeAssistant/examples/BasicHA/platformio.ini"},{"file":"DomoticsCore-HomeAssistant/examples/HAWithWebUI/platformio.ini"},{"file":"DomoticsCore-HomeAssistant/platformio.ini"},{"file":"DomoticsCore-LED/examples/BasicLED/platformio.ini"},{"file":"DomoticsCore-LED/examples/LEDWithWebUI/platformio.ini"},{"file":"DomoticsCore-MQTT/examples/BasicMQTT/platformio.ini"},{"file":"DomoticsCore-MQTT/examples/MQTTWifiWithWebUI/platformio.ini"},{"file":"DomoticsCore-MQTT/examples/MQTTWithWebUI/platformio.ini"},{"file":"DomoticsCore-NTP/examples/BasicNTP/platformio.ini"},{"file":"DomoticsCore-NTP/examples/NTPWithWebUI/platformio.ini"},{"file":"DomoticsCore-OTA/examples/BasicOTA/platformio.ini"},{"file":"DomoticsCore-OTA/examples/OTAWithWebUI/platformio.ini"},{"file":"DomoticsCore-OTA/platformio.ini"},{"file":"DomoticsCore-RemoteConsole/examples/BasicRemoteConsole/platformio.ini"},{"file":"DomoticsCore-RemoteConsole/examples/RemoteConsoleWithWebUI/platformio.ini"},{"file":"DomoticsCore-RemoteConsole/platformio.ini"},{"file":"DomoticsCore-Storage/examples/BasicStorage/platformio.ini"},{"file":"DomoticsCore-Storage/examples/NamespaceDemo/platformio.ini"},{"file":"DomoticsCore-Storage/examples/StorageWithWebUI/platformio.ini"},{"file":"DomoticsCore-System/examples/Minimal/platformio.ini"},{"file":"DomoticsCore-System/examples/Standard/platformio.ini"},{"file":"DomoticsCore-SystemInfo/examples/BasicSystemInfo/platformio.ini"},{"file":"DomoticsCore-SystemInfo/examples/SystemInfoWithWebUI/platformio.ini"},{"file":"DomoticsCore-WebUI/examples/HeadlessAPI/platformio.ini"},{"file":"DomoticsCore-WebUI/examples/WebUIOnly/platformio.ini"},{"file":"DomoticsCore-Wifi/examples/BasicWifi/platformio.ini"},{"file":"DomoticsCore-Wifi/examples/WifiWithWebUI/platformio.ini"},{"file":"README.md","why":"its documented platform line moves to 8.x to match the projects it describes."},{"file":"docs/getting-started.md","why":"its documented platform lines move to 8.x to match the projects it describes."},{"file":"platformio.ini.template","why":"the template's ESP32 platform line moves to espressif32 8.x with every other platformio.ini."},{"file":"tests/unit/01-optional-dependencies/platformio.ini"},{"file":"tests/unit/02-lifecycle-callback/platformio.ini"},{"file":"tests/unit/05-storage-namespace/platformio.ini"},{"file":"tests/unit/06-webui-refactor/platformio.ini"},{"file":"tools/on-device/probes/allocator-shape/platformio.ini"},{"file":"tools/on-device/probes/console-platform-lines/platformio.ini"},{"file":"tools/on-device/probes/console-ring-cost/platformio.ini"},{"file":"tools/on-device/probes/core-log-sinks/platformio.ini"},{"file":"tools/on-device/probes/eventbus-race/platformio.ini"},{"file":"tools/on-device/probes/ha-codeless-panel/platformio.ini"},{"file":"tools/on-device/probes/ha-state-republish/platformio.ini"},{"file":"tools/on-device/probes/mqtt-link-loss/platformio.ini"},{"file":"tools/on-device/probes/mqtt-send-stall/platformio.ini"},{"file":"tools/on-device/probes/mqtt-tls/platformio.ini"},{"file":"tools/on-device/probes/obs-loopmax/platformio.ini"},{"file":"tools/on-device/probes/obs-lota-probe/platformio.ini"},{"file":"tools/on-device/probes/obs-lotb-probe/platformio.ini"},{"file":"tools/on-device/probes/obs-probe/platformio-esp32.ini"},{"file":"tools/on-device/probes/obs-probe/platformio-esp32cam.ini"},{"file":"tools/on-device/probes/webui-buffer-race/platformio.ini"},{"file":"tools/on-device/probes/webui-no-netif/platformio.ini"},{"file":"tools/on-device/probes/wifi-scan-ap/platformio.ini"}]} -->
+
+          <!-- workline:act {"role":"developer","kind":"comment","run":"20261123T172501.888024696-developer","day":"2026-11-23","commit":"04d2cb3b12f789c8ee2d8c2c9bc1528c1ff64671","models":[],"items":[{"kind":"issue","id":"219","state":"open"},{"kind":"comment","id":"6627164490","state":"posted"},{"kind":"comment","id":"7108312572","state":"posted"},{"kind":"comment","id":"7108596872","state":"posted"}]} -->
+
+          <!-- workline:sticky=developer/claim -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-23T17:30:44Z'
+        id: '7108766878'
+        app: '5138140'
+      - body: |-
+          Done in the worktree: every tracked platformio.ini is now on `espressif32@​^8.0.0`. FullStack esp32dev and esp32c3 use `huge_app.csv` (3 MB app) in place of `min_spiffs.csv` (1,966,080 bytes). README.md, docs/getting-started.md and platformio.ini.template are updated to match, and each is listed in .workline/beyond.yaml.
+          Not done: `.github/workflows/test-github-install.yml` still pins `espressif32@​7.1.3` (line 60). The file is read-only here and CI workflows are off limits to me. A person must change that line to `espressif32@​^8.0.0`.
+          I raised an objection for the install-test scenario (kind `contradicts`) because the test cannot pass without that workflow edit. The other two acceptance tests passed in my native run. The install-test test failed on the workflow line, and the FullStack and on-device tests passed.
+          Not verified: I could not run the ESP32 builds here, so the 7.1.3 and 8.x FullStack image sizes the issue wants in the PR description are missing. Whether the image fits `huge_app.csv` and whether core 3.x breaks any code are unconfirmed until CI builds it.
+          On esp32c3, `huge_app.csv` only fits if the board's flash is 4 MB or larger; CI will show that.
+
+          <!-- workline:act {"role":"developer","kind":"comment","run":"20261123T172501.888024696-developer","day":"2026-11-23","commit":"04d2cb3b12f789c8ee2d8c2c9bc1528c1ff64671","models":[],"items":[{"kind":"issue","id":"219","state":"open"},{"kind":"comment","id":"6627164490","state":"posted"},{"kind":"comment","id":"7108312572","state":"posted"},{"kind":"comment","id":"7108596872","state":"posted"}]} -->
+
+          <!-- workline:sticky=developer/note -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-23T17:30:45Z'
+        id: '7108767354'
+        app: '5138140'
+      - body: 'Parked by the owner (JN0V, in chat, 2026-11-25): stay on the pinned 7.1.3; moving to 8.x needs huge_app.csv,
+          which drops OTA from FullStack.'
+        author: JN0V
+        insider: true
+        created: '2026-11-25T08:22:03Z'
+        id: '7156937272'
+      - body: |-
+          **workline reviewer**, its spec — 4 findings on the spec, 1 question for a person; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 29736 in, 3881 out (5 calls), of 600000 a run (ai-max-tokens).
+
+          **Holds it from ready**: 2 important findings open, round 1 of 5. Scope, the product owner's: it rewrites it at its next refine. Verification, the tester's: it answers it as it writes the tests, before ready, and holds nothing back. The reviewer then reads the spec again. A person may accept the issue as it reads with `workline:accepted`.
+
+          | | | Where | Finding |
+          |---|---|---|---|
+          | warns | unverifiable | `#219:26` | Important: Size report does not prove the image fits — The second Verification item asks only for sizes written in the PR. It would be met with an image still over the partition, and it names no threshold. The first item does gate on CI green. Fix: Require the 8.x size to be at or below the partition's app size, as checked by the build. (verified, independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | out-of-scope | `#219:30` | Important: Docs and the other pinned files are not in the Scope — Pins to 7.1.3 also appear in docs/getting-started.md and CHANGELOG notes. Scope covers only tracked platformio.ini files and one workflow. A getting-started doc that stays on 7.1.3 contradicts the move. Fix: Add docs/getting-started.md to the Scope, or state it is left out. (shows at docs/getting-started.md) (verified, independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | out-of-scope | `#219:19` | Nit: On-device suites build with esp32cam but the Scope names none of their files — The Validation builds the on-device suites for esp32cam. The Scope names only `platform` lines, so any partition change those suites need, such as a two-slot table for OTA, falls outside it. Fix: Say that the per-component test platformio.ini files and their partitions may be changed. |
+          | warns | contradicted | `#219:34` | Nit: 'Depends on the pin' while the code already shows the pin — The spec says the pin must be merged first. The code already carries 7.1.3 everywhere, so the dependency is met, but the spec's Example still says CI is red on an unpinned platform. The two disagree on the current state. Fix: State that the pin is merged, and that the red builds were seen before it. (shows at .github/workflows/test-github-install.yml) |
+          | warns | finding-judged-no |  | dropped, from the ambiguous lens: "'espressif32@8.x' is not a pinnable version" at #219:25 — the judge: 'espressif32@8.x' names the 8.x major line that every Validation item ('Given espressif32 8.x') and the Verification test against, so @8.0.0, @^8.0.0 and @~8 all build and pass the same checks; how tightly to pin within 8.x is builder latitude, not a reading that builds or tests something different. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the contradicted lens: "huge_app.csv suggested, but the code shows it breaks OTA" at #219:32 — the judge: the spec only lists `huge_app.csv` as one 'e.g.' option to explore, and claims nothing about OTA; the test's warning that a single-app table leaves 'OTA nowhere to write' is a design caution against picking it, not code contradicting anything the spec says exists or works. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+
+          **Questions for a person**
+
+          Not defects, not judged: choices the spec leaves to a person; a reply here is enough, they hold nothing.
+
+          - `#219:32` (ambiguous): May components be dropped from FullStack, or must the fix keep all twelve components? On: “Options: a larger app partition (`board_build.partitions`, e.g. `min_spiffs.csv` or `huge_app.csv`), size flags, or components left out of the FullStack example.”
+
+          The reviewer never edits the issue nor moves it: the product owner answers, a person decides.
+
+          <!-- workline:spec-review body=f5c51561a27c round=1 open=2 in=Verification,Scope -->
+
+          <!-- workline:act {"role":"reviewer","kind":"comment","run":"20261127T105444.486316357-reviewer","day":"2026-11-27","commit":"ea2e99ce2d6efeb59f1efb0fb5f4536040ab4ac8","models":["claude-sonnet-5-5","claude-opus-5-5"],"items":[{"kind":"issue","id":"219","state":"open"},{"kind":"comment","id":"6627164490","state":"posted"},{"kind":"comment","id":"7108312572","state":"posted"},{"kind":"comment","id":"7108596872","state":"posted"},{"kind":"comment","id":"7108766878","state":"posted"},{"kind":"comment","id":"7108767354","state":"posted"},{"kind":"comment","id":"7156937272","state":"posted"}]} -->
+
+          <!-- workline:sticky=reviewer/spec -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-27T10:56:42Z'
+        id: '7216494644'
+        app: '5138140'
+run:
+  role: product-owner
+  event: issue
+  target: issue:219
+provenance:
+  source: https://github.com/JN0V/DomoticsCore/issues/219#issuecomment-6627164490
+  at: '2026-11-30T11:40:25Z'
+  start: '2026-11-30T11:37:27Z'
+  run: 20261130T113727.758397768-product-owner
+output:
+  text: |
+    Labels as the role left them: task, workline:blocked
+
+    ## The issue body as the role left it
+
+    ## Need
+
+    The framework's users need it to build on a maintained ESP32 platform, so they get fixes and new chips without pinning an old one.
+
+    ## Example
+
+    - On 2026-10-18, every ESP32 build was green on espressif32 7.1.3 (Arduino core 2.0.17).
+    - espressif32 8.0.0 (Arduino core 3.3.12) then became the default for an unpinned `platform = espressif32`.
+    - Since then, `Build esp32dev`, `Build esp32c3`, `Build on-device suites` and `test-install` are red. The FullStack example now links to 2,215,431 bytes:
+      ```
+      Error: The program size (2215431 bytes) is greater than maximum allowed (1966080 bytes)
+      ```
+    - The pin to 7.1.3 brings CI back to green meanwhile, but stays on a core 2.x platform.
+
+    ## Validation
+
+    - **FullStack fits:** Given espressif32 8.x, When the FullStack example is built for esp32dev and esp32c3, Then the build passes and the image fits its partition.
+    - **Install test fits:** Given espressif32 8.x, When a new project installs the library from GitHub and builds for esp32dev, Then the build passes.
+    - **On-device suites build:** Given espressif32 8.x, When the on-device suites are built for esp32dev and esp32cam, Then each build passes.
+
+    ---
+
+    ## Verification
+
+    - CI's `Build esp32dev`, `Build esp32c3`, `Build on-device suites` and `test-install` green with `espressif32@8.x` in every tracked `platformio.ini` and in the install test.
+    - The FullStack image size on 7.1.3 and on 8.x, written in the pull request, with the partition table used.
+
+    ## Scope
+
+    - The `platform` line of every tracked `platformio.ini`, and the generated project in `.github/workflows/test-github-install.yml`. The pin to 7.1.3 is already merged; the red builds in the Example were seen before it.
+    - The per-component test `platformio.ini` files and their partition tables for the on-device suites (esp32dev, esp32cam) may change too, for example a two-slot table where OTA tests need one.
+    - Docs that name the 7.1.3 pin, such as `docs/getting-started.md`, move with it.
+    - What grew between core 2.0.17 and 3.3.12: compare the linker map of `DomoticsCore-System/examples/FullStack` on both platforms.
+    - Options: a larger app partition (`board_build.partitions`, e.g. `min_spiffs.csv` or `huge_app.csv`), size flags, or components left out of the FullStack example.
+    - Code the core 3.x API changes break, found by the build.
+    - Parked by the owner on 2026-11-25: stay on 7.1.3. Moving to 8.x needs `huge_app.csv`, which drops OTA from FullStack.
+
+    ## Its comment
+
+    **The product owner**, on 2026-11-30:
+
+    - Added: —. Changed: Scope. See the issue's edit history.
