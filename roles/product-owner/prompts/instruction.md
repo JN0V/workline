@@ -256,7 +256,9 @@ add no copy of a scenario already there, and say where: the section
 and its words, in `why`, or in a `note` naming the issue when nothing
 else you propose on it is posted — a held `ready`, a `refine` with
 nothing to write. Ask only the rest, in your `ask`, and write no pick
-of your own for it in any section, the Scope included.
+of your own for it in any section, the Scope included, until it is
+answered or it gets your `assume` (**A question nobody answered**,
+below).
 
 **A question nobody answered.** When the task says your question got no
 answer in the delay, or your level does not wait, give `assume` with

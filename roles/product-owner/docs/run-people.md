@@ -46,9 +46,10 @@ On an issue waiting on you, it is "revise":
   the code the same run names (`sources`) is asked; that code is read
   at the next run all the same.
 - **Asked what is open**: a choice nothing settles — the role's own
-  reading settles none — is asked, never picked by the role in a
-  section. A scenario it would add to your Validation is proposed for
-  your yes, the other way named: the case held elsewhere, or left out.
+  reading settles none — is asked, never picked by the role in the
+  Scope nor in your sections. A scenario it would add to your
+  Validation is proposed for your yes, the other way named: the case
+  held elsewhere, or left out.
 - **Asked about a cost**: a change that breaks what users have today
   for no gain they see is proposed not planned, or you are asked
   whether the gain is worth it; no build is drafted before you answer.
