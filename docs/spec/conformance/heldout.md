@@ -178,8 +178,11 @@ A case a fix was written from leaves the held-out set
   `sealAllowed` ([sealed](#sealed)).
 - 2026-12-21, the refill for the product owner: eight fresh cases
   (seven of DomoticsCore, one of workline), frozen that day before any
-  next change to its prompts, their date in each reference's `by`; no
-  blind judge has read them yet. Product owner: 23 held-out cases.
+  next change to its prompts, their date in each reference's `by`.
+  Two blind judges read them the same day, with wl-1645, wl-1647,
+  wl-1654, wl-1881 and wl-208: a point both rejected dropped, three
+  reworded, each reference's `by` saying which. Product owner: 23
+  held-out cases.
 
 ## Named for a measure
 
