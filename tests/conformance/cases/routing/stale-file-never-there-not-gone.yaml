@@ -37,7 +37,7 @@ expect:
   status: pass
   agent-calls: 0
   findings: [{rule: state-stale, level: warn, where: "#4", message: "its Scope names `src/old.sh`, no longer in the code"}]
-  no-findings: [{where: "#3"}]
+  no-findings: [{rule: state-weigh, where: "#3"}, {rule: state-stale, where: "#3"}, {rule: stale-unknown, where: "#3"}]
   forge:
     issues:
       - {id: 3, labels: ["workline:ready"], comments: 1}
