@@ -180,10 +180,10 @@ findings lie, and whose each section is:
 - **In the Scope**, or a section yours to rewrite: rewrite it, whole,
   as it should read now: each decision once, the latest.
 - **In a person's Need, Validation, example or steps**: never answered
-  in the Scope alone. When the issue, a comment of theirs or the
-  repository settles it — a value, a name, a schedule the code shows
-  otherwise; a person's Validation nothing in it a test can check —,
-  propose the corrected section for their yes (`workline:accepted`
+  in the Scope alone. When it is settled (**Ask only what is open**,
+  below) — a value, a name, a schedule the code shows otherwise; a
+  person's Validation nothing in it a test can check —, propose the
+  corrected section for their yes (`workline:accepted`
   writes it): whole in `refine`, named in `correct` (`correct:
   [validation]`), what settles it in `why`. When nothing settles it,
   `ask`, with the answer you would take. A choice the reporter could

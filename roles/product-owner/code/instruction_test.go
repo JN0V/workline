@@ -70,6 +70,7 @@ func TestInstructionFindingRuleOnce(t *testing.T) {
 	for _, want := range []string{
 		"**In the Scope**, or a section yours to rewrite: rewrite it, whole, as it should read now: each decision once, the latest.",
 		"**In a person's Need, Validation, example or steps**: never answered in the Scope alone.",
+		"When it is settled (**Ask only what is open**, below)",
 		"When nothing settles it, `ask`, with the answer you would take.",
 		"The check of a stated fact",
 		"say so in your `refine`'s `why`",
@@ -85,6 +86,7 @@ func TestInstructionFindingRuleOnce(t *testing.T) {
 		"is answered in the Scope: no `correct`",
 		"an answer to the reviewer's question —",
 		"**Before asking**: sort what the finding asks.",
+		"When the issue, a comment of theirs or the repository settles it",
 	} {
 		if strings.Contains(text, gone) {
 			t.Errorf("the instruction still says %q", gone)
