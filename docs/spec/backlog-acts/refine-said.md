@@ -64,11 +64,12 @@ Part of [Refining to ready](refine.md): whose the text on top is, what is not sa
   ([ADR-0059](../../adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md), decision 1):
   the sections it lacks, each act of the agent's dropped on it with why,
   and the agent's note on it (`silent` in its state), kept until the
-  role acts on it. A complete issue read and left so gets the same
-  comment when the agent's note names it, or the run read it alone:
-  the note as written, cut only past 6000 characters. Its next read tells the agent so: refine it now, or
+  role acts on it. Its next read tells the agent so: refine it now, or
   ask. The line wakes it again in refine
   ([ADR-0059, amended](../../adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md#amendment-2026-11-03-an-issue-left-unrefined-is-woken-again)).
+  A complete issue read and left so gets the same comment when the
+  agent's note names it, or the run read it alone: the note as
+  written, cut only past 6000 characters.
   The task lists the repository's
   folders for an issue that names no file: the agent names its sources
   from them, no line quoted. A `sources` naming only code the run did
