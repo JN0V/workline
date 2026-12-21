@@ -314,3 +314,44 @@ func givenBytes(p Pick) int {
 	}
 	return n
 }
+
+// namedFirstRepo holds a setting in a file an issue names, and two
+// functions it names defined in files it does not name.
+func namedFirstRepo(t *testing.T, conf int) string {
+	t.Helper()
+	return repo(t, map[string]string{
+		"conf/app.yaml": "retry: off\n" + filler(conf-1, "key%d: 1"),
+		"a/load.go":     "package a\n\nfunc LoadA() int {\n" + filler(58, "\t_ = %d") + "\treturn 0\n}\n",
+		"b/load.go":     "package b\n\nfunc LoadB() int {\n" + filler(58, "\t_ = %d") + "\treturn 0\n}\n",
+	})
+}
+
+// A file the issue names by path comes before the definitions in files
+// it does not name: those are cut first (#3226).
+func TestNamedFileBeforeOthersCode(t *testing.T) {
+	pk, task := pick(t, namedFirstRepo(t, 20), Ask{Text: "`LoadA` and `LoadB` ignore the setting", Paths: []string{"conf/app.yaml"}, Budget: 80, BudgetName: "code-lines-max"})
+	if !strings.Contains(task, "### `conf/app.yaml`\n\n````\n   1  retry: off") || pk.Files[0].Path != "conf/app.yaml" || !pk.Files[0].Whole() {
+		t.Errorf("the file named is not given whole:\n%s", task)
+	}
+	if n := 80 - pk.Left; n > 80 || !pk.Short {
+		t.Errorf("%d lines given of 80, short %v", n, pk.Short)
+	}
+}
+
+// A file named past the whole budget: its first lines, the cut said, the
+// definitions elsewhere said not given; the budget kept (#3226).
+func TestNamedFileOverTheBudget(t *testing.T) {
+	pk, task := pick(t, namedFirstRepo(t, 200), Ask{Text: "`LoadA` and `LoadB` ignore the setting", Paths: []string{"conf/app.yaml"}, Budget: 80, BudgetName: "code-lines-max"})
+	given := 0
+	for _, f := range pk.Files {
+		given += f.GivenLines()
+	}
+	if given > 80 {
+		t.Errorf("%d lines given, over the budget of 80:\n%s", given, task)
+	}
+	for _, want := range []string{"   1  retry: off", "(cut: the first ", "What the issue names past code-lines-max, none of the file given:", "`LoadA`, defined", "`LoadB`, defined"} {
+		if !strings.Contains(task, want) {
+			t.Errorf("want %q in:\n%s", want, task)
+		}
+	}
+}

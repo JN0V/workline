@@ -76,7 +76,8 @@ type Ask struct {
 	TestRoom bool
 	// Needs are the files the agent said it lacked at its last run: each
 	// given whole, its first lines when it does not fit, right after the
-	// definitions, before any file is given whole for being named.
+	// definitions in the files named, before any file is given whole for
+	// being named and before the code of the files not named.
 	Needs []string
 	// Depth is the steps of includes and imports followed from the test
 	// and the code given, the test's first, each file given as its
@@ -847,8 +848,13 @@ func (p *Picker) Pick(a Ask) Pick {
 		left -= n
 		return true
 	}
+	// A file named, by the text or asked for, comes before the code of
+	// the files not named: theirs is cut first (#3226).
+	isNamed := func(w want) bool { return byPath[w.file] != nil && byPath[w.file].Named }
 	for _, w := range wants {
-		give(w)
+		if isNamed(w) {
+			give(w)
+		}
 	}
 	// 3. The files named, whole when what they add fits; else, with
 	// nothing of them given, their first lines. With a depth, their
@@ -900,6 +906,11 @@ func (p *Picker) Pick(a Ask) Pick {
 			}
 			g.Given = []Piece{{1, k, "its first lines"}}
 			left -= k
+		}
+	}
+	for _, w := range wants {
+		if !isNamed(w) {
+			give(w)
 		}
 	}
 	// 3b. With a depth: the files asked for whole while they fit (asked
