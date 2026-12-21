@@ -1,6 +1,6 @@
 # Product owner — where it stands (2026-12-21)
 
-**For rc.4:**
+**For the next release:**
 
 - **Status**: beta ([below](#to-leave-beta)).
 - **Held-out score**: 7.01 ±1 of 10 (the scorer's known error), on

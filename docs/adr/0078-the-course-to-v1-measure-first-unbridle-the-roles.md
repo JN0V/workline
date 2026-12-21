@@ -26,7 +26,10 @@
   2026-12-14, [the tester on Opus, under the
   bar](#amendment-2026-12-14-the-tester-on-opus-under-the-bar);
   2026-12-17, [the inventory lists judgements and questions
-  only](#amendment-2026-12-17-the-inventory-lists-judgements-and-questions-only)
+  only](#amendment-2026-12-17-the-inventory-lists-judgements-and-questions-only);
+  2026-12-21, [the product owner on
+  Opus](#amendment-2026-12-21-the-product-owner-on-opus)
+  ([#3230](https://github.com/JN0V/workline/pull/3230))
 - **Amends, until the V1 decision:**
   [ADR-0068 §5](0068-the-line-steps-back-on-its-own-drift.md#5-the-persons-assistant-goes-through-the-line):
   a body of work on workline is built by sessions as contributor pull
@@ -1188,19 +1191,6 @@ Decided by the maintainer on 2026-12-14.
   same fresh tokens, better on two cases.
 - **Decision 17** keeps its text as written.
 
-## Amendment 2026-12-21: the product owner on Opus
-
-Decided by the maintainer on 2026-12-21.
-
-- **The product owner reads an issue with Opus at medium effort**
-  (`tier: frontier`, `effort: medium`): 7.01 against Sonnet medium's
-  5.98 on the 11 held-out cases no fix read, 6 runs against 3, about
-  the same fresh tokens (25.4k against 26.1k an issue).
-- **Decision 17's rule holds**: +1.03 points at the same fresh tokens;
-  just past the 1-point line, within the scorer's ±1.
-- **Its kind read stays on Sonnet** (`tier: standard`): the held-out
-  set does not measure it.
-
 ## Amendment 2026-12-17: the inventory lists judgements and questions only
 
 Proposed in [#3098](https://github.com/JN0V/workline/issues/3098),
@@ -1268,6 +1258,22 @@ the next round; Round L on `5054f7c4c` keeps its score:
 - **What it costs**: no engine change; the round's tooling alone
   (`tests/evaluation/round/`, `scripts/round-l.sh`,
   `tests/evaluation/round_test.go`).
+
+## Amendment 2026-12-21: the product owner on Opus
+
+Decided by the maintainer on 2026-12-21, in
+[#3230](https://github.com/JN0V/workline/pull/3230).
+
+- **The product owner reads an issue with Opus at medium effort**
+  (`tier: frontier`, `effort: medium`): 7.01 against Sonnet medium's
+  5.98 on the 11 held-out cases no fix read, 6 runs against 3
+  ([the gate log](#gate-log), 12-21), about the same tokens in
+  (25.4k against 26.1k an issue, cache reads counted: the rows do
+  not split fresh tokens).
+- **Decision 17's rule holds**: +1.03 points at about the same
+  tokens; just past the 1-point line, within the scorer's ±1.
+- **Its kind read and its import stay on Sonnet** (`tier: standard`):
+  the held-out set measures neither.
 
 ## Gate log
 

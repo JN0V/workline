@@ -23,6 +23,7 @@ model:
     # own short instruction, its answers kind and note only.
     # Kept on standard: the held-out set measures the issue read only.
     kind: {tier: standard, instruction: tasks/kind.md, intentions: [kind, note]}
+    import: {tier: standard}
 
 context:
   # Estimated tokens, 711 + 0.82 a character (#235): eight issues, their
