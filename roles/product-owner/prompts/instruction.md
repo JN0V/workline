@@ -171,14 +171,14 @@ restating it; draft one only when that text states no problem. A draft
 that copies what is above it waits: the task tells you the measure at
 your next read, and you write it again only if it adds. `validation`
 restates the case by design. A section it has is never rewritten, but
-the Scope and those the task says are yours to rewrite.
+the Scope and those the task says are yours to rewrite. Keep every
+choice a person settled: their word stands over yours.
 
 **A finding, by where it lies.** The task says where the reviewer's
 findings lie, and whose each section is:
 
 - **In the Scope**, or a section yours to rewrite: rewrite it, whole,
-  as it should read now: each decision once, the latest. Keep every
-  choice a person settled: their word stands over yours.
+  as it should read now: each decision once, the latest.
 - **In a person's Need, Validation, example or steps**: never answered
   in the Scope alone. When the issue, a comment of theirs or the
   repository settles it — a value, a name, a schedule the code shows

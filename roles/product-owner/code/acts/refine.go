@@ -370,13 +370,7 @@ func insert(body string, m worktext.Meaning, text string) string {
 		if !ok {
 			continue
 		}
-		next := i + 1
-		for next < len(lines) {
-			if _, ok := worktext.Heading(lines[next]); ok || strings.HasPrefix(lines[next], "# ") {
-				break
-			}
-			next++
-		}
+		next := worktext.End(lines, i)
 		if b := breakAbove(lines, next); b >= 0 && !record.Builder(m) {
 			next = b
 		}
@@ -445,20 +439,15 @@ func withBreak(body string) string {
 	return splice(lines, builders, "---")
 }
 
-// fill writes text under the heading of an empty section, in place.
+// fill writes text under the heading of a section, in place of its text,
+// its sub-sections too (worktext.End).
 func fill(body, name, text string) string {
 	lines := strings.Split(body, "\n")
 	for i, l := range lines {
 		if h, ok := worktext.Heading(l); !ok || h != name {
 			continue
 		}
-		end := i + 1
-		for end < len(lines) {
-			if _, ok := worktext.Heading(lines[end]); ok || strings.HasPrefix(lines[end], "# ") {
-				break
-			}
-			end++
-		}
+		end := worktext.End(lines, i)
 		tail := ""
 		if end < len(lines) {
 			tail = "\n\n" + strings.Join(lines[end:], "\n")

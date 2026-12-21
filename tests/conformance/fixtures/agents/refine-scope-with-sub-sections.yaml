@@ -1,0 +1,7 @@
+# The product owner, given #9's code, rewrites a Scope a person wrote
+# with sub-headings (#3199).
+- refine:
+    issue: 9
+    scope: "The export loop.\n\n### Decided by the person\n\nKeep the file's header.\n\n### Code touched\n\n- `src/export/csv.go`: `WriteRows` stops one row short."
+    sources: [src/export/csv.go]
+    why: "The code is read now: the folder is replaced by the file and its cause."

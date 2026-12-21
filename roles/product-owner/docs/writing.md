@@ -26,7 +26,9 @@ first, the cause folded.
   kept.
   The product owner writes none.
 - **Example and Steps to reproduce are not**, nor any other heading you
-  add: kept as they are.
+  add: kept as they are. A sub-heading (`###` under a `##`) is part of
+  its section, rewritten with it, unless it names a section of this
+  layout: that one is a section of its own.
 - **Your text on top, with no Need heading, is the Need**: the product
   owner drafts no Need saying it again.
 - The product owner adds a missing section where this layout puts it,

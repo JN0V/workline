@@ -8,8 +8,9 @@ import (
 	"strings"
 )
 
-// Sections returns the text under each "## " or "### " heading — an
-// issue form writes its fields as the latter. A field left empty in a form
+// Sections returns the text under each "## " or "### " heading (an issue
+// form writes its fields as the latter) up to where the section ends
+// (End), its sub-sections in it. A field left empty in a form
 // ("_No response_") is empty. A heading written twice holds the text under
 // both, the first one's first. A thematic break ending a section — the
 // line between the person's part of an issue and the builder's — is not
@@ -24,7 +25,7 @@ func Sections(content string) map[string]string {
 }
 
 // part is a section of a body as written: its heading and the text under
-// it, up to the next heading; bold when its heading is a bold label.
+// it, up to where it ends (End); bold when its heading is a bold label.
 type part struct {
 	heading, text string
 	bold          bool
@@ -39,19 +40,24 @@ type part struct {
 func parts(content string, t Table) []part {
 	var out []part
 	content, _ = Footer(content)
-	for _, l := range strings.Split(content, "\n") {
-		if h, rest, ok := Label(l); ok {
-			_, _, bold := BoldLabel(l)
-			p := part{heading: h, bold: bold}
-			if rest != "" {
-				p.text = rest + "\n"
-			}
-			out = append(out, p)
+	lines := strings.Split(content, "\n")
+	for i := 0; i < len(lines); {
+		h, rest, ok := Label(lines[i])
+		if !ok {
+			i++
 			continue
 		}
-		if n := len(out); n > 0 && out[n-1].heading != "" {
-			out[n-1].text += l + "\n"
+		_, _, bold := BoldLabel(lines[i])
+		p := part{heading: h, bold: bold}
+		if rest != "" {
+			p.text = rest + "\n"
 		}
+		end := t.end(lines, i)
+		for _, l := range lines[i+1 : end] {
+			p.text += l + "\n"
+		}
+		out = append(out, p)
+		i = end
 	}
 	sectioned := map[Meaning]bool{}
 	for _, p := range out {
@@ -60,6 +66,51 @@ func parts(content string, t Table) []part {
 		}
 	}
 	return slices.DeleteFunc(out, func(p part) bool { return p.bold && sectioned[t.Meaning(p.heading)] })
+}
+
+// End is the line where the section headed by line i of a body ends: the
+// next heading of its level or above outside fenced code, or the body's
+// end. "# " to "### " are levels 1 to 3, a bold label of the table
+// (Label) the deepest; a scenario's heading is none, it stays in its
+// section (Heading). A heading the table names ends any section, whatever
+// its level: a person's "**Validation**" below the role's "## Scope", or
+// their "### Validation" below a "## Bug", is a section of its own.
+func End(lines []string, i int) int { return Headings.end(lines, i) }
+
+// end is End read with table t: a heading t names ends any section.
+func (t Table) end(lines []string, i int) int {
+	at, fence := level(lines[i]), ""
+	for j := i + 1; j < len(lines); j++ {
+		was := fence
+		if fence = Fenced(lines[j], fence); fence != "" || was != "" {
+			continue
+		}
+		if l := level(lines[j]); l > 0 && (l <= at || t.names(lines[j])) {
+			return j
+		}
+	}
+	return len(lines)
+}
+
+// names says whether a line is a heading table t names.
+func (t Table) names(line string) bool {
+	h, ok := Heading(line)
+	return ok && t.Meaning(h) != ""
+}
+
+// level is a heading line's level: 1 for "# ", a title's, 2 and 3 for a
+// section's "## " and "### ", 4 for a bold label; 0 for no heading.
+func level(line string) int {
+	if _, ok := Heading(line); !ok {
+		if strings.HasPrefix(line, "# ") {
+			return 1
+		}
+		return 0
+	}
+	if n := len(line) - len(strings.TrimLeft(line, "#")); n > 0 {
+		return n
+	}
+	return 4
 }
 
 // join is a section's text with the text under one more of its headings
