@@ -58,7 +58,10 @@ flowchart LR
 
 ## What it gives, in order
 
-Under the role's budget, each piece once a task:
+Under the role's budget, each piece once a task, charged for the lines
+it adds: lines it shares with a piece given are counted once
+([#3226](https://github.com/JN0V/workline/issues/3226)), so a file named
+with several nearby lines naming a name is given whole when it fits.
 
 1. **Lines named after a file**: `a.go:12`, `a.go:12-30`, "docs/x.md,
    lines 6353 to 6353". The lines, the function around each end, else

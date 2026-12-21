@@ -355,3 +355,34 @@ func TestNamedFileOverTheBudget(t *testing.T) {
 		}
 	}
 }
+
+// A file named with several nearby lines naming a name: each window is
+// charged only for the lines it adds, and the file, fitting the budget,
+// is given whole (#3226).
+func TestNamedFileNearbyHitsWhole(t *testing.T) {
+	var b strings.Builder
+	for i := 1; i <= 25; i++ {
+		switch i {
+		case 6, 11, 12, 13, 14, 18:
+			fmt.Fprintf(&b, "cam%d: {camSync: on}\n", i)
+		default:
+			fmt.Fprintf(&b, "key%d: 1\n", i)
+		}
+	}
+	dir := repo(t, map[string]string{"conf/camsync.yaml": b.String()})
+	ask := Ask{Text: "`camSync` is read once", Paths: []string{"conf/camsync.yaml"}, BudgetName: "code-lines-max"}
+	for budget := 1; budget <= 40; budget++ {
+		ask.Budget = budget
+		pk, task := pick(t, dir, ask)
+		given := 0
+		for _, f := range pk.Files {
+			given += f.GivenLines()
+		}
+		if charged := budget - pk.Left; given > budget || charged != given {
+			t.Errorf("budget %d: %d lines given, %d charged:\n%s", budget, given, charged, task)
+		}
+		if budget >= 25 && (len(pk.Files) != 1 || !pk.Files[0].Whole()) {
+			t.Errorf("budget %d: the file named, 25 lines, is not given whole:\n%s", budget, task)
+		}
+	}
+}
