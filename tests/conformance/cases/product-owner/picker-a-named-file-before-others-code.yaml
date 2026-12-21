@@ -1,0 +1,32 @@
+case: product-owner/picker-a-named-file-before-others-code
+about: >
+  The code picker's order, the product owner's side (#3226): an issue
+  whose Scope names conf/app.yaml, the file holding the setting, and
+  names `LoadA()` and `LoadB()`, each defined once, in files it does
+  not name, 60 lines each. Under a budget of 80 lines, the file named is
+  given whole; the definitions elsewhere are cut first, never it.
+given:
+  repo: backlog
+  config:
+    roles:
+      product-owner:
+        settings: {code-lines-max: 80}
+  setup:
+    - |
+      mkdir -p conf a b
+      { printf 'retry: off\n'; for i in $(seq 2 20); do printf 'key%d: 1\n' "$i"; done; } > conf/app.yaml
+      for p in a b; do
+        n=$(printf '%s' "$p" | tr a-b A-B)
+        { printf 'package %s\n\nfunc Load%s() int {\n' "$p" "$n"; for i in $(seq 1 58); do printf '\t_ = %d\n' "$i"; done; printf '\treturn 0\n}\n'; } > "$p/load.go"
+      done
+      git add conf a b && git commit -qm 'feat: the loaders and their setting'
+  forge:
+    issues:
+      - {id: 9, title: "The loaders retry forever", body: "`LoadA()` and `LoadB()` retry whatever the setting says.\n\n## Scope\n\n- `conf/app.yaml`", author: ann, insider: true, labels: [workline:to-refine], comments: ["```yaml\nsources: []\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+run: {role: product-owner, event: issue, target: {issue: 9}, ai: fake:proposes-nothing}
+expect:
+  status: pass
+  agent-calls: 1
+  run-files:
+    in/task.md:
+      contains: ["retry: off", "key20: 1"]

@@ -12,6 +12,7 @@ import (
 	"path"
 	"regexp"
 	"slices"
+	"sort"
 	"strconv"
 	"strings"
 
@@ -76,7 +77,8 @@ type Ask struct {
 	TestRoom bool
 	// Needs are the files the agent said it lacked at its last run: each
 	// given whole, its first lines when it does not fit, right after the
-	// definitions, before any file is given whole for being named.
+	// definitions in the files named, before any file is given whole for
+	// being named and before the code of the files not named.
 	Needs []string
 	// Depth is the steps of includes and imports followed from the test
 	// and the code given, the test's first, each file given as its
@@ -829,26 +831,41 @@ func (p *Picker) Pick(a Ask) Pick {
 		if covered(p.given[w.file], w.from, w.to) || covered(f.Given, w.from, w.to) {
 			return true
 		}
-		n := w.to - w.from + 1
-		if inBytes := fitting(f.Lines, w.from, room(f)); n > min(left, inBytes) {
-			fit := min(left, inBytes)
-			cutBy(inBytes < left) // fewer lines fit the bytes than the lines left
-			if !w.cut || fit <= 0 {
+		// Charged for the lines it adds: what overlaps a piece given is
+		// not charged twice (#3226).
+		n, b := f.adds(w.from, w.to)
+		if r := room(f); n > left || b > r {
+			// The last line of the piece up to which what it adds fits.
+			upTo := func(fits func(n, b int) bool) int {
+				return w.from - 1 + sort.Search(w.to-w.from+1, func(i int) bool { return !fits(f.adds(w.from, w.from+i)) })
+			}
+			inLines := upTo(func(n, _ int) bool { return n <= left })
+			inBytes := upTo(func(_, b int) bool { return b <= r })
+			cutBy(inBytes < inLines) // fewer lines fit the bytes than the lines left
+			to := min(inLines, inBytes)
+			if to >= w.from {
+				n, _ = f.adds(w.from, to)
+			}
+			if !w.cut || to < w.from || n == 0 {
 				if w.cut {
 					f.Unread = append(f.Unread, Piece{w.from, w.to, w.why})
 				}
 				return false
 			}
 			f.Cut = w.to
-			w.to = w.from + fit - 1
-			n = fit
+			w.to = to
 		}
 		f.Given = merge(f.Given, Piece{w.from, w.to, w.why})
 		left -= n
 		return true
 	}
+	// A file named, by the text or asked for, comes before the code of
+	// the files not named: theirs is cut first (#3226).
+	isNamed := func(w want) bool { return byPath[w.file] != nil && byPath[w.file].Named }
 	for _, w := range wants {
-		give(w)
+		if isNamed(w) {
+			give(w)
+		}
 	}
 	// 3. The files named, whole when what they add fits; else, with
 	// nothing of them given, their first lines. With a depth, their
@@ -902,6 +919,11 @@ func (p *Picker) Pick(a Ask) Pick {
 			left -= k
 		}
 	}
+	for _, w := range wants {
+		if !isNamed(w) {
+			give(w)
+		}
+	}
 	// 3b. With a depth: the files asked for whole while they fit (asked
 	// for by name, given so); the files the test and the code include or
 	// import, as their declarations, the test's first: what a new test
@@ -943,13 +965,14 @@ func (p *Picker) Pick(a Ask) Pick {
 				if (useRank(a.Tests, w.file) == 2) != docs || covered(file(w.file).Given, w.from, w.to) {
 					continue
 				}
-				size := w.to - w.from + 1
+				size, _ := file(w.file).adds(w.from, w.to)
+				before := left
 				if usedIn[n] >= usesMax || size > usesLeft || !give(w) {
 					dropped[n]++
 					continue
 				}
 				usedIn[n]++
-				usesLeft -= size
+				usesLeft -= before - left
 			}
 		}
 	}
@@ -1026,12 +1049,28 @@ func (f File) bytes() int {
 		}
 		return n
 	}
+	return f.pieceBytes()
+}
+
+// pieceBytes are the bytes of the pieces given of a file, each line
+// with its end of line.
+func (f File) pieceBytes() int {
+	n := 0
 	for _, q := range f.Given {
 		for i := q.From; i <= min(q.To, len(f.Lines)); i++ {
 			n += len(f.Lines[i-1]) + 1
 		}
 	}
 	return n
+}
+
+// adds are the lines and the bytes a piece from to adds to the pieces
+// given of a file: those it overlaps, and the blank line merge joins,
+// counted once.
+func (f File) adds(from, to int) (lines, bytes int) {
+	g := f
+	g.Given = merge(slices.Clone(f.Given), Piece{From: from, To: to})
+	return g.givenPieces() - f.givenPieces(), g.pieceBytes() - f.pieceBytes()
 }
 
 // wholeBytes are the bytes of a file whole.

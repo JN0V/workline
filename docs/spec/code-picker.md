@@ -58,7 +58,10 @@ flowchart LR
 
 ## What it gives, in order
 
-Under the role's budget, each piece once a task:
+Under the role's budget, each piece once a task, charged for the lines
+it adds: lines it shares with a piece given are counted once
+([#3226](https://github.com/JN0V/workline/issues/3226)), so a file named
+with several nearby lines naming a name is given whole when it fits.
 
 1. **Lines named after a file**: `a.go:12`, `a.go:12-30`, "docs/x.md,
    lines 6353 to 6353". The lines, the function around each end, else
@@ -107,12 +110,20 @@ Under the role's budget, each piece once a task:
    code. The tester's only: the product owner and the reviewer write no
    test, and the room would be tokens spent for nothing.
 
+**A file named before others' code**
+([#3226](https://github.com/JN0V/workline/issues/3226)): what 1 to 3
+give in the files named or asked for comes first, then 4; the code of
+the files not named (2's other definitions, the code a route names,
+their callees and copies) after, cut first. A setting's file the Scope
+names is given before two definitions nobody named.
+
 The files the tester's or the product owner's agent said it lacked at
 its last run (the line's `needs` input; the product owner's for the
 issue the run is about, the smallest in bytes first,
 [#1146](https://github.com/JN0V/workline/issues/1146)) come right after
-the definitions (between 2 and 3): whole, else their first lines. A
-folder said lacking gives its files as a folder named does.
+the definitions in the files named (between 2 and 3): whole, else their
+first lines. A folder said lacking gives its files as a folder named
+does.
 
 **The tester's declarations** (its `Depth`, 2): what a new test builds
 against, so that it asks once, not a header at a time (the C++ copy's
