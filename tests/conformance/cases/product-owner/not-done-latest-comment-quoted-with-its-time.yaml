@@ -5,7 +5,9 @@ about: >
   the issue, Then the task quotes that latest comment with its time, in
   both ways an issue is read with a comment: an issue set aside on the
   same body and brought back by it (#9), and an issue not set aside, its
-  unread comments quoted (#10, two of them: the time is the latest one's).
+  unread comments quoted (#10, two of them, each with who and when).
+  The task quotes; what to do with their word is the instruction's
+  alone (#3201).
 given:
   repo: backlog
   forge:
@@ -42,3 +44,6 @@ expect:
         - "Not done: the total is still off for an empty file."
         - "2026-10-09"
         - "09:41"
+        - "@ann on 2026-10-08 at 06:30Z:"
+        - "@ann on 2026-10-09 at 09:41Z:"
+      not-contains: ["decides your act", "read their word first", "Read their word first", "Unless the comment says otherwise"]

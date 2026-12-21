@@ -45,3 +45,45 @@ func TestSpecFindingsStateFacts(t *testing.T) {
 		}
 	}
 }
+
+// A comment after a question: Given a person's comment written after the
+// role's question, When the task is written, Then it says a person
+// commented since, who and when, and does not call it an answer.
+func TestExchangeSaysWhoCommentedSince(t *testing.T) {
+	is := forge.Issue{ID: 9, Title: "Rows lost", Author: "ann", Body: "## Need\n\nEvery row."}
+	ask := forge.Note{Body: "@ann, to refine this issue: which rows?\n\n<!-- workline:product-owner/ask -->"}
+	reply := forge.Note{Author: "ann", Insider: true, Body: "Thanks, I will look.", Created: "2026-10-09T09:41:00Z"}
+	for _, c := range []struct {
+		notes []forge.Note
+		want  string
+	}{
+		{[]forge.Note{ask}, "Written to its reporter: 1 of 3 times; no comment since the last.\n"},
+		{[]forge.Note{ask, reply}, "Written to its reporter: 1 of 3 times; a comment since the last, from @ann on 2026-10-09 at 09:41Z.\n"},
+	} {
+		var b strings.Builder
+		writeIssue(&b, "product-owner", 3, is, &record.State{}, c.notes, nil, map[int]bool{}, nil, "")
+		got := b.String()
+		if !strings.Contains(got, c.want) || strings.Contains(got, "answered") {
+			t.Errorf("the exchange is not said as a fact, want %q:\n%s", c.want, got)
+		}
+	}
+}
+
+// A person's comment: Given a person's comments not read before, When the
+// task is written, Then each is quoted with who and when, and the task
+// tells no act: the rule is the instruction's.
+func TestCommentsQuotedWithWhoAndWhen(t *testing.T) {
+	is := forge.Issue{ID: 9, Author: "ann", Body: "## Need\n\nEvery row."}
+	early := forge.Note{Author: "bob", Insider: true, Body: "Seen weekly too.", Created: "2026-10-08T06:30:00Z"}
+	last := forge.Note{Author: "ann", Insider: true, Body: "Not done: the empty file is left.", Created: "2026-10-09T09:41:00Z"}
+	notes := []forge.Note{early, last}
+	for _, st := range []*record.State{{}, {AnswerHeld: 2}, {Aside: record.BodyDigest(is.Body)}} {
+		got := commented(last, is, st, notes)
+		if st.Aside == "" && (!strings.Contains(got, "@bob on 2026-10-08 at 06:30Z:\n> Seen weekly too.") || !strings.Contains(got, "@ann on 2026-10-09 at 09:41Z:\n> Not done")) {
+			t.Errorf("the comments not read are not quoted with who and when:\n%s", got)
+		}
+		if act := actNamed.FindString(strings.ReplaceAll(got, "Your `ready` on it was held", "")); act != "" || strings.Contains(got, "decides") {
+			t.Errorf("the task tells the agent what to do with a comment (%s):\n%s", act, got)
+		}
+	}
+}

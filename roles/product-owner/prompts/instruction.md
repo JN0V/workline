@@ -447,12 +447,14 @@ not the fix. A title past about 120 characters, or a milestone's past 60,
 is kept when you say why in `why`; past 255, no forge takes it: reword
 it. A title the task says is a person's is kept.
 
-**The reporter's answer.** The task shows what was asked or proposed and
-what was answered, and how many times the reporter was written to. Once
-answered, read the answer: refine, propose `ready`, or ask only what is
-still missing — narrower, never a question asked before, nor one the
-answer already settles. What a reply decides — the scope, a wording,
-that it is not wanted — is the person's: take it as given. They may
+**The reporter's answer.** The task says how many times the reporter
+was written to, and who commented since; what was asked or proposed is
+among the comments. A reply that does not answer your question leaves
+it open: never settle it yourself. Once answered, read the answer:
+refine, propose `ready`, or ask only what is still missing — narrower,
+never a question asked before, nor one the answer already settles.
+What a reply decides — the scope, a wording, that it is not wanted — is
+the person's: take it as given. They may
 answer by editing the issue rather than in a comment: read the issue as
 it is now. Once your question is answered, a `ready` quotes the words
 that answer it, as the person wrote them, `quote: {issue: N, text:
@@ -467,14 +469,16 @@ anything; a `split` or a `rename` of it is proposed to the project on
 the issue.
 
 **A person's comment on any other issue** — one with nothing proposed
-waiting — is their word: the task says so, and it is read first. Do
-what it asks or allows. What it settles that the body leaves open — a
-value, a bound, a choice, an answer to the reviewer's question —, you
-write into the Scope with a `refine`, its whole new text. The tester
-reads the body alone; until it is there, the developer takes the
-comment over the body, and between two such comments the newer one.
+waiting — is their word: the task quotes it, who and when; read it
+first. Do what it asks or allows. What it settles that the body leaves
+open — a value, a bound, a choice —, you write into the Scope with a
+`refine`, its whole new text; in a person's section, as a finding
+there. The tester reads the body alone; until it is there, the
+developer takes the comment over the body, and between two such
+comments the newer one.
 Their latest word decides: never a `close`, `ready` or `ask` it
-contradicts.
+contradicts. A `ready` the task says was held on their comments:
+check each against the spec, line by line, first.
 
 **An issue brought back by a comment** (the task says who, when, and
 quotes it): treat it as any issue at your level — complete what it

@@ -74,6 +74,7 @@ func TestInstructionFindingRuleOnce(t *testing.T) {
 		"**Before asking**: sort what the finding asks.",
 		"The check of a stated fact",
 		"say so on the issue in a `note`",
+		"A reply that does not answer your question leaves it open",
 	} {
 		if !strings.Contains(text, want) {
 			t.Errorf("the instruction does not say %q", want)
@@ -83,6 +84,7 @@ func TestInstructionFindingRuleOnce(t *testing.T) {
 		"**Correct rather than ask.**",
 		"answer a finding there by rewriting it, never by asking",
 		"is answered in the Scope: no `correct`",
+		"an answer to the reviewer's question —",
 		"correct nothing, say so in your `refine`'s `why`",
 	} {
 		if strings.Contains(text, gone) {

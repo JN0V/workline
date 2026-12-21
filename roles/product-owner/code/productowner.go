@@ -1264,11 +1264,11 @@ func revise(is forge.Issue, st *record.State, a *acts.Answer, max int) string {
 }
 
 // commented tells the agent a person commented on an issue with no
-// proposal waiting on them (ADR-0038, amended): their word comes first.
-// One they had set aside is brought back by it: said so — who, when, their
-// words —, and read as any issue at the role's level unless the comment
-// says otherwise. One whose body changed since it was set aside is back
-// for that change, not the comment: the plain wording.
+// proposal waiting on them (ADR-0038, amended): their words quoted, who
+// and when. One they had set aside is brought back by it: said so. One
+// whose body changed since it was set aside is back for that change, not
+// the comment: the plain wording. What to do with their word is the
+// instruction's (#3201).
 func commented(n forge.Note, is forge.Issue, st *record.State, notes []forge.Note) string {
 	if st.Aside == "" || st.Aside != record.BodyDigest(is.Body) {
 		// The comments it has not read, quoted (#1331): left among the
@@ -1277,33 +1277,17 @@ func commented(n forge.Note, is forge.Issue, st *record.State, notes []forge.Not
 		if len(fresh) == 0 {
 			fresh = []forge.Note{n}
 		}
-		// Their latest word, with its time (#2646): it decides the act.
-		last := fresh[len(fresh)-1]
-		by := ""
-		if last.Author != "" {
-			by = " (@" + last.Author + writtenOn(last) + ")"
-		} else if w := writtenOn(last); w != "" {
-			by = " (" + strings.TrimPrefix(w, " ") + ")"
-		}
+		// Their latest word, with its time (#2646); each quoted with who
+		// and when.
 		var b strings.Builder
-		fmt.Fprintf(&b, "A person commented since you last read it%s: read their word first — what it says decides. "+
-			"What it settles that the body leaves open — a value, a bound, a choice, an answer to the reviewer's question — goes into the %s with a `refine`, its whole new text. The tester reads the body alone; until it is there, the developer takes the comment over the body. Not read before:\n",
-			by, worktext.Name(worktext.Scope))
-		for i, f := range fresh {
-			if len(fresh) > 1 && i == len(fresh)-1 {
-				b.WriteString("Their latest:\n")
-			}
-			fmt.Fprintf(&b, "> %s\n\n", strings.ReplaceAll(quoteOf(f, is, marker.ReplaceAllString(f.Body, "")), "\n", "\n> "))
+		fmt.Fprintf(&b, "A person commented since you last read it (%s). Not read before:\n", whoWhen(fresh[len(fresh)-1]))
+		for _, f := range fresh {
+			fmt.Fprintf(&b, "%s:\n> %s\n\n", whoWhen(f), strings.ReplaceAll(quoteOf(f, is, marker.ReplaceAllString(f.Body, "")), "\n", "\n> "))
 		}
-		b.WriteString(latestWord)
 		if st.AnswerHeld > 0 && st.AnswerHeld == len(record.Counted(notes, is)) && st.AnswerAsked == "" {
-			// Its ready held for them last run (#1331): read again, line
-			// by line against the spec, before a ready taken this time.
-			// An older engine's held ask (answer-asked) is no held ready:
-			// not said so.
-			b.WriteString("Your `ready` on it was held last run: you read these comments and wrote nothing of them. ")
-			fmt.Fprintf(&b, "Check each against the spec, line by line: "+
-				"what one settles that the spec leaves out or says otherwise goes into the %s with a `refine`. Propose `ready` again only if the spec already says all of it: it is taken this time.\n", worktext.Name(worktext.Scope))
+			// Its ready held for them last run (#1331). An older engine's
+			// held ask (answer-asked) is no held ready: not said so.
+			b.WriteString("Your `ready` on it was held last run: you read these comments and nothing of them was written into the spec. The next one is taken.\n")
 		}
 		return b.String()
 	}
@@ -1314,21 +1298,22 @@ func commented(n forge.Note, is forge.Issue, st *record.State, notes []forge.Not
 		}
 	}
 	quote := strings.ReplaceAll(quoteOf(n, is, marker.ReplaceAllString(n.Body, "")), "\n", "\n> ")
-	// Under the quote, its time on a line of its own, and what their latest
-	// word decides (#2646).
+	// Under the quote, its time on a line of its own (#2646).
 	if _, t, ok := strings.Cut(writtenOn(n), " at "); ok {
 		quote += "\n\nWritten at " + t + ": their latest word."
 	}
-	quote += "\n\n" + strings.TrimSuffix(latestWord, "\n")
-	return fmt.Sprintf("Brought back by a comment from @%s%s:\n> %s\n\n", n.Author, on, quote) +
-		"Read their word first; then treat it as any issue at your level: complete what it lacks — draft its missing sections —, propose, or move it to `ready`, as the modes above say. " +
-		"Unless the comment says otherwise (not now, leave it, they will do it themselves): then propose nothing, and say so in a `note`.\n"
+	return fmt.Sprintf("Brought back by a comment from @%s%s:\n> %s\n\n", n.Author, on, quote)
 }
 
-// latestWord is said under a person's latest comment quoted (#2646): it
-// decides the act, and a close never contradicts it.
-const latestWord = "Their latest word decides your act: never propose a `close`, a `ready` or an `ask` it contradicts. " +
-	"When it says the issue is not done, or partly delivered with what is left, narrow the issue to what is left with a `refine`, and propose no `close` — unless code merged after that comment does what was left: then a `close` may quote that new code.\n"
+// whoWhen is who wrote a comment and when, "@ann on 2026-10-09 at
+// 08:14Z", as the forge gives them.
+func whoWhen(n forge.Note) string {
+	who := "@" + n.Author
+	if n.Author == "" {
+		who = "someone the forge does not name"
+	}
+	return who + writtenOn(n)
+}
 
 // writtenOn is when a comment was written, " on 2026-10-09 at 08:14Z", or
 // " on 2026-10-09" when the forge gives the day alone; "" when it gives
@@ -1548,12 +1533,20 @@ func writeIssue(b *strings.Builder, role string, rounds int, is forge.Issue, st 
 	}
 	if e := acts.ReadExchange(comments, role); e.Rounds > 0 {
 		// The conversation with its reporter so far: what was asked or
-		// proposed is shown below, among the comments (ADR-0021).
-		answer := "not answered since: nothing more is written to them before an answer"
+		// proposed is shown below, among the comments (ADR-0021). A
+		// comment since is said, who and when: whether it answers is the
+		// agent's to read (#3201).
+		since := "no comment since the last"
 		if e.Answered {
-			answer = "answered since: read the answer — refine, mark ready, or ask what is still missing, never a question asked before"
+			var last forge.Note
+			for _, n := range notes {
+				if _, engine := record.EngineMarker(n.Body); !engine && !record.Round(n.Body, role) {
+					last = n
+				}
+			}
+			since = "a comment since the last, from " + whoWhen(last)
 		}
-		fmt.Fprintf(b, "Written to its reporter: %d of %d times; %s.\n", e.Rounds, rounds, answer)
+		fmt.Fprintf(b, "Written to its reporter: %d of %d times; %s.\n", e.Rounds, rounds, since)
 	}
 	if acts.Outsider(is) && !record.Accepted(is) {
 		fmt.Fprintf(b, "Its reporter is outside the project: a `refine` is proposed to them in a comment, not written in the body; `why` says what you understood of the issue; a `split`, a `rename` or `ready` is proposed to the project on the issue.\n")
@@ -1608,13 +1601,13 @@ func writeIssue(b *strings.Builder, role string, rounds int, is forge.Issue, st 
 		fmt.Fprintf(b, "Comment%s:\n> %s\n\n", c.who, strings.ReplaceAll(text, "\n", "\n> "))
 	}
 	if latest.Body != "" {
-		// Which of them is a person's latest, and when (#2646): their
-		// word decides the act.
+		// Which of them is a person's latest, and when (#2646); what it
+		// decides is the instruction's (#3201).
 		by := "a person's latest comment above"
 		if latest.Author != "" {
 			by = "@" + latest.Author + "'s comment above"
 		}
-		fmt.Fprintf(b, "The latest word of a person on it: %s%s, beginning \"%s\". It decides your act: never a `close`, a `ready` or an `ask` it contradicts.\n\n",
+		fmt.Fprintf(b, "The latest word of a person on it: %s%s, beginning \"%s\".\n\n",
 			by, writtenOn(latest), opening(marker.ReplaceAllString(latest.Body, "")))
 	}
 }

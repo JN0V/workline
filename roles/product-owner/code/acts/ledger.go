@@ -58,7 +58,7 @@ func (p *Plan) answerUnwritten(is forge.Issue, c *record.Proposal) (rule, why st
 		who = a
 	}
 	return AnswerUnwrittenRule, fmt.Sprintf("not moved to ready: %s wrote on it, read in this run, and nothing was written into its spec; "+
-		"what their comment settles goes into the %s with a `refine` first; it is read once more, and the next `ready` is taken", who, worktext.Name(worktext.Scope))
+		"it is read once more, and the next ready is taken", who)
 }
 
 // holdAnswer keeps the comments of a person who counts the issue, read
