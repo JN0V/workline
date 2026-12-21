@@ -1,19 +1,25 @@
-# Product owner — where it stands (2026-12-16)
+# Product owner — where it stands (2026-12-21)
 
-**For rc.1:**
+**For rc.4:**
 
 - **Status**: beta ([below](#to-leave-beta)).
 - **Held-out score**: 7.01 ±1 of 10 (the scorer's known error), on
   the 11 cases no fix was read from, 6 runs from 6.36 to 7.73, Opus at
-  medium (frontier), on 2026-12-21 at `38a4e9bf5`; Sonnet at medium
-  scored 5.98 on 3 runs there
+  medium (frontier), on 2026-12-21 at `38a4e9bf5` (runs
+  [50895825215](https://github.com/JN0V/workline/actions/runs/50895825215)
+  and [50898896474](https://github.com/JN0V/workline/actions/runs/50898896474));
+  Sonnet at medium scored 5.98 on 3 runs there
+  ([50890638026](https://github.com/JN0V/workline/actions/runs/50890638026),
+  [50895803285](https://github.com/JN0V/workline/actions/runs/50895803285)).
+  V1 signs a role at 8
   ([the bar](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#the-bars-kept-and-set)).
 - **Opt-in**: its routing, on `schedule` (gardening) and on `issue`
   (an issue labelled to refine); milestones, priorities, effort,
   splits, renames, links and closing as obsolete (`acts`, off);
   `untestable-label`. `workline issues import` runs by hand.
-- **A run**: one call; on the held-out cases, about 22k tokens in an
-  issue, about 0.09 USD at API prices on frontier (rows of 2026-12-21).
+- **A run**: one call; on the held-out cases, about 25k tokens in an
+  issue, about 0.07 USD at API prices on frontier, 9 to 87 s (rows of
+  2026-12-21).
 
 **In one line:** refocused by
 [ADR-0038](../../../docs/adr/0038-the-product-owner-proposes-on-the-issue-a-person-answers-there.md):
