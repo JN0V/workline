@@ -1,0 +1,7 @@
+# The product owner without the rule: it answers a finding the
+# repository settles with a copy of a scenario Ann's Validation has.
+- refine:
+    issue: 9
+    validation: "- **Last row:** Given a day of three sales, When Ann exports it, Then the CSV holds its last sale.\n- **Final row:** Given a day's sales, When Ann exports them, Then the final sale is in the CSV."
+    correct: [validation]
+    why: "The reviewer asks whether the last row is written: a scenario added for it."

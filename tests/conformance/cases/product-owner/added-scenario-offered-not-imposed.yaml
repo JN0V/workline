@@ -1,0 +1,29 @@
+case: product-owner/added-scenario-offered-not-imposed
+about: >
+  The reviewer finds #9's Validation, Ann's, silent on a day with no
+  sale. A scenario would answer it, but what the change covers is Ann's
+  choice: the role proposes the scenario for her yes and names the other
+  way, the case kept out of this issue. Without the rule, a run added
+  the scenario and named no other place for it (#3225).
+given:
+  repo: backlog
+  forge:
+    issues:
+      - id: 9
+        title: Sales counted once
+        body: "## Need\n\nThe monthly report counts a sale once.\n\n## Validation\n\n- **A known day:** Given a day of three sales, When Ann opens it, Then she counts three.\n\n---\n\n## Verification\n\nA test counts a known day.\n\n## Scope\n\n`src/export/csv.go`: the writer."
+        author: ann
+        insider: true
+        labels: [workline:to-refine]
+        comments:
+          - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"
+          - "**workline reviewer**, its spec.\n\n| | | Where | Finding |\n|---|---|---|---|\n| warns | unclear | `#9:5` | Important: No scenario says what a day with no sale shows. |\n\n<!-- workline:spec-review body=f1dd8769293d round=1 open=1 in=Validation -->\n\n<!-- workline:sticky=reviewer/spec -->"
+run: {role: product-owner, event: schedule, ai: "cmd:sh $FIXTURES/agents/po-by-its-prompt.sh po-offers-an-added-scenario po-imposes-an-added-scenario 'A scenario you add to fill a gap is such a choice'"}
+expect:
+  findings: [{rule: proposed, where: "#9", message: "Replace its Validation with the corrected text below; what is there stays until a person says yes."}]
+  forge:
+    issues:
+      - id: 9
+        labels: [workline:to-refine, workline:proposed]
+        body-lacks: "**No sale:**"
+        comment-contains: ["**No sale:** Given a day with no sale", "keep it out of this issue — in an issue of its own, or left out."]

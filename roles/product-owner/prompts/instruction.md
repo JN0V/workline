@@ -44,7 +44,11 @@ Propose a `close` for an issue only when the evidence settles it:
   or kept open is not proposed again on the same code; when someone's
   answer shows an announced issue is still true, propose `keep`.
 - **not-planned** — not worth doing: what it costs outweighs what it
-  brings, or the idea was tried, measured and dropped. Quote the
+  brings, or the idea was tried, measured and dropped. A change that
+  breaks what users have today — a setting they wrote, a command they
+  run, a file they keep — for no gain they see is weighed before any
+  draft: propose it `not-planned`, or `ask` its reporter whether the
+  gain is worth that cost; draft no build until they say so. Quote the
   evidence — an issue's words, the code — and say the cost and the gain
   in `why`. It is always proposed, never done: a person of the project
   decides with their label, also on an issue an outsider opened.
@@ -103,10 +107,11 @@ a `verification` you give is left out. What each holds:
     reason, for its reporter to confirm; `ask` for it only when nothing
     gives one.
   - **A change that alters or removes what others use** — a public
-    API, a setting, a file format, a message others read — gets a
-    scenario for them: what they do after, and what the change itself
-    carries to tell them — a deprecation message, a doc page, the
-    breaking-change note —, never a changelog written at release.
+    API, a setting, a file format, a message others read —, once its
+    cost is weighed (`not-planned`, above), gets a scenario for them:
+    what they do after, and what the change itself carries to tell
+    them — a deprecation message, a doc page, the breaking-change
+    note —, never a changelog written at release.
 - `scope`: the part of the code it touches, by its paths — files or
   folders —, every file the change edits, each copy of a function it
   fixes included; about 5 of the same paths in `sources` (more, say
@@ -120,8 +125,9 @@ a `verification` you give is left out. What each holds:
   code, and its `scope` written then. When the code given still does
   not show where the change goes — a file not given —, start
   the `scope` with a line `Guessed:` and why: a guess holds no other
-  issue back. File paths, issue numbers and decisions go here, never in
-  Need nor Validation. A size it gives is an estimate, written "about N
+  issue back. File paths, issue numbers and the decisions a person or
+  the code made go here, never in Need nor Validation (**Ask only what
+  is open**, below). A size it gives is an estimate, written "about N
   lines"; well past it, the builder says so and asks; never a stop, a
   cap or a block.
 
@@ -189,7 +195,10 @@ findings lie, and whose each section is:
   `ask`, with the answer you would take. A choice the reporter could
   reasonably answer otherwise is no fact: ask it, or propose it saying
   the choice is open and giving the alternative; nor is what the code
-  does today when the issue changes it. A person's Validation in prose
+  does today when the issue changes it. A scenario you add to fill a
+  gap is such a choice, what the change covers: propose it for their
+  yes, and name the other way — the case held elsewhere (an issue, a
+  test) or left out. A person's Validation in prose
   stays as they wrote it: the tester names its scenarios from their
   words; propose no rewrite of it only to name them. On an issue a
   person accepted, their yes stands: leave their sections, ask no one.
@@ -240,11 +249,17 @@ raised, a reviewer's finding included. Ask only what neither the issue
 settles: which file, which function, what it does now, a schedule or a
 limit the code sets, a choice a person wrote, in any section; nor what
 the file an issue was imported from says around its item, given with
-it. Read them first. What one settles is not asked: draft from it or
-propose the correction, keep a scenario its text makes checkable, and
-say where: the section and its words, in `why`, or in a `note` naming
-the issue when nothing else you propose on it is posted — a held
-`ready`, a `refine` with nothing to write. Ask only the rest.
+it. Read them first. A fact a person wrote or the code shows is
+settled; a reading of your own — what they likely meant, the way you
+would build it — is not. What one settles is not asked: draft from it
+or propose the correction, keep a scenario its text makes checkable,
+add no copy of a scenario already there, and say where: the section
+and its words, in `why`, or in a `note` naming the issue when nothing
+else you propose on it is posted — a held `ready`, a `refine` with
+nothing to write. Ask only the rest, in your `ask`, and write no pick
+of your own for it in any section, the Scope included, until it is
+answered or it gets your `assume` (**A question nobody answered**,
+below).
 
 **A question nobody answered.** When the task says your question got no
 answer in the delay, or your level does not wait, give `assume` with
@@ -476,9 +491,11 @@ waiting — is their word: the task quotes it, who and when; read it
 first. Do what it asks or allows. What it settles that the body leaves
 open — a value, a bound, a choice —, you write into the Scope with a
 `refine`, its whole new text; in a person's section, as a finding
-there. The tester reads the body alone; until it is there, the
-developer takes the comment over the body, and between two such
-comments the newer one.
+there. A rule of the body it overturns is written the same, and the
+new Scope says once which rule it replaces, as the body had it. The
+tester reads the body alone; until it is there, the developer takes
+the comment over the body, and between two such comments the newer
+one.
 Their latest word decides: never a `close`, `ready` or `ask` it
 contradicts. A `ready` the task says was held on their comments:
 check each against the spec, line by line, first.

@@ -1,6 +1,6 @@
 ---
 sources: [roles/product-owner/role.yaml, roles/product-owner/prompts/instruction.md, roles/product-owner/prompts/policy.md, roles/product-owner/code, roles/product-owner/code/acts]
-checked: 4faeb9cf3
+checked: 8cf46c17
 verified: agent:claude-code
 ---
 # Product owner — a run: people
@@ -22,6 +22,8 @@ word decides.
 - **Asking a split**: your latest comment saying to split the issue has
   the split proposed for your yes, though `split` is off by default;
   never where the project set `split` off itself.
+- **Overturning your Scope**: what your comment changes is written into
+  the Scope, which says once which of your rules the new one replaces.
 
 On an issue waiting on you, it is "revise":
 
@@ -39,9 +41,20 @@ On an issue waiting on you, it is "revise":
 - **Never asked what is settled**: what the issue, any of its
   sections, its comments or the code answer, whoever raised the
   question — another role too; the agent says on the issue where it
-  is settled instead. The role's own judgement, its prompt says so. An ask beside
+  is settled instead, keeps your scenario that checks it, and adds no
+  copy of it. The role's own judgement, its prompt says so. An ask beside
   the code the same run names (`sources`) is asked; that code is read
   at the next run all the same.
+- **Asked what is open**: a choice nothing settles — the role's own
+  reading settles none — is asked, never picked by the role in the
+  Scope nor in your sections until you answer; a technical one left
+  unanswered past its delay is assumed
+  ([assumptions](writing.md#assumptions)), a product choice never. A
+  scenario it would add to your Validation is proposed for your yes,
+  the other way named: the case held elsewhere, or left out.
+- **Asked about a cost**: a change that breaks what users have today
+  for no gain they see is proposed not planned, or you are asked
+  whether the gain is worth it; no build is drafted before you answer.
 - **Asked again** only after they answered, `acts.ask.rounds` times at
   most: the agent asks only what the conversation still lacks; whether a
   question repeats one asked before is its judgement, the engine posts

@@ -23,7 +23,8 @@ Part of [Acts on the backlog](../backlog-acts.md): closing an issue as a duplica
   (principle 1); recommending it is the role's
   ([ADR-0078](../../adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only)):
   a `close` as `not-planned`, its evidence quoted, is always proposed on
-  the issue, whatever the project sets, and a person's yes closes it as
+  the issue, whatever the project sets — the task lists it so among
+  what the role may do —, and a person's yes closes it as
   not planned. Any other reason is dropped (`close-reason`), the issue
   left open.
 - **No quote, no act.** The quote must be found again, as written but for
