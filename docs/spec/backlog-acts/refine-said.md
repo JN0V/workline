@@ -2,7 +2,7 @@
 type: reference
 sources: [internal/line/issue/record/plain.go, roles/product-owner/code/acts/write.go, internal/line/issue/record/backlog.go, roles/product-owner/code/productowner.go#Pre]
 status: draft
-checked: 5dc1cbe6
+checked: 4faeb9cf3
 verified: agent:claude-code
 ---
 # What a refine says
