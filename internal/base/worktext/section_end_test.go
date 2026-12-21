@@ -43,3 +43,22 @@ func TestSectionEndsAtItsLevel(t *testing.T) {
 		t.Errorf("End(Need) = %d, %q", end, lines[end])
 	}
 }
+
+// Given a "## " heading the table does not name above "### " headings it
+// does, When a role reads the body, Then each of these is a section of its
+// own, as is a bold label below a "## " section; a table's new name too.
+func TestNamedHeadingEndsAnySection(t *testing.T) {
+	got := Sections("## Bug\n\nIt breaks.\n\n### Steps to reproduce\n\n1. run\n\n### Validation\n\n- Given a.")
+	if got["Bug"] != "\nIt breaks.\n\n" || got["Steps to reproduce"] != "\n1. run\n\n" || got["Validation"] != "\n- Given a.\n" {
+		t.Errorf("Sections = %q", got)
+	}
+	got = Sections("## Scope\n\n`new.go`\n\n**Validation:** Given a, When b, Then c.")
+	if got["Scope"] != "\n`new.go`\n\n" || got["Validation"] != "Given a, When b, Then c.\n" {
+		t.Errorf("a bold label below: Sections = %q", got)
+	}
+	tb := Headings.With(Validation, "Accepted when")
+	read := tb.Read("## Need\n\nA.\n\n### Accepted when\n\n- Given a.")
+	if read[Need].Text != "\nA.\n\n" || read[Validation].Text != "\n- Given a.\n" {
+		t.Errorf("a new name: Read = %+v", read)
+	}
+}

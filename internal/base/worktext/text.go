@@ -52,7 +52,7 @@ func parts(content string, t Table) []part {
 		if rest != "" {
 			p.text = rest + "\n"
 		}
-		end := End(lines, i)
+		end := t.end(lines, i)
 		for _, l := range lines[i+1 : end] {
 			p.text += l + "\n"
 		}
@@ -72,19 +72,30 @@ func parts(content string, t Table) []part {
 // next heading of its level or above outside fenced code, or the body's
 // end. "# " to "### " are levels 1 to 3, a bold label of the table
 // (Label) the deepest; a scenario's heading is none, it stays in its
-// section (Heading).
-func End(lines []string, i int) int {
+// section (Heading). A heading the table names ends any section, whatever
+// its level: a person's "**Validation**" below the role's "## Scope", or
+// their "### Validation" below a "## Bug", is a section of its own.
+func End(lines []string, i int) int { return Headings.end(lines, i) }
+
+// end is End read with table t: a heading t names ends any section.
+func (t Table) end(lines []string, i int) int {
 	at, fence := level(lines[i]), ""
 	for j := i + 1; j < len(lines); j++ {
 		was := fence
 		if fence = Fenced(lines[j], fence); fence != "" || was != "" {
 			continue
 		}
-		if l := level(lines[j]); l > 0 && l <= at {
+		if l := level(lines[j]); l > 0 && (l <= at || t.names(lines[j])) {
 			return j
 		}
 	}
 	return len(lines)
+}
+
+// names says whether a line is a heading table t names.
+func (t Table) names(line string) bool {
+	h, ok := Heading(line)
+	return ok && t.Meaning(h) != ""
 }
 
 // level is a heading line's level: 1 for "# ", a title's, 2 and 3 for a
