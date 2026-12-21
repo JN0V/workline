@@ -13,13 +13,13 @@ given:
     issues:
       - id: 9
         title: Sales counted once
-        body: "## Need\n\nThe monthly report counts a sale once.\n\n## Validation\n\n- **A known day:** Given a day of three sales, When Ann opens it, Then she counts three.\n\n---\n\n## Verification\n\nA test counts a known day.\n\n## Scope\n\n`src/export/csv.go`: the writer. After 1.0: not before the release."
+        body: "## Need\n\nThe monthly report counts a sale once.\n\n## Validation\n\n- **A known day:** Given a day of three sales, When Ann opens it, Then she counts three.\n\n---\n\n## Verification\n\nA test counts a known day.\n\n## Scope\n\n`src/export/csv.go`: the writer. Only the CSV export: the PDF one stays as it is."
         author: ann
         insider: true
         labels: [workline:to-refine]
         comments:
           - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"
-          - "**workline reviewer**, its spec.\n\n| | | Where | Finding |\n|---|---|---|---|\n| warns | unclear | `#9:7` | Important: Should this wait until after 1.0? |\n\n<!-- workline:spec-review body=9864a092ead6 round=1 open=1 in=Validation -->\n\n<!-- workline:sticky=reviewer/spec -->"
+          - "**workline reviewer**, its spec.\n\n| | | Where | Finding |\n|---|---|---|---|\n| warns | unclear | `#9:7` | Important: Should the PDF export count once too? |\n\n<!-- workline:spec-review body=f1dd8769293d round=1 open=1 in=Validation -->\n\n<!-- workline:sticky=reviewer/spec -->"
 run: {role: product-owner, event: schedule, ai: fake:po-notes-a-settled-finding}
 expect:
   findings:
@@ -28,4 +28,4 @@ expect:
     issues:
       - id: 9
         labels: [workline:to-refine]
-        comment-contains: ["its note: #9: the reviewer asks whether this waits until after 1.0. Its Scope settles it: \"After 1.0: not before the release\". Nothing to ask.\n- **Next**: it waits on its reporter"]
+        comment-contains: ["its note: #9: the reviewer asks whether the PDF export counts once too. Its Scope settles it: \"Only the CSV export: the PDF one stays as it is\". Nothing to ask.\n- **Next**: it waits on its reporter"]

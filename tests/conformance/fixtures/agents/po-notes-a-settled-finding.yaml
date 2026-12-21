@@ -2,4 +2,4 @@
 # question: it asks nothing, its ready is held on the open finding, and
 # its note names #9 and says where the issue settles it.
 - ready: {issue: 9, why: "four sections, Need and Validation the reporter's"}
-- note: "#9: the reviewer asks whether this waits until after 1.0. Its Scope settles it: \"After 1.0: not before the release\". Nothing to ask."
+- note: "#9: the reviewer asks whether the PDF export counts once too. Its Scope settles it: \"Only the CSV export: the PDF one stays as it is\". Nothing to ask."
