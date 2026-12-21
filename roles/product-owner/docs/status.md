@@ -3,7 +3,9 @@
 **For 1.0.0:**
 
 - **Status**: beta, its main issue signed for 1.0 by the maintainer on
-  2026-12-21, in this release's pull request ([below](#to-leave-beta)).
+  2026-12-21, in [this release's pull
+  request](https://github.com/JN0V/workline/pull/3231)
+  ([below](#to-leave-beta)).
 - **Held-out score**: 7.01 ±1 of 10 (the scorer's known error), on
   the 11 cases no fix was read from, 6 runs from 6.36 to 7.73, Opus at
   medium (frontier), on 2026-12-21 at `38a4e9bf5` (runs
@@ -53,11 +55,12 @@ hold:
    [ADR-0039](../../../docs/adr/0039-issue-sections-are-read-by-meaning-the-kind-is-the-forges.md)'s
    rest ([#435](https://github.com/JN0V/workline/issues/435)) and
    [ADR-0040](../../../docs/adr/0040-priority-and-effort-are-the-forges-the-product-owner-estimates-them.md)
-   ([#475](https://github.com/JN0V/workline/issues/475)). Left: the
-   role's bugs the V1 rounds and the trials found, each said before
-   or after 1.0 ([Missing](#missing-in-the-order-to-build-it), 1).
+   ([#475](https://github.com/JN0V/workline/issues/475)). The role's
+   bugs the V1 rounds and the trials found, kept for 1.0, are fixed
+   ([Built](#built)).
 2. **The main issue validated on real use**: **signed by the
-   maintainer on 2026-12-21, in this release's pull request**,
+   maintainer on 2026-12-21, in [this release's pull
+   request](https://github.com/JN0V/workline/pull/3231)**,
    on the V1 rounds below;
    v1.0 needs it ([ADR-0052](../../../docs/adr/0052-v1-0-when-the-core-roles-are-out-of-beta.md#amendment-2026-11-15-v10-is-the-v1-accepted)). No open issue holds its Validation: the trial of
    [ADR-0038](../../../docs/adr/0038-the-product-owner-proposes-on-the-issue-a-person-answers-there.md)
@@ -270,41 +273,41 @@ in [tests/evaluation/cases/product-owner](../../../tests/evaluation/cases/produc
 - **The developer takes the ready issue it readied**: the pick of
   [ADR-0054](../../../docs/adr/0054-the-developer-takes-a-ready-issue-to-a-pull-request.md)
   ([#117](https://github.com/JN0V/workline/issues/117), closed).
+- **Bugs seen in real use, fixed for 1.0**:
+  - a refine dropped for one missing path, never retried
+    ([#1355](https://github.com/JN0V/workline/issues/1355));
+  - an answer on a Validation question written in the Scope, the
+    reviewer holding again
+    ([#1356](https://github.com/JN0V/workline/issues/1356));
+  - an answer to the spec reviewer given with `workline:accepted`
+    never written into the Scope, a person's word lost; also a
+    deleted comment and an upgrade
+    ([#1346](https://github.com/JN0V/workline/issues/1346));
+  - a person's long answer cut at 3,000 characters
+    ([#1364](https://github.com/JN0V/workline/issues/1364)).
 
 ## Missing, in the order to build it
 
-1. **Bugs seen in real use**, each said before or after 1.0:
-   - a refine dropped for one missing path, never retried (before
-     1.0, [#1355](https://github.com/JN0V/workline/issues/1355));
-   - an answer on a Validation question written in the Scope, the
-     reviewer holding again (before 1.0,
-     [#1356](https://github.com/JN0V/workline/issues/1356));
-   - an answer to the spec reviewer given with `workline:accepted`
-     never written into the Scope, a person's word lost; also a
-     deleted comment and an upgrade (before 1.0,
-     [#1346](https://github.com/JN0V/workline/issues/1346));
-   - a person's long answer cut at 3,000 characters (before 1.0,
-     [#1364](https://github.com/JN0V/workline/issues/1364)).
-2. **Issue sections and kinds, the rest**
+1. **Issue sections and kinds, the rest**
    ([ADR-0039](../../../docs/adr/0039-issue-sections-are-read-by-meaning-the-kind-is-the-forges.md),
    [examples](proposed-headings.md)): established section names, a bug
    readied only with its steps. Built: sections read by meaning, each
    thing said once, the kind set by the role ([the kind](kind.md))
    (parked, [#435](https://github.com/JN0V/workline/issues/435)).
-3. **Priority and effort where the forge keeps them**
+2. **Priority and effort where the forge keeps them**
    ([ADR-0040](../../../docs/adr/0040-priority-and-effort-are-the-forges-the-product-owner-estimates-them.md),
    [examples](priority-and-effort.md)): steps 1 to 5 built, off by
    default (Built); step 6, workline's labels renamed, and a project's
    own bands, not built; GitHub's fields with the job's token or an
    App's, and GitLab Premium's weight, not tried (parked,
    [#475](https://github.com/JN0V/workline/issues/475)).
-4. **Tries on real use**, nothing to build: answers on the issue, a
+3. **Tries on real use**, nothing to build: answers on the issue, a
    person's word first, issues a person reads, what no person wrote,
    refining, autonomy, sources and imports, ordering, a parent, what an
    issue waits on, next and stuck, the acts off by default once turned
    on (parked,
    [#1377](https://github.com/JN0V/workline/issues/1377)).
-5. **Parked**, closed as not planned with `workline:parked`, reopened when
+4. **Parked**, closed as not planned with `workline:parked`, reopened when
    real use asks (an open issue labelled `workline:parked` is left alone: no
    role refines, tests or builds it until a person takes the label off): a yes in a reply or by a bot
    ([#290](https://github.com/JN0V/workline/issues/290)); splits on GitLab

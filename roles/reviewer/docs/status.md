@@ -3,11 +3,13 @@
 **For 1.0.0:**
 
 - **Status**: beta, its main issue signed for 1.0 by the maintainer on
-  2026-12-21, in this release's pull request ([below](#to-leave-beta)).
+  2026-12-21, in [this release's pull
+  request](https://github.com/JN0V/workline/pull/3231)
+  ([below](#to-leave-beta)).
 - **Held-out score**: 8.08 ±1 of 10 (the scorer's known error), one
   run, the reader on Opus, at `1.0.0-rc.3`, on the set re-sealed on
-  2026-12-16 ([#3223](https://github.com/JN0V/workline/pull/3223#tried)).
-  V1 signs a role at 7
+  2026-12-16 ([#3223](https://github.com/JN0V/workline/pull/3223#tried));
+  its rows are not in results.tsv. V1 signs a role at 7
   ([the amendment](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#amendment-2026-12-21-v1-signs-a-role-at-7)).
   Before it, 7.22 ±1 of 10 (the scorer's known error), on 18
   cases, 3 runs from 6.94 to 7.50, the reader on Opus, on 2026-12-11
@@ -53,7 +55,8 @@ hold:
 1. **Nothing buildable in Missing**: open. Left: the gaps the V1
    rounds found, in [Missing](#missing).
 2. **The main issue validated on real use**: **signed by the
-   maintainer on 2026-12-21, in this release's pull request**,
+   maintainer on 2026-12-21, in [this release's pull
+   request](https://github.com/JN0V/workline/pull/3231)**,
    on the evidence below;
    v1.0 needs it ([ADR-0052](../../../docs/adr/0052-v1-0-when-the-core-roles-are-out-of-beta.md#amendment-2026-11-15-v10-is-the-v1-accepted)). No
    issue of the role holds a Validation section; the one below is
@@ -237,6 +240,9 @@ and the held-out set.
   ([#1264](https://github.com/JN0V/workline/pull/1264)).
 - **A spec read in refine's own run**, not at night
   ([#787](https://github.com/JN0V/workline/pull/787)).
+- **Answers to a spec finding** reach the Scope: one given with
+  `workline:accepted`, and two rarer edge cases (fixed,
+  [#1346](https://github.com/JN0V/workline/issues/1346)).
 
 ## Missing
 
@@ -248,9 +254,6 @@ each said before or after 1.0:
   (after 1.0, [#1357](https://github.com/JN0V/workline/issues/1357));
   found while a judge read each finding of a change; not tried since,
   on the reader nor on a spec's judge that reads the code.
-- **Answers to a spec finding** missed: one given with
-  `workline:accepted` never reaches the Scope; two rarer edge cases
-  (before 1.0, [#1346](https://github.com/JN0V/workline/issues/1346)).
 
 - **Simplicity blocking**: counted on 71 past pull requests while a
   lens read it; the reader's task does not ask it by name; blocking is

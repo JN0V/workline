@@ -3,12 +3,14 @@
 **For 1.0.0:**
 
 - **Status**: beta, its main issue signed for 1.0 by the maintainer on
-  2026-12-21, in this release's pull request ([below](#to-leave-beta)).
+  2026-12-21, in [this release's pull
+  request](https://github.com/JN0V/workline/pull/3231)
+  ([below](#to-leave-beta)).
 - **Held-out score**: 8.64 ±1 of 10 (the scorer's known error), one
   run, on Opus at medium, at `1.0.0-rc.3`, on the set re-sealed on
   2026-12-16, its lost points re-read
-  ([#3223](https://github.com/JN0V/workline/pull/3223#tried)).
-  V1 signs a role at 7
+  ([#3223](https://github.com/JN0V/workline/pull/3223#tried)); its
+  rows are not in results.tsv. V1 signs a role at 7
   ([the amendment](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#amendment-2026-12-21-v1-signs-a-role-at-7)).
   Before it, 5.32 ±1 of 10 (the scorer's known error), on 12
   cases, 3 runs from 4.93 to 5.83, on Sonnet, its model then, on
@@ -68,10 +70,11 @@ Beta until the three criteria of
 hold:
 
 1. **Nothing buildable in Missing**: open. The plan's eight steps are
-   built; [Missing](#missing) keeps gaps the V1 rounds found, each an
-   open issue.
+   built; the two bugs the V1 rounds found for 1.0 are fixed
+   ([Built](#built)); [Missing](#missing) keeps the gaps left.
 2. **The main issue validated on real use**: **signed by the
-   maintainer on 2026-12-21, in this release's pull request**,
+   maintainer on 2026-12-21, in [this release's pull
+   request](https://github.com/JN0V/workline/pull/3231)**,
    on its red-first part;
    v1.0 needs it ([ADR-0052](../../../docs/adr/0052-v1-0-when-the-core-roles-are-out-of-beta.md#amendment-2026-11-15-v10-is-the-v1-accepted)).
    [#264](https://github.com/JN0V/workline/issues/264)'s Validation
@@ -89,7 +92,8 @@ hold:
      red-first part, the tester's signature for 1.0; its wider
      scenarios come after 1.0
      ([ADR-0052](../../../docs/adr/0052-v1-0-when-the-core-roles-are-out-of-beta.md#amendment-2026-11-15-v10-is-the-v1-accepted)).
-     #264 is blocked: its line found no test for them.
+     [#264](https://github.com/JN0V/workline/issues/264) is blocked:
+     its line found no test for them.
 3. **AI verdicts measured**: awaits the maintainer: whether the
    measures below, with no second model, are enough. On real use: right
    the first time on 8 of 9 issues in each of rounds 1 and 3 and 9 of 9
@@ -406,6 +410,11 @@ Cases in `tests/conformance/cases/tester/`:
   ([#1367](https://github.com/JN0V/workline/pull/1367)).
 - **A runner's record of a suite never frozen**
   ([#1342](https://github.com/JN0V/workline/pull/1342)).
+- **A person's comment on a Draft** read, where no role read it
+  (fixed, [#1358](https://github.com/JN0V/workline/issues/1358)).
+- **A new test seen** beside a same-named test in another file, where
+  it was hidden (fixed,
+  [#1291](https://github.com/JN0V/workline/issues/1291)).
 - **Settings** `test-command`, `test-report`, `test-paths`,
   `code-lines-max`, `objection-exchanges`
   ([README](settings.md)).
@@ -416,10 +425,6 @@ Gaps found on real use and in the V1 rounds
 ([round 3](https://github.com/JN0V/workline/issues/1266#issuecomment-6803875764)),
 each said before or after 1.0:
 
-- **A person's comment on a Draft** is read by no role
-  (before 1.0, [#1358](https://github.com/JN0V/workline/issues/1358)).
-- **A new test hidden** by a same-named test in another file
-  (before 1.0, [#1291](https://github.com/JN0V/workline/issues/1291)).
 - **A missing name in Rust**: its errors span several lines, which
   `build-errors` does not read
   ([the page](build-errors.md#other-languages)); build errors move to

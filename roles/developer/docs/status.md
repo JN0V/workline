@@ -3,7 +3,9 @@
 **For 1.0.0:**
 
 - **Status**: beta, its main issue signed for 1.0 by the maintainer on
-  2026-12-21, in this release's pull request ([below](#to-leave-beta)).
+  2026-12-21, in [this release's pull
+  request](https://github.com/JN0V/workline/pull/3231)
+  ([below](#to-leave-beta)).
 - **Held-out score**: 8.00 ±1 of 10 (the scorer's known error), one
   run, at `1.0.0-rc.3`, on the set re-sealed on 2026-12-16
   ([#3223](https://github.com/JN0V/workline/pull/3223#tried)); its
@@ -64,13 +66,15 @@ Beta until the three criteria of
 [ADR-0036](../../../docs/adr/0036-a-roles-status-is-earned-by-written-criteria.md)
 hold:
 
-1. **Nothing buildable in Missing**: open. A bug in its pick is kept
-   for 1.0 ([#1382](https://github.com/JN0V/workline/issues/1382)), its
-   review rounds on GitLab after it
+1. **Nothing buildable in Missing**: open. The bug in its pick is
+   fixed ([Built](#built),
+   [#1382](https://github.com/JN0V/workline/issues/1382)); its
+   review rounds on GitLab come after 1.0
    ([#1381](https://github.com/JN0V/workline/issues/1381)); the
    rest of [Missing](#missing) is parked or tries.
 2. **The main issue validated on real use**: **signed by the
-   maintainer on 2026-12-21, in this release's pull request**,
+   maintainer on 2026-12-21, in [this release's pull
+   request](https://github.com/JN0V/workline/pull/3231)**,
    on the evidence below;
    v1.0 needs it ([ADR-0052](../../../docs/adr/0052-v1-0-when-the-core-roles-are-out-of-beta.md#amendment-2026-11-15-v10-is-the-v1-accepted)). [#696](https://github.com/JN0V/workline/issues/696)'s
    Validation: a maintainer reads a pull request the developer opened
@@ -502,6 +506,10 @@ hold:
 - **A claim let go puts ready back**
   ([#1115](https://github.com/JN0V/workline/pull/1115); the line's
   states, [#756](https://github.com/JN0V/workline/issues/756)).
+- **"Implements #4" on GitHub**: the pick reads the forge's own closing
+  words; on GitHub, where `implement` closes nothing, an issue so named
+  is no longer skipped as taken (fixed,
+  [#1382](https://github.com/JN0V/workline/issues/1382)).
 - **Real issues, with `claude` and its tools**: the V1 acceptance, three
   rounds of 9 issues on Kotlin, C++ and Python copies, a local forge;
   round 3 merged 9 of 9, each issue's whole line 75k to 445k fresh
@@ -577,7 +585,7 @@ column ([the try](https://github.com/JN0V/workline/pull/747#tried)).
 
 ## Missing
 
-Each an open issue, on either side of 1.0
+Each an open issue, after 1.0
 ([ADR-0052](../../../docs/adr/0052-v1-0-when-the-core-roles-are-out-of-beta.md#amendment-2026-11-15-v10-is-the-v1-accepted)):
 
 - **A failed pipeline on GitLab**: the project's checks
@@ -587,10 +595,6 @@ Each an open issue, on either side of 1.0
   there yet ([#969](https://github.com/JN0V/workline/issues/969)). The
   reviewer's verdict and a person's comment still wake a round there
   (after 1.0, [#1381](https://github.com/JN0V/workline/issues/1381)).
-- **"Implements #4" on GitHub**: the pick reads `implement` as a
-  closing word, as GitLab does; GitHub does not close on it, so there
-  the issue is skipped as taken though nothing will close it (kept for
-  1.0, a bug, [#1382](https://github.com/JN0V/workline/issues/1382)).
 
 Parked, closed as not planned with `workline:parked`, reopened when
 real use asks (an open issue labelled `workline:parked` is never picked

@@ -1098,7 +1098,7 @@ From [the review's
 | 12-18 | The V1 decision, at the earliest |
 | 12-20 | Round L on `f1b5f2857`: 11 of 12 chains reviewed and green, 3,000 seeds green. `1.0.0-rc.3` |
 | 12-21 | Product owner held-out on `4faeb9cf3`, re-judged after the owner's case rulings: 5.56 on 15 cases, 5.95 on the 7 no fix read; under 7. The other three keep their `1.0.0-rc.3` scores. `1.0.0-rc.4` |
-| 12-21 | Product owner held-out on `38a4e9bf5`, after the fixes #3227 and #3228, on the 11 cases no fix read: Sonnet at medium 5.98 on 3 runs, Opus at medium 7.01 on 6 runs (6.36 to 7.73); 6.97 on all 23. |
+| 12-21 | Product owner held-out on `38a4e9bf5`, after the fixes [#3227](https://github.com/JN0V/workline/pull/3227) and [#3228](https://github.com/JN0V/workline/pull/3228), on the 11 cases no fix read: Sonnet at medium 5.98 on 3 runs, Opus at medium 7.01 on 6 runs (6.36 to 7.73); 6.97 on all 23. |
 | 12-21 | V1 signs a role at 7 ([the amendment](#amendment-2026-12-21-v1-signs-a-role-at-7)): product owner 7.01 (Opus at medium, 6 runs, at `38a4e9bf5`), developer 8.00, reviewer 8.08, tester 8.64 (one run each, at `1.0.0-rc.3`); the four signed. `1.0.0` |
 
 - **The earliest V1 decision is Friday 12-18**, every role passing its
@@ -1270,7 +1270,7 @@ Decided by the maintainer on 2026-12-21, in
 - **The product owner reads an issue with Opus at medium effort**
   (`tier: frontier`, `effort: medium`): 7.01 against Sonnet medium's
   5.98 on the 11 held-out cases no fix read, 6 runs against 3
-  ([the gate log](#gate-log), 12-21), about the same tokens in
+  ([the dated plan](#the-dated-plan), 12-21), about the same tokens in
   (25.4k against 26.1k an issue, cache reads counted: the rows do
   not split fresh tokens).
 - **Decision 17's rule holds**: +1.03 points at about the same
@@ -1345,3 +1345,10 @@ One dated line per gate: measure, value, pass or fail.
   (18), tester 5.32 (12), three runs each. The tester's 11 cases of
   [#2897](https://github.com/JN0V/workline/pull/2897) have no run
   yet: no reference for them.
+- **V1**, 2026-12-21: held out, at 7 of 10: product owner 7.01 (Opus
+  at medium, 6 runs from 6.36 to 7.73, on the 11 cases no fix read, at
+  `38a4e9bf5`), developer 8.00, reviewer 8.08, tester 8.64 (one run
+  each, at `1.0.0-rc.3`,
+  [#3223](https://github.com/JN0V/workline/pull/3223)); 7 asked for
+  each: pass on [the
+  amendment](#amendment-2026-12-21-v1-signs-a-role-at-7).
