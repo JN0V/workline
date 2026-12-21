@@ -1,0 +1,44 @@
+case: routing/stale-file-never-there-not-gone
+about: >
+  A file the Scope names to write, with no line `New:`: #3 waits in
+  Ready past its age, its Scope naming `src/import/xml.go`, which the
+  commit the product owner confirmed it at never held. That is a file
+  still to write, not code gone: it is not weighed as stale, nobody is
+  asked, and nothing is said of it. #4, as old, names `src/old.sh`,
+  which that commit held and the code has lost since: it is code gone,
+  weighed (judged stale here), and goes back to refine.
+given:
+  repo: tested
+  config:
+    routing: {events: {issue: [product-owner]}}
+  setup:
+    - "mkdir -p src && echo 'old() { :; }' > src/old.sh && git add src/old.sh && git commit -q -m 'feat: an old helper'"
+    - "sed -i \"s/@confirmed@/$(git rev-parse --short HEAD)/g\" \"$FORGE_FILE\""
+    - "git rm -q src/old.sh && git commit -q -m 'refactor: drop the old helper'"
+  forge:
+    issues:
+      - id: 3
+        title: "Import rows as XML"
+        labels: ["workline:ready"]
+        labeled: {"workline:ready": "2026-09-01T09:00:00Z"}
+        body: "## Need\n\nI want to import rows as XML.\n\n## Scope\n\n- `lib.sh`: `add()`.\n- `src/import/xml.go`: the importer, to write.\n"
+        comments:
+          - "```yaml\nsources: [lib.sh]\nconfirmed: @confirmed@\n```\n\n<!-- workline:sticky=product-owner/state -->"
+      - id: 4
+        title: "Reuse the old helper"
+        labels: ["workline:ready"]
+        labeled: {"workline:ready": "2026-09-01T09:00:00Z"}
+        body: "## Need\n\nI want to reuse the old helper.\n\n## Scope\n\n- `lib.sh`: `add()`, and `src/old.sh`.\n"
+        comments:
+          - "```yaml\nsources: [lib.sh]\nconfirmed: @confirmed@\n```\n\n<!-- workline:sticky=product-owner/state -->"
+          - "<!-- workline:line-record {\"state\":\"ready\",\"body\":\"0\",\"hops\":1,\"v\":1,\"weigh\":{\"key\":\"stale:ready:2026-09-01T09:00:00Z\",\"asked\":\"2026-10-02T09:00:00Z\",\"answer\":\"go\",\"why\":\"the old helper is gone; the need must be read again.\"}} -->\n<!-- workline:sticky=line/state -->"
+run: {route: reconcile, open-merge-request: true, ai: "fake:weigh-stale-holds"}
+expect:
+  status: pass
+  agent-calls: 0
+  findings: [{rule: state-stale, level: warn, where: "#4", message: "its Scope names `src/old.sh`, no longer in the code"}]
+  no-findings: [{where: "#3"}]
+  forge:
+    issues:
+      - {id: 3, labels: ["workline:ready"], comments: 1}
+      - {id: 4, labels: ["workline:to-refine"], comment-contains: ["moves this issue back to refine, stale.", "its Scope names `src/old.sh`, no longer in the code"]}

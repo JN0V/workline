@@ -52,10 +52,13 @@ type scopeIndex struct {
 	// builtins are the listed packs' built-in names, read once.
 	builtins []string
 	packed   bool
+	// at are the files of a commit an issue was confirmed at, each
+	// commit listed once; nil for one this clone cannot read.
+	at map[string][]string
 }
 
 func newScopeIndex(repo string) *scopeIndex {
-	return &scopeIndex{repo: repo, names: map[string]bool{}}
+	return &scopeIndex{repo: repo, names: map[string]bool{}, at: map[string][]string{}}
 }
 
 // scopeKind says what a Scope's word names: "path" (a file or a folder),
@@ -75,9 +78,10 @@ func scopeKind(w string) string {
 	return ""
 }
 
-// gone are the words of body's Scope the repository no longer holds, in
+// gone are the words of body's Scope the repository does not hold, in
 // their order: a path no file or folder has, a code name no file but
 // Markdown holds as a word (docs and decision records keep old names).
+// Whether a path was ever there is wereHeld's, read past the age only.
 func (x *scopeIndex) gone(body string) ([]string, error) {
 	var out []string
 	for _, w := range scopeWordsHeld(worktext.ByMeaning(body)[worktext.Scope].Text) {
@@ -158,11 +162,56 @@ func (x *scopeIndex) load() error {
 
 // folder says whether a file lies under the folder w names: its path, or
 // a path ending with it.
-func (x *scopeIndex) folder(w string) bool {
+func (x *scopeIndex) folder(w string) bool { return inFolder(x.files, w) }
+
+// inFolder says whether one of files lies under the folder w names.
+func inFolder(files []string, w string) bool {
 	p := path.Clean(w)
-	return slices.ContainsFunc(x.files, func(f string) bool {
+	return slices.ContainsFunc(files, func(f string) bool {
 		return strings.HasPrefix(f, p+"/") || strings.Contains(f, "/"+p+"/")
 	})
+}
+
+// wereHeld keeps of gone the words the code once held. A path is kept
+// only when the commit the product owner confirmed the issue at (its
+// state's `confirmed`) held it as a file or a folder: one never there is
+// a file still to write, not code gone. A code name is kept; so is every
+// word when that commit is not known, or not in this clone (a shallow
+// one), as the Scope alone says.
+func (x *scopeIndex) wereHeld(gone, comments []string) []string {
+	st, found, err := record.ReadState(comments, record.Keeper)
+	if !found || err != nil {
+		return gone
+	}
+	files := x.filesAt(st.Confirmed)
+	if files == nil {
+		return gone
+	}
+	var out []string
+	for _, w := range gone {
+		if scopeKind(w) == "path" && worktext.InRepo(w, files) == "" && !inFolder(files, w) {
+			continue
+		}
+		out = append(out, w)
+	}
+	return out
+}
+
+// filesAt are the files of commit, listed once; nil when this clone
+// cannot read it.
+func (x *scopeIndex) filesAt(commit string) []string {
+	if files, ok := x.at[commit]; ok {
+		return files
+	}
+	var files []string
+	if commit != "" && !strings.HasPrefix(commit, "-") {
+		// -z: each name as it is, never quoted (core.quotepath).
+		if out, err := exec.Command("git", "-C", x.repo, "ls-tree", "-r", "-z", "--name-only", commit+"^{commit}").Output(); err == nil {
+			files = append([]string{}, strings.FieldsFunc(string(out), func(r rune) bool { return r == 0 })...)
+		}
+	}
+	x.at[commit] = files
+	return files
 }
 
 // holds says whether a file of the repository but Markdown holds the
@@ -217,18 +266,22 @@ func stale(res *Result, cfg *routing.Config, b forge.Backlog, x *scopeIndex, is 
 		return nil, nil, err
 	}
 	at, known := labeledAt(t.Labeled)
+	if known && clock().Sub(at) < time.Duration(days)*24*time.Hour {
+		return nil, nil, nil
+	}
+	comments, err := b.Comments(forge.Target{Kind: "issue", ID: is.ID})
+	if err != nil {
+		return nil, nil, err
+	}
+	if gone = x.wereHeld(gone, comments); len(gone) == 0 {
+		return nil, nil, nil
+	}
 	if !known {
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "stale-unknown", Level: "info", Where: where,
 			Message: fmt.Sprintf("its %s names %s, no longer in the code, but the forge does not say when it got %s: not said stale", worktext.Name(worktext.Scope), said(gone), s.Label)})
 		return nil, nil, nil
 	}
-	if clock().Sub(at) < time.Duration(days)*24*time.Hour {
-		return nil, nil, nil
-	}
-	rec, had, _, _, err := readRecordSpec(b, is.ID)
-	if err != nil {
-		return nil, nil, err
-	}
+	rec, had, _, _ := recordFrom(comments)
 	why := fmt.Sprintf("in %s since %s, past its age of %d days (routing.stale), and its %s names %s, no longer in the code",
 		s.Name, at.UTC().Format("2006-01-02"), days, worktext.Name(worktext.Scope), said(gone))
 	if had && rec.Stale == s.Name {
