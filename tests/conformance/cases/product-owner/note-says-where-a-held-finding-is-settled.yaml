@@ -1,0 +1,31 @@
+case: product-owner/note-says-where-a-held-finding-is-settled
+about: >
+  The reviewer's finding on #9 asks what its own Scope settles. The role
+  asks nothing; its ready is held on the open finding, so its why is not
+  posted. Its note, naming #9, says where the issue settles it: posted
+  on #9, which waits on its reporter.
+given:
+  repo: backlog
+  config:
+    routing:
+      events: {schedule: [product-owner, reviewer]}
+  forge:
+    issues:
+      - id: 9
+        title: Sales counted once
+        body: "## Need\n\nThe monthly report counts a sale once.\n\n## Validation\n\n- **A known day:** Given a day of three sales, When Ann opens it, Then she counts three.\n\n---\n\n## Verification\n\nA test counts a known day.\n\n## Scope\n\n`src/export/csv.go`: the writer. After 1.0: not before the release."
+        author: ann
+        insider: true
+        labels: [workline:to-refine]
+        comments:
+          - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"
+          - "**workline reviewer**, its spec.\n\n| | | Where | Finding |\n|---|---|---|---|\n| warns | unclear | `#9:7` | Important: Should this wait until after 1.0? |\n\n<!-- workline:spec-review body=9864a092ead6 round=1 open=1 in=Validation -->\n\n<!-- workline:sticky=reviewer/spec -->"
+run: {role: product-owner, event: schedule, ai: fake:po-notes-a-settled-finding}
+expect:
+  findings:
+    - {rule: spec-findings-open, where: "#9", message: "1 important finding of the reviewer open"}
+  forge:
+    issues:
+      - id: 9
+        labels: [workline:to-refine]
+        comment-contains: ["its note: #9: the reviewer asks whether this waits until after 1.0. Its Scope settles it: \"After 1.0: not before the release\". Nothing to ask.\n- **Next**: it waits on its reporter"]

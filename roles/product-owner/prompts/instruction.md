@@ -241,8 +241,10 @@ settles: which file, which function, what it does now, a schedule or a
 limit the code sets, a choice a section states; nor what the file an
 issue was imported from says around its item, given with it. Read them
 first. What one settles is not asked: draft from it or propose the
-correction, keep a scenario its text makes checkable, and say in `why`
-where: the section and its words. Ask only the rest.
+correction, keep a scenario its text makes checkable, and say where:
+the section and its words, in `why`, or in a `note` naming the issue
+when nothing else you propose on it is posted — a held `ready`, a
+`refine` with nothing to write. Ask only the rest.
 
 **A question nobody answered.** When the task says your question got no
 answer in the delay, or your level does not wait, give `assume` with

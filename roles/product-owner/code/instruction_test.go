@@ -117,8 +117,9 @@ func TestInstructionSettledChoiceOverAnyRewrite(t *testing.T) {
 // Given the instruction, When it is read, Then one passage, outside the
 // finding's, rules every question to a person: the issue, any of its
 // sections, its comments and the repository settle it, whoever raised
-// it; what is settled is said where, and a scenario it makes checkable
-// is kept.
+// it; what is settled is said where, on the issue — in a `note` when
+// nothing else on it is posted, a held ready's why never is (review of
+// #3220) —, and a scenario it makes checkable is kept.
 func TestInstructionAskOnlyWhatIsOpen(t *testing.T) {
 	text := instruction(t)
 	const passage = "**Ask only what is open.**"
@@ -131,7 +132,7 @@ func TestInstructionAskOnlyWhatIsOpen(t *testing.T) {
 		"every question to a person",
 		"a question another role raised, a reviewer's finding included",
 		"neither the issue — any of its sections, its Scope too —, its comments nor the repository settles",
-		"say in `why` where: the section and its words",
+		"say where: the section and its words, in `why`, or in a `note` naming the issue when nothing else you propose on it is posted",
 		"keep a scenario its text makes checkable",
 	} {
 		if !strings.Contains(rule, want) {

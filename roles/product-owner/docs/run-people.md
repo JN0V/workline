@@ -37,8 +37,8 @@ On an issue waiting on you, it is "revise":
 
 - **Never asked what is settled**: what the issue, any of its
   sections, its comments or the code answer, whoever raised the
-  question — another role too; the agent says where it is settled
-  instead. The role's own judgement, its prompt says so. An ask beside
+  question — another role too; the agent says on the issue where it
+  is settled instead. The role's own judgement, its prompt says so. An ask beside
   the code the same run names (`sources`) is asked; that code is read
   at the next run all the same.
 - **Asked again** only after they answered, `acts.ask.rounds` times at
