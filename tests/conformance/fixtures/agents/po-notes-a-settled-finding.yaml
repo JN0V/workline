@@ -1,0 +1,5 @@
+# A product owner on an issue whose own Scope settles the reviewer's
+# question: it asks nothing, its ready is held on the open finding, and
+# its note names #9 and says where the issue settles it.
+- ready: {issue: 9, why: "four sections, Need and Validation the reporter's"}
+- note: "#9: the reviewer asks whether the PDF export counts once too. Its Scope settles it: \"Only the CSV export: the PDF one stays as it is\". Nothing to ask."

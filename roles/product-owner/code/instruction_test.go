@@ -70,8 +70,8 @@ func TestInstructionFindingRuleOnce(t *testing.T) {
 	for _, want := range []string{
 		"**In the Scope**, or a section yours to rewrite: rewrite it, whole, as it should read now: each decision once, the latest.",
 		"**In a person's Need, Validation, example or steps**: never answered in the Scope alone.",
+		"When it is settled (**Ask only what is open**, below)",
 		"When nothing settles it, `ask`, with the answer you would take.",
-		"**Before asking**: sort what the finding asks.",
 		"The check of a stated fact",
 		"say so in your `refine`'s `why`",
 		"A reply that does not answer your question leaves it open",
@@ -85,6 +85,8 @@ func TestInstructionFindingRuleOnce(t *testing.T) {
 		"answer a finding there by rewriting it, never by asking",
 		"is answered in the Scope: no `correct`",
 		"an answer to the reviewer's question —",
+		"**Before asking**: sort what the finding asks.",
+		"When the issue, a comment of theirs or the repository settles it",
 	} {
 		if strings.Contains(text, gone) {
 			t.Errorf("the instruction still says %q", gone)
@@ -108,5 +110,45 @@ func TestInstructionSettledChoiceOverAnyRewrite(t *testing.T) {
 	}
 	if !strings.Contains(text, "each decision once, the latest. - **In a person's") {
 		t.Error("the finding passage still holds its own copy of the rule")
+	}
+}
+
+// The rule on what to ask was narrowed to a reviewer's finding and to
+// "the section or their example" (#3218): a question another role
+// raised, which the issue's Scope answered, was put to the reporter.
+// Given the instruction, When it is read, Then one passage, outside the
+// finding's, rules every question to a person: the issue, any of its
+// sections, its comments and the repository settle it, whoever raised
+// it; what is settled is said where, on the issue — in a `note` when
+// nothing else on it is posted, a held ready's why never is (review of
+// #3220) —, and a scenario it makes checkable is kept.
+func TestInstructionAskOnlyWhatIsOpen(t *testing.T) {
+	text := instruction(t)
+	const passage = "**Ask only what is open.**"
+	if n := strings.Count(text, passage); n != 1 {
+		t.Fatalf("the instruction says %q %d times, want once", passage, n)
+	}
+	rule := text[strings.Index(text, passage):]
+	rule = rule[:strings.Index(rule[len(passage):], "**")+len(passage)]
+	for _, want := range []string{
+		"every question to a person",
+		"a question another role raised, a reviewer's finding included",
+		"neither the issue — any of its sections, its Scope too —, its comments nor the repository settles",
+		"say where: the section and its words, in `why`, or in a `note` naming the issue when nothing else you propose on it is posted",
+		"keep a scenario its text makes checkable",
+		"a choice a person wrote, in any section",
+	} {
+		if !strings.Contains(rule, want) {
+			t.Errorf("the passage %q does not say %q", passage, want)
+		}
+	}
+	for _, gone := range []string{
+		"Never ask what the issue, its comments or the repository settle",
+		"what the section or their example already holds",
+		"a choice a section states",
+	} {
+		if strings.Contains(text, gone) {
+			t.Errorf("the instruction still says %q", gone)
+		}
 	}
 }

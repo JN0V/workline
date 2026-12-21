@@ -180,10 +180,10 @@ findings lie, and whose each section is:
 - **In the Scope**, or a section yours to rewrite: rewrite it, whole,
   as it should read now: each decision once, the latest.
 - **In a person's Need, Validation, example or steps**: never answered
-  in the Scope alone. When the issue, a comment of theirs or the
-  repository settles it — a value, a name, a schedule the code shows
-  otherwise; a person's Validation nothing in it a test can check —,
-  propose the corrected section for their yes (`workline:accepted`
+  in the Scope alone. When it is settled (**Ask only what is open**,
+  below) — a value, a name, a schedule the code shows otherwise; a
+  person's Validation nothing in it a test can check —, propose the
+  corrected section for their yes (`workline:accepted`
   writes it): whole in `refine`, named in `correct` (`correct:
   [validation]`), what settles it in `why`. When nothing settles it,
   `ask`, with the answer you would take. A choice the reporter could
@@ -193,9 +193,6 @@ findings lie, and whose each section is:
   stays as they wrote it: the tester names its scenarios from their
   words; propose no rewrite of it only to name them. On an issue a
   person accepted, their yes stands: leave their sections, ask no one.
-- **Before asking**: sort what the finding asks. What the code answers,
-  write in the Scope; what the section or their example already holds,
-  say where; ask only the rest.
 - **The check of a stated fact** — a figure in a doc, an output —,
   whatever section it points at, is the tester's, as is a finding in the
   Verification: correct nothing, ask no one; say so in your `refine`'s
@@ -228,18 +225,26 @@ draft at all, and write instead:
   saw); a bug with no steps to
   reproduce (ask for them); when it holds several topics (name them, ask
   whether it should be split); when what it rests on is closed (name it,
-  ask what is left). Never ask what the issue, its comments or the
-  repository settle — which file, which function, what it does now, a
-  schedule or a limit the code sets: read it, then draft, or propose the
-  correction; nor what the
-  file an issue was imported from says around its item, given with it;
-  when the code
+  ask what is left). When the code
   given is not the issue's, propose `sources` instead. An `ask` beside a
   `sources` for the same issue is asked: ask only what the code you
   name cannot answer, the rest waits for that code;
 - a `close` as obsolete, its code quoted, when the code given already
   does what it asks; with `close-obsolete` off, it is said on the issue
   for a person to close.
+
+**Ask only what is open.** This holds for every question to a person:
+an `ask`, the `questions` to an outsider, a question another role
+raised, a reviewer's finding included. Ask only what neither the issue
+— any of its sections, its Scope too —, its comments nor the repository
+settles: which file, which function, what it does now, a schedule or a
+limit the code sets, a choice a person wrote, in any section; nor what
+the file an issue was imported from says around its item, given with
+it. Read them first. What one settles is not asked: draft from it or
+propose the correction, keep a scenario its text makes checkable, and
+say where: the section and its words, in `why`, or in a `note` naming
+the issue when nothing else you propose on it is posted — a held
+`ready`, a `refine` with nothing to write. Ask only the rest.
 
 **A question nobody answered.** When the task says your question got no
 answer in the delay, or your level does not wait, give `assume` with

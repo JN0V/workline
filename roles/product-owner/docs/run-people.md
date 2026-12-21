@@ -1,6 +1,6 @@
 ---
 sources: [roles/product-owner/role.yaml, roles/product-owner/prompts/instruction.md, roles/product-owner/prompts/policy.md, roles/product-owner/code, roles/product-owner/code/acts]
-checked: e81df7b34
+checked: 4faeb9cf3
 verified: agent:claude-code
 ---
 # Product owner — a run: people
@@ -20,8 +20,8 @@ word decides.
 - **Said with the "not now"**: a comment written before you took
   `workline:proposed` off brings nothing back.
 - **Asking a split**: your latest comment saying to split the issue has
-  it split, though `split` is off by default — proposed at `cautious`; never where
-  the project set `split` off itself.
+  the split proposed for your yes, though `split` is off by default;
+  never where the project set `split` off itself.
 
 On an issue waiting on you, it is "revise":
 
@@ -29,15 +29,19 @@ On an issue waiting on you, it is "revise":
 - it rewrites its own sections in place — a draft, or a text as it wrote
   it — never yours;
 - 👀 on each comment read, then one line in reply;
-- one revision a run, two at most; past them, one line "left to a person"
-  in the summary, and said in its own comment on the issue, edited in
-  place, never a new one.
+- one revision a run, `acts.ask.rounds` less one at most (one at
+  `cautious`, the default level; two at the others); past them, one
+  line "left to a person" in the summary, and said in its own comment
+  on the issue, edited in place, never a new one.
 
 ## 5. The reporter
 
-- **Never asked what the code answers**: the role's own judgement, its
-  prompt says so. An ask beside the code the same run names (`sources`)
-  is asked; that code is read at the next run all the same.
+- **Never asked what is settled**: what the issue, any of its
+  sections, its comments or the code answer, whoever raised the
+  question — another role too; the agent says on the issue where it
+  is settled instead. The role's own judgement, its prompt says so. An ask beside
+  the code the same run names (`sources`) is asked; that code is read
+  at the next run all the same.
 - **Asked again** only after they answered, `acts.ask.rounds` times at
   most: the agent asks only what the conversation still lacks; whether a
   question repeats one asked before is its judgement, the engine posts
