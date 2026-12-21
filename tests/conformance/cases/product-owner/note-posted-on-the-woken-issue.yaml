@@ -1,0 +1,22 @@
+case: product-owner/note-posted-on-the-woken-issue
+about: >
+  A run woken on one issue, which holds its Need, Validation and Scope:
+  the agent proposed nothing and its note names no issue. The note is
+  about the one issue it read, and is posted on it.
+given:
+  repo: backlog
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
+  forge:
+    issues:
+      - {id: 9, title: "Sales counted once", author: ann, insider: true, labels: [workline:to-refine], body: "## Need\n\nThe monthly report counts a sale once.\n\n## Validation\n\n- **A known day:** Given a day of three sales, When Ann opens it, Then she counts three.\n\n---\n\n## Verification\n\nA test counts a known day.\n\n## Scope\n\n`src/export/csv.go`: the writer.", comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+run: {role: product-owner, event: issue, target: {issue: 9}, ai: fake:po-notes-no-issue-named}
+expect:
+  status: pass
+  forge:
+    issues:
+      - id: 9
+        labels: [workline:to-refine]
+        comment-contains: ["More than one developer run's work: the export and the report are two parts."]

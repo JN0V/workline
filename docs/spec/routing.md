@@ -435,7 +435,8 @@ whose result moves the issue to the next. The table is the routing's
   yet: the apply writes both
   ([#840](https://github.com/JN0V/workline/issues/840)). Its review,
   written since, makes the step due again: the product owner reads it
-  then, and readies the issue. Its mark counts on a line of its own; a
+  then; its agent decides the `ready`, or with no agent the engine
+  readies the issue. Its mark counts on a line of its own; a
   person's comment quoting it (`> `) is no review. On GitHub the apply that wrote it starts
   that step; on GitLab the webhook's note event does, the reviewer's
   comment on the spec of an issue in refine being the one comment that

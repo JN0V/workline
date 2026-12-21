@@ -81,7 +81,8 @@ engine checks before it does anything.
 - An issue read and left with nothing that refines it — a kind or an
   order alone counts for nothing — is said in the summary, and on the
   issue: what it lacks, each act dropped and why, the agent's note, and
-  when it is read again.
+  when it is read again. A complete issue gets that comment when the
+  agent's note names it, or the run read it alone: the note as written.
 - In refine, the line wakes the product owner on it again only when it
   named code its last read did not get. On the same text and code it
   is never blocked for it: it waits on its reporter, the product

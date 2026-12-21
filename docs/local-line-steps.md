@@ -36,7 +36,7 @@ Run the same command after each step until the issue is
 - **Your checkout stays as it is**: the tester's tests and the
   developer's code are written and committed on their branch in a
   worktree apart; your branch, and your changes not committed, are
-  never touched ([#1372](https://github.com/JN0V/workline/issues/1372)).
+  never touched.
 
 ## Answer the product owner
 
@@ -73,7 +73,7 @@ hand:
   ([the reconciler](spec/routing.md#the-reconciler)).
 - **A product owner run that wrote nothing**, on the same text, code
   and comments: the issue stays in refine and says it waits on its
-  reporter, with the product owner's note; complete it, or answer in a
+  reporter, with the product owner's note; edit it, or answer in a
   comment.
 - **A run that changed nothing**: run again after the body or labels
   change, or after you answer with `workline issues comment`; the line

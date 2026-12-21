@@ -89,8 +89,8 @@ type State struct {
 	// the body it read, #1053): the tester tries again, once (Retested).
 	Retest string `yaml:"retest,omitempty"`
 	// Silent is why the role read the issue and wrote nothing on it,
-	// though it lacks a section: said on the issue until the role acts
-	// on it (ADR-0059, decision 1).
+	// though it lacks a section or its agent left a note on it: said on
+	// the issue until the role acts on it (ADR-0059, decision 1).
 	Silent string `yaml:"silent,omitempty"`
 	// Unread is the body, by its digest, whose Validation the role was
 	// told to rewrite in a form the tester reads (#855): told once, not
@@ -320,7 +320,7 @@ func (s State) Say() string {
 				" so a test checks it; it does not go to its tests again as it stands")))
 	case s.Silent != "":
 		lines = append(lines, strings.TrimSpace(Said("The product owner", "read this issue and did not refine it", s.Silent,
-			"it waits on its reporter: complete it, or answer in a comment, and the product owner reads it again")))
+			"it waits on its reporter: edit it, or answer in a comment, and the product owner reads it again")))
 	}
 	return strings.Join(lines, "\n\n")
 }

@@ -1,0 +1,29 @@
+case: product-owner/clean-review-readies-with-no-agent
+about: >
+  The same issue as clean-review-no-ready-beside-the-agent, in a run that calls no agent: the engine moves it to ready on the reviewer's clean read, as before.
+given:
+  repo: backlog
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
+    routing: {events: {issue: [product-owner, reviewer]}}
+  forge:
+    issues:
+      - id: 9
+        title: "Sales counted once"
+        author: ann
+        insider: true
+        labels: [workline:to-refine]
+        body: "## Need\n\nThe monthly report counts a sale once.\n\n## Validation\n\n- **A known day:** Given a day of three sales, When Ann opens it, Then she counts three.\n\n---\n\n## Verification\n\nA test counts a known day.\n\n## Scope\n\n`src/export/csv.go`: the writer."
+        comments:
+          - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nbody: b512289d60a0\nheard: 0\n```\n\n<!-- workline:sticky=product-owner/state -->"
+          - "No important finding open.\n\n<!-- workline:spec-review body=b512289d60a0 round=2 open=0 in= -->\n\n<!-- workline:sticky=reviewer/spec -->"
+run: {role: product-owner, event: issue, target: {issue: 9}, ai: none}
+expect:
+  status: pass
+  agent-calls: 0
+  findings: [{rule: done, where: "#9", message: "Moved #9 to ready: the reviewer read its spec (round 2): no important finding open"}]
+  forge:
+    issues:
+      - {id: 9, labels: [workline:ready]}
