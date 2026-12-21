@@ -1,0 +1,67 @@
+case: product-owner/dc-354-plain-field-at-pin-bump
+about: 'JN0V/DomoticsCore issue #354, opened by the maintainer a day earlier: at the next bump of the workline pin,
+  remove an old `plain:` line from the product owner''s state comments on #170 and #182, which a newer engine reads
+  as broken state. It has a Need, an Example, two scenarios, a Verification and a Scope. The product owner reads
+  it for the first time.'
+given:
+  clone:
+    repo: JN0V/DomoticsCore
+    head: 894d73123e37b915c5245a33d4dfb09fd2468677
+  forge:
+    issues:
+    - id: 354
+      title: 'Remove the old plain: field from #170 and #182 at the next workline bump'
+      author: JN0V
+      insider: true
+      labels: []
+      body: |
+        **Need:** the person upgrading DomoticsCore's workline needs #170 and #182 to keep moving, because their product-owner state still holds a field the new engine no longer reads.
+
+        **Example:** the product owner's state comment on #170 and on #182 holds a `plain:` line (sources `CHANGELOG.md` on #170, `CHANGELOG.md` and `docs` on #182). From the workline release that includes JN0V/workline#3142, the product owner reads that state as broken (`state-broken`) and writes nothing more on those two issues.
+
+        **Validation**
+
+        - **Scenario: the upgrade leaves no broken state**
+          - Given DomoticsCore takes a workline release that includes JN0V/workline#3142
+          - When the product owner next runs on #170 and #182
+          - Then it reads their state, and says no `state-broken` on either.
+        - **Scenario: nothing else is lost**
+          - Given the `plain:` line is removed from both comments
+          - When the developer and the tester next run on them
+          - Then they see the same scope as before, except those `plain:` sources.
+
+        ---
+
+        **Verification**
+
+        - Before the pin bump: read the state comments of #170 and #182 and confirm the `plain:` line is the only old field left.
+        - After the pin bump: one product-owner run on each issue, with no `state-broken`.
+
+        **Scope**
+
+        - Remove the `plain:` line from the product owner's state comment on #170 and on #182, in the same pull request or change as the pin bump to a release that includes JN0V/workline#3142.
+        - If either issue is closed by then, nothing to do for it.
+      comments: []
+run:
+  role: product-owner
+  event: issue
+  target: issue:354
+provenance:
+  source: https://github.com/JN0V/DomoticsCore/issues/354#issuecomment-7863590394
+  at: '2026-12-19T08:05:17Z'
+  start: '2026-12-19T08:03:24Z'
+  run: 20261219T080324.659892451-product-owner
+output:
+  text: |
+    Labels as the role left them: task
+
+    ## Its comment
+
+    **The product owner**, on 2026-12-19:
+
+    - Labelled #354 `task`, a task: It changes no behaviour and fixes no code. It removes an obsolete field from two issues' state comments when the workline pin is bumped. Wrong? Change the label; the role does not set it again.
+    - Asked the reporter a question, in the comment below.
+
+    ## Its comment
+
+    @JN0V, to refine this issue: The pin bump to a workline release that includes JN0V/workline#3142 edits files the line cannot change (`.github/workflows/**` or `.workline/**`). The line cannot write them, and it cannot edit the `plain:` line in the state comments of #170 and #182 either. Please confirm that you will do both the bump and the `plain:` removal yourself.

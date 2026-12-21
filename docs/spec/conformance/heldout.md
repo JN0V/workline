@@ -176,6 +176,10 @@ A case a fix was written from leaves the held-out set
   item's own implementation, written before the case was frozen, not a
   fix from the role's graded answer; each file is listed in
   `sealAllowed` ([sealed](#sealed)).
+- 2026-12-21, the refill for the product owner: eight fresh cases
+  (seven of DomoticsCore, one of workline), frozen that day before any
+  next change to its prompts, their date in each reference's `by`; no
+  blind judge has read them yet. Product owner: 23 held-out cases.
 
 ## Named for a measure
 

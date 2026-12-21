@@ -1,0 +1,183 @@
+case: product-owner/dc-302-stack-frames-after-merged-pr
+about: 'JN0V/DomoticsCore issue #302: five functions over 1024 B of the ESP8266 stack, each to shrink or to name
+  as an exception. The developer''s pull request on it merged on 2026-12-11; the line then blocked the issue, its
+  claim run out with the body unchanged. At its commit the repository holds the stack check''s exception list and
+  the reworked functions. The product owner reads the blocked issue a week later.'
+given:
+  clone:
+    repo: JN0V/DomoticsCore
+    head: 894d73123e37b915c5245a33d4dfb09fd2468677
+  forge:
+    issues:
+    - id: 302
+      title: Five functions take over a quarter of the ESP8266 stack
+      author: JN0V
+      insider: true
+      labels:
+      - task
+      - workline:blocked
+      body: |
+        ## Need
+
+        A maintainer shipping ESP8266 builds needs every DomoticsCore function's stack frame under 1024 B, or named as an exception with its reason, so the 4096 B stack keeps its margin.
+
+        ## Example
+
+        `-fstack-usage` on the FullStack `esp8266dev` build, 2026-11-25, shows 5 functions over 1024 B (a quarter of the ESP8266's 4096 B stack):
+
+        | Function | Frame |
+        |---|---|
+        | `MQTTWebUI::buildContexts` | 1808 B |
+        | `HomeAssistantWebUI::buildContexts` | 1504 B |
+        | `OTAWebUI::buildContexts` | 1216 B |
+        | `logPromotedRecord` | 1168 B |
+        | `System::getBootDiagnostics` | 1104 B |
+
+        BUG-42 was a 1216 B frame that overflowed the stack on a board.
+
+        ## Validation
+
+        - **Frames reduced:** Given the FullStack `esp8266dev` build with `-fstack-usage`, When its `.su` files are read, Then each of `MQTTWebUI::buildContexts`, `HomeAssistantWebUI::buildContexts`, `OTAWebUI::buildContexts` and `System::getBootDiagnostics` is at or under 1024 B, or is listed as a named exception with its reason.
+        - **Named exception:** Given `logPromotedRecord` at 1168 B, When it stays over 1024 B, Then it is listed as an exception whose reason says it returns before components start.
+        - **Behaviour kept:** Given the reduced functions, When the native tests and the board builds run, Then they pass as before.
+
+        ---
+
+        ## Verification
+
+        - Build `DomoticsCore-System/examples/FullStack` for `esp8266dev` with `PLATFORMIO_BUILD_FLAGS="-fstack-usage"`; sort the `.su` entries from `DomoticsCore-*` sources by size.
+        - The exceptions live where the stack check of #154 reads them (`tools/check_stack_usage.py`, PR #264), so the check stays silent on them.
+        - Likely causes to look at first: large locals (`String`, `char[]`, JSON documents) built on the stack in the `buildContexts` functions.
+
+        ## Scope
+
+        - `DomoticsCore-MQTT`, `DomoticsCore-HomeAssistant`, `DomoticsCore-OTA` WebUI providers (`buildContexts`).
+        - `DomoticsCore-System` (`getBootDiagnostics`).
+        - The exception list of the stack check from #154.
+      comments:
+      - body: |-
+          **workline reviewer**, its spec — 2 findings on the spec; lenses: ambiguous, unverifiable, out-of-scope, contradicted; tokens: 51335 in, 3327 out (6 calls), of 600000 a run (ai-max-tokens).
+
+          No important finding open: the product owner may move it to ready.
+
+          | | | Where | Finding |
+          |---|---|---|---|
+          | warns | ambiguous | `#302:30` | Nit: Named exception location not defined — A named exception is "listed" in the Need and the Validation, and "live where the stack check reads them" in the Verification. The format of the list and the amount of reason text it needs are not given. One builder writes a comment, another a data entry the script reads. Fix: Say the format the check tool reads an exception in. |
+          | warns | ambiguous | `#302:3` | Nit: Frame sizes depend on the compiler — The Need says "every DomoticsCore function" under 1024 B. The Example lists 5 functions from one build on one date. The Validation names only 4 plus a fifth as an exception. Frames vary with the compiler and with the flags, and a new function over the limit would break the Need yet not the Validation. Whether the list is closed is unclear. Fix: Say whether the five named functions are the whole task or the check must pass for all functions. |
+          | warns | finding-judged-no |  | dropped, from the contradicted lens: "getBootDiagnostics frame vs 1024 B buffer" at #302:15 — the judge: the code's 'char buf[1024];' agrees with the spec's '`System::getBootDiagnostics` \| 1104 B', since that buffer explains the frame, and the spec only asks for a reduction not yet built, so nothing contradicts it. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the contradicted lens: "Exception reason for logPromotedRecord is untrue" at #302:22 — the judge: in Core::begin, 'logPromotedRecord(recorder);' at line 70 runs and returns before 'componentRegistry.initializeAll()' at line 97, so it does return before components start; the 'stacked on top of it' comment at line 36 is about begin(), not logPromotedRecord. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the out-of-scope lens: "logPromotedRecord is outside the Scope" at #302:36 — the judge: the Need allows each frame to be under 1024 B 'or named as an exception', and the Validation keeps `logPromotedRecord` over 1024 B as an exception, so the only work it needs is in 'The exception list of the stack check from #154', which the Scope names; the claim that it lives in DomoticsCore-Core/src/Core.cpp is a guess the spec does not support. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the out-of-scope lens: "Check tool is not in the Scope" at #302:37 — the judge: the Scope names 'The exception list of the stack check from #154', which the Verification places in 'tools/check_stack_usage.py', and no part of the Need asks to change the script beyond that list, so 'if it needs a change' only guesses. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+          | warns | finding-judged-no |  | dropped, from the unverifiable lens: "Behaviour kept has no command" at #302:29 — the judge: the Need asks only that every frame be 'under 1024 B, or named as an exception', and the Verification checks exactly that by sorting the `.su` entries by size and by `tools/check_stack_usage.py`, which 'stays silent' only on listed exceptions; so it would fail if the Need were unmet, and the missing native-test command concerns the 'Behaviour kept' validation, not the Need. (independence: model (claude-sonnet-5-5 → claude-opus-5-5)) |
+
+          The reviewer never edits the issue nor moves it: the product owner answers, a person decides.
+
+          <!-- workline:spec-review body=9f3d73fbe839 round=1 open=0 in= -->
+
+          <!-- workline:act {"role":"reviewer","kind":"comment","run":"20261130T113813.876559228-reviewer","day":"2026-11-30","commit":"d915e4fc88ee2bdff5c6690eb1f8ef3ff5e60553","models":["claude-sonnet-5-5","claude-opus-5-5"],"items":[{"kind":"issue","id":"302","state":"open"},{"kind":"comment","id":"7161036565","state":"posted"}]} -->
+
+          <!-- workline:sticky=reviewer/spec -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-11-30T11:40:34Z'
+        id: '7277360174'
+        app: '5138140'
+      - body: |-
+          **The tester** finds that no acceptance test applies to this issue.
+
+          - **Why**: every scenario is about ESP8266 stack frames from an -fstack-usage board build, or about board builds. The project's runner (tools/workline-tests.sh) runs only host-native PlatformIO suites and test_check_versions.py. The stack-check script the exceptions belong to (tools/check_stack_usage.py) does not exist at this base. A test would have to invent its name and its exception list, so I wrote none. The existing native suites guard the 'behaviour kept' scenario, and the developer should keep them green.
+          - **Next**: it goes on to the developer, who builds it with no frozen test; its pull request says no acceptance test applied.
+
+          <!-- workline:tester-proof {"kind":"none","reason":"every scenario is about ESP8266 stack frames from an -fstack-usage board build, or about board builds. The project's runner (tools/workline-tests.sh) runs only host-native PlatformIO suites and test_check_versions.py. The stack-check script the exceptions belong to (tools/check_stack_usage.py) does not exist at this base. A test would have to invent its name and its exception list, so I wrote none. The existing native suites guard the 'behaviour kept' scenario, and the developer should keep them green."} -->
+
+          <!-- workline:act {"role":"tester","kind":"comment","run":"20261201T192741.073794211-tester","day":"2026-12-01","commit":"8b853120b10d8beb68149b9dd40920831f70a088","models":["claude-sonnet-5-5"],"items":[{"kind":"issue","id":"302","state":"open"},{"kind":"comment","id":"7161036565","state":"posted"},{"kind":"comment","id":"7277360174","state":"posted"}]} -->
+
+          <!-- workline:sticky=tester/issue -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-01T19:29:43Z'
+        id: '7322911824'
+        app: '5138140'
+      - body: |-
+          **workline's line** blocks this issue.
+
+          - **Why**: the developer's agent wrote no code on this issue, or its pull request merged part of it or closed, and its claim, workline:developing put on 2026-12-01, passed claim-hours (24) with its body unchanged: its claim let go, the developer not run on the same input again; a person rewrites its body, splits it, or takes it; its state was doing.
+          - **Next**: the product owner reads it again when someone comments, its body changes or an issue it waits on closes, else in 7 days, and sends it back or says why it stays; a person may move it back by its label at any time.
+
+          **workline's line** keeps this record while the issue is blocked, 1 state step before; moved out of Blocked by a person, its count starts again. 845.3k fresh tokens spent on it so far. Edited by the engine, not by hand.
+
+          <!-- workline:line-record {"state":"blocked","body":"9f3d73fbe839","labeled":"2026-12-01T19:29:40Z","hops":1,"reached":"ready","from":"doing","why":"the developer's agent wrote no code on this issue, or its pull request merged part of it or closed, and its claim, workline:developing put on 2026-12-01, passed claim-hours (24) with its body unchanged: its claim let go, the developer not run on the same input again; a person rewrites its body, splits it, or takes it","since":"2026-12-11T18:18:34Z","woke":"2026-12-01T19:30:52Z","held":[145,150,151,170,182,187,190,290],"v":1,"ran":"2026-12-01T19:30:52Z","spent":{"developer":[87329,35567,29927,52500],"documentalist":[95816],"reviewer":[44303,206812,4904,38426,82348,13313,55330,54875],"tester":[43886]},"counted":["aad7cc29","e7464d6e","a401af91","0690fb54","efbc241b","bbc68ecd","563fd4f8","5b1646a5","362ecc9f","2614f3a9","cee9d44a","86c167bb"],"labels":"-"} -->
+
+          <!-- workline:sticky=line/state -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-01T19:29:45Z'
+        id: '7322912989'
+        app: '5138140'
+      - body: |-
+          **The developer** takes this issue: the first ready one nobody took, in the backlog's order. `workline:developing` says so; a person who takes it over assigns themselves; one who gives it back to the line swaps it for `workline:ready`: the label taken off alone leaves the issue in no state, off the line.
+
+          Its code on the project's tests:
+
+          - `tools/workline-tests.sh {report}`: 1417 tests passed, none red.
+          - The whole suite: no file it touches lies in a folder holding tests (the developer's `proof-command`, with `{packages}`, runs the touched folders alone).
+          - Run on a fresh checkout of 8b85312, its code laid on it: not its agent's worktree.
+
+          <!-- workline:developer-act {"act":"pick","at":"8b853120b10d8beb68149b9dd40920831f70a088","issue":302,"proof":{"result":"green","command":"tools/workline-tests.sh {report}","passed":1417,"tree":"fresh","at":"8b853120b10d8beb68149b9dd40920831f70a088","scope":"whole","whole":"no file it touches lies in a folder holding tests"},"turns":42,"tokens":87329,"cached":1858218,"tools":{"Bash":40,"Edit":1},"body":"9f3d73fbe839","no-test":true,"code":["DomoticsCore-Core/src/Core.cpp","DomoticsCore-HomeAssistant/include/DomoticsCore/HomeAssistantWebUI.h","DomoticsCore-MQTT/include/DomoticsCore/MQTTWebUI.h","DomoticsCore-OTA/include/DomoticsCore/OTAWebUI.h","DomoticsCore-System/include/DomoticsCore/System.h"],"beyond":[{"file":"DomoticsCore-Core/src/Core.cpp","why":"comment only: names logPromotedRecord (1168 B) as the stack-check exception with its reason, returns before components start, since the check's exception list (tools/check_stack_usage.py) does not exist at this base"},{"file":"DomoticsCore-HomeAssistant/include/DomoticsCore/HomeAssistantWebUI.h"},{"file":"DomoticsCore-MQTT/include/DomoticsCore/MQTTWebUI.h"},{"file":"DomoticsCore-OTA/include/DomoticsCore/OTAWebUI.h"},{"file":"DomoticsCore-System/include/DomoticsCore/System.h"}]} -->
+
+          <!-- workline:act {"role":"developer","kind":"comment","run":"20261201T193052.592109971-developer","day":"2026-12-01","commit":"8b853120b10d8beb68149b9dd40920831f70a088","models":["claude-opus-5-5"],"items":[{"kind":"issue","id":"302","state":"open"},{"kind":"comment","id":"7161036565","state":"posted"},{"kind":"comment","id":"7277360174","state":"posted"},{"kind":"comment","id":"7322911824","state":"posted"},{"kind":"comment","id":"7322912989","state":"posted"}]} -->
+
+          <!-- workline:sticky=developer/claim -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-01T19:44:09Z'
+        id: '7323328619'
+        app: '5138140'
+      - body: |-
+          @JN0V: the line blocked this issue: the developer's agent wrote no code on this issue, or its pull request merged part of it or closed, and its claim, workline:developing put on 2026-12-01, passed claim-hours (24) with its body unchanged: its claim let go, the developer not run on the same input again; a person rewrites its body, splits it, or takes it; its state was doing.
+
+          Left to do: the product owner reads it again when someone comments, its body changes or an issue it waits on closes, else in 7 days, and sends it back or says why it stays; a person may move it back by its label at any time.
+
+          What the line says of it: [its comment](https://github.com/JN0V/DomoticsCore/issues/302#issuecomment-7322912989).
+
+          <!-- workline:call=blocked-9f3d73fbe839-2026-12-11T18:18:34Z -->
+        author: workline-jn0v[bot]
+        bot: true
+        created: '2026-12-11T18:20:21Z'
+        id: '7630411477'
+        app: '5138140'
+run:
+  role: product-owner
+  event: issue
+  target: issue:302
+provenance:
+  source: https://github.com/JN0V/DomoticsCore/issues/302#issuecomment-7850015135
+  at: '2026-12-18T18:43:10Z'
+  start: '2026-12-18T18:42:27Z'
+  run: 20261218T184227.316432526-product-owner
+output:
+  text: |
+    Labels as the role left them: task, workline:blocked, workline:proposed
+
+    ## Its comment
+
+    **The product owner**, on 2026-12-01:
+
+    - Moved #302 to ready: the reviewer read its spec (round 1): no important finding open
+
+    - **Proposes**: Close it yourself if you agree: what it asks looks done already. tools/check_stack_usage.py says `# Functions allowed over the limit, each with its reason (#302). A key is the` — Commit 39e8ae3 (#333) already did what the issue asks. `MQTTWebUI::buildContexts`, `HomeAssistantWebUI::buildContexts` and `OTAWebUI::buildContexts` now add one field per statement and move each context into the list. Their comments cite #302. `System::getBootDiagnostics` now builds its text on the heap instead of a 1 KB local buffer. `logPromotedRecord` is listed as a named exception in `tools/check_stack_usage.py`. Its reason: it returns before components start. A person should confirm the frames from a fresh `-fstack-usage` board build, then close. The role does not close it (`close-obsolete` is off).
+
+    **Your answer:**
+
+    - close the issue: yes
+    - take `workline:proposed` off: keep it open as it is
+    - comment: tell the role why not
+
+    ## Its comment
+
+    **workline's line** blocks this issue.
+
+    - **Why**: the developer's agent wrote no code on this issue, or its pull request merged part of it or closed, and its claim, workline:developing put on 2026-12-01, passed claim-hours (24) with its body unchanged: its claim let go, the developer not run on the same input again; a person rewrites its body, splits it, or takes it; its state was doing.
+    - **Next**: the product owner reads it again when someone comments, its body changes or an issue it waits on closes, else in 7 days, and sends it back or says why it stays; a person may move it back by its label at any time (last read again on 2026-12-18; the product owner's comment says what it decided).
+
+    **workline's line** keeps this record while the issue is blocked, 1 state step before; moved out of Blocked by a person, its count starts again. 869.7k fresh tokens spent on it so far. Edited by the engine, not by hand.
