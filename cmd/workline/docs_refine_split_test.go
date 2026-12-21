@@ -157,6 +157,8 @@ var refineRewritten = map[string]string{
 	"  ([#1228]()) — is the role's to rewrite: once its code is given,":                                         "  ([#1228]()) — holds no",
 	"  a refine's new Scope replaces it, never dropped as there already":                                        "  other issue back; once its code is given, a refine's new Scope",
 	"  ([#1126]()). So is a": "  replaces it ([#1126]()).",
+	// #3219: the note is said beside a proposal.
+	"  summary (`nothing-proposed`) and on the issue, in the role's comment": "  summary (`nothing-proposed`) and on the issue, in the role's comment,",
 }
 
 // refineSplitPages lists the refine-*.md pages, from the repository's root.
