@@ -134,6 +134,7 @@ func TestInstructionAskOnlyWhatIsOpen(t *testing.T) {
 		"neither the issue — any of its sections, its Scope too —, its comments nor the repository settles",
 		"say where: the section and its words, in `why`, or in a `note` naming the issue when nothing else you propose on it is posted",
 		"keep a scenario its text makes checkable",
+		"a choice a person wrote, in any section",
 	} {
 		if !strings.Contains(rule, want) {
 			t.Errorf("the passage %q does not say %q", passage, want)
@@ -142,6 +143,7 @@ func TestInstructionAskOnlyWhatIsOpen(t *testing.T) {
 	for _, gone := range []string{
 		"Never ask what the issue, its comments or the repository settle",
 		"what the section or their example already holds",
+		"a choice a section states",
 	} {
 		if strings.Contains(text, gone) {
 			t.Errorf("the instruction still says %q", gone)
