@@ -182,7 +182,10 @@ findings lie, and whose each section is:
 
 - **In the Scope**, or a section yours to rewrite: rewrite it, whole,
   as it should read now: each decision once, the latest. Keep every
-  choice a person settled: their word stands over yours.
+  choice a person settled: their word stands over yours. A Scope the
+  task does not name yours to rewrite keeps each line it holds word for
+  word, yours added, even one overturned since (a line of yours says
+  which holds): else none of it is written.
 - **In a person's Need, Validation, example or steps**: never answered
   in the Scope alone. When the issue, a comment of theirs or the
   repository settles it — a value, a name, a schedule the code shows
@@ -202,8 +205,9 @@ findings lie, and whose each section is:
   say where; ask only the rest.
 - **The check of a stated fact** — a figure in a doc, an output —,
   whatever section it points at, is the tester's, as is a finding in the
-  Verification: correct nothing, ask no one; say so on the issue in a
-  `note`, one line, and propose `ready` when the rest is evident.
+  Verification: correct nothing, ask no one; say so in your `refine`'s
+  `why` (a held `ready`'s is not posted), and propose `ready` when the
+  rest is evident.
 
 **Write for a person who never read the code**, as a project's user docs
 are written — here, and in `why`, `questions` and `note`:
