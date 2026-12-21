@@ -1,0 +1,27 @@
+case: product-owner/note-posted-on-a-whole-issue
+about: >
+  The role read two issues holding their Need, Validation and Scope,
+  proposed nothing and wrote a note naming #9. The note is posted on
+  #9, as written, its lines kept: a person reads why it waits. #10,
+  which the note does not name, gets none of it.
+given:
+  repo: backlog
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
+  forge:
+    issues:
+      - {id: 9, title: "Sales counted once", author: ann, insider: true, labels: [workline:to-refine], body: "## Need\n\nThe monthly report counts a sale once.\n\n## Validation\n\n- **A known day:** Given a day of three sales, When Ann opens it, Then she counts three.\n\n---\n\n## Verification\n\nA test counts a known day.\n\n## Scope\n\n`src/export/csv.go`: the writer.", comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+      - {id: 10, title: "Sales counted twice", author: ann, insider: true, labels: [workline:to-refine], body: "## Need\n\nThe monthly report counts a sale once.\n\n## Validation\n\n- **A known day:** Given a day of three sales, When Ann opens it, Then she counts three.\n\n---\n\n## Verification\n\nA test counts a known day.\n\n## Scope\n\n`src/export/csv.go`: the writer.", comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+run: {role: product-owner, event: schedule, ai: fake:po-notes-a-whole-issue}
+expect:
+  status: pass
+  run-files:
+    in/issues-read: {contains: ["9", "10"]}
+  forge:
+    issues:
+      - id: 9
+        comment-contains: ["#9 is more than one developer run's work. Two parts:\n\n  - the export writes every row;\n  - the report counts them.\n- **Next**: it waits on its reporter"]
+      - id: 10
+        comment-lacks: "more than one developer run's work"

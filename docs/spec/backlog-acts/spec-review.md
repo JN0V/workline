@@ -86,7 +86,8 @@ reads refined issues and keeps what it found in one comment on each, `<!-- workl
   [routing](../routing.md#once-a-state-the-record)).
 - **Released**: once the record holds the body as it is, nothing open,
   not stopped — or its findings all in the Verification —, and the Need, Validation and Scope pass, `pre` proposes `ready` itself
-  (`own`), with no agent, under `acts.ready`'s mode and cap.
+  (`own`), with no agent, under `acts.ready`'s mode and cap. Never
+  on an issue the agent reads in the same run: its answer decides.
   Never on an issue the product owner left open itself
   ([#1395](https://github.com/JN0V/workline/issues/1395);
   `acts.LeftOpen`, said `ready-left-open`): its question to a person

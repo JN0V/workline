@@ -169,6 +169,10 @@ func Pre(runDir, repo string) int {
 	cfg.SpecReview = line.Follows(role, record.SpecReviewer)
 	cfg.Tester = line.Runs("tester")
 	var fallback []intent.Intention
+	// The engine's ready on the reviewer's clean read, by issue: planned
+	// only for an issue the agent does not read in this run, whose answer
+	// decides otherwise.
+	cleanRead := map[int]intent.Intention{}
 	var findings []verdict.Finding
 	// Where the project keeps each axis, when its settings ask (ADR-0040):
 	// read there for the whole run, and said once. A family the setting
@@ -394,13 +398,14 @@ func Pre(runDir, repo string) int {
 			// unanswered, or moved back to refine on this body.
 			// The reviewer read its spec as it is and found no important
 			// finding open: the hold lifts, and the engine moves it to
-			// ready, with no agent (#128).
+			// ready, with no agent (#128); one the agent reads in this run
+			// is its answer's to ready.
 			if why := acts.LeftOpen(st, notes, is, role); why != "" {
 				findings = append(findings, verdict.Finding{Rule: "ready-left-open", Level: "info", Where: fmt.Sprintf("#%d", is.ID),
 					Message: "not moved to ready on the reviewer's clean read: " + why})
 			} else {
-				fallback = append(fallback, intent.Intention{Kind: "ready", Value: map[string]any{
-					"issue": is.ID, "why": fmt.Sprintf("the reviewer read its spec (round %d): no important finding open", r.Round), "own": true}})
+				cleanRead[is.ID] = intent.Intention{Kind: "ready", Value: map[string]any{
+					"issue": is.ID, "why": fmt.Sprintf("the reviewer read its spec (round %d): no important finding open", r.Round), "own": true}}
 			}
 		}
 		switch {
@@ -1118,6 +1123,11 @@ func Pre(runDir, repo string) int {
 	wasRead := t.wasRead
 	if wasRead == nil {
 		wasRead = map[int]bool{}
+	}
+	for _, id := range slices.Sorted(maps.Keys(cleanRead)) {
+		if !wasRead[id] {
+			fallback = append(fallback, cleanRead[id])
+		}
 	}
 	// An answer not read this run waits for the next: no 👀, no reply.
 	for id := range answers {
