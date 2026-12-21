@@ -1,5 +1,33 @@
 # Changelog
 
+## [1.0.0-rc.3](https://github.com/JN0V/workline/compare/v1.0.0-rc.2...v1.0.0-rc.3) (2026-12-21)
+
+
+### Features
+
+* **merge:** list the kinds that merge with no yes ([#3163](https://github.com/JN0V/workline/issues/3163)) ([e7174d5](https://github.com/JN0V/workline/commit/e7174d5bec1d57dfde7d883b9c994822d1be4d64))
+* **round:** plan waits and recorded answers at prepare ([#3194](https://github.com/JN0V/workline/issues/3194)) ([8f3306c](https://github.com/JN0V/workline/commit/8f3306c09b6747906759fa90131180f13519b90c))
+* **tester:** second reader asks an assertion per clause ([#3171](https://github.com/JN0V/workline/issues/3171)) ([745d5eb](https://github.com/JN0V/workline/commit/745d5ebd85ac28a63c671a650e9c2f39f2ae0111))
+* **tester:** show why a test is red, whatever the tool ([#3173](https://github.com/JN0V/workline/issues/3173)) ([c7c8d6b](https://github.com/JN0V/workline/commit/c7c8d6b706470abc20b510d70adef43201046532))
+
+
+### Bug Fixes
+
+* **developer:** give the base's run its own proof-seconds ([#3189](https://github.com/JN0V/workline/issues/3189)) ([50e1175](https://github.com/JN0V/workline/commit/50e1175c4bba04ec543dec1fde8a77960f5c4393))
+* **evaluation:** the judge's record says its cuts ([#3170](https://github.com/JN0V/workline/issues/3170)) ([66c2878](https://github.com/JN0V/workline/commit/66c28784c2e20211480447400b7043934ea33bd6))
+* **forge:** date an issue's labels on the local forge ([#3190](https://github.com/JN0V/workline/issues/3190)) ([c0ea290](https://github.com/JN0V/workline/commit/c0ea2905a4d28d75647f7882486ac4fe79ced495))
+* **gates:** GitLab's apply job shows the gates' summary ([#3180](https://github.com/JN0V/workline/issues/3180)) ([7f6edd7](https://github.com/JN0V/workline/commit/7f6edd785702350f51781b25e22dcd70297424ef))
+* **product-owner:** say the drafts' weigh is the only one ([#3191](https://github.com/JN0V/workline/issues/3191)) ([f1b5f28](https://github.com/JN0V/workline/commit/f1b5f2857c3e4ff3ec16eb6856d145d26ff1345b))
+* **round:** keep a copy's config lines as written ([#3195](https://github.com/JN0V/workline/issues/3195)) ([1736cea](https://github.com/JN0V/workline/commit/1736cea9ae5f7cd8029084178cc99e34e944d040))
+* **simulator:** the fake product owner asks no repeat ([#3193](https://github.com/JN0V/workline/issues/3193)) ([cbec3ee](https://github.com/JN0V/workline/commit/cbec3ee1aa8ed84218200326f394bb7e26df33ba))
+* **states:** a person's Draft is said on the issue ([#3192](https://github.com/JN0V/workline/issues/3192)) ([94c2dec](https://github.com/JN0V/workline/commit/94c2dec077a6fe30d63984b985cdc6bef2e001ad))
+* **tester:** lint tests green on the base beside red ones ([#3179](https://github.com/JN0V/workline/issues/3179)) ([d793ee6](https://github.com/JN0V/workline/commit/d793ee6a78c3ab4916c261d9125fc13f6ecefdae))
+
+
+### Documentation
+
+* **adr:** record the Round L that makes 1.0.0-rc.3 ([a61ee36](https://github.com/JN0V/workline/commit/a61ee36b6b6de7e9f3de5764f464c2a4ecbcb75a))
+
 ## [1.0.0-rc.2](https://github.com/JN0V/workline/compare/v1.0.0-rc.1...v1.0.0-rc.2) (2026-12-19)
 
 
