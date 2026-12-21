@@ -1,0 +1,22 @@
+case: product-owner/note-said-beside-a-proposal
+about: >
+  A note the agent wrote on an issue it also proposes something on is
+  said on the issue beside the proposal, never hidden by it: here a kind
+  proposed at autonomy cautious, and a note advising a split.
+given:
+  repo: backlog
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: cautious}
+  forge:
+    issues:
+      - {id: 7, title: "Export to JSON and XML", body: "Add a JSON export and an XML export.", author: ann, insider: true, labels: [], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+run: {role: product-owner, event: schedule, ai: fake:po-notes-beside-a-kind}
+expect:
+  status: pass
+  forge:
+    issues:
+      - id: 7
+        labels: [workline:proposed]
+        comment-contains: ["**Proposes**:", "**The product owner** read this issue and did not refine it.", "its note: #7 is two pieces of work: split it in two, the JSON export and the XML export."]

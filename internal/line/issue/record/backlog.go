@@ -315,6 +315,9 @@ func (s State) Say() string {
 				fmt.Sprintf("@%s wrote on it, and its proposal was revised %d times already, as often as allowed", s.Left, s.Revisions),
 				fmt.Sprintf("a person answers @%s, edits the issue or gives the answer above; the product owner proposes nothing more here until then", s.Left))))
 		}
+	}
+	// The agent's note is said beside a proposal, never hidden by it.
+	switch {
 	case strings.HasPrefix(s.Silent, NoTestSilent):
 		lines = append(lines, strings.TrimSpace(Said("The product owner", "leaves this issue in refine, for a person", s.Silent,
 			"a person of the project names its proof in a comment, `proof: <kind> — why`, or edits its "+worktext.Name(worktext.Validation)+

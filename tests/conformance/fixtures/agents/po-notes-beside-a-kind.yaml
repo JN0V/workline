@@ -1,0 +1,4 @@
+# A product owner that proposes a kind on #7 and, in the same answer,
+# writes a note on it.
+- kind: {issue: 7, kind: feature, why: "two new exports nobody has seen yet."}
+- note: "#7 is two pieces of work: split it in two, the JSON export and the XML export."

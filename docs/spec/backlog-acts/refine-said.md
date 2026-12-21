@@ -2,7 +2,7 @@
 type: reference
 sources: [internal/line/issue/record/plain.go, roles/product-owner/code/acts/write.go, internal/line/issue/record/backlog.go, roles/product-owner/code/productowner.go#Pre]
 status: draft
-checked: 2264e21a
+checked: 4faeb9cf3
 verified: agent:claude-code
 ---
 # What a refine says
@@ -60,7 +60,8 @@ Part of [Refining to ready](refine.md): whose the text on top is, what is not sa
 - **An issue read and left with nothing that refines it** — no draft,
   no question, no sources nor closing; a kind, an order, a link or a
   title alone count for nothing — though it lacks a section is said in the
-  summary (`nothing-proposed`) and on the issue, in the role's comment
+  summary (`nothing-proposed`) and on the issue, in the role's comment,
+  beside what it proposes there
   ([ADR-0059](../../adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md), decision 1):
   the sections it lacks, each act of the agent's dropped on it with why,
   and the agent's note on it (`silent` in its state), kept until the

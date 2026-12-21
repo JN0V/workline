@@ -6,6 +6,11 @@
 
 Set aside by a person: nothing more is proposed here until the issue changes.
 
+**The product owner** read this issue and did not refine it.
+
+- **Why**: nothing to say.
+- **Next**: it waits on its reporter: edit it, or answer in a comment, and the product owner reads it again.
+
 <!-- What workline knows of this issue, edited by the engine, not by hand.
 ```yaml
 sources: [docs/a.md, internal/b.go]
