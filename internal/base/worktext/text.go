@@ -8,9 +8,9 @@ import (
 	"strings"
 )
 
-// Sections returns the text under each "## " or "### " heading — an
-// issue form writes its fields as the latter —, up to where it ends (End),
-// its sub-sections in it. A field left empty in a form
+// Sections returns the text under each "## " or "### " heading (an issue
+// form writes its fields as the latter) up to where the section ends
+// (End), its sub-sections in it. A field left empty in a form
 // ("_No response_") is empty. A heading written twice holds the text under
 // both, the first one's first. A thematic break ending a section — the
 // line between the person's part of an issue and the builder's — is not
