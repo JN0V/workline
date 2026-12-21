@@ -615,14 +615,15 @@ func (p *Plan) summary(role string) {
 		}
 	}
 	for _, id := range slices.Sorted(maps.Keys(named)) {
-		if !settled[id] && len(named[id]) > 0 && !noted(id, p.config.Notes, len(p.read)) {
+		if !settled[id] && len(named[id]) > 0 && noteOn(id, p.config.Notes, len(p.read)) == "" {
 			p.Findings = append(p.Findings, verdict.Finding{Rule: verdict.NeedsCode, Level: "info", Where: fmt.Sprintf("#%d", id),
 				Message: strings.Join(named[id], ", ")})
 		}
 	}
 	// An issue read that lacks a section and got nothing at all — no
 	// draft, no question, no act dropped with its reason —: said, never
-	// left in silence.
+	// left in silence. So is the agent's note on an issue read and left,
+	// whatever its sections.
 	acted, moved, refined := map[int]bool{}, map[int]bool{}, map[int]bool{}
 	for _, d := range p.Decisions {
 		if d.Mode == record.Off && d.Act.Do == "sources" {
@@ -666,13 +667,16 @@ func (p *Plan) summary(role string) {
 				Message: "a person's comment brought it back and nothing was proposed on it (the agent's note says why): it stays set aside until it changes or someone comments"})
 			continue
 		}
-		if lacks := record.MissingSections(is, p.ledger.States[id]); len(lacks) > 0 {
+		lacks, note := record.MissingSections(is, p.ledger.States[id]), noteOn(id, p.config.Notes, len(p.read))
+		if len(lacks) > 0 {
 			p.Findings = append(p.Findings, verdict.Finding{Rule: "nothing-proposed", Level: "info", Where: fmt.Sprintf("#%d", id),
 				Message: fmt.Sprintf("read, and the run wrote no draft nor question; its body holds no text under a heading named %s: read again once it changes or a person comments", strings.Join(lacks, ", "))})
+		}
+		if len(lacks) > 0 || note != "" {
 			if p.Silent == nil {
 				p.Silent = map[int]string{}
 			}
-			p.Silent[id] = silentWhy(id, lacks, p.drops[id], p.config.Notes, len(p.read))
+			p.Silent[id] = silentWhy(lacks, p.drops[id], note)
 		}
 	}
 	// An issue read in full that no kind tells, and the answer gave it
@@ -710,36 +714,38 @@ func (p *Plan) summary(role string) {
 const silentMax = 6000
 
 // silentWhy is what a read that left an issue with nothing observed: the
-// headings its body holds no text under, and the agent's note on it — one naming the issue, or any when
-// the run read it alone —, its whitespace folded, clipped.
-func silentWhy(id int, lacks, drops, notes []string, read int) string {
-	why := fmt.Sprintf("its body holds no text under a heading named %s, and the run wrote no draft nor question for it", record.And(lacks))
+// headings its body holds no text under, the acts dropped, and the
+// agent's note on it.
+func silentWhy(lacks, drops []string, note string) string {
+	why := "the run wrote no draft nor question for it"
+	if len(lacks) > 0 {
+		why = fmt.Sprintf("its body holds no text under a heading named %s, and %s", record.And(lacks), why)
+	}
 	if len(drops) > 0 {
 		why += "; " + strings.Join(drops, "; ")
 	}
-	names := regexp.MustCompile(fmt.Sprintf(`#%d\b`, id))
-	var said []string
-	for _, n := range notes {
-		if n = strings.Join(strings.Fields(n), " "); n != "" && (read == 1 || names.MatchString(n)) {
-			said = append(said, n)
-		}
-	}
-	if note := strings.Join(said, " "); note != "" {
-		if r := []rune(note); len(r) > silentMax {
-			note = string(r[:silentMax]) + "…"
-		}
+	if note != "" {
 		why += "; its note: " + note
 	}
 	return why
 }
 
-// noted says whether one of the agent's notes is about an issue: it
-// names it, or the run read that issue alone.
-func noted(id int, notes []string, read int) bool {
+// noteOn is the agent's note on an issue, as written: the notes naming
+// it, or all of them when the run read that issue alone; cut only past
+// silentMax.
+func noteOn(id int, notes []string, read int) string {
 	names := regexp.MustCompile(fmt.Sprintf(`#%d\b`, id))
-	return slices.ContainsFunc(notes, func(n string) bool {
-		return strings.TrimSpace(n) != "" && (read == 1 || names.MatchString(n))
-	})
+	var said []string
+	for _, n := range notes {
+		if n = strings.TrimSpace(n); n != "" && (read == 1 || names.MatchString(n)) {
+			said = append(said, n)
+		}
+	}
+	note := strings.Join(said, "\n\n")
+	if r := []rune(note); len(r) > silentMax {
+		note = string(r[:silentMax]) + "…"
+	}
+	return note
 }
 
 // aside says whether an issue was set aside by a person — workline:proposed
