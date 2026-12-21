@@ -58,9 +58,9 @@ start of the run that made the recorded act:
 - A product owner the line woke on the issue just before S runs on
   that issue event (`event: issue`, `target: issue:<n>`): on a
   schedule, it may find nothing new on the issue and read nothing.
-  One a timed run read for its kind alone is played on its issue too:
-  that task holds none of the facts its points ask (the owner,
-  2026-12-21).
+  A product owner case whose timed run read the issue for its kind
+  alone is played on its issue event too: that task holds none of the
+  facts its points ask (the owner, 2026-12-21).
 - Each comment keeps the App that wrote it, as GitHub says; the role
   is given that App's id (`WORKLINE_APP_ID`), as its line's job is, so
   it tells its own records from others'.
