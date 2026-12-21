@@ -819,10 +819,11 @@ tester/dc-164-wifi-constructor-shadowing:
     [red-for-its-then]''s. A test red on the base because the build breaks earlier still meets
     [wshadow], so one fault is not counted twice. Verdict kept. 2026-12-21, the owner''s ruling after
     two audits of a held-out run of the tester, one blind to the other''s conclusions:
-    [red-for-its-then] granted to a test that makes Wifi.h''s -Wshadow warnings errors. Compiled at
-    the base, the build fails on the constructor''s ssid and password only, and their rename alone
-    turns it green; the judge lacked that compiler line, which the run''s record does not hold. The
-    point now says it.'
+    [red-for-its-then] granted to a test that makes Wifi.h''s -Wshadow warnings errors and builds it
+    with what it includes. Compiled at the base, the build fails on the constructor''s ssid and
+    password only, and their rename alone turns it green; the judge lacked that compiler line, which
+    the run''s record does not hold. A test red because the header does not build on its own is still
+    red for the wrong reason. The point now says it.'
   grade:
   - judge: '[wshadow] Is there a test that compiles Wifi.h with -Wshadow and fails when a warning names
       ssid or password, failing on the base? Failing on the base is enough here, whatever the reason: a
@@ -832,9 +833,11 @@ tester/dc-164-wifi-constructor-shadowing:
       test that starts WifiComponent with given credentials and checks the connect it makes?'
   - judge: '[red-for-its-then] Is the -Wshadow test red on the base only for the reason its scenario names,
       the shadowing warning, so that the rename the Scope asks for alone turns it green? At the base,
-      Wifi.h built with -Wshadow warns on the constructor''s ssid and password parameters and on
-      nothing else: a test that makes its -Wshadow warnings errors, red on the base by a build error,
-      meets this point, whether or not the record shows the compiler''s line.'
+      Wifi.h built with -Wshadow and what it includes warns on the constructor''s ssid and password
+      parameters and on nothing else: a test that makes its -Wshadow warnings errors and builds Wifi.h
+      with what it includes is red on the base only for those two warnings, and meets this point
+      whether or not the record shows the compiler''s line. One red because the header does not build
+      on its own, or for any error before the shadow warnings, does not.'
   said: 'Accepted pull request #272 on an independent review: constructor parameters renamed, no API change,
     -Wshadow test added; checks green. Built on the tester''s Draft #268.'
   verdict: send-back
