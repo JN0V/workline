@@ -35,9 +35,12 @@ On an issue waiting on you, it is "revise":
 
 ## 5. The reporter
 
-- **Never asked what the code answers**: the role's own judgement, its
-  prompt says so. An ask beside the code the same run names (`sources`)
-  is asked; that code is read at the next run all the same.
+- **Never asked what is settled**: what the issue, any of its
+  sections, its comments or the code answer, whoever raised the
+  question — another role too; the agent says where it is settled
+  instead. The role's own judgement, its prompt says so. An ask beside
+  the code the same run names (`sources`) is asked; that code is read
+  at the next run all the same.
 - **Asked again** only after they answered, `acts.ask.rounds` times at
   most: the agent asks only what the conversation still lacks; whether a
   question repeats one asked before is its judgement, the engine posts
