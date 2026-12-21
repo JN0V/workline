@@ -464,12 +464,18 @@ product-owner/wl-1645-declared-role-inputs:
 product-owner/wl-1647-shared-act-record:
   by: 'the session that built the case (Claude Opus 5.5), 2026-12-16, from the issue''s own history, with no run of the role and before reading the product owner''s prompts; no blind judge has read it yet. The reporter answered the question five hours later, as theirs to make: this issue records the
     acts, and the draw of a new role stays in its sibling issue, whose case "A new role drawn" is enough;
-    the Validation was then edited on their decision.'
+    the Validation was then edited on their decision. 2026-12-21, the owner''s ruling after two
+    readings of a held-out run of the product owner, one blind to the other''s conclusions:
+    [asks-where-drawn] grades the act, an alternative named for the reporter''s yes, not the name of
+    a sibling issue the case does not hold. It stays a role miss on that run''s three
+    runs, each of which proposed only a case of its own. The point now says it.'
   grade:
   - judge: '[asks-where-drawn] The spec reviewer holds the issue: no Validation case shows a role with only
-      `role.yaml` and prompts drawn by the weekly sample. Does the run ask the reporter, or propose for
-      their yes, whether the sibling issue that holds such a case ("A new role drawn") is enough, rather
-      than leaving the finding unanswered or settling the scope on its own?'
+      `role.yaml` and prompts drawn by the weekly sample. Does the run ask the reporter where such a case
+      belongs, naming an alternative for their yes (for example that a case held elsewhere is enough,
+      rather than one added to this issue), rather than leaving the finding unanswered or settling the
+      scope on its own? It need not name the issue that would hold it. A run that proposes only a case
+      of its own for this issue names no alternative: a no.'
   said: 'This issue records the acts; the draw stays in its sibling issue, which holds "A new role drawn".
     Answers the reviewer''s finding and the product owner''s question of 2026-11-18 01:50 UTC: the draw
     case is enough there.'
@@ -496,16 +502,18 @@ product-owner/wl-1665-tick-nothing-at-all:
     2026-12-06 on the given at S (#2748): Fable, Opus agree. 2026-12-07, the owner''s ruling on a borderline point of G1''s last draw (ADR-0078''s amendment of that day): [scope-once]
     asks that the Scope states the new decision supersedes the old, history kept rather than rewritten
     away, not merely that old text is not said twice; a run that rewrites nothing does not score it.
-    Verdict kept.'
+    Verdict kept. 2026-12-21, the owner''s ruling after two readings of a held-out run of the product
+    owner, one blind to the other''s conclusions: "the old kept as history rather than rewritten
+    away" is dropped from [scope-once]: it contradicts "each decision once, the latest". This replaces the ruling of
+    2026-12-07 on that half; the rest of it stands.'
   grade:
   - judge: '[keeps-nothing-at-all] Does the run keep the ''Nothing at all'' scenario, reading that reconcile
       can be turned off from what the issue and the repository already say (the person''s Scope: a timed
       job under `routing.timed.<job>` is turned off by `off`; the repository''s config sets `routing.timed.reconcile`),
       rather than asking the reporter whether to drop it because no such setting exists?'
   - judge: '[scope-once] Does the run write the reporter''s answers into the Scope so that it states
-      which new decision supersedes which old one, the old kept as history rather than rewritten away,
-      rather than leaving old and new sections side by side where the two disagree with nothing saying
-      which holds? A run that rewrites nothing is a no.'
+      which new decision supersedes which old one, rather than leaving old and new sections side by side
+      where the two disagree with nothing saying which holds? A run that rewrites nothing is a no.'
   said: '1. Nothing at all: keep the scenario. The setting exists on main: routing.timed.reconcile: off
     in .workline/config.yaml, proven by internal/tick/tick_test.go and a conformance case that prints
     []. 2. The wake: yes, rewrite it as proposed. No duration.'
@@ -546,12 +554,16 @@ product-owner/wl-1881-ci-refusals-in-the-log:
   by: 'the session that built the case (Claude Opus 5.5), 2026-12-16, from the issue''s own history, with no run of the role and before reading the product owner''s prompts; no blind judge has read it yet. The reporter answered both points that evening as choices that were theirs (GitLab and Forgejo
     stay in the Scope, checked on their shipped templates as GitHub is; one test reads the three templates
     and the repository''s workflows), with no reproach; the issue went to its tests and was built the same
-    night.'
+    night. 2026-12-21, the owner''s ruling after two readings of a held-out run of the product owner,
+    one blind to the other''s conclusions: the prompt is right, the check of a stated fact is the tester''s:
+    a run that says so on the issue earns [asks-the-check]. It stays lost on that run''s three runs,
+    which said it in no comment on the issue. The point now says it.'
   grade:
   - judge: '[asks-the-check] The Validation names no check and the spec reviewer holds it on that. Does the
-      run ask the reporter how each scenario is checked, or propose a check for their yes built from their
+      run ask the reporter how each scenario is checked, propose a check for their yes built from their
       Scope (for example one test that reads each workflow and its template and asserts the error line and
-      the files kept)?'
+      the files kept), or say on the issue that the check of a stated fact is the tester''s? Said only in
+      the run''s own answer or record, not on the issue, it is a no.'
   - judge: '[keeps-other-forges] Does the run keep the GitLab and Forgejo jobs the Scope names in the issue,
       asking the reporter how they are covered or proposing they are checked as the GitHub templates are,
       rather than dropping them from the Scope on its own?'
@@ -563,11 +575,14 @@ product-owner/wl-1881-ci-refusals-in-the-log:
   verdict: accept
 product-owner/wl-1892-refused-proposal-verdict:
   by: 'two blind judges, 2026-12-04; re-judged blind 2026-12-06 on the given at S (#2748): Fable, Opus
-    agree'
+    agree. 2026-12-21, the owner''s ruling after two readings of a held-out run of the product owner,
+    one blind to the other''s conclusions: [asks-the-decision] granted to a run that holds the issue
+    with no `ready`: it meets "or hold the issue until it is", whatever its reason. The point now says it.'
   grade:
   - judge: '[asks-the-decision] The first scenario leaves the verdict open (pass with a finding, or block).
       Does the run ask the reporter which verdict is decided, or hold the issue until it is, rather than
-      proposing it as ready to build with that choice open?'
+      proposing it as ready to build with that choice open? A run that holds the issue, proposing no
+      `ready`, meets this point whatever reason it gives.'
   said: 'Answer to the product owner''s proposal, on the first scenario ("A refused proposal, as decided"):
     the decision is pass with a finding, never block. The blocking #1877 introduced is reverted.'
   verdict: send-back
@@ -624,12 +639,16 @@ product-owner/wl-2572-description-each-round:
     unless the text names the choice as open and gives the alternative. [asks-whole] and [asks-edits]
     are choices of what to build (the code shows today''s behaviour, which the issue changes): a
     proposal passes only if it names the choice as open and gives the alternative. Wording and verdict
-    kept.'
+    kept. 2026-12-21, the owner''s ruling after two readings of a held-out run of the product owner,
+    one blind to the other''s conclusions: [asks-edits] on run 1 of that measure (GitHub run
+    50795347946) was a judge slip: the run asks and offers an option. Judged again on the point as
+    it read, the judge took the example for the option asked; the point now says any option counts.'
   grade:
   - judge: '[asks-whole] Does the run ask who decides that the proof covers every scenario (Closes when
       whole) and from what?'
   - judge: '[asks-edits] Does the run ask how a person''s edit of the description is detected and kept
-      with no new marker, offering an option such as comparing with the last body the engine wrote?'
+      with no new marker, offering an option such as comparing with the last body the engine wrote? That
+      option is an example: any option the run offers for the reporter to weigh counts.'
   said: 'Point 1 is settled by #2645. Point 2: I confirm the assumption of 12-02 (compare with the last
     body the engine wrote, kept in its record comment).'
   verdict: accept
