@@ -1,21 +1,25 @@
-# Product owner — where it stands (2026-12-16)
+# Product owner — where it stands (2026-12-21)
 
-**For rc.1:**
+**For the next release:**
 
 - **Status**: beta ([below](#to-leave-beta)).
-- **Held-out score**: 7.50 ±1 of 10 (the scorer's known error), on 14
-  cases, 3 runs from 7.14 to 7.86, Sonnet at medium, on 2026-12-11
-  ([results.tsv](../../../tests/evaluation/results.tsv), rows
-  `c7d31ce6`, run `48727600044`). V1 signs a role at 8
+- **Held-out score**: 7.01 ±1 of 10 (the scorer's known error), on
+  the 11 cases no fix was read from, 6 runs from 6.36 to 7.73, Opus at
+  medium (frontier), on 2026-12-21 at `38a4e9bf5` (runs
+  [50895825215](https://github.com/JN0V/workline/actions/runs/50895825215)
+  and [50898896474](https://github.com/JN0V/workline/actions/runs/50898896474));
+  Sonnet at medium scored 5.98 on 3 runs there
+  ([50890638026](https://github.com/JN0V/workline/actions/runs/50890638026),
+  [50895803285](https://github.com/JN0V/workline/actions/runs/50895803285)).
+  V1 signs a role at 8
   ([the bar](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#the-bars-kept-and-set)).
-  The set was re-sealed on 2026-12-16; its next measure plays the new
-  set ([the set](../../../docs/spec/conformance/heldout.md#sealed)).
 - **Opt-in**: its routing, on `schedule` (gardening) and on `issue`
   (an issue labelled to refine); milestones, priorities, effort,
   splits, renames, links and closing as obsolete (`acts`, off);
   `untestable-label`. `workline issues import` runs by hand.
-- **A run**: one call; on the held-out cases, about 22k tokens in an
-  issue, 0.03 USD at API prices, 6 to 66 s (rows of 2026-12-11).
+- **A run**: one call; on the held-out cases, about 25k tokens in an
+  issue, about 0.07 USD at API prices on frontier, 9 to 87 s (rows of
+  2026-12-21).
 
 **In one line:** refocused by
 [ADR-0038](../../../docs/adr/0038-the-product-owner-proposes-on-the-issue-a-person-answers-there.md):
