@@ -70,8 +70,7 @@ engine checks before it does anything.
   whole when no line is left ([writing](writing.md)); its first files,
   up to a fixed bound for now, kept as the code later runs read, the
   others named on the issue, never read for it again; never `ready` on
-  an issue developing
-  ([#1504](https://github.com/JN0V/workline/issues/1504)); an
+  an issue developing; an
   outsider's issue proposed; a closing as not planned only proposed,
   a person's label deciding it.
 - An issue read and left with nothing that refines it — a kind or an
@@ -80,19 +79,16 @@ engine checks before it does anything.
   when it is read again. A complete issue gets that comment when the
   agent's note names it, or the run read it alone: the note as written.
 - In refine, the line wakes the product owner on it again only when it
-  named code its last read did not get
-  ([ADR-0059, amended](../../../docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md#amendment-2026-11-03-a-read-again-is-given-new-code-or-none-is-made)).
+  named code its last read did not get.
   On the same text and code it is never blocked for it: it waits on its
-  reporter, the product owner's note the reason
-  ([ADR-0078](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only)).
+  reporter, the product owner's note the reason.
   An edit or a comment wakes it.
 - Its sources named from the repository's folders, or only code the
   run did not give, need no line quoted: the issue is read again with
   that code.
 - A Scope written with no code given for the issue is left out, its
   paths kept as the code to read: it is written from that code at the
-  next run, never guessed
-  ([#970](https://github.com/JN0V/workline/issues/970)). Beside sources
+  next run, never guessed. Beside sources
   whose code it was given, it is written at once.
 - Then it does it, proposes it on its issue, or drops it, by the kind's
   mode and cap, and by the issue: one set aside gets nothing; one where a
