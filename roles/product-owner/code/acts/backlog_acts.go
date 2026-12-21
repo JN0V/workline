@@ -108,20 +108,18 @@ type Plan struct {
 	judged        map[int]Judged // the second judge's answers on the issues announced obsolete
 	settings      map[string]record.Setting
 	config        record.Config
-	bodies        []string         // their bodies, to find an import again
-	seen          map[string]bool  // the imports this run decided
-	read          []int            // the issues this run read
-	scopeLost     map[int]bool     // the issues whose Scope rewrite was dropped whole, no line valid (#1355)
-	widenDropped  map[int][]string // the blocked issues whose Scope widening, for the developer's ask, was dropped: the files asked
-	narrowDropped map[int]bool     // the blocked issues asked on their size whose Scope narrowing was dropped: an unblock beside it would cross the same
-	ledger        *Ledger          // what the role holds, read from the issues
-	ticked        map[string]bool  // the proposals a person accepted this run decided, done or dropped: settled
-	added         map[int][]int    // the blockers this run's depend acts add, for the next act's cycle check
-	revisited     map[int]string   // the blocked issues this run decided on: unblock or blocked, one a run
-	labels        []string         // the project's labels, read once, at the first kind act
-	askedNow      map[int]int      // the issues this run asks a question on, each its round: an assumption at once follows it (ADR-0060)
-	assumedNow    map[int]bool     // the issues this run takes an assumption on: their drafts may follow it
-	hearsay       bool             // the last quote found was only in an outsider's comment
+	bodies        []string        // their bodies, to find an import again
+	seen          map[string]bool // the imports this run decided
+	read          []int           // the issues this run read
+	narrowDropped map[int]bool    // the blocked issues asked on their size whose Scope narrowing was dropped: an unblock beside it would cross the same
+	ledger        *Ledger         // what the role holds, read from the issues
+	ticked        map[string]bool // the proposals a person accepted this run decided, done or dropped: settled
+	added         map[int][]int   // the blockers this run's depend acts add, for the next act's cycle check
+	revisited     map[int]string  // the blocked issues this run decided on: unblock or blocked, one a run
+	labels        []string        // the project's labels, read once, at the first kind act
+	askedNow      map[int]int     // the issues this run asks a question on, each its round: an assumption at once follows it (ADR-0060)
+	assumedNow    map[int]bool    // the issues this run takes an assumption on: their drafts may follow it
+	hearsay       bool            // the last quote found was only in an outsider's comment
 	// changedFor are the issues read again for a change to what they were
 	// built on: every act on them proposed (ADR-0032).
 	changedFor map[int]Change

@@ -219,7 +219,7 @@ var groups = []group{
 	{[]string{"urgent-set"}, "set to " + scale.Priority.Name(1) + ", to check", "to set to " + scale.Priority.Name(1) + ", to check", false},
 	{[]string{"proposed"}, "proposed, waiting on a person", "to propose, once applied", true},
 	{[]string{"left-to-a-person", "asks-spent", "spec-rounds-spent"}, "left to a person, its rounds spent", "left to a person, its rounds spent", true},
-	{[]string{"nothing-proposed", "scope-without-files", "sources-unknown"}, "read, left incomplete: yours to complete, or to leave", "read, left incomplete: yours to complete, or to leave", false},
+	{[]string{"nothing-proposed", "sources-unknown"}, "read, left incomplete: yours to complete, or to leave", "read, left incomplete: yours to complete, or to leave", false},
 	{[]string{"set-aside"}, "set aside by a person", "set aside by a person", false},
 	{[]string{"next-ready"}, "next to build", "next to build", false},
 	{[]string{"stuck"}, "stuck", "stuck", false},

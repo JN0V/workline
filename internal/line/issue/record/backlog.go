@@ -128,9 +128,10 @@ type State struct {
 	// reads (the state is read strictly), and read only so that an older
 	// held ask is not told as a held ready. Cleared when written.
 	AnswerAsked string `yaml:"answer-asked,omitempty"`
-	// Dropped is the digest of the body whose Scope rewrite the engine
-	// dropped whole, no line of it valid (#1355): the line wakes the role
-	// again on it, once.
+	// Dropped was the digest of the body whose Scope rewrite the engine
+	// dropped whole (#1355): the line wakes the role again on it, once. No
+	// longer set, a Scope being written as given; kept so that a state
+	// holding it still reads (the state is read strictly).
 	Dropped string `yaml:"dropped,omitempty"`
 	// AskedOn is the digest of the body the role last asked its reporter
 	// on, moved onto each body the line writes since: a question is open.
@@ -480,9 +481,6 @@ type Proposal struct {
 	// Repeated, the engine's: the drafts not written because they said
 	// again what is above them (Repeated), by heading; said on the issue.
 	Repeated []string `yaml:"repeated,omitempty"`
-	// ScopeDropped, the engine's: the paths the Scope drafted named and
-	// the repository lacks; their lines are left out, said on the issue.
-	ScopeDropped []string `yaml:"scope-dropped,omitempty"`
 	// SourcesLeft, the engine's: the files the Scope names past the
 	// sources a refine keeps, never read for it by a later run; said on
 	// the issue.
@@ -491,9 +489,10 @@ type Proposal struct {
 	// the same run, was dropped beside this refine (#2646); said on the
 	// issue.
 	CloseDropped bool `yaml:"close-dropped,omitempty"`
-	// Revise, the engine's: the sections with text this refine may rewrite,
-	// to answer the reviewer's findings on the spec (#128) — those it may
-	// rewrite (Revisable); never taken from the agent.
+	// Revise, the engine's: the sections with text this refine may rewrite:
+	// to answer the reviewer's findings on the spec (#128), those it may
+	// rewrite (Revisable), and the Scope, the role's at every level;
+	// never taken from the agent.
 	Revise []string `yaml:"revise,omitempty"`
 	// Refused, the engine's: the sections the role wrote that a person
 	// deleted (State.Deleted), never written again (ADR-0038).

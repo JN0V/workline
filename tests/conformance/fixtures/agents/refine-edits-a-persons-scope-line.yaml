@@ -1,0 +1,7 @@
+# The role gives a person's Scope whole as it should read now: their
+# second line edited, a third added.
+- refine:
+    issue: 10
+    scope: "- `src/export/csv.go`: the writer.\n- Code only, the CSV header unchanged.\n- A refunded sale is not counted."
+    sources: [src/export/csv.go]
+    why: "Refunds left out; the header stays."

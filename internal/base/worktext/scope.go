@@ -3,7 +3,6 @@ package worktext
 import (
 	"path"
 	"regexp"
-	"slices"
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/pathglob"
@@ -47,40 +46,6 @@ var fileExt = regexp.MustCompile(`^\.[A-Za-z][A-Za-z0-9]{0,7}$`)
 // `@` (`actions/checkout@v4.1` is an Action).
 func NewPath(w string) bool {
 	return !strings.Contains(w, "@") && (strings.HasSuffix(w, "/") || fileExt.MatchString(path.Ext(w)))
-}
-
-// Unfound are the paths a Scope writes in backticks, a folder in them,
-// that files hold nothing of — no file, no folder, no file a glob
-// matches — and no line `New:` names (ADR-0065, change 2): the product
-// owner's writing check. A word with no `/` is no path to check (a
-// name, `os.Getenv`); one whose first folder files lack, and with no
-// file's extension, names something else (`dorny/paths-filter`).
-func Unfound(scope string, files []string) []string {
-	var out []string
-	for _, line := range strings.Split(scope, "\n") {
-		if newMark.MatchString(line) {
-			continue
-		}
-		for _, w := range ScopeWords(line) {
-			p := path.Clean(strings.ReplaceAll(w, `\`, "/"))
-			if !strings.Contains(p, "/") || strings.HasPrefix(p, "../") || path.IsAbs(p) || slices.Contains(out, p) {
-				continue
-			}
-			first := strings.SplitN(p, "/", 2)[0]
-			if !Pattern(p) && !NewPath(w) && !held(files, first) {
-				continue
-			}
-			if len(Files(p, files)) == 0 && !held(files, p) {
-				out = append(out, p)
-			}
-		}
-	}
-	return out
-}
-
-// held says whether files hold p, a file or a folder.
-func held(files []string, p string) bool {
-	return slices.ContainsFunc(files, func(f string) bool { return f == p || strings.HasPrefix(f, p+"/") })
 }
 
 // ScopeWords are the words a Scope's text writes in backticks, each with

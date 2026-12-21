@@ -77,25 +77,3 @@ func TestGuessed(t *testing.T) {
 		}
 	}
 }
-
-// The product owner's writing check (ADR-0065, change 2): each path a
-// Scope writes is a file or folder files hold, a glob matching one, or
-// on a line `New:`; a name, a dotted word, an Action are no path.
-func TestUnfound(t *testing.T) {
-	files := []string{"src/export/csv.go", "README.md"}
-	for scope, want := range map[string][]string{
-		"- `src/export/csv.go`: rows.\n- `src/export/`.\n- `src/export/*.go`.": nil,
-		"- `src/import/xml.go`: the importer.":                                 {"src/import/xml.go"},
-		"- `src/import/**`: the importers.":                                    {"src/import/**"},
-		"- New: `src/import/xml.go`, the importer.":                            nil,
-		"- **New:** `newmod/x.kt`.":                                            nil,
-		"- `newmod/x.kt`.":                                                     {"newmod/x.kt"},
-		"- `TracingViewModel`, `os.Getenv`, `csv.go`.":                         nil,
-		"- `dorny/paths-filter`, `actions/checkout@v4`.":                       nil,
-		"- `src/export/csv.go:12`, `src/export/csv.go:3-9`.":                   nil,
-	} {
-		if got := Unfound(scope, files); !slices.Equal(got, want) {
-			t.Errorf("Unfound(%q) = %q, want %q", scope, got, want)
-		}
-	}
-}

@@ -1,0 +1,5 @@
+# A Scope naming a folder its issue asks to create, with no `New:` line.
+- refine:
+    issue: 12
+    scope: "- `src/import/`: a new folder for the XML importer.\n- `src/export/csv.go`: the rows it reads."
+    why: "Need and Validation are there; the Scope is not."

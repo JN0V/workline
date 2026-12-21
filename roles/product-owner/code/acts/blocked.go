@@ -124,8 +124,6 @@ func (p *Plan) checkBlocked(c *record.Proposal) (rule, why string) {
 		return "blocked-first", fmt.Sprintf("#%d is %s: `unblock` it, to the state it came from or to refine, rather than ready", c.Issue, record.LabelBlocked)
 	case c.Do == "unblock" && p.narrowDropped[c.Issue]:
 		return "scope-not-narrowed", fmt.Sprintf("not moved out of Blocked: its run crossed its size, and the narrowing of its %s beside this was not written: back on the same %[1]s, the run would cross the same", worktext.Name(worktext.Scope))
-	case c.Do == "unblock" && len(p.widenDropped[c.Issue]) > 0:
-		return "scope-not-widened", fmt.Sprintf("not moved out of Blocked: the developer asked to widen its %s with %s, and its %[1]s did not change", worktext.Name(worktext.Scope), strings.Join(p.widenDropped[c.Issue], ", "))
 	}
 	if c.Do == "unblock" || c.Do == "blocked" || c.Do == "weigh" {
 		if p.revisited == nil {

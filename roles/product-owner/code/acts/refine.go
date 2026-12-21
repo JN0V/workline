@@ -25,10 +25,8 @@ func (p *Plan) checkRefining(f forge.Backlog, repo, role string, c *record.Propo
 	switch c.Do {
 	case "refine":
 		if c.Scope != "" || len(c.Sources) > 0 {
-			// A Scope names the files or folders it touches: given as
-			// sources, or else read from its text. One that names none the
-			// commit holds is left out, the rest of the refine written —
-			// never all of it dropped for its Scope.
+			// A Scope's sources are the files or folders it touches: given,
+			// or else read from its text.
 			// The files the developer asked its Scope widened with, for a
 			// blocked issue (#921): one its pull request adds is not in the
 			// default branch yet, and is kept all the same (#1061).
@@ -57,79 +55,19 @@ func (p *Plan) checkRefining(f forge.Backlog, repo, role string, c *record.Propo
 					c.Sources = append(c.Sources, k)
 				}
 			}
-			var bad []string // each path the Scope names that the repository lacks
-			for _, s := range c.Sources {
-				if path, _, _ := strings.Cut(s, "#"); !InCommit(repo, path) && !slices.Contains(onBranch, path) && !slices.Contains(bad, path) {
-					bad = append(bad, path)
+			// The sources are a key: each is a path the commit holds, or one
+			// on the issue's branch; another is left out of them, said. The
+			// Scope is prose, written as given: never read for its paths to
+			// refuse it.
+			c.Sources = slices.DeleteFunc(c.Sources, func(s string) bool {
+				path, _, _ := strings.Cut(s, "#")
+				if InCommit(repo, path) || slices.Contains(onBranch, path) {
+					return false
 				}
-			}
-			// Each path the Scope writes, the developer's bounds (ADR-0065,
-			// change 2): a file or folder the commit holds, a glob matching
-			// one, or a new file on a line `New:`.
-			// A path the repository ignores is one a build writes, a value
-			// in the Scope, never a file to change (#1411).
-			unfound := worktext.Unfound(c.Scope, append(Tracked(repo), onBranch...))
-			ignored := Ignored(repo, unfound)
-			for _, u := range unfound {
-				if !slices.Contains(ignored, u) && !slices.Contains(bad, u) {
-					bad = append(bad, u)
-				}
-			}
-			if len(bad) > 0 {
-				// Only the lines naming a path the repository lacks are
-				// left out; the others are written (#1355).
-				var keep []string
-				for _, l := range strings.Split(c.Scope, "\n") {
-					if !slices.ContainsFunc(bad, func(b string) bool { return namesPath(l, b) }) {
-						keep = append(keep, l)
-					}
-				}
-				rest := strings.TrimSpace(strings.Join(keep, "\n"))
-				c.Sources = slices.DeleteFunc(c.Sources, func(s string) bool {
-					path, _, _ := strings.Cut(s, "#")
-					return slices.Contains(bad, path)
-				})
-				// A widening asked for (#1061) is kept only with every file
-				// asked: the Scope that did not widen is dropped whole.
-				widened := !slices.ContainsFunc(asked, func(a string) bool { return !strings.Contains(rest, a) })
-				// A bad path the lines kept still name (glued to a name
-				// character, or normalised) leaves the Scope whole to drop.
-				stillNamed := slices.ContainsFunc(bad, func(b string) bool { return namesPath(rest, b) || strings.Contains(rest, b) })
-				if rest != "" && widened && !stillNamed && (len(c.Sources) > 0 || worktext.MarksNew(rest)) {
-					c.Scope = rest
-					c.ScopeDropped = bad
-					for _, b := range bad {
-						p.Findings = append(p.Findings, verdict.Finding{Rule: "scope-line-dropped", Level: "info", Where: c.Where(),
-							Message: fmt.Sprintf("its %s line naming `%s` was left out: not in the repository; the other lines are written", worktext.Name(worktext.Scope), b)})
-					}
-					bad = nil
-				}
-			}
-			switch {
-			case len(c.Sources) == 0 && len(bad) == 0 && !worktext.MarksNew(c.Scope):
-				p.Findings = append(p.Findings, verdict.Finding{Rule: "scope-without-files", Level: "info", Where: c.Where(),
-					Message: fmt.Sprintf("could not tell which files #%d is about, so its %[2]s was left out: add a %[2]s naming them, or leave it", c.Issue, worktext.Name(worktext.Scope))})
-			case len(bad) > 0:
-				p.Findings = append(p.Findings, verdict.Finding{Rule: "scope-without-files", Level: "info", Where: c.Where(),
-					Message: fmt.Sprintf("its %[1]s named %[2]s, which the repository does not hold, so it was left out: name a path it holds, a glob matching one, or a new file on a line `New:`", worktext.Name(worktext.Scope), strings.Join(bad, ", "))})
-			}
-			if len(c.Sources) == 0 && !worktext.MarksNew(c.Scope) || len(bad) > 0 {
-				c.Scope, c.Sources = "", nil
-				if p.scopeLost == nil {
-					p.scopeLost = map[int]bool{}
-				}
-				p.scopeLost[c.Issue] = true
-				if len(asked) > 0 {
-					// Its widening dropped: an unblock beside it would send
-					// it back on a Scope that did not change (#1061).
-					if p.widenDropped == nil {
-						p.widenDropped = map[int][]string{}
-					}
-					p.widenDropped[c.Issue] = asked
-				}
-			} else {
-				delete(p.widenDropped, c.Issue) // a later widening kept: the unblock stands
-			}
+				p.Findings = append(p.Findings, verdict.Finding{Rule: "source-not-found", Level: "info", Where: c.Where(),
+					Message: fmt.Sprintf("`%s`, named in its sources, is not in the repository: left out of them", path)})
+				return true
+			})
 			p.past(c, "sources-unknown", "sources-named", p.config.SourcesNamed, len(c.Sources), "")
 		}
 		unread := p.scopeUnread(repo, *c)
@@ -169,12 +107,6 @@ func (p *Plan) checkRefining(f forge.Backlog, repo, role string, c *record.Propo
 					c.Revise = append(c.Revise, h)
 				}
 			}
-			if s := worktext.ByMeaning(is.Body)[worktext.Scope]; worktext.Guessed(s.Text) && !c.ToReporter && !slices.Contains(c.Revise, s.Heading) {
-				// A Scope its writer marked a guess (#970), the role's at
-				// every level (ADR-0060): rewritten once its code is read
-				// (#1126), never held back as drafted already.
-				c.Revise = append(c.Revise, s.Heading)
-			}
 			if unread, own := record.ScenariosUnread(is, st); unread && own && p.config.Tester && !c.ToReporter {
 				// Its own Validation, no test could name a scenario of:
 				// rewritten in the form the tester reads (#855).
@@ -187,7 +119,7 @@ func (p *Plan) checkRefining(f forge.Backlog, repo, role string, c *record.Propo
 				// the sections a test is written from, those the role may
 				// rewrite, rewritten so one can be — never held back as
 				// drafted already. A person's Validation is asked of them.
-				for _, m := range []worktext.Meaning{worktext.Verification, worktext.Validation, worktext.Scope} {
+				for _, m := range []worktext.Meaning{worktext.Verification, worktext.Validation} {
 					if h := worktext.ByMeaning(is.Body)[m].Heading; h != "" && record.Rewritable(is, st, m) && !slices.Contains(c.Revise, h) {
 						c.Revise = append(c.Revise, h)
 					}
@@ -202,31 +134,10 @@ func (p *Plan) checkRefining(f forge.Backlog, repo, role string, c *record.Propo
 					}
 				}
 			}
-			if p.ledger != nil && len(record.Unheard(st, p.ledger.Notes[c.Issue], is)) > 0 && !c.ToReporter {
-				// A person's comment it reads now, an answer to the
-				// reviewer's question among them (#1331): what it settles
-				// goes into the Scope, the role's at every level
-				// (ADR-0060): the tester and the developer build from the
-				// body, never from its comments.
-				if s := worktext.ByMeaning(is.Body)[worktext.Scope].Heading; s != "" && !slices.Contains(c.Revise, s) {
-					c.Revise = append(c.Revise, s)
-				}
-			}
-			if (slices.Contains(is.Labels, record.LabelBlocked) || slices.Contains(is.Labels, record.LabelToRefine)) && len(record.ScopeAsked(comments)) > 0 && !c.ToReporter {
-				// The developer blocked it, or sent it back to refine, to
-				// ask for files outside its Scope (#921, ADR-0063 §9): the
-				// Scope, the role's at every level (ADR-0060), rewritten
-				// to widen it.
-				if s := worktext.ByMeaning(is.Body)[worktext.Scope].Heading; s != "" && !slices.Contains(c.Revise, s) {
-					c.Revise = append(c.Revise, s)
-				}
-			}
-			if p.sizeAsked(c.Issue) && !c.ToReporter {
-				// Asked on its size (ADR-0064, step 3): the Scope, the
-				// role's at every level, rewritten to narrow it (#1193).
-				if s := worktext.ByMeaning(is.Body)[worktext.Scope].Heading; s != "" && !slices.Contains(c.Revise, s) {
-					c.Revise = append(c.Revise, s)
-				}
+			if s := worktext.ByMeaning(is.Body)[worktext.Scope]; strings.TrimSpace(s.Text) != "" && !c.ToReporter && !slices.Contains(c.Revise, s.Heading) {
+				// The Scope, the role's at every level, even one a person
+				// wrote (ADR-0060 §2): written whenever the role gives one.
+				c.Revise = append(c.Revise, s.Heading)
 			}
 			p.plain(is, st, c)
 			p.repeats(is, st, c)
@@ -366,11 +277,7 @@ func Refine(body string, c record.Proposal, role string) (string, []string, []st
 		if ok {
 			name = old.Heading
 		}
-		// The Scope is the role's at every level, even one a person wrote
-		// (docs/adr/0060-the-person-is-on-the-loop.md, §2): written to
-		// answer the reviewer, or to add to it what the issue settles,
-		// each line a person wrote kept word for word (#2512).
-		revise := worktext.Has(c.Revise, m) || m == worktext.Scope && keepsLines(old.Text, text)
+		revise := worktext.Has(c.Revise, m)
 		revised := ok && strings.TrimSpace(old.Text) != "" && revise && record.Squeeze(StripDrafts(old.Text)) != record.Squeeze(StripDrafts(text))
 		if ok && strings.TrimSpace(old.Text) != "" && !revised {
 			kept = append(kept, name)
@@ -433,21 +340,6 @@ func WithVerification(body, text string, po *record.State) (out string, changed 
 // TesterRole is the role that writes an issue's Verification, from its
 // acceptance tests, as a human tester writes the test plan (ADR-0066).
 const TesterRole = "tester"
-
-// keepsLines says whether text holds each line of old that is not blank,
-// as a line of its own, word for word: what it changes is only added.
-func keepsLines(old, text string) bool {
-	have := map[string]bool{}
-	for _, l := range strings.Split(StripDrafts(text), "\n") {
-		have[record.Squeeze(l)] = true
-	}
-	for _, l := range strings.Split(StripDrafts(old), "\n") {
-		if t := record.Squeeze(l); t != "" && !have[t] {
-			return false
-		}
-	}
-	return true
-}
 
 // isBuilder says whether a section, by its heading, is of the builder's part.
 func isBuilder(name string) bool { return record.Builder(worktext.MeaningOf(name)) }
@@ -632,9 +524,6 @@ func refined(c record.Proposal, sourcesNamed int) string {
 		said = append([]string{fmt.Sprintf("Added: %s. Changed: %s.", list(added), list(changed))}, said...)
 	}
 	said = append(said, record.NotWritten(c)...)
-	for _, d := range c.ScopeDropped {
-		said = append(said, fmt.Sprintf("Dropped: the %s line naming `%s`, not in the repository.", worktext.Name(worktext.Scope), d))
-	}
 	if len(c.SourcesLeft) > 0 {
 		said = append(said, fmt.Sprintf("Not read for it again: `%s`, past the first %d files its %s names, kept as the code its runs read.",
 			strings.Join(c.SourcesLeft, "`, `"), sourcesNamed, worktext.Name(worktext.Scope)))

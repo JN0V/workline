@@ -1,0 +1,20 @@
+case: product-owner/source-not-found-left-out-scope-written
+about: >
+  The sources are a key, checked against the commit: one it holds is
+  kept, one it lacks left out of the list and said. The Scope is never
+  dropped for it: written whole, as given.
+given:
+  repo: backlog
+  forge:
+    issues:
+      - {id: 12, title: "XML import", body: "## Need\n\nAnn needs to import the XML her bank sends, as src/export/csv.go reads rows.\n\n## Validation\n\nAnn imports last month's file and sees its rows.", author: ann, insider: true, labels: [], comments: ["```yaml\nsources: []\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+run: {role: product-owner, event: schedule, ai: fake:refine-source-not-found}
+expect:
+  findings:
+    - {rule: source-not-found, where: "#12", message: "`src/import/xml.go`, named in its sources, is not in the repository: left out of them"}
+    - {rule: done, where: "#12", message: "Refined #12: Scope."}
+  forge:
+    issues:
+      - id: 12
+        body-contains: "## Scope\n\n- `src/export/csv.go`: the rows it reads.\n- `src/import/xml.go`: the importer, to write."
+        comment-contains: "sources: [src/export/csv.go]"

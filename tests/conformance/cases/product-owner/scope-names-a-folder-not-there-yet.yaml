@@ -1,0 +1,18 @@
+case: product-owner/scope-names-a-folder-not-there-yet
+about: >
+  A Scope is prose, written as the role gives it: one naming a folder
+  the repository lacks, its issue's to create, with no `New:` line, is
+  written whole, never a line of it left out for its path.
+given:
+  repo: backlog
+  forge:
+    issues:
+      - {id: 12, title: "XML import", body: "## Need\n\nAnn needs to import the XML her bank sends, as src/export/csv.go reads rows.\n\n## Validation\n\nAnn imports last month's file and sees its rows.", author: ann, insider: true, labels: [], comments: ["```yaml\nsources: []\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+run: {role: product-owner, event: schedule, ai: fake:refine-scope-names-a-new-folder}
+expect:
+  findings:
+    - {rule: done, where: "#12", message: "Refined #12: Scope."}
+  forge:
+    issues:
+      - id: 12
+        body-contains: "## Scope\n\n- `src/import/`: a new folder for the XML importer.\n- `src/export/csv.go`: the rows it reads."
