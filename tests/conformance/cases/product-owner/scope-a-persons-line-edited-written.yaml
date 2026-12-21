@@ -1,0 +1,20 @@
+case: product-owner/scope-a-persons-line-edited-written
+about: >
+  The Scope is the product owner's at every level, even one a person
+  wrote. A person's Scope holds two lines; the role gives it whole as it
+  should read now, the second line edited and a third added: the issue
+  holds the role's Scope, and the comment says it changed.
+given:
+  repo: backlog
+  forge:
+    issues:
+      - {id: 10, title: "Rows lost", body: "## Need\n\nThe monthly report counts every sale.\n\n## Validation\n\n- **A known day:** Given a day of three sales, When Ann opens it, Then she counts three.\n\n---\n\n## Scope\n\n- `src/export/csv.go`: the writer.\n- Code only.", author: ann, insider: true, labels: [workline:to-refine], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+run: {role: product-owner, event: schedule, ai: fake:refine-edits-a-persons-scope-line}
+expect:
+  no-findings: [{rule: nothing-to-refine}, {rule: section-kept}]
+  forge:
+    issues:
+      - id: 10
+        body-contains: "## Scope\n\n- `src/export/csv.go`: the writer.\n- Code only, the CSV header unchanged.\n- A refunded sale is not counted."
+        body-lacks: "- Code only.\n"
+        comment-contains: "Changed: Scope."

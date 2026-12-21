@@ -154,11 +154,10 @@ rename-title	product-owner	roles/product-owner/code/acts/split.go
 repeated	product-owner	roles/product-owner/code/acts/decide.go
 reporter-bot	product-owner	roles/product-owner/code/acts/decide.go
 reporter-outside	product-owner	roles/product-owner/code/acts/decide.go
-scope-line-dropped	product-owner	roles/product-owner/code/acts/refine.go
 scope-unread	product-owner	roles/product-owner/code/acts/refine.go
-scope-without-files	product-owner	roles/product-owner/code/acts/refine.go
 section-kept	product-owner	roles/product-owner/code/acts/refine.go
 set-aside	product-owner	roles/product-owner/code/acts/decide.go
+source-not-found	product-owner	roles/product-owner/code/acts/refine.go
 sources-same	product-owner	roles/product-owner/code/acts/decide.go
 sources-unknown	product-owner	roles/product-owner/code/acts/decide.go
 sources-unknown	product-owner	roles/product-owner/code/acts/refine.go
@@ -189,7 +188,6 @@ not-blocked	product-owner	roles/product-owner/code/acts/blocked.go
 once-a-run	product-owner	roles/product-owner/code/acts/blocked.go
 scope-kept	product-owner	roles/product-owner/code/acts/blocked.go
 scope-not-narrowed	product-owner	roles/product-owner/code/acts/blocked.go
-scope-not-widened	product-owner	roles/product-owner/code/acts/blocked.go
 unblock-to	product-owner	roles/product-owner/code/acts/blocked.go
 weigh-without-question	product-owner	roles/product-owner/code/acts/blocked.go
 items-omitted	product-owner	roles/product-owner/code/acts/coverage.go

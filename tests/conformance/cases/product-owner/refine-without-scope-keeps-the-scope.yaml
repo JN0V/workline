@@ -1,0 +1,19 @@
+case: product-owner/refine-without-scope-keeps-the-scope
+about: >
+  A refine that gives no Scope leaves the issue's Scope as it is: only
+  what the role gives is written.
+given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
+  repo: backlog
+  forge:
+    issues:
+      - {id: 10, title: "Rows lost", body: "## Need\n\nThe monthly report counts every sale.\n\n## Validation\n\n- **A known day:** Given a day of three sales, When Ann opens it, Then she counts three.\n\n---\n\n## Scope\n\n- `src/export/csv.go`: the writer.\n- Code only.", author: ann, insider: true, labels: [workline:to-refine], comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"]}
+run: {role: product-owner, event: schedule, ai: fake:refine-without-scope}
+expect:
+  forge:
+    issues:
+      - id: 10
+        body-contains: ["The log says 3 sales on 8 Oct, the report 2.", "## Scope\n\n- `src/export/csv.go`: the writer.\n- Code only."]

@@ -1,0 +1,5 @@
+# A refine that gives an Example and no Scope.
+- refine:
+    issue: 10
+    example: "The log says 3 sales on 8 Oct, the report 2."
+    why: "The Example is missing."

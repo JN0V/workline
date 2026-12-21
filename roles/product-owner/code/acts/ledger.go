@@ -439,11 +439,6 @@ func (p *Plan) Persist(f forge.Forge, role string) error {
 		if p.askedNow[id] > 0 {
 			st.Asked(is.Body) // the text its question was asked on (answerQuoted)
 		}
-		if p.scopeLost[id] {
-			st.Dropped = record.BodyDigest(is.Body)
-		} else if st.Dropped != "" && st.Dropped != record.BodyDigest(is.Body) {
-			st.Dropped = ""
-		}
 		if why, ok := p.Silent[id]; ok {
 			st.Silent = why
 		} else if waits := strings.HasPrefix(st.Silent, record.NoTestSilent) && record.NoTestStands(*is, comments, role); is.Closed || p.decidedOn(id) || p.Answers[id] != nil ||

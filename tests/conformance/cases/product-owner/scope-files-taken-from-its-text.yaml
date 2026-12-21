@@ -1,5 +1,5 @@
 case: product-owner/scope-files-taken-from-its-text
-about: A refine whose Scope names its files or folders in its text, with no `sources`, has them taken from that text when the commit holds them; a Scope naming none is left out with a plain finding, and the rest of the refine is still written, never dropped with it; its Verification left out, the tester's (ADR-0066).
+about: A refine whose Scope names its files or folders in its text, with no `sources`, has them taken from that text when the commit holds them; a Scope naming none, no code given for it, is left out as a guess, said; its Verification left out, the tester's (ADR-0066).
 given:
   repo: backlog
   forge:
@@ -10,7 +10,7 @@ run: {role: product-owner, event: schedule, ai: fake:refine-scope-paths}
 expect:
   findings:
     - {rule: done, where: "#9", message: "Refined #9: Scope."}
-    - {rule: scope-without-files, where: "#12", message: "could not tell which files #12 is about, so its Scope was left out: add a Scope naming them, or leave it"}
+    - {rule: scope-unread, where: "#12", message: "nothing written: no code of #12 was given in this run, so its Scope would be a guess. Name the code it is about with `sources`: its Scope is written once that code is given"}
   no-findings: [{rule: sources-unknown}]
   forge:
     issues:

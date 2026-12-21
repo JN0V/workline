@@ -1,5 +1,5 @@
 # A refine whose Scope names its paths in its text, with no sources: the
-# engine takes them from it; one naming no path keeps its Verification.
+# engine takes them from it; one naming no path, no code given for it.
 - refine:
     issue: 9
     scope: "WriteRows, in src/export/csv.go, and the rest of src/export."

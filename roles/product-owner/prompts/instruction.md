@@ -115,11 +115,7 @@ a `verification` you give is left out. What each holds:
   repository's root, in backticks, or a glob for a folder's files
   (`core/session/**`): never a class, a function or a module's name
   alone — a hint to the developer, who lists each file it changes
-  beyond these paths, with why.
-  A file to create goes on its own line starting `New:`, its full path
-  in backticks after it. A path the repository lacks, not on a `New:`
-  line, leaves the `scope` out, unless its ignore rules match it: a
-  file the build writes. With no code given for it, write no
+  beyond these paths, with why. With no code given for it, write no
   `scope`: propose `sources` instead; the issue is read again with that
   code, and its `scope` written then. When the code given still does
   not show where the change goes — a file not given —, start
@@ -182,10 +178,7 @@ findings lie, and whose each section is:
 
 - **In the Scope**, or a section yours to rewrite: rewrite it, whole,
   as it should read now: each decision once, the latest. Keep every
-  choice a person settled: their word stands over yours. A Scope the
-  task does not name yours to rewrite keeps each line it holds word for
-  word, yours added, even one overturned since (a line of yours says
-  which holds): else none of it is written.
+  choice a person settled: their word stands over yours.
 - **In a person's Need, Validation, example or steps**: never answered
   in the Scope alone. When the issue, a comment of theirs or the
   repository settles it — a value, a name, a schedule the code shows

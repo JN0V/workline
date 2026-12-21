@@ -26,44 +26,6 @@ func InCommit(repo, path string) bool {
 	return path != "" && exec.Command("git", "-C", repo, "cat-file", "-e", "HEAD:"+path).Run() == nil
 }
 
-// Ignored are those of paths the repository's ignore rules match,
-// as git reads them: a build's outputs, `app/build/…`, none when they
-// cannot be read.
-func Ignored(repo string, paths []string) []string {
-	if len(paths) == 0 {
-		return nil
-	}
-	// The repository's rules alone, never a machine's own excludes: the
-	// same on a laptop and in CI.
-	cmd := exec.Command("git", "-C", repo, "-c", "core.excludesFile=/dev/null", "check-ignore", "-z", "--stdin")
-	cmd.Stdin = strings.NewReader(strings.Join(paths, "\x00") + "\x00")
-	// Exit 1: none is ignored; any other failure reads as none as well.
-	out, _ := cmd.Output()
-	var ignored []string
-	for _, p := range strings.Split(string(out), "\x00") {
-		if p != "" {
-			ignored = append(ignored, p)
-		}
-	}
-	return ignored
-}
-
-// Tracked are the files of the commit the run is on, nil when they
-// cannot be read.
-func Tracked(repo string) []string {
-	out, err := exec.Command("git", "-C", repo, "ls-tree", "-r", "-z", "--name-only", "HEAD").Output()
-	if err != nil {
-		return nil
-	}
-	var files []string
-	for _, f := range strings.Split(string(out), "\x00") {
-		if f != "" {
-			files = append(files, f)
-		}
-	}
-	return files
-}
-
 // PathsIn are the files and folders a text names that the commit holds,
 // in the order named, each one: a count past sources-named is said where
 // they become an act's sources.
@@ -1635,29 +1597,6 @@ func (p *Plan) recordDrafted(c record.Proposal) {
 		}
 	}
 	p.ledger.States[c.Issue] = &st
-}
-
-// namesPath says whether the line holds the path whole: never as a part
-// of a longer path or name (#1355).
-func namesPath(line, path string) bool {
-	isPath := func(c byte) bool {
-		return c == '_' || c == '-' || c == '/' || c == '.' || c >= '0' && c <= '9' || c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z'
-	}
-	for off := 0; ; {
-		i := strings.Index(line[off:], path)
-		if i < 0 {
-			return false
-		}
-		i += off
-		end := i + len(path)
-		before := i == 0 || !isPath(line[i-1])
-		after := end == len(line) || !isPath(line[end]) ||
-			(line[end] == '.' && (end+1 == len(line) || !isPath(line[end+1])))
-		if before && after {
-			return true
-		}
-		off = i + 1
-	}
 }
 
 // answerQuoted says whether a person answered the role's open question on

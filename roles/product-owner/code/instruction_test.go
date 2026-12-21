@@ -74,7 +74,6 @@ func TestInstructionFindingRuleOnce(t *testing.T) {
 		"**Before asking**: sort what the finding asks.",
 		"The check of a stated fact",
 		"say so in your `refine`'s `why`",
-		"A Scope the task does not name yours to rewrite keeps each line it holds word for word",
 		"A reply that does not answer your question leaves it open",
 	} {
 		if !strings.Contains(text, want) {

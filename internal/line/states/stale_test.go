@@ -5,9 +5,11 @@ import (
 	"os/exec"
 	"path/filepath"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/states/routing"
 )
 
@@ -53,6 +55,67 @@ func TestScopeGone(t *testing.T) {
 	}
 	if want := []string{"reconcileAll()", "gone.go", "Config.Gone"}; !slices.Equal(got, want) {
 		t.Errorf("gone = %q, want %q", got, want)
+	}
+}
+
+// TestScopeWereHeld: past its age, a path the commit the issue was
+// confirmed at never held, nor a commit since, is a file still to
+// write, not code gone; one it held, or a later commit added or moved
+// (a suffix two paths end with), and the code since lost is gone, as is
+// a code name. With no such commit read,
+// every word stays gone.
+func TestScopeWereHeld(t *testing.T) {
+	repo := t.TempDir()
+	git := func(args ...string) string {
+		cmd := exec.Command("git", append([]string{"-C", repo}, args...)...)
+		cmd.Env = append(os.Environ(), "GIT_CONFIG_GLOBAL="+os.DevNull, "GIT_CONFIG_NOSYSTEM=1",
+			"GIT_AUTHOR_NAME=t", "GIT_AUTHOR_EMAIL=t@example.invalid", "GIT_COMMITTER_NAME=t", "GIT_COMMITTER_EMAIL=t@example.invalid")
+		out, err := cmd.CombinedOutput()
+		if err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, out)
+		}
+		return strings.TrimSpace(string(out))
+	}
+	git("init", "-q")
+	for _, d := range []string{"src/old", "src/a", "src/b"} {
+		if err := os.MkdirAll(filepath.Join(repo, d), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, p := range []string{"lib.sh", "src/old/old.sh", "src/a/m.sh"} {
+		if err := os.WriteFile(filepath.Join(repo, p), []byte("x\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	git("add", ".")
+	git("commit", "-q", "-m", "first")
+	confirmed := git("rev-parse", "HEAD")
+	git("rm", "-q", "src/old/old.sh")
+	git("commit", "-q", "-m", "second")
+	if err := os.MkdirAll(filepath.Join(repo, "src", "later"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(repo, "src", "later", "b.go"), []byte("package later\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	git("add", ".")
+	git("mv", "src/a/m.sh", "src/b/m.sh")
+	git("commit", "-q", "-m", "third")
+	git("rm", "-q", "src/later/b.go", "src/b/m.sh")
+	git("commit", "-q", "-m", "fourth")
+
+	gone := []string{"old.sh", "src/old", "src/import/xml.go", "src/import/", "src/later/b.go", "src/later", "m.sh", "Config.Gone"}
+	state := func(commit string) []string {
+		return []string{"```yaml\nsources: []\nconfirmed: " + commit + "\n```\n\n" + record.StateMarker(record.Keeper)}
+	}
+	x := newScopeIndex(repo)
+	if got, want := x.wereHeld(gone, state(confirmed)), []string{"old.sh", "src/old", "src/later/b.go", "src/later", "m.sh", "Config.Gone"}; !slices.Equal(got, want) {
+		t.Errorf("wereHeld at %s = %q, want %q", confirmed, got, want)
+	}
+	for name, comments := range map[string][]string{"no state": nil, "a commit not in the clone": state("d8c4dff"), "an option": state("--all")} {
+		if got := x.wereHeld(gone, comments); !slices.Equal(got, gone) {
+			t.Errorf("%s: wereHeld = %q, want every word %q", name, got, gone)
+		}
 	}
 }
 

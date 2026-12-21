@@ -20,7 +20,7 @@ beyond it: applied and listed, never refused
     name read as the one tracked file whose path ends with it;
   - a glob as the files it matches, new ones too (`core/session/**`,
     `src/calc/*.sh`), never its whole folder;
-  - a new file's path, on a line `New:` as the product owner writes it;
+  - a new file's path;
   - a path with a `/` only when it has a file's extension, ends with
     `/`, or its first folder is the repository's (`dorny/paths-filter`
     or `actions/checkout@v4.1`, an Action, holds nothing);

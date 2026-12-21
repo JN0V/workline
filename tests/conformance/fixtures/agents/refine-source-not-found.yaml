@@ -1,0 +1,6 @@
+# A refine whose sources name one file of the commit and one it lacks.
+- refine:
+    issue: 12
+    scope: "- `src/export/csv.go`: the rows it reads.\n- `src/import/xml.go`: the importer, to write."
+    sources: [src/export/csv.go, src/import/xml.go]
+    why: "Need and Validation are there; the Scope is not."
