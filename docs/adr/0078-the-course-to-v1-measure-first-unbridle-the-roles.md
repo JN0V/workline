@@ -1092,6 +1092,7 @@ From [the review's
 | 12-17 | Candidate day: `1.0.0-rc.1`, 3,000 seeds, Round L, Round G, 6 held-out runs |
 | 12-18 | The V1 decision, at the earliest |
 | 12-20 | Round L on `f1b5f2857`: 11 of 12 chains reviewed and green, 3,000 seeds green. `1.0.0-rc.3` |
+| 12-21 | Product owner held-out on `4faeb9cf3`, re-judged after the owner's case rulings: 5.56 on 15 cases, 5.95 on the 7 no fix read; under 7. The other three keep their `1.0.0-rc.3` scores. `1.0.0-rc.4` |
 
 - **The earliest V1 decision is Friday 12-18**, every role passing its
   first measure. **Likely 12-19 to 12-21**: the tester scored 5.32 on
