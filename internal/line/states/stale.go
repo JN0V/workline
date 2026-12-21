@@ -7,7 +7,8 @@ package states
 // the line's comment; the product owner, woken by refine, reads it
 // again. The check asks no agent, and reads the Scope first: it costs
 // no API call, so the label's date is read only for an issue whose
-// Scope names something gone.
+// Scope names something gone, and its comments only past its age, or
+// when the forge does not say that date.
 
 import (
 	"encoding/json"
