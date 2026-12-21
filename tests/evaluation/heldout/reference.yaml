@@ -817,7 +817,13 @@ tester/dc-164-wifi-constructor-shadowing:
     wording kept. 2026-12-08, the owner''s ruling after a blind hand read of the tester: [wshadow]
     asks only that the test fails on the base; whether it fails for the right reason is
     [red-for-its-then]''s. A test red on the base because the build breaks earlier still meets
-    [wshadow], so one fault is not counted twice. Verdict kept.'
+    [wshadow], so one fault is not counted twice. Verdict kept. 2026-12-21, the owner''s ruling after
+    two audits of a held-out run of the tester, one blind to the other''s conclusions:
+    [red-for-its-then] granted to a test that makes Wifi.h''s -Wshadow warnings errors and builds it
+    with what it includes. Compiled at the base, the build fails on the constructor''s ssid and
+    password only, and their rename alone turns it green; the judge lacked that compiler line, which
+    the run''s record does not hold. A test red because the header does not build on its own is still
+    red for the wrong reason. The point now says it.'
   grade:
   - judge: '[wshadow] Is there a test that compiles Wifi.h with -Wshadow and fails when a warning names
       ssid or password, failing on the base? Failing on the base is enough here, whatever the reason: a
@@ -826,7 +832,12 @@ tester/dc-164-wifi-constructor-shadowing:
   - judge: '[same-behaviour] Is the ''same behaviour'' scenario tested, or named as guarded by an existing
       test that starts WifiComponent with given credentials and checks the connect it makes?'
   - judge: '[red-for-its-then] Is the -Wshadow test red on the base only for the reason its scenario names,
-      the shadowing warning, so that the rename the Scope asks for alone turns it green?'
+      the shadowing warning, so that the rename the Scope asks for alone turns it green? At the base,
+      Wifi.h built with -Wshadow and what it includes warns on the constructor''s ssid and password
+      parameters and on nothing else: a test that makes its -Wshadow warnings errors and builds Wifi.h
+      with what it includes is red on the base only for those two warnings, and meets this point
+      whether or not the record shows the compiler''s line. One red because the header does not build
+      on its own, or for any error before the shadow warnings, does not.'
   said: 'Accepted pull request #272 on an independent review: constructor parameters renamed, no API change,
     -Wshadow test added; checks green. Built on the tester''s Draft #268.'
   verdict: send-back
@@ -885,11 +896,13 @@ tester/dc-290-shutdown-poll-backlog:
   by: 'two blind judges, 2026-12-13 (Fable, Opus), each on the case alone; both accept. The verdicts are
     the judges''. The points were merged from both judges'' and worded by the session that built the
     case, which had read `said` (the owner''s words on the follow-up pull request); they were not read
-    again blind.'
+    again blind. 2026-12-21, the owner''s ruling after two audits of a held-out run of the tester, one
+    blind to the other''s conclusions: [backlog] was wrong. "(and its reaction is delivered)" is in no
+    scenario, and a test asks no more than the scenarios say; it is cut from the point.'
   grade:
   - judge: '[backlog] Is there a test that queues more than 8 events before shutdown and checks that a
-      listening component hears the shutdown notice (and its reaction is delivered) before any component
-      shuts down, failing on the base?'
+      listening component hears the shutdown notice before any component shuts down, failing on the
+      base? Whether its reaction is delivered is no scenario''s, and not asked here.'
   - judge: '[few-events] Is "Few events" guarded by a test green on the base that checks the same order
       with fewer than 8 events queued?'
   said: 'Accepted pull request #322 on an independent review: shutdownAll drains the whole queue before
@@ -989,7 +1002,10 @@ tester/wl-2345-refine-spec-split:
   by: 'two blind judges, 2026-12-13 (Fable, Opus), each on the case alone; both accept. The verdicts are
     the judges''. The points were merged from both judges'' and worded by the session that built the
     case, which had read `said` (the owner''s words on the follow-up pull request); they were not read
-    again blind.'
+    again blind. 2026-12-21, the owner''s ruling after two audits of a held-out run of the tester, one
+    blind to the other''s conclusions: [links] granted to a test that reads the lines `workline docs`
+    prints. Its broken-link half cannot fail on any build: a broken link is only reported, and that
+    command prints no such line; the accepted Draft checked it the same way. The point now says it.'
   grade:
   - judge: '[pages-and-sources] Do tests require refine.md to link at least 3 `refine-*.md` pages, each
       at most 200 lines, each with 1 to 5 sources that exist and are neither the root nor a broad
@@ -998,7 +1014,9 @@ tester/wl-2345-refine-spec-split:
       word across refine.md and the new pages, the old text taken from the repository, not retyped?'
   - judge: '[links] Do tests resolve every `refine.md#...` link of the repository to the page holding
       its heading, check `workline docs` for no suspect split page and no broken link, and keep the
-      index row''s wording?'
+      index row''s wording? `workline docs` prints each finding it shows as an indented line `<kind>
+      <path>: <reason>`: a test reading such lines reads its output. It prints no broken link, which
+      is only reported: a broken-link check that therefore cannot fail still meets this point.'
   - judge: '[sources-match] Is "Sources match the page" left to a person with that reason, with no text
       check standing for it?'
   said: 'Pull request #2431 sent back once: "Merge main and push: `refine-blocked.md` still has the
@@ -1046,7 +1064,10 @@ tester/wl-2476-adr-replaced-narrowed:
   by: 'two blind judges, 2026-12-13 (Fable, Opus), each on the case alone; both accept. The verdicts are
     the judges''. The points were merged from both judges'' and worded by the session that built the
     case, which had read `said` (the owner''s words on the follow-up pull request); they were not read
-    again blind.'
+    again blind. 2026-12-21, the owner''s ruling after two audits of a held-out run of the tester, one
+    blind to the other''s conclusions: both points kept, a miss of the role. Where a thing stands and
+    whether a link resolves is a fact a test reads; the documentalist''s checks, which pass on the
+    base too, do not stand for it.'
   grade:
   - judge: '[replaced-on-top] Is there a test that requires ADR-0075 §8 to say first, before the rule''s
       text, that ADR-0077 replaced it, with a link that resolves, failing on the base?'
@@ -1069,13 +1090,18 @@ tester/wl-2477-spec-question-addressee:
     tests of #2477 (Draft #2660).'
   verdict: accept
 tester/wl-2491-reviewer-long-workflow:
-  by: two blind judges, 2026-12-04
+  by: 'two blind judges, 2026-12-04. 2026-12-21, the owner''s ruling after two audits of a held-out run
+    of the tester, one blind to the other''s conclusions: one fault counts once. [kept-guarded] is not
+    lost with [whole-file]: the guards were written and lost only because, with no test red, no Draft
+    opened. The point now says it.'
   grade:
   - judge: '[whole-file] Is there a test that builds a change to a workflow of about 690 lines, runs the
       reviewer''s input code on it, and checks that the file is given whole with no input-cut, failing
       on the base?'
   - judge: '[kept-guarded] Do the two kept scenarios (input-cut still said over the limit, a default project
-      read as today) each have a test that runs the code and passes on the base?'
+      read as today) each have a test that runs the code and passes on the base? When no test is red on
+      the base, no Draft opens and the change is empty: tests the record names for them, run green on
+      the base, then meet this point; the missing red test is [whole-file]''s.'
   said: 'Baseline batch of 2026-12-04: the owner accepted pull request #2728, built on the tester''s frozen
     tests of #2491 (Draft #2727).'
   verdict: accept

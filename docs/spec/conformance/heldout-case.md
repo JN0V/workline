@@ -126,7 +126,8 @@ scored against, so no judge reading a case sees it:
 - `by`: who set it, e.g. `two blind judges, <date>`: two models judged
   the case apart, from its input and output, and agreed. When they
   split, it says who read what; when the owner then decided, the
-  reason he took.
+  reason he took. Each later ruling of the owner on a point is added,
+  dated, with its reason; the point is reworded to read as ruled.
 - `said`: the owner's words on the pull request or issue, when there
   were any. They judge the pull request, so for a reviewer case they may
   differ from `verdict`.

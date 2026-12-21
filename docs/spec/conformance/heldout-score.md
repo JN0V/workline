@@ -32,6 +32,12 @@ A role's held-out score, out of 10 (the owner, 2026-12-07;
 - **A decision on less than 1 point** (an arm against its baseline, or
   the 7 at G2): the points where the two sides differ are read blind by
   hand, and the borderline ones ruled by the owner, before deciding.
+  A ruling is written into its point and the case's `by`
+  ([the reference](heldout-case.md#the-reference-apart)). The case
+  stays held out: a ruling tunes no role. A point reworded moves the
+  case's fingerprint, so the role's next measure plays the case again.
+  The ruling's pull request judges the kept runs again on it
+  (`TestHeldOutScorerReplay`) and quotes the result.
 - **Rows with no run id** (written before the column): the mean over
   cases of each case's mean share, with no per-run score nor spread.
 - `go run ./tests/evaluation/summary` prints it from `results.tsv`'s
