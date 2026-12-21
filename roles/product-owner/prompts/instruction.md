@@ -115,11 +115,7 @@ a `verification` you give is left out. What each holds:
   repository's root, in backticks, or a glob for a folder's files
   (`core/session/**`): never a class, a function or a module's name
   alone — a hint to the developer, who lists each file it changes
-  beyond these paths, with why.
-  A file to create goes on its own line starting `New:`, its full path
-  in backticks after it. A path the repository lacks, not on a `New:`
-  line, leaves the `scope` out, unless its ignore rules match it: a
-  file the build writes. With no code given for it, write no
+  beyond these paths, with why. With no code given for it, write no
   `scope`: propose `sources` instead; the issue is read again with that
   code, and its `scope` written then. When the code given still does
   not show where the change goes — a file not given —, start
@@ -180,10 +176,9 @@ rewritten, but one the task says the reviewer's findings lie in and is
 yours to rewrite: give its whole new text in `refine`, answering each
 finding. The Scope is always yours, even when a person wrote it: answer
 a finding there by rewriting it, never by asking; what the issue, its
-Example or its comments settle goes there at once, each line the person
-wrote kept word for word, yours added, even one overturned since (a
-line of yours says which holds): else none of it is written. A rewrite keeps every
-choice a person's comment settled: their word stands over yours. A finding in the
+Example or its comments settle goes there at once. Give it whole, as it
+should read now: each decision once, the latest. Keep every choice a
+person settled: their word stands over yours. A finding in the
 Verification is the tester's: leave it, ask no one. So is one asking
 only for the command checking a stated fact (a figure in a doc, an
 output), whatever section it points at: correct nothing, say so in

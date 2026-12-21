@@ -20,10 +20,9 @@ state under it in an HTML comment, so no mail holds it (`record.FormatState`,
   (`acts.refined`), then "Rewrote: the text on top as the Need, in
   plain words." when it took a role's text there into the Need, and
   "Not written: the Example, which said again what is above it." for
-  each draft it left out (ADR-0039, amended), "Dropped: the Scope line
-  naming `x`, not in the repository." for each line left out
-  ([#1355](https://github.com/JN0V/workline/issues/1355)): Changed, the role's own sections it rewrote — a draft, or a text as it wrote it — it never
-  changes a person's sentence, so nothing of theirs is quoted, on GitLab's
+  each draft it left out (ADR-0039, amended): Changed, the sections it
+  rewrote — its own, or a Scope a person wrote, the role's at every
+  level —; nothing of theirs is quoted, on GitLab's
   Free plan either, which keeps no text of a description's versions; the
   text before is in the forge's edit history, which no forge links to;
   a question to the reporter, or a text proposed to an outsider, says so
@@ -89,7 +88,7 @@ It groups them (`report.Summary`): one heading a group — done alone,
 done as a person accepted, set to Urgent (`urgent-set`, Ordering),
 proposed, left to a person (`left-to-a-person`,
 `asks-spent`, `spec-rounds-spent`), read and left incomplete
-(`nothing-proposed`, `scope-without-files`, `sources-unknown`: each says
+(`nothing-proposed`, `sources-unknown`: each says
 what a person may do), set aside, next, stuck, left for a later run by
 the role (`left-for-later`), held back by the engine
 (an act of the agent's not done or only proposed, and why: nothing for a

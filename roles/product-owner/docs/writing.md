@@ -70,13 +70,8 @@ first, the cause folded.
   (`core/session/**`), in backticks; never a class or module name
   alone. A hint, not a fence: the developer lists each file it changes
   beyond them, with why.
-  - A file to create: on a line `New:`, its full path.
   - A size it gives is an estimate, written "about N lines"; well past
     it, the builder says so and asks; never a stop, a cap or a block.
-  - A path the repository lacks, not on a `New:` line: its line is left
-    out, said; the Scope too when no line is left. A path its
-    ignore rules match, a file the build
-    writes, is kept as a value.
 - **Fold only what is long** — a log, a list past about ten lines — in
   `<details>`.
 - **Never invent**: no real case known, ask the reporter for one.

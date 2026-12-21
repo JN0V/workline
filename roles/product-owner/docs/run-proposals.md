@@ -28,8 +28,7 @@ engine checks before it does anything.
   - Blocked on its own read in refine, its text rewritten with
     neither: back to refine.
   - The developer's ask for files outside the Scope: the Scope
-    widened (a new file its pull request adds counts), or why not; a
-    widening left out keeps the issue blocked.
+    widened (a new file its pull request adds counts), or why not.
   - A run too big for its role, or one predicted past its normal at
     ready: the Scope narrowed, split, granted `workline:size/large` or
     left to a person ([how](../../../docs/spec/backlog-acts/refine-size.md#its-size-at-ready)).
@@ -65,9 +64,8 @@ engine checks before it does anything.
 
 - The engine checks each act when it applies it: never a section a person
   wrote, edited or deleted; `ready` only with Need, Validation and Scope, and no draft;
-  a Scope's files read from its text, each path found or on a line
-  `New:`, a line naming a path the repository lacks left out, the Scope
-  whole when no line is left ([writing](writing.md)); its first files,
+  a Scope written whole as given, its files read from its text, a
+  source the repository lacks left out of them and said; its first files,
   up to a fixed bound for now, kept as the code later runs read, the
   others named on the issue, never read for it again; never `ready` on
   an issue developing

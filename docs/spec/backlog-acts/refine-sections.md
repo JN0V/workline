@@ -55,24 +55,16 @@ Part of [Refining to ready](refine.md): the sections a `refine` adds, the Scope 
   the commit, as for naming its sources; more are kept and said with the
   agent's reason, `sources-unknown`), which the issue's state gets when
   it has none; given none, the engine takes the paths the Scope's text
-  names that the commit holds (`acts.PathsIn`). A Scope naming none, or
-  a path the commit does not hold, is left out, the rest of the refine
-  written (`scope-without-files`, said in the summary with what a person
-  may do). Each path the Scope writes in backticks is the developer's
-  hint, so each must be found
-  ([ADR-0065, change 2](../../adr/0065-code-only-what-converges-language-knowledge-in-packs.md#2-scope-as-paths-a-hint-not-a-fence),
-  [#1228](https://github.com/JN0V/workline/issues/1228); `work.Unfound`):
-  a file or folder the commit holds, a glob matching one of its files,
-  or a file to create on a line `New:`. A Scope naming only new files,
-  each on a `New:` line, needs no `sources`. A word with no `/` (a name,
-  `os.Getenv`) is no path to check, nor one the repository's ignore
-  rules match: a file the build writes, `app/build/outputs/…`, is a
-  value in the Scope
-  ([#1411](https://github.com/JN0V/workline/issues/1411)). A file the developer asked the Scope widened with, on its
-  blocked issue, is kept though the commit does not hold it: its pull
-  request adds it ([#1061](https://github.com/JN0V/workline/issues/1061)).
-  That widening left out, an `unblock` beside it is refused
-  (`scope-not-widened`): the issue stays blocked. Nothing to add drops the act (`nothing-to-refine`). The
+  names that the commit holds (`acts.PathsIn`). A source the commit does
+  not hold is left out of them, said (`source-not-found`), but a file
+  the developer asked the Scope widened with, on its blocked issue: its
+  pull request adds it
+  ([#1061](https://github.com/JN0V/workline/issues/1061)). The Scope
+  itself is prose, written as the role gives it, whole: its paths are
+  the developer's hint
+  ([ADR-0065, change 2](../../adr/0065-code-only-what-converges-language-knowledge-in-packs.md#2-scope-as-paths-a-hint-not-a-fence)),
+  never checked to leave it or a line of it out; a person's Scope it
+  rewrites is said `Changed: Scope` on the issue. Nothing to add drops the act (`nothing-to-refine`). The
   issue gets the label `workline:to-refine`; a blocked one, or one
   already `ready`, `needs-tests` or `developing`, keeps its label alone:
   an `unblock` beside the refine moves a blocked one, only `unready` moves
@@ -94,18 +86,18 @@ Part of [Refining to ready](refine.md): the sections a `refine` adds, the Scope 
   run's is left out as below),
   is left out, said `scope-unread`: its paths would be a guess,
   and a guessed folder can hold the issue behind an unrelated claim.
-  Its paths, checked as above, are kept as the issue's sources, the
+  Its sources, checked as above, are kept as the issue's, the
   rest of the refine written; the issue, still lacking its Scope, is
   read again with that code. A refine with its Scope alone is dropped
   (`scope-unread`), the agent told to name the code with `sources`. A
   person's yes to a proposal is done as it reads. A Scope marked a
   guess — a line `Guessed:` (`work.Guessed`); its words saying no code
   was given are no longer read, English prose being no fact
-  ([#1228](https://github.com/JN0V/workline/issues/1228)) — is the role's to rewrite: once its code is given,
-  a refine's new Scope replaces it, never dropped as there already
-  ([#1126](https://github.com/JN0V/workline/issues/1126)). So is a
-  Scope on an issue holding a person's comment the role has not read —
-  an answer to the reviewer's question among them: what it settles goes
+  ([#1228](https://github.com/JN0V/workline/issues/1228)) — holds no
+  other issue back; once its code is given, a refine's new Scope
+  replaces it ([#1126](https://github.com/JN0V/workline/issues/1126)).
+  On an issue holding a person's comment the role has not read — an
+  answer to the reviewer's question among them —, what it settles goes
   into the Scope: the tester reads the body alone, and until it is
   there the developer takes the comment over the body. The task quotes
   those comments
