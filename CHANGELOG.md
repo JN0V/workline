@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.0.0-rc.4](https://github.com/JN0V/workline/compare/v1.0.0-rc.3...v1.0.0-rc.4) (2026-12-21)
+
+
+### Bug Fixes
+
+* **product-owner:** ask a person only what nothing settles ([#3220](https://github.com/JN0V/workline/issues/3220)) ([0fd4a02](https://github.com/JN0V/workline/commit/0fd4a02087a05090c1329362eb3c9b03576daa9b))
+* **product-owner:** post the agent's note on the issue read ([#3205](https://github.com/JN0V/workline/issues/3205)) ([58e21f1](https://github.com/JN0V/workline/commit/58e21f1c15bd75ceea046897b4471b7c09d67030))
+* **product-owner:** say the note beside a waiting proposal ([#3222](https://github.com/JN0V/workline/issues/3222)) ([8e53d17](https://github.com/JN0V/workline/commit/8e53d17fdbf02527808e6708471d0a17c5e9c949))
+* **product-owner:** state a spec's findings, rule in prompt ([#3207](https://github.com/JN0V/workline/issues/3207)) ([0a9ed48](https://github.com/JN0V/workline/commit/0a9ed48a54e6f20838be3106adda148052f43d35))
+* **product-owner:** write the Scope as the role gives it ([#3206](https://github.com/JN0V/workline/issues/3206)) ([614d95e](https://github.com/JN0V/workline/commit/614d95eeff40cc810fb94ae6bbcb55a6476d0e9c))
+* **worktext:** end a section at a heading of its level ([#3216](https://github.com/JN0V/workline/issues/3216)) ([4faeb9c](https://github.com/JN0V/workline/commit/4faeb9cf3d6f93e0672ecc7af0c3598b3352764f))
+
+
+### Documentation
+
+* **adr:** record the measure that makes 1.0.0-rc.4 ([f5766a6](https://github.com/JN0V/workline/commit/f5766a6b9613cfb79a857343d21bde0eb770b373))
+
 ## [1.0.0-rc.3](https://github.com/JN0V/workline/compare/v1.0.0-rc.2...v1.0.0-rc.3) (2026-12-21)
 
 
