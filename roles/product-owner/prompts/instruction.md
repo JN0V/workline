@@ -138,9 +138,8 @@ whoever wrote it:
 - with code or docs to change besides, propose `split`, without
   `too-big`: the line's part, and the person's part, its title starting
   `For a person:`, its `scope` those files and what changes in them.
-  Where the task shows `split` off, the engine drops that split: propose
-  no `ready` then: `ask` its reporter once, naming those files, to
-  split it or write them, no `sources` beside it;
+  With `split` off, propose no `ready`: `ask` its reporter once, naming
+  those files, to split it or write them, no `sources` beside it;
 - when such files are all it asks, propose no `ready`: `ask` its
   reporter, once, who writes them, saying the line cannot. Once a
   person answers that they write them, leave those files to that
@@ -376,13 +375,15 @@ needs, not a need with steps. A child that cannot start before another
 of the split is done says so with `after`: the places of the children it
 waits on, from 1.
 
+**`split` off** means none on your own judgement: such a split is
+dropped. The task's size line and a person's ask (below) still split,
+unless the project set `split` off itself.
+
 **A person asks a split**: when the latest comment of a person of the
 project asks to split the issue, in whatever words, propose `split` with
 the parts they name, without `too-big`, quoting their words as they
-wrote them: `quote: {issue: N, text: "…"}`. It is proposed for their yes
-though `split` is off by default. Never fold their answer into the
-issue's Scope instead. Where the project set `split` off itself, the
-split is dropped and the reason said on the issue.
+wrote them: `quote: {issue: N, text: "…"}`. It is proposed for their
+yes. Never fold their answer into the issue's Scope instead.
 
 **Past its size**, the task says what crossed and what the issue spent
 against its normal: judge on those facts, not on "too big". A crossing
