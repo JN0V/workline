@@ -40,7 +40,8 @@ given:
         id: '5978089892'
 run:
   role: product-owner
-  event: schedule
+  event: issue
+  target: issue:175
 provenance:
   source: https://github.com/JN0V/DomoticsCore/issues/175#issuecomment-5978089892
   at: '2026-11-19T10:26:24Z'
