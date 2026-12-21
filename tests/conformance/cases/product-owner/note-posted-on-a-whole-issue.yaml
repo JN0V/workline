@@ -22,6 +22,6 @@ expect:
   forge:
     issues:
       - id: 9
-        comment-contains: ["#9 is more than one developer run's work. Two parts:\n\n- the export writes every row;\n- the report counts them."]
+        comment-contains: ["#9 is more than one developer run's work. Two parts:\n\n  - the export writes every row;\n  - the report counts them.\n- **Next**: it waits on its reporter"]
       - id: 10
         comment-lacks: "more than one developer run's work"

@@ -69,7 +69,9 @@ Part of [Refining to ready](refine.md): whose the text on top is, what is not sa
   ([ADR-0059, amended](../../adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md#amendment-2026-11-03-an-issue-left-unrefined-is-woken-again)).
   A complete issue read and left so gets the same comment when the
   agent's note names it, or the run read it alone: the note as
-  written, cut only past 6000 characters.
+  written, its lines after the first indented to stay in its bullet,
+  cut only past 6000 characters; the line's own one-line word on it
+  folds them.
   The task lists the repository's
   folders for an issue that names no file: the agent names its sources
   from them, no line quoted. A `sources` naming only code the run did

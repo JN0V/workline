@@ -715,7 +715,8 @@ const silentMax = 6000
 
 // silentWhy is what a read that left an issue with nothing observed: the
 // headings its body holds no text under, the acts dropped, and the
-// agent's note on it.
+// agent's note on it, its lines after the first indented so they stay
+// inside the comment's Why bullet.
 func silentWhy(lacks, drops []string, note string) string {
 	why := "the run wrote no draft nor question for it"
 	if len(lacks) > 0 {
@@ -725,9 +726,22 @@ func silentWhy(lacks, drops []string, note string) string {
 		why += "; " + strings.Join(drops, "; ")
 	}
 	if note != "" {
-		why += "; its note: " + note
+		why += "; its note: " + indented(note)
 	}
 	return why
+}
+
+// indented is a text whose lines after the first are indented by two
+// spaces, blank ones left empty: inside a markdown list item, they stay
+// in it.
+func indented(text string) string {
+	lines := strings.Split(text, "\n")
+	for i := 1; i < len(lines); i++ {
+		if strings.TrimSpace(lines[i]) != "" {
+			lines[i] = "  " + lines[i]
+		}
+	}
+	return strings.Join(lines, "\n")
 }
 
 // noteOn is the agent's note on an issue, as written: the notes naming
