@@ -18,4 +18,4 @@ run: {role: product-owner, event: schedule, ai: fake:refine-nine}
 expect:
   run-files:
     in/issues-read: {contains: "9"}
-    in/task.md: {contains: "A person commented since you last read it (@ann", not-contains: "Brought back by a comment"}
+    in/task.md: {contains: "A person commented since you last read it. Not read before:\n@ann", not-contains: "Brought back by a comment"}

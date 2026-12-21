@@ -33,7 +33,7 @@ given:
 run: {role: product-owner, event: schedule, ai: fake:refine-scope-from-answer}
 expect:
   run-files:
-    in/task.md: {contains: ["A person commented since you last read it (@ann). Not read before:\n@ann:\n> On the reviewer's question: a refunded sale does not count."], not-contains: ["goes into the Scope", "The tester reads the body alone"]}
+    in/task.md: {contains: ["A person commented since you last read it. Not read before:\n@ann:\n> On the reviewer's question: a refunded sale does not count."], not-contains: ["goes into the Scope", "The tester reads the body alone"]}
   forge:
     issues:
       - id: 9

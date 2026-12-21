@@ -40,7 +40,7 @@ expect:
         - "Brought back by a comment from @ann on 2026-10-09"
         - "Not done: three cases are left"
         - "08:14"
-        - "A person commented since you last read it (@ann"
+        - "A person commented since you last read it. Not read before:\n@ann"
         - "Not done: the total is still off for an empty file."
         - "2026-10-09"
         - "09:41"

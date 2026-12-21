@@ -1277,10 +1277,9 @@ func commented(n forge.Note, is forge.Issue, st *record.State, notes []forge.Not
 		if len(fresh) == 0 {
 			fresh = []forge.Note{n}
 		}
-		// Their latest word, with its time (#2646); each quoted with who
-		// and when.
+		// Each quoted with who and when (#2646), said once.
 		var b strings.Builder
-		fmt.Fprintf(&b, "A person commented since you last read it (%s). Not read before:\n", whoWhen(fresh[len(fresh)-1]))
+		b.WriteString("A person commented since you last read it. Not read before:\n")
 		for _, f := range fresh {
 			fmt.Fprintf(&b, "%s:\n> %s\n\n", whoWhen(f), strings.ReplaceAll(quoteOf(f, is, marker.ReplaceAllString(f.Body, "")), "\n", "\n> "))
 		}
