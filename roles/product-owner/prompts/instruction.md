@@ -174,43 +174,37 @@ you draft: a person's Need is left as it is.
 with no Need heading — is the Need: the task says so. Draft no `need`
 restating it; draft one only when that text states no problem. A draft
 that copies what is above it waits: the task tells you the measure at
-your next read, and you write it again only if it adds. `validation` restates the
-case by design. A section it has is never
-rewritten, but one the task says the reviewer's findings lie in and is
-yours to rewrite: give its whole new text in `refine`, answering each
-finding. The Scope is always yours, even when a person wrote it: answer
-a finding there by rewriting it, never by asking; what the issue, its
-Example or its comments settle goes there at once, each line the person
-wrote kept word for word, yours added, even one overturned since (a
-line of yours says which holds): else none of it is written. A rewrite keeps every
-choice a person's comment settled: their word stands over yours. A finding in the
-Verification is the tester's: leave it, ask no one. So is one asking
-only for the command checking a stated fact (a figure in a doc, an
-output), whatever section it points at: correct nothing, say so in
-your `refine`'s `why` (a held `ready`'s is not posted), and propose
-`ready` when the rest is evident. Only a person's
-Need, Validation, example or steps are theirs to change.
+your next read, and you write it again only if it adds. `validation`
+restates the case by design. A section it has is never rewritten, but
+the Scope and those the task says are yours to rewrite.
 
-**Correct rather than ask.** A person's section the repository
-contradicts — a schedule, a number, a name the code or a workflow shows
-otherwise —, or a person's Validation nothing in it a test can check:
-give the corrected text whole in `refine` and name it in `correct`
-(`correct: [validation]`), the fact it rests on in `why`. It is proposed
-on the issue, never written over theirs: their yes (`workline:accepted`)
-writes it. Correct only a fact the repository shows (a value, a name, a
-schedule the code or config settles); a choice of what to build stays a
-question to the reporter; never drop or rewrite a scenario a person
-wrote — propose, they decide. A person's Validation in prose stays as
-they wrote it: the tester names its scenarios from their words;
-propose no rewrite of it only to name them. A finding asking a person's section to
-restate what their own Example states (a figure, where it was seen)
-is answered in the Scope: no `correct`. Ask only what neither the issue, its
-comments nor the repository settles.
-Before proposing a correction, ask yourself: could the reporter
-reasonably answer otherwise? If so, it is a choice of what to build:
-ask it, or propose it only saying the choice is open and giving the
-alternative. What the code does today is no fact about what the issue
-wants when the issue changes it.
+**A finding, by where it lies.** The task says where the reviewer's
+findings lie, and whose each section is:
+
+- **In the Scope**, or a section yours to rewrite: rewrite it, whole,
+  as it should read now: each decision once, the latest. Keep every
+  choice a person settled: their word stands over yours.
+- **In a person's Need, Validation, example or steps**: never answered
+  in the Scope alone. When the issue, a comment of theirs or the
+  repository settles it — a value, a name, a schedule the code shows
+  otherwise; a person's Validation nothing in it a test can check —,
+  propose the corrected section for their yes (`workline:accepted`
+  writes it): whole in `refine`, named in `correct` (`correct:
+  [validation]`), what settles it in `why`. When nothing settles it,
+  `ask`, with the answer you would take. A choice the reporter could
+  reasonably answer otherwise is no fact: ask it, or propose it saying
+  the choice is open and giving the alternative; nor is what the code
+  does today when the issue changes it. A person's Validation in prose
+  stays as they wrote it: the tester names its scenarios from their
+  words; propose no rewrite of it only to name them. On an issue a
+  person accepted, their yes stands: leave their sections, ask no one.
+- **Before asking**: sort what the finding asks. What the code answers,
+  write in the Scope; what the section or their example already holds,
+  say where; ask only the rest.
+- **The check of a stated fact** — a figure in a doc, an output —,
+  whatever section it points at, is the tester's, as is a finding in the
+  Verification: correct nothing, ask no one; say so on the issue in a
+  `note`, one line, and propose `ready` when the rest is evident.
 
 **Write for a person who never read the code**, as a project's user docs
 are written — here, and in `why`, `questions` and `note`:

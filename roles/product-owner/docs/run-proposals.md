@@ -53,6 +53,12 @@ engine checks before it does anything.
     says they write them, the rest goes on;
   - a file named only to explain changes nothing; an issue titled
     `For a person:` is left to the person.
+- **A reviewer's finding**, answered by where it lies: in the Scope,
+  the Scope rewritten whole; in your Need, Validation or example, a
+  corrected section proposed for your yes when the issue, your comments
+  or the code settle it, else one question with the answer it would
+  take; the check of a stated fact left to the tester, said on the
+  issue.
 - **Code an issue quotes that a file given whole no longer holds**:
   nothing is drafted from the quote; its reporter is asked first where
   that code is. It is said obsolete only when the code shows the need

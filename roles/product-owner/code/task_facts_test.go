@@ -1,0 +1,47 @@
+package productowner
+
+import (
+	"regexp"
+	"strings"
+	"testing"
+
+	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/record"
+	"github.com/JN0V/workline/roles/product-owner/code/acts"
+)
+
+// actNamed matches an act of the role named in backticks: an order to
+// the agent when the engine writes it into the task (#3201).
+var actNamed = regexp.MustCompile("`(" + strings.Join(append(append([]string{}, acts.Kinds...), "correct"), "|") + ")`")
+
+// A held issue: Given an issue the reviewer holds on a person's
+// Validation, When the task is written, Then it says the round, how many
+// findings are open, in which sections and whose each is, and no
+// sentence tells the agent which act to give.
+func TestSpecFindingsStateFacts(t *testing.T) {
+	body := "## Need\n\nThe report counts every sale.\n\n## Validation\n\n- **A day:** Given three sales, When Ann opens it, Then she counts three.\n\n---\n\n## Verification\n\nA test.\n\n## Scope\n\n`src/export/csv.go`\n"
+	is := forge.Issue{ID: 9, Title: "Rows lost", Author: "ann", Body: body}
+	r := &record.SpecReview{Body: record.BodyDigest(body), Round: 2, Open: 3, In: []string{"Validation", "Scope", "Verification"}}
+	for _, accepted := range []bool{false, true} {
+		if accepted {
+			is.Labels = []string{record.LabelAccepted}
+		}
+		got := specFindings(is, &record.State{}, nil, r)
+		for _, want := range []string{
+			"round 2: 3 important open, in Validation, Scope, Verification.",
+			"Sections yours to rewrite: Scope.",
+			"Validation: a person's, never written over",
+			"Verification: the tester's",
+		} {
+			if !strings.Contains(got, want) {
+				t.Errorf("accepted %v: the task does not say %q:\n%s", accepted, want, got)
+			}
+		}
+		if accepted != strings.Contains(got, "a person accepted the issue") {
+			t.Errorf("accepted %v: the task says it wrong:\n%s", accepted, got)
+		}
+		if act := actNamed.FindString(got); act != "" {
+			t.Errorf("accepted %v: the task names the act %s:\n%s", accepted, act, got)
+		}
+	}
+}

@@ -2617,21 +2617,19 @@ func writtenAt(repo string, is forge.Issue, st *record.State, tracked map[string
 }
 
 // specFindings tells the agent the reviewer's findings open on an issue's
-// spec (#128): what holds it from ready, and how it answers them — the
-// sections it may rewrite, the builder's part always (ADR-0060); a
-// person's Need or Validation asked of its reporter.
+// spec (#128): the round, how many, in which sections and whose each is.
+// How a finding is answered by where it lies is the instruction's, said
+// once there (#3201).
 func specFindings(is forge.Issue, st *record.State, comments []string, r *record.SpecReview) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "The reviewer's findings on its spec, round %d: %d important open, in %s. It stays out of ready until none is open. ", r.Round, r.Open, r.Where())
 	mine := record.Revisable(is, st, r)
 	if len(mine) > 0 {
-		fmt.Fprintf(&b, "Answer them with a `refine` giving the whole new text of the sections they lie in that are yours to rewrite: %s. ", strings.Join(mine, ", "))
+		fmt.Fprintf(&b, "Sections yours to rewrite: %s. ", strings.Join(mine, ", "))
 	}
-	top := slices.Contains(r.In, record.SpecTop)
-	if top && record.TopRevisable(is, st) {
-		// The role's text on top, answered by the Need it is taken into
-		// (ADR-0039, amended): never by a description given apart.
-		fmt.Fprintf(&b, "Its text on top is a role's, no person edited it: answer the finding there with the `need` draft, the whole new %s rewritten in plain words from that text and the %[1]s it has; the engine takes the text from the top. ", worktext.Name(worktext.Need))
+	if slices.Contains(r.In, record.SpecTop) && record.TopRevisable(is, st) {
+		// The role's text on top, taken into the Need (ADR-0039, amended).
+		fmt.Fprintf(&b, "Its text on top: a role's, no person edited it; the engine takes it from the top into the %s. ", worktext.Name(worktext.Need))
 	}
 	theirs := slices.DeleteFunc(slices.Clone(r.In), func(n string) bool {
 		return worktext.Has(mine, worktext.MeaningOf(n)) || n == record.SpecTop && record.TopRevisable(is, st)
@@ -2641,22 +2639,16 @@ func specFindings(is forge.Issue, st *record.State, comments []string, r *record
 	}
 	testers := slices.DeleteFunc(slices.Clone(theirs), func(n string) bool { return !worktext.Testers(worktext.MeaningOf(n)) })
 	theirs = slices.DeleteFunc(theirs, func(n string) bool { return worktext.Testers(worktext.MeaningOf(n)) })
-	if len(theirs) > 0 && record.Accepted(is) {
-		// A person's yes is their word on the hold: nothing more to ask
-		// the reporter until the Validation changes again.
-		fmt.Fprintf(&b, "%s: a person's, never rewritten, and a person accepted the issue: leave it, ask no one. ", strings.Join(theirs, ", "))
-	} else if len(theirs) > 0 {
-		// Sorted in the prompt's words (instruction.md, "Correct rather
-		// than ask"): a choice is asked or proposed as open first, a
-		// check is the tester's, the person's own Example restated goes
-		// in the Scope, and only a contradicted fact or an untestable
-		// Validation is a correction.
-		fmt.Fprintf(&b, "%s: a person's, never written over. A choice the reporter could reasonably answer otherwise: `ask` it, or propose it only saying the choice is open and giving the alternative. Of the other findings, one asking only for the check of a stated fact (a figure, an output) is the tester's, answered as it writes the tests: correct nothing. One asking the section to restate what the person's own Example states is answered in the Scope: no `correct`. Only a fact the repository contradicts, or a Validation nothing in it a test can check, gets its corrected text proposed — a `refine` giving it whole, with `correct` naming it — for their yes; a Validation in prose stays as they wrote it, the tester naming its scenarios: no rewrite only to name them; `ask` its reporter what neither the issue, its comments nor the repository settles. ", strings.Join(theirs, ", "))
+	if len(theirs) > 0 {
+		fmt.Fprintf(&b, "%s: a person's, never written over", strings.Join(theirs, ", "))
+		if record.Accepted(is) {
+			b.WriteString("; a person accepted the issue")
+		}
+		b.WriteString(". ")
 	}
 	if len(testers) > 0 {
-		// The tester writes the test plan (ADR-0066): its finding is the
-		// tester's, read when it writes the tests.
-		fmt.Fprintf(&b, "%s: the tester's, answered as it writes the tests: leave it, ask no one. ", strings.Join(testers, ", "))
+		// The tester writes the test plan (ADR-0066).
+		fmt.Fprintf(&b, "%s: the tester's, read when it writes the tests. ", strings.Join(testers, ", "))
 	}
 	b.WriteString("The reviewer reads the spec again after your answer.\n")
 	for i := len(comments) - 1; i >= 0; i-- {
