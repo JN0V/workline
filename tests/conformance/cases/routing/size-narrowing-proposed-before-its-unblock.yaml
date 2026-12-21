@@ -1,0 +1,38 @@
+case: routing/size-narrowing-proposed-before-its-unblock
+about: >
+  The hold does not rest on the agent's order (#1193): as in
+  size-narrowing-proposed-keeps-it-blocked, the narrowing of #3's Scope
+  to `lib.sh` is proposed, not written, a person having undone a refine
+  of the role's there; but the product owner writes its unblock first.
+  The refine is decided before the unblock: the narrowing not written
+  holds it, and #3 stays blocked, its Scope unchanged.
+given:
+  repo: tested
+  setup:
+    - "mkdir -p src && echo '# a wide file' > src/wide.sh && git add src && git commit -qm 'src' && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  env: {WORKLINE_CLOCK: "2026-11-05T08:00:00Z"}
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}", ai-max-tokens: 1000}}}
+    routing: {events: {issue: [product-owner, tester]}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        labels: ["workline:needs-tests"]
+        author: ann
+        insider: true
+        comments:
+          - "```yaml\nsources: [src/wide.sh]\nconfirmed: abc1234\nundone:\n  - act: refine\n    evidence: a person put its Scope back\n```\n\n<!-- workline:sticky=product-owner/state -->"
+        body: "## Need\n\nI want to multiply.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n\n---\n\n## Scope\n\n- `src/wide.sh`\n"
+run: {route: reconcile, open-merge-request: true, ai: "cmd:sh $FIXTURES/agents/past-its-cap.sh tester size-narrowed.sh unblock-first", then: again}
+expect:
+  findings:
+    - {rule: state-revisit, level: info, where: "#3", message: "the tester's run on it crossed its size"}
+    - {rule: undone-here, where: "#3", message: "a person undid a refine"}
+    - {rule: scope-not-narrowed, where: "#3", message: "not moved out of Blocked"}
+  forge:
+    issues:
+      - id: 3
+        labels: ["workline:blocked", "workline:proposed"]
+        body-contains: ["`src/wide.sh`"]
+        body-lacks: ["`lib.sh`: multiply beside add."]
