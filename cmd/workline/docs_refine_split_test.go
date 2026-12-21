@@ -127,6 +127,34 @@ var refineRewritten = map[string]string{
 	"  engine's rewrite in plain words (`plain`); opened before that digest":   "  opening (`wrote: {Description: …}`) or an import's key; opened before that digest",
 	"  - A `description` given apart, as an earlier engine asked, is left out": "    was proposed, the top taken only if it said so.",
 	"    (`description-kept`, said).":                                          "    was proposed, the top taken only if it said so.",
+	// #3198: the Scope is prose, written whole as the role gives it: its
+	// paths are no longer checked, a source not found only leaves the
+	// sources; a guessed Scope or one on an unread comment is no special
+	// case. A line removed outright maps to "" (a page's blank line).
+	"  names that the commit holds (`.PathsIn`). A Scope naming none, or":      "  names that the commit holds (`.PathsIn`). A source the commit does",
+	"  a path the commit does not hold, is left out, the rest of the refine":   "  not hold is left out of them, said (`source-not-found`), but a file",
+	"  written (`scope-without-files`, said in the summary with what a person": "",
+	"  may do). Each path the Scope writes in backticks is the developer's":    "  itself is prose, written as the role gives it, whole: its paths are",
+	"  hint, so each must be found":                                            "  the developer's hint",
+	"  ([ADR-0065, change 2](),":                                               "  ([ADR-0065, change 2]()),",
+	"  [#1228](); `work.Unfound`):":                                            "",
+	"  a file or folder the commit holds, a glob matching one of its files,":   "  never checked to leave it or a line of it out; a person's Scope it",
+	"  or a file to create on a line `New:`. A Scope naming only new files,":   "",
+	"  each on a `New:` line, needs no `sources`. A word with no `/` (a name,": "",
+	"  `os.Getenv`) is no path to check, nor one the repository's ignore":      "",
+	"  rules match: a file the build writes, `app/build/outputs/…`, is a":      "",
+	"  value in the Scope": "",
+	"  ([#1411]()). A file the developer asked the Scope widened with, on its":                                  "  the developer asked the Scope widened with, on its blocked issue: its",
+	"  blocked issue, is kept though the commit does not hold it: its pull":                                     "  the developer asked the Scope widened with, on its blocked issue: its",
+	"  request adds it ([#1061]()).":                                                                            "  pull request adds it",
+	"  That widening left out, an `unblock` beside it is refused":                                               "",
+	"  (`scope-not-widened`): the issue stays blocked. Nothing to add drops the act (`nothing-to-refine`). The": "  rewrites is said `Changed: Scope` on the issue. Nothing to add drops the act (`nothing-to-refine`). The",
+	"  Its paths, checked as above, are kept as the issue's sources, the":                                       "  Its sources, checked as above, are kept as the issue's, the",
+	"  ([#1228]()) — is the role's to rewrite: once its code is given,":                                         "  ([#1228]()) — holds no",
+	"  a refine's new Scope replaces it, never dropped as there already":                                        "  other issue back; once its code is given, a refine's new Scope",
+	"  ([#1126]()). So is a": "  replaces it ([#1126]()).",
+	"  Scope on an issue holding a person's comment the role has not read —":  "  On an issue holding a person's comment the role has not read — an",
+	"  an answer to the reviewer's question among them: what it settles goes": "  answer to the reviewer's question among them —, what it settles goes",
 }
 
 // refineSplitPages lists the refine-*.md pages, from the repository's root.
