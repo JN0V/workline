@@ -82,8 +82,12 @@ var refineRewritten = map[string]string{
 	"  did not write since it last read it) answers it; on any":              "  did not write since it last read it) answers it. The role reads an",
 	// #3028: what a person's comment settles, the product owner writes
 	// into the body; until then the developer takes the comment.
-	"  into the Scope, the tester and the developer building from the body,": "  into the Scope: the tester reads the body alone, and until it is",
-	"  never from its comments. The task quotes those comments":              "  there the developer takes the comment over the body. The task quotes",
+	// #3201: what a comment settles in a person's section is proposed
+	// for their yes; the task quotes it, who and when.
+	"  Scope on an issue holding a person's comment the role has not read —":  "  Scope on an issue holding a person's comment the role has not read:",
+	"  an answer to the reviewer's question among them: what it settles goes": "  what it settles for the Scope goes there, the tester reading the body",
+	"  into the Scope, the tester and the developer building from the body,":  "  alone, and until it is there the developer takes the comment over the",
+	"  never from its comments. The task quotes those comments":               "  The task quotes those comments, who and when",
 	"  ([#1331]()). It gives": "  [#3028]()). It gives",
 	// `Draft:` sections, all an issue lacks, wait on a person's yes.
 	"  accepts it ([#1019]()). Done, the issue gets": "  accepts it ([#1019]()).",

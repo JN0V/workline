@@ -22,7 +22,7 @@ expect:
   status: pass
   findings: [{rule: assume-nothing-asked, where: "#9"}]
   run-files:
-    in/task.md: {contains: "answered since: read the answer", not-contains: "Unanswered:"}
+    in/task.md: {contains: "Written to its reporter: 1 of 2 times; a comment since the last, from @ann on 2026-10-02 at 02:50Z.", not-contains: ["Unanswered:", "answered since", "read the answer"]}
   forge:
     issues:
       - id: 9

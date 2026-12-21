@@ -1,5 +1,5 @@
 case: product-owner/brought-back-comment-says-not-now
-about: 'A comment that brings an issue back but says "not now" keeps it aside (ADR-0038, amended): the agent, told the comment decides, proposes nothing and says so; the issue stays set aside, the comment heard, and the summary says it is still set aside, not left incomplete.'
+about: 'A comment that brings an issue back but says "not now" keeps it aside (ADR-0038, amended): the agent, its instruction saying so, proposes nothing and says so; the issue stays set aside, the comment heard, and the summary says it is still set aside, not left incomplete.'
 given:
   repo: backlog
   forge:
@@ -18,7 +18,7 @@ run: {role: product-owner, event: schedule, ai: fake:note-not-now}
 expect:
   agent-calls: 1
   run-files:
-    in/task.md: {contains: ["Brought back by a comment from @ann on 2026-10-09:", "> Not now: leave it until the release.", "Unless the comment says otherwise"]}
+    in/task.md: {contains: ["Brought back by a comment from @ann on 2026-10-09:", "> Not now: leave it until the release."], not-contains: "Unless the comment says otherwise"}
   findings: [{rule: set-aside, where: "#9", message: "a person's comment brought it back and nothing was proposed"}]
   no-findings: [{rule: nothing-proposed, where: "#9"}]
   forge:

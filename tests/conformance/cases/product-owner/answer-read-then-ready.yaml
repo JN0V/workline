@@ -12,7 +12,7 @@ given:
 run: {role: product-owner, event: schedule, ai: fake:ready-after-answer}
 expect:
   run-files:
-    in/task.md: {contains: "Written to its reporter: 1 of 3 times; answered since", not-contains: "<!-- workline:product-owner/ask"}
+    in/task.md: {contains: "Written to its reporter: 1 of 3 times; a comment since the last, from @ann.", not-contains: ["<!-- workline:product-owner/ask", "answered since"]}
   forge:
     issues:
       - {id: 9, labels: [workline:ready]}

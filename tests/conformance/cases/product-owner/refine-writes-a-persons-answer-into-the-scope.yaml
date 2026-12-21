@@ -5,8 +5,9 @@ about: >
   owner has not read. What the answer settles goes into the Scope, the
   role's at every level (ADR-0060), even one a person wrote: the tester
   reads the body alone, and until it is there the developer takes the
-  comment over the body, as its own instruction says (#3028). The task
-  says so. #10, with no comment unread, keeps its Scope word for word.
+  comment over the body (#3028). The task quotes the comment, who and
+  when; the rule is the instruction's alone (#3201). #10, with no
+  comment unread, keeps its Scope word for word.
 given:
   repo: backlog
   forge:
@@ -32,7 +33,7 @@ given:
 run: {role: product-owner, event: schedule, ai: fake:refine-scope-from-answer}
 expect:
   run-files:
-    in/task.md: {contains: ["an answer to the reviewer's question — goes into the Scope", "The tester reads the body alone; until it is there, the developer takes the comment over the body."]}
+    in/task.md: {contains: ["A person commented since you last read it. Not read before:\n@ann:\n> On the reviewer's question: a refunded sale does not count."], not-contains: ["goes into the Scope", "The tester reads the body alone"]}
   forge:
     issues:
       - id: 9

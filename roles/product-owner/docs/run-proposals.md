@@ -53,6 +53,12 @@ engine checks before it does anything.
     says they write them, the rest goes on;
   - a file named only to explain changes nothing; an issue titled
     `For a person:` is left to the person.
+- **A reviewer's finding**, answered by where it lies: in the Scope,
+  the Scope rewritten whole; in your Need, Validation or example, a
+  corrected section proposed for your yes when the issue, your comments
+  or the code settle it, else one question with the answer it would
+  take; the check of a stated fact left to the tester, said on the
+  issue.
 - **Code an issue quotes that a file given whole no longer holds**:
   nothing is drafted from the quote; its reporter is asked first where
   that code is. It is said obsolete only when the code shows the need
@@ -70,8 +76,7 @@ engine checks before it does anything.
   whole when no line is left ([writing](writing.md)); its first files,
   up to a fixed bound for now, kept as the code later runs read, the
   others named on the issue, never read for it again; never `ready` on
-  an issue developing; an
-  outsider's issue proposed; a closing as not planned only proposed,
+  an issue being developed; an outsider's issue proposed; a closing as not planned only proposed,
   a person's label deciding it.
 - An issue read and left with nothing that refines it — a kind or an
   order alone counts for nothing — is said in the summary, and on the
@@ -79,17 +84,16 @@ engine checks before it does anything.
   when it is read again. A complete issue gets that comment when the
   agent's note names it, or the run read it alone: the note as written.
 - In refine, the line wakes the product owner on it again only when it
-  named code its last read did not get.
-  On the same text and code it is never blocked for it: it waits on its
-  reporter, the product owner's note the reason.
-  An edit or a comment wakes it.
+  named code its last read did not get. On the same text and code it
+  is never blocked for it: it waits on its reporter, the product
+  owner's note the reason. An edit or a comment wakes it.
 - Its sources named from the repository's folders, or only code the
   run did not give, need no line quoted: the issue is read again with
   that code.
 - A Scope written with no code given for the issue is left out, its
   paths kept as the code to read: it is written from that code at the
-  next run, never guessed. Beside sources
-  whose code it was given, it is written at once.
+  next run, never guessed. Beside sources whose code it was given, it
+  is written at once.
 - Then it does it, proposes it on its issue, or drops it, by the kind's
   mode and cap, and by the issue: one set aside gets nothing; one where a
   person undid that kind gets a proposal.
