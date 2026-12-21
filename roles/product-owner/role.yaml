@@ -14,7 +14,7 @@ requires: [git]
 # Telling a duplicate from a look-alike, and code that solved an issue from
 # code that only moved, is judgement on evidence.
 model:
-  tier: standard
+  tier: frontier
   effort: medium
   promote-after: 1   # an answer that does not read is asked for again once
   tasks:

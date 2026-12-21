@@ -178,7 +178,7 @@ roles:
 
 ## Cost
 
-- **One call a run** (standard tier, context budget 120k tokens,
+- **One call a run** (frontier tier, context budget 120k tokens,
   estimated; [what it cost](../../docs/research/token-costs-measured.md#product-owner)):
   `issues-per-run`, `code-lines-max` and
   `code-bytes-max` size it.
