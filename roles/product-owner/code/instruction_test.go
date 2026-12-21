@@ -56,3 +56,38 @@ func TestInstructionProseValidationLeftToTheTester(t *testing.T) {
 		t.Error("the product owner's instruction still corrects a Validation for naming no scenario")
 	}
 }
+
+// The rule once: Given the instruction, When it is read, Then one passage
+// says how a finding is answered by the section it lies in, and no other
+// passage says it otherwise (#3201): the two that did, and the task's
+// copy of them, disagreed.
+func TestInstructionFindingRuleOnce(t *testing.T) {
+	text := instruction(t)
+	const passage = "**A finding, by where it lies.**"
+	if n := strings.Count(text, passage); n != 1 {
+		t.Errorf("the instruction says %q %d times, want once", passage, n)
+	}
+	for _, want := range []string{
+		"**In the Scope**, or a section yours to rewrite: rewrite it, whole, as it should read now: each decision once, the latest.",
+		"**In a person's Need, Validation, example or steps**: never answered in the Scope alone.",
+		"When nothing settles it, `ask`, with the answer you would take.",
+		"**Before asking**: sort what the finding asks.",
+		"The check of a stated fact",
+		"say so in your `refine`'s `why`",
+		"A reply that does not answer your question leaves it open",
+	} {
+		if !strings.Contains(text, want) {
+			t.Errorf("the instruction does not say %q", want)
+		}
+	}
+	for _, gone := range []string{
+		"**Correct rather than ask.**",
+		"answer a finding there by rewriting it, never by asking",
+		"is answered in the Scope: no `correct`",
+		"an answer to the reviewer's question —",
+	} {
+		if strings.Contains(text, gone) {
+			t.Errorf("the instruction still says %q", gone)
+		}
+	}
+}

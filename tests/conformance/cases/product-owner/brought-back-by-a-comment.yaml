@@ -1,5 +1,5 @@
 case: product-owner/brought-back-by-a-comment
-about: 'An issue a person set aside, then commented on, is brought back (ADR-0038, amended): the task says so — who, when, their words quoted — never "set aside", and tells the agent to treat it as any issue at its level, unless the comment says otherwise; what the agent drafts is done.'
+about: 'An issue a person set aside, then commented on, is brought back (ADR-0038, amended): the task says so — who, when, their words quoted — never "set aside"; what to do with it is the instruction''s alone (#3201); what the agent drafts is done.'
 given:
   repo: backlog
   forge:
@@ -23,9 +23,7 @@ expect:
       contains:
         - "Brought back by a comment from @ann on 2026-10-09:"
         - "> Will be tried next week"
-        - "treat it as any issue at your level"
-        - "Unless the comment says otherwise"
-      not-contains: ["set aside", "set this issue aside", "opens nothing"]
+      not-contains: ["set aside", "set this issue aside", "opens nothing", "treat it as any issue at your level", "Unless the comment says otherwise"]
   no-findings: [{rule: set-aside, where: "#9"}]
   forge:
     issues:

@@ -61,15 +61,13 @@ reads refined issues and keeps what it found in one comment on each, `<!-- workl
     bug's steps: `record.Revisable`), only while it is the role's own: a draft no person accepted, or a text
     whose digest is the one the state's `wrote` holds — recorded by every
     refine for what it wrote, and by a split for its children's four
-    sections. A person's is kept (`section-kept`). The task says: a
-    choice the reporter could answer otherwise is asked of them, or
-    proposed saying it is open; of the other
-    findings, one asking only to check a stated fact is the tester's; one
-    asking to restate the person's own Example is answered in the
-    Scope; a fact the repository contradicts, or a Validation no test
-    can name a scenario of, gets a correction proposed for their yes; the agent asks its reporter the rest — none, once a
-    person accepted the issue
-    ([#1356](https://github.com/JN0V/workline/issues/1356)). Issues refined before #128 have no `wrote`: their sections
+    sections. A person's is kept (`section-kept`). The task states the
+    facts: the round, the findings open, the sections they lie in and
+    whose each is, and that a person accepted the issue
+    ([#1356](https://github.com/JN0V/workline/issues/1356)). How a
+    finding is answered by where it lies is the
+    [instruction](../../../roles/product-owner/prompts/instruction.md)'s
+    alone ([#3201](https://github.com/JN0V/workline/issues/3201)). Issues refined before #128 have no `wrote`: their sections
     read as a person's, but a Need or Validation still marked a draft,
     the role's.
   - the text on top, a role's no person edited (`record.RolesTop`), with
@@ -86,7 +84,8 @@ reads refined issues and keeps what it found in one comment on each, `<!-- workl
   [routing](../routing.md#once-a-state-the-record)).
 - **Released**: once the record holds the body as it is, nothing open,
   not stopped — or its findings all in the Verification —, and the Need, Validation and Scope pass, `pre` proposes `ready` itself
-  (`own`), with no agent, under `acts.ready`'s mode and cap.
+  (`own`), with no agent, under `acts.ready`'s mode and cap. Never
+  on an issue the agent reads in the same run: its answer decides.
   Never on an issue the product owner left open itself
   ([#1395](https://github.com/JN0V/workline/issues/1395);
   `acts.LeftOpen`, said `ready-left-open`): its question to a person

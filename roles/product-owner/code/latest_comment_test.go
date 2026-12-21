@@ -10,8 +10,9 @@ import (
 
 // Not done stands (#2646): Given a person's latest comment, When the task
 // quotes it — the issue set aside on the same body, or not —, Then it says
-// when it was written, to the minute, and that their latest word decides;
-// among the issue's comments, the latest of a person is named with its time.
+// when it was written, to the minute, once (what their latest word
+// decides is the instruction's, #3201); among the issue's comments, the
+// latest of a person is named with its time.
 func TestLatestCommentQuotedWithItsTime(t *testing.T) {
 	is := forge.Issue{ID: 9, Author: "ann", Body: "## Need\n\nEvery row."}
 	early := forge.Note{Author: "ann", Insider: true, Body: "Seen weekly too.", Created: "2026-10-08T06:30:00Z"}
@@ -19,8 +20,8 @@ func TestLatestCommentQuotedWithItsTime(t *testing.T) {
 	notes := []forge.Note{early, last}
 
 	woken := commented(last, is, &record.State{}, notes)
-	if !strings.Contains(woken, "(@ann on 2026-10-09 at 09:41Z)") || !strings.Contains(woken, "Their latest word decides your act") {
-		t.Errorf("the comments not read are quoted without the latest one's time:\n%s", woken)
+	if !strings.Contains(woken, "@ann on 2026-10-09 at 09:41Z:\n> Not done") || strings.Count(woken, "2026-10-09") != 1 {
+		t.Errorf("the comments not read are quoted without the latest one's time, or with it twice:\n%s", woken)
 	}
 	back := commented(last, is, &record.State{Aside: record.BodyDigest(is.Body)}, notes)
 	if !strings.Contains(back, "Brought back by a comment from @ann on 2026-10-09:") || !strings.Contains(back, "Written at 09:41Z") {

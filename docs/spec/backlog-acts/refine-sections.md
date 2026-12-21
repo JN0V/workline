@@ -96,11 +96,11 @@ Part of [Refining to ready](refine.md): the sections a `refine` adds, the Scope 
   ([#1228](https://github.com/JN0V/workline/issues/1228)) — holds no
   other issue back; once its code is given, a refine's new Scope
   replaces it ([#1126](https://github.com/JN0V/workline/issues/1126)).
-  On an issue holding a person's comment the role has not read — an
-  answer to the reviewer's question among them —, what it settles goes
-  into the Scope: the tester reads the body alone, and until it is
-  there the developer takes the comment over the body. The task quotes
-  those comments
+  On an issue holding a person's comment the role has not read:
+  what it settles for the Scope goes there, the tester reading the body
+  alone, and until it is there the developer takes the comment over the
+  body; what it settles in a person's section is proposed for their yes.
+  The task quotes those comments, who and when
   ([#1331](https://github.com/JN0V/workline/issues/1331),
   [#3028](https://github.com/JN0V/workline/issues/3028)). It gives
   the issue's body whole (cut past 20,000 characters only, for pasted

@@ -1,0 +1,3 @@
+# A product owner that proposes nothing and says why in a note naming
+# #9, on lines of its own: posted on #9 as written.
+- note: "#9 is more than one developer run's work. Two parts:\n\n- the export writes every row;\n- the report counts them."

@@ -82,8 +82,12 @@ var refineRewritten = map[string]string{
 	"  did not write since it last read it) answers it; on any":              "  did not write since it last read it) answers it. The role reads an",
 	// #3028: what a person's comment settles, the product owner writes
 	// into the body; until then the developer takes the comment.
-	"  into the Scope, the tester and the developer building from the body,": "  into the Scope: the tester reads the body alone, and until it is",
-	"  never from its comments. The task quotes those comments":              "  there the developer takes the comment over the body. The task quotes",
+	// #3201: what a comment settles in a person's section is proposed
+	// for their yes; the task quotes it, who and when.
+	"  Scope on an issue holding a person's comment the role has not read —":  "  On an issue holding a person's comment the role has not read:",
+	"  an answer to the reviewer's question among them: what it settles goes": "  what it settles for the Scope goes there, the tester reading the body",
+	"  into the Scope, the tester and the developer building from the body,":  "  alone, and until it is there the developer takes the comment over the",
+	"  never from its comments. The task quotes those comments":               "  The task quotes those comments, who and when",
 	"  ([#1331]()). It gives": "  [#3028]()). It gives",
 	// `Draft:` sections, all an issue lacks, wait on a person's yes.
 	"  accepts it ([#1019]()). Done, the issue gets": "  accepts it ([#1019]()).",
@@ -153,8 +157,6 @@ var refineRewritten = map[string]string{
 	"  ([#1228]()) — is the role's to rewrite: once its code is given,":                                         "  ([#1228]()) — holds no",
 	"  a refine's new Scope replaces it, never dropped as there already":                                        "  other issue back; once its code is given, a refine's new Scope",
 	"  ([#1126]()). So is a": "  replaces it ([#1126]()).",
-	"  Scope on an issue holding a person's comment the role has not read —":  "  On an issue holding a person's comment the role has not read — an",
-	"  an answer to the reviewer's question among them: what it settles goes": "  answer to the reviewer's question among them —, what it settles goes",
 }
 
 // refineSplitPages lists the refine-*.md pages, from the repository's root.

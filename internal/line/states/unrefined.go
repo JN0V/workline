@@ -125,13 +125,14 @@ func givenNow(comments []string) string {
 
 // unrefinedWaits is the line's word on an issue left lacking sections
 // that is not woken again: it waits on its reporter, named,
-// the product owner's note on it the reason; "" when it lacks none.
+// the product owner's note on it the reason, on one line; "" when it
+// lacks none.
 func unrefinedWaits(is forge.Issue, notes []forge.Note) string {
 	who, why := waitsOn(is, notes)
 	if why == "" {
 		return ""
 	}
-	return "waits on " + who + ": " + why
+	return "waits on " + who + ": " + strings.Join(strings.Fields(why), " ")
 }
 
 // waitsOn is whom an issue left lacking sections waits on, its reporter
