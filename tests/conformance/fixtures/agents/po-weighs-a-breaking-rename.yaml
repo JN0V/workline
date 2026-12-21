@@ -1,0 +1,8 @@
+# The product owner weighs a rename that breaks every caller for a
+# shorter name alone: it proposes the issue not planned, cost and gain
+# said, and drafts no build.
+- close:
+    issue: 9
+    reason: not-planned
+    quote: {issue: 9, text: "every program that calls `WriteRows` stops compiling"}
+    why: "Cost: every program that calls WriteRows must change. Gain: a shorter name, which no user sees."

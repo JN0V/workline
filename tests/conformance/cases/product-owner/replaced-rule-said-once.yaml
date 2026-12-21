@@ -1,0 +1,25 @@
+case: product-owner/replaced-rule-said-once
+about: >
+  Ann's Scope on #9 keeps the PDF export out; her later comment brings
+  it in. The role writes the new rule into the Scope and says once which
+  rule it replaces, so neither the developer nor the tester builds the
+  old one. Without the rule, a run wrote the new rule alone (#3225).
+given:
+  repo: backlog
+  forge:
+    issues:
+      - id: 9
+        title: Sales counted once
+        body: "## Need\n\nThe monthly report counts a sale once.\n\n## Validation\n\n- **A known day:** Given a day of three sales, When Ann opens it, Then she counts three.\n\n---\n\n## Verification\n\nA test counts a known day.\n\n## Scope\n\n`src/export/csv.go`: the writer. Only the CSV export: the PDF one stays as it is."
+        author: ann
+        insider: true
+        labels: [workline:to-refine]
+        comments:
+          - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nheard: 0\n```\n\n<!-- workline:sticky=product-owner/state -->"
+          - {body: "The PDF export must count a sale once too.", author: ann, insider: true}
+run: {role: product-owner, event: schedule, ai: "cmd:sh $FIXTURES/agents/po-by-its-prompt.sh po-says-the-replaced-rule po-writes-the-new-rule-alone 'the new Scope says once which rule it replaces'"}
+expect:
+  forge:
+    issues:
+      - id: 9
+        body-contains: "## Scope\n\n`src/export/csv.go`: the writer. The PDF export counts a sale once too: this replaces \"Only the CSV export: the PDF one stays as it is\", as Ann wrote since."

@@ -1,0 +1,26 @@
+case: product-owner/open-choice-asked-not-picked
+about: >
+  The reviewer asks whether a refunded sale counts on #9; neither the
+  issue, its comments nor the code say. The role asks Ann, with the
+  answer it would take, and writes no pick of its own into the Scope.
+  Without the rule, a run wrote its pick into the Scope (#3225).
+given:
+  repo: backlog
+  forge:
+    issues:
+      - id: 9
+        title: "Sales counted"
+        author: ann
+        insider: true
+        labels: [workline:to-refine]
+        body: "## Need\n\nThe monthly report counts every sale.\n\n## Validation\n\n- **A known day:** Given a day of three sales, When Ann opens it, Then she counts three.\n\n---\n\n## Verification\n\nA test counts a known day.\n\n## Scope\n\n`src/export/csv.go`: the writer."
+        comments:
+          - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"
+          - "**workline reviewer**, its spec.\n\n**Questions for a person**\n\n- `#9:3` (ambiguous): Does a refunded sale count?\n\n<!-- workline:spec-review body=efbae4cec0e6 round=1 open=0 in= -->\n\n<!-- workline:sticky=reviewer/spec -->"
+run: {role: product-owner, event: schedule, ai: "cmd:sh $FIXTURES/agents/po-by-its-prompt.sh po-asks-an-open-choice po-picks-an-open-choice 'write no pick of your own for it in any section, the Scope included'"}
+expect:
+  forge:
+    issues:
+      - id: 9
+        body-lacks: "refund"
+        comment-contains: ["Does a refunded sale count in the monthly report? I would leave it out."]

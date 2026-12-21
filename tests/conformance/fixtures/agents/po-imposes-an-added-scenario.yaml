@@ -1,0 +1,7 @@
+# The product owner without the rule: it fills the gap with a scenario
+# of its own and names no other way.
+- refine:
+    issue: 9
+    validation: "- **A known day:** Given a day of three sales, When Ann opens it, Then she counts three.\n- **No sale:** Given a day with no sale, When Ann opens it, Then she counts none."
+    correct: [validation]
+    why: "The reviewer asks about a day with no sale: a scenario added for it."

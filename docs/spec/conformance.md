@@ -80,7 +80,9 @@ What else a case can give, run and expect, and how each is checked, is in
   — and past the last, with the last.
 - **Command agent.** `cmd:sh "$FIXTURES/agents/<script>.sh"` runs a script
   of the fixtures as the agent: one that reads the prompt, for a case where
-  each call asks something else (`FIXTURES` names the fixtures folder).
+  each call asks something else, or where a rule of the prompt is the
+  fix (`po-by-its-prompt.sh` answers one fixture when the prompt says
+  the rule, another when not) (`FIXTURES` names the fixtures folder).
 - **Fake tools.** `fixtures/bin/` holds tools that need the network, replaying
   an answer the real one gave: `lychee` (recorded from 0.24.2); and
   `golangci-lint`, for the gates' cases: SARIF as 2.15.0 writes it,

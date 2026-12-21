@@ -1,0 +1,11 @@
+# The product owner without the rule to weigh a change's cost: it calls
+# a rename that breaks every caller a task and drafts its build, the cost
+# in a note of the Scope.
+- kind: {issue: 9, kind: task, why: "a rename: no behaviour changes."}
+- refine:
+    issue: 9
+    need: "A developer reading the export wants a shorter name for its writer."
+    validation: "- **Renamed:** Given the export, When a program calls `Write`, Then every row is written."
+    scope: "`src/export/csv.go`: rename `WriteRows` to `Write`. Note: callers must change."
+    sources: [src/export/csv.go]
+    why: "a rename of one function."

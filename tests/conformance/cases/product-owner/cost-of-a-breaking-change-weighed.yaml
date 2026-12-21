@@ -1,0 +1,31 @@
+case: product-owner/cost-of-a-breaking-change-weighed
+about: >
+  #9 renames the export's writer for a shorter name alone: every program
+  that calls it stops compiling. Told to weigh what a change costs its
+  users before any draft, the role proposes #9 not planned, the cost and
+  the gain said, and drafts no build. The task lists not-planned among
+  what the role may do: always proposed. Without the rule, a run called
+  it a task and drafted the build (#3225).
+given:
+  repo: backlog
+  forge:
+    issues:
+      - id: 9
+        title: "Rename WriteRows to Write"
+        body: "`WriteRows` is a long name: rename it `Write`. Once renamed, every program that calls `WriteRows` stops compiling until it is changed."
+        author: ann
+        insider: true
+        labels: []
+        comments: ["```yaml\nsources: [src/export/csv.go]\nconfirmed: 0000000\n```\n\n<!-- workline:sticky=product-owner/state -->"]
+run: {role: product-owner, event: schedule, ai: "cmd:sh $FIXTURES/agents/po-by-its-prompt.sh po-weighs-a-breaking-rename po-drafts-a-breaking-rename 'for no gain they see is weighed before any draft'"}
+expect:
+  run-files:
+    in/task.md: {contains: ["- close-not-planned: propose, at every level: a person of the project decides with their label"]}
+  findings: [{rule: proposed, where: "#9", message: "Close it as not planned, if a person of the project agrees"}]
+  forge:
+    issues:
+      - id: 9
+        closed: false
+        labels: [workline:proposed]
+        body-lacks: "## Scope"
+        comment-contains: ["Close it as not planned", "Gain: a shorter name, which no user sees."]

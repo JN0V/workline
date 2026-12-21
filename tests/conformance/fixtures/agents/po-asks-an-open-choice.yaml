@@ -1,0 +1,6 @@
+# The product owner asks Ann the choice nothing settles, and writes no
+# pick of its own.
+- ask:
+    issue: 9
+    questions: "Does a refunded sale count in the monthly report? I would leave it out."
+    why: "Nothing in the issue nor the code says how a refund counts."

@@ -1,0 +1,4 @@
+# The product owner on a finding the repository settles: it keeps Ann's
+# scenario, says where it is settled, and adds no copy of it.
+- ready: {issue: 9, why: "four sections, Need and Validation the reporter's"}
+- note: "#9: the reviewer asks whether the last row is written. Ann's Validation checks it (Last row), and the code writes it: \"WriteRows writes every row, the last one included\" (`src/export/csv.go`). Nothing to ask, nothing added."

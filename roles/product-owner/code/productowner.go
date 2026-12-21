@@ -2018,6 +2018,7 @@ func modes(cfg record.Config, undone []string, backlog, waiting int) string {
 	for _, m := range acts.Modes(cfg, undone) {
 		fmt.Fprintf(&b, "- %s: %s\n", m.Kind, m.Say())
 	}
+	b.WriteString("- close-not-planned: propose, at every level: a person of the project decides with their label\n")
 	b.WriteString("\n`act`: done by the engine once checked. `propose`: proposed on the issue for a person to accept, never done by the role — propose only what you would do. `off`: dropped — do not write it.\n\n")
 	b.WriteString(weighSays(cfg, backlog, waiting))
 	b.WriteString("Whose each section is: the task marks a draft of yours `(draft)`; a section not marked a draft is a person's — they wrote it or made it theirs. Never hold an act back for not knowing who wrote a section.\n\n")

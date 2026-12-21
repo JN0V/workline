@@ -1,0 +1,7 @@
+# The product owner answers a finding on a person's Validation with a
+# new scenario: proposed for their yes, the other way named.
+- refine:
+    issue: 9
+    validation: "- **A known day:** Given a day of three sales, When Ann opens it, Then she counts three.\n- **No sale:** Given a day with no sale, When Ann opens it, Then she counts none."
+    correct: [validation]
+    why: "The reviewer asks about a day with no sale. Adding it is your choice: say yes to this scenario, or keep it out of this issue — in an issue of its own, or left out."
