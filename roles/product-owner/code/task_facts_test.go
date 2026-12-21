@@ -1,10 +1,13 @@
 package productowner
 
 import (
+	"fmt"
 	"go/ast"
 	"go/parser"
 	"go/token"
 	"io/fs"
+	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -18,11 +21,6 @@ import (
 // actNamed matches an act of the role named in backticks: an order to
 // the agent when the engine writes it into the task (#3201).
 var actNamed = regexp.MustCompile("`(" + strings.Join(append(append([]string{}, acts.Kinds...), "correct"), "|") + ")`")
-
-// actsNamedMax is how many strings of the role's Go code name an act in
-// backticks: 69 at v1.0.0-rc.3 (#3201). The rule is the instruction's; a
-// string added here that names one raises the count, and fails.
-const actsNamedMax = 60
 
 // A held issue: Given an issue the reviewer holds on a person's
 // Validation, When the task is written, Then it says the round, how many
@@ -99,16 +97,69 @@ func TestCommentsQuotedWithWhoAndWhen(t *testing.T) {
 }
 
 // The count of the role's Go strings that name an act in backticks goes
-// down, never up (#3201).
+// down, never up (#3201): 69 at v1.0.0-rc.3, 60 after #3201. It is
+// compared with the count at the merge base with origin/main, never a
+// number kept here, so a count lowered stays lowered.
 func TestActsNamedInCodeNeverMore(t *testing.T) {
-	n := 0
+	var paths []string
 	err := filepath.WalkDir(".", func(path string, d fs.DirEntry, err error) error {
-		if err != nil || d.IsDir() || !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go") {
-			return err
+		if err == nil && !d.IsDir() {
+			paths = append(paths, path)
 		}
-		f, err := parser.ParseFile(token.NewFileSet(), path, nil, 0)
+		return err
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	n, err := actsNamed(paths, os.ReadFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	base, err := actsNamedAtBase()
+	if err != nil {
+		if os.Getenv("GITHUB_ACTIONS") == "true" || os.Getenv("CI") != "" {
+			t.Fatalf("no count at the merge base with origin/main to compare with: fetch origin/main whole (fetch-depth: 0): %v", err)
+		}
+		t.Skipf("no count at the merge base with origin/main to compare with (%d now): %v", n, err)
+	}
+	t.Logf("%d strings name an act in backticks, %d at the merge base", n, base)
+	if n > base {
+		t.Errorf("%d strings of the role's code name an act in backticks, more than the %d at the merge base: say the fact, the rule goes in the instruction", n, base)
+	}
+}
+
+// actsNamedAtBase is actsNamed on this folder as it is at the merge base
+// of HEAD with origin/main.
+func actsNamedAtBase() (int, error) {
+	out, err := exec.Command("git", "merge-base", "HEAD", "origin/main").Output()
+	if err != nil {
+		return 0, fmt.Errorf("git merge-base: %w", err)
+	}
+	base := strings.TrimSpace(string(out))
+	out, err = exec.Command("git", "ls-tree", "-r", "--name-only", base, ".").Output()
+	if err != nil {
+		return 0, fmt.Errorf("git ls-tree: %w", err)
+	}
+	return actsNamed(strings.Fields(string(out)), func(path string) ([]byte, error) {
+		return exec.Command("git", "show", base+":./"+path).Output()
+	})
+}
+
+// actsNamed counts the string literals of the Go files among paths, tests
+// left out, that name an act in backticks; read gives a file's text.
+func actsNamed(paths []string, read func(string) ([]byte, error)) (int, error) {
+	n := 0
+	for _, path := range paths {
+		if !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go") {
+			continue
+		}
+		src, err := read(path)
 		if err != nil {
-			return err
+			return 0, fmt.Errorf("%s: %w", path, err)
+		}
+		f, err := parser.ParseFile(token.NewFileSet(), path, src, 0)
+		if err != nil {
+			return 0, err
 		}
 		ast.Inspect(f, func(x ast.Node) bool {
 			if l, ok := x.(*ast.BasicLit); ok && l.Kind == token.STRING && actNamed.MatchString(l.Value) {
@@ -116,12 +167,6 @@ func TestActsNamedInCodeNeverMore(t *testing.T) {
 			}
 			return true
 		})
-		return nil
-	})
-	if err != nil {
-		t.Fatal(err)
 	}
-	if n > actsNamedMax {
-		t.Errorf("%d strings of the role's code name an act in backticks, more than %d: say the fact, the rule goes in the instruction", n, actsNamedMax)
-	}
+	return n, nil
 }
