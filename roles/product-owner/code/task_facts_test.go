@@ -1,6 +1,11 @@
 package productowner
 
 import (
+	"go/ast"
+	"go/parser"
+	"go/token"
+	"io/fs"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -13,6 +18,11 @@ import (
 // actNamed matches an act of the role named in backticks: an order to
 // the agent when the engine writes it into the task (#3201).
 var actNamed = regexp.MustCompile("`(" + strings.Join(append(append([]string{}, acts.Kinds...), "correct"), "|") + ")`")
+
+// actsNamedMax is how many strings of the role's Go code name an act in
+// backticks: 69 at v1.0.0-rc.3 (#3201). The rule is the instruction's; a
+// string added here that names one raises the count, and fails.
+const actsNamedMax = 60
 
 // A held issue: Given an issue the reviewer holds on a person's
 // Validation, When the task is written, Then it says the round, how many
@@ -85,5 +95,33 @@ func TestCommentsQuotedWithWhoAndWhen(t *testing.T) {
 		if act := actNamed.FindString(strings.ReplaceAll(got, "Your `ready` on it was held", "")); act != "" || strings.Contains(got, "decides") {
 			t.Errorf("the task tells the agent what to do with a comment (%s):\n%s", act, got)
 		}
+	}
+}
+
+// The count of the role's Go strings that name an act in backticks goes
+// down, never up (#3201).
+func TestActsNamedInCodeNeverMore(t *testing.T) {
+	n := 0
+	err := filepath.WalkDir(".", func(path string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() || !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go") {
+			return err
+		}
+		f, err := parser.ParseFile(token.NewFileSet(), path, nil, 0)
+		if err != nil {
+			return err
+		}
+		ast.Inspect(f, func(x ast.Node) bool {
+			if l, ok := x.(*ast.BasicLit); ok && l.Kind == token.STRING && actNamed.MatchString(l.Value) {
+				n++
+			}
+			return true
+		})
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n > actsNamedMax {
+		t.Errorf("%d strings of the role's code name an act in backticks, more than %d: say the fact, the rule goes in the instruction", n, actsNamedMax)
 	}
 }
