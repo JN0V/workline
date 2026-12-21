@@ -1,6 +1,6 @@
 ---
 sources: [roles/product-owner/role.yaml, roles/product-owner/prompts/instruction.md, roles/product-owner/prompts/policy.md, roles/product-owner/code, roles/product-owner/code/acts]
-checked: 4faeb9cf3
+checked: 8cf46c17
 verified: agent:claude-code
 ---
 # Product owner — a run: people
