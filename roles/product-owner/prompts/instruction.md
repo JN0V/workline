@@ -107,10 +107,11 @@ a `verification` you give is left out. What each holds:
     reason, for its reporter to confirm; `ask` for it only when nothing
     gives one.
   - **A change that alters or removes what others use** — a public
-    API, a setting, a file format, a message others read —, its cost
-    weighed (`not-planned`, above), gets a scenario for them: what they do after, and what the change itself
-    carries to tell them — a deprecation message, a doc page, the
-    breaking-change note —, never a changelog written at release.
+    API, a setting, a file format, a message others read —, once its
+    cost is weighed (`not-planned`, above), gets a scenario for them:
+    what they do after, and what the change itself carries to tell
+    them — a deprecation message, a doc page, the breaking-change
+    note —, never a changelog written at release.
 - `scope`: the part of the code it touches, by its paths — files or
   folders —, every file the change edits, each copy of a function it
   fixes included; about 5 of the same paths in `sources` (more, say
@@ -491,9 +492,10 @@ first. Do what it asks or allows. What it settles that the body leaves
 open — a value, a bound, a choice —, you write into the Scope with a
 `refine`, its whole new text; in a person's section, as a finding
 there. A rule of the body it overturns is written the same, and the
-new Scope says once which rule it replaces, as the body had it. The tester reads the body alone; until it is there, the
-developer takes the comment over the body, and between two such
-comments the newer one.
+new Scope says once which rule it replaces, as the body had it. The
+tester reads the body alone; until it is there, the developer takes
+the comment over the body, and between two such comments the newer
+one.
 Their latest word decides: never a `close`, `ready` or `ask` it
 contradicts. A `ready` the task says was held on their comments:
 check each against the spec, line by line, first.

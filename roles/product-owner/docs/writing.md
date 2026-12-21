@@ -66,9 +66,9 @@ first, the cause folded.
   messages as they print.
 - **Paths and numbers below the line**: file paths, issue numbers and
   the decisions a person or the code made go in Scope, not in Need nor
-  Validation; a choice still open is asked, never picked there. A Scope is written
-  from the code it names, read first; one still a guess says so on a
-  line `Guessed:`, and holds no other issue back.
+  Validation; a choice still open is asked, never picked there. A
+  Scope is written from the code it names, read first; one still a
+  guess says so on a line `Guessed:`, and holds no other issue back.
 - **A Scope is paths**: each file a path from the root, or a glob
   (`core/session/**`), in backticks; never a class or module name
   alone. A hint, not a fence: the developer lists each file it changes
