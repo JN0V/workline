@@ -152,3 +152,20 @@ func stateLink(f Forge, t Target, marker string) string {
 	}
 	return ""
 }
+
+// Assign assigns issue id to login, beside whom it has already (#2186):
+// a `For a person: …` issue goes to whom Whom names for the project's
+// settings. "" assigns nobody, and a forge that keeps no assignee — the
+// local one, whose issues are all the clone's person's — changes nothing.
+func Assign(f any, id int, login string) error {
+	if login == "" {
+		return nil
+	}
+	a, ok := f.(interface {
+		assign(id int, login string) error
+	})
+	if !ok {
+		return nil
+	}
+	return a.assign(id, login)
+}

@@ -1380,3 +1380,9 @@ func (g *github) DescribeMergeRequest(id int, body string) error {
 func (g *github) RetitleMergeRequest(id int, title string) error {
 	return g.SetTitle(id, title)
 }
+
+// assign adds login to the issue's assignees (Assign).
+func (g *github) assign(id int, login string) error {
+	_, err := g.api("-X", "POST", fmt.Sprintf("repos/{owner}/{repo}/issues/%d/assignees", id), "-f", "assignees[]="+login)
+	return err
+}

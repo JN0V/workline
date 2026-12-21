@@ -231,6 +231,13 @@ in [tests/evaluation/cases/product-owner](../../../tests/evaluation/cases/produc
   proposed at `cautious`, `x-large` a person's. Cases `routing/size-*`.
   Tried on [#1173](https://github.com/JN0V/workline/pull/1173#tried):
   the grant, with a stub agent; not tried: a real agent's prediction.
+- **A person's part split off at refine**
+  ([#2186](https://github.com/JN0V/workline/issues/2186)): a Scope
+  changing a CI file or one CODEOWNERS guards, besides code, split into
+  a `For a person:` part, on where `split` is off by default; a Scope
+  all of such files, the issue retitled so; each assigned to the first
+  owner CODEOWNERS gives for `.workline/`. Not tried: a real agent's
+  reading of a Scope, nor the assignee on a live GitHub or GitLab.
 - **Split or grant on facts**
   ([#1193](https://github.com/JN0V/workline/issues/1193)): asked on its
   size, told what crossed with the run's numbers, and the issue's fresh

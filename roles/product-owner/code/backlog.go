@@ -310,6 +310,18 @@ func rename(f forge.Forge, role string, c record.Proposal) error {
 	return f.Sticky(t, record.FormatState(*st), record.StateMarker(role), false)
 }
 
+// assignPerson assigns a `For a person: …` issue, a split's part or an
+// issue retitled so (#2186), to whom forge.Whom names for the project's
+// settings: the first owner CODEOWNERS gives for `.workline/`; nobody
+// when it names none. Any other title is left unassigned, and no label is
+// added: its title is how a person finds it.
+func (a *acting) assignPerson(id int, title string) error {
+	if !acts.ForAPerson(title) {
+		return nil
+	}
+	return forge.Assign(a.forge, id, forge.Whom(a.forge, a.repo, 0))
+}
+
 // split opens a need's children through the one way, each with its four
 // sections, links them to it — a sub-issue where the forge has them, a task
 // list in its body elsewhere — and records them in its state, last: a run
@@ -347,6 +359,13 @@ func (a *acting) split(c record.Proposal) error {
 		t := forge.Target{Kind: "issue", ID: id}
 		if err := a.forge.Label(t, []string{record.LabelToRefine, record.LabelDraft}, nil); err != nil {
 			return err
+		}
+		if outcome == record.Opened {
+			// Opened now, never on a run resumed: a person who assigned
+			// it since keeps their choice.
+			if err := a.assignPerson(id, ch.Title); err != nil {
+				return err
+			}
 		}
 		native, err := b.AddSubIssue(c.Issue, id)
 		if err != nil {
@@ -395,6 +414,12 @@ func (a *acting) split(c record.Proposal) error {
 		return fmt.Errorf("#%d: its state comment: %w", t.ID, err)
 	}
 	st.Split = ids
+	st.Persons = nil
+	for i, ch := range c.Into {
+		if acts.ForAPerson(ch.Title) && !closed[ids[i]] {
+			st.Persons = append(st.Persons, ids[i])
+		}
+	}
 	if len(after) > 0 {
 		st.After = after
 	}
@@ -1169,7 +1194,10 @@ func (a *acting) act(kind string, d *acts.Decision) error {
 		if d == nil || d.Mode != record.Act {
 			return nil
 		}
-		return rename(a.forge, a.role, d.Act)
+		if err := rename(a.forge, a.role, d.Act); err != nil {
+			return err
+		}
+		return a.assignPerson(d.Act.Issue, d.Act.Title)
 	case "unready":
 		// Back to refine, alone or a person having accepted it (docs/adr/0059-an-issue-moves-by-its-state-each-step-wakes-the-next.md,
 		// amended): its labels moved, a developer's claim with them (one state

@@ -321,6 +321,16 @@ func Decide(f forge.Backlog, repo, role string, cfg record.Config, closes map[in
 				// words being the role's.
 				s = record.Setting{Mode: record.Propose, WeighAt: max(s.WeighAt, 1)}
 			}
+			if s.Mode == record.Off && (personsSplit(c) && !SplitOff(p.config) || c.Do == "rename" && ForAPerson(c.Title) && !RenameOff(p.config)) {
+				// A person's part split off, or the issue whose whole Scope
+				// is theirs retitled for them (#2186): on by the role's
+				// default, as past an issue's size; the project's own off
+				// holds.
+				s = record.Setting{Mode: record.Act, WeighAt: max(s.WeighAt, 1)}
+				if p.config.Level == "cautious" {
+					s.Mode = record.Propose
+				}
+			}
 			if c.Do == "keep" {
 				s = record.Setting{Mode: record.Act} // keeping an issue open is never held back
 			}
@@ -951,6 +961,9 @@ func (p *Plan) check(f forge.Backlog, repo, role string, c *record.Proposal) (ru
 	}
 	if rule, why := p.checkSplitRename(repo, c); rule != "" {
 		return rule, why
+	}
+	if rule, why := p.checkPersons(repo, c); rule != "" {
+		return rule, why // after checkSplitRename: its issue is open
 	}
 	if rule, why := p.checkDepend(c); rule != "" {
 		return rule, why

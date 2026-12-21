@@ -43,16 +43,22 @@ engine checks before it does anything.
 - **Never invented**: an issue too thin, holding several topics, or
   resting on a closed issue gets one plain question; one the code
   already does is said on it for you to close.
-- **A file only a person writes** — the CI's workflows, `.workline/`:
+- **A file only a person writes** — the CI's workflows, `.workline/`,
+  a file CODEOWNERS guards
+  ([#2186](https://github.com/JN0V/workline/issues/2186)):
   - with code or docs to change besides: a `split` into the line's part
-    and a part titled `For a person:`; where `split` is off, the
-    default, no split is made and the issue is not readied: one
-    question asks its reporter to split it or write those files;
-  - when such files are all an issue asks: one question to its reporter
-    on who writes them, never assumed, and no `ready`; once a person
-    says they write them, the rest goes on;
-  - a file named only to explain changes nothing; an issue titled
-    `For a person:` is left to the person.
+    and a part titled `For a person:`, those files alone; done though
+    `split` is off by default, proposed at `cautious`, never where the
+    project set `split` off itself. The issue's comment leaves it to a
+    person, pointing to that part;
+  - when such files are all an issue asks: no split, no parent; the
+    issue itself is retitled `For a person:`, though `rename` is off by
+    default;
+  - each `For a person:` issue is assigned to the first owner
+    CODEOWNERS gives for `.workline/`, nobody when there is none; no
+    label is added;
+  - a file named only to explain changes nothing: the issue is readied
+    as usual.
 - **Code an issue quotes that a file given whole no longer holds**:
   nothing is drafted from the quote; its reporter is asked first where
   that code is. It is said obsolete only when the code shows the need

@@ -6,6 +6,11 @@
 
 Set aside by a person: nothing more is proposed here until the issue changes.
 
+**The product owner** leaves this issue to a person, in #12.
+
+- **Why**: #12, split off it, changes files only a person changes: the line does not write them.
+- **Next**: a person does #12; this issue waits on its parts, as a split's parent does.
+
 <!-- What workline knows of this issue, edited by the engine, not by hand.
 ```yaml
 sources: [docs/a.md, internal/b.go]
@@ -58,6 +63,7 @@ heard-last: IC_1
 revisions: 1
 rules: 4
 left: '@someone'
+persons: [12]
 proof:
     kind: flaky-n-of-n
     reason: a race
