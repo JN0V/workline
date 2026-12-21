@@ -29,7 +29,9 @@
   only](#amendment-2026-12-17-the-inventory-lists-judgements-and-questions-only);
   2026-12-21, [the product owner on
   Opus](#amendment-2026-12-21-the-product-owner-on-opus)
-  ([#3230](https://github.com/JN0V/workline/pull/3230))
+  ([#3230](https://github.com/JN0V/workline/pull/3230));
+  2026-12-21, [V1 signs a role at
+  7](#amendment-2026-12-21-v1-signs-a-role-at-7)
 - **Amends, until the V1 decision:**
   [ADR-0068 §5](0068-the-line-steps-back-on-its-own-drift.md#5-the-persons-assistant-goes-through-the-line):
   a body of work on workline is built by sessions as contributor pull
@@ -1097,6 +1099,7 @@ From [the review's
 | 12-20 | Round L on `f1b5f2857`: 11 of 12 chains reviewed and green, 3,000 seeds green. `1.0.0-rc.3` |
 | 12-21 | Product owner held-out on `4faeb9cf3`, re-judged after the owner's case rulings: 5.56 on 15 cases, 5.95 on the 7 no fix read; under 7. The other three keep their `1.0.0-rc.3` scores. `1.0.0-rc.4` |
 | 12-21 | Product owner held-out on `38a4e9bf5`, after the fixes #3227 and #3228, on the 11 cases no fix read: Sonnet at medium 5.98 on 3 runs, Opus at medium 7.01 on 6 runs (6.36 to 7.73); 6.97 on all 23. |
+| 12-21 | V1 signs a role at 7 ([the amendment](#amendment-2026-12-21-v1-signs-a-role-at-7)): product owner 7.01 (Opus at medium, 6 runs, at `38a4e9bf5`), developer 8.00, reviewer 8.08, tester 8.64 (one run each, at `1.0.0-rc.3`); the four signed. `1.0.0` |
 
 - **The earliest V1 decision is Friday 12-18**, every role passing its
   first measure. **Likely 12-19 to 12-21**: the tester scored 5.32 on
@@ -1274,6 +1277,29 @@ Decided by the maintainer on 2026-12-21, in
   tokens; just past the 1-point line, within the scorer's ±1.
 - **Its kind read and its import stay on Sonnet** (`tier: standard`):
   the held-out set measures neither.
+
+## Amendment 2026-12-21: V1 signs a role at 7
+
+Decided by the maintainer on 2026-12-21.
+
+- **V1 signs a role at 7 of 10 held out**, not 8
+  ([§1](#1-measure-first-on-held-out-cases)'s held-out half).
+- **Why**: the scorer's known error is about ±1 point of 10
+  ([G1](#amendment-2026-12-07-g1-passes-on-the-scorers-known-error));
+  7 is the G2 bar, which the four roles cross; the goal of 8 stays,
+  for after 1.0.
+- **1.0.0 ships with the four roles signed**
+  ([the dated plan](#the-dated-plan), 12-21): product owner 7.01, Opus
+  at medium, 6 runs, on the 11 cases no fix read, at `38a4e9bf5`;
+  developer 8.00, reviewer 8.08 and tester 8.64, one run each, at
+  `1.0.0-rc.3`, the owner choosing no extra run
+  ([#3223](https://github.com/JN0V/workline/pull/3223)).
+- **Superseded where they conflict, their text left as written**: "a
+  role is signed only at 8 of 10" in [the bars kept and
+  set](#the-bars-kept-and-set); "four roles at 8 of 10" in [phase
+  5](#phase-5-proof-and-the-v1-decision); "a role's '8 of 10' (§1)
+  stays as written" in [the amendment of
+  2026-12-06](#amendment-2026-12-06-three-runs-to-measure-six-to-decide).
 
 ## Gate log
 

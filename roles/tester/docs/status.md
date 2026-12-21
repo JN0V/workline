@@ -1,18 +1,22 @@
-# Tester — where it stands (2026-12-16)
+# Tester — where it stands (2026-12-21)
 
-**For rc.1:**
+**For 1.0.0:**
 
-- **Status**: beta ([below](#to-leave-beta)).
-- **Held-out score**: 5.32 ±1 of 10 (the scorer's known error), on 12
+- **Status**: beta, its main issue signed for 1.0 by the maintainer on
+  2026-12-21, in this release's pull request ([below](#to-leave-beta)).
+- **Held-out score**: 8.64 ±1 of 10 (the scorer's known error), one
+  run, on Opus at medium, at `1.0.0-rc.3`, on the set re-sealed on
+  2026-12-16, its lost points re-read
+  ([#3223](https://github.com/JN0V/workline/pull/3223#tried)).
+  V1 signs a role at 7
+  ([the amendment](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#amendment-2026-12-21-v1-signs-a-role-at-7)).
+  Before it, 5.32 ±1 of 10 (the scorer's known error), on 12
   cases, 3 runs from 4.93 to 5.83, on Sonnet, its model then, on
   2026-12-11 ([results.tsv](../../../tests/evaluation/results.tsv),
-  rows `c7d31ce6`, run `48727612330`). V1 signs a role at 8
-  ([the bar](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#the-bars-kept-and-set)).
+  rows `c7d31ce6`, run `48727612330`).
   On Opus at medium, its model since 2026-12-14: 6.17 against Sonnet's
   5.67 on five of those cases, 3 runs each
   ([the probe](https://github.com/JN0V/workline/blob/ba43eb64ecdf4591e2ca3e0a5605463984e1f4e6/docs/research/models-measured.md#the-tester-on-opus-2026-12-14)).
-  The set was re-sealed on 2026-12-16; its next measure plays the new
-  set ([the set](../../../docs/spec/conformance/heldout.md#sealed)).
 - **Opt-in**: its routing, on `issue` (an issue labelled for its
   tests), `schedule` and `merge-request` (the green proof); the
   curator, experimental (`workline test measure`, `workline test
@@ -66,7 +70,9 @@ hold:
 1. **Nothing buildable in Missing**: open. The plan's eight steps are
    built; [Missing](#missing) keeps gaps the V1 rounds found, each an
    open issue.
-2. **The main issue validated on real use**: awaits the maintainer;
+2. **The main issue validated on real use**: **signed by the
+   maintainer on 2026-12-21, in this release's pull request**,
+   on its red-first part;
    v1.0 needs it ([ADR-0052](../../../docs/adr/0052-v1-0-when-the-core-roles-are-out-of-beta.md#amendment-2026-11-15-v10-is-the-v1-accepted)).
    [#264](https://github.com/JN0V/workline/issues/264)'s Validation
    today holds eight scenarios on test sets by module, corpus growth and
@@ -78,11 +84,12 @@ hold:
      ([round 3](https://github.com/JN0V/workline/issues/1266#issuecomment-6803875764));
      on workline, its Drafts opened by the line, such as
      [#1306](https://github.com/JN0V/workline/pull/1306) on 2026-11-10.
-   - **What the maintainer would sign**: the evidence covers red
-     first, then green, only. The maintainer would first narrow #264's
-     Validation to that, or name another main issue, then sign it from
-     the evidence above. [#264](https://github.com/JN0V/workline/issues/264) is blocked: its line found no test for
-     its wider scenarios.
+   - **What the maintainer signed**: red first, then green, from the
+     evidence above: [#264](https://github.com/JN0V/workline/issues/264)'s
+     red-first part, the tester's signature for 1.0; its wider
+     scenarios come after 1.0
+     ([ADR-0052](../../../docs/adr/0052-v1-0-when-the-core-roles-are-out-of-beta.md#amendment-2026-11-15-v10-is-the-v1-accepted)).
+     #264 is blocked: its line found no test for them.
 3. **AI verdicts measured**: awaits the maintainer: whether the
    measures below, with no second model, are enough. On real use: right
    the first time on 8 of 9 issues in each of rounds 1 and 3 and 9 of 9

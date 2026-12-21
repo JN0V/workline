@@ -94,9 +94,10 @@ pull requests and nightly gardening of workline and of another project;
   yes-or-no question ([the judge](roles/judge/docs/service.md)).
 - A planned role is designed in the [backlog](https://github.com/JN0V/workline/issues).
 - V1, the product owner, the tester and the developer taking a need to
-  a merged change on any repository, is not reached yet: the core roles
-  are in beta, measured until it is decided; the planned roles start
-  after v1.0.
+  a merged change on any repository, is reached in 1.0: the maintainer
+  signed these three and the reviewer as working on real use. They stay
+  in beta until the rest of their status page's criteria hold; the
+  planned roles start after 1.0.
 - Why these roles, in this order: [the roles panorama](docs/research/roles-panorama.md).
 
 ## Where it runs

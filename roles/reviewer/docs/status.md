@@ -1,15 +1,18 @@
-# Reviewer — where it stands (2026-12-16)
+# Reviewer — where it stands (2026-12-21)
 
-**For rc.1:**
+**For 1.0.0:**
 
-- **Status**: beta ([below](#to-leave-beta)).
-- **Held-out score**: 7.22 ±1 of 10 (the scorer's known error), on 18
+- **Status**: beta, its main issue signed for 1.0 by the maintainer on
+  2026-12-21, in this release's pull request ([below](#to-leave-beta)).
+- **Held-out score**: 8.08 ±1 of 10 (the scorer's known error), one
+  run, the reader on Opus, at `1.0.0-rc.3`, on the set re-sealed on
+  2026-12-16 ([#3223](https://github.com/JN0V/workline/pull/3223#tried)).
+  V1 signs a role at 7
+  ([the amendment](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#amendment-2026-12-21-v1-signs-a-role-at-7)).
+  Before it, 7.22 ±1 of 10 (the scorer's known error), on 18
   cases, 3 runs from 6.94 to 7.50, the reader on Opus, on 2026-12-11
   ([results.tsv](../../../tests/evaluation/results.tsv), rows
-  `c7d31ce6`, run `48727588666`). V1 signs a role at 8
-  ([the bar](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#the-bars-kept-and-set)).
-  The set was re-sealed on 2026-12-16; its next measure plays the new
-  set ([the set](../../../docs/spec/conformance/heldout.md#sealed)).
+  `c7d31ce6`, run `48727588666`).
 - **Opt-in**: its routing, on `merge-request` (`workline init
   --review`), and on `schedule` and `issue` for the specs the product
   owner refines; the reader's BLOCK holding the merge
@@ -49,26 +52,27 @@ hold:
 
 1. **Nothing buildable in Missing**: open. Left: the gaps the V1
    rounds found, in [Missing](#missing).
-2. **The main issue validated on real use**: awaits the maintainer;
+2. **The main issue validated on real use**: **signed by the
+   maintainer on 2026-12-21, in this release's pull request**,
+   on the evidence below;
    v1.0 needs it ([ADR-0052](../../../docs/adr/0052-v1-0-when-the-core-roles-are-out-of-beta.md#amendment-2026-11-15-v10-is-the-v1-accepted)). No
-   issue of the role holds a Validation section the maintainer has
-   signed.
+   issue of the role holds a Validation section; the one below is
+   signed here.
    - **The evidence**: V1 round 3, every request of 9 issues reviewed
      at its head and green, the developer's review rounds run by the
      line
      ([round 3](https://github.com/JN0V/workline/issues/1266#issuecomment-6803875764));
      on workline, a developer's pull request fixed in a review round,
      then merged ([#1141](https://github.com/JN0V/workline/pull/1141)).
-   - **What the maintainer would sign**: a Validation for the role,
-     such as "the reviewer's findings on a real change are fixed in
-     review rounds before the merge", met by the evidence above; or name
-     another.
+   - **What the maintainer signed**: a Validation for the role, "the
+     reviewer's findings on a real change are fixed in review rounds
+     before the merge", met by the evidence above.
 3. **AI verdicts measured**: met for the lenses and judges, five runs
    a case: 55 of 55 planted defects found, no false finding verified
    ([the reviewer, measured](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/reviewer-measured.md);
    [the judge, measured](https://github.com/JN0V/workline/blob/6048ae72ad325c3821041bdb7b542509d32bb9b4/docs/research/judge-measured.md)).
    The one reader that replaced them on a change on 2026-12-08 is
-   measured by the held-out set alone: 7.22 ±1 (above); a spec keeps
+   measured by the held-out set alone: 8.08 ±1 (above); a spec keeps
    its lenses and judges.
    On real use, the auditor's count of the lenses' weekly samples: of
    42 dropped findings drawn, 25 stand and 1 is false; of 40 kept, 16

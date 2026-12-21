@@ -1,18 +1,21 @@
-# Developer — where it stands (2026-12-16)
+# Developer — where it stands (2026-12-21)
 
-**For rc.1:**
+**For 1.0.0:**
 
-- **Status**: beta ([below](#to-leave-beta)).
-- **Held-out score**: 7.15 ±1 of 10 (the scorer's known error), on 12
+- **Status**: beta, its main issue signed for 1.0 by the maintainer on
+  2026-12-21, in this release's pull request ([below](#to-leave-beta)).
+- **Held-out score**: 8.00 ±1 of 10 (the scorer's known error), one
+  run, at `1.0.0-rc.3`, on the set re-sealed on 2026-12-16
+  ([#3223](https://github.com/JN0V/workline/pull/3223#tried)); its
+  rows are not in results.tsv. V1 signs a role at 7
+  ([the amendment](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#amendment-2026-12-21-v1-signs-a-role-at-7)).
+  Before it, 7.15 ±1 of 10 (the scorer's known error), on 12
   cases, 3 runs, Opus at medium, measured by 2026-12-14
   ([the measure](https://github.com/JN0V/workline/blob/ba43eb64ecdf4591e2ca3e0a5605463984e1f4e6/docs/research/models-measured.md#the-developer-at-high-effort-2026-12-14));
   its rows are not in results.tsv. Before it, 7.64 ±1 on 6 cases, 3
   runs, on 2026-12-11
   ([results.tsv](../../../tests/evaluation/results.tsv), rows
-  `c7d31ce6`, run `48727624372`). V1 signs a role at 8
-  ([the bar](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#the-bars-kept-and-set)).
-  The set was re-sealed on 2026-12-16; its next measure plays the new
-  set ([the set](../../../docs/spec/conformance/heldout.md#sealed)).
+  `c7d31ce6`, run `48727624372`).
 - **Opt-in**: its routing, on `issue` (an issue labelled ready) and
   `schedule`, and its bounds on `merge-request`; a feature's or a
   task's pull request merging with no person's yes, at the merge
@@ -66,12 +69,14 @@ hold:
    review rounds on GitLab after it
    ([#1381](https://github.com/JN0V/workline/issues/1381)); the
    rest of [Missing](#missing) is parked or tries.
-2. **The main issue validated on real use**: **awaits the
-   maintainer**; v1.0 needs it ([ADR-0052](../../../docs/adr/0052-v1-0-when-the-core-roles-are-out-of-beta.md#amendment-2026-11-15-v10-is-the-v1-accepted)). [#696](https://github.com/JN0V/workline/issues/696)'s
+2. **The main issue validated on real use**: **signed by the
+   maintainer on 2026-12-21, in this release's pull request**,
+   on the evidence below;
+   v1.0 needs it ([ADR-0052](../../../docs/adr/0052-v1-0-when-the-core-roles-are-out-of-beta.md#amendment-2026-11-15-v10-is-the-v1-accepted)). [#696](https://github.com/JN0V/workline/issues/696)'s
    Validation: a maintainer reads a pull request the developer opened
    for a `ready` issue, its Verification proved in it, and merges it or
    sends it back; the auditor's sample then re-checks it. The
-   maintainer would sign it from:
+   maintainer signed it from:
    - **read by a person**: [#914](https://github.com/JN0V/workline/pull/914),
      the developer's pull request for
      [#608](https://github.com/JN0V/workline/issues/608) on GitHub, accepted and

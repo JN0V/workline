@@ -1,8 +1,9 @@
 # Product owner — where it stands (2026-12-21)
 
-**For the next release:**
+**For 1.0.0:**
 
-- **Status**: beta ([below](#to-leave-beta)).
+- **Status**: beta, its main issue signed for 1.0 by the maintainer on
+  2026-12-21, in this release's pull request ([below](#to-leave-beta)).
 - **Held-out score**: 7.01 ±1 of 10 (the scorer's known error), on
   the 11 cases no fix was read from, 6 runs from 6.36 to 7.73, Opus at
   medium (frontier), on 2026-12-21 at `38a4e9bf5` (runs
@@ -11,8 +12,8 @@
   Sonnet at medium scored 5.98 on 3 runs there
   ([50890638026](https://github.com/JN0V/workline/actions/runs/50890638026),
   [50895803285](https://github.com/JN0V/workline/actions/runs/50895803285)).
-  V1 signs a role at 8
-  ([the bar](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#the-bars-kept-and-set)).
+  V1 signs a role at 7
+  ([the amendment](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#amendment-2026-12-21-v1-signs-a-role-at-7)).
 - **Opt-in**: its routing, on `schedule` (gardening) and on `issue`
   (an issue labelled to refine); milestones, priorities, effort,
   splits, renames, links and closing as obsolete (`acts`, off);
@@ -55,11 +56,13 @@ hold:
    ([#475](https://github.com/JN0V/workline/issues/475)). Left: the
    role's bugs the V1 rounds and the trials found, each said before
    or after 1.0 ([Missing](#missing-in-the-order-to-build-it), 1).
-2. **The main issue validated on real use**: **awaits the
-   maintainer**; v1.0 needs it ([ADR-0052](../../../docs/adr/0052-v1-0-when-the-core-roles-are-out-of-beta.md#amendment-2026-11-15-v10-is-the-v1-accepted)). No open issue holds its Validation: the trial of
+2. **The main issue validated on real use**: **signed by the
+   maintainer on 2026-12-21, in this release's pull request**,
+   on the V1 rounds below;
+   v1.0 needs it ([ADR-0052](../../../docs/adr/0052-v1-0-when-the-core-roles-are-out-of-beta.md#amendment-2026-11-15-v10-is-the-v1-accepted)). No open issue holds its Validation: the trial of
    [ADR-0038](../../../docs/adr/0038-the-product-owner-proposes-on-the-issue-a-person-answers-there.md)
    has none.
-   - **What the maintainer would sign**: that the V1 rounds validate
+   - **What the maintainer signed**: that the V1 rounds validate
      the role on real use. Refine to ready alone, the reporter asked
      when needed, on Kotlin, C++ and Python copies: 9 of 9 merged in
      round 3
