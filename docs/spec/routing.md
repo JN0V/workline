@@ -1070,11 +1070,11 @@ by the product owner: back to refine, or left where it is.
 - **Then the age**, only for an issue whose Scope names something gone:
   from when the forge says the state's label was put on (GitHub's
   timeline, GitLab's label events), never the last update.
-- **A path never there is not gone**: past its age, a path the commit
-  the product owner confirmed the issue at (its state's `confirmed`)
-  never held, as a file or a folder, is a file still to write, not code
-  gone; a line `New:` needs no such read. That commit not known, or not
-  in the clone, the Scope alone decides.
+- **A path never there is not gone**: past its age, a path never held,
+  as a file or a folder, at the commit the product owner confirmed the
+  issue at (its state's `confirmed`) nor since, is a file still to
+  write, not code gone; a line `New:` needs no such read. That commit
+  not known, or not in the clone, the Scope alone decides.
 - **Past its age**: the product owner weighs whether it is stale
   ([Weighed, never counted](#weighed-never-counted)). Judged stale, it
   goes back to refine, its other states' labels off, the reason and the

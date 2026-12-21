@@ -59,9 +59,11 @@ func TestScopeGone(t *testing.T) {
 }
 
 // TestScopeWereHeld: past its age, a path the commit the issue was
-// confirmed at never held is a file still to write, not code gone; one
-// it held and the code since lost is gone, as is a code name. With no
-// such commit read, every word stays gone.
+// confirmed at never held, nor a commit since, is a file still to
+// write, not code gone; one it held, or a later commit added or moved
+// (a suffix two paths end with), and the code since lost is gone, as is
+// a code name. With no such commit read,
+// every word stays gone.
 func TestScopeWereHeld(t *testing.T) {
 	repo := t.TempDir()
 	git := func(args ...string) string {
@@ -75,10 +77,12 @@ func TestScopeWereHeld(t *testing.T) {
 		return strings.TrimSpace(string(out))
 	}
 	git("init", "-q")
-	if err := os.MkdirAll(filepath.Join(repo, "src", "old"), 0o755); err != nil {
-		t.Fatal(err)
+	for _, d := range []string{"src/old", "src/a", "src/b"} {
+		if err := os.MkdirAll(filepath.Join(repo, d), 0o755); err != nil {
+			t.Fatal(err)
+		}
 	}
-	for _, p := range []string{"lib.sh", "src/old/old.sh"} {
+	for _, p := range []string{"lib.sh", "src/old/old.sh", "src/a/m.sh"} {
 		if err := os.WriteFile(filepath.Join(repo, p), []byte("x\n"), 0o644); err != nil {
 			t.Fatal(err)
 		}
@@ -88,13 +92,24 @@ func TestScopeWereHeld(t *testing.T) {
 	confirmed := git("rev-parse", "HEAD")
 	git("rm", "-q", "src/old/old.sh")
 	git("commit", "-q", "-m", "second")
+	if err := os.MkdirAll(filepath.Join(repo, "src", "later"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(repo, "src", "later", "b.go"), []byte("package later\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	git("add", ".")
+	git("mv", "src/a/m.sh", "src/b/m.sh")
+	git("commit", "-q", "-m", "third")
+	git("rm", "-q", "src/later/b.go", "src/b/m.sh")
+	git("commit", "-q", "-m", "fourth")
 
-	gone := []string{"old.sh", "src/old", "src/import/xml.go", "src/import/", "Config.Gone"}
+	gone := []string{"old.sh", "src/old", "src/import/xml.go", "src/import/", "src/later/b.go", "src/later", "m.sh", "Config.Gone"}
 	state := func(commit string) []string {
 		return []string{"```yaml\nsources: []\nconfirmed: " + commit + "\n```\n\n" + record.StateMarker(record.Keeper)}
 	}
 	x := newScopeIndex(repo)
-	if got, want := x.wereHeld(gone, state(confirmed)), []string{"old.sh", "src/old", "Config.Gone"}; !slices.Equal(got, want) {
+	if got, want := x.wereHeld(gone, state(confirmed)), []string{"old.sh", "src/old", "src/later/b.go", "src/later", "m.sh", "Config.Gone"}; !slices.Equal(got, want) {
 		t.Errorf("wereHeld at %s = %q, want %q", confirmed, got, want)
 	}
 	for name, comments := range map[string][]string{"no state": nil, "a commit not in the clone": state("d8c4dff"), "an option": state("--all")} {

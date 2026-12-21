@@ -174,10 +174,10 @@ func inFolder(files []string, w string) bool {
 
 // wereHeld keeps of gone the words the code once held. A path is kept
 // only when the commit the product owner confirmed the issue at (its
-// state's `confirmed`) held it as a file or a folder: one never there is
-// a file still to write, not code gone. A code name is kept; so is every
-// word when that commit is not known, or not in this clone (a shallow
-// one), as the Scope alone says.
+// state's `confirmed`) or a commit since held it as a file or a folder:
+// one never there is a file still to write, not code gone. A code name
+// is kept; so is every word when that commit is not known, or not in
+// this clone (a shallow one), as the Scope alone says.
 func (x *scopeIndex) wereHeld(gone, comments []string) []string {
 	st, found, err := record.ReadState(comments, record.Keeper)
 	if !found || err != nil {
@@ -189,7 +189,7 @@ func (x *scopeIndex) wereHeld(gone, comments []string) []string {
 	}
 	var out []string
 	for _, w := range gone {
-		if scopeKind(w) == "path" && worktext.InRepo(w, files) == "" && !inFolder(files, w) {
+		if scopeKind(w) == "path" && !onceHeld(files, w) {
 			continue
 		}
 		out = append(out, w)
@@ -197,8 +197,17 @@ func (x *scopeIndex) wereHeld(gone, comments []string) []string {
 	return out
 }
 
-// filesAt are the files of commit, listed once; nil when this clone
-// cannot read it.
+// onceHeld says whether files hold w as a file, its path or a path
+// ending with it, or as a folder. Unlike a Scope read now, a suffix
+// several files end with was held all the same.
+func onceHeld(files []string, w string) bool {
+	p := path.Clean(w)
+	return inFolder(files, w) || slices.ContainsFunc(files, func(f string) bool { return f == p || strings.HasSuffix(f, "/"+p) })
+}
+
+// filesAt are the files of commit and those a commit since touched (a
+// file added, a rename's target), listed once; nil when this clone
+// cannot read them.
 func (x *scopeIndex) filesAt(commit string) []string {
 	if files, ok := x.at[commit]; ok {
 		return files
@@ -206,8 +215,16 @@ func (x *scopeIndex) filesAt(commit string) []string {
 	var files []string
 	if commit != "" && !strings.HasPrefix(commit, "-") {
 		// -z: each name as it is, never quoted (core.quotepath).
-		if out, err := exec.Command("git", "-C", x.repo, "ls-tree", "-r", "-z", "--name-only", commit+"^{commit}").Output(); err == nil {
-			files = append([]string{}, strings.FieldsFunc(string(out), func(r rune) bool { return r == 0 })...)
+		held, err := exec.Command("git", "-C", x.repo, "ls-tree", "-r", "-z", "--name-only", commit+"^{commit}").Output()
+		if err == nil {
+			var since []byte
+			since, err = exec.Command("git", "-C", x.repo, "log", "-z", "--format=", "--name-only", commit+"^{commit}..HEAD").Output()
+			held = append(append(held, 0), since...)
+		}
+		if err == nil {
+			files = strings.FieldsFunc(string(held), func(r rune) bool { return r == 0 })
+			slices.Sort(files)
+			files = slices.Compact(files)
 		}
 	}
 	x.at[commit] = files
