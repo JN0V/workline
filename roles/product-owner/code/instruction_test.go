@@ -91,3 +91,22 @@ func TestInstructionFindingRuleOnce(t *testing.T) {
 		}
 	}
 }
+
+// A person's settled choice stood only in the passage on a reviewer's
+// finding: a Scope the role rewrote for its own reason had no line
+// keeping it (#3199). Given the instruction, When it is read, Then the
+// rule is said once, beside the rewrite of the Scope, outside that
+// passage.
+func TestInstructionSettledChoiceOverAnyRewrite(t *testing.T) {
+	text := instruction(t)
+	const rule = "Keep every choice a person settled: their word stands over yours."
+	if n := strings.Count(text, rule); n != 1 {
+		t.Errorf("the instruction says %q %d times, want once", rule, n)
+	}
+	if !strings.Contains(text, "A section it has is never rewritten, but the Scope and those the task says are yours to rewrite. "+rule) {
+		t.Errorf("the instruction does not say %q beside the rewrite of the Scope", rule)
+	}
+	if !strings.Contains(text, "each decision once, the latest. - **In a person's") {
+		t.Error("the finding passage still holds its own copy of the rule")
+	}
+}
