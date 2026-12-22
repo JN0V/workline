@@ -12,9 +12,10 @@ choice is settled against this page.
      passes text through unedited, at most cut to a budget; it decides on
      what it measures and on keys (labels, markers, fields, paths in
      backticks), never on free prose it parsed or composed. It never
-     guards a role's judgement with a check on text: a role that may
-     misjudge is held by its prompt, its real-agent cases and what it
-     writes where the person looks.
+     guards a role's judgement with a check on its prose: a role that
+     may misjudge is held by its prompt, its evaluation cases and what
+     it writes where the person looks
+     ([ADR-0077 §2](adr/0077-each-decision-where-it-can-be-proven.md#2-judgement-in-the-prompt-with-read-tools)).
    - **Nothing new without a real case** (principle 7): a new rule,
      setting, state, field or file says in its issue why something
      simpler fails.
@@ -64,8 +65,10 @@ choice is settled against this page.
    setting or a marker (a label or comment the engine reads) is added
    only where a case cannot hold the defect, and its issue says why
    ([ADR-0068](adr/0068-the-line-steps-back-on-its-own-drift.md#3-principles-4-and-7-reworded)).
-   A defect of judgement ends as an evaluation case or a prompt line: a
-   conformance case, its agent scripted, proves mechanics only.
+   A defect of judgement ends as an evaluation case, its fix most often
+   a prompt line; a conformance case, its agent scripted, proves
+   mechanics only
+   ([ADR-0077 §1 and §2](adr/0077-each-decision-where-it-can-be-proven.md#1-mechanics-in-tested-engine-code)).
 ## Scope and reach
 
 8. **Stay on the task.** Anything found outside the task's scope is handed

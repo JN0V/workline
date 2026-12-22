@@ -88,7 +88,9 @@ Whatever the agent, a person's assistant works the way the line does
 - **Each decision where it can be proven**
   ([ADR-0077](docs/adr/0077-each-decision-where-it-can-be-proven.md)):
   mechanics in tested code, judgement in the prompt; no line count.
-- **Conformance first**: a behaviour starts as a case in tests/conformance/cases/;
+- **Conformance first**: a mechanical behaviour starts as a case in
+  tests/conformance/cases/, a judgement one as an evaluation case
+  ([principle 7](docs/PRINCIPLES.md));
   one the engine does not pass yet names its open issue, `red: "#n"`,
   and is skipped once it failed: it never lies. README's
   case count is a derived block: leave it as it is, gardening regenerates
