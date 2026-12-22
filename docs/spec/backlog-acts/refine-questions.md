@@ -69,8 +69,9 @@ assumption, written on the issue, and the issue goes on.
   (`answerTakes`): their marks out, a line under Assumptions naming who
   answered and their words — "- Assumption taken on <day>, the Need and
   Validation drafts, written from @ann's answer: <words>." —, said in
-  the role's comment. No such answer, nothing is taken
-  ([#3196](https://github.com/JN0V/workline/issues/3196)).
+  the role's comment. No such answer, nothing is taken; nor when the
+  same run asks on the issue again: the new question waits for its own
+  answer ([#3196](https://github.com/JN0V/workline/issues/3196)).
 - **A product choice waits for a person**
   ([amendment](../../adr/0060-the-person-is-on-the-loop.md#amendment-2026-11-25-a-product-choice-waits-for-a-person)):
   a feature's delay is `never`, today at every level (`Delay.For`), and
