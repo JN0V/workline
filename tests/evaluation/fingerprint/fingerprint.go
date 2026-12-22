@@ -306,19 +306,20 @@ func CLIVersion(out []byte) (string, error) {
 
 var (
 	cliVersion = regexp.MustCompile(`^[0-9]+\.[0-9]+\.[0-9]+$`)
-	cliPin     = regexp.MustCompile(`@anthropic-ai/claude-code(@[^\s"']*)?`)
+	cliPin     = regexp.MustCompile(`(?m)^\s+cli:\s*\{[^}\n]*\bdefault:\s*"([^"]*)"`)
 )
 
 // PinnedCLI is the CLI version eval-replay.yml installs in the checkout
-// at root: the one a measure dispatched from it plays with.
+// at root by default, its cli input's: the one a measure dispatched from
+// it plays with, unless the dispatch names another.
 func PinnedCLI(root string) (string, error) {
 	data, err := os.ReadFile(filepath.Join(root, ".github", "workflows", "eval-replay.yml"))
 	if err != nil {
 		return "", err
 	}
 	m := cliPin.FindSubmatch(data)
-	if m == nil || !cliVersion.Match(bytes.TrimPrefix(m[1], []byte("@"))) {
-		return "", fmt.Errorf("eval-replay.yml installs no pinned @anthropic-ai/claude-code@<version>")
+	if m == nil || !cliVersion.Match(m[1]) {
+		return "", fmt.Errorf("eval-replay.yml's cli input has no version as its default")
 	}
-	return string(bytes.TrimPrefix(m[1], []byte("@"))), nil
+	return string(m[1]), nil
 }

@@ -20,9 +20,10 @@ on:
       run: {description: "go test -run pattern: TestReplay/developer/, TestHeldOut/developer/, TestReplay/reviewer/kept-, TestEvaluation/tester/; each case it names is its own job (a developer case takes up to ~75 min)", required: true, default: "TestReplay/developer/"}
       eval: {description: "WORKLINE_EVAL, the arm: claude, claude:sonnet@high", required: true, default: claude}
       judge: {description: "WORKLINE_JUDGE (empty: none; a judge check is then skipped)", required: false, default: ""}
-      env: {description: "more env, KEY=VALUE separated by spaces or ';' (WORKLINE_EVAL_REVIEWER=..., WORKLINE_EVAL_ARM=...); WORKLINE_EVAL_RUN=<id> reruns cases into that run, with runs 1 only", required: false, default: ""}
+      env: {description: "more env, KEY=VALUE separated by spaces or ';' (WORKLINE_EVAL_REVIEWER=..., WORKLINE_EVAL_ARM=..., ANTHROPIC_DEFAULT_OPUS_MODEL=... and ANTHROPIC_DEFAULT_SONNET_MODEL=... for the model a tier's alias names); WORKLINE_EVAL_RUN=<id> reruns cases into that run, with runs 1 only", required: false, default: ""}
       runs: {description: "how many runs of each case, one job each (1-20; cases x runs at most 256 jobs)", required: true, default: "3"}
       parallel: {description: "jobs at once at most (1-20)", required: true, default: "10"}
+      cli: {description: "Claude Code version installed", required: true, default: "2.1.341"}
 permissions: {contents: read}
 
 jobs:
@@ -112,11 +113,14 @@ jobs:
       # network through socat; either missing, a role in a worktree finds
       # its agent unavailable and no case reaches it (#900).
       - name: Claude
+        env: {CLI: "${{ inputs.cli }}"}
         run: |
           [ "$HAS_CLAUDE" = true ] || { echo "::error::no CLAUDE_CODE_OAUTH_TOKEN secret: the agent cannot log in"; exit 1; }
           # Pinned: a held-out row's fingerprint names the CLI that played
-          # it, and summary before reads this pin (docs/spec/conformance/heldout.md).
-          npm install -g @anthropic-ai/claude-code@2.1.341
+          # it, and summary before reads the cli input's default as the pin
+          # (docs/spec/conformance/heldout.md); another version is an arm.
+          [[ "$CLI" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::cli must be a version, as 2.1.341, not '$CLI'"; exit 1; }
+          npm install -g "@anthropic-ai/claude-code@$CLI"
           claude --version
           command -v bwrap >/dev/null && command -v socat >/dev/null ||
             { sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends bubblewrap socat; }
@@ -157,8 +161,10 @@ jobs:
             set -f
             for kv in ${MORE//;/ }; do
               k=${kv%%=*}
-              if [[ "$kv" != *=* || ! "$k" =~ ^WORKLINE_[A-Z0-9_]+$ ]]; then
-                echo "::error::'$k': only WORKLINE_* variables, as KEY=VALUE" >&2; exit 1
+              # Claude Code's own: the model its opus and sonnet aliases,
+              # the frontier and standard tiers, name in every call.
+              if [[ "$kv" != *=* || ! "$k" =~ ^(WORKLINE_[A-Z0-9_]+|ANTHROPIC_DEFAULT_(OPUS|SONNET)_MODEL)$ ]]; then
+                echo "::error::'$k': only WORKLINE_* variables and ANTHROPIC_DEFAULT_OPUS_MODEL, ANTHROPIC_DEFAULT_SONNET_MODEL, as KEY=VALUE" >&2; exit 1
               fi
               echo "$kv"
             done

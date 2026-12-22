@@ -420,12 +420,15 @@ func TestCLI(t *testing.T) {
 	if _, err := PinnedCLI(root); err == nil {
 		t.Error("no workflow: a pin read")
 	}
-	write(t, root, ".github/workflows/eval-replay.yml", "    run: |\n      npm install -g @anthropic-ai/claude-code\n")
+	write(t, root, ".github/workflows/eval-replay.yml", "      cli: {description: \"Claude Code version installed\", required: true, default: \"latest\"}\n")
 	if _, err := PinnedCLI(root); err == nil {
 		t.Error("an install unpinned: a pin read")
 	}
-	write(t, root, ".github/workflows/eval-replay.yml", "    run: |\n      npm install -g @anthropic-ai/claude-code@2.1.341\n")
+	write(t, root, ".github/workflows/eval-replay.yml", "      cli: {description: \"Claude Code version installed\", required: true, default: \"2.1.341\"}\n")
 	if got, err := PinnedCLI(root); err != nil || got != "2.1.341" {
 		t.Errorf("PinnedCLI = %q %v", got, err)
+	}
+	if got, err := PinnedCLI("../../.."); err != nil {
+		t.Errorf("this checkout's eval-replay.yml: PinnedCLI = %q %v: summary before reads no pin", got, err)
 	}
 }

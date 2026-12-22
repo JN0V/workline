@@ -224,7 +224,10 @@ gh workflow run eval-replay.yml -f ref=<branch|refs/pull/<n>/head|sha> \
 - Claude Code's shell is there: bubblewrap and socat, without which a
   role in a worktree finds its agent unavailable.
 - `env` takes more `WORKLINE_*` variables, `KEY=VALUE` separated by
-  spaces or `;`.
+  spaces or `;`, and Claude Code's `ANTHROPIC_DEFAULT_OPUS_MODEL` and
+  `ANTHROPIC_DEFAULT_SONNET_MODEL`: the model the `frontier` and
+  `standard` tiers' aliases name.
+- `cli` is the Claude Code version installed, the pin by default.
 - `run` names cases as `go test -run` does, in `TestEvaluation`,
   `TestReplay` or `TestHeldOut`; `runs` times each, at most 256 jobs.
   A case is named by its `case:` line, as its subtest is, not by its

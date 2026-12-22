@@ -85,9 +85,10 @@ owner, 2026-12-10).
     `claude` agent or judge, the version of the `claude` CLI that
     played it, as `claude --version` says.
 - **The CLI, pinned**: `eval-replay.yml` installs
-  `@anthropic-ai/claude-code` at a fixed version, and `before` reads
-  that pin (`-cli` gives another). A new CLI is a pull request moving
-  the pin; `main`'s next measure follows it.
+  `@anthropic-ai/claude-code` at its `cli` input's version, a fixed
+  default, and `before` reads that default (`-cli` gives another). A
+  new CLI is a pull request moving the default; `main`'s next measure
+  follows it. A dispatch naming another version measures an arm.
 - **Not in it**: the model a name answers with (`claude:opus` after a
   release); the `models` and `judge` columns say it, and `before`
   checks them, below.
