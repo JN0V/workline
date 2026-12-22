@@ -11,7 +11,10 @@ choice is settled against this page.
    - **Agents read, the engine measures.** Between two agents the engine
      passes text through unedited, at most cut to a budget; it decides on
      what it measures and on keys (labels, markers, fields, paths in
-     backticks), never on free prose it parsed or composed.
+     backticks), never on free prose it parsed or composed. It never
+     guards a role's judgement with a check on text: a role that may
+     misjudge is held by its prompt, its real-agent cases and what it
+     writes where the person looks.
    - **Nothing new without a real case** (principle 7): a new rule,
      setting, state, field or file says in its issue why something
      simpler fails.
@@ -61,6 +64,8 @@ choice is settled against this page.
    setting or a marker (a label or comment the engine reads) is added
    only where a case cannot hold the defect, and its issue says why
    ([ADR-0068](adr/0068-the-line-steps-back-on-its-own-drift.md#3-principles-4-and-7-reworded)).
+   A defect of judgement ends as an evaluation case or a prompt line: a
+   conformance case, its agent scripted, proves mechanics only.
 ## Scope and reach
 
 8. **Stay on the task.** Anything found outside the task's scope is handed
