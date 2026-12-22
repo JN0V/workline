@@ -32,7 +32,10 @@
   ([#3230](https://github.com/JN0V/workline/pull/3230));
   2026-12-22, [watch the release candidate before
   1.0](#amendment-2026-12-22-watch-the-release-candidate-before-10)
-  ([#3237](https://github.com/JN0V/workline/pull/3237))
+  ([#3237](https://github.com/JN0V/workline/pull/3237));
+  2026-12-22, [the watch counts real repositories, rc.5 on
+  thirteen](#amendment-2026-12-22-the-watch-counts-real-repositories-rc5-on-thirteen)
+  ([#3247](https://github.com/JN0V/workline/pull/3247))
 - **Amends, until the V1 decision:**
   [ADR-0068 §5](0068-the-line-steps-back-on-its-own-drift.md#5-the-persons-assistant-goes-through-the-line):
   a body of work on workline is built by sessions as contributor pull
@@ -1340,6 +1343,81 @@ Decided by the maintainer on 2026-12-22, in
   the trial copies and GitLab, not workline.
 - [Decision 18](#gitlab-and-g2)'s "before V1 … around 12-16 or 12-17":
   the GitLab chain runs on rc.5 during the watch.
+
+## Amendment 2026-12-22: the watch counts real repositories, rc.5 on thirteen
+
+Decided by the maintainer on 2026-12-22, in
+[#3247](https://github.com/JN0V/workline/pull/3247), before the first
+pin of rc.5. It amends [the amendment of the same
+day](#amendment-2026-12-22-watch-the-release-candidate-before-10).
+
+- **The watch counts real repositories only**: DomoticsCore, TraceGlass
+  and the ten public repositories rc.5 is installed on; workline too,
+  once pinned. No chain counts on a trial copy, nor the try's canned
+  issue, nor the GitLab project's chains
+  ([decision 18](#gitlab-and-g2)).
+- **A chain counts when its need is the maintainer's and its result was
+  read**: its issue written by them, or drafted by a session and
+  labelled by them; its merge read by them or by an independent read, a
+  "would have sent back" counted as a send-back. Any other chain is
+  read for defects, not counted.
+- **TraceGlass-trial is the bench a release is tried on**
+  ([ADR-0071](0071-the-line-runs-a-pinned-release-tried-on-a-copy.md)),
+  nothing more. DomoticsCore-trial and workline-sandbox sleep: not
+  pinned, their workflows disabled.
+- **The bars stay as written, but**:
+  - of the 15 chains or more, 10 or more on DomoticsCore and 3 or more
+    on two other real repositories or more;
+  - 0 pin reverted on any repository on rc.5, workline included; an
+    install taken off a repository is told in the watch's issue, it is
+    not a revert;
+  - send-backs, recall, green to label and "0 silent stall" are read on
+    every counted chain; the 5 days on DomoticsCore alone.
+- **All of it starts on 12-22, in this order**, each step when the one
+  before has its first runs on rc.5 read and green:
+  - DomoticsCore, where the watch starts at the pin's merge;
+  - TraceGlass, then the GitLab project;
+  - pdf-flatfill, the first install, beside them;
+  - the nine others together: smoothcomp-scoring-stations, PixCollage,
+    hushkeys, proton-drive-backup, ReverseSing, make-my-dreams,
+    colorblindme, CutnLoop and WaterMeter.
+- **An install** is one pull request a session prepares, merged on the
+  maintainer's label. The App's key and the ruleset on `main` are set
+  on the maintainer's explicit go. The product owner, the tester and
+  the developer run on `issue`, the reviewer on the pull request,
+  `schedule` as shipped, the loop's dispatch unset. Where a workflow
+  publishes from `main`, each pull request waits for the maintainer's
+  label.
+- **No further install while**:
+  - a defect seen on two installs has no issue naming its cause;
+  - a defect in a line path is open;
+  - a quota stalled a chain, or a plan is above 80% of a window;
+  - five items wait on the maintainer for over 24 h;
+  - a block or a silent stall is open on DomoticsCore.
+- **"No other pin" means** no repository moves off rc.5 but by
+  [ADR-0071](0071-the-line-runs-a-pinned-release-tried-on-a-copy.md) §3
+  or §4. A first pin or install is not another pin. A defect an install
+  finds is an issue, fixed on `main`, shipped after 1.0. One in a line
+  path goes to the maintainer as one question: rc.6, or after 1.0. An
+  rc.6 restarts the 5 days at its pin.
+- **workline is pinned last**, once 3 chains merged on rc.5 on two
+  repositories or more with no pin reverted: it is where rc.5's own
+  defects are repaired. Its line stays off
+  ([§6](#6-the-line-stops-working-on-workline-until-v1)) until the 1.0
+  decision.
+- **A chain stopped by a subscription's quota** is counted apart, told
+  in the watch's issue that day, not as a role's stall.
+- **At 1.0**: one pin pull request to 1.0.0 for each repository on
+  rc.5; then the line returns on workline.
+
+### Superseded by the second amendment of 12-22, text left as written
+
+- [The first one](#amendment-2026-12-22-watch-the-release-candidate-before-10):
+  "then pinned on DomoticsCore, the trial copies and the GitLab
+  project", "5 at most on the trial copies", and the 15 chains "counted
+  on DomoticsCore, the trial copies and GitLab, not workline".
+- [The dated plan](#the-dated-plan)'s 12-22 row: "its trial copy,
+  TraceGlass-trial".
 
 ## Gate log
 
