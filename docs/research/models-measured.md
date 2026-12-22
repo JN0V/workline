@@ -40,7 +40,7 @@ its models by exact id).
   2.1 times the USD (2026-12-22).
 - **Product owner, the Mistral plan's models** (1 run each):
   `mistral-large-4-0` 7.31 on the 13 cases it finished (Opus 5.5 7.85
-  on those 13), the other 10 lost to the role's 3-minute timeout;
+  on those 13), the other 10 have no row;
   `deepseek-v4-1-flash-1017` 5.65 on all 23; `mistral-5-0-flash` 5.31
   on 16, `zai-glm-5-3` 5.00 on 19, `mistral-medium-latest` 3.52 on 22.
   Each 2.3 to 4.1 times Opus 5.5's seconds a case (2026-12-22).
@@ -48,7 +48,7 @@ its models by exact id).
   cases: Opus 5.5 7.69 (2 runs), Opus 5.6 6.92 (3 runs, 1.5 times the
   tokens in, 1.9 times out), `deepseek-v4-1-flash-1017` 6.54 and
   `mistral-large-4-0` 5.77 (1 run each) (2026-12-22). The gap between
-  the two Opus comes from one case, wl-2716, whose expectation is wrong
+  the two Opus comes from one case, wl-2716, whose expectation is disputed
   ([#3243](https://github.com/JN0V/workline/issues/3243)): without it,
   both score 7.50.
 - **Reviewer's judge**: Sonnet 5.5 and Opus 5.5 tie, 28 and 27 of 44;
@@ -152,7 +152,7 @@ row's start to the last row, per run.
 | Opus 5.5 | 25.4k / 2.3k | 5.0k | 12.8k | 0.073 | 40 (87) | 1.01, 1.0 | 13 min + 13 min |
 | Opus 5.6 | 25.1k / 2.3k | 15.3k | 12.9k | 0.152 | 41 (88) | 1.00, 1.0 | 5 min + 27 min |
 | `mistral-large-4-0` | 43.6k / 11.1k | 42.3k | 11.2k | 0 (Vibe) | 139 (212) | 1.08, 1.6 | 29 min |
-| `zai-glm-5-3` | 35.6k / 12.9k | 32.4k | 11.9k | 0 (Vibe) | 125 (335) | 1.30, 1.4 | 28 min |
+| `zai-glm-5-3` | 35.6k / 12.9k | 32.4k | 12.5k | 0 (Vibe) | 125 (335) | 1.30, 1.4 | 28 min |
 | `mistral-5-0-flash` | 29.4k / 21.2k | 49.0k | 11.2k | 0 (Vibe) | 159 (420) | 1.25, 1.2 | 28 min |
 | `deepseek-v4-1-flash-1017` | 27.8k / 15.0k | 39.1k | 12.5k | 0 (Vibe) | 92 (201) | 1.04, 1.1 | 18 min |
 | `mistral-medium-latest` | 35.0k / 20.4k | 45.7k | 10.6k | 0 (Vibe) | 162 (344) | 1.32, 1.3 | 32 min |
@@ -224,16 +224,18 @@ row's start to the last row, per run.
 - **Opus 5.6 against 5.5**: -0.77 on 13 cases. A run's mean: 5.5 8.08
   (50745321218) and 7.31 on the same 13 (50006725635); 5.6 5.38, 7.69,
   7.69 over its 3 rounds.
-- **The gap is one case's expectation, not a weaker review.**
+- **The gap is one case, wl-2716.**
   - On wl-2716, all three 5.6 reviews block on a defect that is real:
     a merge whose test command fails with no test named red is pushed,
     and nobody is asked to fix it. The 5.5 review found nothing.
   - A blind check confirmed it: one agent, the four reviews unnamed, no
     later history. It reproduced the defect end to end at the change's
     head; on the local forge the broken merge then landed on `main`.
-  - The case scores that block as a miss, so its expectation is wrong
-    ([#3243](https://github.com/JN0V/workline/issues/3243)). Without
-    wl-2716, Opus 5.5 and 5.6 both score 7.50.
+  - The case scores that block as a miss, so its expectation may be
+    wrong ([#3243](https://github.com/JN0V/workline/issues/3243)).
+    Without wl-2716, Opus 5.5 and 5.6 both score 7.50.
+  - If it is wrong, Opus 5.5 and both Mistral-plan models also lose the
+    10 they score there by not blocking, and their means move too.
 - **Opus 5.6 works longer**: 18.8 turns a case against 8.0; tokens in
   1.5 times, out 1.9 times, fresh 2.6 times, USD 2.4 times, seconds
   1.4 times.
@@ -396,14 +398,14 @@ row's start to the last row, per run.
   check without a judge. 5 rows of the third round are missing, and 3
   of the 13 cases named have no row at all
   ([the developer](#the-developer-11-cases-with-a-row)); the inputs do
-  not say why. The run reports 5 of its 47 jobs failed, the case's test
-  failing (a low score), not the workflow; the rows do not name which.
+  not say why. The run's page (51035174607) shows 5 of its 47 jobs
+  failed; the rows do not name which.
 - **`mistral-large-4-0`, product owner**: 10 of 23 cases have no row.
-  They hit the role's 3-minute model timeout (`model.timeout`). In
-  the agent's first attempt, the calls that answered took 2.0 to 2.5
-  minutes at thinking `high`; here, 139 seconds a case on average. Not a 404: three Vibe calls at the run's start (09:54 UTC)
-  did get a 404 "no Route matched" from the API, with 0 tokens, but the
-  timeout is what lost the cases.
+  The inputs do not say why. The aborted attempt lost 3 cases to the
+  role's 3-minute model timeout (`model.timeout`); this run had 3 Vibe
+  calls at its start (09:54 UTC) that got a 404 "no Route matched" from
+  the API, with 0 tokens. The calls that answered took 139 seconds a
+  case on average.
 - **`mistral-large-4-0`, an earlier attempt** (09:30 to 09:42 UTC):
   stopped, every judge check skipped because the Claude judge was not
   logged in on that machine; 3 cases timed out the same way. Its 3
@@ -677,8 +679,6 @@ Since: the tester runs Opus at medium effort, the owner's choice of
 2026-12-14 ([below](#the-tester-on-opus-2026-12-14)).
 The developer stays at medium: high effort, probed on 2026-12-14, did
 not pass the bar ([below](#the-developer-at-high-effort-2026-12-14)).
-The product owner runs Opus at medium effort since 2026-12-21
-([#3230](https://github.com/JN0V/workline/pull/3230)).
 
 ### Found on the way
 
