@@ -47,7 +47,10 @@ its models by exact id).
 - **Reviewer's reader** (the `verify` task, `frontier`), 13 held-out
   cases: Opus 5.5 7.69 (2 runs), Opus 5.6 6.92 (3 runs, 1.5 times the
   tokens in, 1.9 times out), `deepseek-v4-1-flash-1017` 6.54 and
-  `mistral-large-4-0` 5.77 (1 run each) (2026-12-22).
+  `mistral-large-4-0` 5.77 (1 run each) (2026-12-22). The gap between
+  the two Opus comes from one case, wl-2716, whose expectation is wrong
+  ([#3243](https://github.com/JN0V/workline/issues/3243)): without it,
+  both score 7.50.
 - **Reviewer's judge**: Sonnet 5.5 and Opus 5.5 tie, 28 and 27 of 44;
   Sonnet's "no" is quoted less often (2026-11-14).
 - **An independent review**: Sonnet 5.5 xhigh, Opus 5.5 high and Fable
@@ -221,6 +224,16 @@ row's start to the last row, per run.
 - **Opus 5.6 against 5.5**: -0.77 on 13 cases. A run's mean: 5.5 8.08
   (50745321218) and 7.31 on the same 13 (50006725635); 5.6 5.38, 7.69,
   7.69 over its 3 rounds.
+- **The gap is one case's expectation, not a weaker review.**
+  - On wl-2716, all three 5.6 reviews block on a defect that is real:
+    a merge whose test command fails with no test named red is pushed,
+    and nobody is asked to fix it. The 5.5 review found nothing.
+  - A blind check confirmed it: one agent, the four reviews unnamed, no
+    later history. It reproduced the defect end to end at the change's
+    head; on the local forge the broken merge then landed on `main`.
+  - The case scores that block as a miss, so its expectation is wrong
+    ([#3243](https://github.com/JN0V/workline/issues/3243)). Without
+    wl-2716, Opus 5.5 and 5.6 both score 7.50.
 - **Opus 5.6 works longer**: 18.8 turns a case against 8.0; tokens in
   1.5 times, out 1.9 times, fresh 2.6 times, USD 2.4 times, seconds
   1.4 times.
