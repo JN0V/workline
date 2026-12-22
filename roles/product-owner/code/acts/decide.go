@@ -82,6 +82,10 @@ func Decide(f forge.Backlog, repo, role string, cfg record.Config, closes map[in
 	p.firstNamed = map[int][]string{}
 	p.readAgain = map[int]bool{}
 	p.askedNow, p.assumedNow = map[int]int{}, map[int]bool{}
+	p.asking, p.unwritten = map[int]bool{}, map[int]int{}
+	for _, q := range record.ForPerson(p.Record.Proposed) {
+		p.asking[q.Issue] = p.asking[q.Issue] || q.Act == "ask"
+	}
 	p.drops = map[int][]string{}
 	p.refining = map[int]bool{}
 	p.doneAdvised = map[int]bool{}
@@ -89,6 +93,12 @@ func Decide(f forge.Backlog, repo, role string, cfg record.Config, closes map[in
 	for _, c := range closes {
 		if c.Do == "refine" && !c.Own && strings.TrimSpace(c.Need+c.Example+c.Steps+c.Validation+c.Scope) != "" {
 			p.refining[c.Issue] = true // a section of the spec drafted: not the tester's Verification alone
+		}
+		p.asking[c.Issue] = p.asking[c.Issue] || c.Do == "ask"
+		for _, m := range draftable {
+			if c.Do == "refine" && strings.TrimSpace(c.Text(m)) != "" {
+				p.unwritten[c.Issue]++ // until the engine writes it, below
+			}
 		}
 	}
 	for _, c := range closes {
@@ -486,6 +496,12 @@ func Decide(f forge.Backlog, repo, role string, cfg record.Config, closes map[in
 					is.Body, _, _ = Refine(is.Body, c, role)
 					p.issues[c.Issue] = is
 					p.recordDrafted(c)
+					for _, m := range draftable {
+						// Written, or the role's to rewrite and left as it gave it.
+						if strings.TrimSpace(c.Text(m)) != "" && (worktext.Has(c.Added, m) || worktext.Has(c.Revise, m)) {
+							p.unwritten[c.Issue]--
+						}
+					}
 				}
 				if c.Do == "close" && !c.Announce {
 					p.Record.Closed = append(p.Record.Closed, Closing{Issue: c.Issue, Act: c.Kind(), Level: p.config.Level})
@@ -830,9 +846,11 @@ func (p *Plan) readRecord(f forge.Backlog, role string) error {
 		return err
 	}
 	p.open, p.seen, p.issues, p.ticked, p.added = map[int]bool{}, map[string]bool{}, map[int]forge.Issue{}, map[string]bool{}, map[int][]int{}
+	p.asFound = map[int]string{}
 	for _, is := range open {
 		p.open[is.ID] = true
 		p.issues[is.ID] = is
+		p.asFound[is.ID] = is.Body
 		p.bodies = append(p.bodies, is.Body)
 	}
 	// Where the project keeps each axis, as its settings ask (ADR-0040):
@@ -1602,9 +1620,10 @@ func (p *Plan) recordDrafted(c record.Proposal) {
 // answerQuoted is who answered the role's last question on an issue with
 // the words q quotes: "@login" in a comment of a person who counts after
 // the ask, "a person" on lines of the body a person wrote or changed
-// since the ask (State.AskedLines); "" when nobody did: never words there
-// when it asked, nor words the line wrote. Whether those words answer it
-// is the role's judgement; that a person wrote them after it asked, the
+// since the ask (State.AskedLines), the body read as the run found it;
+// "" when nobody did: never words there when it asked, nor words the line
+// wrote, this run's refine among them. Whether those words answer it is
+// the role's judgement; that a person wrote them after it asked, the
 // engine's.
 func (p *Plan) answerQuoted(is forge.Issue, st *record.State, q *record.Quote) string {
 	if q == nil || q.Issue != is.ID || strings.TrimSpace(q.Text) == "" || p.ledger == nil {
@@ -1630,7 +1649,7 @@ func (p *Plan) answerQuoted(is forge.Issue, st *record.State, q *record.Quote) s
 			return "a person"
 		}
 	}
-	if st != nil && st.AskedOn != "" && st.WrittenSince(is.Body, want) {
+	if st != nil && st.AskedOn != "" && st.WrittenSince(p.asFound[is.ID], want) {
 		return "a person"
 	}
 	return ""

@@ -24,11 +24,14 @@ import (
 	"github.com/JN0V/workline/internal/line/issue/record"
 )
 
+// draftable are the sections a draft no person accepted is taken of.
+var draftable = []worktext.Meaning{worktext.Need, worktext.Validation}
+
 // DraftNames are the headings of an issue's drafts no person accepted.
 func DraftNames(is forge.Issue, st *record.State) []string {
 	have := worktext.ByMeaning(is.Body)
 	var out []string
-	for _, m := range []worktext.Meaning{worktext.Need, worktext.Validation} {
+	for _, m := range draftable {
 		if strings.TrimSpace(have[m].Text) != "" && record.IsDraft(is.Body, m, st) {
 			out = append(out, have[m].Heading)
 		}
@@ -175,10 +178,13 @@ func (p *Plan) checkAssume(f forge.Backlog, role string, c *record.Proposal) (ru
 // an answer is never silence, whatever the level's delay. Its line under
 // the Assumptions names who answered and their words; c.Answered, who.
 // None when the ready quotes no such answer, or the issue lacks more
-// than its drafts, or its writer marked one `Draft:`, or this run asked
-// on it: the new question waits for its own answer.
+// than its drafts, or its writer marked one `Draft:`; none either on two
+// facts the engine holds: this run gives an ask on it, or one waits as
+// a proposal; a draft this run's refine gave is not the one in the
+// issue (asking, unwritten). Whether the drafts say the answer is the
+// role's.
 func (p *Plan) answerTakes(is forge.Issue, st *record.State, c *record.Proposal) (names []string, written string) {
-	if p.askedNow[is.ID] > 0 || !record.OnlyDrafts(is, st) || record.Marked(is) {
+	if p.asking[is.ID] || p.unwritten[is.ID] > 0 || !record.OnlyDrafts(is, st) || record.Marked(is) {
 		return nil, ""
 	}
 	who := p.answerQuoted(is, st, c.Quote)

@@ -1,0 +1,15 @@
+# The product owner rewrites its drafts from Ann's answer, readies the
+# issue quoting her, and only then asks her the point she left open.
+- refine:
+    issue: 9
+    need: "A person reading the status page needs no CPU load that always shows zero, so that no figure misleads them."
+    validation: "- **No CPU load:** Given the status page, When Ann opens it, Then it shows no CPU load figure."
+    why: "Ann answered: remove the figure from the status page."
+- ready:
+    issue: 9
+    why: "Ann answered."
+    quote: {issue: 9, text: "Remove it from the status page."}
+- ask:
+    issue: 9
+    questions: "Your answer removes the CPU load from the status page; does its chart on the web page go too?"
+    why: "Her answer names the status page alone; the chart shows the same figure."
