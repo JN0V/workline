@@ -192,7 +192,8 @@ the product owner goes on with its best answer, written plainly.
   with any change it proposes, its reason said. Never taken on the
   delay alone.
 - **A draft your answer settles**: rewritten from your answer to its
-  question, then moved to ready, its line quoting your words.
+  question, then moved to ready, its line quoting your words; held
+  back, its reply to you says why.
 - **To correct one**: answer on the issue, or edit its line. Your answer
   marks the line "Answered by @you", and the product owner reworks what
   it built on it, back to refine if it was ready.
