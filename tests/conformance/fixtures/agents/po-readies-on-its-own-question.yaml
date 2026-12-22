@@ -1,0 +1,5 @@
+# The product owner readies #9 with no answer, quoting its own question.
+- ready:
+    issue: 9
+    why: "The drafts say it."
+    quote: {issue: 9, text: "Should the CPU load be replaced by another measure, or removed?"}

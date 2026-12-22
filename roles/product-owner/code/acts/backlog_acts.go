@@ -99,6 +99,9 @@ type Plan struct {
 	// read in this run, nothing written into the spec (#1331): the
 	// comments the role had heard before it, and those counted now.
 	Held map[int][2]int `yaml:"held,omitempty"`
+	// Unready are the issues whose `ready` quoting an answer was dropped,
+	// each with why: said to the person whose comments it read (#3196).
+	Unready map[int]string `yaml:"unready,omitempty"`
 	// Elsewhere are the open issues a run woken for one issue did not
 	// visit that bear the role's label (#804): counted among those
 	// waiting, from the listing, their records unread.
@@ -119,6 +122,9 @@ type Plan struct {
 	labels        []string        // the project's labels, read once, at the first kind act
 	askedNow      map[int]int     // the issues this run asks a question on, each its round: an assumption at once follows it (ADR-0060)
 	assumedNow    map[int]bool    // the issues this run takes an assumption on: their drafts may follow it
+	asking        map[int]bool    // the issues this run gives an ask on, whatever its mode or place, or one waits on as a proposal
+	unwritten     map[int]int     // the Need and Validation this run's refines give on each issue, less those the engine wrote
+	asFound       map[int]string  // each open issue's body as the run found it
 	hearsay       bool            // the last quote found was only in an outsider's comment
 	// changedFor are the issues read again for a change to what they were
 	// built on: every act on them proposed (ADR-0032).

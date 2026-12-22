@@ -1,0 +1,11 @@
+# The product owner rewrites its drafts from Ann's answer, then asks her
+# once more what the answer settled already.
+- refine:
+    issue: 9
+    need: "A person reading the status page needs no CPU load that always shows zero, so that no figure misleads them."
+    validation: "- **No CPU load:** Given the status page, When Ann opens it, Then it shows no CPU load figure."
+    why: "Ann answered: remove the figure everywhere, nothing replaces it."
+- ask:
+    issue: 9
+    questions: "Do you agree with the rewritten Need and Validation?"
+    why: "The drafts changed."

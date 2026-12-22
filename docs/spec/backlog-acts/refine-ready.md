@@ -13,8 +13,10 @@ Part of [Refining to ready](refine.md): moving an issue to ready and back, and a
   sections there and not empty — a person's text on top standing for a
   Need —, no draft of the role's left in Need or
   Validation unless the issue bears `workline:accepted` — read on the
-  issue, never in a proposal (`not-ready` otherwise, naming what is
-  missing); a mark left in a section a person edited is taken out.
+  issue, never in a proposal —, or a person's answer the `ready` quotes
+  takes them, or the delay does ([questions](refine-questions.md));
+  `not-ready` otherwise, naming what is missing; a mark left in a
+  section a person edited is taken out.
   A person's text on top is the Need whatever it opens on, a role's
   never; the run's word on an issue it drafted nothing on, and the line's
   word on one left unrefined, waiting on its reporter, read it the same (`record.Missing`,
