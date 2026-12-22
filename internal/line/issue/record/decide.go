@@ -135,8 +135,9 @@ func Describe(c Proposal, verb string) string {
 		}
 		switch {
 		case len(c.Assumed) > 0 && c.Answered != "":
-			// Drafts taken on a person's answer the ready quotes (#3196).
-			tail += fmt.Sprintf(", its %s taken as written on %s's answer, “%s”, said under %s", And(c.Assumed), c.Answered, strings.TrimSpace(c.Quote.Text), AssumptionsName)
+			// Drafts taken on a person's answer the ready quotes (#3196),
+			// its words on one line, as under the Assumptions.
+			tail += fmt.Sprintf(", its %s taken as written on %s's answer, “%s”, said under %s", And(c.Assumed), c.Answered, strings.Join(strings.Fields(c.Quote.Text), " "), AssumptionsName)
 		case len(c.Assumed) > 0:
 			// Drafts no person accepted past the delay, weighed by the
 			// role's agent (ADR-0060, amended).
