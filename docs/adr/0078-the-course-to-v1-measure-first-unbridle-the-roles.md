@@ -1352,19 +1352,24 @@ pin of rc.5. It amends [the amendment of the same
 day](#amendment-2026-12-22-watch-the-release-candidate-before-10).
 
 - **The watch counts real repositories only**: DomoticsCore, TraceGlass
-  and the ten public repositories rc.5 is installed on; workline too,
-  once pinned. No chain counts on a trial copy, nor the try's canned
+  and the ten public repositories rc.5 is installed on. With workline,
+  pinned last and not counted, that is thirteen; the GitLab project is
+  pinned besides. No chain counts on a trial copy, nor the try's canned
   issue, nor the GitLab project's chains
   ([decision 18](#gitlab-and-g2)).
 - **A chain counts when its need is the maintainer's and its result was
   read**: its issue written by them, or drafted by a session and
-  labelled by them; its merge read by them or by an independent read, a
+  labelled by them; its merge read by them or by the independent read
+  of the watch's daily pass, a
   "would have sent back" counted as a send-back. Any other chain is
   read for defects, not counted.
+- **The watch's issue**, opened on workline at DomoticsCore's pin, holds
+  the bars and one line a day for each repository.
 - **TraceGlass-trial is the bench a release is tried on**
   ([ADR-0071](0071-the-line-runs-a-pinned-release-tried-on-a-copy.md)),
-  nothing more. DomoticsCore-trial and workline-sandbox sleep: not
-  pinned, their workflows disabled.
+  nothing more. DomoticsCore-trial and the workline-sandbox on
+  GitHub sleep: not pinned, their workflows disabled. The one on
+  gitlab.com is the GitLab project, pinned below.
 - **The bars stay as written, but**:
   - of the 15 chains or more, 10 or more on DomoticsCore and 3 or more
     on two other real repositories or more;
@@ -1373,44 +1378,62 @@ day](#amendment-2026-12-22-watch-the-release-candidate-before-10).
     not a revert;
   - send-backs, recall, green to label and "0 silent stall" are read on
     every counted chain; the 5 days on DomoticsCore alone.
-- **All of it starts on 12-22, in this order**, each step when the one
-  before has its first runs on rc.5 read and green:
-  - DomoticsCore, where the watch starts at the pin's merge;
-  - TraceGlass, then the GitLab project;
-  - pdf-flatfill, the first install, beside them;
-  - the nine others together: smoothcomp-scoring-stations, PixCollage,
-    hushkeys, proton-drive-backup, ReverseSing, make-my-dreams,
-    colorblindme, CutnLoop and WaterMeter.
+- **All of it starts on 12-22**: the plan drafted for the maintainer
+  took four days; they chose one evening. That changes the pace, not
+  the gates below. A step whose gate is not met that evening waits.
+- **A pin from an older release goes one at a time**, the next once the
+  last one's first chain reached a reviewed green pull request:
+  DomoticsCore, where the watch starts at the pin's merge; TraceGlass;
+  the GitLab project.
+- **The ten installs do not wait for those pins**: pdf-flatfill first;
+  once its first workflow runs are all read and green, the nine others
+  together, where the plan had five, then four:
+  smoothcomp-scoring-stations, PixCollage, hushkeys,
+  proton-drive-backup, ReverseSing, make-my-dreams, colorblindme,
+  CutnLoop and WaterMeter.
 - **An install** is one pull request a session prepares, merged on the
-  maintainer's label. The App's key and the ruleset on `main` are set
-  on the maintainer's explicit go. The product owner, the tester and
-  the developer run on `issue`, the reviewer on the pull request,
-  `schedule` as shipped, the loop's dispatch unset. Where a workflow
-  publishes from `main`, each pull request waits for the maintainer's
-  label.
+  maintainer's label. The product owner, the tester and the developer
+  run on `issue`, the reviewer on the pull request, `schedule` as
+  shipped, the loop's dispatch unset.
+- **Its settings**: those that read the App's key or write the ruleset
+  on `main` wait for a separate go of the maintainer, given for that
+  act and saying who runs it. This amendment gives none.
+- **The merge there**: `normal` autonomy where a merge publishes
+  nothing; the maintainer's label on each pull request where a workflow
+  publishes from `main`.
 - **No further install while**:
   - a defect seen on two installs has no issue naming its cause;
   - a defect in a line path is open;
-  - a quota stalled a chain, or a plan is above 80% of a window;
-  - five items wait on the maintainer for over 24 h;
-  - a block or a silent stall is open on DomoticsCore.
+  - a quota stalled a chain, or a subscription has used over 80% of its
+    5-hour or weekly limit, until the next reading says otherwise;
+  - five questions, labels or merges wait on the maintainer for over
+    24 h;
+  - the runs of the last installs are not all read;
+  - a block or a silent stall is open on DomoticsCore;
+  - a merge published something broken, or a run touched something
+    outside its repository.
 - **"No other pin" means** no repository moves off rc.5 but by
   [ADR-0071](0071-the-line-runs-a-pinned-release-tried-on-a-copy.md) §3
-  or §4. A first pin or install is not another pin. A defect an install
+  or §4. A first install is not another pin. A defect an install
   finds is an issue, fixed on `main`, shipped after 1.0. One in a line
-  path goes to the maintainer as one question: rc.6, or after 1.0. An
-  rc.6 restarts the 5 days at its pin.
+  path that keeps a new repository from a reviewed pull request goes to
+  the maintainer as one question: rc.6 by §3, or 1.0.1. An rc.6
+  restarts the 5 days at its pin; the chains merged on rc.5 stay
+  counted if it moves no role's fingerprint.
 - **workline is pinned last**, once 3 chains merged on rc.5 on two
   repositories or more with no pin reverted: it is where rc.5's own
   defects are repaired. Its line stays off
   ([§6](#6-the-line-stops-working-on-workline-until-v1)) until the 1.0
   decision.
-- **A chain stopped by a subscription's quota** is counted apart, told
-  in the watch's issue that day, not as a role's stall.
+- **Three subscriptions, three uses**: the counted repositories' agents
+  but the ten's; the held-out runs and the sessions; the ten installs.
+  All three are read at each daily pass. A chain stopped by a
+  subscription's quota is counted apart, told in the watch's issue that
+  day, not as a role's stall.
 - **At 1.0**: one pin pull request to 1.0.0 for each repository on
   rc.5; then the line returns on workline.
 
-### Superseded by the second amendment of 12-22, text left as written
+### Superseded where they conflict with the second amendment of 12-22, their text left as written
 
 - [The first one](#amendment-2026-12-22-watch-the-release-candidate-before-10):
   "then pinned on DomoticsCore, the trial copies and the GitLab
