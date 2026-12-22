@@ -760,6 +760,9 @@ func (p *Plan) reply(id int, a *Answer) string {
 			did = append(did, "proposes: "+strings.TrimSuffix(record.Offer(d.Act), "."))
 		}
 	}
+	if why := p.Unready[id]; why != "" {
+		did = append(did, why) // its ready on their answer, dropped: never silent (#3196)
+	}
 	who := ""
 	if a.Who != "" {
 		who = "@" + a.Who + ", "

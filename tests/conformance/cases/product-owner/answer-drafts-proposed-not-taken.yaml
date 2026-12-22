@@ -35,3 +35,4 @@ expect:
         labels: [workline:to-refine, workline:draft, workline:proposed]
         body-contains: "needs a CPU load they can trust."
         body-lacks: "## Assumptions"
+        comment-contains: "a draft rewritten in this run was not written in the issue, so the answer quoted takes no draft"

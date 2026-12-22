@@ -99,6 +99,9 @@ type Plan struct {
 	// read in this run, nothing written into the spec (#1331): the
 	// comments the role had heard before it, and those counted now.
 	Held map[int][2]int `yaml:"held,omitempty"`
+	// Unready are the issues whose `ready` quoting an answer was dropped,
+	// each with why: said to the person whose comments it read (#3196).
+	Unready map[int]string `yaml:"unready,omitempty"`
 	// Elsewhere are the open issues a run woken for one issue did not
 	// visit that bear the role's label (#804): counted among those
 	// waiting, from the listing, their records unread.

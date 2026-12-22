@@ -205,10 +205,11 @@ func (p *Plan) checkRefining(f forge.Backlog, repo, role string, c *record.Propo
 			// Drafts no person accepted: taken on a person's answer the
 			// ready quotes (#3196), or past the level's delay as
 			// assumptions (ADR-0060); the issue goes on.
-			names, written := p.answerTakes(is, p.ledger.States[c.Issue], c)
-			later := ""
+			names, written, later := p.answerTakes(is, p.ledger.States[c.Issue], c)
 			if len(names) == 0 {
-				names, written, later = p.assumable(f, is, p.ledger.States[c.Issue])
+				var waits string
+				names, written, waits = p.assumable(f, is, p.ledger.States[c.Issue])
+				later += waits
 			}
 			if len(names) == 0 {
 				return "not-ready", "not moved to ready: " + strings.Join(missing, "; ") + later

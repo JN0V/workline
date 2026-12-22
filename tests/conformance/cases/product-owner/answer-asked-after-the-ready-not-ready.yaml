@@ -3,7 +3,8 @@ about: >
   #9's drafts wait on a person's yes; Ann answers the role's question.
   One run rewrites the drafts, gives a `ready` quoting her answer, then
   an `ask` on the same issue: an ask of the run counts wherever it
-  stands among the acts, so her answer takes no draft (#3196).
+  stands among the acts, so her answer takes no draft, and the reply to
+  her says why (#3196).
 given:
   config:
     roles:
@@ -34,4 +35,4 @@ expect:
         labels: [workline:to-refine, workline:draft, workline:proposed]
         body-contains: "<!-- workline:draft -->"
         body-lacks: "## Assumptions"
-        comment-contains: "does its chart on the web page go too?"
+        comment-contains: ["does its chart on the web page go too?", "a question of this run, or one proposed, waits on it, so the answer quoted takes no draft"]

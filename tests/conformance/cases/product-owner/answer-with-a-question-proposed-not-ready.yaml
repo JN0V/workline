@@ -3,7 +3,8 @@ about: >
   #9's drafts wait on a person's yes, and a question of the role's waits
   there as a proposal, from an earlier run. Ann answers the first
   question; the run rewrites the drafts and gives a `ready` quoting her:
-  the question proposed waits, so her answer takes no draft (#3196).
+  the question proposed waits, so her answer takes no draft, and the
+  reply to her says why (#3196).
 given:
   config:
     roles:
@@ -34,3 +35,4 @@ expect:
         labels: [workline:to-refine, workline:draft, workline:proposed]
         body-contains: "<!-- workline:draft -->"
         body-lacks: "## Assumptions"
+        comment-contains: "a question of this run, or one proposed, waits on it, so the answer quoted takes no draft"

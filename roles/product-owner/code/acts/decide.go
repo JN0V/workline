@@ -82,7 +82,7 @@ func Decide(f forge.Backlog, repo, role string, cfg record.Config, closes map[in
 	p.firstNamed = map[int][]string{}
 	p.readAgain = map[int]bool{}
 	p.askedNow, p.assumedNow = map[int]int{}, map[int]bool{}
-	p.asking, p.unwritten = map[int]bool{}, map[int]int{}
+	p.asking, p.unwritten, p.Unready = map[int]bool{}, map[int]int{}, map[int]string{}
 	for _, q := range record.ForPerson(p.Record.Proposed) {
 		p.asking[q.Issue] = p.asking[q.Issue] || q.Act == "ask"
 	}
@@ -117,6 +117,9 @@ func Decide(f forge.Backlog, repo, role string, cfg record.Config, closes map[in
 			// Nobody named in it is called: said, never a mention.
 			why := strings.ReplaceAll(strings.TrimSuffix(strings.TrimSpace(msg), "."), "@", "")
 			p.drops[c.Issue] = append(p.drops[c.Issue], fmt.Sprintf("`%s` dropped: %s", c.Do, why))
+			if c.Do == "ready" && c.Quote != nil {
+				p.Unready[c.Issue] = why
+			}
 		}
 	}
 	done := map[string]int{}

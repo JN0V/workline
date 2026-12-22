@@ -177,26 +177,33 @@ func (p *Plan) checkAssume(f forge.Backlog, role string, c *record.Proposal) (ru
 // person's answer to the role's question, the words it quotes (#3196):
 // an answer is never silence, whatever the level's delay. Its line under
 // the Assumptions names who answered and their words; c.Answered, who.
-// None when the ready quotes no such answer, or the issue lacks more
-// than its drafts, or its writer marked one `Draft:`; none either on two
-// facts the engine holds: this run gives an ask on it, or one waits as
-// a proposal; a draft this run's refine gave is not the one in the
-// issue (asking, unwritten). Whether the drafts say the answer is the
-// role's.
-func (p *Plan) answerTakes(is forge.Issue, st *record.State, c *record.Proposal) (names []string, written string) {
-	if p.asking[is.ID] || p.unwritten[is.ID] > 0 || !record.OnlyDrafts(is, st) || record.Marked(is) {
-		return nil, ""
+// None when the ready quotes nothing on the issue, or the issue lacks
+// more than its drafts, or its writer marked one `Draft:`; none, why
+// saying it, on facts the engine holds: no person wrote the words quoted
+// since the question; this run gives an ask on it, or one waits as a
+// proposal; a draft this run's refine gave is not the one in the issue
+// (asking, unwritten). Whether the drafts say the answer is the role's.
+func (p *Plan) answerTakes(is forge.Issue, st *record.State, c *record.Proposal) (names []string, written, why string) {
+	if c.Quote == nil || c.Quote.Issue != is.ID || !record.OnlyDrafts(is, st) || record.Marked(is) {
+		return nil, "", ""
 	}
 	who := p.answerQuoted(is, st, c.Quote)
-	if names = DraftNames(is, st); who == "" || len(names) == 0 {
-		return nil, ""
+	switch names = DraftNames(is, st); {
+	case len(names) == 0:
+		return nil, "", ""
+	case who == "":
+		return nil, "", "; the words quoted are in no comment nor edit of a person since the question, so no answer takes its drafts"
+	case p.asking[is.ID]:
+		return nil, "", "; a question of this run, or one proposed, waits on it, so the answer quoted takes no draft"
+	case p.unwritten[is.ID] > 0:
+		return nil, "", "; a draft rewritten in this run was not written in the issue, so the answer quoted takes no draft"
 	}
 	drafts := "draft"
 	if len(names) > 1 {
 		drafts = "drafts"
 	}
 	c.Answered = who
-	return names, AssumptionLine(today(), fmt.Sprintf("the %s %s, written from %s's answer", record.And(names), drafts, who), c.Quote.Text)
+	return names, AssumptionLine(today(), fmt.Sprintf("the %s %s, written from %s's answer", record.And(names), drafts, who), c.Quote.Text), ""
 }
 
 // assumable are the drafts of an issue a ready takes as assumptions —
