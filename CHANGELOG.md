@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.0.0-rc.5](https://github.com/JN0V/workline/compare/v1.0.0-rc.4...v1.0.0-rc.5) (2026-12-22)
+
+
+### Bug Fixes
+
+* **codepick:** give a file named before others' code ([#3227](https://github.com/JN0V/workline/issues/3227)) ([b94a6ee](https://github.com/JN0V/workline/commit/b94a6eeed87b73fae33ad12c435544583b57f3b0))
+* **product-owner:** count only the role's drafts on an answer ([#3245](https://github.com/JN0V/workline/issues/3245)) ([8194eb0](https://github.com/JN0V/workline/commit/8194eb09a94fb29fcda385bd84347310496622f5))
+* **product-owner:** leave a person's choice to the person ([#3228](https://github.com/JN0V/workline/issues/3228)) ([38a4e9b](https://github.com/JN0V/workline/commit/38a4e9bf5d6994f9cd0ce638ee363e4fa8c26585))
+* **product-owner:** run the role on the frontier tier ([#3230](https://github.com/JN0V/workline/issues/3230)) ([d1a0020](https://github.com/JN0V/workline/commit/d1a00203da49dc03eb6aeb3c2d4f99a4e711d586))
+* **product-owner:** take drafts on the answer a ready quotes ([#3238](https://github.com/JN0V/workline/issues/3238)) ([d45dde3](https://github.com/JN0V/workline/commit/d45dde397fe0e363215b23cf788d6eb00f7dbf9a))
+* **runner:** call Claude models by exact id, not alias ([#3241](https://github.com/JN0V/workline/issues/3241)) ([1ca32d2](https://github.com/JN0V/workline/commit/1ca32d214bd4e21e29940bd128b74745c0abd92c))
+
+
+### Documentation
+
+* **adr:** record the watched candidate 1.0.0-rc.5 ([54dd04a](https://github.com/JN0V/workline/commit/54dd04ac858208e3783b9555b6a086544754f21a))
+
 ## [1.0.0-rc.4](https://github.com/JN0V/workline/compare/v1.0.0-rc.3...v1.0.0-rc.4) (2026-12-21)
 
 
