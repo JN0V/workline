@@ -1,0 +1,38 @@
+case: product-owner/answer-settles-the-drafts-ready
+about: >
+  #9's Need and Validation are the role's drafts, waiting on a person's
+  yes, inside the delay (acts.ask.wait); its question asked whether to
+  replace or remove the CPU load. Ann answers: remove it. The role rewrites its drafts from her answer,
+  nothing left to guess, and its `ready` quotes her words: the drafts
+  are taken on that answer, said under Assumptions and on the issue
+  with her words, and the issue goes on. Without the rule, a run asked again and the drafts
+  waited forever on a yes (#3196).
+given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
+  repo: backlog
+  forge:
+    issues:
+      - id: 9
+        title: "CPU load always shown as zero"
+        author: ann
+        insider: true
+        labels: [workline:to-refine, workline:draft, workline:proposed]
+        labeled: {"workline:draft": "2099-10-01T09:00:00Z"}
+        body: "The status page shows a CPU load of 0 %, always.\n\n## Need\n\n<!-- workline:draft -->\n\nA person reading the status page needs a CPU load they can trust.\n\n## Validation\n\n<!-- workline:draft -->\n\n- **CPU load:** Given the status page, When Ann opens it, Then the CPU load is right.\n\n---\n\n## Scope\n\n`src/export/csv.go`"
+        comments:
+          - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nlabel: workline:proposed\nheard: 0\n```\n\n<!-- workline:sticky=product-owner/state -->"
+          - {body: "@ann, to refine this issue: Should the CPU load be replaced by another measure, or removed?\n\n<!-- workline:product-owner/ask -->", created: "2099-10-01T09:00:00Z"}
+          - {body: "Remove it everywhere: nothing replaces it.", author: ann, insider: true}
+run: {role: product-owner, event: issue, target: {issue: 9}, ai: "cmd:sh $FIXTURES/agents/po-by-its-prompt.sh po-readies-on-the-answer po-asks-again-after-the-answer 'give the `refine` and a `ready` that quotes it'"}
+expect:
+  status: pass
+  forge:
+    issues:
+      - id: 9
+        labels: [workline:ready]
+        body-lacks: "<!-- workline:draft -->"
+        body-contains: ["it shows no CPU load figure.", "## Assumptions\n\n- Assumption taken on ", ", the Need and Validation drafts, written from @ann's answer: Remove it everywhere: nothing replaces it."]
+        comment-contains: "to ready, its Need and Validation taken as written on @ann's answer, “Remove it everywhere: nothing replaces it.”, said under Assumptions"

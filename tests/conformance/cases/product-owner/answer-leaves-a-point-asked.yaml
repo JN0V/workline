@@ -1,0 +1,36 @@
+case: product-owner/answer-leaves-a-point-asked
+about: >
+  #9's drafts wait on a person's yes; Ann answers the role's question:
+  remove the CPU load from the status page. Her answer leaves open
+  whether its chart goes too. The role rewrites its drafts and asks her
+  that point alone, saying what is open, in one line addressed to her;
+  no `ready`. Without the rule, a run asked her yes to its rewritten
+  drafts, which say nothing open, and the issue waited (#3196).
+given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
+  repo: backlog
+  forge:
+    issues:
+      - id: 9
+        title: "CPU load always shown as zero"
+        author: ann
+        insider: true
+        labels: [workline:to-refine, workline:draft, workline:proposed]
+        labeled: {"workline:draft": "2099-10-01T09:00:00Z"}
+        body: "The status page and its chart show a CPU load of 0 %, always.\n\n## Need\n\n<!-- workline:draft -->\n\nA person reading the status page needs a CPU load they can trust.\n\n## Validation\n\n<!-- workline:draft -->\n\n- **CPU load:** Given the status page, When Ann opens it, Then the CPU load is right.\n\n---\n\n## Scope\n\n`src/export/csv.go`"
+        comments:
+          - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nlabel: workline:proposed\nheard: 0\n```\n\n<!-- workline:sticky=product-owner/state -->"
+          - {body: "@ann, to refine this issue: Should the CPU load be replaced by another measure, or removed?\n\n<!-- workline:product-owner/ask -->", created: "2099-10-01T09:00:00Z"}
+          - {body: "Remove it from the status page.", author: ann, insider: true}
+run: {role: product-owner, event: issue, target: {issue: 9}, ai: "cmd:sh $FIXTURES/agents/po-by-its-prompt.sh po-asks-the-point-left-open po-asks-again-after-the-answer 'in one question that says what is open'"}
+expect:
+  status: pass
+  forge:
+    issues:
+      - id: 9
+        labels: [workline:to-refine, workline:draft, workline:proposed]
+        body-contains: "it shows no CPU load figure."
+        comment-contains: "@ann, thank you; to refine this issue, still: Your answer removes the CPU load from the status page; does its chart on the web page go too?"

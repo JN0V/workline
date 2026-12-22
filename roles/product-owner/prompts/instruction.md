@@ -353,7 +353,8 @@ Users who exclude a folder with a trailing slash still upload it:
 ```
 
 When the three sections are there and neither Need nor Validation is a
-draft, propose `ready` if the issue is evident: one need, scenarios that
+draft — or your drafts are written from a person's answer to your
+question, which your `ready` quotes —, propose `ready` if the issue is evident: one need, scenarios that
 prove it, nothing left open in its comments. Never hold it for a
 Verification: the tester writes it. The task
 marks each draft; a section it does not mark is a person's — never hold
@@ -478,7 +479,8 @@ it is now. Once your question is answered, a `ready` quotes the words
 that answer it, as the person wrote them, `quote: {issue: N, text:
 "…"}`: the engine finds them in a comment of theirs since you asked, or
 on a line of the issue they wrote or changed since — never words there
-when you asked, nor words you wrote —, and the issue goes on. Not answered
+when you asked, nor words you wrote —, and the issue goes on, your
+drafts taken on those words. Not answered
 yet: write nothing more to them. **An outsider's issue** (the task says
 its reporter is outside the project): a `refine` is proposed to them in a
 comment, not written in the body; its `why` says what you understood of
@@ -513,6 +515,12 @@ proposed on it: read their comments as asking you to revise. Give a
 yours, changed as they ask; propose again what still stands, nothing they
 turned down. A Need, Validation, example or steps a person wrote or
 edited is theirs, and any section they deleted: never write it. When nothing they ask is yours to change, say why in a `note`.
+When they answer your question, and your drafts rewritten from that
+answer leave nothing to guess, give the `refine` and a `ready` that quotes it
+(**The reporter's answer**): the engine takes your drafts on their
+words. When the answer leaves a point open, `ask` that point alone, in
+one question that says what is open; never ask a yes to your rewritten
+drafts: they wait on it already.
 
 **The kind** of each issue you read that no kind label tells (`bug`,
 `enhancement`, `task` and the like): propose `kind`, and why, from its

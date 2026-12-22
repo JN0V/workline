@@ -31,6 +31,10 @@ On an issue waiting on you, it is "revise":
 - it rewrites its own sections in place — a draft, or a text as it wrote
   it — never yours;
 - 👀 on each comment read, then one line in reply;
+- your answer to its question settling its drafts: rewritten, then
+  moved to ready, your words quoted
+  ([assumptions](writing.md#assumptions)); a point it leaves open is
+  asked alone, the question saying what is open;
 - one revision a run, `acts.ask.rounds` less one at most (one at
   `cautious`, the default level; two at the others); past them, one
   line "left to a person" in the summary, and said in its own comment
