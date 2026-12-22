@@ -69,7 +69,8 @@ assumption, written on the issue, and the issue goes on.
   (`answerTakes`): their marks out, a line under Assumptions naming who
   answered and their words — "- Assumption taken on <day>, the Need and
   Validation drafts, written from @ann's answer: <words>." —, said in
-  the role's comment. Nothing is taken on three facts the engine
+  the role's comment. Its state dates no assumption (`assumed-at`): a
+  later comment marks nothing answered. Nothing is taken on three facts the engine
   holds, each said in the `not-ready` and in the reply to the person
   (`Plan.Unready`): no person wrote the words quoted since the question,
   the body read as the run found it; the run gives an `ask` on the
