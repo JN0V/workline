@@ -80,6 +80,9 @@ var refineRewritten = map[string]string{
 	"  project routes the tester, an issue whose Validation names scenarios": "  project routes the tester, the issue gets `workline:needs-tests`",
 	"  gets `workline:needs-tests` instead: the tester's result makes it":    "  instead, its Validation in prose too: the tester's result makes it",
 	"  did not write since it last read it) answers it; on any":              "  did not write since it last read it) answers it. The role reads an",
+	// #3196: a person's answer the ready quotes takes the drafts.
+	"  issue, never in a proposal (`not-ready` otherwise, naming what is": "  issue, never in a proposal —, or a person's answer the `ready` quotes",
+	"  missing); a mark left in a section a person edited is taken out.":  "  `not-ready` otherwise, naming what is missing; a mark left in a",
 	// #3028: what a person's comment settles, the product owner writes
 	// into the body; until then the developer takes the comment.
 	// #3201: what a comment settles in a person's section is proposed
