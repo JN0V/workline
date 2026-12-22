@@ -29,7 +29,10 @@
   only](#amendment-2026-12-17-the-inventory-lists-judgements-and-questions-only);
   2026-12-21, [the product owner on
   Opus](#amendment-2026-12-21-the-product-owner-on-opus)
-  ([#3230](https://github.com/JN0V/workline/pull/3230))
+  ([#3230](https://github.com/JN0V/workline/pull/3230));
+  2026-12-22, [watch the release candidate before
+  1.0](#amendment-2026-12-22-watch-the-release-candidate-before-10)
+  ([#3237](https://github.com/JN0V/workline/pull/3237))
 - **Amends, until the V1 decision:**
   [ADR-0068 §5](0068-the-line-steps-back-on-its-own-drift.md#5-the-persons-assistant-goes-through-the-line):
   a body of work on workline is built by sessions as contributor pull
@@ -1274,6 +1277,68 @@ Decided by the maintainer on 2026-12-21, in
   tokens; just past the 1-point line, within the scorer's ±1.
 - **Its kind read and its import stay on Sonnet** (`tier: standard`):
   the held-out set measures neither.
+
+## Amendment 2026-12-22: watch the release candidate before 1.0
+
+Decided by the maintainer on 2026-12-22, in
+[#3237](https://github.com/JN0V/workline/pull/3237), on [decision
+11](#the-gates-and-the-date)'s last row, [decisions 15, 18 and
+19](#gitlab-and-g2) and [phase 5](#phase-5-proof-and-the-v1-decision).
+
+- **1.0 is the release candidate that was watched in production**:
+  rc.5 cut from `main`, after [#3196](https://github.com/JN0V/workline/issues/3196)
+  is fixed if that takes a day or less; tried on TraceGlass-trial
+  ([ADR-0071](0071-the-line-runs-a-pinned-release-tried-on-a-copy.md));
+  then pinned on DomoticsCore, the trial copies and the GitLab project.
+- **No other pin during the watch.** Product owner work merges on
+  `main` and ships after 1.0.
+- **The bars, written before the first pin**:
+  - 15 or more chains merged on the watched rc, 10 or more on
+    DomoticsCore, 5 at most on the trial copies, 0 pin reverted;
+  - developer send-backs: 3 or fewer of 15, as
+    [liverate](../../tests/evaluation/liverate/rate.go) counts them;
+  - reviewer recall: 7 of 10; under 5 send-backs, each read and told,
+    no rate;
+  - green to label: median under 24 h;
+  - 0 block after a person's answer on DomoticsCore 5 days in a row
+    from the pin, one block restarting the 5 days at its fix;
+  - on GitLab, 2 or 3 real issues from issue to merge, once, told
+    under `## Tried` ([decision 18](#gitlab-and-g2)).
+- **Kept from the record**: 10 or more line merges a week on
+  DomoticsCore ([decision 15](#the-bars-kept-and-set),
+  [Measures](#measures)); 0 silent stall ([the rounds'
+  bar](#the-bars-kept-and-set)).
+- **Holidays count**: the calendar as it is, no day left out.
+- **The watch ends on 12-28 at the earliest**; if not reached, it is
+  reviewed on 01-04.
+- **Held out, for the 1.0 decision**: 3 runs per role on rc.5's
+  commit; on a decision on less than 1 point, the points that differ
+  read blind, the borderline ones ruled by the maintainer ([the G1
+  amendment](#amendment-2026-12-07-g1-passes-on-the-scorers-known-error)).
+- **The product owner's bar at 1.0**: 1.0 ships printing the measured
+  scores ([phase 5](#phase-5-proof-and-the-v1-decision)'s exit); 8
+  stays the goal after, with the issues opened to bring the product
+  owner to 8 ([#3232](https://github.com/JN0V/workline/issues/3232) to
+  [#3236](https://github.com/JN0V/workline/issues/3236)).
+- **Phase 5's guards, on rc.5's commit**: 3,000 seeds, bypass list
+  empty, conformance pending 1 or fewer, simulator skips 5 or fewer,
+  simulator green.
+
+### Superseded where they conflict, their text left as written
+
+- The 6 runs for V1: [phase 5](#phase-5-proof-and-the-v1-decision)'s
+  steps, [the 12-06
+  amendment](#amendment-2026-12-06-three-runs-to-measure-six-to-decide),
+  decision 11's "Held out" row, decision 15's "6 runs" and
+  [Measures](#measures)' "(6 for V1)": 3 runs per role.
+- The product owner's "8 of 10": [phase
+  5](#phase-5-proof-and-the-v1-decision)'s V1 decision, decision 15's
+  "signed only at 8 of 10" and [Measures](#measures)' "8 at V1": its
+  scores published at 1.0.
+- Decision 11's last row: the 15 chains are counted on DomoticsCore,
+  the trial copies and GitLab, not workline.
+- [Decision 18](#gitlab-and-g2)'s "before V1 … around 12-16 or 12-17":
+  the GitLab chain runs on rc.5 during the watch.
 
 ## Gate log
 
