@@ -1,0 +1,11 @@
+# The product owner answers Ann's answer with both sections, the Need
+# being hers, and readies the issue, quoting the words that answer it.
+- refine:
+    issue: 9
+    need: "A person reading the status page needs no CPU load that always shows zero, so that no figure misleads them."
+    validation: "- **No CPU load:** Given the status page, When Ann opens it, Then it shows no CPU load figure."
+    why: "Ann answered: remove the figure everywhere, nothing replaces it."
+- ready:
+    issue: 9
+    why: "Ann's answer settles the choice asked."
+    quote: {issue: 9, text: "Remove it everywhere: nothing replaces it."}

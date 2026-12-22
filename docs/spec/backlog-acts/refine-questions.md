@@ -73,9 +73,10 @@ assumption, written on the issue, and the issue goes on.
   holds, each said in the `not-ready` and in the reply to the person
   (`Plan.Unready`): no person wrote the words quoted since the question,
   the body read as the run found it; the run gives an `ask` on the
-  issue, whatever its mode or place, or one waits as a proposal; a Need
-  or Validation the run's `refine` gave is not written in the issue,
-  being proposed, dropped or kept. Whether the drafts say the answer,
+  issue, whatever its mode or place, or one waits as a proposal; a
+  draft of the role's the run's `refine` rewrote is not written in
+  the issue, being proposed, dropped or kept — a person's section it
+  gave, left as it is, is none. Whether the drafts say the answer,
   and which words are the person's last, is the role's judgement, taught
   in its prompt ([#3196](https://github.com/JN0V/workline/issues/3196)).
 - **A product choice waits for a person**
