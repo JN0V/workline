@@ -90,13 +90,15 @@ func Decide(f forge.Backlog, repo, role string, cfg record.Config, closes map[in
 	p.refining = map[int]bool{}
 	p.doneAdvised = map[int]bool{}
 	p.closeDropped = map[int]bool{}
-	for _, c := range closes {
+	rewrites := map[int][]worktext.Meaning{} // each refine's sections that are the role's drafts: a person's is none
+	for i, c := range closes {
 		if c.Do == "refine" && !c.Own && strings.TrimSpace(c.Need+c.Example+c.Steps+c.Validation+c.Scope) != "" {
 			p.refining[c.Issue] = true // a section of the spec drafted: not the tester's Verification alone
 		}
 		p.asking[c.Issue] = p.asking[c.Issue] || c.Do == "ask"
 		for _, m := range draftable {
-			if c.Do == "refine" && strings.TrimSpace(c.Text(m)) != "" {
+			if c.Do == "refine" && strings.TrimSpace(c.Text(m)) != "" && record.IsDraft(p.issues[c.Issue].Body, m, p.ledger.States[c.Issue]) {
+				rewrites[i] = append(rewrites[i], m)
 				p.unwritten[c.Issue]++ // until the engine writes it, below
 			}
 		}
@@ -499,9 +501,9 @@ func Decide(f forge.Backlog, repo, role string, cfg record.Config, closes map[in
 					is.Body, _, _ = Refine(is.Body, c, role)
 					p.issues[c.Issue] = is
 					p.recordDrafted(c)
-					for _, m := range draftable {
+					for _, m := range rewrites[i] {
 						// Written, or the role's to rewrite and left as it gave it.
-						if strings.TrimSpace(c.Text(m)) != "" && (worktext.Has(c.Added, m) || worktext.Has(c.Revise, m)) {
+						if worktext.Has(c.Added, m) || worktext.Has(c.Revise, m) {
 							p.unwritten[c.Issue]--
 						}
 					}

@@ -562,7 +562,10 @@ func (a *acting) refining(c record.Proposal) error {
 			}
 			read := is.Body
 			is.Body = body
-			st.AssumedAt = clock.Now().UTC().Format(time.RFC3339)
+			if c.Answered == "" {
+				// Taken on silence: a person's comment after it answers it; one taken on their answer is answered.
+				st.AssumedAt = clock.Now().UTC().Format(time.RFC3339)
+			}
 			st.Written(read, body)
 			if err := f.Sticky(t, record.FormatState(*st), record.StateMarker(role), false); err != nil {
 				return err

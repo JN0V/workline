@@ -1,0 +1,37 @@
+case: product-owner/answer-beside-a-persons-section-ready
+about: >
+  #9's Need is Ann's own, no draft; its Validation is the role's draft.
+  Ann answers the role's question. The run's refine gives a Need too:
+  hers, left as it is, no draft of the run's. It rewrites the Validation
+  draft, written. Its `ready` quotes her answer: the draft is taken on
+  it and the issue goes on. Without the rule her Need was counted as a
+  draft the run rewrote and did not write: the `ready` was dropped, and
+  the reply said a draft was not written (#3196).
+given:
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
+  repo: backlog
+  forge:
+    issues:
+      - id: 9
+        title: "CPU load always shown as zero"
+        author: ann
+        insider: true
+        labels: [workline:to-refine, workline:draft, workline:proposed]
+        labeled: {"workline:draft": "2099-10-01T09:00:00Z"}
+        body: "## Need\n\nI need a CPU load on the status page I can trust.\n\n## Validation\n\n<!-- workline:draft -->\n\n- **CPU load:** Given the status page, When Ann opens it, Then the CPU load is right.\n\n---\n\n## Scope\n\n`src/export/csv.go`"
+        comments:
+          - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nlabel: workline:proposed\nheard: 0\n```\n\n<!-- workline:sticky=product-owner/state -->"
+          - {body: "@ann, to refine this issue: Should the CPU load be replaced by another measure, or removed?\n\n<!-- workline:product-owner/ask -->", created: "2099-10-01T09:00:00Z"}
+          - {body: "Remove it everywhere: nothing replaces it.", author: ann, insider: true}
+run: {role: product-owner, event: issue, target: {issue: 9}, ai: fake:po-rewrites-a-persons-need}
+expect:
+  status: pass
+  forge:
+    issues:
+      - id: 9
+        labels: [workline:ready]
+        body-contains: ["it shows no CPU load figure.", "I need a CPU load on the status page I can trust.", ", the Validation draft, written from @ann's answer: Remove it everywhere: nothing replaces it."]
+        comment-lacks: ["was not written in the issue"]
