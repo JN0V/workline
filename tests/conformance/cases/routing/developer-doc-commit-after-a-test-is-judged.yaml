@@ -1,6 +1,5 @@
 case: routing/developer-doc-commit-after-a-test-is-judged
 about: "The tester's acceptance test, then the developer's fix to CHANGELOG.md alone (#3256): the line judges the range whole, the developer's commit with it, never cut before it as workline's own doc commit; the reviewer's review is the head's."
-red: "#3256"
 given:
   repo: reviewed
   setup:

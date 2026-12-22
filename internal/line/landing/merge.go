@@ -438,7 +438,8 @@ func plus(at string, d time.Duration) string {
 // workline's only when it merges base, or a commit of base's history, and
 // its tree is exactly what workline's own merge of its two parents gives
 // (OwnMerge); another commit, only when it changes doc pages alone
-// (docPage). Else it is judged as a person's.
+// (docPage) and no code role (codeRoles) made it. Else it is judged as a
+// person's.
 func OwnCommit(repo, commit, base string) string {
 	out, err := runner.Git(repo, nil, "log", "-1", "--format=%P%x1f%(trailers:key="+runner.OwnTrailer+",valueonly,separator=%x2c)", commit)
 	if err != nil {
@@ -454,6 +455,9 @@ func OwnCommit(repo, commit, base string) string {
 			return ""
 		}
 	case 1:
+		if slices.ContainsFunc(strings.Split(role, ","), func(r string) bool { return slices.Contains(codeRoles, strings.TrimSpace(r)) }) {
+			return "" // a code role's commit is code, whatever files it changes
+		}
 		files, err := gitcmd.Paths(repo, "diff-tree", "--no-commit-id", "--name-only", "-r", commit)
 		if err != nil || len(files) == 0 {
 			return ""

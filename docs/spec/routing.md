@@ -180,8 +180,9 @@ release judging.
   workline's own merge of its two parents gives; another commit only when
   it changes doc pages alone — Markdown, never a role's facet (in
   `roles/<name>/` only its README.md and `docs/`) nor under a tool's
-  folder, never a file steering agents (AGENTS.md, CLAUDE.md…); else it is
-  judged as a person's
+  folder, never a file steering agents (AGENTS.md, CLAUDE.md…) —, and
+  never the tester's nor the developer's, code whatever it changes; else it
+  is judged as a person's
   ([ADR-0042](../adr/0042-the-engine-merges-by-the-projects-policy.md)).
   The steps get the commits left as `--input own=<new head>..<head>`: the
   reviewer's judge of an intent finding is shown them, as part of the change.
