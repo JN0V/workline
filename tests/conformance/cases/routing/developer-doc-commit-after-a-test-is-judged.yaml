@@ -1,0 +1,14 @@
+case: routing/developer-doc-commit-after-a-test-is-judged
+about: "The tester's acceptance test, then the developer's fix to CHANGELOG.md alone (#3256): the line judges the range whole, the developer's commit with it, never cut before it as workline's own doc commit; the reviewer's review is the head's."
+red: "#3256"
+given:
+  repo: reviewed
+  setup:
+    - "printf 'package calc\\n\\nimport \"testing\"\\n\\nfunc TestChangelogSaysRounding(t *testing.T) {}\\n' > calc/changelog_test.go && git add calc && git commit -qm 'test: the changelog says how the average rounds' -m 'Workline-Role: tester'"
+    - "printf '# Changelog\\n\\n## 1.0.1\\n\\n- Average rounds down.\\n' > CHANGELOG.md && git add CHANGELOG.md && git commit -qm 'fix: say how the average rounds' -m 'Workline-Role: developer'"
+  config:
+    routing: {events: {merge-request: [committer, reviewer]}}
+run: {route: merge-request, input: {range: main..HEAD}, ai: none}
+expect:
+  steps: [committer, reviewer]
+  stdout-lacks: ["workline's own"]
