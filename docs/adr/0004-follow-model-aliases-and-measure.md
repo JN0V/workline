@@ -1,6 +1,7 @@
 # ADR-0004: Follow the agents' model aliases, notice when they move, measure
 
-- **Status:** accepted
+- **Status:** accepted; partly superseded by [ADR-0081](0081-a-release-names-its-models.md)
+  (Follow and Pin by exception; Notice and Measure hold)
 - **Date:** 2026-09-25
 
 ## Context

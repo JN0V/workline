@@ -92,7 +92,9 @@ Part of [troubleshooting](troubleshooting.md).
   runner that refuses its sandbox; the finding names which
   ([its agent](../roles/developer/docs/agent.md#claude)).
 - `model-changed`: another model answered an alias than last time on this
-  machine; said once, never blocking.
+  machine; said once, never blocking. The roles call exact models, which do
+  not move; an alias comes from your `ai` or `--ai` (`claude:opus`), or
+  from a judge: name an exact model there to stop it.
 
 ## A call tried again
 

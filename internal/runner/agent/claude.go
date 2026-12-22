@@ -40,9 +40,10 @@ import (
 // same cases, or to run a project on one model.
 type claude struct{ model, effort string }
 
-// Until the model grid is generated (docs/spec/model-grid.md), Claude's own
-// aliases stand for the tiers.
-var claudeTier = map[string]string{"light": "haiku", "standard": "sonnet", "frontier": "opus"}
+// claudeTier is the model of each tier, by its exact id: the ones the
+// roles were measured on, so that an update of Claude Code, which moves
+// its aliases, moves no role (docs/adr/0081-a-release-names-its-models.md).
+var claudeTier = map[string]string{"light": "claude-haiku-5-5", "standard": "claude-sonnet-5-5", "frontier": "claude-opus-5-5"}
 var claudeEffort = map[string]string{"none": "low", "low": "low", "medium": "medium", "high": "high", "xhigh": "xhigh", "max": "max"}
 
 // ClaudeEffort is the --effort claude is given for a level, and whether

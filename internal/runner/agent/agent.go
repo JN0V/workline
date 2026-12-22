@@ -131,8 +131,8 @@ func (r Request) tier() string {
 }
 
 // Call records one question put to an agent: what was asked, and what
-// answered. The same tier names a newer model when the agent's aliases move,
-// so a score is only worth something next to the exact model.
+// answered. A tier names a newer model from one release to another, an alias
+// on its own: a score is only worth something next to the exact model.
 type Call struct {
 	Agent  string `json:"agent"`
 	Task   string `json:"task,omitempty"` // the kind of task, when pre named one
@@ -191,7 +191,7 @@ type Agent interface {
 // Parse turns an agent spec into an agent. "none" (or "") returns nil: no agent.
 //
 //	none                  no AI: the role runs its checks alone
-//	claude                Claude Code, headless (claude -p), on the model the role's tier asks
+//	claude                Claude Code, headless (claude -p), on the model the release names for the role's tier
 //	claude:<model>        on that model, whatever the tier: an alias (sonnet) or an exact id
 //	claude:<model>@<effort>, claude:@<effort>
 //	                      and at that effort (none, low, medium, high, max), whatever the role's

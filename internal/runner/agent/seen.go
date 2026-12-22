@@ -10,9 +10,10 @@ import (
 )
 
 // Seen is where a machine keeps the last exact model that answered for each
-// model asked: an alias floats to a new generation on its own, and the
-// evaluation's scores are worth something only for the model that earned
-// them (docs/adr/0004-follow-model-aliases-and-measure.md).
+// model asked: an alias a project or a judge names floats to a new
+// generation on its own, and the evaluation's scores are worth something
+// only for the model that earned them
+// (docs/adr/0081-a-release-names-its-models.md).
 // WORKLINE_MODELS_SEEN names another file.
 func Seen() string {
 	if f := os.Getenv("WORKLINE_MODELS_SEEN"); f != "" {
