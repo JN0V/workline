@@ -1599,15 +1599,16 @@ func (p *Plan) recordDrafted(c record.Proposal) {
 	p.ledger.States[c.Issue] = &st
 }
 
-// answerQuoted says whether a person answered the role's open question on
-// an issue with the words q quotes: in a comment of a person who counts
-// after the ask, or on lines of the body a person wrote or changed since
-// the ask (State.AskedLines): never words there when it asked, nor words
-// the line wrote. Whether those words answer it is the role's judgement;
-// that a person wrote them after it asked, the engine's.
-func (p *Plan) answerQuoted(is forge.Issue, st *record.State, q *record.Quote) bool {
+// answerQuoted is who answered the role's last question on an issue with
+// the words q quotes: "@login" in a comment of a person who counts after
+// the ask, "a person" on lines of the body a person wrote or changed
+// since the ask (State.AskedLines); "" when nobody did: never words there
+// when it asked, nor words the line wrote. Whether those words answer it
+// is the role's judgement; that a person wrote them after it asked, the
+// engine's.
+func (p *Plan) answerQuoted(is forge.Issue, st *record.State, q *record.Quote) string {
 	if q == nil || q.Issue != is.ID || strings.TrimSpace(q.Text) == "" || p.ledger == nil {
-		return false
+		return ""
 	}
 	want := record.Squeeze(q.Text)
 	notes := p.ledger.Notes[is.ID]
@@ -1618,10 +1619,19 @@ func (p *Plan) answerQuoted(is forge.Issue, st *record.State, q *record.Quote) b
 		}
 	}
 	if after < 0 {
-		return false
+		return ""
 	}
-	if slices.ContainsFunc(record.Counted(notes[after+1:], is), func(n forge.Note) bool { return strings.Contains(record.Squeeze(n.Body), want) }) {
-		return true
+	for _, n := range record.Counted(notes[after+1:], is) {
+		switch {
+		case !strings.Contains(record.Squeeze(n.Body), want):
+		case n.Author != "":
+			return "@" + n.Author
+		default:
+			return "a person"
+		}
 	}
-	return st != nil && st.AskedOn != "" && st.WrittenSince(is.Body, want)
+	if st != nil && st.AskedOn != "" && st.WrittenSince(is.Body, want) {
+		return "a person"
+	}
+	return ""
 }

@@ -178,7 +178,7 @@ func (p *Plan) checkRefining(f forge.Backlog, repo, role string, c *record.Propo
 				Message: "already in the body, left as it is: " + strings.Join(kept, ", ")})
 		}
 	case "ready":
-		c.Assumed, c.Written, c.Retested = nil, "", ""
+		c.Assumed, c.Written, c.Answered, c.Retested = nil, "", "", ""
 		if slices.Contains(is.Labels, record.StateLabel("doing")) {
 			// The line is building it: one state label, never a second.
 			return "developing", fmt.Sprintf("not moved to ready: #%d is developing", c.Issue)
@@ -193,7 +193,7 @@ func (p *Plan) checkRefining(f forge.Backlog, repo, role string, c *record.Propo
 			// quotes the answer, found again in a person's comment since
 			// the ask, or on a line of the body a person wrote or changed
 			// since (answerQuoted). Silence is never a yes (#2218).
-			answered = p.answerQuoted(is, st, c.Quote)
+			answered = p.answerQuoted(is, st, c.Quote) != ""
 		}
 		if (open && !answered || p.askedNow[c.Issue] > 0) && p.config.Wait.For(is).Never {
 			return "not-ready", fmt.Sprintf("not moved to ready: #%d's question waits for a person's answer; a ready that quotes it, `quote: {issue, text}`, is taken once those words are in a person's comment since the ask, or on a line of the body a person wrote or changed since", c.Issue)
@@ -202,9 +202,14 @@ func (p *Plan) checkRefining(f forge.Backlog, repo, role string, c *record.Propo
 			return "not-ready", fmt.Sprintf("not moved to ready: #%d carries %s, the label of an issue the line cannot test; a person removes it to let it go on", c.Issue, l)
 		}
 		if missing := record.NotReady(is, p.ledger.States[c.Issue], record.Accepted(is)); len(missing) > 0 {
-			// Drafts no person accepted, past the level's delay: taken as
-			// assumptions, the issue goes on (ADR-0060).
-			names, written, later := p.assumable(f, is, p.ledger.States[c.Issue])
+			// Drafts no person accepted: taken on a person's answer the
+			// ready quotes (#3196), or past the level's delay as
+			// assumptions (ADR-0060); the issue goes on.
+			names, written := p.answerTakes(is, p.ledger.States[c.Issue], c)
+			later := ""
+			if len(names) == 0 {
+				names, written, later = p.assumable(f, is, p.ledger.States[c.Issue])
+			}
 			if len(names) == 0 {
 				return "not-ready", "not moved to ready: " + strings.Join(missing, "; ") + later
 			}

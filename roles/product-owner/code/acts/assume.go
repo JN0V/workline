@@ -170,6 +170,28 @@ func (p *Plan) checkAssume(f forge.Backlog, role string, c *record.Proposal) (ru
 	return "", ""
 }
 
+// answerTakes are the drafts no person accepted that a ready takes on a
+// person's answer to the role's question, the words it quotes (#3196):
+// an answer is never silence, whatever the level's delay. Its line under
+// the Assumptions names who answered and their words; c.Answered, who.
+// None when the ready quotes no such answer, or the issue lacks more
+// than its drafts, or its writer marked one `Draft:`.
+func (p *Plan) answerTakes(is forge.Issue, st *record.State, c *record.Proposal) (names []string, written string) {
+	if !record.OnlyDrafts(is, st) || record.Marked(is) {
+		return nil, ""
+	}
+	who := p.answerQuoted(is, st, c.Quote)
+	if names = DraftNames(is, st); who == "" || len(names) == 0 {
+		return nil, ""
+	}
+	drafts := "draft"
+	if len(names) > 1 {
+		drafts = "drafts"
+	}
+	c.Answered = who
+	return names, AssumptionLine(today(), fmt.Sprintf("the %s %s, written from %s's answer", record.And(names), drafts, who), c.Quote.Text)
+}
+
 // assumable are the drafts of an issue a ready takes as assumptions —
 // all that keeps it from ready, no person's answer for the level's delay
 // —, and the line it writes; none, and when they will be, said after a

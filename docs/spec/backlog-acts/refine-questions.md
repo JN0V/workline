@@ -63,6 +63,14 @@ assumption, written on the issue, and the issue goes on.
   so does a draft whose issue's question waits with no answer nor
   assumption, but one the same run assumes: the question decides first
   (`assumable`; a `ready` is decided after the run's asks and assumptions).
+- **A draft answered**: a `ready` that quotes a person's answer to the
+  role's last question (found as below, `answerQuoted`) takes the
+  role's drafts at once, whatever the delay or the level
+  (`answerTakes`): their marks out, a line under Assumptions naming who
+  answered and their words — "- Assumption taken on <day>, the Need and
+  Validation drafts, written from @ann's answer: <words>." —, said in
+  the role's comment. No such answer, nothing is taken
+  ([#3196](https://github.com/JN0V/workline/issues/3196)).
 - **A product choice waits for a person**
   ([amendment](../../adr/0060-the-person-is-on-the-loop.md#amendment-2026-11-25-a-product-choice-waits-for-a-person)):
   a feature's delay is `never`, today at every level (`Delay.For`), and

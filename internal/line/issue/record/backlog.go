@@ -510,12 +510,15 @@ type Proposal struct {
 	// unanswered past acts.ask.wait, or asked in the same run at a level
 	// that goes on at once; Asked, the engine's, the day the question was
 	// asked, "" in the same run. Answered, on the engine's own: who
-	// answered after the assumptions, their lines marked so.
+	// answered after the assumptions, their lines marked so; on a ready,
+	// the engine's too: who wrote the answer it quotes, its drafts taken
+	// on it.
 	Assumption string `yaml:"assumption,omitempty"`
 	Asked      string `yaml:"asked,omitempty"`
 	Answered   string `yaml:"answered,omitempty"`
 	// Assumed, the engine's, on a ready: the drafts no person accepted,
-	// taken as assumptions past acts.ask.wait (ADR-0060), by heading.
+	// taken as assumptions past acts.ask.wait (ADR-0060), or on a
+	// person's answer the ready quotes (#3196), by heading.
 	// Written, the engine's: the line an assume, or such a ready, adds
 	// under the issue's Assumptions.
 	Assumed []string `yaml:"assumed,omitempty"`

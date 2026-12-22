@@ -133,7 +133,11 @@ func Describe(c Proposal, verb string) string {
 			// of its Draft, and why.
 			tail += fmt.Sprintf(", proved by %s in place of new tests (%s)", c.Proof.Kind, strings.TrimSuffix(strings.TrimSpace(c.Proof.Reason), "."))
 		}
-		if len(c.Assumed) > 0 {
+		switch {
+		case len(c.Assumed) > 0 && c.Answered != "":
+			// Drafts taken on a person's answer the ready quotes (#3196).
+			tail += fmt.Sprintf(", its %s taken as written on %s's answer, “%s”, said under %s", And(c.Assumed), c.Answered, strings.TrimSpace(c.Quote.Text), AssumptionsName)
+		case len(c.Assumed) > 0:
 			// Drafts no person accepted past the delay, weighed by the
 			// role's agent (ADR-0060, amended).
 			tail += fmt.Sprintf(", its %s taken as written after no answer, on the role's judgement, said under %s", And(c.Assumed), AssumptionsName)
