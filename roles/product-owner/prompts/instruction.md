@@ -480,7 +480,10 @@ that answer it, as the person wrote them, `quote: {issue: N, text:
 "…"}`: the engine finds them in a comment of theirs since you asked, or
 on a line of the issue they wrote or changed since — never words there
 when you asked, nor words you wrote —, and the issue goes on, your
-drafts taken on those words. Not answered
+drafts taken on those words. Quote the person's own words, never your
+question quoted back. A later comment or edit of theirs that changes
+the answer wins. Rewrite your drafts from the answer before the
+`ready`, no `ask` beside it. A hesitant answer is no answer. Not answered
 yet: write nothing more to them. **An outsider's issue** (the task says
 its reporter is outside the project): a `refine` is proposed to them in a
 comment, not written in the body; its `why` says what you understood of
