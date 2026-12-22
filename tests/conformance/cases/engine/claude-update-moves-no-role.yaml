@@ -1,0 +1,15 @@
+case: engine/claude-update-moves-no-role
+about: >
+  A release runs the models it was measured on: with Claude Code updated
+  to one whose aliases name newer models, a role on the light tier, then
+  a tier up, still calls the ids the release names (docs/spec/model-grid.md).
+given:
+  repo: basic
+  env: {PATH: "$FIXTURES/claude-updated:$PATH"}
+run: {role: committer, event: commit-msg, input: {message: "fix: AC-3"}, ai: claude}
+expect:
+  status: pass
+  applied: [commit-message]
+  calls:
+    - {tier: light, asked: claude-haiku-5-5, model: claude-haiku-5-5}
+    - {tier: standard, asked: claude-sonnet-5-5, model: claude-sonnet-5-5}

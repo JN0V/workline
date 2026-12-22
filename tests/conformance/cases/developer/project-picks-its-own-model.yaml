@@ -1,15 +1,15 @@
 case: developer/project-picks-its-own-model
 about: >
   A project that wants the developer on another model says so in its
-  `ai` setting (docs/spec/model-grid.md): `claude:sonnet@medium` asks
-  Claude for `sonnet`, over the role's frontier tier.
+  `ai` setting (docs/spec/model-grid.md): `claude:claude-opus-5-6@medium`
+  asks Claude for that id, over the one the release names for the role's tier.
 given:
   repo: tested-draft
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-3 && git checkout -q main"
   env: {PATH: "$FIXTURES/claude:$PATH"}
   config:
-    ai: "claude:sonnet@medium"
+    ai: "claude:claude-opus-5-6@medium"
     roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
   forge:
     issues:
@@ -26,4 +26,4 @@ run: {develop: []}
 expect:
   status: pass
   agent-calls: 1
-  calls: [{effort: medium, asked: sonnet}]
+  calls: [{effort: medium, asked: claude-opus-5-6}]

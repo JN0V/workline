@@ -1,0 +1,14 @@
+#!/bin/sh
+# A stand-in for `claude -p` updated since the release was measured: its
+# aliases name newer models, an exact id the model it names. On a Haiku it
+# answers a commit message the committer refuses, else one it accepts.
+set -eu
+cat > /dev/null
+model=
+while [ $# -gt 0 ]; do
+	if [ "$1" = "--model" ]; then model=$2; fi
+	shift
+done
+case "$model" in haiku | sonnet | opus) model="claude-$model-9" ;; esac
+case "$model" in *haiku*) said="fix: AC-3" ;; *) said="fix(parser): stop crashing on an empty input file" ;; esac
+printf '{"type":"result","subtype":"success","is_error":false,"num_turns":1,"result":"- commit-message: \\"%s\\"","modelUsage":{"%s":{"inputTokens":10,"outputTokens":5}}}\n' "$said" "$model"

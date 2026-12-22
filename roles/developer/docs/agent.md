@@ -116,8 +116,8 @@ Checked against Claude Code 2.1.314; each flag in its `--help`:
 ## The model
 
 - **Opus at medium effort** by default: the role asks the `frontier`
-  tier ([the model grid](../../../docs/spec/model-grid.md)), which
-  Claude reads as `opus`.
+  tier, which the release maps to `claude-opus-5-5`
+  ([the model grid](../../../docs/spec/model-grid.md#the-models-a-release-names)).
 - **About 2.5 times the fresh tokens** of Sonnet with the old prompt:
   70.5k a case against 28.4k on the bench; cache reads 4.3 times.
 - **Why**: reliability over tokens, the owner's choice of 2026-11-27.

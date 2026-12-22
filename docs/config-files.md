@@ -22,7 +22,7 @@ Part of [the configuration](config.md).
 | `.git/workline/reviewer-record` | the commits a review on this machine answered whole, not asked again (roles/reviewer) |
 | `.git/workline/inspector-record` | the gates' findings the inspector triaged on this machine, by fingerprint, not asked again (roles/inspector) |
 | `~/.config/workline/` (macOS: `~/Library/Application Support/workline/`) | yours: `config.yaml`, `allowed-identities`, `gitleaks.toml`, your facets in `roles/<role>/` ([your own config](config.md#your-own-config)) |
-| `~/.cache/workline/models-seen.yaml` (macOS: `~/Library/Caches/workline/`) | the last model that answered each alias on this machine: when another one answers, a run reports `model-changed` once, without blocking ([ADR-0004](adr/0004-follow-model-aliases-and-measure.md)) |
+| `~/.cache/workline/models-seen.yaml` (macOS: `~/Library/Caches/workline/`) | the last model that answered each model name asked on this machine: when another one answers, a run reports `model-changed` once, without blocking |
 
 A local issue holds its title, state, labels and milestone in its front
 matter, then its body and comments. With no forge (`none`), an issue a role

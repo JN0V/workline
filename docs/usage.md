@@ -111,7 +111,10 @@ Each in detail: [the commands](commands.md),
 
 - `none`, `claude`, or `claude:<model>@<effort>` to force a model, an
   effort (`none`, `low`, `medium`, `high`, `xhigh`, `max`), or both,
-  whatever the role asks: `claude:opus@high`.
+  whatever the role asks: `claude:opus@high`. `claude` alone calls the
+  exact models your workline release names
+  ([which](spec/model-grid.md#the-models-a-release-names)); an alias you
+  name (`opus`) follows your Claude Code.
 - `cmd:<command>`: any other agent ([another agent](#another-agent)).
 - Default: the project's `ai`, then yours ([config](config.md)).
 - `claude` runs Claude Code headless, outside the repository, with no

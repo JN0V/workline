@@ -1,9 +1,10 @@
 case: developer/claude-asked-opus-by-default
 about: >
   The developer asks for a frontier model at medium effort
-  (roles/developer/role.yaml): Claude is asked for `opus`, as the model
-  grid maps the tier. The owner chose reliability over tokens on
-  2026-11-27: on the bench, about 2.5 times the fresh tokens of Sonnet.
+  (roles/developer/role.yaml): Claude is asked for `claude-opus-5-5`, the
+  model the release names for the tier (docs/spec/model-grid.md). The
+  owner chose reliability over tokens on 2026-11-27: on the bench, about
+  2.5 times the fresh tokens of Sonnet.
 given:
   repo: tested-draft
   setup:
@@ -26,4 +27,4 @@ run: {develop: [], ai: claude}
 expect:
   status: pass
   agent-calls: 1
-  calls: [{tier: frontier, effort: medium, asked: opus}]
+  calls: [{tier: frontier, effort: medium, asked: claude-opus-5-5}]
