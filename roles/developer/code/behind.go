@@ -56,13 +56,13 @@ func behindDue(kept forge.Kept, a devmark.Act, repo, head string) (base string, 
 // this clone holds it (branchHead); in conflict with it, conflictNow took
 // it before. Once a check: with the base merged in for each of them
 // already (triedKey), still red, they are asked, the base not merged in
-// again as it moves. A merge made for anything else (the one its branch
+// again as it moves, until a person sends the issue back. A merge made for anything else (the one its branch
 // was born with, a conflict's, a person's) tried nothing for them. Not
 // due when a round failed at head, nor on a merge proven red here with no
 // agent (RedMerge): its red is asked as any.
 func checksBehind(f forge.Forge, r round, repo, head string, mr forge.MergeRequest) (base string, due bool) {
 	a := r.Record
-	tried := func(x devmark.Asked) bool { return slices.Contains(a.Seen, triedKey(x)) }
+	tried := func(x devmark.Asked) bool { return !r.Back && slices.Contains(a.Seen, triedKey(x)) }
 	if head == "" || mr.Base == "" || a.Conflict == head || !slices.ContainsFunc(r.Asked, func(x devmark.Asked) bool { return !tried(x) }) ||
 		slices.ContainsFunc(r.Asked, func(x devmark.Asked) bool { return x.Holds != checkHolds }) {
 		return "", false
