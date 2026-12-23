@@ -55,7 +55,11 @@ up on GitHub.
 1. **Copy the workflows** into `.github/workflows/`: those of
    [the pull requests](#the-pull-requests-workflows), and those of
    [the roles and the schedule](#the-roles-and-the-schedules-workflows)
-   your line uses. Each template's comments say what it does and why.
+   your line uses, and
+   [workline-loop.yml](../../defaults/ci/github/workline-loop.yml), the
+   line's beat: on a public repository it starts what is due from its
+   first run, nothing to turn on ([the loop](#the-loop)). Each template's
+   comments say what it does and why.
 2. **The agent's token**, if you want one: Settings → Secrets and variables
    → Actions → New repository secret. The templates call Claude when
    `CLAUDE_CODE_OAUTH_TOKEN` is set (`claude setup-token`), and no agent
@@ -177,8 +181,8 @@ pushed to its branch.
   [tokens in CI](../weekly-sample.md#what-it-writes)). For another week
   than the last whole one, run it by hand (Actions → workline sample →
   Run workflow) with its `week` input (`2026-W40`).
-- [workline-loop.yml](../../defaults/ci/github/workline-loop.yml),
-  optional: the line's beat ([the loop](#the-loop)).
+- [workline-loop.yml](../../defaults/ci/github/workline-loop.yml): the
+  line's beat, on by default on a public repository ([the loop](#the-loop)).
 - **Importing a file**: a workflow run by hand (Actions → Run workflow)
   ([importing a file](../ci.md#importing-a-file)):
   [the workflow](../github/import-jobs.md).
@@ -334,32 +338,39 @@ EOF
 [workline-loop.yml](../../defaults/ci/github/workline-loop.yml) runs
 `workline tick` every 3 minutes, one job after another all day, and starts
 what is due: the reconcile, gardening, the sample
-([the tick](../tick.md#the-github-loop)). A dry run by default: it logs
-what it would start.
+([the tick](../tick.md#the-github-loop)).
 
 ### Turn it on
 
-- **Before**: the dry run's notices, a day, list what you expect.
-- **Set the reconcile's time**: with none, a reconcile is due every
-  beat no reconcile run is going. A `gap` keeps its calls in budget:
+The repository variable `WORKLINE_LOOP_DISPATCH` (Settings → Secrets and
+variables → Actions → Variables) decides:
+
+| `WORKLINE_LOOP_DISPATCH` | Public repository | Private repository |
+|---|---|---|
+| unset | starts what is due | no loop: GitHub's schedules run the line |
+| `true` | starts what is due | starts what is due, its runner billed |
+| `false` | a dry run: logs what it would start | a dry run, its runner billed |
+
+- **A new repository**: a job whose workflow you did not copy is not
+  started; its runs not found, the beat says so in its log and goes on.
+- **The reconcile**: 15 minutes apart by default; another `gap` in
+  `.workline/config.yaml`:
 
   ```yaml
   routing:
     timed:
-      reconcile: {gap: 15}
+      reconcile: {gap: 30}
   ```
 
 - **The tick alone starts the reconcile**: no reconcile starts the next
-  one. With `gap: 15` and a 180 s beat, an issue whose step fell due, no
-  event starting it, is found within 15 minutes and a beat.
+  one. With its 15 minutes and a 180 s beat, an issue whose step fell
+  due, no event starting it, is found within 15 minutes and a beat.
 - **Where no loop runs**, workline-develop.yml's hourly schedule starts
-  the reconcile; within the gap of the last one's end, its run reconciles
-  nothing and cancels itself. By hand:
+  the reconcile; within a `gap` set in the config, of the last one's end,
+  its run reconciles nothing and cancels itself. By hand:
   `gh workflow run workline-develop.yml -f reconcile=true`.
-- **Then**: Settings → Secrets and variables → Actions → Variables →
-  `WORKLINE_LOOP_DISPATCH` = `true`. The next loop run reads it: cancel
-  the one going, then Run workflow, to take it now. `false` or unset is
-  a dry run again.
+- **A change of the variable**: the next loop run reads it; cancel the
+  one going, then Run workflow, to take it now.
 - **Runs an event starts**: tick sees a run by its name only; one under
   another name, as a run named by its pull request, is not seen: a job
   tick lists may run beside it.
@@ -389,12 +400,13 @@ what it would start.
 ### What it costs
 
 - **Runner minutes**: one job all day, about 1,440 minutes a day on a
-  private repository. Public repositories are not billed.
+  private repository, hence off there unless turned on. Public
+  repositories are not billed.
 - **The job token's quota**: a beat on a busy repository costs about 10
   calls, 200 an hour at 180 s; a quiet one 0 to 2, the others answered
   `304 Not Modified`, which costs nothing. Each beat says what is left
   in its log.
-- **The reconcile**: one a gap at most, 96 a day at `gap: 15`.
+- **The reconcile**: one a gap at most, 96 a day at 15 minutes.
 
 ## Upgrading
 
@@ -412,5 +424,13 @@ what it would start.
   ([turn it on](#turn-it-on)). The tick does not count a run named
   `workline develop heartbeat` as a reconcile; `workline doctor` says
   a copy that still names one.
+- **From 1.0.0-rc.5 or before**, where the loop with no
+  `WORKLINE_LOOP_DISPATCH` was a dry run: copy workline-loop.yml again.
+  - On a public repository, its next run starts what is due. To keep
+    the dry run, set the variable to `false` before.
+  - On a private repository, unset now starts no loop: set `true` to
+    keep it dispatching, `false` to keep its dry run.
+  - With no `routing.timed.reconcile`, the reconcile is now due 15
+    minutes after the last, not at every beat.
 - **Until the loop dispatches**, work that no event starts waits for
   the hourly schedule.

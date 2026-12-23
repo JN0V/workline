@@ -32,15 +32,15 @@ flowchart LR
   whose run is queued, waiting or running is not listed again.
 - **Never a guess**: a read that fails lists no job that needs it, and
   says why on stderr. It exits 0 all the same.
-- **On GitHub, a loop calls it**, a dry run by default: it logs what it
-  would start; turned on, it starts exactly that
+- **On GitHub, a loop calls it** and starts exactly what it lists, on
+  by default on a public repository
   ([the GitHub loop](#the-github-loop)).
 
 ## What it lists
 
 | Job | Due when | Its run's name |
 |---|---|---|
-| `reconcile` | every tick; or its `at` or `gap`, when set | `workline develop reconcile` |
+| `reconcile` | its `gap` passed since its last run; `15` shipped; every tick where the runs are not listed, or set `{}` | `workline develop reconcile` |
 | `backlog` | Ready below its target, counted as its gate counts it ([#2708](https://github.com/JN0V/workline/issues/2708)), and moved since the last backlog run ([#1549](https://github.com/JN0V/workline/issues/1549)); or an Urgent issue (`workline:priority/1`, or the name the product owner's `priority` setting reads) with no state or in `to-refine`, labelled since the last backlog run started, or with no state and any person's comment since, whether it waits on someone or not ([#2707](https://github.com/JN0V/workline/issues/2707)), named in the reason; one whose labels are unread is said so ([#2322](https://github.com/JN0V/workline/issues/2322)) | `workline gardening backlog` |
 | `nightly` | its `at` passed, no run since; not timed unless set | `workline gardening nightly` |
 | `docs` | its `at` passed, no run since; `7 18 * * 0` shipped | `workline gardening docs` |
@@ -141,7 +141,8 @@ workline tick --now 2026-11-16T02:20:00Z --json   # a fixed clock, for tests
   `forge` setting by default.
 - **Runs are read on GitHub** (and the tests' fake forge). Elsewhere
   (GitLab, a forge kept in the clone, a command's, none) the runs are
-  said not read: only a reconcile with no time set is listed.
+  said not read: only a reconcile with no time set is listed, every
+  tick.
 
 ## The GitHub loop
 
@@ -152,15 +153,16 @@ beat on GitHub, whose own schedule runs late or not at all
 - **One long job**: `workline tick --forge github --json` every beat,
   on the default branch fetched again; its clone and tick's answers in
   `.git/workline` kept between beats ([cost](#cost)).
-- **A dry run by default**: each job tick lists is logged as tick
-  prints it, nothing starts; the run's closing notice counts them by
-  name. A beat's log, tick's stderr first, indented, its quota line last:
+- **A dry run**, the repository variable `WORKLINE_LOOP_DISPATCH` set
+  to `false`: each job tick lists is logged as tick prints it, nothing
+  starts; the run's closing notice counts them by name. A beat's log,
+  tick's stderr first, indented, its quota line last:
 
   ```text
     workline: tick: 21 GitHub calls, 19 of them cost quota (2 answered 304 Not Modified)
     workline: tick: the job token's quota: 4120 of its 5000 core calls left (82%); the quota resets at 2026-11-30 15:00 UTC
   beat 12, 14:03:01 UTC: 2 due, a dry run
-  would dispatch {"job":"reconcile","why":"every tick","key":"workline develop reconcile"}
+  would dispatch {"job":"reconcile","why":"no run in the last 15 min (gap 15)","key":"workline develop reconcile"}
   would dispatch {"job":"docs","why":"its time …","key":"workline gardening docs"}
   ```
 
@@ -168,9 +170,9 @@ beat on GitHub, whose own schedule runs late or not at all
   of its limit, on the resource nearest spent, and the reset, by
   `rate_limit` at no cost; `unknown` when the forge says none or its
   read fails ([the hold](#the-hold)).
-- **Dispatching**, the repository variable `WORKLINE_LOOP_DISPATCH` set
-  to `true` ([turn it on](#turn-dispatching-on)): each job listed is
-  started with `gh workflow run`, nothing else; logged `dispatched {…}`.
+- **Dispatching**, the variable unset on a public repository, or `true`
+  ([turn it on](#turn-dispatching-on)): each job listed is started with
+  `gh workflow run`, nothing else; logged `dispatched {…}`.
   - **Its workflow**: `reconcile` in workline-develop.yml (`reconcile=true`);
     `backlog`, `nightly`, `docs` in workline-gardening.yml (`job=<job>`);
     `merge`, `sample` in their own; `seeds` in workline's test.yml (`job=seeds`).
@@ -194,7 +196,8 @@ beat on GitHub, whose own schedule runs late or not at all
   no successor; the next pull request's check or `workline:` label
   restarts it, its hourly schedule as a last resort ([restarts](#restarts)).
 - **Its cost on a private repository**: about 1,440 runner minutes a
-  day. Public repositories are not billed.
+  day, so there, the variable unset, its `alive` job starts no loop.
+  Public repositories are not billed.
 - **workline's own workflows**: which the loop starts in place of their
   triggers ([own workflows](../CONTRIBUTING.md#worklines-own-workflows)).
 
@@ -214,8 +217,9 @@ alive](install/github.md#restarts).
 
 ### Turn dispatching on
 
-A day of dry runs, the reconcile's `gap`, then `WORKLINE_LOOP_DISPATCH`
-set to `true`: [turn it on](install/github.md#turn-it-on).
+On a public repository, nothing to do; on a private one,
+`WORKLINE_LOOP_DISPATCH` set to `true`; `false` for a dry run:
+[turn it on](install/github.md#turn-it-on).
 
 ## Cost
 
