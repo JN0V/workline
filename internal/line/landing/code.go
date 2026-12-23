@@ -271,7 +271,7 @@ func headTrouble(o FollowOptions, m forge.Merger, hand map[string]kept, w weighe
 func unreviewed(repo string, w weighed, d devmark.Review) string {
 	tip, why := w.tip, d.Unreviewed(w.tip)
 	if why != "" {
-		if past := reviewedTip(repo, w.tip, w.baseTip); past != w.tip {
+		if past := ReviewedTip(repo, w.tip, w.baseTip); past != w.tip {
 			tip, why = past, d.Unreviewed(past)
 		}
 	}
@@ -288,11 +288,13 @@ func unreviewed(repo string, w weighed, d devmark.Review) string {
 	return why
 }
 
-// reviewedTip is the commit of tip a review must read: tip, or, past the
+// ReviewedTip is the commit of tip a review must read: tip, or, past the
 // clean merges of the base into it (OwnMerge, docs/adr/0067-a-role-request-behind-main-merges-main-in.md),
 // the head they merged into. Such a merge adds no line to read — its
 // tree is git's merge of its parents —, as the line judges it (#1370).
-func reviewedTip(repo, tip, baseTip string) string {
+// The merge and the developer's round read a review's head here, so
+// that a block stands for them on the same commit (#3258).
+func ReviewedTip(repo, tip, baseTip string) string {
 	for range 10 {
 		if !OwnMerge(repo, tip, baseTip) {
 			break

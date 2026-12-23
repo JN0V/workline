@@ -27,6 +27,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/count"
 	"github.com/JN0V/workline/internal/base/gitcmd"
+	"github.com/JN0V/workline/internal/base/gitrange"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/base/whys"
@@ -476,8 +477,10 @@ func readAsked(f forge.Forge, kept forge.Kept, repo string, a devmark.Act, mr fo
 	newReview := r.Runs > a.ReviewRuns || r.ReviewAt != "" && r.ReviewAt != a.ReviewAt
 	// A review read on another head than the branch's is stale: its
 	// findings are never sent again, its runs bring no round; the verdict
-	// on this head wakes the next one.
-	if r.Runs > 0 && r.ReviewAt != "" && head != "" && !strings.HasPrefix(head, r.ReviewAt) && !strings.HasPrefix(r.ReviewAt, head) {
+	// on this head wakes the next one. The head is read as the merge reads
+	// it (reviewedHead): past a clean merge of the base, the review stands.
+	readAt := func(h string) bool { return strings.HasPrefix(h, r.ReviewAt) || strings.HasPrefix(r.ReviewAt, h) }
+	if r.Runs > 0 && r.ReviewAt != "" && head != "" && !readAt(head) && !readAt(reviewedHead(f, repo, mr, head)) {
 		newReview = false
 	}
 	if !newReview { // the review read already
@@ -580,6 +583,24 @@ func readAsked(f forge.Forge, kept forge.Kept, repo string, a devmark.Act, mr fo
 			Text: "its body changed since its code was written"})
 	}
 	return r, newReview || at != "" || checksAt != "" || len(rewrites) > 0 || len(keptNow) > 0 || len(reds) > 0, nil
+}
+
+// reviewedHead is the commit of head, mr's, a review must read, as the
+// merge reads it (contract.ReviewedTip): past the clean merges of its
+// base into it, the head they merged into. Its base is read in repo as
+// its branch's head is (branchHead); the project's main when the forge
+// names none.
+func reviewedHead(f forge.Forge, repo string, mr forge.MergeRequest, head string) string {
+	if contract.ReviewedTip == nil {
+		return head
+	}
+	base := ""
+	if mr.Base != "" {
+		base = branchHead(f, repo, mr.Base)
+	} else {
+		base, _ = gitcmd.Trimmed(repo, "rev-parse", "-q", "--verify", gitrange.MainRef(repo, gitrange.Fetched, gitrange.Local)+"^{commit}")
+	}
+	return contract.ReviewedTip(repo, head, base)
 }
 
 // RoundDue says whether a review round is due on the developer's merge

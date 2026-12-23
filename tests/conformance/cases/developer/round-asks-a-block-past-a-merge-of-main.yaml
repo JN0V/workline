@@ -4,7 +4,6 @@ about: >
   moved and the developer merged it in, a clean merge, nothing else
   changed (#3258). The block still stands on the new head, as the merge
   reads it: the round asks its agent that finding.
-red: "#3258"
 given:
   repo: tested-draft
   setup:

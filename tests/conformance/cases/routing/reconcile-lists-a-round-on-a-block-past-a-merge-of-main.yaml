@@ -5,7 +5,6 @@ about: >
   changed (#3258). The block still stands on the new head, as the merge
   reads it: the reconciler lists the round due on it, asks no agent and
   starts nothing.
-red: "#3258"
 given:
   repo: tested-draft
   setup:

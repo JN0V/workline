@@ -281,6 +281,12 @@ type Diffs func(forge.MergeRequest) ([]string, bool)
 // normals; nil, never checked.
 var Backstop func(f forge.Forge, repo string, issue int) (string, error)
 
+// ReviewedTip is the commit of tip, a pull request's head, a review must
+// read: past the clean merges of the base, at baseTip, into it, the head
+// they merged into, as the merge reads it (landing.ReviewedTip). Set by
+// the engine's command; nil, tip itself.
+var ReviewedTip func(repo, tip, baseTip string) string
+
 // AskJudge puts question and material to the agent spec names, as
 // judgeRole, in a run folder of its own: the auditor's panel asks it.
 // Set by the engine's command to the engine's judge (judge.Ask); it
