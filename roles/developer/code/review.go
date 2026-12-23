@@ -263,6 +263,15 @@ func reviewPre(runDir, repo string, s Settings, id int) int {
 		}
 		return behindPre(runDir, repo, s, f, b, mr, a, head, base)
 	}
+	// Its project checks red, its branch behind its base and merging
+	// clean, no rule of the forge holding it there: brought up to date
+	// first, once; the checks run again on the merge.
+	if base, due := checksBehind(f, a, repo, head, mr, r.Asked); due {
+		if code, stopped := stallPre(runDir, f, kept, repo, mr, r, head); stopped {
+			return code
+		}
+		return behindPre(runDir, repo, s, f, b, mr, a, head, base)
+	}
 	var is *forge.Issue
 	var bounds Bounds
 	if len(r.Asked) == 0 {

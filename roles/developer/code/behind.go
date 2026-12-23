@@ -3,19 +3,21 @@ package developer
 // Its branch behind the base, merging clean, its merge held for it
 // (docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md,
 // decision 12): `follow` says it on the request, its record in it, and
-// merges nothing. The developer's next round brings the branch up to
-// date: its own code merges the base in, a merge commit, the branch's
-// head first, and proves it on the tests, red on the base too aside
-// (#2555). Green, pushed with no agent. Red, its agent fixes the
-// merge, in the files the base brought and the branch's own; the engine
-// proves it again and pushes it, a red still there said, the next
-// round's (mergeReds). Not settled, its issue blocked for a person, as a
-// merge round in conflict (conflict.go).
+// merges nothing. Or its project checks red, nothing else asked: the
+// round finds it behind itself (checksBehind, #3255). The developer's
+// next round brings the branch up to date: its own code merges the base
+// in, a merge commit, the branch's head first, and proves it on the
+// tests, red on the base too aside (#2555). Green, pushed with no
+// agent. Red, its agent fixes the merge, in the files the base brought
+// and the branch's own; the engine proves it again and pushes it, a red
+// still there said, the next round's (mergeReds). Not settled, its
+// issue blocked for a person, as a merge round in conflict (conflict.go).
 
 import (
 	"fmt"
 	"os"
 	"os/exec"
+	"slices"
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/gitcmd"
@@ -45,6 +47,34 @@ func behindDue(kept forge.Kept, a devmark.Act, repo, head string) (base string, 
 		}
 	}
 	return b, true
+}
+
+// checksBehind says a round is due to bring its branch up to date before
+// it asks its red project checks, nothing else asked: the base may have
+// fixed them since the branch was cut, and no rule of the forge holds it
+// behind for `follow` to say it. Due when head lacks the base's tip as
+// this clone holds it (branchHead), merges it clean, and is no merge of
+// the base already: once only, a head that merged the base in, still red,
+// has its red asked, not the base merged in again as it moves. Not due
+// when a round failed at head, nor on a merge proven red here with no
+// agent (RedMerge): its red is asked as any.
+func checksBehind(f forge.Forge, a devmark.Act, repo, head string, mr forge.MergeRequest, asked []devmark.Asked) (base string, due bool) {
+	if head == "" || mr.Base == "" || a.Conflict == head || len(asked) == 0 ||
+		slices.ContainsFunc(asked, func(x devmark.Asked) bool { return x.Holds != checkHolds }) {
+		return "", false
+	}
+	tip := branchHead(f, repo, mr.Base)
+	if tip == "" || a.RedMerge == head+" "+tip || exec.Command("git", "-C", repo, "merge-base", "--is-ancestor", tip, head).Run() == nil {
+		return "", false
+	}
+	if p2, err := gitcmd.Trimmed(repo, "rev-parse", "-q", "--verify", head+"^2"); err == nil &&
+		exec.Command("git", "-C", repo, "merge-base", "--is-ancestor", p2, tip).Run() == nil {
+		return "", false // its head merged the base in already
+	}
+	if _, files, err := worktree.MergeTree(repo, head, tip); err != nil || len(files) > 0 {
+		return "", false // in conflict: its red asked, as today
+	}
+	return tip, true
 }
 
 // behindHolds is who asks a round to bring its branch up to date: the
