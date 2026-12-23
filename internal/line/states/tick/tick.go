@@ -222,7 +222,10 @@ func Due(o Options) (r Result) {
 		case tj.Name == "backlog":
 			from = o.Now.Add(-backlogLookBack)
 		}
-		if !from.IsZero() {
+		switch {
+		case tj.Name == "reconcile" && t.Gap > 0:
+			need(j.workflow, from.Add(-reconcileLongest)) // its gap runs from a run's end
+		case !from.IsZero():
 			need(j.workflow, from)
 		}
 		todo = append(todo, timed{tj.Name, t, from})
@@ -275,7 +278,11 @@ func Due(o Options) (r Result) {
 			if t.name == "nightly" { // only a succeeded run counts (#1765)
 				past = slices.DeleteFunc(slices.Clone(past), func(r forge.Run) bool { return !r.Success })
 			}
-			if run, ran := lastOf(past, j.names(), t.from); ran {
+			last := lastOf
+			if t.name == "reconcile" && t.Gap > 0 {
+				last = endedSince
+			}
+			if run, ran := last(past, j.names(), t.from); ran {
 				r.Said = append(r.Said, fmt.Sprintf("%s: ran at %s (%q), not due", t.name, run.Started, run.Name))
 				continue
 			}
@@ -372,6 +379,27 @@ func oneABeat(r *Result, goingAs func([]string) (forge.Run, bool), runsOf func(s
 		}
 		return true
 	})
+}
+
+// reconcileLongest bounds a reconcile run: the template's job times out
+// at 120 minutes. Its gap runs from a run's end, so its runs are read
+// from that much before the gap.
+const reconcileLongest = 2 * time.Hour
+
+// endedSince is the newest of runs named one of names that ended at from
+// or after (its update; its start when none), and true; false when none.
+func endedSince(runs []forge.Run, names []string, from time.Time) (forge.Run, bool) {
+	for _, run := range runs {
+		end := run.Updated
+		if end == "" {
+			end = run.Started
+		}
+		t, err := time.Parse(time.RFC3339, end)
+		if err == nil && !t.Before(from) && slices.Contains(names, run.Name) {
+			return run, true
+		}
+	}
+	return forge.Run{}, false
 }
 
 // lastOf is the newest of runs started under one of names at from or
