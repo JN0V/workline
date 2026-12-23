@@ -304,7 +304,8 @@ var hunkHeader = regexp.MustCompile(`^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@`)
 
 // mergeOverlapping joins two hunks of a file that overlap on lines both give
 // as the same context: agents write a change twice over that way, and git
-// apply refuses it. Hunks overlapping otherwise are left for git to refuse.
+// apply refuses it. Hunks overlapping otherwise, or one starting above the
+// hunk before it, are left for git to refuse.
 func mergeOverlapping(diff string) string {
 	type hunk struct {
 		header             string // kept as written unless the hunk is merged
@@ -371,7 +372,7 @@ func mergeOverlapping(diff string) string {
 				(!strings.HasPrefix(lines[j], "--- ") || j+1 >= len(lines) || !strings.HasPrefix(lines[j+1], "+++ ")); j++ {
 				next.lines = append(next.lines, lines[j])
 			}
-			if overlap > 0 && overlap <= len(next.lines) && sameContext(have[len(have)-overlap:], next.lines[:overlap]) {
+			if overlap > 0 && overlap <= len(have) && overlap <= len(next.lines) && sameContext(have[len(have)-overlap:], next.lines[:overlap]) {
 				cur.lines = append(cur.lines, next.lines[overlap:]...)
 				cur.merged = true
 				i = j - 1

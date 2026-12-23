@@ -125,6 +125,12 @@ func TestNormalizeDiffMergesOverlappingHunks(t *testing.T) {
 	if got := NormalizeDiff(clash); got != clash {
 		t.Fatalf("hunks disagreeing were merged:\n%s", got)
 	}
+	// A hunk starting above the one before: left to git, never read
+	// before the first one's lines.
+	swapped := "diff --git a/d.md b/d.md\n--- a/d.md\n+++ b/d.md\n@@ -3,3 +3,3 @@\n c\n-d\n+D\n e\n@@ -1,4 +1,4 @@\n a\n-b\n+B\n c\n d\n"
+	if got := NormalizeDiff(swapped); got != swapped {
+		t.Fatalf("hunks going back were merged:\n%s", got)
+	}
 }
 
 func TestWriteReadsBackATabbedQuote(t *testing.T) {

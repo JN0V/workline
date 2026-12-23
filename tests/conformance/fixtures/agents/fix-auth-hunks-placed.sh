@@ -6,7 +6,9 @@
 # already changed (#3265's run: lines 1-4, then 3-5); reversed gives the
 # hunk of line 10 before the one of the header; adjacent starts the hunk
 # of line 10 on the line right after the header's hunk ends; past adds a
-# line after line 99 of the 10-line doc.
+# line after line 99 of the 10-line doc; swapped gives the hunk of line 10,
+# then the header's, its context running down to line 9 (#3265's parts
+# swapped: lines 3 to 5, then 1 to 4).
 prompt=$(cat)
 old=$(printf '%s\n' "$prompt" | sed -n 's/^ *4 | checked: //p' | head -1)
 new=$(printf '%s\n' "$prompt" | sed -n 's/.*sets `checked: \([0-9a-f]*\)`.*/\1/p' | head -1)
@@ -62,6 +64,20 @@ past)
 	cat <<'YAML'
     @@ -99,0 +100,1 @@
     +Tokens are refreshed on each request.
+YAML
+	;;
+swapped)
+	line10
+	cat <<YAML
+    @@ -3,7 +3,7 @@
+     sources: [src/auth/token.go]
+    -checked: $old
+    +checked: $new
+     ---
+     # Authentication
+     
+     ## Token refresh
+     
 YAML
 	;;
 esac

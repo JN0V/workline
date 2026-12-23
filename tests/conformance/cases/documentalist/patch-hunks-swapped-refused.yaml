@@ -1,0 +1,13 @@
+case: documentalist/patch-hunks-swapped-refused
+about: "A patch whose second hunk starts above the first and runs down into it — #3265's two parts swapped, lines 3 to 5 then 1 to 4 — is refused as one that does not apply, saying where; the run ends with a verdict: the engine crashed on it while reading which files the patch touches, before any role judged it."
+given:
+  repo: documented
+  setup: ["sed -i 's/3600/7200/' src/auth/token.go && git commit -qam 'feat(auth): keep users signed in for two hours'"]
+  env: {HUNKS: swapped}
+run: {role: documentalist, event: merge-request, ai: "cmd:sh $FIXTURES/agents/fix-auth-hunks-placed.sh"}
+expect:
+  status: pass
+  applied: []
+  agent-calls: 1
+  findings: [{rule: patch-does-not-apply, where: patch, message: "the hunk at line 3 starts above the end of the hunk before it"}]
+  files: {"docs/tech/auth.md": {contains: "Access tokens last one hour."}}
