@@ -193,9 +193,11 @@ beat on GitHub, whose own schedule runs late or not at all
     input `held`, and the successor's beats hold them
     ([#1798](https://github.com/JN0V/workline/issues/1798)).
   - **A failed dispatch** is said, tried again at the next beat listing
-    it; one GitHub refuses as its workflow is not in the repository is
-    held until the loop's run ends; **a job the loop does not know** is
-    said, not started.
+    it. **A job the loop does not know** is said, not started.
+  - **A workflow not in the repository**: the job GitHub refuses for it
+    is held until some 4 minutes after the loop's run ends, then tried
+    once by the next loop. A workflow added meanwhile waits for that, up
+    to six hours; a loop cancelled and started by hand holds nothing.
 - **One at a time, alive**: one loop run survives, its successor
   dispatched before GitHub's 6 h ([restarts](#restarts)).
 - **Its release**: v0.79.0 at least; an older one has no `tick`, and the

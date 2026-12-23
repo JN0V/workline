@@ -230,8 +230,9 @@ jobs:
                     cat "$RUNNER_TEMP/start.err" >&2
                     echo "::warning title=workline loop::beat $beats: $key not dispatched"
                     # Its workflow not in the repository (not copied): held
-                    # until this loop job ends, tried again by its successor
-                    # once; any other failure is tried at the next beat.
+                    # until this loop job ends, though added meanwhile, then
+                    # tried once by its successor when the hold it is handed
+                    # is over; any other failure is tried at the next beat.
                     if grep -q -e 'could not find any workflows named' -e 'HTTP 404' "$RUNNER_TEMP/start.err"; then
                       printf '%s\t%s\n' "$end" "$key" >> "$RUNNER_TEMP/dispatched"
                       echo "::warning title=workline loop::$key: its workflow is not in the repository; held until this loop ends"

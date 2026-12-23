@@ -351,18 +351,25 @@ variables → Actions → Variables) decides:
 | `true` | starts what is due | starts what is due, its runner billed |
 | `false` | a dry run: logs what it would start | a dry run, its runner billed |
 
-- **Its first beats, on a public repository**: each job as it falls
-  due, the weekly ones one a beat. The reconcile (no agent; the issue steps it starts may
-  call one); the backlog when Ready is below its target (the product
-  owner, which calls the agent and spends tokens); the weekly docs once
-  Sunday 18:07 UTC has passed (the documentalist, tokens too); the
-  Monday sample (tokens only with a judge, `WORKLINE_JUDGE`). With no
-  agent's token set, they run with no agent. To see the list first, set
-  the variable to `false` before copying the loop, and read its notices.
-- **A workflow you did not copy**: its timed jobs are not started, the
-  beat saying in its log that their runs were not found. The reconcile,
-  its runs not read, is tried; the start refused, it is held until the
-  loop's run ends, about six hours.
+- **Its first beats, on a public repository**, start each job as it falls
+  due, the weekly ones one a beat:
+  - the reconcile: no agent; the issue steps it starts may call one;
+  - the backlog, when Ready is below its target: the product owner, which
+    calls the agent and spends tokens;
+  - the weekly docs, once Sunday 18:07 UTC has passed: the documentalist,
+    tokens too;
+  - the Monday sample: tokens only with a judge, `WORKLINE_JUDGE`.
+- **With no agent's token set**, they run with no agent.
+- **To see the list first**, set the variable to `false` before copying
+  the loop, and read its notices.
+- **A workflow you did not copy**:
+  - its timed jobs are not started; the beat's log says their runs were
+    not found;
+  - the reconcile is tried once, refused, then held until the loop's run
+    ends, about six hours.
+- **A workflow you add while the loop runs**: its reconcile may wait for
+  that end. To have it now, cancel the loop's run, then start it by hand:
+  Actions → workline loop → Run workflow.
 - **A backlog run that failed**:
   - it is tried again an hour after its end, once;
   - if that fails too, the next try is a day after the first: two runs a
