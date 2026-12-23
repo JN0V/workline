@@ -1,0 +1,40 @@
+case: routing/blocked-again-wakes-on-another-blocker-closed
+about: >
+  The issue blocked again on the same input, #2 already read closed in
+  its record (blocked-again-on-a-blocker-read-stays-blocked). Then #4,
+  which it also waits on, closes: the next run wakes the product owner
+  on #4 alone, #2 no news.
+given:
+  repo: tested
+  config:
+    routing: {events: {issue: [product-owner]}}
+  forge:
+    issues:
+      - {id: 2, title: "Divide", labels: [], body: "## Need\n\nI want to divide.\n", closed: true}
+      - {id: 4, title: "Subtract", labels: [], body: "## Need\n\nI want to subtract.\n"}
+      - id: 3
+        title: "Multiply"
+        labels: ["workline:to-refine"]
+        author: ann
+        insider: true
+        body: "## Need\n\nI want to multiply.\n\nBlocked by #2 and #4."
+        comments:
+          - "**workline's line** blocks this issue.\n\n<!-- workline:line-record {\"v\":1,\"state\":\"blocked\",\"from\":\"refine\",\"body\":\"4f4741efb315\",\"hops\":1,\"reached\":\"refine\",\"since\":\"2026-10-28T08:00:00Z\",\"closed\":[2],\"revisited\":\"2026-11-05T07:00:00Z\",\"last-run\":{\"product-owner\":{\"state\":\"refine\",\"body\":\"4f4741efb315\",\"labels\":\"-\",\"given\":\"-\",\"idle\":true}}} -->\n<!-- workline:sticky=line/state -->"
+run:
+  route: reconcile
+  ai: "fake:blocked-three"
+  then: again
+  between:
+    issues:
+      - {id: 4, closed: true}
+expect:
+  status: pass
+  agent-calls: 1
+  findings:
+    - {rule: state-same-input, level: warn, where: "#3", message: "on this same text, code and comments"}
+    - {rule: state-revisit, level: info, where: "#3", message: "blocked, read again by the product-owner: #4, which it waits on, is closed"}
+  no-findings: [{rule: state-revisit, where: "#3", message: "#2, which it waits on"}]
+  forge:
+    issues:
+      - id: 3
+        labels: ["workline:blocked"]
