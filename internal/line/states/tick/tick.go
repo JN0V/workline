@@ -401,7 +401,7 @@ func backlog(o Options, r *Result, runsOf func(string) ([]forge.Run, error), j j
 		last = "unread"
 	} else if past, err := runsOf(j.workflow); err != nil {
 		last = "unread"
-	} else if run, ok := lastOf(slices.DeleteFunc(slices.Clone(past), func(r forge.Run) bool { return !r.Success }), j.names(), from); ok {
+	} else if run, ok := lastOf(slices.DeleteFunc(slices.Clone(past), func(r forge.Run) bool { return !r.Success && r.Name != j.key }), j.names(), from); ok {
 		last = run.Started + "/" + run.Updated
 		if run.Updated == "" {
 			last = run.Started + "/" + run.Started
