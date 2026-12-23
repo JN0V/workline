@@ -300,10 +300,14 @@ merge/local-behind-merged-red-fixed-by-the-agent.
   born with (its Draft behind `main` at the pick, [#1941]), a
   conflict's, a person's "Update branch".
 - **A person's send-back** asks for one more try: `main`, ahead, is
-  merged in again. It ends as any round's: the issue in Doing, the
-  record saying it came back.
+  merged in again, after a merge round that failed at that head too
+  (its record's `conflict`) when `main` merges clean; in conflict, the
+  merge round's one round holds, a person settles it. It ends as any
+  round's: the issue in Doing, the record saying it came back.
 - **Proven red with no agent** at the same head and `main` (its
-  record's `red-merge`): the red asked as before.
+  record's `red-merge`): a run with no agent asks nothing more of it,
+  as decision 12's round behind `main`; a run with one proves it again
+  and has its agent fix it.
 - **Its merge not proven** (its tests not run whole, a timeout):
   nothing pushed, said in the run's findings, and the red asked as
   before, its head kept in the record: the next run at that head
@@ -321,6 +325,10 @@ developer/red-check-after-an-older-main-merged-in,
 developer/red-check-sent-back-main-merged-in,
 developer/red-check-sent-back-red-merge-fixed,
 developer/red-check-sent-back-main-merged-in-again,
+developer/red-check-red-merge-of-no-agent-fixed-by-one,
+developer/red-check-red-merge-of-no-agent-waits,
+developer/red-check-sent-back-after-a-failed-merge-round,
+developer/red-check-sent-back-still-in-conflict-asked,
 developer/red-check-is-a-round (a head that holds `main`: unchanged).
 
 ## Amendment (2026-12-18, [#2556]): a red merge is pushed, the next round fixes it

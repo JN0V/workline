@@ -328,7 +328,11 @@ hold:
   `red-check-after-an-older-main-merged-in`,
   `red-check-sent-back-main-merged-in`,
   `red-check-sent-back-red-merge-fixed`,
-  `red-check-sent-back-main-merged-in-again`.
+  `red-check-sent-back-main-merged-in-again`,
+  `red-check-red-merge-of-no-agent-fixed-by-one`,
+  `red-check-red-merge-of-no-agent-waits`,
+  `red-check-sent-back-after-a-failed-merge-round`,
+  `red-check-sent-back-still-in-conflict-asked`.
 - **A fix outside the Scope asked the product owner** ([#921](https://github.com/JN0V/workline/issues/921)),
   until [#1228](https://github.com/JN0V/workline/issues/1228) made the Scope a hint: a round's fix beyond it is
   pushed and listed ([the review loop](review-held.md#a-fix-beyond-the-scope)).
