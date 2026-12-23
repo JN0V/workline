@@ -100,22 +100,13 @@ func diffHeader(lines []string, i int) bool {
 func atoi(s string) int { n, _ := strconv.Atoi(s); return n }
 
 // misquoted checks that each hunk's context and removed lines are exactly the
-// doc's lines at the numbers the hunk cites (Delfini's check on quotes), and
+// doc's lines at the numbers the hunk cites (Delfini's check on quotes), then
 // that each hunk starts below the end of the one before it. git apply alone
 // would look for them elsewhere in the file and apply anyway.
 func misquoted(old string, f fileDiff) string {
 	lines := strings.Split(strings.TrimSuffix(old, "\n"), "\n")
-	end := 0 // the line the hunk before ends on, a pure insertion after it
 	for _, h := range f.hunks {
 		n := h.oldStart
-		after := n - 1 // the line the hunk starts after
-		if h.oldCount == 0 {
-			after = n
-		}
-		if after < end {
-			return fmt.Sprintf("the hunk at line %d starts above the end of the hunk before it, at line %d; give each place once, the hunks in the doc's order", n, end)
-		}
-		end = after + h.oldCount
 		if h.oldCount == 0 {
 			if n > len(lines) {
 				return fmt.Sprintf("the hunk at line %d adds after that line, but the doc has %d lines", n, len(lines))
@@ -134,6 +125,17 @@ func misquoted(old string, f fileDiff) string {
 			}
 			n++
 		}
+	}
+	end := 0 // the line the hunk before ends on, a pure insertion after it
+	for _, h := range f.hunks {
+		after := h.oldStart - 1 // the line the hunk starts after
+		if h.oldCount == 0 {
+			after = h.oldStart
+		}
+		if after < end {
+			return fmt.Sprintf("the hunk at line %d starts above the end of the hunk before it, at line %d; give each place once, the hunks in the doc's order", h.oldStart, end)
+		}
+		end = after + h.oldCount
 	}
 	return ""
 }
