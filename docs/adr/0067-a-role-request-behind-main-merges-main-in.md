@@ -286,9 +286,11 @@ merge/local-behind-merged-red-fixed-by-the-agent.
   and its issue went to a person, to bring the branch up to date.
 - **The rule**: before a round asks a red project check, it brings the
   branch up to date if its head is behind `main`, as above, whatever
-  else it asks. The checks and the reviewer run again on the merge; a
-  warning is asked then only if the reviewer says it again. Once for each
-  check: `main` merged in for that check already, or a merge round
+  else it asks. The checks run again on the merge. The line judges a
+  clean merge of `main` as the head before it: the reviewer reads
+  nothing new, and its findings at that head stand. The next round asks
+  them, and the merge policy holds on them, as before the merge. Once
+  for each check: `main` merged in for that check already, or a merge round
   failed at this head, the check is asked as before.
 - **What it reads**: its head and `main` as its clone holds them, and
   its record: among the keys of what its rounds asked (`seen`), each
@@ -312,6 +314,9 @@ merge/local-behind-merged-red-fixed-by-the-agent.
 
 Conformance: developer/red-check-behind-main-merged-in-first,
 developer/red-check-beside-a-warning-merged-in-first,
+developer/red-check-merged-in-then-its-warning-asked,
+developer/red-check-merged-in-then-its-block-asked,
+merge/fix-merged-up-to-date-keeps-its-warning,
 developer/red-check-after-main-merged-in-asked,
 developer/red-check-after-main-merged-in-and-a-fix-asked,
 developer/red-check-behind-main-merge-unproven-asked,

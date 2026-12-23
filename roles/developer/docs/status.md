@@ -320,6 +320,9 @@ hold:
   asked as before ([behind main](conflict.md#when)). Cases
   `developer/red-check-behind-main-merged-in-first`,
   `red-check-beside-a-warning-merged-in-first`,
+  `red-check-merged-in-then-its-warning-asked`,
+  `red-check-merged-in-then-its-block-asked`,
+  `merge/fix-merged-up-to-date-keeps-its-warning`,
   `red-check-after-main-merged-in-asked`,
   `red-check-after-main-merged-in-and-a-fix-asked`,
   `red-check-behind-main-merge-unproven-asked`,

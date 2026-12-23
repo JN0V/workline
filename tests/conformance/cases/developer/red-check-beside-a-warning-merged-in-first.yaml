@@ -4,8 +4,9 @@ about: >
   and the reviewer's verdict passing with an Important warning: the
   warning is asked too. The round brings the branch up to date first, as
   with the red check alone: main merged in, proven green, pushed, no
-  agent asked. The checks and the reviewer run again on the new head;
-  the warning is asked then if the reviewer says it again.
+  agent asked. The checks run again on the new head; the warning stands
+  in the reviewer's summary, and the next round asks it
+  (red-check-merged-in-then-its-warning-asked).
 given:
   repo: tested-draft
   setup:

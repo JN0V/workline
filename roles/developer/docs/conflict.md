@@ -50,7 +50,8 @@ merges nothing in, it only says the branch is behind
   fixed it since the branch was cut, and no forge's rule holds the
   branch behind. Before the developer's round asks that check, it
   brings the branch up to date, as below, whatever else it asks; the
-  checks and the reviewer run again on the merge. Once for each check:
+  checks run again on the merge. The reviewer's findings on the head
+  before it stand: the next round asks them. Once for each check:
   `main` merged in for it already, or a merge round failed at this
   head, the check is asked as before, a send-back included.
   - **Its merge's tests not run whole** (a timeout): nothing is pushed;
