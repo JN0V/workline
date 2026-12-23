@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"go.yaml.in/yaml/v3"
 )
 
 // The template's loop is on by default where it is not billed (#3260):
@@ -152,5 +154,69 @@ func TestLoopHoldsAStartOfAWorkflowNotThere(t *testing.T) {
 	}
 	if !strings.Contains(again, "held ") {
 		t.Errorf("the beat after does not say the start held:\n%s", again)
+	}
+}
+
+// A private repository with nothing set holds no runner
+// Given the template on a private repository, WORKLINE_LOOP_DISPATCH
+// unset,
+// When the schedule, a label or a dispatch starts the loop's workflow
+// (their events name the repository), or a pull request's check runs,
+// Then the loop's alive job is skipped, and so is each check's restart
+// job: nothing runs, nothing is billed. Public, or the variable set,
+// they run.
+func TestLoopOffOnAPrivateRepositoryHoldsNoRunner(t *testing.T) {
+	alive := readLoop(t, loopTemplate).Jobs["alive"].If
+	for _, c := range []struct {
+		name  string
+		ctx   map[string]string
+		start bool
+	}{
+		{"private, nothing set, the schedule", map[string]string{"github.event_name": "schedule", "github.event.repository.private": "true"}, false},
+		{"private, nothing set, a dispatch", map[string]string{"github.event_name": "workflow_dispatch", "github.event.repository.private": "true"}, false},
+		{"private, nothing set, a label", map[string]string{"github.event_name": "issues", "github.event.label.name": "workline:ready", "github.event.repository.private": "true"}, false},
+		{"private, true", map[string]string{"github.event_name": "schedule", "github.event.repository.private": "true", "vars.WORKLINE_LOOP_DISPATCH": "true"}, true},
+		{"private, false", map[string]string{"github.event_name": "schedule", "github.event.repository.private": "true", "vars.WORKLINE_LOOP_DISPATCH": "false"}, true},
+		{"public, nothing set", map[string]string{"github.event_name": "schedule", "github.event.repository.private": "false"}, true},
+		{"an event that names no repository", map[string]string{"github.event_name": "schedule"}, true},
+	} {
+		if got := ghIf(t, alive, c.ctx); got != c.start {
+			t.Errorf("the alive job, %s: runs %v; want %v (if: %s)", c.name, got, c.start, alive)
+		}
+	}
+	for _, f := range []string{
+		"../../defaults/ci/github/workline.yml",
+		"../../defaults/ci/github/workline-bounds.yml",
+		"../../defaults/ci/github/workline-warn.yml",
+	} {
+		data, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var wf struct {
+			Jobs map[string]struct {
+				If string `yaml:"if"`
+			} `yaml:"jobs"`
+		}
+		if err := yaml.Unmarshal(data, &wf); err != nil {
+			t.Fatalf("%s: %v", f, err)
+		}
+		own := map[string]string{"github.event_name": "pull_request", "github.event.pull_request.head.repo.full_name": "o/r", "github.repository": "o/r"}
+		for _, c := range []struct {
+			name, private, dispatch string
+			runs                    bool
+		}{
+			{"private, nothing set", "true", "", false},
+			{"private, true", "true", "true", true},
+			{"public, nothing set", "false", "", true},
+		} {
+			ctx := map[string]string{"github.event.repository.private": c.private, "vars.WORKLINE_LOOP_DISPATCH": c.dispatch}
+			for k, v := range own {
+				ctx[k] = v
+			}
+			if got := ghIf(t, wf.Jobs["loop"].If, ctx); got != c.runs {
+				t.Errorf("%s, the restart job, %s: runs %v; want %v (if: %s)", f, c.name, got, c.runs, wf.Jobs["loop"].If)
+			}
+		}
 	}
 }

@@ -31,8 +31,10 @@ env:
 
 jobs:
   alive:
-    # A label restarts the loop only if it is workline:'s.
-    if: (github.event_name != 'issues' && github.event_name != 'pull_request_target') || startsWith(github.event.label.name, 'workline:')
+    # A label restarts the loop only if it is workline:'s. Not where the
+    # loop is off, so no runner is held: a private repository, the
+    # variable WORKLINE_LOOP_DISPATCH unset.
+    if: ((github.event_name != 'issues' && github.event_name != 'pull_request_target') || startsWith(github.event.label.name, 'workline:')) && (vars.WORKLINE_LOOP_DISPATCH != '' || github.event.repository.private != true)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {actions: read}
@@ -50,7 +52,8 @@ jobs:
         run: |
           # Unset, the loop runs on a public repository only: on a private
           # one its runner is billed all day, and GitHub's schedules run
-          # the line. A schedule's event names no repository: it is read.
+          # the line. The job's if reads the event's repository; where an
+          # event names none, its visibility is read here.
           if [ -z "$DISPATCH" ]; then
             private=$(gh api "repos/$REPO" --jq .private) || private=""
             case "$private" in
