@@ -35,7 +35,10 @@
   ([#3237](https://github.com/JN0V/workline/pull/3237));
   2026-12-22, [the watch counts real
   repositories](#amendment-2026-12-22-the-watch-counts-real-repositories)
-  ([#3247](https://github.com/JN0V/workline/pull/3247))
+  ([#3247](https://github.com/JN0V/workline/pull/3247));
+  2026-12-23, [count answers, not
+  days](#amendment-2026-12-23-count-answers-not-days)
+  ([#3271](https://github.com/JN0V/workline/pull/3271))
 - **Amends, until the V1 decision:**
   [ADR-0068 §5](0068-the-line-steps-back-on-its-own-drift.md#5-the-persons-assistant-goes-through-the-line):
   a body of work on workline is built by sessions as contributor pull
@@ -1447,6 +1450,77 @@ day](#amendment-2026-12-22-watch-the-release-candidate-before-10).
   above, and "0 silent stall", a subscription's quota told apart.
 - [The dated plan](#the-dated-plan)'s 12-22 row: "its trial copy,
   TraceGlass-trial".
+
+## Amendment 2026-12-23: count answers, not days
+
+Decided by the maintainer on 2026-12-23, in
+[#3271](https://github.com/JN0V/workline/pull/3271), before the pin of
+rc.6. It amends [the first](#amendment-2026-12-22-watch-the-release-candidate-before-10)
+and [the second](#amendment-2026-12-22-the-watch-counts-real-repositories)
+amendments of 12-22.
+
+**Why.** Five quiet days have no denominator. On DomoticsCore,
+[liverate](../../tests/evaluation/liverate/rate.go) reads 0 block after
+a person's answer since 12-09, while two pull requests stood still
+there from 11-25, their fix never judged
+([#3256](https://github.com/JN0V/workline/issues/3256)). A count says
+how much was tried, and a new candidate costs about a day, not five.
+
+- **The bar, in place of the 5 days**: 30 person's answers in a row
+  handled by the line, on DomoticsCore and two other real repositories,
+  with no block and no silent stall.
+  - An answer is a comment or a label by which a person asks something
+    of the line, on an issue or a pull request it has open. A label and
+    the comment that traces it are one answer. It counts once the line
+    has acted on it: a comment, a commit, a label or a merge.
+  - A block is the line setting `workline:blocked` after an answer, on
+    the issue answered or the one its pull request builds, the first
+    block included. It is read on the issue's timeline: liverate counts
+    only an issue blocked again after a comment.
+  - A block is justified when its reason rightly names what only a person
+    can do or decide: it does not restart the 30, nor make another
+    candidate. Each is noted with its reason on the watch's issue
+    ([#3251](https://github.com/JN0V/workline/issues/3251)) and checked
+    by an independent agent.
+  - A silent stall is an answer, or a piece of work the line has open,
+    left with no act and no wait said at the end of the next nightly
+    run. A ready issue waiting its turn is not one.
+  - They are counted from each repository's own pin of the candidate, in
+    time order across the three. The pin is 24 hours old or more, one
+    night included.
+  - Any other block, or a silent stall, restarts the 30 at its fix.
+- **No date**: 12-28 and 01-04 go. 1.0 is put to the maintainer when
+  its bars are met.
+- **1.0 signs the engine, and prints the roles**: the held-out scores of
+  the four roles, the send-back rate and the reviewer's recall are
+  written in the release notes as measured. None of them holds 1.0. 8
+  of 10 stays the goal after it.
+- **Frozen from the candidate's tag to 1.0**: the engine, the roles and
+  the shipped workflows. Only a block that is not justified,
+  or a silent stall, seen on a real repository makes another candidate. Any other defect,
+  [#3255](https://github.com/JN0V/workline/issues/3255) included, is an
+  issue for 1.0.1, told in the release notes when known. Improvements of
+  the roles are prepared on branches, not merged.
+- **No new install before 1.0.** The candidate goes on the real
+  repositories with an issue at work; the other installs keep rc.5 until
+  1.0.0. The GitLab project and workline itself are pinned on the
+  candidate, under the conditions already written.
+
+### Superseded where they conflict with this amendment, their text left as written
+
+- The first 12-22 amendment: "5 days in a row", the watch's end on 12-28
+  and its review on 01-04, the bars on the send-back rate ("3 or fewer
+  of 15") and on the reviewer's recall ("7 of 10"), and product owner
+  work merging on `main`.
+- The second: "the 5 days on DomoticsCore alone", what makes an rc.6,
+  "An rc.6 restarts the 5 days", a defect fixed on `main` before 1.0,
+  and the batches of further installs.
+- [Phase 5](#phase-5-proof-and-the-v1-decision): "four roles at 8 of 10"
+  for the V1 decision, and its weekly re-gate of the roles.
+- Wherever this record makes a role's score, its send-back rate or the
+  reviewer's recall a condition of 1.0 (decisions 1 and 15, the Measures
+  table): they are goals after it.
+- Decision 19's 5 days on DomoticsCore for 1.0.
 
 ## Gate log
 
