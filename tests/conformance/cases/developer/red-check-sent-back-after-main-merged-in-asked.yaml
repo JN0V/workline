@@ -1,10 +1,10 @@
-case: developer/red-check-sent-back-main-merged-in-again
+case: developer/red-check-sent-back-after-main-merged-in-asked
 about: >
   main was merged in for this red check once, the check stayed red, and
-  #3 was blocked for a person. main fixed the check since, and the
-  person moved #3 back to ready: their send-back asks for one more try.
-  The round merges main in, proves it and pushes it, no agent asked,
-  and #3 is in Doing again.
+  #3 was blocked for a person. main moved since, and the person moved #3
+  back to ready. Once a check: main is not merged in again, the red check
+  is asked as on any branch, here no fix, #3 blocked again. A person who
+  wants main again brings the branch up to date.
 given:
   repo: tested-draft
   setup:
@@ -39,15 +39,8 @@ given:
 run: {develop: [--merge-request, "2"], ai: "fake:developer-nothing"}
 expect:
   status: pass
-  summary: "merge request 2: main merged in, no review round counted, the tests green"
-  agent-calls: 0
-  pushed:
-    workline/developer/3:
-      ci-fix.txt: "ci fixed"
-      lib.sh: "$1 * $2"
+  summary: "no fix for the red check test: #3 blocked for a person"
+  not-pushed: [workline/developer/3]
   forge:
     issues:
-      - {id: 3, labels: ["workline:developing"]}
-    merge-requests:
-      - id: 2
-        comment-contains: ["\"back\":true", "**The developer**: main merged in, no conflict"]
+      - {id: 3, labels: ["workline:blocked"]}

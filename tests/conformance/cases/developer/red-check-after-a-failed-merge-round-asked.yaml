@@ -1,13 +1,15 @@
-case: developer/red-check-sent-back-still-in-conflict-asked
+case: developer/red-check-after-a-failed-merge-round-asked
 about: >
-  A merge round failed at this head, in conflict with main, and #3 was
-  blocked for a person, who sent it back at the same head with nothing
-  settled. A conflict gets one merge round: a person settles it and
-  pushes. The red check is asked as any, no merge round run again.
+  A merge round failed at this head: in conflict with main, its agent
+  settled nothing, nothing pushed, #3 blocked for a person; its record is
+  the one that round writes. The person moved #3 back to ready at the
+  same head, nothing settled. No second merge round at a head where one
+  failed: the red check is asked as on any branch, here no fix, #3
+  blocked again.
 given:
   repo: tested-draft
   setup:
-    - "git checkout -q -b workline/developer/3 && printf 'add() { echo $(($1 + $2)); }\\nmul() { echo $(($1 * $2)); }\\n' > lib.sh && git commit -qam 'feat: mul for #3' -m 'Workline-Role: developer' && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-3 workline/developer/3 && git checkout -q main && printf 'add() { echo $(($1 + $2)); }\\nmul() { echo $(($1 * $2 * 1)); }\\n' > lib.sh && printf 'ci fixed\\n' > ci-fix.txt && git add . && git commit -qm 'ci: install the missing tool' && git push -q origin main && git checkout -q workline/developer/3"
+    - "git checkout -q -b workline/developer/3 && printf 'add() { echo $(($1 + $2)); }\\nmul() { echo $(($1 * $2)); }\\n' > lib.sh && git commit -qam 'feat: mul for #3' -m 'Workline-Role: developer' && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-3 workline/developer/3 && git checkout -q main && printf 'add() { echo $(($1 + $2)); }\\nmul() { echo $(( $1 * $2 )); }\\n' > lib.sh && printf 'ci fixed\\n' > ci-fix.txt && git add . && git commit -qm 'ci: install the missing tool, and a mul of its own' && git push -q origin main && git checkout -q workline/developer/3"
     - "sed -i \"s/@head@/$(git rev-parse HEAD)/g\" \"$FORGE_FILE\""
   config:
     roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
@@ -33,12 +35,12 @@ given:
         title: "Multiply two numbers"
         body: "Closes #3"
         comments:
-          - "**The developer**'s record of this pull request, for its next runs and the auditor.\n\n<!-- workline:developer-act {\"act\":\"code\",\"wrote-mark\":\"f899367d3a03\",\"issue\":3,\"acceptance\":[\"tests/test_mul_by_zero.sh\",\"tests/test_mul_two_by_three.sh\"],\"code\":[\"lib.sh\"],\"proof\":{\"result\":\"green\",\"passed\":2},\"round\":1,\"review-runs\":1,\"seen\":[\"checks|test\"],\"rounds\":[{\"n\":1,\"asked\":[\"a project check `test`: red at `abc1234`\"],\"result\":\"no-code\",\"bounds\":\"blocked\"}],\"checks-at\":\"@head@\",\"widen\":{\"at\":\"@head@\",\"scope\":\"503615c901c4\",\"held\":true},\"conflict\":\"@head@\"} -->\n<!-- workline:sticky=developer/code -->"
+          - "**The developer**'s record of this pull request, for its next runs and the auditor.\n\n<!-- workline:developer-act {\"act\":\"code\",\"wrote-mark\":\"f899367d3a03\",\"issue\":3,\"acceptance\":[\"tests/test_mul_by_zero.sh\",\"tests/test_mul_two_by_three.sh\"],\"code\":[\"lib.sh\"],\"proof\":{\"result\":\"green\",\"passed\":2},\"round\":1,\"review-runs\":1,\"rounds\":[{\"n\":1,\"asked\":[\"merge main in: it conflicts with main in lib.sh\"],\"result\":\"no-code\",\"merge\":\"failed\"}],\"conflict\":\"@head@\"} -->\n<!-- workline:sticky=developer/code -->"
           - "**workline reviewer** — 0 findings on the change.\n\nNo finding on the commits reviewed.\n\n<!-- workline:record reviewed=1111111 runs=1 -->\n<!-- workline:sticky=reviewer/summary -->"
 run: {develop: [--merge-request, "2"], ai: "fake:developer-nothing"}
 expect:
   status: pass
-  summary: "round 2, 0 of 5 on a blocking finding, on merge request 2; no fix for the red check test: #3 blocked for a person"
+  summary: "no fix for the red check test: #3 blocked for a person"
   not-pushed: [workline/developer/3]
   forge:
     issues:

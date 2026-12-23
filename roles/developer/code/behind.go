@@ -50,34 +50,22 @@ func behindDue(kept forge.Kept, a devmark.Act, repo, head string) (base string, 
 }
 
 // checksBehind says a round is due to bring its branch up to date before
-// it asks its red project checks, whatever else is asked: the base may have
-// fixed them since the branch was cut, and no rule of the forge holds it
-// behind for `follow` to say it. Due when head lacks the base's tip as
-// this clone holds it (branchHead); in conflict with it, conflictNow took
-// it before. Once a check: with the base merged in for each of them
-// already (triedKey), still red, they are asked, the base not merged in
-// again as it moves, until a person sends the issue back. A merge made
-// for anything else (the one its branch was born with, a conflict's, a
-// person's) tried nothing for them. Not due when a merge round failed at
-// head (Conflict), but sent back with the base merging clean: a conflict
-// gets one round, a person settles it; nor, with no agent, on a merge proven
-// red here with none (RedMerge): its red is asked as any. A run with an
-// agent proves that merge again and has it fixed.
+// it asks a red project check: the base may have fixed it since the
+// branch was cut, and no rule of the forge holds the branch behind for
+// `follow` to say it. Due when head lacks the base's tip as this clone
+// holds it (branchHead), whatever else the round asks, once a check: the
+// base merged in for it already (triedKey), it is asked as today; never
+// at a head where a merge round failed (Conflict), as behindDue.
 func checksBehind(f forge.Forge, r round, repo, head string, mr forge.MergeRequest) (base string, due bool) {
 	a := r.Record
-	tried := func(x devmark.Asked) bool { return !r.Back && slices.Contains(a.Seen, triedKey(x)) }
-	if head == "" || mr.Base == "" || a.Conflict == head && !r.Back || !slices.ContainsFunc(r.Asked, func(x devmark.Asked) bool { return x.Holds == checkHolds && !tried(x) }) {
+	if head == "" || a.Conflict == head || !slices.ContainsFunc(r.Asked, func(x devmark.Asked) bool {
+		return x.Holds == checkHolds && !slices.Contains(a.Seen, triedKey(x))
+	}) {
 		return "", false
 	}
 	tip := branchHead(f, repo, mr.Base)
-	ai := os.Getenv("WORKLINE_AI")
-	if tip == "" || (ai == "" || ai == "none") && a.RedMerge == head+" "+tip || exec.Command("git", "-C", repo, "merge-base", "--is-ancestor", tip, head).Run() == nil {
+	if tip == "" || exec.Command("git", "-C", repo, "merge-base", "--is-ancestor", tip, head).Run() == nil {
 		return "", false
-	}
-	if a.Conflict == head {
-		if _, files, err := worktree.MergeTree(repo, head, tip); err != nil || len(files) > 0 {
-			return "", false
-		}
 	}
 	return tip, true
 }
