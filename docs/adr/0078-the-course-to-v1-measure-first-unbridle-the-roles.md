@@ -1468,12 +1468,17 @@ how much was tried, and a new candidate costs about a day, not five.
 - **The bar, in place of the 5 days**: 30 person's answers in a row
   handled by the line, on DomoticsCore and two other real repositories,
   with no block and no silent stall.
-  - An answer is a comment or a label a person puts on an issue or a
-    pull request the line has open. It counts once the line has acted on
-    it: a comment, a commit, a label or a merge.
-  - A block is what liverate counts "after a person's answer".
-  - An answer with no act and no wait said by the end of the next
-    nightly run is a silent stall.
+  - An answer is a comment or a label by which a person asks something
+    of the line, on an issue or a pull request it has open. A label and
+    the comment that traces it are one answer. It counts once the line
+    has acted on it: a comment, a commit, a label or a merge.
+  - A block is the line setting `workline:blocked` after an answer, on
+    the issue answered or the one its pull request builds, the first
+    block included. It is read on the issue's timeline: liverate counts
+    only an issue blocked again after a comment.
+  - A silent stall is an answer, or a piece of work the line has open,
+    left with no act and no wait said at the end of the next nightly
+    run.
   - They are counted from each repository's own pin of the candidate, in
     time order across the three. The pin is 24 hours old or more, one
     night included.
@@ -1492,7 +1497,9 @@ how much was tried, and a new candidate costs about a day, not five.
   the roles are prepared on branches, not merged.
 - **No new install before 1.0.** The candidate goes on the real
   repositories with an issue at work; the other installs keep rc.5 until
-  1.0.0. The GitLab project and workline itself are pinned as before.
+  1.0.0. The GitLab project and workline
+  itself are pinned on the candidate, under the conditions already
+  written.
 
 ### Superseded where they conflict with this amendment, their text left as written
 
