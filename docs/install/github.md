@@ -363,9 +363,14 @@ variables → Actions → Variables) decides:
   beat saying in its log that their runs were not found. The reconcile,
   its runs not read, is tried; the start refused, it is held until the
   loop's run ends, about six hours.
-- **A backlog run that failed** is not started again until Ready moves.
-  Fix the cause, then run it by hand: Actions → workline gardening → Run
-  workflow, job `backlog`.
+- **A backlog run that failed**:
+  - it is tried again an hour after its end, once;
+  - if that fails too, the next try is a day after the first: two runs a
+    day at most while the cause lasts, unless Ready drops or an issue
+    becomes Urgent;
+  - the beat's log says the run failed and when it is tried again;
+  - once the cause is fixed, no need to wait: Actions → workline
+    gardening → Run workflow, job `backlog`.
 - **The reconcile**: 15 minutes after the last one ended, by default;
   every beat where its runs cannot be read, no gap being kept there.
   Another `gap` in `.workline/config.yaml`:

@@ -52,9 +52,17 @@ flowchart LR
   the list; a run started under it since the job's time makes it done,
   whoever started it, green or not, but for the nightly and the runs
   that count as a backlog run under another name (a nightly, the full
-  Sunday run), where only a succeeded run counts. A failed `workline
-  gardening backlog` run counts: a failing one is not started again
-  until Ready moves. A run under another name is not seen.
+  Sunday run), where only a succeeded run counts. A run under another
+  name is not seen.
+- **A failed `workline gardening backlog` run** counts as the last
+  backlog run for 60 minutes after its end, then no more: one is tried
+  again, for an Urgent issue that waited too.
+  - **The run before it failed too**: it counts until that one is 24
+    hours old. A lasting failure costs two runs in 24 hours.
+  - **Meanwhile** Ready dropping, or an issue newly Urgent, starts one
+    as after any run.
+  - **Said** at each beat it holds a run back: `backlog: its run
+    "workline gardening backlog", ended …, failed: tried again at …`.
 - **Runs from before those names**, `workline gardening` and
   `workline develop heartbeat`, are not seen; `workline doctor` says a
   workflow that still names a heartbeat run, or a gardening one that
