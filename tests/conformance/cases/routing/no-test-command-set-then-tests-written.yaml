@@ -1,0 +1,39 @@
+case: routing/no-test-command-set-then-tests-written
+about: >
+  The whole path of #3253: the tester refuses an issue for its missing
+  test command, said there, and the line blocks it. A person does what
+  the tester's comment names, no more: sets the test command on the
+  default branch, then puts workline:needs-tests back. The next run
+  wakes the tester, which writes the tests and readies the issue.
+given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  config:
+    routing: {events: {issue: [product-owner, tester, developer]}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        labels: ["workline:needs-tests"]
+        body: "## Need\n\nWhen I total an order, I want to multiply a price by a count, so I need not add it up by hand.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n- **By zero:** Given the library, When I multiply 5 by 0, Then I get 0.\n\n---\n\n## Verification\n\nA test a scenario, in tests/.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n"
+run:
+  sh: >
+    AI="fake:$FIXTURES/agents/tester-two-scenarios.yaml";
+    echo "== the tester's run"; workline route issue --target issue:3 --forge fake:../forge.json --open-merge-request --ai "$AI"; echo "exit=$?";
+    echo "== the reconcile"; workline route reconcile --forge fake:../forge.json --open-merge-request --ai "$AI"; echo "exit=$?";
+    echo "== the person";
+    grep -q 'a person fixes that setting on the default branch, then puts workline:needs-tests back' ../forge.json && echo "the act is named";
+    printf 'roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}\n' >> .workline/config.yaml;
+    git add .workline && git commit -qm "chore: set the test command" && git push -q origin main;
+    sed -i 's/"workline:blocked"/"workline:needs-tests"/' ../forge.json;
+    echo "== the next run"; workline route issue --target issue:3 --forge fake:../forge.json --open-merge-request --ai "$AI"; echo "exit=$?";
+    git ls-remote --heads origin workline/tester/issue-3
+expect:
+  exit: 0
+  stdout: ["== the tester's run\nexit=1", "the act is named", "== the next run\nexit=0", "refs/heads/workline/tester/issue-3"]
+  forge:
+    issues:
+      - id: 3
+        labels: ["workline:ready"]

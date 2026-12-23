@@ -1,0 +1,32 @@
+case: routing/no-test-command-said-on-the-issue
+about: >
+  The tester routed on a project with no test command (#3253): an issue
+  waiting for its tests reaches it. No agent is asked, and the reason is
+  on the issue, not only in the run's output: the tester's comment says
+  no test command is set, names the setting, and what a person does then.
+given:
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  config:
+    routing: {events: {issue: [product-owner, tester, developer]}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        labels: ["workline:needs-tests"]
+        body: "## Need\n\nWhen I total an order, I want to multiply a price by a count, so I need not add it up by hand.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n\n---\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n"
+run: {route: issue, target: {issue: 3}, open-merge-request: true, ai: "fake:tester-two-scenarios"}
+expect:
+  status: block
+  agent-calls: 0
+  findings: [{rule: setting-missing, where: test-command, message: "roles.tester.settings.test-command"}]
+  not-pushed: [workline/tester/issue-3]
+  forge:
+    issues:
+      - id: 3
+        labels: ["workline:needs-tests"]
+        comment-contains:
+          - "**The tester** writes no tests for this issue yet."
+          - "- **Why**: no test command: set roles.tester.settings.test-command in .workline/config.yaml"
+          - "- **Next**: the line blocks it with this reason; a person fixes that setting on the default branch, then puts workline:needs-tests back"

@@ -1,0 +1,13 @@
+case: documentalist/patch-hunk-line-past-any-number-refused
+about: "A hunk citing a line number too big for any doc, 99999999999999999999, is left out as one that misquotes the doc, saying where, and the rest of the fix judged; the run ends with a verdict: the engine crashed on it (#3265)."
+given:
+  repo: documented
+  setup: ["sed -i 's/3600/7200/' src/auth/token.go && git commit -qam 'feat(auth): keep users signed in for two hours'"]
+  env: {HUNKS: huge}
+run: {role: documentalist, event: merge-request, ai: "cmd:sh $FIXTURES/agents/fix-auth-hunks-placed.sh"}
+expect:
+  status: pass
+  applied: [patch]
+  agent-calls: 1
+  findings: [{rule: patch-does-not-apply, where: docs/tech/auth.md, message: "but the doc has 10 lines; that hunk left out"}]
+  files: {"docs/tech/auth.md": {contains: "Access tokens last one hour."}}

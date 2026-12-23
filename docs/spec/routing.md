@@ -178,10 +178,11 @@ release judging.
   taken on trust: a merge is the engine's only when it merges the range's
   base, or a commit of its history, and its tree is exactly what
   workline's own merge of its two parents gives; another commit only when
-  it changes doc pages alone — Markdown, never a role's facet (in
+  it changes doc pages alone: Markdown, never a role's facet (in
   `roles/<name>/` only its README.md and `docs/`) nor under a tool's
-  folder, never a file steering agents (AGENTS.md, CLAUDE.md…); else it is
-  judged as a person's
+  folder, never a file steering agents (AGENTS.md, CLAUDE.md…). A
+  commit of the tester's or the developer's that is no such merge is never
+  the engine's own: it is code, whatever it changes. Else a commit is judged as a person's
   ([ADR-0042](../adr/0042-the-engine-merges-by-the-projects-policy.md)).
   The steps get the commits left as `--input own=<new head>..<head>`: the
   reviewer's judge of an intent finding is shown them, as part of the change.
@@ -873,8 +874,10 @@ webhook on GitLab ([#1414](https://github.com/JN0V/workline/issues/1414)).
   written or edited by anyone but the engine (one holding no
   `<!-- workline:` mark); an issue it waits on closed — the forge's
   relation or a "Blocked by" line ([depend](backlog-acts/depend.md)),
-  each closing told once. None, and fewer than `revisit` days since it
-  was seen or last read again: nothing run, no agent
+  each closing told once, a block the line makes after it included
+  (the record keeps the closings seen when the issue changes state). None, and
+  fewer than `revisit` days since it was seen or last read again:
+  nothing run, no agent
   (`state-blocked-quiet`).
 - **Then the product owner**, on that issue alone (`state-revisit`),
   told what is new and the state it came from (inputs `revisit`,

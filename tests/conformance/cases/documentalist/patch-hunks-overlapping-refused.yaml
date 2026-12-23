@@ -1,0 +1,13 @@
+case: documentalist/patch-hunks-overlapping-refused
+about: "A patch whose two hunks cover the same lines of a doc, the second changing again a line the first changed, is refused as one that does not apply, saying where; the run ends with a verdict: the engine crashed on it, with no verdict and the pull request red (#3265)."
+given:
+  repo: documented
+  setup: ["sed -i 's/3600/7200/' src/auth/token.go && git commit -qam 'feat(auth): keep users signed in for two hours'"]
+  env: {HUNKS: overlap}
+run: {role: documentalist, event: merge-request, ai: "cmd:sh $FIXTURES/agents/fix-auth-hunks-placed.sh"}
+expect:
+  status: pass
+  applied: []
+  agent-calls: 1
+  findings: [{rule: patch-does-not-apply, where: patch, message: "the hunk at line 9 starts above the end of the hunk before it"}]
+  files: {"docs/tech/auth.md": {contains: "Access tokens last one hour."}}

@@ -121,11 +121,16 @@ func Pre(runDir, repo string) int {
 		// test over the default branch, no agent.
 		return symptomPre(runDir, repo, s, parts)
 	}
-	if v := unset(s); v != nil { // no proof possible: the agent is not asked
-		return final(runDir, *v)
-	}
 	kind, num, _ := strings.Cut(os.Getenv("WORKLINE_TARGET"), ":")
 	id, _ := strconv.Atoi(num)
+	if v := unset(s); v != nil { // no proof possible: the agent is not asked
+		if kind == "issue" && id > 0 && os.Getenv("WORKLINE_EVENT") != "schedule" {
+			// Said on the issue, which the line then blocks (#3253).
+			return refuseIssue(runDir, id, *v, "the line blocks it with this reason; a person fixes that setting on the default branch, then puts "+
+				record.LabelNeedsTests+" back: the tester writes its tests at the run after that")
+		}
+		return final(runDir, *v)
+	}
 	if os.Getenv("WORKLINE_EVENT") == "schedule" { // the moment: the run picks its issue
 		var code int
 		if id, code = scheduled(runDir, repo); id == 0 {

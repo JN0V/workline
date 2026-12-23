@@ -12,7 +12,7 @@ sources:
   - defaults/ci/gitlab/workline.gitlab-ci.yml
   - internal/line/issue/devmark
   - internal/line/states/claimwait.go#blockedWaits
-checked: f684ac93
+checked: d76e34d6
 verified: agent:claude-code
 ---
 # The review loop
@@ -144,6 +144,11 @@ failed — is marked ready for review once its rounds make it green.
 - **Nothing new**: the reviewer ran no review since the last round,
   the gates reported nothing new on its head, no project check is red
   at a head not read, and no person spoke.
+- **A review of an older head**: its findings wait for the reviewer's
+  verdict on the new head. A clean merge of the base on top of the
+  reviewed head is no new head: as for
+  [the merge](../../../docs/engine/merge-policy.md#the-developers-code),
+  the review still stands, its findings asked.
 - **A project check still runs** at its head: the red ones wait for it.
 - **No agent**: the findings wait, no round counted.
 - **A blocked head says who acts**: the issue's state comment names

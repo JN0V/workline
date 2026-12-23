@@ -27,6 +27,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/count"
 	"github.com/JN0V/workline/internal/base/gitcmd"
+	"github.com/JN0V/workline/internal/base/gitrange"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/base/whys"
@@ -34,6 +35,7 @@ import (
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/devmark"
 	"github.com/JN0V/workline/internal/line/issue/record"
+	"github.com/JN0V/workline/internal/line/states"
 	"github.com/JN0V/workline/internal/line/states/routing"
 	"github.com/JN0V/workline/internal/runner/agent"
 	"github.com/JN0V/workline/internal/runner/contract"
@@ -265,7 +267,7 @@ func reviewPre(runDir, repo string, s Settings, id int) int {
 	}
 	// A project check red, its branch behind its base, no rule of the
 	// forge holding it there: brought up to date first, once a check,
-	// whatever else is asked; all of it is read again on the merge. Its
+	// whatever else is asked; the next round asks the rest. Its
 	// merge not proven, said, and all of it asked as any.
 	if base, due := checksBehind(f, r, repo, head, mr); due {
 		if code, stopped := stallPre(runDir, f, kept, repo, mr, r, head); stopped {
@@ -492,10 +494,10 @@ func readAsked(f forge.Forge, kept forge.Kept, repo string, a devmark.Act, mr fo
 	newReview := r.Runs > a.ReviewRuns || r.ReviewAt != "" && r.ReviewAt != a.ReviewAt
 	// A review read on another head than the branch's is stale: its
 	// findings are never sent again, its runs bring no round; the verdict
-	// on this head wakes the next one. The head before clean merges of the
-	// base is the branch's: the line judges them as that head.
-	if r.Runs > 0 && r.ReviewAt != "" && head != "" && !strings.HasPrefix(head, r.ReviewAt) && !strings.HasPrefix(r.ReviewAt, head) &&
-		!sameCommit(beforeMerges(repo, head, branchHead(f, repo, mr.Base)), r.ReviewAt) {
+	// on this head wakes the next one. The head is read as the merge reads
+	// it (reviewedHead): past a clean merge of the base, the review stands.
+	readAt := func(h string) bool { return strings.HasPrefix(h, r.ReviewAt) || strings.HasPrefix(r.ReviewAt, h) }
+	if r.Runs > 0 && r.ReviewAt != "" && head != "" && !readAt(head) && !readAt(reviewedHead(f, repo, mr, head)) {
 		newReview = false
 	}
 	if !newReview { // the review read already
@@ -598,6 +600,21 @@ func readAsked(f forge.Forge, kept forge.Kept, repo string, a devmark.Act, mr fo
 			Text: "its body changed since its code was written"})
 	}
 	return r, newReview || at != "" || checksAt != "" || len(rewrites) > 0 || len(keptNow) > 0 || len(reds) > 0, nil
+}
+
+// reviewedHead is the commit of head, mr's, a review must read, as the
+// merge reads it (states.ReviewedTip): past the clean merges of its base
+// into it, the head they merged into. Its base is read in repo as its
+// branch's head is (branchHead); the project's main when the forge names
+// none.
+func reviewedHead(f forge.Forge, repo string, mr forge.MergeRequest, head string) string {
+	base := ""
+	if mr.Base != "" {
+		base = branchHead(f, repo, mr.Base)
+	} else {
+		base, _ = gitcmd.Trimmed(repo, "rev-parse", "-q", "--verify", gitrange.MainRef(repo, gitrange.Fetched, gitrange.Local)+"^{commit}")
+	}
+	return states.ReviewedTip(repo, head, base)
 }
 
 // RoundDue says whether a review round is due on the developer's merge

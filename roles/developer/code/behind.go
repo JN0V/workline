@@ -70,25 +70,6 @@ func checksBehind(f forge.Forge, r round, repo, head string, mr forge.MergeReque
 	return tip, true
 }
 
-// beforeMerges is head past the clean merges of base into it, each
-// git's merge of its two parents, the second in base: the head they
-// merged into, which the line judges in their place (OwnMerge's).
-func beforeMerges(repo, head, base string) string {
-	for range 10 {
-		out, err := gitcmd.Trimmed(repo, "rev-list", "--parents", "-n", "1", head)
-		p := strings.Fields(out)
-		if err != nil || len(p) != 3 || base == "" || exec.Command("git", "-C", repo, "merge-base", "--is-ancestor", p[2], base).Run() != nil {
-			break
-		}
-		tree, files, err := worktree.MergeTree(repo, p[1], p[2])
-		if own, e := gitcmd.Trimmed(repo, "rev-parse", head+"^{tree}"); err != nil || e != nil || len(files) > 0 || own != tree {
-			break
-		}
-		head = p[1]
-	}
-	return head
-}
-
 // triedKey is a red check's key among those its record saw (Act.Seen)
 // once the base was merged in for it.
 func triedKey(check devmark.Asked) string { return "behind|" + check.Key }

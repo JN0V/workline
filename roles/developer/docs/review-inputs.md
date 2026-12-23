@@ -45,9 +45,6 @@ comment.
   rules that hold the lenses count no review run. A summary read at
   another head is a new verdict all the same, its head kept in the
   record (`review-at`).
-- **A summary read on another head** is left for the verdict on this
-  one, but for the head before clean merges of `main` into it: the line
-  judges those merges as that head, so its summary is this head's.
 - **The reviewer's findings, from its record**
   ([#705](https://github.com/JN0V/workline/issues/705)): read from the
   hidden `workline:findings` line of its comment (each finding's lens,

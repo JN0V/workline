@@ -1,6 +1,7 @@
 package documentalist
 
 import (
+	"errors"
 	"fmt"
 	"maps"
 	"os"
@@ -99,13 +100,17 @@ func diffHeader(lines []string, i int) bool {
 func atoi(s string) int { n, _ := strconv.Atoi(s); return n }
 
 // misquoted checks that each hunk's context and removed lines are exactly the
-// doc's lines at the numbers the hunk cites (Delfini's check on quotes). git
-// apply alone would look for them elsewhere in the file and apply anyway.
+// doc's lines at the numbers the hunk cites (Delfini's check on quotes), then
+// that each hunk starts below the end of the one before it. git apply alone
+// would look for them elsewhere in the file and apply anyway.
 func misquoted(old string, f fileDiff) string {
 	lines := strings.Split(strings.TrimSuffix(old, "\n"), "\n")
 	for _, h := range f.hunks {
 		n := h.oldStart
 		if h.oldCount == 0 {
+			if n > len(lines) {
+				return fmt.Sprintf("the hunk at line %d adds after that line, but the doc has %d lines", n, len(lines))
+			}
 			continue // a pure insertion quotes nothing
 		}
 		for _, l := range h.lines {
@@ -120,6 +125,17 @@ func misquoted(old string, f fileDiff) string {
 			}
 			n++
 		}
+	}
+	end := 0 // the line the hunk before ends on, a pure insertion after it
+	for _, h := range f.hunks {
+		after := h.oldStart - 1 // the line the hunk starts after
+		if h.oldCount == 0 {
+			after = h.oldStart
+		}
+		if after < end {
+			return fmt.Sprintf("the hunk at line %d starts above the end of the hunk before it, at line %d; give each place once, the hunks in the doc's order", h.oldStart, end)
+		}
+		end = after + h.oldCount
 	}
 	return ""
 }
@@ -258,7 +274,7 @@ func oldSide(h hunk) []string {
 
 // quotesAt says whether the doc's lines from start (from 1) are quoted.
 func quotesAt(lines []string, start int, quoted []string) bool {
-	if start < 1 || start+len(quoted)-1 > len(lines) {
+	if start < 1 || start > len(lines)-len(quoted)+1 { // a number past any int's sum too
 		return false
 	}
 	for i, q := range quoted {
@@ -389,7 +405,7 @@ func blanksLetGo(lines []string, h hunk) (hunk, bool) {
 }
 
 // applyHunks returns old with the hunks applied. The hunks were checked by
-// misquoted first, so they sit where they say.
+// misquoted first, so they sit where they say, in the doc's order.
 func applyHunks(old string, f fileDiff) string {
 	lines := strings.Split(strings.TrimSuffix(old, "\n"), "\n")
 	var out []string
@@ -989,6 +1005,9 @@ func writtenAnew(old string, f fileDiff) (part string, misquotes []string, err e
 	}
 	if len(keep) == 0 {
 		return "", misquotes, nil
+	}
+	if why := misquoted(old, fileDiff{path: f.path, hunks: keep}); why != "" {
+		return "", misquotes, errors.New(why) // hunks over each other: not applied
 	}
 	part, err = unifiedDiff(f.path, old, applyHunks(old, fileDiff{path: f.path, hunks: keep}), 3)
 	return part, misquotes, err

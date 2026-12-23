@@ -1,0 +1,13 @@
+case: documentalist/patch-hunk-past-the-end-refused
+about: "A patch with a hunk adding a line after a line the doc does not have, past its end, is refused, saying where, as a hunk quoting the doc wrong — git would put the line at the end; the run ends with a verdict: the engine crashed on it (#3265)."
+given:
+  repo: documented
+  setup: ["sed -i 's/3600/7200/' src/auth/token.go && git commit -qam 'feat(auth): keep users signed in for two hours'"]
+  env: {HUNKS: past}
+run: {role: documentalist, event: merge-request, ai: "cmd:sh $FIXTURES/agents/fix-auth-hunks-placed.sh"}
+expect:
+  status: pass
+  applied: []
+  agent-calls: 1
+  findings: [{rule: misquoted, where: docs/tech/auth.md, message: "the hunk at line 99 adds after that line, but the doc has 10 lines"}]
+  files: {"docs/tech/auth.md": {contains: "Access tokens last one hour."}}
