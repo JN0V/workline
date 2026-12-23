@@ -59,7 +59,8 @@ func behindDue(kept forge.Kept, a devmark.Act, repo, head string) (base string, 
 // again as it moves, until a person sends the issue back. A merge made
 // for anything else (the one its branch was born with, a conflict's, a
 // person's) tried nothing for them. Not due when a merge round failed at
-// head (Conflict), but sent back; nor, with no agent, on a merge proven
+// head (Conflict), but sent back with the base merging clean: a conflict
+// gets one round, a person settles it; nor, with no agent, on a merge proven
 // red here with none (RedMerge): its red is asked as any. A run with an
 // agent proves that merge again and has it fixed.
 func checksBehind(f forge.Forge, r round, repo, head string, mr forge.MergeRequest) (base string, due bool) {
@@ -73,6 +74,11 @@ func checksBehind(f forge.Forge, r round, repo, head string, mr forge.MergeReque
 	ai := os.Getenv("WORKLINE_AI")
 	if tip == "" || (ai == "" || ai == "none") && a.RedMerge == head+" "+tip || exec.Command("git", "-C", repo, "merge-base", "--is-ancestor", tip, head).Run() == nil {
 		return "", false
+	}
+	if a.Conflict == head {
+		if _, files, err := worktree.MergeTree(repo, head, tip); err != nil || len(files) > 0 {
+			return "", false
+		}
 	}
 	return tip, true
 }
