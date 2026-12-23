@@ -53,9 +53,10 @@ func behindDue(kept forge.Kept, a devmark.Act, repo, head string) (base string, 
 // it asks its red project checks, nothing else asked: the base may have
 // fixed them since the branch was cut, and no rule of the forge holds it
 // behind for `follow` to say it. Due when head lacks the base's tip as
-// this clone holds it (branchHead), merges it clean. Once a pull
-// request: a branch that merged the base in already, still red, has its
-// red asked, the base not merged in again as it moves. Not due when a round failed at head, nor on a merge proven
+// this clone holds it (branchHead); in conflict with it, conflictNow took
+// it before. Once a pull request: a branch that merged the base in
+// already, still red, has its red asked, the base not merged in again as
+// it moves. Not due when a round failed at head, nor on a merge proven
 // red here with no agent (RedMerge): its red is asked as any.
 func checksBehind(f forge.Forge, a devmark.Act, repo, head string, mr forge.MergeRequest, asked []devmark.Asked) (base string, due bool) {
 	if head == "" || mr.Base == "" || a.Conflict == head || len(asked) == 0 ||
@@ -74,9 +75,6 @@ func checksBehind(f forge.Forge, a devmark.Act, repo, head string, mr forge.Merg
 		if p := strings.Fields(m); len(p) > 1 && exec.Command("git", "-C", repo, "merge-base", "--is-ancestor", p[1], tip).Run() == nil {
 			return "", false // its branch merged the base in already
 		}
-	}
-	if _, files, err := worktree.MergeTree(repo, head, tip); err != nil || len(files) > 0 {
-		return "", false // in conflict: its red asked, as today
 	}
 	return tip, true
 }
