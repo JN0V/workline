@@ -874,7 +874,7 @@ webhook on GitLab ([#1414](https://github.com/JN0V/workline/issues/1414)).
   `<!-- workline:` mark); an issue it waits on closed — the forge's
   relation or a "Blocked by" line ([depend](backlog-acts/depend.md)),
   each closing told once, a block the line makes after it included
-  (the record keeps the closings seen through every state). None, and
+  (the record keeps the closings seen when the issue changes state). None, and
   fewer than `revisit` days since it was seen or last read again:
   nothing run, no agent
   (`state-blocked-quiet`).
