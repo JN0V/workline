@@ -1529,27 +1529,37 @@ how much was tried, and a new candidate costs about a day, not five.
 
 Decided by the maintainer on 2026-12-23, in
 [#3276](https://github.com/JN0V/workline/pull/3276),
-after the first silent stall seen on rc.6
+after a yes left unanswered on rc.6, ruled a silent stall
 ([#3273](https://github.com/JN0V/workline/issues/3273)). It completes
 [count answers, not days](#amendment-2026-12-23-count-answers-not-days),
 which does not say what becomes of the 15 chains.
 
-**Why.** The stall asks for an rc.7. Its fix touches one path; doing
-every merged chain again on it would delay 1.0 and test little that is
-new. The answers in a row are what tests the fix.
+**Why.** The stall asks for an rc.7. Doing every merged chain again on
+it would delay 1.0 and test little that is new. The answers in a row are
+what tests the fix.
 
-- **A narrow candidate** holds, over the one before it, only the fixes
-  of what made it: blocks that are not justified, or silent stalls, seen
-  on a real repository. Their tests and their docs come with them.
-- **The chains merged on the candidate before it stay counted**, among
-  the 15 as among the 10 on DomoticsCore and the 3 on others.
+- **A narrow candidate** changes nothing the line runs, over the one
+  before it, but the fixes of what made it: blocks that are not
+  justified, or silent stalls, seen on a real repository. A fix may
+  change a role's code. Tests, docs, decision records and the release's
+  own files do not count as changes.
+- **Who says it is narrow**: an agent that wrote none of it reads the
+  whole diff between the two tags. Its answer goes on the watch's issue
+  ([#3251](https://github.com/JN0V/workline/issues/3251)).
+- **The chains already counted stay counted** at a narrow candidate,
+  among the 15 as among the 10 on DomoticsCore and the 3 on others.
 - **The 30 answers and the age of the pin start again** at each
-  repository's pin of the new candidate: 24 hours or more, one night
-  included.
-- **Any other candidate** starts the 15 again too. The chains merged on
-  rc.5 stay not counted: rc.6 changed three roles.
+  repository's pin of it: 24 hours or more, one night included.
 - **What it costs**: some of the 15 will not have run on the commit that
-  becomes 1.0. The release notes say how many ran on each candidate.
+  becomes 1.0.
+
+### Superseded where they conflict with this amendment, their text left as written
+
+- The second 12-22 amendment: "the chains merged on rc.5 stay counted if
+  it moves no role's fingerprint", as the rule for a later candidate.
+  The fix of [#3273](https://github.com/JN0V/workline/issues/3273) moves
+  the product owner's fingerprint, and the chains merged on rc.6 stay
+  counted.
 
 ## Gate log
 
