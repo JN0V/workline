@@ -1,0 +1,15 @@
+case: reviewer/developer-prose-before-the-fork-is-not-code
+about: "The developer's commit changed CHANGELOG.md on main, before the branch forked; a person's branch then changes only that file, by a merge of their own topic branch. Only the change's own commits decide: a person's prose change asks nobody (#3256's review)."
+given:
+  repo: reviewed
+  setup:
+    - "git checkout -q main && printf '# Changelog\\n\\n- Average rounds down.\\n' > CHANGELOG.md && git add CHANGELOG.md && git commit -qm 'fix: say how the average rounds' -m 'Workline-Role: developer' && git checkout -q feature && git merge -q --ff-only main"
+    # The person's edit reaches the branch by a merge of their own topic branch.
+    - "git checkout -q -b typo && printf '# Changelog\\n\\n- Average rounds down, always.\\n' > CHANGELOG.md && git commit -qam 'docs: say it always rounds down' && git checkout -q feature && git merge -q --no-ff typo -m 'Merge branch typo'"
+  forge:
+    issues: []
+    merge-requests: [{id: 5, labels: [], comments: []}]
+run: {role: reviewer, event: merge-request, input: {range: main..HEAD}, target: {merge-request: 5}, ai: "fake:reader-blocks-nothing"}
+expect:
+  status: pass
+  agent-calls: 0

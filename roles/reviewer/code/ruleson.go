@@ -28,7 +28,7 @@ func RulesOn(repo, base, head string) ([]verdict.Finding, error) {
 	if err := json.Unmarshal(data, &s); err != nil {
 		return nil, fmt.Errorf("the reviewer's settings: %w", err)
 	}
-	files, err := codeFiles(repo, s, base, head)
+	files, err := codeFiles(repo, s, base, base, head)
 	if err != nil || len(files) == 0 {
 		return nil, err
 	}

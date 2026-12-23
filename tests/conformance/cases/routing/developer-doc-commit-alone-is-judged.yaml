@@ -9,4 +9,4 @@ given:
 run: {route: merge-request, input: {range: main..HEAD}, ai: none}
 expect:
   steps: [committer, reviewer]
-  stdout-lacks: ["workline's own"]
+  stdout-lacks: ["workline's own", "nobody asked"]

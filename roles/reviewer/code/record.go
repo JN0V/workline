@@ -285,7 +285,7 @@ func reread(repo string, s Settings, st state, c candidates, related []Finding, 
 	var files []File
 	if whole {
 		var err error
-		if files, err = codeFiles(repo, s, st.lensFrom(), st.Head); err != nil {
+		if files, err = codeFiles(repo, s, st.From, st.lensFrom(), st.Head); err != nil {
 			return nil, err
 		}
 	}
