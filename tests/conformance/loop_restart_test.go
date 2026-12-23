@@ -71,7 +71,11 @@ func restartCalls(t *testing.T, f string, alive bool) []string {
 		ids, list, obj = "99", `[{"databaseId":99}]`, `{"total_count":1,"workflow_runs":[{"id":99,"status":"in_progress"}]}`
 	}
 	writeExec(t, filepath.Join(bin, "gh"), fmt.Sprintf(`#!/bin/bash
-if [ "$1 $2" = "workflow run" ]; then echo "$*" >> %[1]q; exit 0; fi
+if [ "$1 $2" = "workflow run" ]; then
+  # The job has no checkout: the real gh finds the repository by -R alone.
+  [[ " $* " == *" -R o/r "* ]] || { echo 'fatal: not a git repository' >&2; exit 1; }
+  echo "$*" >> %[1]q; exit 0
+fi
 ids=%[2]q list=%[3]q obj=%[4]q
 if [ -s %[1]q ]; then ids=99 list='[{"databaseId":99}]' obj='{"total_count":1,"workflow_runs":[{"id":99,"status":"in_progress"}]}'; fi
 case "$*" in
