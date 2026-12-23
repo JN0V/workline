@@ -215,11 +215,19 @@ jobs:
                   if jq -R -e --arg k "$key" --argjson t $((now - hold)) \
                     'split("\t") | select(.[1] == $k and (.[0] | tonumber) > $t)' "$RUNNER_TEMP/dispatched" >/dev/null; then
                     echo "held $item"
-                  elif start "$item" </dev/null; then
+                  elif start "$item" </dev/null 2> "$RUNNER_TEMP/start.err"; then
                     printf '%s\t%s\n' "$now" "$key" >> "$RUNNER_TEMP/dispatched"
                     echo "dispatched $item" | tee -a "$RUNNER_TEMP/would.log"
                   else
+                    cat "$RUNNER_TEMP/start.err" >&2
                     echo "::warning title=workline loop::beat $beats: $key not dispatched"
+                    # Its workflow not in the repository (not copied): held
+                    # until this loop job ends, tried again by its successor
+                    # once; any other failure is tried at the next beat.
+                    if grep -q -e 'could not find any workflows named' -e 'HTTP 404' "$RUNNER_TEMP/start.err"; then
+                      printf '%s\t%s\n' "$end" "$key" >> "$RUNNER_TEMP/dispatched"
+                      echo "::warning title=workline loop::$key: its workflow is not in the repository; held until this loop ends"
+                    fi
                   fi
                 done < <(jq -c '.[]' "$RUNNER_TEMP/tick.json")
               fi

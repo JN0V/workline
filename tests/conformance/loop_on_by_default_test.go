@@ -118,3 +118,39 @@ func TestLoopStartsNoReconcileWithinItsShippedGap(t *testing.T) {
 		}
 	}
 }
+
+// A start the forge says is not there is held for the loop's run
+// Given the loop on, and tick listing the reconcile at every beat in a
+// repository with no workline-develop.yml,
+// When a beat's `gh workflow run` is answered that no such workflow
+// exists, then the next beat runs,
+// Then the first says it not dispatched, the next does not try again,
+// held: a new repository's loop does not fail a start at every beat.
+// Another failure (an HTTP 502) is still tried again at the next beat.
+func TestLoopHoldsAStartOfAWorkflowNotThere(t *testing.T) {
+	beat := loopStepNamed(t, readLoop(t, loopTemplate), loopTemplate, "The beat")
+	dir := t.TempDir()
+	bin, tmp := filepath.Join(dir, "bin"), filepath.Join(dir, "tmp")
+	for _, d := range []string{bin, tmp} {
+		if err := os.MkdirAll(d, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	calls := filepath.Join(dir, "gh-calls")
+	writeExec(t, filepath.Join(bin, "workline"), "#!/bin/bash\necho '[{\"job\":\"reconcile\",\"why\":\"every tick\",\"key\":\"workline develop reconcile\"}]'\n")
+	writeExec(t, filepath.Join(bin, "gh"), "#!/bin/bash\necho \"$*\" >> \""+calls+"\"\necho 'could not find any workflows named workline-develop.yml' >&2; exit 1\n")
+	out := runBeat(t, beat.Run, dir, bin, tmp, "DISPATCH=")
+	if !strings.Contains(out, "workline develop reconcile not dispatched") {
+		t.Errorf("a start of a workflow not there is not said:\n%s", out)
+	}
+	if err := os.Remove(calls); err != nil {
+		t.Fatal(err)
+	}
+	again := runBeatKeeping(t, beat.Run, dir, bin, tmp, "DISPATCH=")
+	if b, _ := os.ReadFile(calls); len(b) > 0 {
+		t.Errorf("the beat after tries the workflow not there again: %s\n%s", b, again)
+	}
+	if !strings.Contains(again, "held ") {
+		t.Errorf("the beat after does not say the start held:\n%s", again)
+	}
+}
