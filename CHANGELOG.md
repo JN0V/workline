@@ -1,5 +1,26 @@
 # Changelog
 
+## [1.0.0-rc.6](https://github.com/JN0V/workline/compare/v1.0.0-rc.5...v1.0.0-rc.6) (2026-12-23)
+
+
+### Features
+
+* **ci:** start the loop by default on a public repository ([#3269](https://github.com/JN0V/workline/issues/3269)) ([06e30ab](https://github.com/JN0V/workline/commit/06e30abcc52b0c514de7db5e290bcceb869511f9))
+
+
+### Bug Fixes
+
+* **developer:** keep a block across a clean merge of the base ([#3264](https://github.com/JN0V/workline/issues/3264)) ([924af49](https://github.com/JN0V/workline/commit/924af493b7e3cf86c31aa8589fb47062da441ebc))
+* **documentalist:** refuse a patch whose hunks overlap or go back ([#3268](https://github.com/JN0V/workline/issues/3268)) ([e4be4c5](https://github.com/JN0V/workline/commit/e4be4c56efd75a51f2561bcebeabe9a73e702f30))
+* **line:** keep the closed blockers seen when the line blocks again ([#3261](https://github.com/JN0V/workline/issues/3261)) ([d674d4a](https://github.com/JN0V/workline/commit/d674d4a1e7dff8392c6c8e86cb585ec19b98735a))
+* review a tester's or developer's Markdown-only change ([#3257](https://github.com/JN0V/workline/issues/3257)) ([15bca8b](https://github.com/JN0V/workline/commit/15bca8bd0210fda957809388504796db0ac361c4))
+* **tester:** say a missing test setting on the issue it refuses ([#3262](https://github.com/JN0V/workline/issues/3262)) ([e909c7d](https://github.com/JN0V/workline/commit/e909c7d73a9e856a1f7c99bbfc5a2b77614819a7))
+
+
+### Documentation
+
+* **adr:** record the watched candidate 1.0.0-rc.6 ([9a4be51](https://github.com/JN0V/workline/commit/9a4be518a292d4aa0cbe2c149afecd917ec25c58))
+
 ## [1.0.0-rc.5](https://github.com/JN0V/workline/compare/v1.0.0-rc.4...v1.0.0-rc.5) (2026-12-22)
 
 
