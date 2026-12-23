@@ -1476,13 +1476,18 @@ how much was tried, and a new candidate costs about a day, not five.
     the issue answered or the one its pull request builds, the first
     block included. It is read on the issue's timeline: liverate counts
     only an issue blocked again after a comment.
+  - A block is justified when its reason rightly names what only a person
+    can do or decide: it does not restart the 30, nor make another
+    candidate. Each is noted with its reason on the watch's issue
+    ([#3251](https://github.com/JN0V/workline/issues/3251)) and checked
+    by an independent agent.
   - A silent stall is an answer, or a piece of work the line has open,
     left with no act and no wait said at the end of the next nightly
-    run.
+    run. A ready issue waiting its turn is not one.
   - They are counted from each repository's own pin of the candidate, in
     time order across the three. The pin is 24 hours old or more, one
     night included.
-  - A block or a silent stall restarts the 30 at its fix.
+  - Any other block, or a silent stall, restarts the 30 at its fix.
 - **No date**: 12-28 and 01-04 go. 1.0 is put to the maintainer when
   its bars are met.
 - **1.0 signs the engine, and prints the roles**: the held-out scores of
@@ -1490,16 +1495,15 @@ how much was tried, and a new candidate costs about a day, not five.
   written in the release notes as measured. None of them holds 1.0. 8
   of 10 stays the goal after it.
 - **Frozen from the candidate's tag to 1.0**: the engine, the roles and
-  the shipped workflows. Only a block seen on a real repository, a
-  silent stall included, makes another candidate. Any other defect,
+  the shipped workflows. Only a block that is not justified,
+  or a silent stall, seen on a real repository makes another candidate. Any other defect,
   [#3255](https://github.com/JN0V/workline/issues/3255) included, is an
   issue for 1.0.1, told in the release notes when known. Improvements of
   the roles are prepared on branches, not merged.
 - **No new install before 1.0.** The candidate goes on the real
   repositories with an issue at work; the other installs keep rc.5 until
-  1.0.0. The GitLab project and workline
-  itself are pinned on the candidate, under the conditions already
-  written.
+  1.0.0. The GitLab project and workline itself are pinned on the
+  candidate, under the conditions already written.
 
 ### Superseded where they conflict with this amendment, their text left as written
 
