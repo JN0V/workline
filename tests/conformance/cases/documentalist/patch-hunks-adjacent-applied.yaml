@@ -1,0 +1,12 @@
+case: documentalist/patch-hunks-adjacent-applied
+about: "A patch whose second hunk starts on the line right after its first ends is applied as before: hunks that touch without overlapping, in the doc's order, are a right patch (#3265)."
+given:
+  repo: documented
+  setup: ["sed -i 's/3600/7200/' src/auth/token.go && git commit -qam 'feat(auth): keep users signed in for two hours'"]
+  env: {HUNKS: adjacent}
+run: {role: documentalist, event: merge-request, ai: "cmd:sh $FIXTURES/agents/fix-auth-hunks-placed.sh"}
+expect:
+  status: pass
+  applied: [patch]
+  agent-calls: 1
+  files: {"docs/tech/auth.md": {contains: "# Authentication\n\n## Token refresh\n\nAccess tokens last two hours.", lacks: "one hour"}}

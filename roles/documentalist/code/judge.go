@@ -1,6 +1,7 @@
 package documentalist
 
 import (
+	"errors"
 	"fmt"
 	"maps"
 	"os"
@@ -99,12 +100,22 @@ func diffHeader(lines []string, i int) bool {
 func atoi(s string) int { n, _ := strconv.Atoi(s); return n }
 
 // misquoted checks that each hunk's context and removed lines are exactly the
-// doc's lines at the numbers the hunk cites (Delfini's check on quotes). git
-// apply alone would look for them elsewhere in the file and apply anyway.
+// doc's lines at the numbers the hunk cites (Delfini's check on quotes), and
+// that each hunk starts below the end of the one before it. git apply alone
+// would look for them elsewhere in the file and apply anyway.
 func misquoted(old string, f fileDiff) string {
 	lines := strings.Split(strings.TrimSuffix(old, "\n"), "\n")
+	end := 0 // the line the hunk before ends on, a pure insertion after it
 	for _, h := range f.hunks {
 		n := h.oldStart
+		after := n - 1 // the line the hunk starts after
+		if h.oldCount == 0 {
+			after = n
+		}
+		if after < end {
+			return fmt.Sprintf("the hunk at line %d starts above the end of the hunk before it, at line %d; give each place once, the hunks in the doc's order", n, end)
+		}
+		end = after + h.oldCount
 		if h.oldCount == 0 {
 			continue // a pure insertion quotes nothing
 		}
@@ -389,7 +400,7 @@ func blanksLetGo(lines []string, h hunk) (hunk, bool) {
 }
 
 // applyHunks returns old with the hunks applied. The hunks were checked by
-// misquoted first, so they sit where they say.
+// misquoted first, so they sit where they say, in the doc's order.
 func applyHunks(old string, f fileDiff) string {
 	lines := strings.Split(strings.TrimSuffix(old, "\n"), "\n")
 	var out []string
@@ -989,6 +1000,9 @@ func writtenAnew(old string, f fileDiff) (part string, misquotes []string, err e
 	}
 	if len(keep) == 0 {
 		return "", misquotes, nil
+	}
+	if why := misquoted(old, fileDiff{path: f.path, hunks: keep}); why != "" {
+		return "", misquotes, errors.New(why) // hunks over each other: not applied
 	}
 	part, err = unifiedDiff(f.path, old, applyHunks(old, fileDiff{path: f.path, hunks: keep}), 3)
 	return part, misquotes, err
