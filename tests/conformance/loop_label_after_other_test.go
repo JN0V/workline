@@ -49,6 +49,7 @@ while [ $# -gt 0 ]; do
   shift
 done
 case "$ep" in
+  repos/o/r) body='{"private":false}' ;;
   */runs/*/jobs*)
     id=${ep#*/runs/}; id=${id%%/*}
     body=$(jq -c --argjson id "$id" '{jobs: ([.[] | select(.id == $id) | .jobs // []] | add // [])}' "$RUNS") ;;

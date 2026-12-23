@@ -21,12 +21,13 @@ const (
 	// onTemplate is a schedule of a job `workline tick` lists: this
 	// repository's loop dispatches it, so its own workflow has none and
 	// fails here if it comes back; the template keeps it, for a project
-	// whose loop is a dry run (docs/tick.md#the-github-loop).
+	// whose loop does not dispatch: a private repository by default, or a
+	// dry run (docs/tick.md#the-github-loop).
 	onTemplate = "time, the template only"
 	// onTemplateEvent is an event whose work `workline tick` covers: this
 	// repository's loop dispatches the reconciler, which starts it, so
 	// its own workflow has none (#1871); the template keeps it, for a
-	// project whose loop is a dry run.
+	// project whose loop does not dispatch.
 	onTemplateEvent = "event, the template only"
 	// onRestart is an event that only restarts a dead loop (#2446): a
 	// person's workline: label; the loop reads state and starts what is
