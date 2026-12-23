@@ -286,21 +286,27 @@ merge/local-behind-merged-red-fixed-by-the-agent.
   and its issue went to a person, to bring the branch up to date.
 - **The developer's round finds it itself**: a project check red,
   nothing else asked, its head behind `main` as its clone holds it and
-  merging clean: the round brings it up to date as above, before it
-  asks the red; the checks run again on the merge. No record of
-  `follow`'s, no new marker nor setting: the round reads its head,
-  `main` and git's merge.
-- **Once only**, as decision 12's red request: a head that is a merge
-  of `main` already (two parents, the second in `main`), still red, has
-  its red asked, `main` not merged in again as it moves. A merge
-  proven red with no agent at the same head and `main` (its record's
-  `red-merge`), or in conflict: the red asked as before.
+  merging clean (in conflict, the merge round takes it first): the
+  round brings it up to date as above, before it asks the red; the
+  checks run again on the merge. No record of `follow`'s, no new marker
+  nor setting: the round reads its head, `main` and git's merge.
+- **Once a pull request**: a branch that merged `main` in already (a
+  commit of two parents, the second in `main`), still red, has its red
+  asked, `main` not merged in again as it moves, even past a fix
+  pushed on that merge. A merge proven red with no agent at the same
+  head and `main` (its record's `red-merge`): the red asked as before.
+- **Its merge not proven** (its tests not run whole, a timeout):
+  nothing pushed, said in the run's findings, and the red asked as
+  before, its head kept in the record: the next run at that head
+  proves no merge again.
 - **Not chosen**: `follow` saying it behind on a red check. It reaches
   a red check only where the policy would merge it, and races the round
   the check's end wakes.
 
 Conformance: developer/red-check-behind-main-merged-in-first,
 developer/red-check-after-main-merged-in-asked,
+developer/red-check-after-main-merged-in-and-a-fix-asked,
+developer/red-check-behind-main-merge-unproven-asked,
 developer/red-check-is-a-round (a head that holds `main`: unchanged).
 
 ## Amendment (2026-12-18, [#2556]): a red merge is pushed, the next round fixes it

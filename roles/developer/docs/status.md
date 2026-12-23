@@ -316,10 +316,13 @@ hold:
   `routing/reconcile-lists-a-red-check-round`.
 - **A red check `main` fixed brings the branch up to date** ([#3255](https://github.com/JN0V/workline/issues/3255)):
   a project check red, the branch behind `main` and merging clean,
-  nothing else asked: the round merges `main` in first, once
+  nothing else asked: the round merges `main` in first, once a pull
+  request; its merge not proven, the red check asked as before
   ([behind main](conflict.md#when)). Cases
   `developer/red-check-behind-main-merged-in-first`,
-  `red-check-after-main-merged-in-asked`.
+  `red-check-after-main-merged-in-asked`,
+  `red-check-after-main-merged-in-and-a-fix-asked`,
+  `red-check-behind-main-merge-unproven-asked`.
 - **A fix outside the Scope asked the product owner** ([#921](https://github.com/JN0V/workline/issues/921)),
   until [#1228](https://github.com/JN0V/workline/issues/1228) made the Scope a hint: a round's fix beyond it is
   pushed and listed ([the review loop](review-held.md#a-fix-beyond-the-scope)).
