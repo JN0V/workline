@@ -5,7 +5,8 @@
 # overlap gives line 10 a second hunk over lines 9-10, which the first
 # already changed (#3265's run: lines 1-4, then 3-5); reversed gives the
 # hunk of line 10 before the one of the header; adjacent starts the hunk
-# of line 10 on the line right after the header's hunk ends.
+# of line 10 on the line right after the header's hunk ends; past adds a
+# line after line 99 of the 10-line doc.
 prompt=$(cat)
 old=$(printf '%s\n' "$prompt" | sed -n 's/^ *4 | checked: //p' | head -1)
 new=$(printf '%s\n' "$prompt" | sed -n 's/.*sets `checked: \([0-9a-f]*\)`.*/\1/p' | head -1)
@@ -53,6 +54,14 @@ adjacent)
      
     -Access tokens last one hour.
     +Access tokens last two hours.
+YAML
+	;;
+past)
+	header
+	line10
+	cat <<'YAML'
+    @@ -99,0 +100,1 @@
+    +Tokens are refreshed on each request.
 YAML
 	;;
 esac

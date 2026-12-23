@@ -43,8 +43,9 @@ Part of [the check](judge.md).
 - **Hunks over each other**: a hunk that starts above the end of the one
   before it, covering the same lines or out of order, is refused, saying
   where; never mended.
-- **Lines not at the numbers cited**: refused, since git apply alone would
-  find them elsewhere and apply anyway. A hunk a few lines off (3 at most)
+- **Lines not at the numbers cited**, or a line added after one the doc
+  does not have: refused, since git apply alone would find them elsewhere,
+  or put the line at the end, and apply anyway. A hunk a few lines off (3 at most)
   whose quoted lines the doc holds only there is placed there: agents
   miscount lines in long docs, not their content.
 - **Read as its lines read**, whatever counts its hunk headers announce,

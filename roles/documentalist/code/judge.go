@@ -117,6 +117,9 @@ func misquoted(old string, f fileDiff) string {
 		}
 		end = after + h.oldCount
 		if h.oldCount == 0 {
+			if n > len(lines) {
+				return fmt.Sprintf("the hunk at line %d adds after that line, but the doc has %d lines", n, len(lines))
+			}
 			continue // a pure insertion quotes nothing
 		}
 		for _, l := range h.lines {
