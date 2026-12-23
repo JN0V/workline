@@ -22,10 +22,14 @@ Part of [the hand-over](hand-over.md).
 
 The issue waits for its tests labelled `workline:needs-tests`, set by
 the product owner; an issue labelled ready by hand, with no Draft, is
-taken too. `workline test write --issue <n>` on an issue neither
-waiting for its tests nor ready, or whose Validation names no scenario,
-blocks before any agent is asked, said on the issue with what comes
-next: ready it, or name its scenarios ([refusals](refused.md)).
+taken too. `workline test write --issue <n>` blocks before any agent
+is asked, said on the issue with what comes next
+([refusals](refused.md)), when:
+
+- the issue is neither waiting for its tests nor ready: ready it;
+- its Validation is empty: write it;
+- a test setting is missing or wrong (no `test-command`, say): fix it
+  on the default branch, then put `workline:needs-tests` back.
 
 Routed on `issue` (`issue: [tester, developer]`), the issue line runs
 the tester on it at once, and moves a ready issue whose scenarios no
