@@ -1,6 +1,6 @@
 case: engine/tick-runs-unread-lists-no-timed-job
 about: >
-  The forge's runs listing fails: the tick lists no timed, gap or backlog job on a guess, and says why on stderr (#1665, Runs not read).
+  The forge's runs listing fails: the tick lists no timed, gap or backlog job on a guess, the reconcile and its shipped gap among them, and says why on stderr (#1665, Runs not read; #3260).
 given:
   repo: basic
   config:
@@ -18,6 +18,6 @@ given:
 run: {cli: [tick, --forge, "fake:../forge.json", --now, "2026-11-16T02:20:00Z", --json]}
 expect:
   exit: 0
-  stdout: ['{"job":"reconcile"']
-  stdout-lacks: ['"nightly"', '"merge"', '"docs"', '"sample"', '"backlog"']
+  stdout: ["[]"]
+  stdout-lacks: ['"reconcile"', '"nightly"', '"merge"', '"docs"', '"sample"', '"backlog"']
   stderr: ["not read: the runs going", "HTTP 502", "no timed job listed on a guess"]

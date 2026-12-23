@@ -1,0 +1,13 @@
+case: engine/tick-reconcile-every-tick-where-the-forge-lists-no-runs
+about: >
+  A forge that lists no runs (kept in the clone, as GitLab and a person's machine with no runs read): no gap can be kept, so the reconcile with no time set is listed every tick, as before its shipped gap; the timed jobs are not, on a guess (#3260).
+given:
+  repo: basic
+  config:
+    forge: local
+    routing: {events: {issue: [tester, developer]}}
+run: {cli: [tick, --forge, local, --now, "2026-11-16T02:20:00Z", --json]}
+expect:
+  exit: 0
+  stdout: ['[{"job":"reconcile","why":"every tick","key":"workline develop reconcile"}]']
+  stderr: ["no timed job listed on a guess"]

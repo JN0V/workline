@@ -99,7 +99,9 @@ func TestDue(t *testing.T) {
 			append(slices.Clone(done), run("workline develop reconcile", "workline-develop.yml", "completed", "2026-11-16T02:10:00Z")), "", nil, "reconcile: ran at"},
 		{"a time of its own on the reconcile, past", strings.Replace(po, "%s", ", timed: {reconcile: {at: \"0 2 * * *\"}}%s", 1), 10,
 			append(slices.Clone(done), run("workline develop reconcile", "workline-develop.yml", "completed", "2026-11-16T02:05:00Z")), "", nil, "reconcile: ran at"},
-		{"runs not read", po, 6, nil, "HTTP 502", []string{"reconcile"}, ""},
+		{"runs not read: no reconcile, its shipped gap unkept", po, 6, nil, "HTTP 502", nil, ""},
+		{"the reconcile every tick, set so", strings.Replace(po, "%s", ", timed: {reconcile: {}}%s", 1), 10,
+			append(slices.Clone(done), run("workline develop reconcile", "workline-develop.yml", "completed", "2026-11-16T02:15:00Z")), "", []string{"reconcile"}, ""},
 	} {
 		config := c.config
 		if c.name == "nightly due" || c.name == "nightly done" {

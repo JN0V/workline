@@ -5,6 +5,7 @@
 package tick
 
 import (
+	"errors"
 	"fmt"
 	"slices"
 	"strconv"
@@ -203,6 +204,9 @@ func Due(o Options) (r Result) {
 	var todo []timed
 	for _, tj := range routing.TimedJobs {
 		t := o.Config.Timing(tj.Name)
+		if _, set := o.Config.Timed[tj.Name]; tj.Name == "reconcile" && !set && errors.Is(runsErr, forge.ErrNoRuns) {
+			t = routing.Timed{} // no runs to keep the shipped gap by (GitLab, a forge in the clone): every tick
+		}
 		if t.Off {
 			continue
 		}
