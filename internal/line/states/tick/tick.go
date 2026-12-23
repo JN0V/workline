@@ -72,7 +72,8 @@ type job struct {
 var jobs = map[string]job{
 	"reconcile": {"workline develop reconcile", "workline-develop.yml", nil},
 	// The nightly and the template's full Sunday run (the product owner
-	// too) keep the backlog too (#1765); only a succeeded one counts.
+	// too) keep the backlog too (#1765); only a succeeded one counts, and
+	// one failed under the backlog's own key for a while (lastBacklog).
 	"backlog": {"workline gardening backlog", "workline-gardening.yml", []string{"workline gardening nightly", "workline gardening docs and backlog"}},
 	"nightly": {"workline gardening nightly", "workline-gardening.yml", nil},
 	"docs":    {"workline gardening docs", "workline-gardening.yml", []string{"workline gardening docs and backlog"}},
@@ -82,7 +83,7 @@ var jobs = map[string]job{
 }
 
 // backlogLookBack: how far back the last backlog run is looked for; past
-// it, none before, and one is due.
+// it, none before, and one is due (a failed run: lastBacklog).
 const backlogLookBack = 24 * time.Hour
 
 // heavy says whether a timed job is one of the heavy ones: every timed
@@ -201,6 +202,7 @@ func Due(o Options) (r Result) {
 		from time.Time // runs started from then on count
 	}
 	var todo []timed
+	_, reconcileSet := o.Config.Timed["reconcile"]
 	for _, tj := range routing.TimedJobs {
 		t := o.Config.Timing(tj.Name)
 		if t.Off {
@@ -221,7 +223,10 @@ func Due(o Options) (r Result) {
 		case tj.Name == "backlog":
 			from = o.Now.Add(-backlogLookBack)
 		}
-		if !from.IsZero() {
+		switch {
+		case tj.Name == "reconcile" && t.Gap > 0:
+			need(j.workflow, from.Add(-reconcileLongest)) // its gap runs from a run's end
+		case !from.IsZero():
 			need(j.workflow, from)
 		}
 		todo = append(todo, timed{tj.Name, t, from})
@@ -263,12 +268,22 @@ func Due(o Options) (r Result) {
 		default:
 			past, err := runsOf(j.workflow)
 			if err != nil {
+				if t.name == "reconcile" && !reconcileSet {
+					// Its runs not read, the shipped gap cannot be kept: every
+					// tick, as before it shipped, so a timer that runs the
+					// reconcile itself does not stop in silence.
+					r.add(o, Item{Job: "reconcile", Why: "every tick", Key: j.key})
+				}
 				continue // said once, by runsOf or above
 			}
 			if t.name == "nightly" { // only a succeeded run counts (#1765)
 				past = slices.DeleteFunc(slices.Clone(past), func(r forge.Run) bool { return !r.Success })
 			}
-			if run, ran := lastOf(past, j.names(), t.from); ran {
+			last := lastOf
+			if t.name == "reconcile" && t.Gap > 0 {
+				last = endedSince
+			}
+			if run, ran := last(past, j.names(), t.from); ran {
 				r.Said = append(r.Said, fmt.Sprintf("%s: ran at %s (%q), not due", t.name, run.Started, run.Name))
 				continue
 			}
@@ -367,6 +382,23 @@ func oneABeat(r *Result, goingAs func([]string) (forge.Run, bool), runsOf func(s
 	})
 }
 
+// reconcileLongest bounds a reconcile run: the template's job times out
+// at 120 minutes. Its gap runs from a run's end, so its runs are read
+// from that much before the gap.
+const reconcileLongest = 2 * time.Hour
+
+// endedSince is the newest of runs named one of names that ended at from
+// or after (its update; its start when none), and true; false when none.
+func endedSince(runs []forge.Run, names []string, from time.Time) (forge.Run, bool) {
+	for _, run := range runs {
+		t, err := time.Parse(time.RFC3339, ended(run))
+		if err == nil && !t.Before(from) && slices.Contains(names, run.Name) {
+			return run, true
+		}
+	}
+	return forge.Run{}, false
+}
+
 // lastOf is the newest of runs started under one of names at from or
 // after.
 func lastOf(runs []forge.Run, names []string, from time.Time) (forge.Run, bool) {
@@ -392,15 +424,10 @@ func backlog(o Options, r *Result, runsOf func(string) ([]forge.Run, error), j j
 		r.Unread = append(r.Unread, "backlog: the issues: "+forge.Said(err))
 		return "", false
 	}
-	last := "none"
-	if runsErr != nil {
-		last = "unread"
-	} else if past, err := runsOf(j.workflow); err != nil {
-		last = "unread"
-	} else if run, ok := lastOf(slices.DeleteFunc(slices.Clone(past), func(r forge.Run) bool { return !r.Success }), j.names(), from); ok {
-		last = run.Started + "/" + run.Updated
-		if run.Updated == "" {
-			last = run.Started + "/" + run.Started
+	last, failed := "unread", (*failedBacklog)(nil)
+	if runsErr == nil {
+		if past, err := runsOf(j.workflow); err == nil {
+			last, failed = lastBacklog(past, j, from, o.Now)
 		}
 	}
 	due, why, err := states.BacklogDue(o.Config, o.Repo, b, open, last)
@@ -409,6 +436,13 @@ func backlog(o Options, r *Result, runsOf func(string) ([]forge.Run, error), j j
 	}
 	if !due && why != "" {
 		r.Said = append(r.Said, "backlog: "+why)
+	}
+	if !due && failed != nil {
+		// Said when that run is what holds it back; what this reads was
+		// read just above, its errors said there.
+		if held, _, _ := states.BacklogDue(o.Config, o.Repo, b, open, failed.without); held {
+			r.Said = append(r.Said, failed.said)
+		}
 	}
 	return why, due
 }

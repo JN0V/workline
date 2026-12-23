@@ -16,8 +16,8 @@ import (
 )
 
 // Timed is one job's time: At, a cron in UTC; Gap, minutes; Off, not
-// timed. Neither At nor Gap: due on its own rule (reconcile: every tick;
-// backlog: Ready below its target).
+// timed. Neither At nor Gap: due on its own rule (reconcile: every tick,
+// when a project sets it so; backlog: Ready below its target).
 type Timed struct {
 	At  string `yaml:"at,omitempty"`
 	Gap int    `yaml:"gap,omitempty"`
@@ -49,7 +49,7 @@ var TimedJobs = []struct {
 	Name string
 	Timed
 }{
-	{"reconcile", Timed{}},              // every tick (ADR-0069 §2)
+	{"reconcile", Timed{Gap: 15}},       // the loop's beat starts none sooner (#3260)
 	{"backlog", Timed{}},                // Ready below its target (#1549)
 	{"nightly", Timed{Off: true}},       // no shipped time: a project sets one
 	{"docs", Timed{At: "7 18 * * 0"}},   // the gardening template's weekly docs

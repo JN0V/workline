@@ -1,6 +1,6 @@
 case: engine/tick-nothing-due-lists-the-reconcile
 about: >
-  Ready at its target, every timed job run since its time, merge's gap not passed: the tick lists the reconcile alone, every tick, and calls no agent (#1665, Nothing due).
+  Ready at its target, every timed job run since its time, merge's gap not passed: the tick lists the reconcile alone, no run of it within its shipped gap of 15 minutes, and calls no agent (#1665, Nothing due; #3260).
 given:
   repo: basic
   config:
@@ -24,5 +24,5 @@ given:
 run: {cli: [tick, --forge, "fake:../forge.json", --now, "2026-11-16T02:20:00Z", --json]}
 expect:
   exit: 0
-  stdout: ['[{"job":"reconcile","why":"every tick","key":"workline develop reconcile"}]']
+  stdout: ['[{"job":"reconcile","why":"no run in the last 15 min (gap 15)","key":"workline develop reconcile"}]']
   stdout-lacks: ['"backlog"', '"merge"', '"docs"', '"sample"']
