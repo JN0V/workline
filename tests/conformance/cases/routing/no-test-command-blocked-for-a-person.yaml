@@ -1,0 +1,28 @@
+case: routing/no-test-command-blocked-for-a-person
+about: >
+  The tester refused an issue for its missing test command (#3253), said
+  on the issue. The next reconcile does not leave it as acted, waiting
+  on no one: it moves it to Blocked, the tester's reason on the issue,
+  for a person.
+given:
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  config:
+    routing: {events: {issue: [product-owner, tester, developer]}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        labels: ["workline:needs-tests"]
+        body: "## Need\n\nWhen I total an order, I want to multiply a price by a count, so I need not add it up by hand.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n\n---\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n"
+run: {route: reconcile, open-merge-request: true, ai: "fake:tester-two-scenarios", then: again}
+expect:
+  agent-calls: 0
+  findings: [{rule: tests-refused, level: warn, where: "#3", message: "no test command"}]
+  no-findings: [{rule: state-acted, where: "#3"}]
+  forge:
+    issues:
+      - id: 3
+        labels: ["workline:blocked"]
+        comment-contains: ["**The tester** writes no tests for this issue yet.", "**workline's line** blocks this issue", "no test command", "a person may move it back by its label"]

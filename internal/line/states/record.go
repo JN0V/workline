@@ -68,8 +68,9 @@ type Record struct {
 	// state it was blocked from, when known; Why, the line's reason for a
 	// block it made; Since, when the line first saw it blocked; Talk, the
 	// hash of the comments the engine did not write, as last read; Closed,
-	// the issues it waits on seen closed; Revisited, when the product
-	// owner last read it again.
+	// the issues it waits on seen closed, kept through every state so a
+	// block made later tells none of them again (#2606); Revisited, when
+	// the product owner last read it again.
 	From      string `json:"from,omitempty"`
 	Why       string `json:"why,omitempty"`
 	Since     string `json:"since,omitempty"`
@@ -501,7 +502,7 @@ func afterWrite(r *Record, is forge.Issue) {
 // before — one, a count started again, for a state further on the line
 // (cfg) than any it reached (#1068).
 func due(cfg *routing.Config, s routing.State, is forge.Issue, labeled, spec string, rec Record, had bool) (Record, bool) {
-	now := Record{State: s.Name, Body: bodyHash(is.Body), Labeled: labeled, Hops: rec.Hops, Judged: rec.Judged, Spec: spec, Reached: rec.Reached, Spent: rec.Spent, Counted: rec.Counted, Sized: rec.Sized, Parts: rec.Parts, Heard: rec.Heard, HeardLast: rec.HeardLast, AnswerHeld: rec.AnswerHeld, Labels: inputLabels(is.Labels), Last: rec.Last}
+	now := Record{State: s.Name, Body: bodyHash(is.Body), Labeled: labeled, Hops: rec.Hops, Judged: rec.Judged, Spec: spec, Reached: rec.Reached, Spent: rec.Spent, Counted: rec.Counted, Sized: rec.Sized, Parts: rec.Parts, Heard: rec.Heard, HeardLast: rec.HeardLast, AnswerHeld: rec.AnswerHeld, Labels: inputLabels(is.Labels), Last: rec.Last, Closed: rec.Closed}
 	if had && rec.State == now.State && rec.Body == now.Body && rec.Labeled == now.Labeled && rec.Spec == now.Spec && sameLabels(rec, now) {
 		return rec, false
 	}
