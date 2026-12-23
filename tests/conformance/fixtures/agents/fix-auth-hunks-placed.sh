@@ -8,7 +8,7 @@
 # of line 10 on the line right after the header's hunk ends; past adds a
 # line after line 99 of the 10-line doc; swapped gives the hunk of line 10,
 # then the header's, its context running down to line 9 (#3265's parts
-# swapped: lines 3 to 5, then 1 to 4).
+# swapped: lines 3 to 5, then 1 to 4); huge cites a line number no int holds.
 prompt=$(cat)
 old=$(printf '%s\n' "$prompt" | sed -n 's/^ *4 | checked: //p' | head -1)
 new=$(printf '%s\n' "$prompt" | sed -n 's/.*sets `checked: \([0-9a-f]*\)`.*/\1/p' | head -1)
@@ -78,6 +78,16 @@ swapped)
      
      ## Token refresh
      
+YAML
+	;;
+huge)
+	header
+	cat <<'YAML'
+    @@ -99999999999999999999,3 +99999999999999999999,3 @@
+     ## Token refresh
+     
+    -Access tokens last one hour.
+    +Access tokens last two hours.
 YAML
 	;;
 esac

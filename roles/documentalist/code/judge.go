@@ -272,7 +272,7 @@ func oldSide(h hunk) []string {
 
 // quotesAt says whether the doc's lines from start (from 1) are quoted.
 func quotesAt(lines []string, start int, quoted []string) bool {
-	if start < 1 || start+len(quoted)-1 > len(lines) {
+	if start < 1 || start > len(lines)-len(quoted)+1 { // a number past any int's sum too
 		return false
 	}
 	for i, q := range quoted {
