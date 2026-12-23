@@ -1,6 +1,5 @@
 case: reviewer/developer-markdown-fix-alone-is-read
 about: "The developer's fix changes only CHANGELOG.md, a file the reviewer's ignore names (#3256). A tester's or developer's commit is code whatever it changes: the reader reads it and the summary names the head. Run again on that head, nobody is asked."
-red: "#3256"
 given:
   repo: reviewed
   setup:

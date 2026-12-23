@@ -78,7 +78,9 @@ settings:
   # agent (CMakeLists.txt, requirements.txt, AGENTS.md, a prompt), and
   # README_gen.go or LICENSE_check.sh are code. A change touching only
   # these asks nobody; beside code, the reader is given their names, not
-  # their diff.
+  # their diff. The tester's and the developer's commits (their
+  # Workline-Role) are code whatever they change: a file whose last change
+  # on the branch is theirs is read as code.
   ignore: ["docs/**", "**/README", "**/README.md", "**/README.rst",
     "**/README.txt", "**/LICENSE", "**/LICENSE.md", "**/LICENSE.rst",
     "**/LICENSE.txt", "**/COPYING", "**/COPYING.md", "**/COPYING.rst",

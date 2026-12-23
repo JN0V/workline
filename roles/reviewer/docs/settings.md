@@ -11,7 +11,7 @@ Part of [the reviewer](../README.md). Under `roles: {reviewer: {settings: …}}`
 | Key | Default | |
 |---|---|---|
 | `base` | `main` | where `workline review` starts without `--base` |
-| `ignore` | `docs/**`, and `README`, `LICENSE`, `COPYING`, `CHANGELOG` in any folder, bare or ending `.md`, `.rst`, `.txt` | prose for people only, by place or exact name, never by extension nor prefix (a `.txt` or `.md` file may be a build file or an agent's instruction; `README_gen.go` is code); a change touching only these asks nobody; beside code, the reader is given their names (50 at most, the rest counted), not their diff |
+| `ignore` | `docs/**`, and `README`, `LICENSE`, `COPYING`, `CHANGELOG` in any folder, bare or ending `.md`, `.rst`, `.txt` | prose for people only, by place or exact name, never by extension nor prefix (a `.txt` or `.md` file may be a build file or an agent's instruction; `README_gen.go` is code); a change touching only these asks nobody; beside code, the reader is given their names (50 at most, the rest counted), not their diff; a file whose last change on the branch is the tester's or the developer's commit is read as code |
 | `pipeline-paths` | none | what else the merge request's own pipeline runs, besides `.github/`, `.gitlab-ci.yml` and `.workline/`, as `[ci/, scripts/ci/]`: a change to it skips no commit on the record ([more](run-record.md#3-the-record)) |
 | `lenses-together` | `true` | the lenses of a run in one call; `false`: a call each |
 

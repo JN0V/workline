@@ -1,6 +1,5 @@
 case: reviewer/old-lens-block-read-against-a-markdown-fix
 about: "A merge request open before one reader replaced the lenses carries the intent lens's block on its issue; the developer's fix, the only new commit, changes only CHANGELOG.md (#3256). It is code: the reader reads the head, and the old block goes, its answer standing in its place. Unread, the block stood at every run."
-red: "#3256"
 given:
   repo: reviewed
   setup:

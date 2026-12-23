@@ -414,10 +414,10 @@ func prepare(runDir, repo string, s Settings) int {
 }
 
 // codeFiles is the code the commits from..head change: the files its
-// `ignore` does not leave, by their path at head. A file moved whole has
-// no line to read, and is left too (#358); on a release tool's merge
-// request, a file whose every line changed is a version the tool bumps,
-// on a line it marks (#384).
+// `ignore` does not leave (leaves), by their path at head. A file moved
+// whole has no line to read, and is left too (#358); on a release tool's
+// merge request, a file whose every line changed is a version the tool
+// bumps, on a line it marks (#384).
 func codeFiles(repo string, s Settings, from, head string) ([]File, error) {
 	all, err := changedFiles(repo, from, head)
 	if err != nil {
@@ -425,7 +425,11 @@ func codeFiles(repo string, s Settings, from, head string) ([]File, error) {
 	}
 	var files []File
 	for _, f := range all {
-		if f.Same || pathglob.Any(s.Ignore, f.Path) {
+		left, err := s.leaves(repo, head, f.Path)
+		if err != nil {
+			return nil, err
+		}
+		if f.Same || left {
 			continue
 		}
 		bump, err := releaseBump(repo, from, head, f)
@@ -437,6 +441,21 @@ func codeFiles(repo string, s Settings, from, head string) ([]File, error) {
 		}
 	}
 	return files, nil
+}
+
+// leaves says whether `ignore` leaves a file out: a path it names, unless
+// the last of the branch's own commits to change it at head (first
+// parents, merges aside) is the tester's or the developer's by its
+// Workline-Role: their commits are code whatever files they change.
+func (s Settings) leaves(repo, head, path string) (bool, error) {
+	if !pathglob.Any(s.Ignore, path) {
+		return false, nil
+	}
+	by, err := gitcmd.Output(repo, "log", "-1", "--first-parent", "--no-merges", "--format=%(trailers:key=Workline-Role,valueonly,separator=%x2c)", head, "--", ":(literal)"+path)
+	if err != nil {
+		return false, err
+	}
+	return !slices.ContainsFunc(strings.Split(by, ","), func(r string) bool { r = strings.TrimSpace(r); return r == "tester" || r == "developer" }), nil
 }
 
 // ownCommits reads workline's own last commits, which the line judges the

@@ -20,10 +20,12 @@ flowchart LR
 
 1. **The range.** `workline review`: `base..HEAD` (`base`, `--base`); on a
    merge request, the range CI gives. A change touching only prose for
-   people (`ignore`) asks nobody; beside code, those files are named to
-   the reader, their diff left out: 50 at most, the rest counted, a
-   deleted one said so, a list that cannot be read said (`ignored-unlisted`,
-   a warning); the code's diff always comes first.
+   people (`ignore`) asks nobody, unless the tester or the developer made
+   it: their commits are code whatever they change, so a file whose last
+   change on the branch is theirs is read as code. Beside code, those
+   files are named to the reader, their diff left out: 50 at most, the
+   rest counted, a deleted one said so, a list that cannot be read said
+   (`ignored-unlisted`, a warning); the code's diff always comes first.
    - **A file moved** is read as moved, as git finds a rename
      ([#358](https://github.com/JN0V/workline/issues/358)): only its
      changed lines are the change. Moved whole, it asks nobody; rewritten

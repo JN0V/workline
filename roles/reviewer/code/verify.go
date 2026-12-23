@@ -15,7 +15,6 @@ import (
 	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/jsonfile"
-	"github.com/JN0V/workline/internal/base/pathglob"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/runner/agent"
@@ -606,8 +605,8 @@ func wholeChange(repo string, s Settings, base, head string) (string, error) {
 const ignoredNamesMax = 50
 
 // ignoredFiles are the files base..head changes that the reviewer's
-// ignore leaves out of the reader's diff, by their path at head: named to
-// the reader, not shown.
+// ignore leaves out of the reader's diff (leaves), by their path at head:
+// named to the reader, not shown.
 func ignoredFiles(repo string, s Settings, base, head string) ([]File, error) {
 	all, err := changedFiles(repo, base, head)
 	if err != nil {
@@ -615,7 +614,11 @@ func ignoredFiles(repo string, s Settings, base, head string) ([]File, error) {
 	}
 	var out []File
 	for _, f := range all {
-		if !f.Same && pathglob.Any(s.Ignore, f.Path) {
+		left, err := s.leaves(repo, head, f.Path)
+		if err != nil {
+			return nil, err
+		}
+		if !f.Same && left {
 			out = append(out, f)
 		}
 	}
