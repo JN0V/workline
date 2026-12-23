@@ -35,6 +35,7 @@ import (
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/devmark"
 	"github.com/JN0V/workline/internal/line/issue/record"
+	"github.com/JN0V/workline/internal/line/states"
 	"github.com/JN0V/workline/internal/line/states/routing"
 	"github.com/JN0V/workline/internal/runner/agent"
 	"github.com/JN0V/workline/internal/runner/contract"
@@ -586,21 +587,18 @@ func readAsked(f forge.Forge, kept forge.Kept, repo string, a devmark.Act, mr fo
 }
 
 // reviewedHead is the commit of head, mr's, a review must read, as the
-// merge reads it (contract.ReviewedTip): past the clean merges of its
-// base into it, the head they merged into. Its base is read in repo as
-// its branch's head is (branchHead); the project's main when the forge
-// names none.
+// merge reads it (states.ReviewedTip): past the clean merges of its base
+// into it, the head they merged into. Its base is read in repo as its
+// branch's head is (branchHead); the project's main when the forge names
+// none.
 func reviewedHead(f forge.Forge, repo string, mr forge.MergeRequest, head string) string {
-	if contract.ReviewedTip == nil {
-		return head
-	}
 	base := ""
 	if mr.Base != "" {
 		base = branchHead(f, repo, mr.Base)
 	} else {
 		base, _ = gitcmd.Trimmed(repo, "rev-parse", "-q", "--verify", gitrange.MainRef(repo, gitrange.Fetched, gitrange.Local)+"^{commit}")
 	}
-	return contract.ReviewedTip(repo, head, base)
+	return states.ReviewedTip(repo, head, base)
 }
 
 // RoundDue says whether a review round is due on the developer's merge

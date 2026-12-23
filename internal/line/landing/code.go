@@ -292,8 +292,9 @@ func unreviewed(repo string, w weighed, d devmark.Review) string {
 // clean merges of the base into it (OwnMerge, docs/adr/0067-a-role-request-behind-main-merges-main-in.md),
 // the head they merged into. Such a merge adds no line to read — its
 // tree is git's merge of its parents —, as the line judges it (#1370).
-// The merge and the developer's round read a review's head here, so
-// that a block stands for them on the same commit (#3258).
+// The merge and the developer's round (states.ReviewedTip) read a
+// review's head here, so that a block stands for both on the same
+// commit (#3258).
 func ReviewedTip(repo, tip, baseTip string) string {
 	for range 10 {
 		if !OwnMerge(repo, tip, baseTip) {

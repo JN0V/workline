@@ -17,6 +17,7 @@ import (
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
 	"github.com/JN0V/workline/internal/line/issue/devmark"
+	"github.com/JN0V/workline/internal/line/landing"
 	"github.com/JN0V/workline/internal/line/states/routing"
 	"github.com/JN0V/workline/internal/runner"
 	"github.com/JN0V/workline/internal/runner/contract"
@@ -43,6 +44,12 @@ func roundOn(b forge.Backlog, t *tally, s routing.State, id int) (*forge.MergeRe
 	}
 	return nil, nil
 }
+
+// ReviewedTip is the commit of tip, the developer's pull request's head,
+// a review must read: the merge's reading (landing.ReviewedTip), given
+// to the developer's round, which reads the line's states, so that both
+// count a block on the same commit (#3258).
+func ReviewedTip(repo, tip, baseTip string) string { return landing.ReviewedTip(repo, tip, baseTip) }
 
 // roundDue says whether a review round is due on mr, the developer's:
 // what it could not read added to res, a warning, and not due.

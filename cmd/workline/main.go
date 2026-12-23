@@ -33,7 +33,6 @@ import (
 	"github.com/JN0V/workline/internal/base/doclink"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
-	"github.com/JN0V/workline/internal/line/landing"
 	"github.com/JN0V/workline/internal/line/states"
 	"github.com/JN0V/workline/internal/runner"
 	"github.com/JN0V/workline/internal/runner/contract"
@@ -57,8 +56,6 @@ func main() {
 	// The reconciler shows the gates on a forge kept in this clone as a
 	// CI job does: their summary comment wakes the developer's round.
 	states.ShowGates = gatesShown
-	// A review round reads the head a review stands for as the merge does.
-	contract.ReviewedTip = landing.ReviewedTip
 	// The auditor's panel asks the engine's judge.
 	contract.AskJudge = judge.Ask
 	// Every link printed reads the docs of this release.
