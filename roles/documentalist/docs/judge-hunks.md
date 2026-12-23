@@ -11,6 +11,7 @@ sources:
   - roles/documentalist/code/judge.go#writtenAnew
   - roles/documentalist/code/judge.go#placedPatch
   - roles/documentalist/code/judge.go#gitApplied
+  - internal/base/intent/intent.go#mergeOverlapping
   - internal/runner/agent/prompt.go#Prompt
   - internal/runner/attempt.go#leaveOut
 checked: d76e34d60
@@ -40,14 +41,16 @@ Part of [the check](judge.md).
   be mended: those are left out. With none quoting right, the agent is
   asked again — a misquote is a slip it mended at the second answer, 3 of
   4 times on a C++ project.
-- **Hunks over each other**: a hunk that starts above the end of the one
-  before it, covering the same lines or out of order, is refused, saying
-  where; never mended.
 - **Lines not at the numbers cited**, or a line added after one the doc
   does not have: refused, since git apply alone would find them elsewhere,
-  or put the line at the end, and apply anyway. A hunk a few lines off (3 at most)
-  whose quoted lines the doc holds only there is placed there: agents
-  miscount lines in long docs, not their content.
+  or put the line at the end, and apply anyway. A hunk a few lines off
+  (3 at most) whose quoted lines the doc holds only there is placed there:
+  agents miscount lines in long docs, not their content.
+- **Hunks over each other**: two hunks quoting the same context lines are
+  one change written twice over, read as one. A hunk numbered onto the one
+  before it is placed first, as above. One still starting above the end
+  of the hunk before it, changing the same lines twice or out of order, is
+  refused, saying where.
 - **Read as its lines read**, whatever counts its hunk headers announce,
   and compared with git's reading. The engine applies with `git apply
   --recount --unidiff-zero`, and checks with it, so what was judged is
