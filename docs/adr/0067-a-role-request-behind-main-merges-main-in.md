@@ -276,6 +276,33 @@ merge/queue-head-failed-behind-round-next-updated,
 merge/local-behind-same-file-merged-by-the-developer,
 merge/local-behind-merged-red-fixed-by-the-agent.
 
+## Amendment (2026-12-23, [#3255]): a red project check behind main merges main in first
+
+- **Why**: a developer's request, its verdict passed, a project check
+  red, behind `main` and merging clean, on a base with no "up to date"
+  rule, was neither red for the line nor held by the forge: nothing
+  said it behind. Its round asked its agent the red check, which `main`
+  had fixed since the branch was cut; the agent had nothing to change,
+  and its issue went to a person, to bring the branch up to date.
+- **The developer's round finds it itself**: a project check red,
+  nothing else asked, its head behind `main` as its clone holds it and
+  merging clean: the round brings it up to date as above, before it
+  asks the red; the checks run again on the merge. No record of
+  `follow`'s, no new marker nor setting: the round reads its head,
+  `main` and git's merge.
+- **Once only**, as decision 12's red request: a head that is a merge
+  of `main` already (two parents, the second in `main`), still red, has
+  its red asked, `main` not merged in again as it moves. A merge
+  proven red with no agent at the same head and `main` (its record's
+  `red-merge`), or in conflict: the red asked as before.
+- **Not chosen**: `follow` saying it behind on a red check. It reaches
+  a red check only where the policy would merge it, and races the round
+  the check's end wakes.
+
+Conformance: developer/red-check-behind-main-merged-in-first,
+developer/red-check-after-main-merged-in-asked,
+developer/red-check-is-a-round (a head that holds `main`: unchanged).
+
 ## Amendment (2026-12-18, [#2556]): a red merge is pushed, the next round fixes it
 
 The maintainer's decision of 2026-12-03, on [#2556].
@@ -333,3 +360,4 @@ merge/local-behind-red-edit-elsewhere-refused.
 [#1676]: https://github.com/JN0V/workline/issues/1676
 [#2556]: https://github.com/JN0V/workline/issues/2556
 [#2697]: https://github.com/JN0V/workline/issues/2697
+[#3255]: https://github.com/JN0V/workline/issues/3255
