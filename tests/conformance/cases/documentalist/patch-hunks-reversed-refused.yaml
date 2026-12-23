@@ -1,0 +1,13 @@
+case: documentalist/patch-hunks-reversed-refused
+about: "A patch whose second hunk sits above its first in the doc is refused, saying where, as a hunk quoting the doc wrong; the run ends with a verdict: the engine crashed on it (#3265)."
+given:
+  repo: documented
+  setup: ["sed -i 's/3600/7200/' src/auth/token.go && git commit -qam 'feat(auth): keep users signed in for two hours'"]
+  env: {HUNKS: reversed}
+run: {role: documentalist, event: merge-request, ai: "cmd:sh $FIXTURES/agents/fix-auth-hunks-placed.sh"}
+expect:
+  status: pass
+  applied: []
+  agent-calls: 1
+  findings: [{rule: misquoted, where: docs/tech/auth.md, message: "the hunk at line 3 starts above the end of the hunk before it"}]
+  files: {"docs/tech/auth.md": {contains: "Access tokens last one hour."}}
