@@ -40,7 +40,7 @@ flowchart LR
 
 | Job | Due when | Its run's name |
 |---|---|---|
-| `reconcile` | its `gap` passed since its last run; `15` shipped; every tick where the runs are not listed, or set `{}` | `workline develop reconcile` |
+| `reconcile` | its `gap` passed since its last run ended; `15` shipped; with none set, every tick where its runs are not read, as no gap can be kept; or set `{}` | `workline develop reconcile` |
 | `backlog` | Ready below its target, counted as its gate counts it ([#2708](https://github.com/JN0V/workline/issues/2708)), and moved since the last backlog run ([#1549](https://github.com/JN0V/workline/issues/1549)); or an Urgent issue (`workline:priority/1`, or the name the product owner's `priority` setting reads) with no state or in `to-refine`, labelled since the last backlog run started, or with no state and any person's comment since, whether it waits on someone or not ([#2707](https://github.com/JN0V/workline/issues/2707)), named in the reason; one whose labels are unread is said so ([#2322](https://github.com/JN0V/workline/issues/2322)) | `workline gardening backlog` |
 | `nightly` | its `at` passed, no run since; not timed unless set | `workline gardening nightly` |
 | `docs` | its `at` passed, no run since; `7 18 * * 0` shipped | `workline gardening docs` |
@@ -50,9 +50,11 @@ flowchart LR
 
 - **A run's name is its key**: a run going under it keeps the job off
   the list; a run started under it since the job's time makes it done,
-  whoever started it, green or not, but for the nightly and the
-  backlog, where only a succeeded run counts. A run under another name
-  is not seen.
+  whoever started it, green or not, but for the nightly and the runs
+  that count as a backlog run under another name (a nightly, the full
+  Sunday run), where only a succeeded run counts. A failed `workline
+  gardening backlog` run counts: a failing one is not started again
+  until Ready moves. A run under another name is not seen.
 - **Runs from before those names**, `workline gardening` and
   `workline develop heartbeat`, are not seen; `workline doctor` says a
   workflow that still names a heartbeat run, or a gardening one that
@@ -142,7 +144,7 @@ workline tick --now 2026-11-16T02:20:00Z --json   # a fixed clock, for tests
 - **Runs are read on GitHub** (and the tests' fake forge). Elsewhere
   (GitLab, a forge kept in the clone, a command's, none) the runs are
   said not read: only a reconcile with no time set is listed, every
-  tick.
+  tick; on GitHub too, when the reconcile's runs cannot be read.
 
 ## The GitHub loop
 
@@ -183,7 +185,9 @@ beat on GitHub, whose own schedule runs late or not at all
     input `held`, and the successor's beats hold them
     ([#1798](https://github.com/JN0V/workline/issues/1798)).
   - **A failed dispatch** is said, tried again at the next beat listing
-    it; **a job the loop does not know** is said, not started.
+    it; one GitHub refuses as its workflow is not in the repository is
+    held until the loop's run ends; **a job the loop does not know** is
+    said, not started.
 - **One at a time, alive**: one loop run survives, its successor
   dispatched before GitHub's 6 h ([restarts](#restarts)).
 - **Its release**: v0.79.0 at least; an older one has no `tick`, and the
@@ -196,7 +200,8 @@ beat on GitHub, whose own schedule runs late or not at all
   no successor; the next pull request's check or `workline:` label
   restarts it, its hourly schedule as a last resort ([restarts](#restarts)).
 - **Its cost on a private repository**: about 1,440 runner minutes a
-  day, so there, the variable unset, its `alive` job starts no loop.
+  day, so there, the variable unset, no loop job runs, and no pull
+  request check restarts it.
   Public repositories are not billed.
 - **workline's own workflows**: which the loop starts in place of their
   triggers ([own workflows](../CONTRIBUTING.md#worklines-own-workflows)).

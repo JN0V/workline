@@ -347,14 +347,28 @@ variables → Actions → Variables) decides:
 
 | `WORKLINE_LOOP_DISPATCH` | Public repository | Private repository |
 |---|---|---|
-| unset | starts what is due | no loop: GitHub's schedules run the line |
+| unset | starts what is due | no loop, no runner: GitHub's schedules run the line |
 | `true` | starts what is due | starts what is due, its runner billed |
 | `false` | a dry run: logs what it would start | a dry run, its runner billed |
 
-- **A new repository**: a job whose workflow you did not copy is not
-  started; its runs not found, the beat says so in its log and goes on.
-- **The reconcile**: 15 minutes apart by default; another `gap` in
-  `.workline/config.yaml`:
+- **Its first beats, on a public repository**: each job as it falls
+  due, the weekly ones one a beat. The reconcile (no agent; the issue steps it starts may
+  call one); the backlog when Ready is below its target (the product
+  owner, which calls the agent and spends tokens); the weekly docs once
+  Sunday 18:07 UTC has passed (the documentalist, tokens too); the
+  Monday sample (tokens only with a judge, `WORKLINE_JUDGE`). With no
+  agent's token set, they run with no agent. To see the list first, set
+  the variable to `false` before copying the loop, and read its notices.
+- **A workflow you did not copy**: its timed jobs are not started, the
+  beat saying in its log that their runs were not found. The reconcile,
+  its runs not read, is tried; the start refused, it is held until the
+  loop's run ends, about six hours.
+- **A backlog run that failed** is not started again until Ready moves.
+  Fix the cause, then run it by hand: Actions → workline gardening → Run
+  workflow, job `backlog`.
+- **The reconcile**: 15 minutes after the last one ended, by default;
+  every beat where its runs cannot be read, no gap being kept there.
+  Another `gap` in `.workline/config.yaml`:
 
   ```yaml
   routing:
@@ -400,7 +414,9 @@ variables → Actions → Variables) decides:
 ### What it costs
 
 - **Runner minutes**: one job all day, about 1,440 minutes a day on a
-  private repository, hence off there unless turned on. Public
+  private repository, hence off there unless turned on. Off, no loop
+  job and no restart job runs; at most the hourly schedule's short
+  check, where its event does not name the repository. Public
   repositories are not billed.
 - **The job token's quota**: a beat on a busy repository costs about 10
   calls, 200 an hour at 180 s; a quiet one 0 to 2, the others answered
@@ -429,7 +445,7 @@ variables → Actions → Variables) decides:
   - On a public repository, its next run starts what is due. To keep
     the dry run, set the variable to `false` before.
   - On a private repository, unset now starts no loop: set `true` to
-    keep it dispatching, `false` to keep its dry run.
+    have it dispatch, `false` to keep its dry run.
   - With no `routing.timed.reconcile`, the reconcile is now due 15
     minutes after the last, not at every beat.
 - **Until the loop dispatches**, work that no event starts waits for
