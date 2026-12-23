@@ -72,7 +72,8 @@ type job struct {
 var jobs = map[string]job{
 	"reconcile": {"workline develop reconcile", "workline-develop.yml", nil},
 	// The nightly and the template's full Sunday run (the product owner
-	// too) keep the backlog too (#1765); only a succeeded one counts.
+	// too) keep the backlog too (#1765); only a succeeded one counts, and
+	// one failed under the backlog's own key for a while (lastBacklog).
 	"backlog": {"workline gardening backlog", "workline-gardening.yml", []string{"workline gardening nightly", "workline gardening docs and backlog"}},
 	"nightly": {"workline gardening nightly", "workline-gardening.yml", nil},
 	"docs":    {"workline gardening docs", "workline-gardening.yml", []string{"workline gardening docs and backlog"}},
@@ -82,7 +83,7 @@ var jobs = map[string]job{
 }
 
 // backlogLookBack: how far back the last backlog run is looked for; past
-// it, none before, and one is due.
+// it, none before, and one is due (a failed run: lastBacklog).
 const backlogLookBack = 24 * time.Hour
 
 // heavy says whether a timed job is one of the heavy ones: every timed
@@ -390,11 +391,7 @@ const reconcileLongest = 2 * time.Hour
 // or after (its update; its start when none), and true; false when none.
 func endedSince(runs []forge.Run, names []string, from time.Time) (forge.Run, bool) {
 	for _, run := range runs {
-		end := run.Updated
-		if end == "" {
-			end = run.Started
-		}
-		t, err := time.Parse(time.RFC3339, end)
+		t, err := time.Parse(time.RFC3339, ended(run))
 		if err == nil && !t.Before(from) && slices.Contains(names, run.Name) {
 			return run, true
 		}
@@ -427,15 +424,10 @@ func backlog(o Options, r *Result, runsOf func(string) ([]forge.Run, error), j j
 		r.Unread = append(r.Unread, "backlog: the issues: "+forge.Said(err))
 		return "", false
 	}
-	last := "none"
-	if runsErr != nil {
-		last = "unread"
-	} else if past, err := runsOf(j.workflow); err != nil {
-		last = "unread"
-	} else if run, ok := lastOf(slices.DeleteFunc(slices.Clone(past), func(r forge.Run) bool { return !r.Success && r.Name != j.key }), j.names(), from); ok {
-		last = run.Started + "/" + run.Updated
-		if run.Updated == "" {
-			last = run.Started + "/" + run.Started
+	last, failed := "unread", (*failedBacklog)(nil)
+	if runsErr == nil {
+		if past, err := runsOf(j.workflow); err == nil {
+			last, failed = lastBacklog(past, j, from, o.Now)
 		}
 	}
 	due, why, err := states.BacklogDue(o.Config, o.Repo, b, open, last)
@@ -444,6 +436,13 @@ func backlog(o Options, r *Result, runsOf func(string) ([]forge.Run, error), j j
 	}
 	if !due && why != "" {
 		r.Said = append(r.Said, "backlog: "+why)
+	}
+	if !due && failed != nil {
+		// Said when that run is what holds it back; what this reads was
+		// read just above, its errors said there.
+		if held, _, _ := states.BacklogDue(o.Config, o.Repo, b, open, failed.without); held {
+			r.Said = append(r.Said, failed.said)
+		}
 	}
 	return why, due
 }
