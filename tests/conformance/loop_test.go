@@ -23,6 +23,25 @@ import (
 
 var loopFiles = []string{"../../defaults/ci/github/workline-loop.yml", "../../.github/workflows/workline-loop.yml"}
 
+// dryRuns are the values of WORKLINE_LOOP_DISPATCH that keep f a dry
+// run, and dispatching those that dispatch. Unset, the template a
+// project installs dispatches: its alive job starts no loop where unset
+// means off, on a private repository (#3260). workline's own copy, whose
+// line is off until 1.0, stays a dry run unset.
+func dryRuns(f string) []string {
+	if f == loopTemplate {
+		return []string{"false"}
+	}
+	return []string{"", "false"}
+}
+
+func dispatching(f string) []string {
+	if f == loopTemplate {
+		return []string{"true", ""}
+	}
+	return []string{"true"}
+}
+
 type loopStep struct {
 	Name string            `yaml:"name"`
 	ID   string            `yaml:"id"`
@@ -166,14 +185,15 @@ func loggedItems(t *testing.T, out, prefix string) []map[string]any {
 
 // A dry run dispatches nothing, and logs exactly what tick lists
 // Given a fixed state on a fake forge and a fixed clock,
-// When the loop's beat runs once, dispatching unset or false,
+// When the loop's beat runs once, dispatching false (or unset, in
+// workline's own copy),
 // Then it logs one `would dispatch` line per job `workline tick --json`
 // prints, the same jobs in the same order, and calls no dispatch.
 func TestLoopDryRunLogsExactlyWhatTickLists(t *testing.T) {
 	for _, f := range loopFiles {
 		beat := loopStepNamed(t, readLoop(t, f), f, "The beat")
 		for _, st := range loopStates() {
-			for _, dispatch := range []string{"", "false"} {
+			for _, dispatch := range dryRuns(f) {
 				repo, bin, tmp, calls, want := loopFixture(t, st)
 				out := runBeat(t, beat.Run, repo, bin, tmp, "DISPATCH="+dispatch)
 				got := loggedItems(t, out, "would dispatch ")
@@ -233,7 +253,8 @@ func ghCall(job string) string {
 
 // The loop dispatches exactly what tick lists, once
 // Given a fixed state on a fake forge, a fixed clock, and
-// WORKLINE_LOOP_DISPATCH=true,
+// WORKLINE_LOOP_DISPATCH=true, or unset in the template (#3260, Public
+// repository, nothing set),
 // When the loop's beat runs once, then once more at once,
 // Then the first beat sends one `gh workflow run` per job tick lists, the
 // same jobs in the same order, none for a job whose run is going, and
@@ -246,43 +267,51 @@ func TestLoopDispatchesExactlyWhatTickLists(t *testing.T) {
 			t.Fatalf("%s: the beat sets no HOLD_SECONDS", f)
 		}
 		for _, st := range loopStates() {
-			repo, bin, tmp, calls, want := loopFixture(t, st)
-			out := runBeat(t, beat.Run, repo, bin, tmp, "DISPATCH=true", "HOLD_SECONDS=120")
-			var wantCalls []string
-			for _, it := range want {
-				wantCalls = append(wantCalls, ghCall(it["job"].(string)))
-			}
-			b, _ := os.ReadFile(calls)
-			var gotCalls []string
-			if c := strings.TrimSpace(string(b)); c != "" {
-				gotCalls = strings.Split(c, "\n")
-			}
-			if !slices.Equal(gotCalls, wantCalls) {
-				t.Errorf("%s, %s: the loop sent %q; tick lists %v, so %q", f, st.name, gotCalls, want, wantCalls)
-			}
-			if got := loggedItems(t, out, "dispatched "); !reflect.DeepEqual(got, want) && (len(got) > 0 || len(want) > 0) {
-				t.Errorf("%s, %s: the loop logs %v dispatched, tick lists %v", f, st.name, got, want)
-			}
-			if strings.Contains(out, "would dispatch") {
-				t.Errorf("%s, %s: dispatching on, the beat still logs a dry run:\n%s", f, st.name, out)
-			}
-			for _, it := range want {
-				if !strings.Contains(out, "dispatched: ") || !strings.Contains(out, it["key"].(string)+" ×1") {
-					t.Errorf("%s, %s: the run's notice does not count %q dispatched:\n%s", f, st.name, it["key"], out)
-				}
-			}
-			// The same job, the beat after: held, not dispatched again.
-			if err := os.Remove(calls); err != nil && len(want) > 0 {
-				t.Fatal(err)
-			}
-			again := runBeatKeeping(t, beat.Run, repo, bin, tmp, "DISPATCH=true", "HOLD_SECONDS=120")
-			if b, _ := os.ReadFile(calls); len(b) > 0 {
-				t.Errorf("%s, %s: a job dispatched a beat before is dispatched again: %s", f, st.name, b)
-			}
-			if got := loggedItems(t, again, "held "); !reflect.DeepEqual(got, want) && (len(got) > 0 || len(want) > 0) {
-				t.Errorf("%s, %s: the beat after holds %v, tick lists %v", f, st.name, got, want)
+			for _, dispatch := range dispatching(f) {
+				dispatchesExactlyWhatTickLists(t, f, beat, st, dispatch)
 			}
 		}
+	}
+}
+
+func dispatchesExactlyWhatTickLists(t *testing.T, file string, beat loopStep, st loopState, dispatch string) {
+	t.Helper()
+	f := fmt.Sprintf("%s, DISPATCH=%q", file, dispatch)
+	repo, bin, tmp, calls, want := loopFixture(t, st)
+	out := runBeat(t, beat.Run, repo, bin, tmp, "DISPATCH="+dispatch, "HOLD_SECONDS=120")
+	var wantCalls []string
+	for _, it := range want {
+		wantCalls = append(wantCalls, ghCall(it["job"].(string)))
+	}
+	b, _ := os.ReadFile(calls)
+	var gotCalls []string
+	if c := strings.TrimSpace(string(b)); c != "" {
+		gotCalls = strings.Split(c, "\n")
+	}
+	if !slices.Equal(gotCalls, wantCalls) {
+		t.Errorf("%s, %s: the loop sent %q; tick lists %v, so %q", f, st.name, gotCalls, want, wantCalls)
+	}
+	if got := loggedItems(t, out, "dispatched "); !reflect.DeepEqual(got, want) && (len(got) > 0 || len(want) > 0) {
+		t.Errorf("%s, %s: the loop logs %v dispatched, tick lists %v", f, st.name, got, want)
+	}
+	if strings.Contains(out, "would dispatch") {
+		t.Errorf("%s, %s: dispatching on, the beat still logs a dry run:\n%s", f, st.name, out)
+	}
+	for _, it := range want {
+		if !strings.Contains(out, "dispatched: ") || !strings.Contains(out, it["key"].(string)+" ×1") {
+			t.Errorf("%s, %s: the run's notice does not count %q dispatched:\n%s", f, st.name, it["key"], out)
+		}
+	}
+	// The same job, the beat after: held, not dispatched again.
+	if err := os.Remove(calls); err != nil && len(want) > 0 {
+		t.Fatal(err)
+	}
+	again := runBeatKeeping(t, beat.Run, repo, bin, tmp, "DISPATCH="+dispatch, "HOLD_SECONDS=120")
+	if b, _ := os.ReadFile(calls); len(b) > 0 {
+		t.Errorf("%s, %s: a job dispatched a beat before is dispatched again: %s", f, st.name, b)
+	}
+	if got := loggedItems(t, again, "held "); !reflect.DeepEqual(got, want) && (len(got) > 0 || len(want) > 0) {
+		t.Errorf("%s, %s: the beat after holds %v, tick lists %v", f, st.name, got, want)
 	}
 }
 
@@ -772,7 +801,10 @@ func TestLoopRestartsTogetherLeaveExactlyOne(t *testing.T) {
 		t.Fatalf("%s: no step alive in the job alive", f)
 	}
 	// gh api answers the runs of the status asked, filtered by its --jq.
+	// The repository public, the loop on by default (#3260): the race
+	// alone is tried here.
 	gh := `#!/bin/bash
+[ "$1 $2" = "api repos/o/r" ] && { echo false; exit 0; }
 [ -n "$GH_FAIL" ] && { echo 'HTTP 502' >&2; exit 1; }
 [ "$1" = api ] || exit 1
 status=${2##*status=}; status=${status%%&*}

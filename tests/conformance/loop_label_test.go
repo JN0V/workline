@@ -175,9 +175,11 @@ func labelRun(t *testing.T, event, label, runs string, run int) bool {
 	if err := os.MkdirAll(bin, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	// gh api answers the runs of the status asked, filtered by its --jq.
+	// gh api answers the runs of the status asked, filtered by its --jq,
+	// and the repository, public: the loop on by default (#3260).
 	writeExec(t, filepath.Join(bin, "gh"), `#!/bin/bash
 [ "$1" = api ] || exit 1
+[ "$2" = repos/o/r ] && { echo '{"private":false}' | jq -r "$4"; exit 0; }
 status=${2##*status=}; status=${status%%&*}
 jq -r --arg s "$status" '{workflow_runs: [.[] | select(.status == $s)]}' "$RUNS" | jq -r "$4"
 `)
@@ -292,7 +294,7 @@ func TestLoopOtherLabelsStartNothing(t *testing.T) {
 }
 
 // A dry run stays dry
-// Given WORKLINE_LOOP_DISPATCH unset,
+// Given WORKLINE_LOOP_DISPATCH false,
 // When a label restarts the loop,
 // Then the loop logs what it would start, exactly tick's list, and starts
 // nothing: no gh call.
@@ -304,7 +306,7 @@ func TestLoopLabelRestartDryRunStaysDry(t *testing.T) {
 			t.Fatalf("%s labeled, no loop alive: the loop does not start", event)
 		}
 		repo, bin, tmp, calls, want := loopFixture(t, loopStates()[0])
-		out := runBeat(t, beat.Run, repo, bin, tmp, "DISPATCH=", "GITHUB_EVENT_NAME="+event)
+		out := runBeat(t, beat.Run, repo, bin, tmp, "DISPATCH=false", "GITHUB_EVENT_NAME="+event)
 		if got := loggedItems(t, out, "would dispatch "); !reflect.DeepEqual(got, want) {
 			t.Errorf("%s labeled: the dry run logs %v, tick lists %v", event, got, want)
 		}
