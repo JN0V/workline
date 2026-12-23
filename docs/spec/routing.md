@@ -181,8 +181,8 @@ release judging.
   it changes doc pages alone: Markdown, never a role's facet (in
   `roles/<name>/` only its README.md and `docs/`) nor under a tool's
   folder, never a file steering agents (AGENTS.md, CLAUDE.md…). A
-  commit of the tester's or the developer's is never the engine's own: it
-  is code, whatever it changes. Else a commit is judged as a person's
+  commit of the tester's or the developer's that is no such merge is never
+  the engine's own: it is code, whatever it changes. Else a commit is judged as a person's
   ([ADR-0042](../adr/0042-the-engine-merges-by-the-projects-policy.md)).
   The steps get the commits left as `--input own=<new head>..<head>`: the
   reviewer's judge of an intent finding is shown them, as part of the change.
