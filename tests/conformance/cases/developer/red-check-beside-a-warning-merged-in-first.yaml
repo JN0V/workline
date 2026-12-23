@@ -5,7 +5,7 @@ about: >
   warning is asked too. The round brings the branch up to date first, as
   with the red check alone: main merged in, proven green, pushed, no
   agent asked. The checks and the reviewer run again on the new head;
-  the warning is asked then.
+  the warning is asked then if the reviewer says it again.
 given:
   repo: tested-draft
   setup:
