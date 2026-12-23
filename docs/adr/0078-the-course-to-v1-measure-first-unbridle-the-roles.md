@@ -38,7 +38,10 @@
   ([#3247](https://github.com/JN0V/workline/pull/3247));
   2026-12-23, [count answers, not
   days](#amendment-2026-12-23-count-answers-not-days)
-  ([#3271](https://github.com/JN0V/workline/pull/3271))
+  ([#3271](https://github.com/JN0V/workline/pull/3271));
+  2026-12-23, [chains carry over to a narrow
+  candidate](#amendment-2026-12-23-chains-carry-over-to-a-narrow-candidate)
+  ([#3276](https://github.com/JN0V/workline/pull/3276))
 - **Amends, until the V1 decision:**
   [ADR-0068 §5](0068-the-line-steps-back-on-its-own-drift.md#5-the-persons-assistant-goes-through-the-line):
   a body of work on workline is built by sessions as contributor pull
@@ -1521,6 +1524,32 @@ how much was tried, and a new candidate costs about a day, not five.
   reviewer's recall a condition of 1.0 (decisions 1 and 15, the Measures
   table): they are goals after it.
 - Decision 19's 5 days on DomoticsCore for 1.0.
+
+## Amendment 2026-12-23: chains carry over to a narrow candidate
+
+Decided by the maintainer on 2026-12-23, in
+[#3276](https://github.com/JN0V/workline/pull/3276),
+after the first silent stall seen on rc.6
+([#3273](https://github.com/JN0V/workline/issues/3273)). It completes
+[count answers, not days](#amendment-2026-12-23-count-answers-not-days),
+which does not say what becomes of the 15 chains.
+
+**Why.** The stall asks for an rc.7. Its fix touches one path; doing
+every merged chain again on it would delay 1.0 and test little that is
+new. The answers in a row are what tests the fix.
+
+- **A narrow candidate** holds, over the one before it, only the fixes
+  of what made it: blocks that are not justified, or silent stalls, seen
+  on a real repository. Their tests and their docs come with them.
+- **The chains merged on the candidate before it stay counted**, among
+  the 15 as among the 10 on DomoticsCore and the 3 on others.
+- **The 30 answers and the age of the pin start again** at each
+  repository's pin of the new candidate: 24 hours or more, one night
+  included.
+- **Any other candidate** starts the 15 again too. The chains merged on
+  rc.5 stay not counted: rc.6 changed three roles.
+- **What it costs**: some of the 15 will not have run on the commit that
+  becomes 1.0. The release notes say how many ran on each candidate.
 
 ## Gate log
 
