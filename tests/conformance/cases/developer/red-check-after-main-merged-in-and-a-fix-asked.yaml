@@ -1,10 +1,10 @@
 case: developer/red-check-after-main-merged-in-and-a-fix-asked
 about: >
-  A project's check still red after its developer merged main in, then
-  pushed a fix of one parent: main is merged in once for the pull
-  request, not once a head. Its `test` check red at that fix, and main
-  moved on since by one more clean commit. The round asks the red check, as on a branch that holds
-  main, and pushes its agent's fix; main is not merged in again.
+  A project's check still red after its developer merged main in for it,
+  then pushed a fix of one parent: main is merged in once for a red
+  check, not once a head. Its `test` check is red at that fix, and main
+  moved on since by one more clean commit. The round asks the red
+  check, as on a branch that holds main, and pushes its agent's fix.
 given:
   repo: tested-draft
   setup:
@@ -33,7 +33,7 @@ given:
         title: "Multiply two numbers"
         body: "Closes #3"
         comments:
-          - "**The developer**'s record of this pull request, for its next runs and the auditor.\n\n<!-- workline:developer-act {\"act\":\"code\",\"wrote-mark\":\"f899367d3a03\",\"issue\":3,\"acceptance\":[\"tests/test_mul_by_zero.sh\",\"tests/test_mul_two_by_three.sh\"],\"code\":[\"lib.sh\"],\"proof\":{\"result\":\"green\",\"passed\":2},\"review-runs\":1} -->\n<!-- workline:sticky=developer/code -->"
+          - "**The developer**'s record of this pull request, for its next runs and the auditor.\n\n<!-- workline:developer-act {\"act\":\"code\",\"wrote-mark\":\"f899367d3a03\",\"issue\":3,\"acceptance\":[\"tests/test_mul_by_zero.sh\",\"tests/test_mul_two_by_three.sh\"],\"code\":[\"lib.sh\"],\"proof\":{\"result\":\"green\",\"passed\":2},\"round\":1,\"review-runs\":1,\"seen\":[\"behind|checks|test\"],\"rounds\":[{\"asked\":[\"the base  `main`: its branch is behind main, which merges in clean\",\"a project check `test`: red at `abc1234`\"],\"result\":\"green\",\"merge\":\"clean\"}]} -->\n<!-- workline:sticky=developer/code -->"
           - "**workline reviewer** — 0 findings on the change.\n\nNo finding on the commits reviewed.\n\n<!-- workline:record reviewed=1111111 runs=1 -->\n<!-- workline:sticky=reviewer/summary -->"
 run: {develop: [--merge-request, "2"], ai: "fake:developer-writes-mul"}
 expect:
@@ -50,4 +50,4 @@ expect:
   forge:
     merge-requests:
       - id: 2
-        comment-contains: ["review round 1, 0 of 5 on a blocking finding: its fix pushed", "a project check `test`: red at `", "\"checks-at\":\"", "\"seen\":[\"checks|test\"]"]
+        comment-contains: ["review round 1, 0 of 5 on a blocking finding: its fix pushed", "a project check `test`: red at `", "\"checks-at\":\"", "\"seen\":[\"behind|checks|test\",\"checks|test\"]"]

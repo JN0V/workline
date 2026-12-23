@@ -49,4 +49,4 @@ expect:
   forge:
     merge-requests:
       - id: 2
-        comment-contains: ["**The developer**: main merged in, no conflict"]
+        comment-contains: ["**The developer**: main merged in, no conflict", "\"behind|checks|test\""]

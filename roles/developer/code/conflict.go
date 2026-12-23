@@ -348,7 +348,7 @@ func conflictPre(runDir, repo string, s Settings, f forge.Forge, b forge.Backlog
 	if len(files) == 0 && exec.Command("git", "-C", repo, "merge-base", "--is-ancestor", base, head).Run() != nil {
 		// Clean once the base is fetched (a clone that lacked it counts a
 		// conflict, conflictDue): behind it, brought up to date as such.
-		return behindPre(runDir, repo, s, f, b, mr, a, head, base, nil)
+		return behindPre(runDir, repo, s, f, b, mr, a, head, base, nil, nil)
 	}
 	if len(files) == 0 {
 		return final(runDir, verdict.Verdict{Status: verdict.Pass, Summary: "its head merges clean with " + mr.Base + " now: no round",
@@ -540,6 +540,7 @@ func mergePost(runDir, repo string, s Settings, r round) int {
 		if a.WroteMark == "" {
 			v.Findings = append(v.Findings, oldRecord(where))
 		}
+		a.Seen = append(a.Seen, triedKeys(a, r)...)
 		a = described(runDir, repo, b, r, a, num, true, left, slices.Concat(notes, unread), mr)
 		if err := writeMergeRequest(runDir, mr); err != nil {
 			return fail(err)
