@@ -1,0 +1,48 @@
+case: merge/fix-merged-up-to-date-keeps-its-warning
+about: >
+  A fix's head is its developer's clean merge of main, pushed for a red
+  check while the reviewer's verdict passed with an Important warning.
+  The line judged that merge as the head before it, so the reviewer's
+  summary still holds the warning, at that head. At `normal`, the merge
+  policy reads that review as the head's: the warning is open, the fix
+  waits for a person's yes and the warning is named; nothing is turned on.
+given:
+  repo: tested-draft
+  config: {merge: {autonomy: normal}}
+  setup:
+    - "git checkout -q -b workline/developer/3 && GIT_COMMITTER_NAME=workline-bot git commit -q --amend --no-edit && printf 'add() { echo $(($1 + $2)); }\\nmul() { echo $(($1 * $2)); }\\n' > lib.sh && GIT_COMMITTER_NAME=workline-bot git commit -qam 'fix: mul for #3' -m 'Workline-Role: developer' && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/developer/3 && sed -i \"s/@head@/$(git rev-parse HEAD)/g\" \"$FORGE_FILE\" && git checkout -q main && printf 'ci fixed\\n' > ci-fix.txt && git add ci-fix.txt && git commit -qm 'ci: install the missing tool' && git push -q origin main && git checkout -q workline/developer/3 && git merge -q --no-ff --no-commit main && GIT_COMMITTER_NAME=workline-bot git commit -qm \"Merge branch 'main' into workline/developer/3\" -m 'Workline-Role: developer' && git push -q origin workline/developer/3 && git checkout -q main"
+  forge:
+    statuses:
+      - {commit: "main", name: workline/merge-read, state: success, description: "reverts read; held:", by: workline-bot}
+      - {commit: "workline/developer/3", name: workline/verdict, state: success, description: "pass: the line passed, every agent's review whole", by: workline-bot}
+    issues:
+      - id: 3
+        title: "mul gives a sum"
+        labels: ["bug", "workline:developing"]
+        body: "## Need\n\nmul 2 3 gives 5.\n\n## Scope\n\n- `lib.sh`: `mul`.\n"
+    merge-requests:
+      - id: 2
+        branch: workline/developer/3
+        base: main
+        author: workline-bot
+        bot: true
+        title: "mul gives a sum"
+        body: "Closes #3"
+        labels: []
+        pushes: [{head: workline/developer/3, at: "2026-01-04T09:00:00Z", by: workline-bot}]
+        comments:
+          - "**The developer**'s record of this pull request, for its next runs and the auditor.\n\n<!-- workline:developer-act {\"act\":\"code\",\"wrote-mark\":\"f899367d3a03\",\"issue\":3,\"code\":[\"lib.sh\"],\"proof\":{\"result\":\"green\",\"passed\":2}} -->\n<!-- workline:sticky=developer/code -->"
+          - "**workline reviewer**\n\n| | | Where | Finding |\n|---|---|---|---|\n| warns | verifier | `lib.sh:2` | Important: no test multiplies by a negative factor. |\n\n<!-- workline:findings [{\"lens\":\"verifier\",\"holds\":\"warns\",\"where\":\"lib.sh:2\",\"severity\":\"Important\",\"text\":\"no test multiplies by a negative factor.\"}] -->\n<!-- workline:at head=@head@ -->\n<!-- workline:record reviewed=@head@ runs=1 -->\n<!-- workline:sticky=reviewer/summary -->"
+run: {follow: [--base, main], summary: true}
+expect:
+  status: pass
+  findings:
+    - {rule: waits-for-a-yes, where: "#2", message: "but the reviewer's findings are open: warns verifier `lib.sh:2`"}
+  no-findings: [{rule: auto-merge-on}, {rule: merged-at-once}]
+  not-pushed: [workline/developer/3]
+  summary-file: ["none accepted into main"]
+  forge:
+    merge-requests:
+      - {id: 2, auto-merge: false, labels: []}
+    statuses:
+      - {commit: "workline/developer/3", name: workline/accepted, absent: true}
