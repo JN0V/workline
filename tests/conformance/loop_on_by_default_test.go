@@ -69,7 +69,8 @@ esac
 // Then a public repository with nothing set starts its loop job; a
 // private one with nothing set starts none, and says why and how to
 // turn it on; true starts it anywhere; false starts it, a dry run; a
-// visibility not read starts none, said.
+// visibility not read starts none, said, but a loop's successor, which
+// goes on as before.
 func TestLoopStartsWhereItIsOnByDefault(t *testing.T) {
 	for _, c := range []struct {
 		name, private string
@@ -84,6 +85,7 @@ func TestLoopStartsWhereItIsOnByDefault(t *testing.T) {
 		{"private repository, turned off", "true", []string{"DISPATCH=false"}, true, ""},
 		{"public repository, turned off", "false", []string{"DISPATCH=false"}, true, ""},
 		{"visibility not read, nothing set", "", nil, false, "::warning"},
+		{"visibility not read, nothing set, a loop's successor", "", []string{"AFTER=50"}, true, "::warning"},
 	} {
 		start, log := aliveStarts(t, c.private, c.env...)
 		if start != c.start {
