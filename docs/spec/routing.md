@@ -873,8 +873,10 @@ webhook on GitLab ([#1414](https://github.com/JN0V/workline/issues/1414)).
   written or edited by anyone but the engine (one holding no
   `<!-- workline:` mark); an issue it waits on closed — the forge's
   relation or a "Blocked by" line ([depend](backlog-acts/depend.md)),
-  each closing told once. None, and fewer than `revisit` days since it
-  was seen or last read again: nothing run, no agent
+  each closing told once, a block the line makes after it included
+  (the record keeps the closings seen when the issue changes state). None, and
+  fewer than `revisit` days since it was seen or last read again:
+  nothing run, no agent
   (`state-blocked-quiet`).
 - **Then the product owner**, on that issue alone (`state-revisit`),
   told what is new and the state it came from (inputs `revisit`,
