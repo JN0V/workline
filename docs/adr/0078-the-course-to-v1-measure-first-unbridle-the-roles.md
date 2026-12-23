@@ -34,7 +34,9 @@
   1.0](#amendment-2026-12-22-watch-the-release-candidate-before-10)
   ([#3237](https://github.com/JN0V/workline/pull/3237));
   2026-12-22, [the watch counts real
-  repositories](#amendment-2026-12-22-the-watch-counts-real-repositories)
+  repositories](#amendment-2026-12-22-the-watch-counts-real-repositories);
+  2026-12-23, [count answers, not
+  days](#amendment-2026-12-23-count-answers-not-days)
   ([#3247](https://github.com/JN0V/workline/pull/3247))
 - **Amends, until the V1 decision:**
   [ADR-0068 §5](0068-the-line-steps-back-on-its-own-drift.md#5-the-persons-assistant-goes-through-the-line):
@@ -1446,6 +1448,54 @@ day](#amendment-2026-12-22-watch-the-release-candidate-before-10).
   above, and "0 silent stall", a subscription's quota told apart.
 - [The dated plan](#the-dated-plan)'s 12-22 row: "its trial copy,
   TraceGlass-trial".
+
+## Amendment 2026-12-23: count answers, not days
+
+Decided by the maintainer on 2026-12-23, before the pin of rc.6. It
+amends [the first](#amendment-2026-12-22-watch-the-release-candidate-before-10)
+and [the second](#amendment-2026-12-22-the-watch-counts-real-repositories)
+amendments of 12-22.
+
+**Why.** Five quiet days have no denominator. On DomoticsCore,
+[liverate](../../tests/evaluation/liverate/rate.go) reads 0 block after
+a person's answer since 12-09, while two pull requests sat unreviewed
+there since 11-25
+([#3256](https://github.com/JN0V/workline/issues/3256)). A count says
+how much was tried, and a new candidate costs about a day, not five.
+
+- **The bar, in place of the 5 days**: from the candidate's pin on
+  DomoticsCore, 30 person's answers in a row with no block after one
+  and no silent stall.
+  - An answer is a person's comment or label the line then has to act
+    on.
+  - 20 or more on DomoticsCore, 5 or more in all on two other real
+    repositories.
+  - The pin is 24 hours old or more, one night included.
+  - A block or a silent stall restarts the 30 at its fix.
+- **No date**: 12-28 and 01-04 go. 1.0 is put to the maintainer when
+  its bars are met.
+- **1.0 signs the engine, and prints the roles**: the held-out scores of
+  the four roles, the send-back rate and the reviewer's recall are
+  written in the release notes as measured. None of them holds 1.0. 8
+  of 10 stays the goal after it.
+- **Frozen from the candidate's tag to 1.0**: the engine, the roles and
+  the shipped workflows. Only a block or a silent stall seen on a real
+  repository makes another candidate; any other defect is an issue for
+  1.0.1, and a known one is told in the release notes
+  ([#3255](https://github.com/JN0V/workline/issues/3255) first).
+  Improvements of the roles are prepared on branches, not merged.
+- **No new install before 1.0.** The candidate is pinned where chains
+  are counted; an install with no issue at work keeps its pin until
+  1.0.0.
+
+### Superseded where they conflict with this amendment, their text left as written
+
+- The first one: "5 days in a row", the watch's end on 12-28 and its
+  review on 01-04, "3 or fewer of 15" and "7 of 10" as bars.
+- The second one: "the 5 days on DomoticsCore alone", what makes an
+  rc.6, and "An rc.6 restarts the 5 days".
+- [Phase 5](#phase-5-proof-and-the-v1-decision)'s "four roles at 8 of
+  10" for the V1 decision.
 
 ## Gate log
 
