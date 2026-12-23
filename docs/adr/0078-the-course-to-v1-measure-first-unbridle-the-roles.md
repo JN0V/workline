@@ -34,10 +34,11 @@
   1.0](#amendment-2026-12-22-watch-the-release-candidate-before-10)
   ([#3237](https://github.com/JN0V/workline/pull/3237));
   2026-12-22, [the watch counts real
-  repositories](#amendment-2026-12-22-the-watch-counts-real-repositories);
+  repositories](#amendment-2026-12-22-the-watch-counts-real-repositories)
+  ([#3247](https://github.com/JN0V/workline/pull/3247));
   2026-12-23, [count answers, not
   days](#amendment-2026-12-23-count-answers-not-days)
-  ([#3247](https://github.com/JN0V/workline/pull/3247))
+  ([#3271](https://github.com/JN0V/workline/pull/3271))
 - **Amends, until the V1 decision:**
   [ADR-0068 §5](0068-the-line-steps-back-on-its-own-drift.md#5-the-persons-assistant-goes-through-the-line):
   a body of work on workline is built by sessions as contributor pull
@@ -1451,8 +1452,9 @@ day](#amendment-2026-12-22-watch-the-release-candidate-before-10).
 
 ## Amendment 2026-12-23: count answers, not days
 
-Decided by the maintainer on 2026-12-23, before the pin of rc.6. It
-amends [the first](#amendment-2026-12-22-watch-the-release-candidate-before-10)
+Decided by the maintainer on 2026-12-23, in
+[#3271](https://github.com/JN0V/workline/pull/3271), before the pin of
+rc.6. It amends [the first](#amendment-2026-12-22-watch-the-release-candidate-before-10)
 and [the second](#amendment-2026-12-22-the-watch-counts-real-repositories)
 amendments of 12-22.
 
