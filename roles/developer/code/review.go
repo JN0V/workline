@@ -492,8 +492,10 @@ func readAsked(f forge.Forge, kept forge.Kept, repo string, a devmark.Act, mr fo
 	newReview := r.Runs > a.ReviewRuns || r.ReviewAt != "" && r.ReviewAt != a.ReviewAt
 	// A review read on another head than the branch's is stale: its
 	// findings are never sent again, its runs bring no round; the verdict
-	// on this head wakes the next one.
-	if r.Runs > 0 && r.ReviewAt != "" && head != "" && !strings.HasPrefix(head, r.ReviewAt) && !strings.HasPrefix(r.ReviewAt, head) {
+	// on this head wakes the next one. The head before clean merges of the
+	// base is the branch's: the line judges them as that head.
+	if r.Runs > 0 && r.ReviewAt != "" && head != "" && !strings.HasPrefix(head, r.ReviewAt) && !strings.HasPrefix(r.ReviewAt, head) &&
+		!sameCommit(beforeMerges(repo, head, branchHead(f, repo, mr.Base)), r.ReviewAt) {
 		newReview = false
 	}
 	if !newReview { // the review read already

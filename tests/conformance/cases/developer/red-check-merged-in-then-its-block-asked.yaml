@@ -1,0 +1,49 @@
+case: developer/red-check-merged-in-then-its-block-asked
+about: >
+  The round merged main in for a red check beside a reviewer's blocking
+  finding, and pushed; the check is green on the merge. The line judges
+  that clean merge of main as the head before it: the block stands in
+  the reviewer's summary, at that head, the verdict red. The next round
+  reads that review as its head's and asks the block, never waiting with
+  nobody called: here no fix, #3 blocked for a person.
+given:
+  repo: tested-draft
+  setup:
+    - "git checkout -q -b workline/developer/3 && printf 'add() { echo $(($1 + $2)); }\\nmul() { echo $(($1 * $2)); }\\n' > lib.sh && git commit -qam 'feat: mul for #3' -m 'Workline-Role: developer' && git init -q --bare ../origin.git && git remote add origin ../origin.git && git checkout -q main && printf 'ci fixed\\n' > ci-fix.txt && git add ci-fix.txt && git commit -qm 'ci: install the missing tool' && git checkout -q workline/developer/3 && git merge -q --no-ff --no-commit main && git commit -qm \"Merge branch 'main' into workline/developer/3\" -m 'Workline-Role: developer' && git push -q origin main workline/tester/issue-3 workline/developer/3"
+    - "sed -i \"s/@pre@/$(git rev-parse HEAD^1)/g\" \"$FORGE_FILE\""
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+  forge:
+    head-checks:
+      workline/developer/3:
+        - {name: test, workflow: test, state: success, job: 41, log: "2026-11-02T22:28:54.3390482Z ##[group]Run sh run-tests.sh\n2026-11-02T22:34:56.3602416Z --- FAIL: test_mul_two_by_three (0.01s)\n2026-11-02T22:34:56.3603400Z     mul 2 3: want 6, got 5\n2026-11-02T22:34:56.4395746Z ##[error]Process completed with exit code 1.\n"}
+        - {name: lint, workflow: test, state: success, job: 42}
+        - {name: propose, workflow: workline, state: failure, job: 43, log: "the reviewer's own run failed"}
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        labels: ["workline:ready", "workline:developing"]
+        body: "## Need\n\nI want to multiply.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n"
+    merge-requests:
+      - id: 1
+        branch: workline/tester/issue-3
+        draft: true
+        comments: ["The tests of #3, frozen.\n\n<!-- workline:tester-record {\"issue\":3,\"base\":\"main\",\"files\":{\"tests/test_mul_by_zero.sh\":\"8f123a0bacbd681063880b867df38dd216784b97\",\"tests/test_mul_two_by_three.sh\":\"2dee0641bd7a79057ade7bff5af43b603125f543\"}} -->\n<!-- workline:sticky=tester/tests -->"]
+      - id: 2
+        branch: workline/developer/3
+        base: main
+        title: "Multiply two numbers"
+        body: "Closes #3"
+        comments:
+          - "**The developer**'s record of this pull request, for its next runs and the auditor.\n\n<!-- workline:developer-act {\"act\":\"code\",\"wrote-mark\":\"f899367d3a03\",\"issue\":3,\"acceptance\":[\"tests/test_mul_by_zero.sh\",\"tests/test_mul_two_by_three.sh\"],\"code\":[\"lib.sh\"],\"proof\":{\"result\":\"green\",\"passed\":3},\"round\":1,\"seen\":[\"behind|checks|test\"],\"rounds\":[{\"n\":0,\"asked\":[\"merge main in: it its branch is behind main, which merges in clean\",\"a project check `test`: red at `abc1234`\"],\"result\":\"green\",\"merge\":\"clean\"}]} -->\n<!-- workline:sticky=developer/code -->"
+          - "**workline reviewer** — the 2 commits were reviewed already: only the rules ran; 1 finding of a review before still blocks, until a commit answers it.\n\n| | | Where | Finding |\n|---|---|---|---|\n| **blocks** | verifier | `lib.sh:2` | Important: mul of a negative factor gives a wrong sign and nothing tests it (found reviewing abc1234; the verifier has not read the change again since) |\n\n<!-- workline:findings [{\"lens\":\"verifier\",\"holds\":\"blocks\",\"where\":\"lib.sh:2\",\"severity\":\"Important\",\"text\":\"mul of a negative factor gives a wrong sign and nothing tests it (found reviewing abc1234; the verifier has not read the change again since)\"}] -->\n<!-- workline:at head=@pre@ -->\n<!-- workline:record reviewed=@pre@ runs=1 -->\n<!-- workline:blocks [{\"lens\":\"verifier\",\"at\":\"@pre@\",\"where\":\"lib.sh:2\",\"title\":\"Important: mul of a negative factor gives a wrong sign and nothing tests it\",\"cause\":{\"path\":\"lib.sh\",\"quote\":\"\"},\"side\":\"unfound\"}] -->\n<!-- workline:sticky=reviewer/summary -->"
+run: {develop: [--merge-request, "2"], ai: "fake:developer-nothing"}
+expect:
+  status: pass
+  summary: "no fix for the reviewer's block: #3 blocked for a person"
+  run-files:
+    in/task.md:
+      contains: ["mul of a negative factor gives a wrong sign"]
+  forge:
+    issues:
+      - {id: 3, labels: ["workline:blocked"]}
