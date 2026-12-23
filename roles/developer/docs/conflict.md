@@ -50,9 +50,11 @@ merges nothing in, it only says the branch is behind
   nothing else asked: `main` may have fixed that check since the branch
   was cut, and no forge's rule holds it behind. The developer's round
   brings it up to date first, as below, before it asks the red check;
-  the checks run again on the merge. Once a pull request: a branch that
-  merged `main` in already (a commit of two parents, the second in
-  `main`), still red, has its red asked, `main` not merged in again.
+  the checks run again on the merge. Once a check: with `main` merged in for
+  it already, still red, the check is asked, `main` not merged in again
+  as it moves, until a person sends the issue back. A merge made for
+  anything else (the one the branch started on, a conflict's, a
+  person's) does not count.
   Its merge's tests not run whole (a timeout), nothing is pushed: the
   round says so and asks the red check as any; the same with no agent
   on a merge proven red here. In conflict, the merge round takes it

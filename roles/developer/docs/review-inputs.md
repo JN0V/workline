@@ -29,7 +29,7 @@ comment.
   - **Read on GitHub**; the checks not read are said (`checks-unread`).
   - **Behind `main` first**: its branch behind `main`, merging clean,
     nothing else asked, the round brings it up to date before asking
-    the red, once a pull request ([a pull request behind main](conflict.md#when)).
+    the red, once a check ([a pull request behind main](conflict.md#when)).
 - **The issue's body changed** ([#1271](https://github.com/JN0V/workline/issues/1271)):
   a person rewrote the issue after the code was written; the record
   keeps the body it read.

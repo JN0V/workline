@@ -290,11 +290,20 @@ merge/local-behind-merged-red-fixed-by-the-agent.
   round brings it up to date as above, before it asks the red; the
   checks run again on the merge. No record of `follow`'s, no new marker
   nor setting: the round reads its head, `main` and git's merge.
-- **Once a pull request**: a branch that merged `main` in already (a
-  commit of two parents, the second in `main`), still red, has its red
-  asked, `main` not merged in again as it moves, even past a fix
-  pushed on that merge. A merge proven red with no agent at the same
-  head and `main` (its record's `red-merge`): the red asked as before.
+- **Once a check**: the record keeps, among the keys of what its rounds
+  asked (`seen`), each red check `main` was merged in for
+  (`behind|checks|<name>`), once that merge is pushed. Still red, it is
+  asked, `main` not merged in again as it moves, even past a fix pushed
+  on that merge: at most one such merge for each check's name.
+- **The branch's own history does not say it**: a merge of `main` made
+  for anything else tried nothing for this red. The one the branch was
+  born with (its Draft behind `main` at the pick, [#1941]), a
+  conflict's, a person's "Update branch".
+- **A person's send-back** asks for one more try: `main`, ahead, is
+  merged in again. It ends as any round's: the issue in Doing, the
+  record saying it came back.
+- **Proven red with no agent** at the same head and `main` (its
+  record's `red-merge`): the red asked as before.
 - **Its merge not proven** (its tests not run whole, a timeout):
   nothing pushed, said in the run's findings, and the red asked as
   before, its head kept in the record: the next run at that head
@@ -307,6 +316,11 @@ Conformance: developer/red-check-behind-main-merged-in-first,
 developer/red-check-after-main-merged-in-asked,
 developer/red-check-after-main-merged-in-and-a-fix-asked,
 developer/red-check-behind-main-merge-unproven-asked,
+developer/red-check-on-a-branch-born-behind-main-merged-in,
+developer/red-check-after-an-older-main-merged-in,
+developer/red-check-sent-back-main-merged-in,
+developer/red-check-sent-back-red-merge-fixed,
+developer/red-check-sent-back-main-merged-in-again,
 developer/red-check-is-a-round (a head that holds `main`: unchanged).
 
 ## Amendment (2026-12-18, [#2556]): a red merge is pushed, the next round fixes it
@@ -364,6 +378,7 @@ merge/local-behind-red-edit-elsewhere-refused.
 [#1370]: https://github.com/JN0V/workline/issues/1370
 [#1513]: https://github.com/JN0V/workline/issues/1513
 [#1676]: https://github.com/JN0V/workline/issues/1676
+[#1941]: https://github.com/JN0V/workline/issues/1941
 [#2556]: https://github.com/JN0V/workline/issues/2556
 [#2697]: https://github.com/JN0V/workline/issues/2697
 [#3255]: https://github.com/JN0V/workline/issues/3255
