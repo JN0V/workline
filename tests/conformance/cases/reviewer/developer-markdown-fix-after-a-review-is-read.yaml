@@ -1,0 +1,24 @@
+case: reviewer/developer-markdown-fix-after-a-review-is-read
+about: "The reader read the tester's commit and warned; the developer's fix, the only new commit, changes only CHANGELOG.md, a file the reviewer's ignore names (#3256). It is code: the reader reads it at the new head, never recorded unread."
+red: "#3256"
+given:
+  repo: reviewed
+  setup: ["sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'test: average over the count' -m 'Workline-Role: tester'"]
+  forge:
+    issues: []
+    merge-requests: [{id: 5, labels: [], comments: []}]
+run:
+  role: reviewer
+  event: merge-request
+  input: {range: main..HEAD}
+  target: {merge-request: 5}
+  ai: "fake:reader-blocks-and-warns"
+  then: again
+  again-after: ["printf '# Changelog\\n\\n- Average needs one value at least.\\n' > CHANGELOG.md && git add CHANGELOG.md && git commit -qm 'fix: say what Average needs' -m 'Workline-Role: developer'"]
+  again-ai: "fake:reader-blocks-nothing"
+expect:
+  status: pass
+  agent-calls: 2
+  forge:
+    merge-requests:
+      - {id: 5, comments: 1, comment-lacks: ["no code changed since the last review"]}

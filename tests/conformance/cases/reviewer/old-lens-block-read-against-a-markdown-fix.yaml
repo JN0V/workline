@@ -1,0 +1,33 @@
+case: reviewer/old-lens-block-read-against-a-markdown-fix
+about: "A merge request open before one reader replaced the lenses carries the intent lens's block on its issue; the developer's fix, the only new commit, changes only CHANGELOG.md (#3256). It is code: the reader reads the head, and the old block goes, its answer standing in its place. Unread, the block stood at every run."
+red: "#3256"
+given:
+  repo: reviewed
+  setup:
+    - "sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'test: average over the count' -m 'Closes #4' -m 'Workline-Role: tester'"
+    - "sed -i \"s/@reviewed@/$(git rev-parse HEAD)/g\" \"$FORGE_FILE\""
+    - "printf '# Changelog\\n\\n- Average needs one value at least.\\n' > CHANGELOG.md && git add CHANGELOG.md && git commit -qm 'fix: say what Average needs' -m 'Workline-Role: developer'"
+  config: {roles: {reviewer: {settings: {ai-findings: {intent: block}}}}}
+  forge:
+    issues:
+      - {id: 4, title: "Average a list of one value", labels: [], body: "## Need\n\nA caller averaging one value gets that value back.\n\n## Validation\n\n- **One value:** Given [7], When Average runs, Then it returns 7."}
+    merge-requests:
+      - id: 5
+        labels: []
+        comments:
+          - |
+            **workline reviewer** — 1 finding on the change; lenses: intent; the author fixes what blocks.
+
+            <!-- workline:record reviewed=@reviewed@ runs=1 -->
+            <!-- workline:blocks [{"lens":"intent","at":"@reviewed@","where":"#4","title":"Important: No code and test shown for the scenario \"One value\"","cause":{"path":"#4","quote":"One value"}}] -->
+
+            <!-- workline:sticky=reviewer/summary -->
+run: {role: reviewer, event: merge-request, input: {range: main..HEAD}, target: {merge-request: 5}, ai: "fake:reader-blocks-nothing"}
+expect:
+  status: pass
+  agent-calls: 1
+  no-findings: [{rule: intent}]
+  forge:
+    merge-requests:
+      - id: 5
+        comment-lacks: ["<!-- workline:blocks "]

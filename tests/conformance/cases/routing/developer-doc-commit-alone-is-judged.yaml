@@ -1,5 +1,6 @@
 case: routing/developer-doc-commit-alone-is-judged
 about: "The developer's commit is code to judge whatever files it touches (#3256): one that changes only CHANGELOG.md, alone in the range, is not one of workline's own doc commits. The reviewer judges it; only a role's doc page commit is left to the committer."
+red: "#3256"
 given:
   repo: reviewed
   setup:
@@ -9,4 +10,4 @@ given:
 run: {route: merge-request, input: {range: main..HEAD}, ai: none}
 expect:
   steps: [committer, reviewer]
-  stdout-lacks: ["workline's own"]
+  stdout-lacks: ["workline's own", "nobody asked"]
