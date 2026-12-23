@@ -46,23 +46,15 @@ merges nothing in, it only says the branch is behind
   that merge known by its two parents, the second in `main`, and the
   developer's trailer, clean, its red fixed or its conflict settled.
   In conflict, it is said for the merge round, as below.
-- **A project check red, its head behind `main`**, merging clean, and
-  nothing else asked: `main` may have fixed that check since the branch
-  was cut, and no forge's rule holds it behind. The developer's round
-  brings it up to date first, as below, before it asks the red check;
-  the checks run again on the merge. Once a check: with `main` merged
-  in for it already, still red, the check is asked, `main` not merged in
-  again as it moves, until a person sends the issue back. A merge made
-  for anything else (the one the branch started on, a conflict's, a
-  person's) does not count.
+- **A project check red, its head behind `main`**: `main` may have
+  fixed it since the branch was cut, and no forge's rule holds the
+  branch behind. Before the developer's round asks that check, it
+  brings the branch up to date, as below, whatever else it asks; the
+  checks and the reviewer run again on the merge. Once for each check:
+  `main` merged in for it already, or a merge round failed at this
+  head, the check is asked as before, a send-back included.
   - **Its merge's tests not run whole** (a timeout): nothing is pushed;
-    the round says so and asks the red check as any.
-  - **Its merge proven red with no agent**: a run with no agent asks
-    nothing more of it; a run with one proves it again and has it
-    fixed, as below.
-  - **A merge round failed at this head**: no other at that head; sent
-    back, `main` is merged in again if it merges clean. In conflict,
-    the merge round takes it first (below), once: a person settles it.
+    the round says so and asks what it would have.
 - **Up to date again**: once its head holds `main`, by whoever merged
   it, a comment that said it behind says it up to date; a conflict's
   comment is left as it is.

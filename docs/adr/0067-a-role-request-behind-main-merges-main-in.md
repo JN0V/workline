@@ -284,39 +284,33 @@ merge/local-behind-merged-red-fixed-by-the-agent.
   said it behind. Its round asked its agent the red check, which `main`
   had fixed since the branch was cut; the agent had nothing to change,
   and its issue went to a person, to bring the branch up to date.
-- **The developer's round finds it itself**: a project check red,
-  nothing else asked, its head behind `main` as its clone holds it and
-  merging clean (in conflict, the merge round takes it first): the
-  round brings it up to date as above, before it asks the red; the
-  checks run again on the merge. No record of `follow`'s, no new marker
-  nor setting: the round reads its head, `main` and git's merge.
-- **Once a check**: the record keeps, among the keys of what its rounds
-  asked (`seen`), each red check `main` was merged in for
-  (`behind|checks|<name>`), once that merge is pushed. Still red, it is
-  asked, `main` not merged in again as it moves, even past a fix pushed
-  on that merge: at most one such merge for each check's name.
-- **The branch's own history does not say it**: a merge of `main` made
-  for anything else tried nothing for this red. The one the branch was
-  born with (its Draft behind `main` at the pick, [#1941]), a
-  conflict's, a person's "Update branch".
-- **A person's send-back** asks for one more try: `main`, ahead, is
-  merged in again, after a merge round that failed at that head too
-  (its record's `conflict`) when `main` merges clean; in conflict, the
-  merge round's one round holds, a person settles it. It ends as any
-  round's: the issue in Doing, the record saying it came back.
-- **Proven red with no agent** at the same head and `main` (its
-  record's `red-merge`): a run with no agent asks nothing more of it,
-  as decision 12's round behind `main`; a run with one proves it again
-  and has its agent fix it.
-- **Its merge not proven** (its tests not run whole, a timeout):
-  nothing pushed, said in the run's findings, and the red asked as
-  before, its head kept in the record: the next run at that head
-  proves no merge again.
+- **The rule**: before a round asks a red project check, it brings the
+  branch up to date if its head is behind `main`, as above, whatever
+  else it asks; all of it is read again on the merge. Once for each
+  check: `main` merged in for that check already, or a merge round
+  failed at this head, the check is asked as before.
+- **What it reads**: its head and `main` as its clone holds them, and
+  its record: among the keys of what its rounds asked (`seen`), each
+  check `main` was merged in for (`behind|checks|<name>`), once that
+  merge is pushed; the head where a merge round failed (`conflict`),
+  as for decision 12's round. No record of `follow`'s, no new marker
+  nor setting.
+- **What it does not read**: the branch's history. A merge of `main`
+  made for anything else tried nothing for this check: the one the
+  branch was born with ([#1941]), a conflict's, a person's.
+- **A send-back** does not reset it: a person who wants `main` again
+  brings the branch up to date. A check never tried is merged for on a
+  send-back too; the round ends as any sent back, the issue in Doing.
+- **The rest is the round behind `main`'s**: in conflict, the merge
+  round; red with no agent, nothing pushed and not proven again at the
+  same head and `main`; its tests not run whole, nothing pushed, and
+  the round asks what it would have.
 - **Not chosen**: `follow` saying it behind on a red check. It reaches
   a red check only where the policy would merge it, and races the round
   the check's end wakes.
 
 Conformance: developer/red-check-behind-main-merged-in-first,
+developer/red-check-beside-a-warning-merged-in-first,
 developer/red-check-after-main-merged-in-asked,
 developer/red-check-after-main-merged-in-and-a-fix-asked,
 developer/red-check-behind-main-merge-unproven-asked,
@@ -324,11 +318,10 @@ developer/red-check-on-a-branch-born-behind-main-merged-in,
 developer/red-check-after-an-older-main-merged-in,
 developer/red-check-sent-back-main-merged-in,
 developer/red-check-sent-back-red-merge-fixed,
-developer/red-check-sent-back-main-merged-in-again,
+developer/red-check-sent-back-after-main-merged-in-asked,
 developer/red-check-red-merge-of-no-agent-fixed-by-one,
 developer/red-check-red-merge-of-no-agent-waits,
-developer/red-check-sent-back-after-a-failed-merge-round,
-developer/red-check-sent-back-still-in-conflict-asked,
+developer/red-check-after-a-failed-merge-round-asked,
 developer/red-check-is-a-round (a head that holds `main`: unchanged).
 
 ## Amendment (2026-12-18, [#2556]): a red merge is pushed, the next round fixes it
