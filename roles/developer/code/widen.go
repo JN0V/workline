@@ -156,6 +156,11 @@ func moveTo(repo, state string, issue int, add, remove []string) intent.Intentio
 	return intent.Intention{Kind: "label", Value: map[string]any{"issue": issue, "add": add, "remove": remove}}
 }
 
+// takenAgain moves an issue a person sent back to Doing, its round run.
+func takenAgain(repo string, issue int) intent.Intention {
+	return moveTo(repo, "doing", issue, []string{record.LabelDoing}, []string{record.LabelReady})
+}
+
 // besideSaid is the issue's comment listing the new test files the
 // developer's rounds kept beside its Scope, with the mark the product
 // owner reads to fold them in (ADR-0063, §9): one comment, edited.

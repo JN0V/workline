@@ -261,7 +261,7 @@ func reviewPre(runDir, repo string, s Settings, id int) int {
 		if code, stopped := stallPre(runDir, f, kept, repo, mr, r, head); stopped {
 			return code
 		}
-		return behindPre(runDir, repo, s, f, b, mr, a, head, base, nil, nil)
+		return behindPre(runDir, repo, s, f, b, mr, a, head, base, round{}, nil)
 	}
 	// Its project checks red, its branch behind its base and merging
 	// clean, no rule of the forge holding it there: brought up to date
@@ -272,7 +272,7 @@ func reviewPre(runDir, repo string, s Settings, id int) int {
 			return code
 		}
 		why := ""
-		if code := behindPre(runDir, repo, s, f, b, mr, a, head, base, r.Asked, &why); why == "" {
+		if code := behindPre(runDir, repo, s, f, b, mr, a, head, base, r, &why); why == "" {
 			return code
 		}
 		if err := verdict.SayCut(runDir, fmt.Sprintf("behind %s, it merges clean, but its merge's tests not proven (%s): not merged in, its red checks asked", mr.Base, why)); err != nil {
@@ -1198,8 +1198,7 @@ func reviewPost(runDir, repo string, s Settings) int {
 	case len(ask) > 0:
 		out = append(out, ask...)
 	case r.Back:
-		// Back from the product owner, its bounds wider: taken again.
-		out = append(out, moveTo(repo, "doing", a.Issue, []string{record.LabelDoing}, []string{record.LabelReady}))
+		out = append(out, takenAgain(repo, a.Issue))
 	}
 	if err := writeIntents(runDir, "", out); err != 0 {
 		return err
