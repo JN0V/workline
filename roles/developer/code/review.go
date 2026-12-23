@@ -263,10 +263,10 @@ func reviewPre(runDir, repo string, s Settings, id int) int {
 		}
 		return behindPre(runDir, repo, s, f, b, mr, a, head, base, round{}, nil)
 	}
-	// Its project checks red, its branch behind its base and merging
-	// clean, no rule of the forge holding it there: brought up to date
-	// first, once a check; the checks run again on the merge. Its merge
-	// not proven, said, and its reds asked as any.
+	// A project check red, its branch behind its base, no rule of the
+	// forge holding it there: brought up to date first, once a check,
+	// whatever else is asked; all of it is read again on the merge. Its
+	// merge not proven, said, and all of it asked as any.
 	if base, due := checksBehind(f, r, repo, head, mr); due {
 		if code, stopped := stallPre(runDir, f, kept, repo, mr, r, head); stopped {
 			return code

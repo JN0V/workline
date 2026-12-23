@@ -3,7 +3,7 @@ package developer
 // Its branch behind the base, merging clean, its merge held for it
 // (docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md,
 // decision 12): `follow` says it on the request, its record in it, and
-// merges nothing. Or its project checks red, nothing else asked: the
+// merges nothing. Or a project check red, whatever else asked: the
 // round finds it behind itself (checksBehind, #3255). The developer's
 // next round brings the branch up to date: its own code merges the base
 // in, a merge commit, the branch's head first, and proves it on the
@@ -50,7 +50,7 @@ func behindDue(kept forge.Kept, a devmark.Act, repo, head string) (base string, 
 }
 
 // checksBehind says a round is due to bring its branch up to date before
-// it asks its red project checks, nothing else asked: the base may have
+// it asks its red project checks, whatever else is asked: the base may have
 // fixed them since the branch was cut, and no rule of the forge holds it
 // behind for `follow` to say it. Due when head lacks the base's tip as
 // this clone holds it (branchHead); in conflict with it, conflictNow took
@@ -66,8 +66,7 @@ func behindDue(kept forge.Kept, a devmark.Act, repo, head string) (base string, 
 func checksBehind(f forge.Forge, r round, repo, head string, mr forge.MergeRequest) (base string, due bool) {
 	a := r.Record
 	tried := func(x devmark.Asked) bool { return !r.Back && slices.Contains(a.Seen, triedKey(x)) }
-	if head == "" || mr.Base == "" || a.Conflict == head && !r.Back || !slices.ContainsFunc(r.Asked, func(x devmark.Asked) bool { return !tried(x) }) ||
-		slices.ContainsFunc(r.Asked, func(x devmark.Asked) bool { return x.Holds != checkHolds }) {
+	if head == "" || mr.Base == "" || a.Conflict == head && !r.Back || !slices.ContainsFunc(r.Asked, func(x devmark.Asked) bool { return x.Holds == checkHolds && !tried(x) }) {
 		return "", false
 	}
 	tip := branchHead(f, repo, mr.Base)
@@ -141,8 +140,10 @@ func behindPre(runDir, repo string, s Settings, f forge.Forge, b forge.Backlog, 
 	}
 	r := round{MR: mr.ID, Branch: mr.Branch, Record: a, At: head, Merge: base, Behind: true, Brought: brought, Own: own, Back: red.Back,
 		Asked: []devmark.Asked{{Key: "behind|" + base, Where: mr.Base, Holds: behindHolds, Text: "its branch is behind " + mr.Base + ", which merges in clean"}}}
-	for _, x := range red.Asked { // what the base is merged in for, kept once it is pushed
-		r.Asked = append(r.Asked, devmark.Asked{Key: triedKey(x), Where: x.Where, Holds: x.Holds, Text: x.Text})
+	for _, x := range red.Asked { // the red checks the base is merged in for, kept once it is pushed
+		if x.Holds == checkHolds {
+			r.Asked = append(r.Asked, devmark.Asked{Key: triedKey(x), Where: x.Where, Holds: x.Holds, Text: x.Text})
+		}
 	}
 	if r.Base, err = mergeCommit(repo, tree, head, base, "workline: "+mr.Base+" merged in"); err != nil {
 		return fail(err)
