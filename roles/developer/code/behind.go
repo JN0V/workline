@@ -53,11 +53,10 @@ func behindDue(kept forge.Kept, a devmark.Act, repo, head string) (base string, 
 // it asks its red project checks, nothing else asked: the base may have
 // fixed them since the branch was cut, and no rule of the forge holds it
 // behind for `follow` to say it. Due when head lacks the base's tip as
-// this clone holds it (branchHead), merges it clean, and is no merge of
-// the base already: once only, a head that merged the base in, still red,
-// has its red asked, not the base merged in again as it moves. Not due
-// when a round failed at head, nor on a merge proven red here with no
-// agent (RedMerge): its red is asked as any.
+// this clone holds it (branchHead), merges it clean. Once a pull
+// request: a branch that merged the base in already, still red, has its
+// red asked, the base not merged in again as it moves. Not due when a round failed at head, nor on a merge proven
+// red here with no agent (RedMerge): its red is asked as any.
 func checksBehind(f forge.Forge, a devmark.Act, repo, head string, mr forge.MergeRequest, asked []devmark.Asked) (base string, due bool) {
 	if head == "" || mr.Base == "" || a.Conflict == head || len(asked) == 0 ||
 		slices.ContainsFunc(asked, func(x devmark.Asked) bool { return x.Holds != checkHolds }) {
@@ -67,9 +66,14 @@ func checksBehind(f forge.Forge, a devmark.Act, repo, head string, mr forge.Merg
 	if tip == "" || a.RedMerge == head+" "+tip || exec.Command("git", "-C", repo, "merge-base", "--is-ancestor", tip, head).Run() == nil {
 		return "", false
 	}
-	if p2, err := gitcmd.Trimmed(repo, "rev-parse", "-q", "--verify", head+"^2"); err == nil &&
-		exec.Command("git", "-C", repo, "merge-base", "--is-ancestor", p2, tip).Run() == nil {
-		return "", false // its head merged the base in already
+	merges, err := gitcmd.Trimmed(repo, "log", "--merges", "--format=%P", tip+".."+head)
+	if err != nil {
+		return "", false
+	}
+	for _, m := range strings.Split(merges, "\n") {
+		if p := strings.Fields(m); len(p) > 1 && exec.Command("git", "-C", repo, "merge-base", "--is-ancestor", p[1], tip).Run() == nil {
+			return "", false // its branch merged the base in already
+		}
 	}
 	if _, files, err := worktree.MergeTree(repo, head, tip); err != nil || len(files) > 0 {
 		return "", false // in conflict: its red asked, as today
