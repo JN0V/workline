@@ -811,8 +811,8 @@ func failed(res *Result, where, msg string) *Result {
 // left in it; role is "" when its last commit is a person's, or with no
 // range. A trailer is not taken on trust (engine.OwnCommit): a merge of
 // anything but the range's base, or bringing more than it, a commit
-// changing more than doc pages, is judged as a person's. The committer
-// checks them all the same (Run).
+// changing more than doc pages or a code role's, is judged as a person's.
+// The committer checks them all the same (Run).
 func beforeOwn(repo, rng string) (role, before string) {
 	if rng == "" {
 		return "", rng

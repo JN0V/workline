@@ -15,7 +15,6 @@ import (
 	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/jsonfile"
-	"github.com/JN0V/workline/internal/base/pathglob"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/base/wording"
 	"github.com/JN0V/workline/internal/runner/agent"
@@ -594,7 +593,7 @@ func afterProse(path string) []intent.Intention {
 // wholeChange is the change base..head, its code files only, as the
 // reader's task gives it, whole or in parts.
 func wholeChange(repo string, s Settings, base, head string) (string, error) {
-	files, err := codeFiles(repo, s, base, head)
+	files, err := codeFiles(repo, s, base, base, head)
 	if err != nil {
 		return "", err
 	}
@@ -606,16 +605,20 @@ func wholeChange(repo string, s Settings, base, head string) (string, error) {
 const ignoredNamesMax = 50
 
 // ignoredFiles are the files base..head changes that the reviewer's
-// ignore leaves out of the reader's diff, by their path at head: named to
-// the reader, not shown.
+// ignore leaves out of the reader's diff (leaves), by their path at head:
+// named to the reader, not shown.
 func ignoredFiles(repo string, s Settings, base, head string) ([]File, error) {
 	all, err := changedFiles(repo, base, head)
 	if err != nil {
 		return nil, err
 	}
+	code, err := coded(repo, base, head)
+	if err != nil {
+		return nil, err
+	}
 	var out []File
 	for _, f := range all {
-		if !f.Same && pathglob.Any(s.Ignore, f.Path) {
+		if !f.Same && s.leaves(f.Path, code) {
 			out = append(out, f)
 		}
 	}

@@ -74,7 +74,7 @@ Part of [a run on code](run.md): step 4, what each lens reads and answers.
     The tests lens's judge holds the same line.
   - Its judge sees what the lenses never do: the files `ignore` leaves,
     and workline's own last commits the line leaves out of the range (a
-    developer's fix to the CHANGELOG, `--input own`). A no quoting them
+    documentalist's fix to a doc page, `--input own`). A no quoting them
     is found again as those commits leave them.
   - No issue closed: not asked, said in the summary; one that cannot be
     read: not asked, said (`issue-unread`).

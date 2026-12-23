@@ -1,0 +1,23 @@
+case: reviewer/developer-markdown-fix-alone-is-read
+about: "The developer's fix changes only CHANGELOG.md, a file the reviewer's ignore names (#3256). A tester's or developer's commit is code whatever it changes: the reader reads it and the summary names the head. Run again on that head, nobody is asked."
+given:
+  repo: reviewed
+  setup:
+    - "printf '# Changelog\\n\\n## 1.0.1\\n\\n- Average rounds down.\\n' > CHANGELOG.md && git add CHANGELOG.md && git commit -qm 'fix: say how the average rounds' -m 'Workline-Role: developer'"
+  forge:
+    issues: []
+    merge-requests: [{id: 5, labels: [], comments: []}]
+run:
+  role: reviewer
+  event: merge-request
+  input: {range: main..HEAD}
+  target: {merge-request: 5}
+  ai: "fake:reader-blocks-nothing"
+  then: again
+  again-ai: "fake:reader-blocks-and-warns"
+expect:
+  status: pass
+  agent-calls: 1
+  forge:
+    merge-requests:
+      - {id: 5, comments: 1, comment-contains: ["<!-- workline:at head=", "<!-- workline:record reviewed="]}
