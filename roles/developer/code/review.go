@@ -261,16 +261,23 @@ func reviewPre(runDir, repo string, s Settings, id int) int {
 		if code, stopped := stallPre(runDir, f, kept, repo, mr, r, head); stopped {
 			return code
 		}
-		return behindPre(runDir, repo, s, f, b, mr, a, head, base)
+		return behindPre(runDir, repo, s, f, b, mr, a, head, base, nil)
 	}
 	// Its project checks red, its branch behind its base and merging
 	// clean, no rule of the forge holding it there: brought up to date
-	// first, once; the checks run again on the merge.
+	// first, once; the checks run again on the merge. Its merge not
+	// proven, said, and its reds asked as any.
 	if base, due := checksBehind(f, a, repo, head, mr, r.Asked); due {
 		if code, stopped := stallPre(runDir, f, kept, repo, mr, r, head); stopped {
 			return code
 		}
-		return behindPre(runDir, repo, s, f, b, mr, a, head, base)
+		why := ""
+		if code := behindPre(runDir, repo, s, f, b, mr, a, head, base, &why); why == "" {
+			return code
+		}
+		if err := verdict.SayCut(runDir, fmt.Sprintf("behind %s, it merges clean, but its merge's tests not proven (%s): not merged in, its red checks asked", mr.Base, why)); err != nil {
+			return fail(err)
+		}
 	}
 	var is *forge.Issue
 	var bounds Bounds

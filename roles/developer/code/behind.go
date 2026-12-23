@@ -83,8 +83,10 @@ const behindHolds = "the base"
 
 // behindPre merges base into its branch's head, in this clone, and proves
 // it: green, post pushes it, no agent asked; red, its agent fixes the
-// merge; not run whole, nothing pushed, tried again at the next round.
-func behindPre(runDir, repo string, s Settings, f forge.Forge, b forge.Backlog, mr forge.MergeRequest, a devmark.Act, head, base string) int {
+// merge; not run whole, nothing pushed, tried again at the next round;
+// or, unproven given (a red check's round, checksBehind), why it was not
+// proven set in it, nothing written: that round asks its reds as any.
+func behindPre(runDir, repo string, s Settings, f forge.Forge, b forge.Backlog, mr forge.MergeRequest, a devmark.Act, head, base string, unproven *string) int {
 	where := fmt.Sprintf("merge request %d", mr.ID)
 	if _, err := gitcmd.Trimmed(repo, "cat-file", "-e", base+"^{commit}"); err != nil {
 		_ = exec.Command("git", "-C", repo, "fetch", "-q", "origin", mr.Base).Run()
@@ -134,6 +136,10 @@ func behindPre(runDir, repo string, s Settings, f forge.Forge, b forge.Backlog, 
 		return 0 // post pushes it, no agent asked
 	case devmark.Red:
 	default:
+		if unproven != nil {
+			*unproven = p.Said()
+			return 0
+		}
 		return final(runDir, verdict.Verdict{Status: verdict.Pass, Summary: "behind " + mr.Base + ": its merge not proven, nothing pushed",
 			Findings: []verdict.Finding{{Rule: "merge-unproven", Level: "warn", Where: where,
 				Message: fmt.Sprintf("behind %s, it merges clean, but the tests could not be run whole on the merge (%s): nothing pushed, no round counted; tried again at the next round", mr.Base, p.Said())}}})
