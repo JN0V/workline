@@ -1104,6 +1104,7 @@ From [the review's
 | 12-21 | Product owner held-out on `4faeb9cf3`, re-judged after the owner's case rulings: 5.56 on 15 cases, 5.95 on the 7 no fix read; under 7. The other three keep their `1.0.0-rc.3` scores. `1.0.0-rc.4` |
 | 12-21 | Product owner held-out on `38a4e9bf5`, after the fixes #3227 and #3228, on the 11 cases no fix read: Sonnet at medium 5.98 on 3 runs, Opus at medium 7.01 on 6 runs (6.36 to 7.73); 6.97 on all 23. |
 | 12-22 | A person's answer settles an issue whose drafts wait on their yes ([#3238](https://github.com/JN0V/workline/pull/3238), [#3245](https://github.com/JN0V/workline/pull/3245)). The watched candidate, on the 5.5 models: pinned on DomoticsCore, its trial copy, TraceGlass-trial and GitLab, 1.0 on the watch's bars, earliest 12-28. `1.0.0-rc.5` |
+| 12-23 | The six changes the maintainer put in the next candidate, after the first night on real repositories: [#3262](https://github.com/JN0V/workline/pull/3262), [#3261](https://github.com/JN0V/workline/pull/3261), [#3257](https://github.com/JN0V/workline/pull/3257), [#3264](https://github.com/JN0V/workline/pull/3264), [#3268](https://github.com/JN0V/workline/pull/3268), [#3269](https://github.com/JN0V/workline/pull/3269). The seventh, [#3263](https://github.com/JN0V/workline/pull/3263), was taken out by the maintainer: [#3255](https://github.com/JN0V/workline/issues/3255) stays open. The watched candidate, in rc.5's place: the watch restarts at its pin. `1.0.0-rc.6` |
 
 - **The earliest V1 decision is Friday 12-18**, every role passing its
   first measure. **Likely 12-19 to 12-21**: the tester scored 5.32 on
@@ -1491,3 +1492,11 @@ One dated line per gate: measure, value, pass or fail.
   (18), tester 5.32 (12), three runs each. The tester's 11 cases of
   [#2897](https://github.com/JN0V/workline/pull/2897) have no run
   yet: no reference for them.
+- **rc.5 held out**, 2026-12-22: three runs each, at `14db96764`, on
+  the 5.5 models: developer 7.81 (10 cases), product owner 6.92 (23),
+  reviewer 7.05 (13), tester 8.25 (19). Runs
+  [51145079857](https://github.com/JN0V/workline/actions/runs/51145079857),
+  [51145055807](https://github.com/JN0V/workline/actions/runs/51145055807),
+  [51145062920](https://github.com/JN0V/workline/actions/runs/51145062920),
+  [51145071315](https://github.com/JN0V/workline/actions/runs/51145071315).
+  A reading, no gate passed: the tester alone is at 8.
