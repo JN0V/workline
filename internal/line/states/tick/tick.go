@@ -5,7 +5,6 @@
 package tick
 
 import (
-	"errors"
 	"fmt"
 	"slices"
 	"strconv"
@@ -202,11 +201,9 @@ func Due(o Options) (r Result) {
 		from time.Time // runs started from then on count
 	}
 	var todo []timed
+	_, reconcileSet := o.Config.Timed["reconcile"]
 	for _, tj := range routing.TimedJobs {
 		t := o.Config.Timing(tj.Name)
-		if _, set := o.Config.Timed[tj.Name]; tj.Name == "reconcile" && !set && errors.Is(runsErr, forge.ErrNoRuns) {
-			t = routing.Timed{} // no runs to keep the shipped gap by (GitLab, a forge in the clone): every tick
-		}
 		if t.Off {
 			continue
 		}
@@ -267,6 +264,12 @@ func Due(o Options) (r Result) {
 		default:
 			past, err := runsOf(j.workflow)
 			if err != nil {
+				if t.name == "reconcile" && !reconcileSet {
+					// Its runs not read, the shipped gap cannot be kept: every
+					// tick, as before it shipped, so a timer that runs the
+					// reconcile itself does not stop in silence.
+					r.add(o, Item{Job: "reconcile", Why: "every tick", Key: j.key})
+				}
 				continue // said once, by runsOf or above
 			}
 			if t.name == "nightly" { // only a succeeded run counts (#1765)

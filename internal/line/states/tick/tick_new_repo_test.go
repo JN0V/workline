@@ -24,22 +24,24 @@ func (f notCopied) RunsSince(wf string, since time.Time) ([]forge.Run, error) {
 	return f.Fake.RunsSince(wf, since)
 }
 
-// A new repository lists no job whose workflow it has not copied
+// A new repository lists no timed job of a workflow not copied
 // Given a new repository, no run yet, nothing set, whose clone holds the
 // loop but not the develop, gardening, merge nor sample workflow,
 // When a beat runs the tick,
-// Then no job is listed, the reconcile with its shipped gap among them:
-// the loop dispatches nothing that would fail at every beat; each
-// listing not read is said, and the tick does not fail.
+// Then the reconcile alone is listed, every tick: its runs not read, no
+// gap can be kept, and a timer that runs the reconcile itself goes on as
+// before (the loop holds a start the forge says is not there); the
+// timed jobs are not listed; each listing not read is said, and the
+// tick does not fail.
 func TestDueNewRepositoryListsNoJobOfAWorkflowNotCopied(t *testing.T) {
 	o := setUp(t, "routing: {events: {schedule: [product-owner], issue: [tester, developer]}, wip: {ready: 10}}\n", 0, nil, "")
 	gone := []string{"workline-develop.yml", "workline-gardening.yml", "workline-merge.yml", "workline-sample.yml"}
 	o.Forge = notCopied{o.Forge.(*forge.Fake), gone}
 	r := Due(o)
-	if len(r.Items) != 0 {
-		t.Errorf("listed %v; want none, their workflows not copied; said %v", jobsOf(r), r.Said)
+	if len(r.Items) != 1 || r.Items[0].Job != "reconcile" || r.Items[0].Why != "every tick" {
+		t.Errorf("listed %v; want the reconcile alone, every tick; said %v", r.Items, r.Said)
 	}
-	for _, wf := range []string{"workline-develop.yml", "workline-merge.yml", "workline-sample.yml"} {
+	for _, wf := range gone {
 		if !slices.ContainsFunc(r.Unread, func(s string) bool { return strings.Contains(s, wf) && strings.Contains(s, "404") }) {
 			t.Errorf("%s's runs not read, not said: unread %v", wf, r.Unread)
 		}
