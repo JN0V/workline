@@ -1,0 +1,37 @@
+case: routing/developer-merge-of-main-past-a-block-not-judged-again
+about: >
+  The reviewer blocked the developer's pull request at its head; then main
+  moved and the developer merged it in, a clean merge, nothing else
+  changed (#3258). The line on the new head judges it as it stood before
+  the merge: no agent reads the change again, and the block stands.
+given:
+  repo: tested-draft
+  setup:
+    - "git checkout -q -b workline/developer/3 && printf 'add() { echo $(($1 + $2)); }\\nmul() { echo $(($1 + $2)); }\\n' > lib.sh && git commit -qam 'feat: mul for #3' -m 'Workline-Role: developer'"
+    - "sed -i \"s/@head@/$(git rev-parse HEAD)/g\" \"$FORGE_FILE\""
+    - "git checkout -q main && printf 'notes\\n' > NOTES && git add NOTES && git commit -qm 'docs: notes' && git checkout -q workline/developer/3 && git merge -q --no-edit main -m \"Merge branch 'main' into workline/developer/3\" -m 'Workline-Role: developer'"
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-yes.yaml"}
+  config:
+    routing: {events: {merge-request: [committer, reviewer]}}
+    roles: {reviewer: {settings: {ai-findings: block}}}
+  forge:
+    merge-requests:
+      - id: 2
+        branch: workline/developer/3
+        base: main
+        labels: []
+        comments:
+          - |
+            **workline reviewer** — 1 findings on the change; lenses: correctness; the author fixes what blocks.
+
+            <!-- workline:at head=@head@ -->
+            <!-- workline:record reviewed=@head@ runs=1 -->
+            <!-- workline:blocks [{"lens":"correctness","at":"@head@","where":"lib.sh:2","title":"Important: mul adds its operands","cause":{"path":"lib.sh","quote":"mul() { echo $(($1 + $2)); }"}}] -->
+
+            <!-- workline:sticky=reviewer/summary -->
+run: {route: merge-request, input: {range: main..HEAD}, target: {merge-request: 2}, ai: "fake:review-related"}
+expect:
+  status: block
+  agent-calls: 0
+  summary: "(the last commit workline's own, developer: judged as main.."
+  findings: [{rule: correctness, level: block, where: "lib.sh:2"}]
