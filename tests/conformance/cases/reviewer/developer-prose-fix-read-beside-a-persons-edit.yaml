@@ -1,6 +1,5 @@
 case: reviewer/developer-prose-fix-read-beside-a-persons-edit
 about: "The reader read the tester's commit; then the developer's fix changes only CHANGELOG.md, and a person fixes a typo in the same file after it. The developer's commit is code: the file is read, never hidden by the person's later edit (#3256's review)."
-red: "#3256"
 given:
   repo: reviewed
   setup: ["sed -i 's|return total / len(values)|return total / (len(values) - 1)|' calc/calc.go && git commit -qam 'test: average over the count' -m 'Workline-Role: tester'"]

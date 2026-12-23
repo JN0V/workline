@@ -44,7 +44,7 @@ file. All roles: [the overview](../../docs/overview.md#the-roles).
 
 - approve, change the code or merge: the author fixes, the person merges;
 - review a change of prose for people alone (`ignore`), unless the
-  tester or the developer made it, nor the versions a release tool
+  tester or the developer changed it, nor the versions a release tool
   bumps on its own pull request
   ([more](docs/run.md#12-the-range-the-rules));
 - comment on, nor open an issue for, a defect outside the change.

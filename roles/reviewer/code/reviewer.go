@@ -251,7 +251,7 @@ func prepare(runDir, repo string, s Settings) int {
 		}
 		base = strings.TrimSpace(mb)
 	}
-	files, err := codeFiles(repo, s, base, head)
+	files, err := codeFiles(repo, s, base, base, head)
 	if err != nil {
 		return fail(err)
 	}
@@ -367,7 +367,7 @@ func prepare(runDir, repo string, s Settings) int {
 			st.Advisories = append(st.Advisories, verdict.Finding{Rule: "base-not-set-apart", Level: "warn",
 				Message: "the base's code the new commits merged in could not be set apart (" + err.Error() + "): the lens is given it too"})
 		}
-		if files, err = codeFiles(repo, s, st.lensFrom(), head); err != nil {
+		if files, err = codeFiles(repo, s, st.From, st.lensFrom(), head); err != nil {
 			return fail(err)
 		}
 		if len(files) == 0 {
@@ -414,22 +414,22 @@ func prepare(runDir, repo string, s Settings) int {
 }
 
 // codeFiles is the code the commits from..head change: the files its
-// `ignore` does not leave (leaves), by their path at head. A file moved
-// whole has no line to read, and is left too (#358); on a release tool's
-// merge request, a file whose every line changed is a version the tool
-// bumps, on a line it marks (#384).
-func codeFiles(repo string, s Settings, from, head string) ([]File, error) {
+// `ignore` does not leave, by their path at head, the commits since..head
+// deciding (leaves). A file moved whole has no line to read, and is left
+// too (#358); on a release tool's merge request, a file whose every line
+// changed is a version the tool bumps, on a line it marks (#384).
+func codeFiles(repo string, s Settings, since, from, head string) ([]File, error) {
 	all, err := changedFiles(repo, from, head)
+	if err != nil {
+		return nil, err
+	}
+	code, err := coded(repo, since, head)
 	if err != nil {
 		return nil, err
 	}
 	var files []File
 	for _, f := range all {
-		left, err := s.leaves(repo, head, f.Path)
-		if err != nil {
-			return nil, err
-		}
-		if f.Same || left {
+		if f.Same || s.leaves(f.Path, code) {
 			continue
 		}
 		bump, err := releaseBump(repo, from, head, f)
@@ -443,19 +443,19 @@ func codeFiles(repo string, s Settings, from, head string) ([]File, error) {
 	return files, nil
 }
 
-// leaves says whether `ignore` leaves a file out: a path it names, unless
-// the last of the branch's own commits to change it at head (first
-// parents, merges aside) is the tester's or the developer's by its
-// Workline-Role: their commits are code whatever files they change.
-func (s Settings) leaves(repo, head, path string) (bool, error) {
-	if !pathglob.Any(s.Ignore, path) {
-		return false, nil
-	}
-	by, err := gitcmd.Output(repo, "log", "-1", "--first-parent", "--no-merges", "--format=%(trailers:key=Workline-Role,valueonly,separator=%x2c)", head, "--", ":(literal)"+path)
-	if err != nil {
-		return false, err
-	}
-	return !slices.ContainsFunc(strings.Split(by, ","), func(r string) bool { r = strings.TrimSpace(r); return r == "tester" || r == "developer" }), nil
+// leaves says whether `ignore` leaves a file out: a path it names that no
+// tester's nor developer's commit changed (coded).
+func (s Settings) leaves(path string, coded []string) bool {
+	return pathglob.Any(s.Ignore, path) && !slices.Contains(coded, path)
+}
+
+// coded are the files the tester's and the developer's commits since..head
+// change, as their Workline-Role trailer names them: the branch's own
+// commits (first parents), merges aside. Their commits are code whatever
+// files they change; a trailer anyone may write only makes the reader
+// read more.
+func coded(repo, since, head string) ([]string, error) {
+	return gitcmd.Paths(repo, "log", "--first-parent", "--no-merges", "-E", "--grep=^Workline-Role: *(tester|developer) *$", "--name-only", "--format=", since+".."+head)
 }
 
 // ownCommits reads workline's own last commits, which the line judges the

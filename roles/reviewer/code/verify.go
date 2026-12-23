@@ -593,7 +593,7 @@ func afterProse(path string) []intent.Intention {
 // wholeChange is the change base..head, its code files only, as the
 // reader's task gives it, whole or in parts.
 func wholeChange(repo string, s Settings, base, head string) (string, error) {
-	files, err := codeFiles(repo, s, base, head)
+	files, err := codeFiles(repo, s, base, base, head)
 	if err != nil {
 		return "", err
 	}
@@ -612,13 +612,13 @@ func ignoredFiles(repo string, s Settings, base, head string) ([]File, error) {
 	if err != nil {
 		return nil, err
 	}
+	code, err := coded(repo, base, head)
+	if err != nil {
+		return nil, err
+	}
 	var out []File
 	for _, f := range all {
-		left, err := s.leaves(repo, head, f.Path)
-		if err != nil {
-			return nil, err
-		}
-		if !f.Same && left {
+		if !f.Same && s.leaves(f.Path, code) {
 			out = append(out, f)
 		}
 	}

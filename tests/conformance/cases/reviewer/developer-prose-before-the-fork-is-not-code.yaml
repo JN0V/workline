@@ -1,6 +1,5 @@
 case: reviewer/developer-prose-before-the-fork-is-not-code
 about: "The developer's commit changed CHANGELOG.md on main, before the branch forked; a person's branch then changes only that file, by a merge of their own topic branch. Only the change's own commits decide: a person's prose change asks nobody (#3256's review)."
-red: "#3256"
 given:
   repo: reviewed
   setup:
