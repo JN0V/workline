@@ -1460,19 +1460,23 @@ amendments of 12-22.
 
 **Why.** Five quiet days have no denominator. On DomoticsCore,
 [liverate](../../tests/evaluation/liverate/rate.go) reads 0 block after
-a person's answer since 12-09, while two pull requests sat unreviewed
-there since 11-25
+a person's answer since 12-09, while two pull requests stood still
+there from 11-25, their fix never judged
 ([#3256](https://github.com/JN0V/workline/issues/3256)). A count says
 how much was tried, and a new candidate costs about a day, not five.
 
-- **The bar, in place of the 5 days**: from the candidate's pin on
-  DomoticsCore, 30 person's answers in a row with no block after one
-  and no silent stall.
-  - An answer is a person's comment or label the line then has to act
-    on.
-  - 20 or more on DomoticsCore, 5 or more in all on two other real
-    repositories.
-  - The pin is 24 hours old or more, one night included.
+- **The bar, in place of the 5 days**: 30 person's answers in a row
+  handled by the line, on DomoticsCore and two other real repositories,
+  with no block and no silent stall.
+  - An answer is a comment or a label a person puts on an issue or a
+    pull request the line has open. It counts once the line has acted on
+    it: a comment, a commit, a label or a merge.
+  - A block is what liverate counts "after a person's answer".
+  - An answer with no act and no wait said by the end of the next
+    nightly run is a silent stall.
+  - They are counted from each repository's own pin of the candidate, in
+    time order across the three. The pin is 24 hours old or more, one
+    night included.
   - A block or a silent stall restarts the 30 at its fix.
 - **No date**: 12-28 and 01-04 go. 1.0 is put to the maintainer when
   its bars are met.
@@ -1481,23 +1485,30 @@ how much was tried, and a new candidate costs about a day, not five.
   written in the release notes as measured. None of them holds 1.0. 8
   of 10 stays the goal after it.
 - **Frozen from the candidate's tag to 1.0**: the engine, the roles and
-  the shipped workflows. Only a block or a silent stall seen on a real
-  repository makes another candidate; any other defect is an issue for
-  1.0.1, and a known one is told in the release notes
-  ([#3255](https://github.com/JN0V/workline/issues/3255) first).
-  Improvements of the roles are prepared on branches, not merged.
-- **No new install before 1.0.** The candidate is pinned where chains
-  are counted; an install with no issue at work keeps its pin until
-  1.0.0.
+  the shipped workflows. Only a block seen on a real repository, a
+  silent stall included, makes another candidate. Any other defect,
+  [#3255](https://github.com/JN0V/workline/issues/3255) included, is an
+  issue for 1.0.1, told in the release notes when known. Improvements of
+  the roles are prepared on branches, not merged.
+- **No new install before 1.0.** The candidate goes on the real
+  repositories with an issue at work; the other installs keep rc.5 until
+  1.0.0. The GitLab project and workline itself are pinned as before.
 
 ### Superseded where they conflict with this amendment, their text left as written
 
-- The first one: "5 days in a row", the watch's end on 12-28 and its
-  review on 01-04, "3 or fewer of 15" and "7 of 10" as bars.
-- The second one: "the 5 days on DomoticsCore alone", what makes an
-  rc.6, and "An rc.6 restarts the 5 days".
-- [Phase 5](#phase-5-proof-and-the-v1-decision)'s "four roles at 8 of
-  10" for the V1 decision.
+- The first 12-22 amendment: "5 days in a row", the watch's end on 12-28
+  and its review on 01-04, the bars on the send-back rate ("3 or fewer
+  of 15") and on the reviewer's recall ("7 of 10"), and product owner
+  work merging on `main`.
+- The second: "the 5 days on DomoticsCore alone", what makes an rc.6,
+  "An rc.6 restarts the 5 days", a defect fixed on `main` before 1.0,
+  and the batches of further installs.
+- [Phase 5](#phase-5-proof-and-the-v1-decision): "four roles at 8 of 10"
+  for the V1 decision, and its weekly re-gate of the roles.
+- Wherever this record makes a role's score, its send-back rate or the
+  reviewer's recall a condition of 1.0 (decisions 1 and 15, the Measures
+  table): they are goals after it.
+- Decision 19's 5 days on DomoticsCore for 1.0.
 
 ## Gate log
 
