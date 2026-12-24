@@ -100,8 +100,6 @@ every question must be answered so.
 
 - Claude logs in with a subscription or an API key; workline calls
   `claude` with that login and holds no key of its own.
-- Other agents built in (Codex, OpenCode…) are parked until a project needs
-  one; `cmd:` runs any of them meanwhile.
 - The answer goes to `ai:` in `~/.config/workline/config.yaml` (macOS:
   `~/Library/Application Support/workline/config.yaml`), for all your
   repositories.
@@ -197,8 +195,6 @@ workline run-role product-owner --event issue --target issue:<n> --forge github
   again, as it may ask; it refuses while a doc has changes.
 - `workline review` prints the findings; when there are none it still
   prints a short output.
-- Each gap met on the way — a step that needed help — goes in an issue that
-  quotes the command and the output seen.
 
 ## Every commit checked
 
@@ -220,6 +216,12 @@ workline hooks uninstall --global   # gives core.hooksPath back as it was
   sets its own `core.hooksPath`: `workline doctor` says so and prints the
   fix ([troubleshooting](troubleshooting.md#a-hook-does-not-fire)).
 - A repository opts out with an empty `.workline/off` file.
+- **To remove workline**: after `hooks uninstall --global`, delete the
+  binary (`command -v workline`), `~/.config/workline/` and
+  `~/.cache/workline/` (macOS: `~/Library/Application Support/workline/`,
+  `~/Library/Caches/workline/`). In a repository: `.git/workline/`, the
+  refs `git for-each-ref refs/workline` lists, the branches `workline/*`,
+  and `.workline/` by a commit.
 
 ### Update in place
 
@@ -245,9 +247,6 @@ routing:
   gardening, or when you run `workline docs`. Only the docs the commits
   touched are read; the others, suspect from before, are said on the
   merge request and by gardening.
-- A derived block behind the code is left as it is and only counted:
-  gardening regenerates it on the default branch after the merge, so
-  never edit one by hand.
 - Its seconds, in one line: `1.2 s in all — committer 0.5 s,
   documentalist 0.7 s`; over the push's 5 s, one line more names the
   step that took the most, and the push goes on.
