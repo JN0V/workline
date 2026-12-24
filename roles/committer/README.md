@@ -131,8 +131,6 @@ rewrite it.
   `Workline-Model: <agent>:<model>`, so the
   [auditor](../auditor/README.md) can sample it. Nothing of the old
   message is kept, and the commit is still yours.
-- **Its time** is printed (`14 s in all — committer 14 s (rewrite 13 s)`);
-  each call is kept in its run's `out/calls.jsonl`.
 - **Turned off** by `rewrite: false` (the project's or yours), the
   project's `ai: none`, or no agent: the hook refuses in about a second,
   keeps your message in the file git named, and prints
@@ -156,6 +154,9 @@ rewrite it.
      (`~/.config/` on Linux), extending gitleaks' rules
      (`[extend] useDefault = true`);
   4. gitleaks' rules alone.
+- **A value public on purpose** (a vendor's sandbox key): `gitleaks:allow`
+  in a comment on its line, or a committed `.gitleaksignore` line
+  `<file>:<rule>:<line>` from the block (`sandbox.json:generic-api-key:1`).
 - **A rule's id is printed**: name no term in it.
 - **A shared `.gitleaks.toml`**, committed for its allowlist, is not
   private and passes.
