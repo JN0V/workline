@@ -9,6 +9,7 @@ sources:
   - defaults/routing.yaml#budgets.queue
   - internal/line/landing/merge.go#mergePolicy
   - internal/line/landing/merge.go#theYes
+  - internal/line/landing/merge.go#sayHeld
   - internal/line/landing/merge.go#ownQueue
   - internal/line/landing/routine.go#weighRoutine
   - internal/line/landing/code.go#weighCode
@@ -91,11 +92,17 @@ merge: {alone: [fix]}         # or the kinds that merge with no yes, listed
 ### A person's comment with no answer
 
 - **Holds it**: nothing merges, auto-merge stays off, whatever the
-  policy.
-- **Answered by a role's reply that names a test**.
-- **Answered by the yes of the person who wrote it**, put at or after
-  it, each yes label counted on its own: swapping one for another keeps
-  the answer. The trace written before a yes put in their name never
+  policy. The line says so once on the pull request, with what lifts
+  the hold; that one comment is edited for the next comment waiting.
+- **Answered by a role's reply that names a test**: the developer's,
+  on its own pull requests; the tester's, on a line of its Draft.
+- **No role reads it** on the line's other pull requests: the line
+  says so, and that the person's yes put after it lifts the hold; for a
+  correction, open an issue. It says so at any policy, a yes given or
+  not, a Draft apart.
+- **Answered by the yes of the person who wrote it**, if they may push
+  and merge, put at or after it, each yes label counted on its own:
+  swapping one for another keeps the answer. The trace written before a yes put in their name never
   holds that yes.
 - **A push does not reopen it**: the line takes the yes off on a push,
   and the new head waits for a new yes; the comment stays answered.
@@ -602,7 +609,7 @@ what it did, or why it turned nothing on.
 |---|---|
 | `auto-merge-on`, `merged-at-once` | accepted, its head's verdict passed; at `normal`, "with no person's yes", its kind; "merged now", an auto-merge the forge left |
 | `merge-refused` | the forge refused to merge now one whose auto-merge it left: auto-merge left on; or, behind its base, not merged: the developer's round brings it up to date, or a person once that round failed at its head |
-| `persons-comment-open`, `comments-unread` | a person's comment no role answered, nor their own later yes: nothing merges; or its comments could not be read |
+| `persons-comment-open`, `comments-unread` | a person's comment no role answered, nor their own later yes: nothing merges; or whether one waits could not be read or said |
 | `accepted-threads-resolved`, `thread-not-resolved` | accepted, its head's verdict passed, the base requiring conversations resolved: the reviewer's open warnings resolved, the yes taking them; or why not |
 | `held-by-conversations`, `conversations-unread` | auto-merge on, checks green, not merged: the open conversations that hold it, or why they could not be read |
 | `verdict-kept`, `verdict-missing`, `review-to-come` | the verdict kept; one not judged yet; marked ready, the draft's verdict still on its head; the developer's code, the reviewer in the line, its verdict not on the head yet: it waits for it, 24 h at most |

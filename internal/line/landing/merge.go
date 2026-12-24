@@ -960,6 +960,23 @@ func mergePolicy(f forge.Forge, o FollowOptions, local bool, res *runner.Result,
 			case !mr.Here:
 				res.Findings = append(res.Findings, verdict.Finding{Rule: "waits-for-a-yes", Where: forge.MergeRef(f, mr.ID),
 					Message: "from a fork: never merged without a person's yes; the label `workline:accepted`"})
+			case strings.HasPrefix(mr.Branch, "workline/") && !mr.Draft && devmark.BranchIssue(mr.Branch) == 0 && testmark.BranchIssue(mr.Branch) == 0:
+				// The line's, not weighed, no role reads a comment on it:
+				// one that waits is said here, as weigh's hold (#3296).
+				say := func(rule, level, msg string) {
+					res.Findings = append(res.Findings, verdict.Finding{Rule: rule, Level: level, Where: forge.MergeRef(f, mr.ID), Message: msg})
+				}
+				st, err := m.MergeState(mr)
+				if open := ""; err == nil && !st.Closed {
+					if open, err = personsCommentOpen(f, mr.ID, st.Labels); err == nil && open != "" {
+						err = sayHeld(f, mr, open, say)
+					}
+				}
+				if errors.Is(err, forge.ErrUnreachable) && !forge.Refused(err) {
+					return "", err
+				} else if err != nil { // the run goes on
+					say("comments-unread", "warn", "whether a person's comment waits could not be read or said: "+forge.Said(err))
+				}
 			}
 			continue
 		}
@@ -1158,13 +1175,7 @@ func weigh(f forge.Forge, m forge.Merger, o FollowOptions, local bool, mr forge.
 				return nil, err
 			}
 		}
-		if err := f.Sticky(forge.Target{Kind: "merge-request", ID: mr.ID},
-			"**Held**: a person's comment on this merge request has no answer yet ("+open+"). It does not merge until a role answers it: a commit that adds the test, or a reply that names the test that guards the case.",
-			forge.Marker(commentOpenMarker), true); err != nil {
-			return nil, err
-		}
-		say("persons-comment-open", "warn", "a person's comment ("+open+") has no answer: nothing merges, auto-merge stays off, until a role answers it")
-		return nil, nil
+		return nil, sayHeld(f, mr, open, say)
 	}
 	// At `normal`, workline's own routine merge request, or a
 	// contributor's where the project lets it, no person's yes given:
@@ -1774,6 +1785,28 @@ func settlementDiff(repo, commit string) string {
 
 // commentOpenMarker keeps the comment that says a person's comment waits.
 const commentOpenMarker = "person-comment-open"
+
+// sayHeld says, once, that a person's comment holds the merge request,
+// and what lifts the hold: its writer's yes, as theYes counts one, or
+// the role that reads it, if one does (#3296).
+func sayHeld(f forge.Forge, mr forge.MergeRequest, open string, say func(rule, level, msg string)) error {
+	until := "the yes of the person who wrote it, the label `" + record.AcceptedLabel(f) + "` put after it, counted only from one who may merge here."
+	switch {
+	case devmark.BranchIssue(mr.Branch) != 0:
+		until = "the developer answers it, with a commit that adds the test or a reply that names the test that guards the case, or until " + until
+	case testmark.BranchIssue(mr.Branch) != 0:
+		until = "the tester answers it, a comment on a line of its tests (it reads no other), or until " + until
+	case strings.HasPrefix(mr.Branch, "workline/"):
+		until += " No role reads comments on this merge request: none will answer it. For a correction, open an issue that asks for it."
+	}
+	if err := f.Sticky(forge.Target{Kind: "merge-request", ID: mr.ID},
+		"**Held**: a person's comment on this merge request has no answer yet ("+open+"). It does not merge until "+until,
+		forge.Marker(commentOpenMarker), true); err != nil {
+		return err
+	}
+	say("persons-comment-open", "warn", "a person's comment ("+open+") has no answer: nothing merges, auto-merge stays off, until "+until)
+	return nil
+}
 
 // namesTest tells a reply that names a test, or a commit that adds one:
 // "no" alone, or the bare word "test" or "commit", does not answer a

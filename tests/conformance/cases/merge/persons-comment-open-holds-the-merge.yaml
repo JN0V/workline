@@ -3,7 +3,9 @@ about: >
   With `forge: local` at `normal`, the developer's fix `!2` would merge
   with no person's yes, but a person's comment on it has no answer
   yet: `workline follow` merges nothing, main stays where it was,
-  `!2` stays open, and the request says a person's comment is open.
+  `!2` stays open, and the request says a person's comment is open, and what lifts
+  the hold: the developer's answer, or the yes of the person who wrote
+  it, put after it (#3296).
 given:
   repo: local-fix
   config: {forge: local, merge: {autonomy: normal}}
@@ -16,5 +18,5 @@ expect:
   files:
     lib.sh: {lacks: "mul()"}
     .git/workline/issues/3.md: {contains: "state: open"}
-    .git/workline/merge-requests/2.md: {contains: ["state: open", "a person's comment"], lacks: "state: merged"}
+    .git/workline/merge-requests/2.md: {contains: ["state: open", "a person's comment", "until the developer answers it", "the label `workline:accepted` put after it"], lacks: ["state: merged", "until a role answers it"]}
   issues-listed: ["!2    open"]
