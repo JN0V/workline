@@ -214,7 +214,8 @@ workline hooks uninstall --global   # gives core.hooksPath back as it was
   linked worktree (`git worktree add`), a submodule or a bare repository
   too: nothing that ran before stops running.
 - `workline hooks install --repo` writes `.githooks/commit-msg` in this
-  repository alone; remove that file to uninstall.
+  repository alone; `git config core.hooksPath .githooks` turns it on.
+  To uninstall, remove that file and `git config --unset core.hooksPath`.
 - Hooks written by another version of workline, or a repository that
   sets its own `core.hooksPath`: `workline doctor` says so and prints the
   fix ([troubleshooting](troubleshooting.md#a-hook-does-not-fire)).
