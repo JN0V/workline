@@ -75,8 +75,10 @@ workline --help    # every command; `workline <command> --help`, its options
 1. whether to check every commit on this machine (the global hooks, below);
 2. which agent judges (below);
 3. whether to install the tools the roles use and are missing: gitleaks
-   (the committer's secrets check), lychee (links to other sites, when
-   gardening), and the agent's CLI if you chose `claude`;
+   (the committer's secrets check; with brew or Go), lychee (links to
+   other sites, when gardening; with brew or cargo), and the agent's CLI
+   if you chose `claude`; with none of those, it names the page to
+   install from;
 4. in a GitLab clone where a role of the line is routed, whether to
    create the webhook and trigger token that start the line on an issue's
    label, with a Maintainer's token
