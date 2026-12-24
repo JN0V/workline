@@ -71,7 +71,7 @@
 # trusted; the engine talks to the instance the job runs on (CI_API_V4_URL).
 # The agent still needs npm's registry and Anthropic's API.
 variables:
-  WORKLINE_VERSION: v1.0.0-rc.6          # a release of workline: update it to take a newer one (x-release-please-version)
+  WORKLINE_VERSION: v1.0.0-rc.7          # a release of workline: update it to take a newer one (x-release-please-version)
   WORKLINE_IMAGE: ghcr.io/jn0v/workline
   WORKLINE_RUNS_DIR: $CI_PROJECT_DIR/.workline-runs
 
@@ -83,7 +83,7 @@ variables:
 # token runs, and without it says so and stops, green.
 .workline:environment: &environment {name: workline, action: prepare}
 .workline:bot-token: &bot-token
-  - '[ -n "${WORKLINE_GITLAB_TOKEN:-}" ] || { echo "workline: WORKLINE_GITLAB_TOKEN is not set, or not scoped to the environment workline: nothing to do (https://github.com/JN0V/workline/blob/v1.0.0-rc.6/docs/ci-gitlab.md#2-the-variables)"; exit 0; }'  # x-release-please-version
+  - '[ -n "${WORKLINE_GITLAB_TOKEN:-}" ] || { echo "workline: WORKLINE_GITLAB_TOKEN is not set, or not scoped to the environment workline: nothing to do (https://github.com/JN0V/workline/blob/v1.0.0-rc.7/docs/ci-gitlab.md#2-the-variables)"; exit 0; }'  # x-release-please-version
 # The bot's name on the commits it writes; given an SSH private key, the
 # File variable WORKLINE_SIGNING_KEY, git signs them with it, for a project
 # that refuses unsigned commits (docs/gitlab/signed-commits.md; the first
@@ -542,7 +542,7 @@ workline:merge:
     - if: $CI_PIPELINE_SOURCE == "schedule" && $WORKLINE_TASK != "sample" && $WORKLINE_TASK != "reconcile"
   before_script:                    # one shell with the script: a job without the bot's token stops here
     # A schedule whose WORKLINE_TASK no job knows fails here, rather than garden a second time.
-    - 'if [ -n "$WORKLINE_TASK" ]; then echo "ERROR: this schedule sets WORKLINE_TASK=$WORKLINE_TASK, which no job of the template runs: fix or delete it (https://github.com/JN0V/workline/blob/v1.0.0-rc.6/docs/ci-gitlab.md#3-gardening)"; exit 1; fi'  # x-release-please-version
+    - 'if [ -n "$WORKLINE_TASK" ]; then echo "ERROR: this schedule sets WORKLINE_TASK=$WORKLINE_TASK, which no job of the template runs: fix or delete it (https://github.com/JN0V/workline/blob/v1.0.0-rc.7/docs/ci-gitlab.md#3-gardening)"; exit 1; fi'  # x-release-please-version
     - *bot-token
     - *trust
     - workline version
@@ -638,7 +638,7 @@ workline:objection:propose:
   # bot's. It reads the threads and the issue with WORKLINE_GITLAB_READ_TOKEN
   # (a project access token, read_api only), its own variable, as GITLAB_TOKEN.
   before_script:
-    - '[ -n "${WORKLINE_GITLAB_TOKEN:-}" ] || { echo "workline: WORKLINE_GITLAB_TOKEN is not set, or not scoped to the environment workline: nothing to do (https://github.com/JN0V/workline/blob/v1.0.0-rc.6/docs/ci-gitlab.md#2-the-variables)"; exit 0; }'  # x-release-please-version
+    - '[ -n "${WORKLINE_GITLAB_TOKEN:-}" ] || { echo "workline: WORKLINE_GITLAB_TOKEN is not set, or not scoped to the environment workline: nothing to do (https://github.com/JN0V/workline/blob/v1.0.0-rc.7/docs/ci-gitlab.md#2-the-variables)"; exit 0; }'  # x-release-please-version
     - *trust
     - workline version
     - read_token=${WORKLINE_GITLAB_READ_TOKEN:-}

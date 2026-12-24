@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.0.0-rc.7](https://github.com/JN0V/workline/compare/v1.0.0-rc.6...v1.0.0-rc.7) (2026-12-24)
+
+
+### Bug Fixes
+
+* **ci:** name the repository when a check restarts the loop ([#3277](https://github.com/JN0V/workline/issues/3277)) ([6b5fc91](https://github.com/JN0V/workline/commit/6b5fc91a7008306f3d49e571c6f232715e553319))
+
+
+### Documentation
+
+* **adr:** record the watched candidate 1.0.0-rc.7 ([a3bf112](https://github.com/JN0V/workline/commit/a3bf1122ff3403106debd0cfbb5219055df1df31))
+
 ## [1.0.0-rc.6](https://github.com/JN0V/workline/compare/v1.0.0-rc.5...v1.0.0-rc.6) (2026-12-23)
 
 
