@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.0.0-rc.8](https://github.com/JN0V/workline/compare/v1.0.0-rc.7...v1.0.0-rc.8) (2026-12-24)
+
+
+### Bug Fixes
+
+* **merge:** say no role reads a comment where none will answer it ([#3298](https://github.com/JN0V/workline/issues/3298)) ([28b132f](https://github.com/JN0V/workline/commit/28b132f16c476d722bc779f9083dc569e5f7a08d))
+
+
+### Documentation
+
+* **adr:** record the watched candidate 1.0.0-rc.8 ([ee27b2e](https://github.com/JN0V/workline/commit/ee27b2e96d59b29fe89d83b18c851b6bf158b169))
+
 ## [1.0.0-rc.7](https://github.com/JN0V/workline/compare/v1.0.0-rc.6...v1.0.0-rc.7) (2026-12-24)
 
 
