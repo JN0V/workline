@@ -215,12 +215,11 @@ workline hooks uninstall --global   # gives core.hooksPath back as it was
   sets its own `core.hooksPath`: `workline doctor` says so and prints the
   fix ([troubleshooting](troubleshooting.md#a-hook-does-not-fire)).
 - A repository opts out with an empty `.workline/off` file.
-- **To remove workline**: after `hooks uninstall --global`, delete the
-  binary (`command -v workline`), `~/.config/workline/` and
-  `~/.cache/workline/` (macOS: in `~/Library/Application Support/` and
-  `~/Library/Caches/`); in a repository, `.git/workline/`, the refs
-  `git for-each-ref refs/workline` lists, the branches `workline/*`, and
-  `.workline/` by a commit.
+- **To remove workline from this machine**: after `hooks uninstall
+  --global`, delete the binary (`command -v workline`), and on Linux
+  `~/.config/workline/` and `~/.cache/workline/`. Your repositories
+  and CI keep what workline wrote; with no forge, `.git/workline/` and
+  the `workline/*` branches are your issues and merge requests.
 
 ### Update in place
 
