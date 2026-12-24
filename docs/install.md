@@ -124,8 +124,9 @@ git commit --allow-empty -m "AC-3 fix the thing"
   `roles: {committer: {settings: …}}` (the project's
   `.workline/config.yaml`, or your own config), it blocks in about a
   second and says why, as above, your message kept.
-- **With an agent**, the same commit goes through, rewritten, 30 s at most
-  ([the committer](../roles/committer/README.md#the-rewrite)):
+- **With an agent**, the same message on a staged change goes through,
+  rewritten, 30 s at most; on an empty commit, the agent has no diff to
+  read and refuses ([the committer](../roles/committer/README.md#the-rewrite)):
 
   ```text
   workline committer: the message is refused; the agent (claude) rewrites it, 30 s at most…
