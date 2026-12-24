@@ -69,7 +69,9 @@ roles:
 - **`issue`**: an issue's state label wakes its role
   ([the line of states](spec/routing.md#the-line-of-states)).
 - **`test-command`**: any runner that writes a JUnit XML report
-  ([the tester's settings](../roles/tester/docs/settings.md)).
+  ([the tester's settings](../roles/tester/docs/settings.md)). It runs
+  in a fresh checkout, with your shell's `PATH`: run workline with your
+  venv active, or name the venv's `python` by its full path.
 - **`autonomy`**: how far the roles go alone ([autonomy](autonomy.md)).
 - **`merge`**: what merges with no yes of yours
   ([the merge policy](engine/merge-policy.md)). Left out, you merge.
