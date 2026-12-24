@@ -193,7 +193,8 @@ workline run-role product-owner --event issue --target issue:<n> --forge github
   last judged (else the last tag), a branch with a diff against the
   default branch, and one open issue `<n>`.
 - `workline docs` ends with the agent judging the suspect docs, and lists
-  the changes to keep or drop.
+  the changes to keep or drop: commit or drop them before you run it
+  again, as it may ask; it refuses while a doc has changes.
 - `workline review` prints the findings; when there are none it still
   prints a short output.
 - Each gap met on the way — a step that needed help — goes in an issue that
