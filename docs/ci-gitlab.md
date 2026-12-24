@@ -87,7 +87,9 @@ include: {local: ci/workline.gitlab-ci.yml}
 ```
 
 Keep that path: `workline:warn:child` starts the same file as a child
-pipeline. Elsewhere, change its `include` too.
+pipeline. Elsewhere, change its `include` too. `workline doctor` reads
+`.gitlab-ci.yml` alone, not the file it includes: its warning that the
+documentalist runs on no merge request in CI is wrong here.
 
 ### 2. The variables
 
@@ -146,9 +148,6 @@ Monday's workday. The release never waits for the docs
   runner ([how](../roles/tester/docs/curator.md)). With Claude's token,
   `workline:curator:propose` and `:apply` propose a few redundant tests
   removed, proven ([how](../roles/tester/docs/removals.md)).
-- **A schedule whose `WORKLINE_TASK` the template does not know** (as
-  `release-docs`, left from an older template) fails its pipeline,
-  naming the variable: fix or delete it.
 - **When it runs**: gitlab.com runs a schedule at its own interval, not
   at the minute written: expect it within the hour after.
 

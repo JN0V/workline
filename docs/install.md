@@ -30,9 +30,9 @@ You need:
   `GITLAB_TOKEN` or glab's login
   ([the forge's variables](environment-forges.md)).
 
-No AI is needed for any step: every check on facts still runs, and each
-role says what it skipped. With an agent, refused messages are rewritten
-and docs fixed.
+No AI is needed for the checks: every check on facts still runs, and
+what needs judgement is left to you. With an agent, refused messages are
+rewritten and docs fixed; the line's roles that write need one.
 
 ## On your machine
 
@@ -42,9 +42,11 @@ branches, in ten minutes.
 ### 1. The binary
 
 Each [release](https://github.com/JN0V/workline/releases) holds the binary
-for Linux, macOS and Windows. On Linux or macOS, into `~/.local/bin`:
+for Linux, macOS and Windows. On Linux or macOS, into `~/.local/bin`,
+which must be on your `PATH`:
 
 ```sh
+mkdir -p ~/.local/bin
 os=$(uname -s | tr A-Z a-z); arch=$(uname -m | sed 's/x86_64/amd64/; s/aarch64/arm64/')
 curl -fsSL "https://github.com/JN0V/workline/releases/latest/download/workline_${os}_${arch}.tar.gz" | tar -xz -C ~/.local/bin workline
 workline version
@@ -73,11 +75,13 @@ workline --help    # every command; `workline <command> --help`, its options
 1. whether to check every commit on this machine (the global hooks, below);
 2. which agent judges (below);
 3. whether to install the tools the roles use and are missing: gitleaks
-   (the committer's secrets check), lychee (links to other sites, when
-   gardening), and the agent's CLI if you chose `claude`;
-4. in a GitLab clone where a role of the line is routed, whether to
-   create the webhook and trigger token that start the line on an issue's
-   label, with a Maintainer's token
+   (the committer's secrets check; with brew or Go), lychee (links to
+   other sites, when gardening; with brew or cargo), else it names their
+   page; the agent's CLI if you chose `claude`;
+4. in a GitLab clone whose `.workline/config.yaml` routes the product
+   owner, the tester or the developer (elsewhere it says nothing of it),
+   whether to create the webhook and trigger token that start the line
+   on an issue's label, with a Maintainer's token
    ([how](gitlab-trigger.md#a-label-or-a-comment-with-gitlab-alone)); run
    again, it creates nothing more, and says a hook GitLab disabled, for
    you to mend in Settings → Webhooks.
@@ -90,14 +94,12 @@ every question must be answered so.
 
 | Answer | What judges |
 |---|---|
-| `none` | no AI: the checks still run, each role says what it skipped |
+| `none` | no AI: the checks still run; what needs judgement is left to you |
 | `claude` | [Claude Code](https://docs.claude.com/en/docs/claude-code/setup): `setup` offers to install its CLI; run `claude` once to log in |
 | `cmd:<command>` | any command: another provider's CLI, or a wrapper of your own ([the contract](usage.md#another-agent)) |
 
 - Claude logs in with a subscription or an API key; workline calls
   `claude` with that login and holds no key of its own.
-- Other agents built in (Codex, OpenCode…) are parked until a project needs
-  one; `cmd:` runs any of them meanwhile.
 - The answer goes to `ai:` in `~/.config/workline/config.yaml` (macOS:
   `~/Library/Application Support/workline/config.yaml`), for all your
   repositories.
@@ -106,13 +108,14 @@ every question must be answered so.
 
 ### 4. Try the committer
 
-In any repository:
+In a scratch repository:
 
 ```sh
-git commit --allow-empty -m "AC-3 fix the thing"
+git init try && cd try && echo try > notes.txt && git add notes.txt
+git commit -m "AC-3 fix the thing"
 # workline committer: block — rewrite the commit message
 #   format subject: the subject must read `type(scope): summary`…
-# workline: 0.6 s in all — committer 0.5 s
+# workline: 0.5 s in all — committer 0.5 s
 # commit aborted; your message is kept in .git/COMMIT_EDITMSG: to edit it and commit again, git commit -e -F .git/COMMIT_EDITMSG
 ```
 
@@ -120,17 +123,19 @@ git commit --allow-empty -m "AC-3 fix the thing"
   `roles: {committer: {settings: …}}` (the project's
   `.workline/config.yaml`, or your own config), it blocks in about a
   second and says why, as above, your message kept.
-- **With an agent**, the same commit goes through, rewritten, 30 s at most
-  ([the committer](../roles/committer/README.md#the-rewrite)):
+- **With an agent**, the same commit goes through, rewritten, 30 s at
+  most ([the committer](../roles/committer/README.md#the-rewrite)); here
+  a `cmd:` agent:
 
   ```text
-  workline committer: the message is refused; the agent (claude) rewrites it, 30 s at most…
+  workline committer: the message is refused; the agent (cmd) rewrites it, 30 s at most…
   workline committer: pass — message rewritten
-  workline: 14 s in all — committer 14 s (rewrite 13 s)
+  workline: 3.1 s in all — committer 3.1 s (rewrite 2.1 s)
   workline: the commit goes on with this message instead of yours:
     │ fix: fix the thing
     │
     │ Refs: AC-3
+    │ Workline-Role: committer
   ```
 
 - **A ticket key**, such as `PROJ-123 add login`, is refused the same
@@ -188,11 +193,9 @@ workline run-role product-owner --event issue --target issue:<n> --forge github
   last judged (else the last tag), a branch with a diff against the
   default branch, and one open issue `<n>`.
 - `workline docs` ends with the agent judging the suspect docs, and lists
-  the changes to keep or drop.
-- `workline review` prints the findings; when there are none it still
-  prints a short output.
-- Each gap met on the way — a step that needed help — goes in an issue that
-  quotes the command and the output seen.
+  the changes to keep or drop: commit or drop them before you run it
+  again, as it may ask. `workline review` prints its findings, or a
+  short output when none.
 
 ## Every commit checked
 
@@ -207,12 +210,18 @@ workline hooks uninstall --global   # gives core.hooksPath back as it was
   or else to the repository's own (`.githooks/`, `.git/hooks/`), from a
   linked worktree (`git worktree add`), a submodule or a bare repository
   too: nothing that ran before stops running.
-- `workline hooks install --repo` writes `.githooks/commit-msg` in this
-  repository alone; remove that file to uninstall.
+- `workline hooks install --repo` writes `.githooks/commit-msg`, to
+  commit for the whole team, and says what makes git run it here;
+  remove that file to uninstall.
 - Hooks written by another version of workline, or a repository that
   sets its own `core.hooksPath`: `workline doctor` says so and prints the
   fix ([troubleshooting](troubleshooting.md#a-hook-does-not-fire)).
 - A repository opts out with an empty `.workline/off` file.
+- **To remove workline from this machine**: after `hooks uninstall
+  --global`, delete the binary (`command -v workline`), and on Linux
+  `~/.config/workline/` and `~/.cache/workline/`. Your repositories
+  and CI keep what workline wrote; with no forge, `.git/workline/` and
+  the `workline/*` branches are your issues and merge requests.
 
 ### Update in place
 
@@ -238,16 +247,10 @@ routing:
   gardening, or when you run `workline docs`. Only the docs the commits
   touched are read; the others, suspect from before, are said on the
   merge request and by gardening.
-- A derived block behind the code is left as it is and only counted:
-  gardening regenerates it on the default branch after the merge, so
-  never edit one by hand.
-- Its seconds, in one line: `1.2 s in all — committer 0.5 s,
-  documentalist 0.7 s`; over the push's 5 s, one line more names the
-  step that took the most, and the push goes on.
 - `git push --no-verify` skips the hook.
 
 **The review is on the merge request, not the push.** A push asks
-nothing, unless you set `approve-push: true` in your own config:
+nothing, unless you set `approve-push: true` in [your own config](config.md):
 
 - **On a terminal**: the hook lists the commits leaving and asks
   `Push? [y]es / [N]o / [v]iew`; `v` writes a page showing each commit,
@@ -258,8 +261,6 @@ nothing, unless you set `approve-push: true` in your own config:
   to push, `v` to see the commits; Enter alone stops. With no editor, a
   desktop dialog (zenity); with neither, the push is refused.
 - Each question waits ten minutes; none answered is a no.
-- `approve-push-via: [terminal, dialog, editor]` changes the order, or
-  leaves channels out.
 
 ## What doctor checks
 

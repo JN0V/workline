@@ -33,8 +33,8 @@ need ──► product owner ──► tester ──► developer ──► revi
   edits a section, as you would on a forge's page.
 - **An agent is needed** for the roles that write: `claude`, or any
   command as `cmd:` ([the agent](install.md#3-the-agent-your-choice)).
-  With `none`, each role says what it skipped
-  ([principle 5](PRINCIPLES.md)).
+  With `none`, they write nothing and the issue does not move, though
+  the run says `pass`.
 
 ## 1. Install and adopt
 
@@ -69,7 +69,9 @@ roles:
 - **`issue`**: an issue's state label wakes its role
   ([the line of states](spec/routing.md#the-line-of-states)).
 - **`test-command`**: any runner that writes a JUnit XML report
-  ([the tester's settings](../roles/tester/docs/settings.md)).
+  ([the tester's settings](../roles/tester/docs/settings.md)). It runs
+  in a fresh checkout, with your shell's `PATH`: run workline with your
+  venv active, or name the venv's `python` by its full path.
 - **`autonomy`**: how far the roles go alone ([autonomy](autonomy.md)).
 - **`merge`**: what merges with no yes of yours
   ([the merge policy](engine/merge-policy.md)). Left out, you merge.

@@ -45,10 +45,9 @@ up on GitHub.
   request's own; they read its run as data.
 - A fork's pull request gets no secret, so no agent and no write.
 
-> **Before December 2, 2026, on a public repository**: add an Active
-> Actions event policy on `workline-bounds.yml` and `workline-merge.yml`
-> allowing every event they run on, or no pull request merges
-> ([how](#public-repositories)).
+> **On a public repository**: add an Active Actions event policy on
+> `workline-bounds.yml` and `workline-merge.yml` allowing every event
+> they run on, or no pull request merges ([how](#public-repositories)).
 
 ## Set up
 
@@ -264,8 +263,9 @@ gh secret delete WORKLINE_APP_PRIVATE_KEY -R OWNER/REPO    # the repository's ow
 | the loop, `reconcile`, `workline loop, restarted` | the default branch's | none | read, and `actions: write` to start runs |
 
 - **`propose`** runs on a pull request opened, pushed to, reopened, and
-  marked ready. A draft asks no agent, `workline/verdict` pending until
-  it is ready; opened ready or marked ready, the reviewer reads every
+  marked ready. A draft asks no agent: its summary says the AI review
+  waits for ready, with a merge policy `workline/verdict` pending too;
+  opened ready or marked ready, the reviewer reads every
   lens once, on the whole change ([more](../../roles/reviewer/docs/ready.md)).
   An edit runs nothing: after fixing a refused title, re-run `propose`
   or push ([the squash title](../../roles/committer/README.md#the-squash-title)).
@@ -422,6 +422,9 @@ variables → Actions → Variables) decides:
 - **By its hourly schedule**, a last resort (GitHub runs it hours late)
   a repository with no pull request still needs; or by hand (Run
   workflow).
+- **Off after 60 quiet days**: on a public repository with no activity
+  for 60 days, GitHub turns off the scheduled workflows (the loop, develop,
+  gardening, merge, sample): Actions → the workflow → Enable workflow.
 
 ### What it costs
 
@@ -430,10 +433,8 @@ variables → Actions → Variables) decides:
   job and no restart job runs; at most the hourly schedule's short
   check, where its event does not name the repository. Public
   repositories are not billed.
-- **The job token's quota**: a beat on a busy repository costs about 10
-  calls, 200 an hour at 180 s; a quiet one 0 to 2, the others answered
-  `304 Not Modified`, which costs nothing. Each beat says what is left
-  in its log.
+- **The job token's quota**: about 200 calls an hour on a busy
+  repository, nearly none on a quiet one; each beat logs what is left.
 - **The reconcile**: one a gap at most, 96 a day at 15 minutes.
 
 ## Upgrading

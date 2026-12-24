@@ -19,7 +19,7 @@ defaults from [role.yaml](../role.yaml).
 
 | Key | Default | |
 |---|---|---|
-| `test-command` | none | runs the project's tests and writes a JUnit XML report; `{report}` is its path. The developer proves its code with it too |
+| `test-command` | none | runs the project's tests and writes a JUnit XML report; `{report}` is its path. It runs in a fresh checkout, with no gitignored file: it installs what the tests need (`npm ci && …`, from a committed `package-lock.json`; `npm install` without one). The developer proves its code with it too |
 | `draft-command` | none: `test-command` | proves a Draft red, and its pull request green, on the folders holding its tests alone, `{packages}`, not the whole suite ([the green proof](green-proof-runs.md#the-head-and-again-when-red)) |
 | `test-gates` | none | the environment variables the tester's own tests are gated behind, a test skipping itself unless one is set: `[WORKLINE_DOCS_TESTS]`. Red-first, the green proof and the developer's proof run the test command with each set to `1`, so a gated test runs and is judged, green or red; any other skip stays red, a skip a developer adds to a tester's test too. Not the curator's measures. A name not an environment variable's: `setting-invalid` |
 | `module-files` | none | the file marking a build module, by name alone: `build.gradle.kts` or `pom.xml`. `{packages}` is then the modules a change touches; with a build file at the root, a file outside any module runs the whole suite. The command turns a folder into its task |
@@ -60,7 +60,7 @@ defaults from [role.yaml](../role.yaml).
 |---|---|
 | Go | `gotestsum --junitfile {report} ./...` |
 | pytest | `python -m pytest --junitxml={report}`: the root on the import path, as a project not installed needs |
-| Jest | `JEST_JUNIT_OUTPUT_FILE={report} npx jest --reporters=jest-junit` |
+| Jest | `npm ci && JEST_JUNIT_OUTPUT_FILE={report} JEST_JUNIT_CLASSNAME='{filepath}' JEST_JUNIT_TITLE='{title}' npx jest --reporters=jest-junit`: each test named `<file>.<title>`, so the tester finds it by its title |
 | cargo nextest | `cargo nextest run --profile ci`, `test-report` set to its JUnit path |
 | Maven | `mvn test`, `test-report: "**/target/surefire-reports/*.xml"` |
 | Gradle | `./gradlew test`, `test-report: "**/build/test-results/**/*.xml"` |
