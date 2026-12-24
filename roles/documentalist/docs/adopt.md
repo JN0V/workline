@@ -41,8 +41,7 @@ documentalist on `init`.
 
 - Each doc is listed (`no-sources`) with the commit its `checked` would
   name, and what its `sources` may name, as with an agent. You write the
-  header at line 1, a comment no rendering shows, or inside the front
-  matter (`---`) the doc has:
+  header at line 1, a comment no rendering shows:
 
   ```
   <!-- workline
@@ -50,6 +49,9 @@ documentalist on `init`.
   checked: 9adde2c
   -->
   ```
+
+  A doc that opens with a front matter (`---`) takes the `sources:` and
+  `checked:` lines inside it instead, without the comment.
 - When its name or a folder holding it up to `docs/` is a code folder's or
   file's, those sources are proposed — the shallowest, each of them when
   several are as shallow, tests aside, `docs/cli.md` → `src/cli/` — for
