@@ -47,7 +47,9 @@ GitLab is needed:
   - any tier, Free included;
   - a Maintainer to create the hook and the trigger token.
     `workline setup --yes`, run in the project's clone with a
-    Maintainer's token, creates both: the hook on issue events, and on
+    Maintainer's token, creates both, once its `.workline/config.yaml`
+    routes the product owner, the tester or the developer (before,
+    it says nothing of them): the hook on issue events, and on
     note events where the reviewer or the product owner is routed on
     `issue`. `workline doctor` checks them
     ([set the machine up](install.md#2-set-the-machine-up));

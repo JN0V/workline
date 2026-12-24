@@ -79,9 +79,10 @@ workline --help    # every command; `workline <command> --help`, its options
    other sites, when gardening; with brew or cargo), and the agent's CLI
    if you chose `claude`; with none of those, it names the page to
    install from;
-4. in a GitLab clone where a role of the line is routed, whether to
-   create the webhook and trigger token that start the line on an issue's
-   label, with a Maintainer's token
+4. in a GitLab clone whose `.workline/config.yaml` routes the product
+   owner, the tester or the developer (elsewhere it says nothing of it),
+   whether to create the webhook and trigger token that start the line
+   on an issue's label, with a Maintainer's token
    ([how](gitlab-trigger.md#a-label-or-a-comment-with-gitlab-alone)); run
    again, it creates nothing more, and says a hook GitLab disabled, for
    you to mend in Settings → Webhooks.
