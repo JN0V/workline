@@ -263,8 +263,9 @@ gh secret delete WORKLINE_APP_PRIVATE_KEY -R OWNER/REPO    # the repository's ow
 | the loop, `reconcile`, `workline loop, restarted` | the default branch's | none | read, and `actions: write` to start runs |
 
 - **`propose`** runs on a pull request opened, pushed to, reopened, and
-  marked ready. A draft asks no agent, `workline/verdict` pending until
-  it is ready; opened ready or marked ready, the reviewer reads every
+  marked ready. A draft asks no agent: its summary says the AI review
+  waits for ready, with a merge policy `workline/verdict` pending too;
+  opened ready or marked ready, the reviewer reads every
   lens once, on the whole change ([more](../../roles/reviewer/docs/ready.md)).
   An edit runs nothing: after fixing a refused title, re-run `propose`
   or push ([the squash title](../../roles/committer/README.md#the-squash-title)).
