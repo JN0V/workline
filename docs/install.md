@@ -75,10 +75,9 @@ workline --help    # every command; `workline <command> --help`, its options
 1. whether to check every commit on this machine (the global hooks, below);
 2. which agent judges (below);
 3. whether to install the tools the roles use and are missing: gitleaks
-   (the committer's secrets check; with brew or Go), lychee (links to
-   other sites, when gardening; with brew or cargo), and the agent's CLI
-   if you chose `claude`; with none of those, it names the page to
-   install from;
+   (the committer's secrets check) and lychee (links to other sites, when
+   gardening) with brew, Go or cargo, else it names their page; the
+   agent's CLI if you chose `claude`;
 4. in a GitLab clone whose `.workline/config.yaml` routes the product
    owner, the tester or the developer (elsewhere it says nothing of it),
    whether to create the webhook and trigger token that start the line
@@ -219,10 +218,10 @@ workline hooks uninstall --global   # gives core.hooksPath back as it was
 - A repository opts out with an empty `.workline/off` file.
 - **To remove workline**: after `hooks uninstall --global`, delete the
   binary (`command -v workline`), `~/.config/workline/` and
-  `~/.cache/workline/` (macOS: `~/Library/Application Support/workline/`,
-  `~/Library/Caches/workline/`). In a repository: `.git/workline/`, the
-  refs `git for-each-ref refs/workline` lists, the branches `workline/*`,
-  and `.workline/` by a commit.
+  `~/.cache/workline/` (macOS: in `~/Library/Application Support/` and
+  `~/Library/Caches/`); in a repository, `.git/workline/`, the refs
+  `git for-each-ref refs/workline` lists, the branches `workline/*`, and
+  `.workline/` by a commit.
 
 ### Update in place
 
@@ -248,13 +247,10 @@ routing:
   gardening, or when you run `workline docs`. Only the docs the commits
   touched are read; the others, suspect from before, are said on the
   merge request and by gardening.
-- Its seconds, in one line: `1.2 s in all — committer 0.5 s,
-  documentalist 0.7 s`; over the push's 5 s, one line more names the
-  step that took the most, and the push goes on.
 - `git push --no-verify` skips the hook.
 
 **The review is on the merge request, not the push.** A push asks
-nothing, unless you set `approve-push: true` in your own config:
+nothing, unless you set `approve-push: true` in [your own config](config.md):
 
 - **On a terminal**: the hook lists the commits leaving and asks
   `Push? [y]es / [N]o / [v]iew`; `v` writes a page showing each commit,
@@ -265,8 +261,6 @@ nothing, unless you set `approve-push: true` in your own config:
   to push, `v` to see the commits; Enter alone stops. With no editor, a
   desktop dialog (zenity); with neither, the push is refused.
 - Each question waits ten minutes; none answered is a no.
-- `approve-push-via: [terminal, dialog, editor]` changes the order, or
-  leaves channels out.
 
 ## What doctor checks
 
