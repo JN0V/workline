@@ -961,10 +961,21 @@ func mergePolicy(f forge.Forge, o FollowOptions, local bool, res *runner.Result,
 				res.Findings = append(res.Findings, verdict.Finding{Rule: "waits-for-a-yes", Where: forge.MergeRef(f, mr.ID),
 					Message: "from a fork: never merged without a person's yes; the label `workline:accepted`"})
 			case strings.HasPrefix(mr.Branch, "workline/") && !mr.Draft && devmark.BranchIssue(mr.Branch) == 0 && testmark.BranchIssue(mr.Branch) == 0:
-				// The line's, not weighed: no role reads a comment on it,
-				// so one that waits is said here (#3296).
-				if err := heldUnread(f, m, mr, res); err != nil {
+				// The line's, not weighed, no role reads a comment on it:
+				// one that waits is said here, as weigh's hold (#3296).
+				say := func(rule, level, msg string) {
+					res.Findings = append(res.Findings, verdict.Finding{Rule: rule, Level: level, Where: forge.MergeRef(f, mr.ID), Message: msg})
+				}
+				st, err := m.MergeState(mr)
+				if open := ""; err == nil && !st.Closed {
+					if open, err = personsCommentOpen(f, mr.ID, st.Labels); err == nil && open != "" {
+						err = sayHeld(f, mr, open, say)
+					}
+				}
+				if errors.Is(err, forge.ErrUnreachable) && !forge.Refused(err) {
 					return "", err
+				} else if err != nil { // the run goes on
+					say("comments-unread", "warn", "whether a person's comment waits could not be read or said: "+forge.Said(err))
 				}
 			}
 			continue
@@ -1794,30 +1805,6 @@ func sayHeld(f forge.Forge, mr forge.MergeRequest, open string, say func(rule, l
 		return err
 	}
 	say("persons-comment-open", "warn", "a person's comment ("+open+") has no answer: nothing merges, auto-merge stays off, until "+until)
-	return nil
-}
-
-// heldUnread says a person's comment waits on a merge request of the
-// line follow does not weigh, as weigh's hold does: its comments read
-// as weigh reads them, a state or comments unread said and left.
-func heldUnread(f forge.Forge, m forge.Merger, mr forge.MergeRequest, res *runner.Result) error {
-	say := func(rule, level, msg string) {
-		res.Findings = append(res.Findings, verdict.Finding{Rule: rule, Level: level, Where: forge.MergeRef(f, mr.ID), Message: msg})
-	}
-	st, err := m.MergeState(mr)
-	if err == nil && !st.Closed {
-		var open string
-		if open, err = personsCommentOpen(f, mr.ID, st.Labels); err == nil && open != "" {
-			return sayHeld(f, mr, open, say)
-		}
-	}
-	switch {
-	case err == nil:
-		return nil
-	case errors.Is(err, forge.ErrUnreachable) && !forge.Refused(err):
-		return err
-	}
-	say("comments-unread", "warn", "its comments could not be read, so a person's may wait: "+forge.Said(err))
 	return nil
 }
 
