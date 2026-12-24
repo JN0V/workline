@@ -421,6 +421,9 @@ variables → Actions → Variables) decides:
 - **By its hourly schedule**, a last resort (GitHub runs it hours late)
   a repository with no pull request still needs; or by hand (Run
   workflow).
+- **Off after 60 quiet days**: on a public repository with no activity
+  for 60 days, GitHub turns off the scheduled workflows (the loop, develop,
+  gardening, merge, sample): Actions → the workflow → Enable workflow.
 
 ### What it costs
 
@@ -429,10 +432,8 @@ variables → Actions → Variables) decides:
   job and no restart job runs; at most the hourly schedule's short
   check, where its event does not name the repository. Public
   repositories are not billed.
-- **The job token's quota**: a beat on a busy repository costs about 10
-  calls, 200 an hour at 180 s; a quiet one 0 to 2, the others answered
-  `304 Not Modified`, which costs nothing. Each beat says what is left
-  in its log.
+- **The job token's quota**: about 200 calls an hour on a busy
+  repository, nearly none on a quiet one; each beat logs what is left.
 - **The reconcile**: one a gap at most, 96 a day at 15 minutes.
 
 ## Upgrading
