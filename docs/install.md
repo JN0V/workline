@@ -42,9 +42,11 @@ branches, in ten minutes.
 ### 1. The binary
 
 Each [release](https://github.com/JN0V/workline/releases) holds the binary
-for Linux, macOS and Windows. On Linux or macOS, into `~/.local/bin`:
+for Linux, macOS and Windows. On Linux or macOS, into `~/.local/bin`,
+which must be on your `PATH`:
 
 ```sh
+mkdir -p ~/.local/bin
 os=$(uname -s | tr A-Z a-z); arch=$(uname -m | sed 's/x86_64/amd64/; s/aarch64/arm64/')
 curl -fsSL "https://github.com/JN0V/workline/releases/latest/download/workline_${os}_${arch}.tar.gz" | tar -xz -C ~/.local/bin workline
 workline version
