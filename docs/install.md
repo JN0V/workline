@@ -30,9 +30,9 @@ You need:
   `GITLAB_TOKEN` or glab's login
   ([the forge's variables](environment-forges.md)).
 
-No AI is needed for any step: every check on facts still runs, and each
-role says what it skipped. With an agent, refused messages are rewritten
-and docs fixed.
+No AI is needed for the checks: every check on facts still runs, and
+what needs judgement is left to you. With an agent, refused messages are
+rewritten and docs fixed; the line's roles that write need one.
 
 ## On your machine
 
@@ -94,7 +94,7 @@ every question must be answered so.
 
 | Answer | What judges |
 |---|---|
-| `none` | no AI: the checks still run, each role says what it skipped |
+| `none` | no AI: the checks still run; what needs judgement is left to you |
 | `claude` | [Claude Code](https://docs.claude.com/en/docs/claude-code/setup): `setup` offers to install its CLI; run `claude` once to log in |
 | `cmd:<command>` | any command: another provider's CLI, or a wrapper of your own ([the contract](usage.md#another-agent)) |
 
