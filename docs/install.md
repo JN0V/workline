@@ -108,13 +108,14 @@ every question must be answered so.
 
 ### 4. Try the committer
 
-In any repository:
+In a scratch repository:
 
 ```sh
-git commit --allow-empty -m "AC-3 fix the thing"
+git init try && cd try && echo try > notes.txt && git add notes.txt
+git commit -m "AC-3 fix the thing"
 # workline committer: block — rewrite the commit message
 #   format subject: the subject must read `type(scope): summary`…
-# workline: 0.6 s in all — committer 0.5 s
+# workline: 0.5 s in all — committer 0.5 s
 # commit aborted; your message is kept in .git/COMMIT_EDITMSG: to edit it and commit again, git commit -e -F .git/COMMIT_EDITMSG
 ```
 
@@ -122,18 +123,19 @@ git commit --allow-empty -m "AC-3 fix the thing"
   `roles: {committer: {settings: …}}` (the project's
   `.workline/config.yaml`, or your own config), it blocks in about a
   second and says why, as above, your message kept.
-- **With an agent**, the same message on a staged change goes through,
-  rewritten, 30 s at most; on an empty commit, the agent has no diff to
-  read and refuses ([the committer](../roles/committer/README.md#the-rewrite)):
+- **With an agent**, the same commit goes through, rewritten, 30 s at
+  most ([the committer](../roles/committer/README.md#the-rewrite)); here
+  a `cmd:` agent:
 
   ```text
-  workline committer: the message is refused; the agent (claude) rewrites it, 30 s at most…
+  workline committer: the message is refused; the agent (cmd) rewrites it, 30 s at most…
   workline committer: pass — message rewritten
-  workline: 14 s in all — committer 14 s (rewrite 13 s)
+  workline: 3.1 s in all — committer 3.1 s (rewrite 2.1 s)
   workline: the commit goes on with this message instead of yours:
     │ fix: fix the thing
     │
     │ Refs: AC-3
+    │ Workline-Role: committer
   ```
 
 - **A ticket key**, such as `PROJ-123 add login`, is refused the same
