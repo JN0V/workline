@@ -33,8 +33,8 @@ need ──► product owner ──► tester ──► developer ──► revi
   edits a section, as you would on a forge's page.
 - **An agent is needed** for the roles that write: `claude`, or any
   command as `cmd:` ([the agent](install.md#3-the-agent-your-choice)).
-  With `none`, each role says what it skipped
-  ([principle 5](PRINCIPLES.md)).
+  With `none`, they write nothing and the issue does not move, though
+  the run says `pass`.
 
 ## 1. Install and adopt
 
