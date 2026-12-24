@@ -45,10 +45,9 @@ up on GitHub.
   request's own; they read its run as data.
 - A fork's pull request gets no secret, so no agent and no write.
 
-> **Before December 2, 2026, on a public repository**: add an Active
-> Actions event policy on `workline-bounds.yml` and `workline-merge.yml`
-> allowing every event they run on, or no pull request merges
-> ([how](#public-repositories)).
+> **On a public repository**: add an Active Actions event policy on
+> `workline-bounds.yml` and `workline-merge.yml` allowing every event
+> they run on, or no pull request merges ([how](#public-repositories)).
 
 ## Set up
 
