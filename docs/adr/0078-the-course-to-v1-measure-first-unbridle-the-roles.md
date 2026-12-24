@@ -1111,6 +1111,7 @@ From [the review's
 | 12-21 | Product owner held-out on `38a4e9bf5`, after the fixes #3227 and #3228, on the 11 cases no fix read: Sonnet at medium 5.98 on 3 runs, Opus at medium 7.01 on 6 runs (6.36 to 7.73); 6.97 on all 23. |
 | 12-22 | A person's answer settles an issue whose drafts wait on their yes ([#3238](https://github.com/JN0V/workline/pull/3238), [#3245](https://github.com/JN0V/workline/pull/3245)). The watched candidate, on the 5.5 models: pinned on DomoticsCore, its trial copy, TraceGlass-trial and GitLab, 1.0 on the watch's bars, earliest 12-28. `1.0.0-rc.5` |
 | 12-23 | The six changes the maintainer put in the next candidate, after the first night on real repositories: [#3262](https://github.com/JN0V/workline/pull/3262), [#3261](https://github.com/JN0V/workline/pull/3261), [#3257](https://github.com/JN0V/workline/pull/3257), [#3264](https://github.com/JN0V/workline/pull/3264), [#3268](https://github.com/JN0V/workline/pull/3268), [#3269](https://github.com/JN0V/workline/pull/3269). The seventh, [#3263](https://github.com/JN0V/workline/pull/3263), was taken out by the maintainer: [#3255](https://github.com/JN0V/workline/issues/3255) stays open. The watched candidate, in rc.5's place: the watch restarts at its pin, since four roles moved. By the maintainer's choice this goes beyond [the second 12-22 amendment](#amendment-2026-12-22-the-watch-counts-real-repositories), which keeps an rc.6 for a line-path defect found by an install. The held-out runs and phase 5's guards asked on rc.5's commit are asked on rc.6's. `1.0.0-rc.6` |
+| 12-24 | One fix over rc.6: a check that finds no loop alive can start one ([#3277](https://github.com/JN0V/workline/pull/3277)). On 12-23, after the loop's merge on proton-drive-backup and smoothcomp-scoring-stations, the check could not, with only a warning in a green run; an issue's event and a hand start did, about 6 minutes later. By the maintainer's choice this goes beyond [the amendments of 12-23](#amendment-2026-12-23-count-answers-not-days), which send such a defect to 1.0.1: nothing stood still. The chains stay counted all the same, since the fix is one option on one line and moves no role; the 30 answers and the pin's age start again. The stall of [#3273](https://github.com/JN0V/workline/issues/3273), a comment just before a yes, is not fixed: two fixes were refused by an independent reading, and the maintainer moved it to 1.0.1, a known defect told in 1.0's release notes. By the maintainer's choice, and against the same amendment, which has a silent stall restart the 30 and make another candidate: an answer it catches is noted on the watch's issue ([#3251](https://github.com/JN0V/workline/issues/3251)) and not counted, and does neither, once an independent agent has checked that it is this stall. rc.6's held-out runs stand for rc.7; phase 5's guards run on rc.7's commit. `1.0.0-rc.7` |
 
 - **The earliest V1 decision is Friday 12-18**, every role passing its
   first measure. **Likely 12-19 to 12-21**: the tester scored 5.32 on
@@ -1613,3 +1614,13 @@ One dated line per gate: measure, value, pass or fail.
   [51145062920](https://github.com/JN0V/workline/actions/runs/51145062920),
   [51145071315](https://github.com/JN0V/workline/actions/runs/51145071315).
   A reading, no gate passed: the tester alone is at 8.
+- **rc.6 held out**, 2026-12-23: three runs each, at `fabca94e9`, on
+  Opus 5.5 at medium: developer 8.37 (10 cases; one play of 30 gave no
+  score), product owner 7.28 (23), reviewer 7.31 (13), tester 7.24 (19).
+  Runs [51362692801](https://github.com/JN0V/workline/actions/runs/51362692801),
+  [51362666849](https://github.com/JN0V/workline/actions/runs/51362666849),
+  [51362677179](https://github.com/JN0V/workline/actions/runs/51362677179),
+  [51362685117](https://github.com/JN0V/workline/actions/runs/51362685117).
+  The tester read 8.25 on rc.5; one more run of rc.5 the same day reads
+  7.68 ([51397337679](https://github.com/JN0V/workline/actions/runs/51397337679)):
+  not settled. A reading, which holds nothing.
