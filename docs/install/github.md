@@ -354,8 +354,9 @@ variables → Actions → Variables) decides:
 - **Its first beats, on a public repository**, start each job as it falls
   due, the weekly ones one a beat:
   - the reconcile: no agent; the issue steps it starts may call one;
-  - the backlog, when Ready is below its target: the product owner, which
-    calls the agent and spends tokens;
+  - the backlog, only where the `schedule` line holds the product owner
+    and Ready is below its target: the product owner, which calls the
+    agent and spends tokens;
   - the weekly docs, once Sunday 18:07 UTC has passed: the documentalist,
     tokens too;
   - the Monday sample: tokens only with a judge, `WORKLINE_JUDGE`.

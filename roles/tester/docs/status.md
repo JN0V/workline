@@ -6,8 +6,8 @@
 - **Held-out score**: 5.32 ±1 of 10 (the scorer's known error), on 12
   cases, 3 runs from 4.93 to 5.83, on Sonnet, its model then, on
   2026-12-11 ([results.tsv](../../../tests/evaluation/results.tsv),
-  rows `c7d31ce6`, run `48727612330`). V1 signs a role at 8
-  ([the bar](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#the-bars-kept-and-set)).
+  rows `c7d31ce6`, run `48727612330`). 8 of 10 stays the goal; no score holds 1.0
+  ([the decision](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#amendment-2026-12-23-count-answers-not-days)).
   On Opus at medium, its model since 2026-12-14: 6.17 against Sonnet's
   5.67 on five of those cases, 3 runs each
   ([the probe](https://github.com/JN0V/workline/blob/ba43eb64ecdf4591e2ca3e0a5605463984e1f4e6/docs/research/models-measured.md#the-tester-on-opus-2026-12-14)).
@@ -67,7 +67,7 @@ hold:
    built; [Missing](#missing) keeps gaps the V1 rounds found, each an
    open issue.
 2. **The main issue validated on real use**: awaits the maintainer;
-   v1.0 needs it ([ADR-0052](../../../docs/adr/0052-v1-0-when-the-core-roles-are-out-of-beta.md#amendment-2026-11-15-v10-is-the-v1-accepted)).
+   no condition of 1.0 ([ADR-0052](../../../docs/adr/0052-v1-0-when-the-core-roles-are-out-of-beta.md#amendment-2026-11-15-v10-is-the-v1-accepted)).
    [#264](https://github.com/JN0V/workline/issues/264)'s Validation
    today holds eight scenarios on test sets by module, corpus growth and
    gardening; none is "a bug shown red first, then green", which this

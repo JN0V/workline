@@ -1499,6 +1499,10 @@ how much was tried, and a new candidate costs about a day, not five.
   the four roles, the send-back rate and the reviewer's recall are
   written in the release notes as measured. None of them holds 1.0. 8
   of 10 stays the goal after it.
+  - 2026-12-24, as follows from this decision, not part of it:
+    [ADR-0052](0052-v1-0-when-the-core-roles-are-out-of-beta.md#amendment-2026-11-15-v10-is-the-v1-accepted)'s
+    sign-off of the four roles, "validated on real use", is no
+    condition of 1.0 either.
 - **Frozen from the candidate's tag to 1.0**: the engine, the roles and
   the shipped workflows. Only a block that is not justified,
   or a silent stall, seen on a real repository makes another candidate. Any other defect,
