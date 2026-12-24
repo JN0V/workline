@@ -87,7 +87,9 @@ include: {local: ci/workline.gitlab-ci.yml}
 ```
 
 Keep that path: `workline:warn:child` starts the same file as a child
-pipeline. Elsewhere, change its `include` too.
+pipeline. Elsewhere, change its `include` too. `workline doctor` reads
+`.gitlab-ci.yml` alone, not the file it includes: its warning that the
+documentalist runs on no merge request in CI is wrong here.
 
 ### 2. The variables
 
