@@ -9,6 +9,7 @@ sources:
   - defaults/routing.yaml#budgets.queue
   - internal/line/landing/merge.go#mergePolicy
   - internal/line/landing/merge.go#theYes
+  - internal/line/landing/merge.go#sayHeld
   - internal/line/landing/merge.go#ownQueue
   - internal/line/landing/routine.go#weighRoutine
   - internal/line/landing/code.go#weighCode
@@ -91,8 +92,14 @@ merge: {alone: [fix]}         # or the kinds that merge with no yes, listed
 ### A person's comment with no answer
 
 - **Holds it**: nothing merges, auto-merge stays off, whatever the
-  policy.
-- **Answered by a role's reply that names a test**.
+  policy. The line says so once on the pull request, with what lifts
+  the hold; that one comment is edited for the next comment waiting.
+- **Answered by the developer's reply that names a test**, on its own
+  pull requests: no other role reads a comment.
+- **No role reads it** on any other pull request: the line says so,
+  and that the person's yes put after it lifts the hold; for a
+  correction, open an issue. On the line's own, it says so at any
+  policy, a yes given or not.
 - **Answered by the yes of the person who wrote it**, put at or after
   it, each yes label counted on its own: swapping one for another keeps
   the answer. The trace written before a yes put in their name never
