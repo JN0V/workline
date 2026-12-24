@@ -33,6 +33,10 @@ workline issues show !2               # what the line found on it
   you can do, in one comment edited at each run. What the
   gates found the change adds is in the gates' summary comment, as in
   CI ([what the findings become](gates-findings.md)).
+- **The documentalist's patch on `!2`** (a doc fixed, or its `checked`
+  moved) never holds the merge: apply it on `main` once `!2` is merged
+  (`git apply`, then commit), since a commit on `!2` is a new head to
+  review. Left out, that doc stays suspect.
 - **A review round**: a finding, a gate's among them, or your comment
   (`workline issues comment '!2' --body "…"`), wakes the developer at
   the next reconcile ([the review loop](../roles/developer/docs/review-loop.md#a-round)).
