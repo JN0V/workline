@@ -960,6 +960,12 @@ func mergePolicy(f forge.Forge, o FollowOptions, local bool, res *runner.Result,
 			case !mr.Here:
 				res.Findings = append(res.Findings, verdict.Finding{Rule: "waits-for-a-yes", Where: forge.MergeRef(f, mr.ID),
 					Message: "from a fork: never merged without a person's yes; the label `workline:accepted`"})
+			case strings.HasPrefix(mr.Branch, "workline/") && devmark.BranchIssue(mr.Branch) == 0:
+				// The line's, not weighed: no role reads a comment on it,
+				// so one that waits is said here (#3296).
+				if err := heldUnread(f, m, mr, res); err != nil {
+					return "", err
+				}
 			}
 			continue
 		}
@@ -1158,13 +1164,7 @@ func weigh(f forge.Forge, m forge.Merger, o FollowOptions, local bool, mr forge.
 				return nil, err
 			}
 		}
-		if err := f.Sticky(forge.Target{Kind: "merge-request", ID: mr.ID},
-			"**Held**: a person's comment on this merge request has no answer yet ("+open+"). It does not merge until a role answers it: a commit that adds the test, or a reply that names the test that guards the case.",
-			forge.Marker(commentOpenMarker), true); err != nil {
-			return nil, err
-		}
-		say("persons-comment-open", "warn", "a person's comment ("+open+") has no answer: nothing merges, auto-merge stays off, until a role answers it")
-		return nil, nil
+		return nil, sayHeld(f, mr, open, say)
 	}
 	// At `normal`, workline's own routine merge request, or a
 	// contributor's where the project lets it, no person's yes given:
@@ -1774,6 +1774,49 @@ func settlementDiff(repo, commit string) string {
 
 // commentOpenMarker keeps the comment that says a person's comment waits.
 const commentOpenMarker = "person-comment-open"
+
+// sayHeld says, in one comment kept with commentOpenMarker, that a
+// person's comment holds the merge request, and what lifts the hold.
+// Only the developer reads a comment, on its own merge requests; on
+// any other, no role will answer it (#3296).
+func sayHeld(f forge.Forge, mr forge.MergeRequest, open string, say func(rule, level, msg string)) error {
+	yes := "the yes of the person who wrote it, the label `" + record.AcceptedLabel(f) + "` put after it"
+	body := "**Held**: a person's comment on this merge request has no answer yet (" + open + "). It does not merge until the developer answers it, with a commit that adds the test or a reply that names the test that guards the case, or until " + yes + "."
+	why := "until the developer answers it or its writer's yes is put after it"
+	if devmark.BranchIssue(mr.Branch) == 0 {
+		body = "**Held**: a person's comment on this merge request has no answer yet (" + open + "). No role reads comments on this merge request: none will answer it. It does not merge until " + yes + ". For a correction, open an issue that asks for it."
+		why = "no role reads it: until its writer's yes is put after it"
+	}
+	if err := f.Sticky(forge.Target{Kind: "merge-request", ID: mr.ID}, body, forge.Marker(commentOpenMarker), true); err != nil {
+		return err
+	}
+	say("persons-comment-open", "warn", "a person's comment ("+open+") has no answer: nothing merges, auto-merge stays off, "+why)
+	return nil
+}
+
+// heldUnread says a person's comment waits on a merge request of the
+// line follow does not weigh, as weigh's hold does: its comments read
+// as weigh reads them, a state or comments unread said and left.
+func heldUnread(f forge.Forge, m forge.Merger, mr forge.MergeRequest, res *runner.Result) error {
+	say := func(rule, level, msg string) {
+		res.Findings = append(res.Findings, verdict.Finding{Rule: rule, Level: level, Where: forge.MergeRef(f, mr.ID), Message: msg})
+	}
+	st, err := m.MergeState(mr)
+	if err == nil && !st.Closed {
+		var open string
+		if open, err = personsCommentOpen(f, mr.ID, st.Labels); err == nil && open != "" {
+			return sayHeld(f, mr, open, say)
+		}
+	}
+	switch {
+	case err == nil:
+		return nil
+	case errors.Is(err, forge.ErrUnreachable) && !forge.Refused(err):
+		return err
+	}
+	say("comments-unread", "warn", "its comments could not be read, so a person's may wait: "+forge.Said(err))
+	return nil
+}
 
 // namesTest tells a reply that names a test, or a commit that adds one:
 // "no" alone, or the bare word "test" or "commit", does not answer a

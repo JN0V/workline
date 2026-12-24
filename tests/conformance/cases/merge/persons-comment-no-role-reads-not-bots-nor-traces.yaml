@@ -1,0 +1,38 @@
+case: merge/persons-comment-no-role-reads-not-bots-nor-traces
+about: >
+  At `cautious`, the documentalist's pull request `#9` holds no
+  person's comment waiting (#3296): a bot's comment, workline's own
+  comment with its marker, and dana's trace, answered by the yes dana
+  put after it, which the line took off on a push since. `workline
+  follow` says nothing on it.
+given:
+  repo: documented
+  config: {merge: {autonomy: cautious}}
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+    - "git checkout -qb workline/documentalist/suspect && sed -i '/^checked:/a judged: 1a2b3c4' docs/tech/auth.md && GIT_COMMITTER_NAME=workline-bot git commit -qam 'docs: record the docs judged' -m 'Workline-Role: documentalist' && git push -q origin workline/documentalist/suspect && git checkout -q main"
+  forge:
+    statuses:
+      - {commit: "workline/documentalist/suspect", name: workline/verdict, state: success, description: "pass: the line passed, every agent's review whole", by: workline-bot}
+    merge-requests:
+      - id: 9
+        branch: workline/documentalist/suspect
+        base: main
+        author: workline-bot
+        bot: true
+        labels: []
+        label-events:
+          - {label: workline:accepted, added: true, author: dana, insider: true, writer: true, created: "2026-01-04T10:00:00Z"}
+          - {label: workline:accepted, added: false, author: workline-bot, bot: true, created: "2026-01-04T11:00:00Z"}
+        pushes: [{head: workline/documentalist/suspect, at: "2026-01-04T10:30:00Z", by: workline-bot}]
+        comments:
+          - {body: "Coverage unchanged.", author: codecov, bot: true, insider: true, created: "2026-01-04T09:05:00Z"}
+          - {body: "**The documentalist**'s record of this pull request.\n\n<!-- workline:sticky=documentalist/judged -->", author: workline-bot, insider: true, created: "2026-01-04T09:06:00Z"}
+          - {body: "Accepted in dana's name, on dana's instruction, on the reviewer's summary of this head.", author: dana, insider: true, created: "2026-01-04T09:59:00Z"}
+run: {follow: [--base, main]}
+expect:
+  status: pass
+  no-findings: [{rule: persons-comment-open}, {rule: comments-unread}, {rule: auto-merge-on}]
+  forge:
+    merge-requests:
+      - {id: 9, auto-merge: false, posted: 0, comments: 3}

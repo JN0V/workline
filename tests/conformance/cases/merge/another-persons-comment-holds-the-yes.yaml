@@ -1,6 +1,6 @@
 case: merge/another-persons-comment-holds-the-yes
 about: >
-  Another person of the project writes on the pull request before dana puts `workline:accepted`: dana's yes answers only dana's own comments. Nothing merges, auto-merge stays off, until a role answers it.
+  Another person of the project writes on the pull request before dana puts `workline:accepted`: dana's yes answers only dana's own comments. Nothing merges, auto-merge stays off: no role reads a comment on a contributor's pull request, so the line says lee's own yes, put after it, lifts the hold.
 given:
   repo: documented
   config: {merge: {autonomy: cautious}}
@@ -27,4 +27,4 @@ expect:
   no-findings: [{rule: auto-merge-on}]
   forge:
     merge-requests:
-      - {id: 7, auto-merge: false}
+      - {id: 7, auto-merge: false, comment-contains: ["No role reads comments on this merge request", "the label `workline:accepted` put after it"]}

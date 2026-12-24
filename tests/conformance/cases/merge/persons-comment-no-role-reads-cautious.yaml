@@ -1,0 +1,37 @@
+case: merge/persons-comment-no-role-reads-cautious
+about: >
+  At `cautious`, nobody's yes on it, the documentalist's pull request
+  `#9` holds a maintainer's comment asking for a correction, and a
+  bot's comment. No role reads a comment on the documentalist's pull
+  requests (#3296): `workline follow` says so on it, with what lifts
+  the hold, the yes of the person who wrote it put after it, or an
+  issue for the correction. Run again with nothing changed, it posts
+  nothing more. The bot's comment says nothing.
+given:
+  repo: documented
+  config: {merge: {autonomy: cautious}}
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+    - "git checkout -qb workline/documentalist/suspect && sed -i '/^checked:/a judged: 1a2b3c4' docs/tech/auth.md && GIT_COMMITTER_NAME=workline-bot git commit -qam 'docs: record the docs judged' -m 'Workline-Role: documentalist' && git push -q origin workline/documentalist/suspect && git checkout -q main"
+  forge:
+    statuses:
+      - {commit: "workline/documentalist/suspect", name: workline/verdict, state: success, description: "pass: the line passed, every agent's review whole", by: workline-bot}
+    merge-requests:
+      - id: 9
+        branch: workline/documentalist/suspect
+        base: main
+        author: workline-bot
+        bot: true
+        labels: []
+        pushes: [{head: workline/documentalist/suspect, at: "2026-01-04T09:00:00Z", by: workline-bot}]
+        comments:
+          - {body: "Coverage unchanged.", author: codecov, bot: true, insider: true, created: "2026-01-04T09:05:00Z"}
+          - {body: "Please fix this before the merge: line 12 sends the reader to notes below, which this change moves.", author: lee, insider: true, created: "2026-01-04T09:11:00Z"}
+run: {follow: [--base, main], then: again}
+expect:
+  status: pass
+  findings: [{rule: persons-comment-open, where: "#9", level: warn}]
+  no-findings: [{rule: auto-merge-on}, {rule: merged-at-once}]
+  forge:
+    merge-requests:
+      - {id: 9, auto-merge: false, posted: 1, comments: 3, comment-contains: ["**Held**", "line 12 sends the reader", "No role reads comments on this merge request", "the label `workline:accepted` put after it", "open an issue"], comment-lacks: ["until a role answers it"]}
