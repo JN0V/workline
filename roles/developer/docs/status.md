@@ -9,8 +9,8 @@
   its rows are not in results.tsv. Before it, 7.64 ±1 on 6 cases, 3
   runs, on 2026-12-11
   ([results.tsv](../../../tests/evaluation/results.tsv), rows
-  `c7d31ce6`, run `48727624372`). V1 signs a role at 8
-  ([the bar](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#the-bars-kept-and-set)).
+  `c7d31ce6`, run `48727624372`). 8 of 10 stays the goal; no score holds 1.0
+  ([the decision](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#amendment-2026-12-23-count-answers-not-days)).
   The set was re-sealed on 2026-12-16; its next measure plays the new
   set ([the set](../../../docs/spec/conformance/heldout.md#sealed)).
 - **Opt-in**: its routing, on `issue` (an issue labelled ready) and
@@ -67,7 +67,7 @@ hold:
    ([#1381](https://github.com/JN0V/workline/issues/1381)); the
    rest of [Missing](#missing) is parked or tries.
 2. **The main issue validated on real use**: **awaits the
-   maintainer**; v1.0 needs it ([ADR-0052](../../../docs/adr/0052-v1-0-when-the-core-roles-are-out-of-beta.md#amendment-2026-11-15-v10-is-the-v1-accepted)). [#696](https://github.com/JN0V/workline/issues/696)'s
+   maintainer**; no condition of 1.0 ([ADR-0052](../../../docs/adr/0052-v1-0-when-the-core-roles-are-out-of-beta.md#amendment-2026-11-15-v10-is-the-v1-accepted)). [#696](https://github.com/JN0V/workline/issues/696)'s
    Validation: a maintainer reads a pull request the developer opened
    for a `ready` issue, its Verification proved in it, and merges it or
    sends it back; the auditor's sample then re-checks it. The

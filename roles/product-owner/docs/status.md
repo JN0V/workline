@@ -11,8 +11,8 @@
   Sonnet at medium scored 5.98 on 3 runs there
   ([50890638026](https://github.com/JN0V/workline/actions/runs/50890638026),
   [50895803285](https://github.com/JN0V/workline/actions/runs/50895803285)).
-  V1 signs a role at 8
-  ([the bar](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#the-bars-kept-and-set)).
+  8 of 10 stays the goal; no score holds 1.0
+  ([the decision](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#amendment-2026-12-23-count-answers-not-days)).
 - **Opt-in**: its routing, on `schedule` (gardening) and on `issue`
   (an issue labelled to refine); milestones, priorities, effort,
   splits, renames, links and closing as obsolete (`acts`, off);
@@ -56,7 +56,7 @@ hold:
    role's bugs the V1 rounds and the trials found, each said before
    or after 1.0 ([Missing](#missing-in-the-order-to-build-it), 1).
 2. **The main issue validated on real use**: **awaits the
-   maintainer**; v1.0 needs it ([ADR-0052](../../../docs/adr/0052-v1-0-when-the-core-roles-are-out-of-beta.md#amendment-2026-11-15-v10-is-the-v1-accepted)). No open issue holds its Validation: the trial of
+   maintainer**; no condition of 1.0 ([ADR-0052](../../../docs/adr/0052-v1-0-when-the-core-roles-are-out-of-beta.md#amendment-2026-11-15-v10-is-the-v1-accepted)). No open issue holds its Validation: the trial of
    [ADR-0038](../../../docs/adr/0038-the-product-owner-proposes-on-the-issue-a-person-answers-there.md)
    has none.
    - **What the maintainer would sign**: that the V1 rounds validate

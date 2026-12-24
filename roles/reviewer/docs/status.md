@@ -6,8 +6,8 @@
 - **Held-out score**: 7.22 ±1 of 10 (the scorer's known error), on 18
   cases, 3 runs from 6.94 to 7.50, the reader on Opus, on 2026-12-11
   ([results.tsv](../../../tests/evaluation/results.tsv), rows
-  `c7d31ce6`, run `48727588666`). V1 signs a role at 8
-  ([the bar](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#the-bars-kept-and-set)).
+  `c7d31ce6`, run `48727588666`). 8 of 10 stays the goal; no score holds 1.0
+  ([the decision](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#amendment-2026-12-23-count-answers-not-days)).
   The set was re-sealed on 2026-12-16; its next measure plays the new
   set ([the set](../../../docs/spec/conformance/heldout.md#sealed)).
 - **Opt-in**: its routing, on `merge-request` (`workline init
@@ -50,7 +50,7 @@ hold:
 1. **Nothing buildable in Missing**: open. Left: the gaps the V1
    rounds found, in [Missing](#missing).
 2. **The main issue validated on real use**: awaits the maintainer;
-   v1.0 needs it ([ADR-0052](../../../docs/adr/0052-v1-0-when-the-core-roles-are-out-of-beta.md#amendment-2026-11-15-v10-is-the-v1-accepted)). No
+   no condition of 1.0 ([ADR-0052](../../../docs/adr/0052-v1-0-when-the-core-roles-are-out-of-beta.md#amendment-2026-11-15-v10-is-the-v1-accepted)). No
    issue of the role holds a Validation section the maintainer has
    signed.
    - **The evidence**: V1 round 3, every request of 9 issues reviewed

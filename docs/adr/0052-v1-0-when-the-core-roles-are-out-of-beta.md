@@ -141,6 +141,10 @@ holds the issues that count.
   1. **The maintainer signs "validated on real use"** (criterion 2 of
      [ADR-0036]) in the status.md of the product owner, tester,
      developer and reviewer; their other criteria may stay open.
+     **2026-12-24: no condition of 1.0**, as follows from the decision of
+     2026-12-23 that 1.0 signs the engine and prints the roles' scores
+     and send-back rate, none holding 1.0
+     ([ADR-0078](0078-the-course-to-v1-measure-first-unbridle-the-roles.md#amendment-2026-12-23-count-answers-not-days)).
   2. **[#1556] fixed**: the release's yes survives `main` moving, so
      the release pull request can be accepted.
   3. **The small items below** marked before, fixed.
