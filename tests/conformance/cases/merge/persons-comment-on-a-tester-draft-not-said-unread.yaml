@@ -1,0 +1,56 @@
+case: merge/persons-comment-on-a-tester-draft-not-said-unread
+about: >
+  At `cautious`, a person's comment waits on three Drafts (#3296): the
+  documentalist's `#9`, the tester's `#11`, a comment on a line of its
+  test, and the tester's `#12`, accepted, a comment on a line. The
+  tester answers a person's comment on a line of its own Draft: the
+  line never says no role reads it. On a Draft nobody accepted,
+  `workline follow` says nothing, as before; on the one accepted, it
+  holds it until the tester answers it, or the writer's yes.
+given:
+  repo: documented
+  config: {merge: {autonomy: cautious}}
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+    - "git checkout -qb workline/tester/issue-5 && echo 'test' > t5.txt && git add t5.txt && GIT_COMMITTER_NAME=workline-bot git commit -qm 'test: the acceptance tests of #5' && git push -q origin workline/tester/issue-5 && git checkout -q main"
+  forge:
+    merge-requests:
+      - id: 9
+        branch: workline/documentalist/suspect
+        base: main
+        author: workline-bot
+        bot: true
+        draft: true
+        labels: []
+        comments:
+          - {body: "Please fix this before the merge: line 12 sends the reader to notes below.", author: lee, insider: true, writer: true, created: "2026-01-04T09:11:00Z"}
+      - id: 11
+        branch: workline/tester/issue-4
+        base: main
+        author: workline-bot
+        bot: true
+        draft: true
+        labels: []
+        threads:
+          - {path: t4.txt, line: 1, author: lee, insider: true, created: "2026-01-04T09:30:00Z", body: "This misses the empty name."}
+      - id: 12
+        branch: workline/tester/issue-5
+        base: main
+        author: workline-bot
+        bot: true
+        draft: true
+        labels: [workline:accepted]
+        label-events: [{label: workline:accepted, added: true, author: dana, insider: true, writer: true, created: "2026-01-04T10:00:00Z"}]
+        pushes: [{head: workline/tester/issue-5, at: "2026-01-04T09:00:00Z", by: workline-bot}]
+        threads:
+          - {path: t5.txt, line: 1, author: lee, insider: true, created: "2026-01-04T09:30:00Z", body: "This misses the empty name."}
+run: {follow: [--base, main]}
+expect:
+  status: pass
+  findings: [{rule: persons-comment-open, where: "#12", level: warn}]
+  no-findings: [{rule: persons-comment-open, where: "#9"}, {rule: persons-comment-open, where: "#11"}, {rule: comments-unread}, {rule: auto-merge-on}]
+  forge:
+    merge-requests:
+      - {id: 9, posted: 0}
+      - {id: 11, posted: 0}
+      - {id: 12, auto-merge: false, posted: 1, comment-contains: ["until the tester answers it", "the label `workline:accepted` put after it"], comment-lacks: ["No role reads", "none will answer it"]}
