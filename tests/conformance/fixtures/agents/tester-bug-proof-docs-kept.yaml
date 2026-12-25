@@ -1,0 +1,3 @@
+# A bug's tester names docs-checks, and names it again once told a bug
+# takes only a test red on the base.
+- note: "proof: docs-checks — the issue corrects sentences of the docs: no test fits a wording."

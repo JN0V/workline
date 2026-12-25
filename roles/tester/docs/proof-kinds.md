@@ -113,6 +113,10 @@ its tests must fail on the base. Its kind is its label
     reason "not reproduced", when a person must decide.
 - **Never another kind**: a bug not shown is not turned into a feature,
   nor fixed blind.
-- **A proof kind on a bug**: only new tests; `flaky-n-of-n`,
-  `existing-suite` or `docs-checks` are refused
-  (`bug-proof-new-tests`).
+- **A proof kind on a bug**: only new tests, or `none`. Its agent
+  naming `flaky-n-of-n`, `existing-suite` or `docs-checks` is told so
+  in the same run (`bug-proof-new-tests`): it writes that test,
+  or says none is possible. Its last word is the one recorded: `none`
+  in its new words, or, the kind named again, `none` with that kind's
+  name and reason kept whole; the bug is handed over as one no test
+  applies to.

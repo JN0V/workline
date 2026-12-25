@@ -1,0 +1,35 @@
+case: tester/bug-proof-docs-checks-kept-handed-over
+about: >
+  A bug's tester names `docs-checks`: a bug takes only a test red on the base,
+  so its agent is told so in the same run, and may write that test or
+  say none is possible. Named again, it is the tester's word that no new
+  test fits: recorded as none, never as docs-checks, its words kept with the
+  kind's name, and the bug handed over as one no test applies to, never
+  blocked.
+given:
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    routing: {events: {issue: [tester, developer]}}
+  forge:
+    issues:
+      - id: 3
+        title: "mul gives a sum"
+        labels: ["bug", "workline:needs-tests"]
+        body: "## Need\n\nI want to multiply.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n"
+run: {route: issue, target: {issue: 3}, open-merge-request: true, ai: "fake:tester-bug-proof-docs-kept"}
+expect:
+  status: pass
+  agent-calls: 2
+  run-files:
+    out/feedback.md: {contains: ["bug-proof-new-tests", "write that test, or say none is possible"]}
+  findings: [{rule: no-test-applies, level: info, where: "#3", message: "none: docs-checks: the issue corrects sentences of the docs"}]
+  not-pushed: [workline/tester/issue-3]
+  forge:
+    issues:
+      - id: 3
+        labels: ["bug", "workline:ready"]
+        comment-contains: ["docs-checks: the issue corrects sentences of the docs", "it goes on to the developer", "tester-proof {\"kind\":\"none\""]
+        comment-lacks: ["back to the product owner", "\"kind\":\"docs-checks\""]

@@ -1,0 +1,5 @@
+# A bug's tester names docs-checks; told a bug takes only a test red on
+# the base, it says none is possible, in new words.
+calls:
+  - - note: "proof: docs-checks — the issue reads as a wording slip."
+  - - note: "proof: none — the sum is the documented behaviour, kept by callers: no test can be red on the base without deciding it."
