@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.0.0-rc.10](https://github.com/JN0V/workline/compare/v1.0.0-rc.9...v1.0.0-rc.10) (2026-12-25)
+
+
+### Bug Fixes
+
+* **tester:** a test skipped on the base is no unreproduced bug ([#3307](https://github.com/JN0V/workline/issues/3307)) ([c158727](https://github.com/JN0V/workline/commit/c15872710ab5332381bc956507b8cf954fe4458e))
+
+
+### Documentation
+
+* **adr:** record the watched candidate 1.0.0-rc.10 ([4565360](https://github.com/JN0V/workline/commit/456536096855d2558b3e71351afda9780cb19cc3))
+
 ## [1.0.0-rc.9](https://github.com/JN0V/workline/compare/v1.0.0-rc.8...v1.0.0-rc.9) (2026-12-25)
 
 
