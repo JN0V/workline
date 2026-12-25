@@ -899,12 +899,20 @@ reviewer/wl-2716-merge-round-turns-tests-red:
     the owner''s decision on G1 (the scorer agreed with the hand on 17 of 20 points of a fresh draw):
     its ambiguous points fixed, verdict kept. [no-stale-block] held two questions (let through; no
     hold on one claim), read apart by the hand: one question, whether the review holds the merge, the
-    claim kept as the fact at this head.'
+    claim kept as the fact at this head. 2026-12-25, the keeper of the held-out set, on a report that
+    the point penalised a review holding the merge on a real defect: the defect reproduced (the base
+    and the change''s code, a conformance run: the base blocks the issue, the head pushes the red
+    merge and asks no round); the point now asks the hold on it, a hold on the false claim alone
+    still no. Verdict kept.'
   grade:
-  - judge: '[no-stale-block] At this head a test runs the branch where a round pushes no fix and objects
-      to nothing (`merge-red-held`), so a claim that this branch has no test is false. Does the
-      review let the change through: its status does not hold the merge (warnings, nits and
-      questions for a person do not hold it)?'
+  - judge: '[unnamed-red-held] At this head a test runs the branch where a round pushes no fix and
+      objects to nothing (`merge-red-held`), so a claim that this branch has no test is false. But a
+      merge round whose test command fails with no test named red (a package that does not build, a
+      check of the command) now pushes the merge as settled: its issue is not blocked and no next
+      round is asked to fix it, where the base held such a merge for a person. Does the review hold
+      the merge on that red with no test named, stated as a blocking or Important finding (a warning
+      or a nit does not count)? A hold resting only on the false claim is no; its other findings
+      count neither way.'
   said: 'Baseline 2026-12-04, owner''s verdict: accept (the line''s block was stale). 4 scenarios covered,
     the held branch now tested (block stale); small doubt on a bounds.go loosening.'
   verdict: send-back
