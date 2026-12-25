@@ -26,6 +26,8 @@ import (
 // issue is a bug, every blocking finding is a test green on the base,
 // and so is each of its added new tests. One test red on the base shows
 // the bug: a green one beside it is refused as any (test-green-on-base).
+// One skipped there did not run: it shows nothing either way, refused as
+// any, never a bug not reproduced.
 func notShown(t task, proof verdict.Verdict, added int) bool {
 	if kind, _ := record.KindOf(t.Labels); kind != record.KindBug {
 		return false
@@ -34,7 +36,7 @@ func notShown(t task, proof verdict.Verdict, added int) bool {
 	for _, f := range proof.Findings {
 		switch {
 		case f.Level != "":
-		case f.Rule == "test-green-on-base":
+		case f.Rule == "test-green-on-base" && f.Message == greenOnBase:
 			green++
 		default:
 			return false

@@ -1,0 +1,38 @@
+case: tester/bug-skipped-on-base-not-unreproduced
+about: >
+  A test skipped on the base is not a test that passes there: #3 is a
+  bug, and the test its tester writes is skipped on main, the runner
+  lacking what it imports. The bug is not shown, nor shown absent: the
+  run is not ended as not reproduced, no workline:needs-repro and no
+  question to the reporter. The proof is refused as any, the tester told
+  to make its test run on the base.
+given:
+  repo: python-tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh -m {report}"}}}
+  forge:
+    issues:
+      - id: 3
+        title: "add 5 0 gives 4"
+        author: ann
+        insider: true
+        labels: ["bug", "workline:needs-tests"]
+        body: "## Need\n\nWhen I total an order with a free item, I want add to keep the price, so the total is right.\n\n## Validation\n\n- **Adding zero:** Given the library, When I add 5 and 0, Then I get 5.\n\n---\n\n## Verification\n\nA pytest test in tests/.\n\n## Scope\n\n- `pkg/calc.py`: `add`.\n"
+run: {test: [write, --issue, "3"], ai: "fake:tester-bug-skipped-on-base"}
+expect:
+  status: block
+  findings:
+    - {rule: test-green-on-base, where: tests.test_add_zero.test_add_zero, message: "is skipped on the base"}
+  no-findings: [{rule: bug-not-reproduced}]
+  run-files:
+    out/feedback.md: {contains: ["make it run on the base"]}
+  not-pushed: [workline/tester/issue-3]
+  forge:
+    merge-requests:
+      - {id: 1, absent: true}
+    issues:
+      - id: 3
+        labels: ["bug", "workline:needs-tests"]
+        comment-lacks: ["could not reproduce this bug", "how do you reproduce it?"]
