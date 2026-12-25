@@ -104,8 +104,9 @@ its tests must fail on the base. Its kind is its label
   `workline:needs-repro`; the tester's comment asks its reporter how to
   reproduce it.
 - **A test skipped on the base** did not run: it shows neither the bug
-  nor its absence. Never `bug-not-reproduced`: the proof is refused as
-  any, its agent told to make the test run there.
+  nor its absence. Never `bug-not-reproduced`: with no test red, its
+  agent is told to make it run there; beside a red one, it is listed
+  unproven.
 - **Then, with no agent**, the line reads it
   ([not reproduced](../../../docs/spec/routing.md#a-bug-not-reproduced)):
   - its steps edited: the tester runs again;
