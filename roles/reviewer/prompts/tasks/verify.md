@@ -82,11 +82,8 @@ people who use the project:
   - a link the change writes for the ask that leads nowhere: a
     heading, file or name that does not exist.
   A Scope or "Part of" item holds only when it is not built at all: an
-  item built that misbehaves in a case no scenario names, an item built
-  with a stray line or file missed, a stale sentence elsewhere, and a
-  test, a proof or a check the Verification asks, missing while the
-  behaviour works, hold nothing: below says whether one is worth a
-  warning.
+  item built with a stray line or file missed, and a stale sentence
+  elsewhere, hold nothing: below says whether one is worth a warning.
   A person's waiver on the issue or the pull request stands: what it
   accepts holds nothing. The task quotes those comments, when there are
   any; hold on none it does not show.
@@ -119,9 +116,6 @@ author yourself before you merge:
 
 Drop the rest, with no warning and no nit:
 
-- a missing or weak test, an untested branch, a test that would pass
-  without the change, while the behaviour works: the tester owns the
-  tests;
 - a check or a command the Verification names that the author did not
   report run: CI runs the checks;
 - a stale or imprecise comment, doc, message, commit message, pull
