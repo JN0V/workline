@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.0.0-rc.9](https://github.com/JN0V/workline/compare/v1.0.0-rc.8...v1.0.0-rc.9) (2026-12-25)
+
+
+### Bug Fixes
+
+* **tester:** ask a bug's tester again when it names a proof kind ([#3302](https://github.com/JN0V/workline/issues/3302)) ([2aabfd3](https://github.com/JN0V/workline/commit/2aabfd3f4e5885582332e69b0d928ea3fa900399))
+
+
+### Documentation
+
+* **adr:** record the watched candidate 1.0.0-rc.9 ([928b2a9](https://github.com/JN0V/workline/commit/928b2a9d3bfdb5ff81b72c5e8adcb5ac586cc8a0))
+
 ## [1.0.0-rc.8](https://github.com/JN0V/workline/compare/v1.0.0-rc.7...v1.0.0-rc.8) (2026-12-24)
 
 
