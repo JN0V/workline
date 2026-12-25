@@ -1,0 +1,29 @@
+case: tester/bug-proof-kind-asked-again-then-tested
+about: >
+  A bug's tester names `docs-checks`: a bug takes only a test red on
+  the base, so its agent is told so in the same run. It answers with
+  that test: the bug is reproduced, its Draft opens as any bug's.
+given:
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    routing: {events: {issue: [tester, developer]}}
+  forge:
+    issues:
+      - id: 3
+        title: "mul gives a sum"
+        labels: ["bug", "workline:needs-tests"]
+        body: "## Need\n\nI want to multiply.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n"
+run: {route: issue, target: {issue: 3}, open-merge-request: true, ai: "fake:tester-bug-proof-then-test"}
+expect:
+  status: pass
+  run-files:
+    out/feedback.md: {contains: ["bug-proof-new-tests"]}
+  no-findings: [{rule: no-test-applies}, {rule: bug-not-reproduced}]
+  forge:
+    merge-requests:
+      - {id: 1, branch: workline/tester/issue-3, draft: true}
+    issues:
+      - {id: 3, labels: ["bug", "workline:ready"]}

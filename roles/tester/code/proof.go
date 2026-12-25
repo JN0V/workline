@@ -23,10 +23,11 @@ import (
 	"github.com/JN0V/workline/internal/line/states/routing"
 )
 
-// proofOf reads the kind a note names, and its reason; false when no note
-// names one.
+// proofOf reads the kind a note names, and its reason, the last one so:
+// asked again, the answer is laid over the one refused, whose note stays
+// first; false when no note names one.
 func proofOf(notes []string) (record.Proof, bool) {
-	for _, n := range notes {
+	for _, n := range slices.Backward(notes) {
 		if p, ok := record.ProofNote(n); ok {
 			return p, true
 		}
@@ -82,8 +83,14 @@ func recorded(runDir, repo string, t task, intents []intent.Intention, p record.
 			Findings: []verdict.Finding{{Rule: "proof-test-missing", Where: where, Message: msg}}})
 	}
 	if why := bugProof(t, p); why != "" {
-		return refusePost(runDir, t.Issue, verdict.Verdict{Status: verdict.Block, Summary: "a bug proven with no test red on the base",
-			Findings: []verdict.Finding{{Rule: "bug-proof-new-tests", Where: where, Message: why}}})
+		if !toldOf(runDir, "bug-proof-new-tests") {
+			// Asked again once: it writes that test, or says none is possible.
+			return refusePost(runDir, t.Issue, verdict.Verdict{Status: verdict.Block, Summary: "a bug proven with no test red on the base", Again: true,
+				Findings: []verdict.Finding{{Rule: "bug-proof-new-tests", Where: where, Message: why}}})
+		}
+		// Said again: no new test fits, in the tester's words, recorded as
+		// none, never as that kind (ADR-0060), its name kept with them.
+		p = record.Proof{Kind: record.KindNone, Reason: p.Kind + ": " + p.Reason}
 	}
 	line, err := routing.Load(repo)
 	if err != nil {

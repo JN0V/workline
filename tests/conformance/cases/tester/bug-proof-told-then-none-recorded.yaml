@@ -1,0 +1,34 @@
+case: tester/bug-proof-told-then-none-recorded
+about: >
+  A bug's tester names `docs-checks`; told in the same run that a bug
+  takes only a test red on the base, it answers `proof: none`, in new
+  words. Its last word is the one recorded and said on the issue: none,
+  with its new reason, never the kind it withdrew nor that kind's
+  reason.
+given:
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    routing: {events: {issue: [tester, developer]}}
+  forge:
+    issues:
+      - id: 3
+        title: "mul gives a sum"
+        labels: ["bug", "workline:needs-tests"]
+        body: "## Need\n\nI want to multiply.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n"
+run: {route: issue, target: {issue: 3}, open-merge-request: true, ai: "fake:tester-bug-proof-then-none"}
+expect:
+  status: pass
+  agent-calls: 2
+  run-files:
+    out/feedback.md: {contains: ["bug-proof-new-tests"]}
+  findings: [{rule: no-test-applies, level: info, where: "#3", message: "none: the sum is the documented behaviour, kept by callers"}]
+  not-pushed: [workline/tester/issue-3]
+  forge:
+    issues:
+      - id: 3
+        labels: ["bug", "workline:ready"]
+        comment-contains: ["the sum is the documented behaviour, kept by callers", "it goes on to the developer", "tester-proof {\"kind\":\"none\""]
+        comment-lacks: ["docs-checks", "a wording slip"]
