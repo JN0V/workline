@@ -336,6 +336,15 @@ func refusedAnswerMax(runDir string, max int) string {
 			latest, n = f, i
 		}
 	}
+	// refused-0, the answer a second reader objected to, kept after a
+	// refusal: it is the latest, never the one refused before it.
+	if zero := filepath.Join(runDir, "out", "refused-0.yaml"); latest != "" && latest != zero {
+		if z, err := os.Stat(zero); err == nil {
+			if l, err := os.Stat(latest); err == nil && z.ModTime().After(l.ModTime()) {
+				latest = zero
+			}
+		}
+	}
 	if latest == "" {
 		return ""
 	}

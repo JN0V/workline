@@ -1,0 +1,36 @@
+case: tester/bug-proof-told-then-tests-objected-kept
+about: >
+  A bug's tester names `docs-checks`, is told a bug takes only a test
+  red on the base, and writes that test; its second reader objects.
+  Asked again, the tester is given back the answer the reader objected
+  to, its test, never the earlier one refused for its kind: it tightens
+  its test, and that answer is the Draft.
+given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    routing: {events: {issue: [tester, developer]}}
+  forge:
+    issues:
+      - id: 3
+        title: "mul gives a sum"
+        labels: ["bug", "workline:needs-tests"]
+        body: "## Need\n\nI want to multiply.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n"
+run: {route: issue, target: {issue: 3}, open-merge-request: true, ai: "cmd:sh $FIXTURES/agents/tester-bug-proof-then-tests-objected.sh"}
+expect:
+  status: pass
+  agent-calls: 5 # the tester, told; its reader; the tester once more; the judge
+  run-files:
+    out/feedback.md: {contains: ["- second-reader: OBJECTION: a mul that returns 6"]}
+  no-findings: [{rule: no-test-applies}, {rule: bug-not-reproduced}]
+  pushed:
+    workline/tester/issue-3:
+      tests/test_mul_two_by_three.sh: "mul 2 4"
+  forge:
+    merge-requests:
+      - {id: 1, branch: workline/tester/issue-3, draft: true}
+    issues:
+      - {id: 3, labels: ["bug", "workline:ready"]}
