@@ -255,7 +255,7 @@ func withMain(repo, at string) (commit, why string, err error) {
 	if len(files) > 0 {
 		return "", fmt.Sprintf("its code conflicts with %s in %s: the proof does not run on a merge that conflicts; a merge round settles it", name, strings.Join(files, ", ")), nil
 	}
-	c, err := mergeCommit(repo, tree, head, tip, "workline: "+name+" merged in, for the proof")
+	c, err := worktree.MergeCommit(repo, tree, head, tip, "workline: "+name+" merged in, for the proof")
 	if err != nil {
 		return "", "", err
 	}

@@ -16,6 +16,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/gitcmd"
@@ -87,7 +88,7 @@ func behindPre(runDir, repo string, s Settings, f forge.Forge, b forge.Backlog, 
 	}
 	r := round{MR: mr.ID, Branch: mr.Branch, Record: a, At: head, Merge: base, Behind: true, Brought: brought, Own: own,
 		Asked: []devmark.Asked{{Key: "behind|" + base, Where: mr.Base, Holds: behindHolds, Text: "its branch is behind " + mr.Base + ", which merges in clean"}}}
-	if r.Base, err = mergeCommit(repo, tree, head, base, "workline: "+mr.Base+" merged in"); err != nil {
+	if r.Base, err = worktree.MergeCommit(repo, tree, head, base, "workline: "+mr.Base+" merged in"); err != nil {
 		return fail(err)
 	}
 	// The proof on the merge itself, both parents' code: the whole test
@@ -180,7 +181,7 @@ func cleanPost(runDir, repo string, r round) int {
 	if err := writeMergeRequest(runDir, map[string]any{"push": fmt.Sprintf("Merge branch '%s' into %s", base, r.Branch), "merge": r.Merge, "tree": tree}); err != nil {
 		return fail(err)
 	}
-	if err := bundleMerge(runDir, repo, tree, r.At, r.Merge); err != nil {
+	if err := worktree.BundleMerge(filepath.Join(runDir, devmark.MergeBundle), repo, tree, r.At, r.Merge); err != nil {
 		return fail(err)
 	}
 	p := *r.Proof

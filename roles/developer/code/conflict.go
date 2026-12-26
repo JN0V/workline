@@ -11,7 +11,6 @@ package developer
 // stops: its issue blocked for a person.
 
 import (
-	"bytes"
 	"fmt"
 	"os"
 	"os/exec"
@@ -109,94 +108,6 @@ func branchHead(f forge.Forge, repo, branch string) string {
 	return ""
 }
 
-// markerLine is a line git's merge opens or closes a conflict with: a
-// bare ======= alone is no conflict (a Markdown heading's underline).
-var markerLine = regexp.MustCompile(`(?m)^(<<<<<<<|>>>>>>>)( |$)`)
-
-// markersLeft are the files of files whose content in tree still holds a
-// conflict's marker; one that cannot be read counts.
-func markersLeft(repo, tree string, files []string) []string {
-	var out []string
-	for _, f := range files {
-		data, err := exec.Command("git", "-C", repo, "show", tree+":"+f).Output()
-		if err != nil {
-			if _, gone := gitcmd.Trimmed(repo, "rev-parse", "-q", "--verify", tree+":"+f); gone != nil {
-				continue // removed: settled as a deletion
-			}
-			out = append(out, f)
-			continue
-		}
-		if markerLine.Match(data) {
-			out = append(out, f)
-		}
-	}
-	return out
-}
-
-// settled lays patches on start's tree, in an index of its own, and
-// writes the tree they leave.
-func settled(repo, start string, patches []intent.Intention) (string, error) {
-	tmp, err := os.MkdirTemp("", "workline-merge-")
-	if err != nil {
-		return "", err
-	}
-	defer func() { _ = os.RemoveAll(tmp) }()
-	env := append(os.Environ(), "GIT_INDEX_FILE="+filepath.Join(tmp, "index"))
-	run := func(stdin string, args ...string) (string, error) {
-		cmd := exec.Command("git", append([]string{"-C", repo}, args...)...)
-		var stderr bytes.Buffer
-		cmd.Env, cmd.Stdin, cmd.Stderr = env, strings.NewReader(stdin), &stderr
-		out, err := cmd.Output()
-		if err != nil {
-			return "", fmt.Errorf("git %s: %v: %s", args[0], err, strings.TrimSpace(stderr.String()))
-		}
-		return strings.TrimSpace(string(out)), nil
-	}
-	if _, err := run("", "read-tree", start+"^{tree}"); err != nil {
-		return "", err
-	}
-	for _, p := range patches {
-		if m, ok := p.Value.(map[string]any); ok {
-			file, _ := m["file"].(string)
-			content, _ := m["content"].(string)
-			blob, err := run(content, "hash-object", "-w", "--stdin")
-			if err != nil {
-				return "", err
-			}
-			if _, err := run("", "update-index", "--add", "--cacheinfo", "100644,"+blob+","+file); err != nil {
-				return "", err
-			}
-			continue
-		}
-		diff, _ := p.Value.(string)
-		if _, err := run(intent.NormalizeDiff(diff), "apply", "--cached", "--recount", "--unidiff-zero", "-"); err != nil {
-			return "", err
-		}
-	}
-	return run("", "write-tree")
-}
-
-// bundleMerge writes the settled tree's objects in the run's bundle, as a
-// merge commit on head and base: the clone that applies holds both.
-func bundleMerge(runDir, repo, tree, head, base string) error {
-	at, err := mergeCommit(repo, tree, head, base, "workline: the merge carried to the apply")
-	if err != nil {
-		return err
-	}
-	const ref = "refs/workline/merge-bundle" // a bundle carries refs only
-	if out, err := exec.Command("git", "-C", repo, "update-ref", ref, at).CombinedOutput(); err != nil {
-		return fmt.Errorf("git update-ref: %v: %s", err, strings.TrimSpace(string(out)))
-	}
-	out, err := exec.Command("git", "-C", repo, "bundle", "create", "-q", filepath.Join(runDir, devmark.MergeBundle), ref, "^"+head, "^"+base).CombinedOutput()
-	if _, delErr := gitcmd.Trimmed(repo, "update-ref", "-d", ref); err == nil && delErr != nil {
-		return fmt.Errorf("git update-ref -d %s: %w", ref, delErr)
-	}
-	if err != nil {
-		return fmt.Errorf("git bundle create: %v: %s", err, strings.TrimSpace(string(out)))
-	}
-	return nil
-}
-
 // draftOnBase is the commit the agent's code starts from on the tester's
 // Draft at head: head itself when it holds base already, else base merged
 // into it, in this clone only, nothing pushed (#1941): the same commit at
@@ -221,7 +132,7 @@ func draftOnBase(repo, head, base string) (from string, conflicts []string, err 
 	if err != nil {
 		return "", nil, fmt.Errorf("the tester's Draft's date: %w", err)
 	}
-	from, err = mergeCommit(repo, tree, head, base, "workline: the base merged into the tester's Draft",
+	from, err = worktree.MergeCommit(repo, tree, head, base, "workline: the base merged into the tester's Draft",
 		"GIT_AUTHOR_DATE="+date, "GIT_COMMITTER_DATE="+date)
 	return from, nil, err
 }
@@ -246,23 +157,6 @@ func draftBehind(runDir, repo string, id int, head, base string, files []string,
 	return say(runDir, v, append(said,
 		intent.Intention{Kind: "label", Value: map[string]any{"issue": id, "add": add, "remove": remove}},
 		sayOn(id, body)))
-}
-
-// mergeCommit is the merge of base into head with tree, made apart for
-// the proof: the engine makes the one pushed, with its message. It needs
-// no identity of the checkout's: a review job's runner has none (#1439).
-func mergeCommit(repo, tree, head, base, msg string, env ...string) (string, error) {
-	cmd := exec.Command("git", "-C", repo, "commit-tree", tree, "-p", head, "-p", base, "-m", msg)
-	cmd.Env = append(append(os.Environ(),
-		"GIT_AUTHOR_NAME=workline", "GIT_AUTHOR_EMAIL=workline@localhost",
-		"GIT_COMMITTER_NAME=workline", "GIT_COMMITTER_EMAIL=workline@localhost"), env...)
-	var stderr bytes.Buffer
-	cmd.Stderr = &stderr
-	out, err := cmd.Output()
-	if err != nil {
-		return "", fmt.Errorf("git commit-tree: %v: %s", err, strings.TrimSpace(stderr.String()))
-	}
-	return strings.TrimSpace(string(out)), nil
 }
 
 // broughtBy are the files base changed since head forked from it, not
@@ -383,7 +277,7 @@ func conflictPre(runDir, repo string, s Settings, f forge.Forge, b forge.Backlog
 	if err != nil {
 		return external(err)
 	}
-	if r.Base, err = mergeCommit(repo, tree, head, base, "workline: "+mr.Base+" merged in, its conflicts' markers left"); err != nil {
+	if r.Base, err = worktree.MergeCommit(repo, tree, head, base, "workline: "+mr.Base+" merged in, its conflicts' markers left"); err != nil {
 		return fail(err)
 	}
 	if err := writeIn(runDir, roundFile, r); err != nil {
@@ -490,12 +384,12 @@ func mergePost(runDir, repo string, s Settings, r round) int {
 		v.Findings = append(v.Findings, unreadFinding(where, unread, true))
 	}
 	failed := ""
-	tree, err := settled(repo, r.Base, patches)
+	tree, err := worktree.Settled(repo, r.Base, patches)
 	switch {
 	case err != nil:
 		failed = "its edits do not apply on the merge: " + err.Error()
 	default:
-		if left := markersLeft(repo, tree, r.Conflicts); len(left) > 0 {
+		if left := worktree.MarkersLeft(repo, tree, r.Conflicts); len(left) > 0 {
 			failed = "conflict markers are left in " + strings.Join(left, ", ")
 		}
 	}
@@ -504,7 +398,7 @@ func mergePost(runDir, repo string, s Settings, r round) int {
 	if failed == "" {
 		// The proof on the merge itself, both parents' code: the whole
 		// test command, the frozen tests of both requests in it.
-		at, err := mergeCommit(repo, tree, r.At, r.Merge, "workline: the merge proven")
+		at, err := worktree.MergeCommit(repo, tree, r.At, r.Merge, "workline: the merge proven")
 		if err != nil {
 			return fail(err)
 		}
@@ -544,7 +438,7 @@ func mergePost(runDir, repo string, s Settings, r round) int {
 		if err := writeMergeRequest(runDir, mr); err != nil {
 			return fail(err)
 		}
-		if err := bundleMerge(runDir, repo, tree, r.At, r.Merge); err != nil {
+		if err := worktree.BundleMerge(filepath.Join(runDir, devmark.MergeBundle), repo, tree, r.At, r.Merge); err != nil {
 			return fail(err)
 		}
 		v.Summary += ", its conflicts settled, the tests " + p.Result
