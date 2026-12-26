@@ -1595,7 +1595,7 @@ candidate to watch.
     not written on the issue or the pull request;
   - a wrong merge;
   - a defect already noted once, seen again.
-- **Three known defects are left for 1.0.1.** Seen again, each is noted,
+- **Three of the known defects left for 1.0.1.** Seen again, each is noted,
   not counted, and neither restarts the 30 nor makes another candidate,
   once an independent agent has checked that it is that defect:
   - the stall of [#3273](https://github.com/JN0V/workline/issues/3273),
