@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.1-rc.10](https://github.com/JN0V/workline/compare/v1.0.0-rc.10...v1.0.1-rc.10) (2026-12-26)
+
+
+### Bug Fixes
+
+* have the tester settle a conflict in a frozen test ([#3311](https://github.com/JN0V/workline/issues/3311)) ([e3241e8](https://github.com/JN0V/workline/commit/e3241e867ef2a7b9b64e97a5ea18fb3b8854a837))
+
 ## [1.0.0-rc.10](https://github.com/JN0V/workline/compare/v1.0.0-rc.9...v1.0.0-rc.10) (2026-12-25)
 
 
