@@ -46,6 +46,38 @@ func TestTaskInstructionAndIntentions(t *testing.T) {
 	}
 }
 
+// A role may keep some of its intentions to the engine: its agent answers
+// with `agent-intentions` alone, a kind of task with its own when it names
+// some; one outside the role's is refused at load.
+func TestAgentIntentions(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(dir, "r"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	write := func(agents string) {
+		if err := os.WriteFile(filepath.Join(dir, "r", "role.yaml"), []byte("contract: 1\nname: r\nintentions: [patch, note, label]\nagent-intentions: "+agents+"\nmodel:\n  tasks:\n    own: {intentions: [note]}\n    plain: {tier: light}\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("[patch, note]")
+	r, err := Load(dir, "r")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !r.Allows("label") {
+		t.Error("the role itself no longer writes a label")
+	}
+	for kind, want := range map[string][]string{"": {"patch", "note"}, "plain": {"patch", "note"}, "own": {"note"}} {
+		if got := r.ForTask(kind).Asked().Intentions; !slices.Equal(got, want) {
+			t.Errorf("task %q: the agent answers with %v, want %v", kind, got, want)
+		}
+	}
+	write("[patch, ready]")
+	if _, err := Load(dir, "r"); err == nil || !strings.Contains(err.Error(), `agent-intentions names "ready"`) {
+		t.Errorf("an intention outside the role's: %v, want it refused", err)
+	}
+}
+
 // A kind of task may give the agent its own rules too, read in place of
 // policy.md (#3027): unset, it keeps the role's; a path for a facet is
 // refused at load.

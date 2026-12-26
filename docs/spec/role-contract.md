@@ -162,6 +162,8 @@ duties:
                                 # `test-paths` unset: the generic test files
 
 intentions: [commit-message, note]   # subset of the catalogue below
+agent-intentions: []            # the few its agent is offered, the others the engine's to
+                                # write: one it answers is dropped, said; all when unset
 patch-shape: diff                # how its agent writes a patch, shown in the output
                                 # contract: `diff`, a unified diff (the default), or
                                 # `whole`, each file whole with `file` and `content`

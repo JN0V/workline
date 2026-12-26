@@ -1,0 +1,37 @@
+case: tester/write-stray-label-left-out
+about: >
+  The real one: the tester's last answer, whole, mends what its second
+  reader objected to and ends with a label nobody asked for. A label is
+  the engine's to write: it is left out, said, never applied, and the
+  rest is proved as if it had not been there. The Draft opens, the issue
+  moves to ready by the engine's own label, nobody asked again.
+given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    routing: {events: {issue: [tester]}}
+  forge:
+    issues:
+      - id: 3
+        title: "Refuse a long payload"
+        labels: ["workline:needs-tests"]
+        body: "## Need\n\nWhen I send a payload, I want one over 600 bytes refused, so the line is not flooded.\n\n## Validation\n\n- **Over the limit:** Given a payload over 600 bytes, When I check it, Then it is refused.\n\n---\n\n## Verification\n\nA test a scenario, in tests/.\n\n## Scope\n\n- `lib.sh`: a `refused` function beside `add`.\n"
+run: {route: issue, target: {issue: 3}, open-merge-request: true, ai: "fake:tester-stray-label-after-its-reader"}
+expect:
+  status: pass
+  agent-calls: 4
+  findings: [{rule: intention-refused, level: warn, message: "label dropped: a tester's task answers with patch, covers, note only"}]
+  run-files:
+    out/intentions.yaml: {not-contains: "tests-written"}
+  pushed:
+    workline/tester/issue-3:
+      tests/test_over_600_refused.sh: "refused 601"
+  forge:
+    issues:
+      - id: 3
+        labels: ["workline:ready"]
+    merge-requests:
+      - {id: 1, branch: workline/tester/issue-3, draft: true, body-contains: ["| Over the limit | `tests.test_over_600_refused` |"]}

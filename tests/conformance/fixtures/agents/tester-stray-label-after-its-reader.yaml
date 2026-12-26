@@ -1,0 +1,20 @@
+# A tester whose reader objects to its first answer, as
+# tester-second-reader-weak-then-tight; its second answer, whole and good,
+# ends with a label nobody asked for (a real run's, 2026-12-26).
+calls:
+  - - patch:
+        file: tests/test_over_600_refused.sh
+        content: |
+          # Over the limit: Given a payload over 600 bytes, When I check it, Then it is refused.
+          . ./lib.sh
+          refused 900
+    - covers: {scenario: "Over the limit", tests: ["test_over_600_refused"]}
+  - - note: "OBJECTION: a limit of 700 bytes in place of 600 still passes this test, which sends 900 bytes: send 601 bytes, the first one over."
+  - - patch:
+        file: tests/test_over_600_refused.sh
+        content: |
+          # Over the limit: Given a payload over 600 bytes, When I check it, Then it is refused.
+          . ./lib.sh
+          refused 601
+    - covers: {scenario: "Over the limit", tests: ["test_over_600_refused"]}
+    - label: {add: [tests-written]}

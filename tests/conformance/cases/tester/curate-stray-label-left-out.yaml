@@ -1,0 +1,26 @@
+case: tester/curate-stray-label-left-out
+about: >
+  The curator's removal, whole and good, ends with a label: it is left
+  out, said, never applied, and the removal is proven and proposed as if
+  it had not been there.
+given:
+  repo: curated
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}", coverage-report: cover.info, curator-mutation-command: "sh mutate.sh {report} {package}"}}}
+  forge:
+    merge-requests: []
+run: {test: [curate, --history, curator.json], ai: "fake:tester-curate-duplicate-stray-label"}
+expect:
+  status: pass
+  summary: "1 test removed, 0 added; no covered line, no killed mutant lost"
+  agent-calls: 1
+  findings: [{rule: intention-refused, level: warn, message: "label dropped"}]
+  forge:
+    merge-requests:
+      - id: 1
+        branch: workline/tester/curate-tests
+        draft: false
+        labels: []
+        body-contains: ["| Tests | 3 | 2 |", "`tests.test_add_again`"]
