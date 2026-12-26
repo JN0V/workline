@@ -351,6 +351,18 @@ variables → Actions → Variables) decides:
 | `true` | starts what is due | starts what is due, its runner billed |
 | `false` | a dry run: logs what it would start | a dry run, its runner billed |
 
+- **A private repository with no loop**: GitHub starts its hourly
+  schedules there hours late, often four to eight hours apart, as on a
+  public one. Work no event starts (the reconcile, the backlog, the
+  weekly docs) waits as long; issues, labels, comments and pull
+  requests still start their steps at once. To keep it on time:
+  - the loop, `true`: about 1,440 runner minutes a day
+    ([its cost](../tick.md#the-github-loop)), a plan's included minutes
+    gone in days;
+  - or a timer on a machine you keep on, that runs `workline tick` and
+    starts what it lists ([the tick](../tick.md)): only the jobs due
+    are billed, and while the machine is off, the line waits for
+    GitHub's schedule again.
 - **Its first beats, on a public repository**, start each job as it falls
   due, the weekly ones one a beat:
   - the reconcile: no agent; the issue steps it starts may call one;
