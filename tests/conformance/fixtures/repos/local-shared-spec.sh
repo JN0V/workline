@@ -8,6 +8,7 @@
 # written as the roles write them, the line's pass in .git/verdict.json.
 # `!2` conflicts with main in the frozen spec file alone. main checked
 # out, clean. run-tests.sh runs each test_*() of each tests/spec_*.sh.
+# EOL=crlf: the spec file's line ends are CRLF, on each side.
 set -eu
 sh "$(dirname "$0")/tested.sh"
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
@@ -16,6 +17,7 @@ git rm -q tests/test_add.sh
 mkdir -p tests lib
 git mv lib.sh lib/add.sh
 printf 'for f in lib/*.sh; do . "./$f"; done\n' > lib.sh
+ends() { [ "${EOL:-}" != crlf ] || sed -i 's/\r*$/\r/' tests/spec_lib.sh; }
 cat > tests/spec_lib.sh <<'T'
 . ./lib.sh
 
@@ -23,6 +25,7 @@ test_add() {
 	[ "$(add 2 3)" = 5 ]
 }
 T
+ends
 cat > run-tests.sh <<'RUN'
 #!/bin/sh
 # run-tests.sh <report>: each test_*() of tests/spec_*.sh a test; exit 1
@@ -33,8 +36,9 @@ mkdir -p "$(dirname "$report")"
   echo '<?xml version="1.0" encoding="UTF-8"?>'
   echo '<testsuites><testsuite name="tests">'
   for f in tests/spec_*.sh; do
-    for t in $(sed -n 's/^\(test_[a-z_]*\)() {$/\1/p' "$f"); do
-      if sh -c ". ./$f && $t" >/dev/null 2>&1; then
+    tr -d '\r' < "$f" > "$report.sh"
+    for t in $(sed -n 's/^\(test_[a-z_]*\)() {$/\1/p' "$report.sh"); do
+      if sh -c '. "$1" && "$2"' - "$report.sh" "$t" >/dev/null 2>&1; then
         echo "<testcase classname=\"$(basename "$f" .sh)\" name=\"$t\" time=\"0.01\"/>"
       else
         failed=1
@@ -44,6 +48,7 @@ mkdir -p "$(dirname "$report")"
   done
   echo '</testsuite></testsuites>'
 } > "$report"
+rm -f "$report.sh"
 exit $failed
 RUN
 git add . && git commit -q -m "test: one spec file for the library"
@@ -62,6 +67,7 @@ test_mul_by_zero() {
 	[ "$(mul 5 0)" = 0 ]
 }
 T
+ends
 git commit -q -am "test: the acceptance tests of #3" -m "Workline-Role: tester"
 from=$(git rev-parse HEAD) blob=$(git rev-parse HEAD:tests/spec_lib.sh)
 git checkout -q -b workline/developer/3
@@ -78,6 +84,7 @@ test_sub() {
 	[ "$(sub 5 3)" = 2 ]
 }
 T
+ends
 git add . && git commit -q -m "feat: sub (#2)"
 
 mkdir -p .git/workline/issues .git/workline/merge-requests

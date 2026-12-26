@@ -24,4 +24,4 @@ expect:
   exit: 0
   stderr: ["merged-from-base merge request 2", "reconcile: nothing due"]
   branches:
-    workline/developer/3: {tests/spec_lib.sh: "test_add_zero()"}
+    workline/developer/3: {tests/spec_lib.sh: "test_add_zero() {\n\t[ \"$(add 2 0)\" = 2 ]\n}\n\ntest_add() {\n\t[ \"$(add 2 3)\" = 5 ]\n}\n\ntest_mul_two_by_three() {\n\t# Given the library, When I multiply 2 by 3, Then I get 6.\n\t[ \"$(mul 2 3)\" = 6 ]\n}\n\ntest_mul_by_zero() {\n\t# Given the library, When I multiply 5 by 0, Then I get 0.\n\t[ \"$(mul 5 0)\" = 0 ]\n}\n"}

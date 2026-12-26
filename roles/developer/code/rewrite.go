@@ -41,14 +41,15 @@ const testerHolds = "the tester"
 // record does not name is never asked, so it makes no round due again
 // and again. None when the head or the tester's branch is not known in
 // repo, or no record is read: a file is never dropped on a record unread.
-// None while the tester's branch is where the head took it from (From):
-// what differs then is the base's own change, merged in, never undone.
+// Nor is a file the head holds while the tester's branch is where the head
+// took it from (From): what differs then is the base's own change, merged
+// in, never undone.
 func rewritesAsked(f forge.Forge, repo string, a devmark.Act, head string) ([]devmark.Asked, error) {
 	if head == "" || len(a.Acceptance) == 0 {
 		return nil, nil
 	}
 	tip := testerTip(repo, a.Issue)
-	if tip == "" || tip == a.From || !testerDiffers(repo, a.Acceptance, head, tip) {
+	if tip == "" || !testerDiffers(repo, a.Acceptance, head, tip) {
 		return nil, nil
 	}
 	files, err := testerFiles(f, a.Issue)
@@ -61,7 +62,7 @@ func rewritesAsked(f forge.Forge, repo string, a devmark.Act, head string) ([]de
 		if blob == "" || blob != files[t] {
 			continue // the record's blob, on the tester's branch: none other
 		}
-		if have, _ := gitcmd.Trimmed(repo, "rev-parse", "-q", "--verify", head+":"+t); have == blob {
+		if have, _ := gitcmd.Trimmed(repo, "rev-parse", "-q", "--verify", head+":"+t); have == blob || have != "" && tip == a.From {
 			continue
 		}
 		out = append(out, devmark.Asked{Key: "tester|" + t + "|" + blob, Where: t, Holds: testerHolds, Detail: blob,

@@ -15,7 +15,8 @@ import (
 
 // A conflict in a frozen test, asked on the tester's Draft: no round is
 // due while the tester has not answered; due once its Draft holds main,
-// its record naming the file it holds, main merged in with that file;
+// its record naming the file it holds, main merged in with that file,
+// though the branch took an earlier rewrite of it by a commit of its own;
 // and, the Draft closed with no answer, due as any conflict.
 func TestConflictWaitsForTheTestersMerge(t *testing.T) {
 	for _, v := range []string{"CI", "GITHUB_ACTIONS", "GITLAB_CI"} {
@@ -45,8 +46,12 @@ func TestConflictWaitsForTheTestersMerge(t *testing.T) {
 	git("checkout", "-q", "-b", "workline/tester/issue-1")
 	write("spec.sh", "one\nown\n")
 	git("commit", "-q", "-am", "test: own")
+	git("branch", "workline/developer/1")
+	write("spec.sh", "one\nown\nrewritten\n")
+	git("commit", "-q", "-am", "test: rewrite own on an objection")
 	from := git("rev-parse", "HEAD")
-	git("checkout", "-q", "-b", "workline/developer/1")
+	git("checkout", "-q", "workline/developer/1")
+	write("spec.sh", "one\nown\nrewritten\n")
 	write("code.sh", "code\n")
 	git("add", ".")
 	git("commit", "-q", "-m", "fix: code")
@@ -86,7 +91,7 @@ func TestConflictWaitsForTheTestersMerge(t *testing.T) {
 	}
 	git("checkout", "-q", "workline/tester/issue-1")
 	_ = exec.Command("git", "-C", repo, "-c", "user.name=T", "-c", "user.email=t@example.invalid", "merge", "-q", "main").Run() // in conflict
-	write("spec.sh", "one\nown\nmain\n")
+	write("spec.sh", "one\nmain\nown\nrewritten\n")
 	git("add", ".")
 	git("commit", "-q", "-m", "Merge branch 'main'")
 	tip := git("rev-parse", "HEAD")
@@ -102,7 +107,7 @@ func TestConflictWaitsForTheTestersMerge(t *testing.T) {
 	if err != nil || len(files) > 0 || r.Merge != main || r.From != tip {
 		t.Fatalf("mergeIn: in conflict %v, merges %s from %s, %v; want main as the Draft holds it", files, r.Merge, r.From, err)
 	}
-	if got := git("show", tree+":spec.sh"); got != "one\nown\nmain" {
+	if got := git("show", tree+":spec.sh"); got != "one\nmain\nown\nrewritten" {
 		t.Errorf("the frozen file merged in = %q, want both sides", got)
 	}
 	if done := r.took(a); done.At != main || done.From != tip || done.Widen.Objected || !a.Widen.Objected {

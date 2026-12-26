@@ -11,7 +11,7 @@ package developer
 // stops: its issue blocked for a person. A conflict in a test the tester
 // froze is the tester's: asked on its Draft with no agent (askTester), it
 // merges the base there, both sides' tests kept; the round then merges the
-// base in as that Draft holds it (testerMerged).
+// base in, its frozen tests taken from that Draft (mergeIn).
 
 import (
 	"fmt"
@@ -136,10 +136,10 @@ func testerMerged(f forge.Forge, repo string, a devmark.Act, mr forge.MergeReque
 }
 
 // mergeIn merges r.Merge into r.At in memory: the tree, the files in
-// conflict. In conflict, and the tester's Draft holding a merge of the base
-// head lacks (testerMerged), git merges that Draft instead: the branch
-// started from it, so its frozen tests come as the tester settled them, and
-// the base's commit it holds is the one merged in; r says so.
+// conflict. In conflict, and the tester's Draft holding a commit of the base
+// head lacks (testerMerged), that commit is the one merged in, and each
+// frozen test is the Draft's, whatever git makes of it: never in conflict,
+// however many merges came before; r says so.
 func mergeIn(f forge.Forge, repo string, mr forge.MergeRequest, r *round) (tree string, files []string, err error) {
 	tree, files, err = worktree.MergeTree(repo, r.At, r.Merge)
 	if err != nil || len(files) == 0 {
@@ -150,7 +150,15 @@ func mergeIn(f forge.Forge, repo string, mr forge.MergeRequest, r *round) (tree 
 		return tree, files, nil
 	}
 	r.Merge, r.From, r.Taken = base, draft, tests
-	return worktree.MergeTree(repo, r.At, draft)
+	if tree, files, err = worktree.MergeTree(repo, r.At, base); err != nil {
+		return "", nil, err
+	}
+	takes, err := rewritePatches(repo, tree, tests)
+	if err != nil {
+		return "", nil, err
+	}
+	tree, err = worktree.Settled(repo, tree, takes)
+	return tree, slices.DeleteFunc(files, func(t string) bool { return tests[t] != "" }), err
 }
 
 // took is a, its record, once a round merged the base in as the tester's
@@ -196,11 +204,11 @@ func askTester(runDir, repo string, f forge.Forge, r round, b Bounds, frozen []s
 	if err := writeIn(runDir, roundFile, r); err != nil {
 		return fail(err)
 	}
-	return writeIntents(runDir, "fallback.yaml", []intent.Intention{
+	// Asked before the record says it waits: stopped between, asked again.
+	return writeIntents(runDir, "fallback.yaml", []intent.Intention{objecting(b, []forge.LineComment{line}),
 		{Kind: "comment", Value: map[string]any{"sticky": "round", "body": fmt.Sprintf(
 			"**The developer**: %s conflicts with this branch in %s, frozen: the tester puts both sides together on its Draft !%d, then the next round merges %[1]s in. No agent asked, no review round counted.\n", base, names, b.Draft)}},
-		{Kind: "comment", Value: map[string]any{"sticky": devmark.RecordKey, "body": recordBody(a)}},
-		objecting(b, []forge.LineComment{line})})
+		{Kind: "comment", Value: map[string]any{"sticky": devmark.RecordKey, "body": recordBody(a)}}})
 }
 
 // firstAdded is the first line of file the commit head adds to what it
@@ -402,8 +410,12 @@ func conflictPre(runDir, repo string, s Settings, f forge.Forge, b forge.Backlog
 	if err != nil {
 		return external(err)
 	}
-	frozen := slices.DeleteFunc(slices.Clone(files), func(t string) bool { return bounds.Frozen[t] != a.Issue })
-	if _, threads := f.(forge.Threaded); len(frozen) > 0 && r.From == "" && bounds.Draft != 0 && bounds.Head != "" && threads {
+	// One the base deleted is no conflict of lines: it stays as frozen.
+	frozen := slices.DeleteFunc(slices.Clone(files), func(t string) bool {
+		_, gone := gitcmd.Trimmed(repo, "rev-parse", "-q", "--verify", base+":"+t)
+		return bounds.Frozen[t] != a.Issue || gone != nil
+	})
+	if _, threads := f.(forge.Threaded); len(frozen) > 0 && bounds.Draft != 0 && bounds.Head != "" && threads {
 		return askTester(runDir, repo, f, r, bounds, frozen)
 	}
 	if r.Base, err = worktree.MergeCommit(repo, tree, head, base, "workline: "+mr.Base+" merged in, its conflicts' markers left"); err != nil {

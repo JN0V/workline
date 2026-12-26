@@ -37,7 +37,8 @@ func TestTakenAcceptanceFollowsTheDraft(t *testing.T) {
 }
 
 // The base's change to a frozen file, merged in clean, is no rewrite of
-// the tester's while its branch is where the head took it from.
+// the tester's while its branch is where the head took it from; a file
+// the base renamed away is asked back.
 func TestRewriteNotAskedWhereTheDraftDidNotMove(t *testing.T) {
 	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
 	repo := t.TempDir()
@@ -75,5 +76,11 @@ func TestRewriteNotAskedWhereTheDraftDidNotMove(t *testing.T) {
 		if got, err := rewritesAsked(l, repo, a, git("rev-parse", "HEAD")); err != nil || len(got) != want {
 			t.Errorf("from %q: %d asked, %v; want %d", from, len(got), err, want)
 		}
+	}
+	a.From = tip
+	git("mv", "spec.sh", "core.sh")
+	git("commit", "-q", "-m", "main merged in, the file renamed")
+	if got, err := rewritesAsked(l, repo, a, git("rev-parse", "HEAD")); err != nil || len(got) != 1 {
+		t.Errorf("the file gone from the head: %d asked, %v; want 1", len(got), err)
 	}
 }
