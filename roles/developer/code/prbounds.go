@@ -246,6 +246,12 @@ func prRefusals(repo string, b Bounds, base, head string) (files int, refused []
 	if err != nil {
 		return 0, nil, nil, nil, fmt.Errorf("git diff %s..%s: %w", devmark.ShortSHA(from), devmark.ShortSHA(head), err)
 	}
+	// Or as git merges the base's own change into it, exactly (withHeld);
+	// that merge not made, the tester's blob alone passes.
+	own := maps.Clone(b.Blobs)
+	maps.DeleteFunc(own, func(t, _ string) bool { return b.Frozen[t] != b.Issue })
+	merged, _, _ := withHeld(repo, b.Head, from, own)
+	asFrozen := func(t, blob string) bool { return blob == b.Blobs[t] || blob != "" && blob == merged[t] }
 	c := newCheckerAt(repo, b, base)
 	fields := strings.Split(raw, "\x00")
 	for i := 0; i+1 < len(fields); i += 2 {
@@ -255,7 +261,7 @@ func prRefusals(repo string, b Bounds, base, head string) (files int, refused []
 		}
 		files++
 		mode, blob := meta[1], meta[3]
-		if b.Frozen[name] > 0 && blob == b.Blobs[name] {
+		if b.Frozen[name] > 0 && asFrozen(name, blob) {
 			continue // the tester's, as it froze it
 		}
 		rule := c.rule(name)
@@ -279,7 +285,7 @@ func prRefusals(repo string, b Bounds, base, head string) (files int, refused []
 		if b.Frozen[t] != b.Issue || slices.ContainsFunc(refused, func(r devmark.Refusal) bool { return r.File == t }) {
 			continue
 		}
-		if blob, _ := gitcmd.Trimmed(repo, "rev-parse", "-q", "--verify", head+":"+t); blob != b.Blobs[t] {
+		if blob, _ := gitcmd.Trimmed(repo, "rev-parse", "-q", "--verify", head+":"+t); !asFrozen(t, blob) {
 			refused = append(refused, devmark.Refusal{File: t, Rule: "acceptance-test-edit"})
 		}
 	}

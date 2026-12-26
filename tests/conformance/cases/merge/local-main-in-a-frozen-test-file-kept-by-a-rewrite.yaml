@@ -9,7 +9,8 @@ about: >
   into its Draft; the round after takes the file from there. Merged, main
   loses nothing; once the rewrite is in, no round repeats. When the tester
   finds that the two contradict (contradict), nothing is pushed and #3 is
-  blocked for a person, asked once.
+  blocked for a person, asked once. The bounds pass
+  the frozen file with main's change in it, and refuse any other change.
 given:
   repo: local-shared-spec
   setup:
@@ -24,22 +25,24 @@ run:
   sh: >
     ai="cmd:sh $FIXTURES/agents/frozen-conflict.sh" kinds="own top contradict";
     tests() { echo "$kind $1:" $(git show $2:tests/spec_lib.sh | grep -oE '^test_[a-z_]*|mul 3 2'); };
+    bounds() { workline develop --bounds --merge-request 2 2>&1 | grep -oE "^(pass|block)|^ *acceptance-test-edit [a-z_/.]*" | sed "s/^ */$kind bounds $1: /"; };
     for kind in $kinds; do cp -R . ../$kind; done;
     for kind in $kinds; do ( cd ../$kind; export REWRITE=top EDIT=;
     case $kind in own) REWRITE=own;; contradict) EDIT=contradict;; esac;
     workline follow --base main --verdict .git/verdict.json;
     workline route reconcile --ai "$ai";
-    git merge-base --is-ancestor main workline/developer/3 && tests "main in" workline/developer/3;
+    git merge-base --is-ancestor main workline/developer/3 && tests "main in" workline/developer/3; bounds "main in";
     workline issues comment '!2' --body 'Is 3 by 2 tested?' > /dev/null;
     n=0; until workline route reconcile --ai "$ai" > log 2>&1; cat log >&2; grep -q 'reconcile: nothing due' log || [ $n = 8 ]; do n=$((n+1)); done;
     echo "$kind settled after $n, conflicts asked $(grep -c 'kind: conflict' .git/workline/merge-requests/1.md), blocked $(grep -c 'blocks this issue' .git/workline/issues/3.md)";
-    tests then workline/developer/3;
-    git merge -q --no-ff -m merge workline/developer/3 && tests merged main; ) > ../$kind.out & done; wait; for kind in $kinds; do cat ../$kind.out; done
+    tests then workline/developer/3; bounds then;
+    git merge -q --no-ff -m merge workline/developer/3 && tests merged main; git reset -q --hard HEAD~1;
+    git checkout -q workline/developer/3 && sed -i 's/add 2 0/add 0 2/' tests/spec_lib.sh && git commit -qam 'fix: a frozen test' -m 'Workline-Role: developer' && git checkout -q main; bounds changed ) > ../$kind.out & done; wait; for kind in $kinds; do cat ../$kind.out; done
 expect:
   exit: 0
   stdout:
-    - "own main in: test_add_zero test_add test_mul_two_by_three test_mul_by_zero\nown settled after 2, conflicts asked 0, blocked 0\nown then: test_add_zero test_add test_mul_two_by_three mul 3 2 test_mul_by_zero\nown merged: test_add_zero test_add test_mul_two_by_three mul 3 2 test_mul_by_zero\n"
-    - "top main in: test_add_zero test_add test_mul_two_by_three test_mul_by_zero\ntop settled after 3, conflicts asked 1, blocked 0\ntop then: test_add_zero test_mul_one_by_one test_add test_mul_two_by_three mul 3 2 test_mul_by_zero\ntop merged: test_add_zero test_mul_one_by_one test_add test_mul_two_by_three mul 3 2 test_mul_by_zero\n"
-    - "contradict main in: test_add_zero test_add test_mul_two_by_three test_mul_by_zero\ncontradict settled after 2, conflicts asked 1, blocked 1\ncontradict then: test_add_zero test_add test_mul_two_by_three test_mul_by_zero\ncontradict merged: test_add_zero test_add test_mul_two_by_three test_mul_by_zero\n"
+    - "own main in: test_add_zero test_add test_mul_two_by_three test_mul_by_zero\nown bounds main in: pass\nown settled after 2, conflicts asked 0, blocked 0\nown then: test_add_zero test_add test_mul_two_by_three mul 3 2 test_mul_by_zero\nown bounds then: pass\nown merged: test_add_zero test_add test_mul_two_by_three mul 3 2 test_mul_by_zero\nown bounds changed: block\nown bounds changed: acceptance-test-edit tests/spec_lib.sh\n"
+    - "top main in: test_add_zero test_add test_mul_two_by_three test_mul_by_zero\ntop bounds main in: pass\ntop settled after 3, conflicts asked 1, blocked 0\ntop then: test_add_zero test_mul_one_by_one test_add test_mul_two_by_three mul 3 2 test_mul_by_zero\ntop bounds then: pass\ntop merged: test_add_zero test_mul_one_by_one test_add test_mul_two_by_three mul 3 2 test_mul_by_zero\ntop bounds changed: block\ntop bounds changed: acceptance-test-edit tests/spec_lib.sh\n"
+    - "contradict main in: test_add_zero test_add test_mul_two_by_three test_mul_by_zero\ncontradict bounds main in: pass\ncontradict settled after 2, conflicts asked 1, blocked 1\ncontradict then: test_add_zero test_add test_mul_two_by_three test_mul_by_zero\ncontradict bounds then: block\ncontradict bounds then: acceptance-test-edit tests/spec_lib.sh\ncontradict merged: test_add_zero test_add test_mul_two_by_three test_mul_by_zero\ncontradict bounds changed: block\ncontradict bounds changed: acceptance-test-edit tests/spec_lib.sh\n"
   stderr: ["conflict-to-the-tester merge request 2: the tester's rewrite conflicts with main in tests/spec_lib.sh", "conflict-to-a-person"]
   stderr-lacks: ["conflict-not-settled", "tester-test-changed"]
