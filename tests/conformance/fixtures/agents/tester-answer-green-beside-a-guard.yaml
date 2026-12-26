@@ -1,0 +1,14 @@
+# Beside the guard kept: a test red when frozen that now passes on the
+# base, and a new test that passes there too.
+- patch:
+    file: tests/test_orders.sh
+    content: |
+      . ./lib.sh
+      # Scenario: Two by three
+      test_two_by_three() { [ "$(mul 2 3 | tr -d ' ')" -eq 6 ]; }
+      # Scenario: By zero
+      test_by_zero() { [ 0 = 0 ]; }
+      # Scenario: Add unchanged (kept as today)
+      test_add_unchanged() { [ "$(add 2 3)" = 5 ]; }
+      test_add_again() { [ "$(add 1 1)" = 2 ]; }
+- note: "The two tests loosened, as asked, and one more."

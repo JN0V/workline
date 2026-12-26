@@ -9,10 +9,13 @@ package tester
 
 import (
 	"fmt"
+	"maps"
+	"os"
 	"path/filepath"
 	"slices"
 	"strings"
 
+	"github.com/JN0V/workline/internal/base/gitcmd"
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/base/worktext"
@@ -369,16 +372,65 @@ const keptPrefix = "kept as today"
 // A test another scenario's entry declares too is no guard: it must be
 // red for that one.
 func guardsOf(covers []declared) (ids, scenarios []string) {
-	kept := func(c declared) bool { return strings.HasPrefix(strings.ToLower(c.Reason), keptPrefix) }
 	for _, c := range covers {
-		if kept(c) && len(c.Tests) > 0 {
+		if c.kept() && len(c.Tests) > 0 {
 			scenarios = append(scenarios, c.Scenario)
 			ids = append(ids, slices.DeleteFunc(slices.Clone(c.Tests), func(id string) bool {
-				return slices.ContainsFunc(covers, func(o declared) bool { return !kept(o) && slices.Contains(o.Tests, id) })
+				return slices.ContainsFunc(covers, func(o declared) bool { return !o.kept() && slices.Contains(o.Tests, id) })
 			})...)
 		}
 	}
 	return ids, scenarios
+}
+
+// kept says whether the entry's scenario is one kept as today.
+func (c declared) kept() bool { return strings.HasPrefix(strings.ToLower(c.Reason), keptPrefix) }
+
+// guardsFrozen are the record's guards, which an answer keeps with no word
+// on them: the tests of each scenario whose every test, run as frozen,
+// passes on the base (accepted so, they are guards: a scenario green there
+// and not kept as today is never in Covers). Not one that another scenario
+// needs red, nor one an entry of the answer gives another scenario, nor one
+// red before the base was merged in; none once another changed a frozen
+// file.
+func (r draftRecord) guardsFrozen(repo string, entries []declared, s Settings) []string {
+	head, err := gitcmd.Output(repo, "rev-parse", "--verify", "HEAD")
+	if err != nil || len(r.Covers) == 0 || guard(repo, r, 0).Status != verdict.Pass {
+		return nil
+	}
+	frozen, f := run(repo, r.Base, r.files(), strings.TrimSpace(head), s, "on the base with the tests as frozen")
+	if f != nil {
+		fmt.Fprintln(os.Stderr, "tester: the guards frozen are not known, the tests as frozen did not run on the base:", f.Message)
+		return nil
+	}
+	var ids []string
+	not := map[string]bool{}
+	for _, tests := range r.Covers {
+		red := slices.ContainsFunc(tests, func(id string) bool { res, ok := frozen.results[id]; return !ok || res != passed })
+		for _, id := range tests {
+			ids, not[id] = append(ids, id), not[id] || red || slices.Contains(r.Reds, id)
+		}
+	}
+	for _, e := range entries {
+		for _, t := range e.Tests {
+			found, _ := declaredIn(t, r.Tests, r.files())
+			for _, id := range found {
+				own := slices.ContainsFunc(slices.Collect(maps.Keys(r.Covers)), func(sc string) bool { return sameScenario(e.Scenario, sc) && slices.Contains(r.Covers[sc], id) })
+				not[id] = not[id] || !own && !e.kept()
+			}
+		}
+	}
+	return slices.Compact(slices.Sorted(slices.Values(slices.DeleteFunc(ids, func(id string) bool { return not[id] }))))
+}
+
+// guardsSaid is the reply's lines on a rewrite's frozen guards, kept or changed.
+func guardsSaid(proof verdict.Verdict) (said string) {
+	for _, f := range proof.Findings {
+		if f.Rule == "guard-frozen" {
+			said += "\n\n`" + f.Where + "`: " + f.Message
+		}
+	}
+	return said
 }
 
 // unprovenScenarios are the issue's scenarios, in its order, that no test

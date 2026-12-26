@@ -1,0 +1,40 @@
+case: tester/objection-rewrite-keeps-a-guard
+about: >
+  Three tests frozen in one file, one of them the guard of a scenario kept
+  as today, green on the base as it must be. The answer rewrites a line of
+  another test of that file and says nothing of the guard: it stays one,
+  and the rewrite is pushed, never refused as a test green on the base.
+given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
+  repo: tested-draft-guard
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-3"
+    - "sed -i \"s/@orders@/$(git rev-parse HEAD:tests/test_orders.sh)/g\" \"$FORGE_FILE\""
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        labels: ["workline:ready"]
+        body: "## Need\n\nWhen I total an order, I want to multiply a price by a count.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n- **By zero:** Given the library, When I multiply 5 by 0, Then I get 0.\n- **Add unchanged:** Given the library, When I add 2 and 3, Then I get 5, as today.\n\n---\n\n## Verification\n\nA test a scenario, in tests/.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n"
+    merge-requests:
+      - id: 1
+        branch: workline/tester/issue-3
+        draft: true
+        comments: ["The tests of #3, frozen.\n\n<!-- workline:tester-record {\"issue\":3,\"base\":\"main\",\"files\":{\"tests/test_orders.sh\":\"@orders@\"},\"tests\":[\"test_orders.test_add_unchanged\",\"test_orders.test_by_zero\",\"test_orders.test_two_by_three\"],\"covers\":{\"Add unchanged\":[\"test_orders.test_add_unchanged\"],\"By zero\":[\"test_orders.test_by_zero\"],\"Two by three\":[\"test_orders.test_two_by_three\"]}} -->\n<!-- workline:sticky=tester/tests -->"]
+        threads:
+          - {id: "7", path: tests/test_orders.sh, line: 3, author: builder, body: "workline:objection\n- test: tests/test_orders.sh\n- scenario: Two by three\n- kind: over-specified\n- why: mul may print spaces around the number"}
+run: {test: [answer, --merge-request, "1"], ai: "fake:tester-answer-beside-a-guard"}
+expect:
+  status: pass
+  summary: "but `test_orders.test_add_unchanged`, a guard of a scenario kept as today, green there"
+  pushed:
+    workline/tester/issue-3:
+      tests/test_orders.sh: "tr -d"
+  forge:
+    merge-requests:
+      - id: 1
+        comment-contains: ['"tests":["test_orders.test_add_unchanged","test_orders.test_by_zero","test_orders.test_two_by_three"]', '"Add unchanged":["test_orders.test_add_unchanged"]']
+        threads:
+          - {path: tests/test_orders.sh, replies: 1, replies-contain: ["**Rewritten**", "`test_orders.test_add_unchanged`: a guard when frozen, still passes on the base"]}

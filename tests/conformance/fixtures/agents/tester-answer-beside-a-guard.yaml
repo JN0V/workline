@@ -1,0 +1,13 @@
+# The file whole, one line of the test objected to rewritten: the guard
+# beside it kept as it was, and said nowhere.
+- patch:
+    file: tests/test_orders.sh
+    content: |
+      . ./lib.sh
+      # Scenario: Two by three
+      test_two_by_three() { [ "$(mul 2 3 | tr -d ' ')" -eq 6 ]; }
+      # Scenario: By zero
+      test_by_zero() { [ "$(mul 5 0)" = 0 ]; }
+      # Scenario: Add unchanged (kept as today)
+      test_add_unchanged() { [ "$(add 2 3)" = 5 ]; }
+- note: "Right: the scenario asks for the value 6, not its spaces; the test now reads the number."

@@ -1,0 +1,12 @@
+# The guard rewritten to check what the base does not do: red there.
+- patch:
+    file: tests/test_orders.sh
+    content: |
+      . ./lib.sh
+      # Scenario: Two by three
+      test_two_by_three() { [ "$(mul 2 3 | tr -d ' ')" -eq 6 ]; }
+      # Scenario: By zero
+      test_by_zero() { [ "$(mul 5 0)" = 0 ]; }
+      # Scenario: Add unchanged (kept as today)
+      test_add_unchanged() { [ "$(add 2 3)" = "$(mul 5 1)" ]; }
+- note: "Right: the scenario asks for the value 6, not its spaces; the test now reads the number."
