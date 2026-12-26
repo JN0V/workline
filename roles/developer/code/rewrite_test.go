@@ -40,6 +40,9 @@ func TestTakenAcceptanceFollowsTheDraft(t *testing.T) {
 // the tester's while its branch is where the head took it from; a file
 // the base renamed away is asked back.
 func TestRewriteNotAskedWhereTheDraftDidNotMove(t *testing.T) {
+	for _, v := range []string{"CI", "GITHUB_ACTIONS", "GITLAB_CI"} {
+		t.Setenv(v, "")
+	}
 	t.Setenv("GIT_CONFIG_GLOBAL", os.DevNull)
 	repo := t.TempDir()
 	git := func(args ...string) string {
