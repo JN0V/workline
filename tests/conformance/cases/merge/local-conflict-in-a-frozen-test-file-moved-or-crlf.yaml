@@ -1,0 +1,38 @@
+case: merge/local-conflict-in-a-frozen-test-file-moved-or-crlf
+about: >
+  The same two issues, main's side of the frozen spec file another way:
+  main moved its tests to a new file and dropped the old one (gone);
+  renamed it, a test added at its end (renamed); holds it with CRLF line
+  ends, as both sides do (crlf). Each goes on alone, no wait left silent:
+  `!2` merges, every side's tests on main, no person asked, the CRLF line
+  ends kept. Renamed once the tester was asked (raced), no answer can put
+  the two together: a person is asked at once, told so.
+given:
+  repo: local-shared-spec
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
+  config:
+    forge: local
+    merge: {autonomy: normal}
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    routing: {events: {issue: [tester, developer], merge-request: [committer, tester, reviewer]}}
+run:
+  sh: >
+    ai="cmd:sh $FIXTURES/agents/frozen-conflict.sh"; cp -R . ../gone; cp -R . ../renamed; cp -R . ../raced;
+    mkdir ../crlf && (cd ../crlf && EOL=crlf sh "$FIXTURES/repos/local-shared-spec.sh") && cp -R .workline ../crlf;
+    cd ../gone && { printf '. ./lib.sh\n\n'; sed -n '/^test_sub/,$p' tests/spec_lib.sh; } > tests/spec_sub.sh && git rm -q tests/spec_lib.sh && git add tests && git commit -qm 'test: a file each';
+    cd ../renamed && git reset -q --hard HEAD~1 && git mv tests/spec_lib.sh tests/spec_core.sh && printf '\ntest_sub() {\n\t[ "$(add 5 3)" = 8 ]\n}\n' >> tests/spec_core.sh && git commit -qam 'test: the core';
+    for kind in gone renamed crlf; do cd ../$kind;
+    workline follow --base main --verdict .git/verdict.json;
+    for n in 1 2 3 4; do workline route reconcile --ai "$ai"; done;
+    workline follow --base main;
+    echo "$kind $(grep -o '^state: closed' .git/workline/issues/3.md), $(grep -c 'blocks this issue' .git/workline/issues/3.md) blocked," $(git grep -ho '^test_[ms][a-z_]*' main -- tests | sort -u); done;
+    git show main:tests/spec_lib.sh | grep -vc "$(printf '\r')$";
+    cd ../raced && workline follow --base main --verdict .git/verdict.json && git checkout -q workline/developer/3 && workline develop --merge-request 2 --ai "$ai" --forge local;
+    git checkout -q main && git show HEAD~1:tests/spec_lib.sh > tests/spec_core.sh && printf '\ntest_sub() {\n\t[ "$(add 5 3)" = 8 ]\n}\n' >> tests/spec_core.sh && git rm -q tests/spec_lib.sh && git add tests && git commit -qm 'test: the core';
+    workline route reconcile --ai "$ai"; grep -o "'workline:blocked'\|please decide\|A person merges .main. into the developer's branch" .git/workline/issues/3.md
+expect:
+  stdout:
+    - "gone state: closed, 0 blocked, test_mul_by_zero test_mul_two_by_three test_sub\n"
+    - "renamed state: closed, 0 blocked, test_mul_by_zero test_mul_two_by_three test_sub\n"
+    - "crlf state: closed, 0 blocked, test_mul_by_zero test_mul_two_by_three test_sub\n0\n"
+    - "'workline:blocked'\nplease decide\nA person merges `main` into the developer's branch\n"

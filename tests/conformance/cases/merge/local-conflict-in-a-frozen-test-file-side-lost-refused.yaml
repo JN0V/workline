@@ -2,8 +2,8 @@ case: merge/local-conflict-in-a-frozen-test-file-side-lost-refused
 about: >
   The tester, putting both sides of its spec file together, drops main's
   test, or one of its own: refused, its line said in the thread, nothing
-  pushed on its Draft, and the developer's round waits. Reconciled again,
-  nothing more is asked: no loop.
+  pushed on its Draft. No wait is left silent: #3 is blocked for a person
+  at once, told why. Reconciled again, nothing more is asked: no loop.
 given:
   repo: local-shared-spec
   env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
@@ -21,9 +21,9 @@ run:
     for n in 1 2 3; do workline route reconcile --ai "$ai"; done;
     [ "$draft" = "$(git rev-parse workline/tester/issue-3)" ] && echo "$side untouched";
     grep -o 'removes line 7, `test_sub\|own frozen lines from line 7, `test_mul_two_by_three' .git/workline/merge-requests/1.md;
-    cd ../own; done
+    grep -o "'workline:blocked'\|please decide\|holds it: a rewrite\|both sides' tests whole" .git/workline/issues/3.md; cd ../own; done
 expect:
   exit: 0
-  stdout: ["drops-main untouched\nremoves line 7, `test_sub\ndrops-own untouched\nown frozen lines from line 7, `test_mul_two_by_three\n"]
+  stdout: ["drops-main untouched\nremoves line 7, `test_sub\n'workline:blocked'\nplease decide\nholds it: a rewrite\ndrops-own untouched\nown frozen lines from line 7, `test_mul_two_by_three\n'workline:blocked'\nplease decide\nboth sides' tests whole\n"]
   stderr: ["reconcile: nothing due"]
   stderr-lacks: ["merged-from-base", "conflict-not-settled"]

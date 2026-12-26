@@ -24,6 +24,15 @@ func lines(content string) []string {
 	return strings.Split(strings.TrimSuffix(content, "\n"), "\n")
 }
 
+// inEndsOf is content, an agent's, its line ends LF alone, with was's: CRLF
+// where was has them.
+func inEndsOf(was, content string) string {
+	if !strings.Contains(was, "\r\n") || strings.Contains(content, "\r") {
+		return content
+	}
+	return strings.ReplaceAll(content, "\n", "\r\n")
+}
+
 // keptIn says whether each of base's lines is in content, in order, so
 // that content only adds lines to base; when not, the first base line
 // that content changes or removes, and its number.

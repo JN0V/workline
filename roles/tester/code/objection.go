@@ -650,9 +650,13 @@ func writeAnswerTask(runDir, repo string, a answer, t forge.Thread, is *forge.Is
 	}
 	switch {
 	case a.Main != "":
+		own := "your own tests stay as you froze them: one changed or removed is refused"
+		if a.Decided != "" {
+			own = "your own tests change only as the person decided"
+		}
 		b.WriteString("\n## Your answer\n\n" +
 			"- **Both sides kept**: each file in conflict as a `patch`, whole with `file` and `content`, no marker left, and a `note`, how you put them together. " +
-			"Every line of `" + a.Base + "`'s stays as it has it, and your own tests stay as you froze them: one changed or removed is refused.\n" +
+			"Every line of `" + a.Base + "`'s stays as it has it, one changed or removed is refused, and " + own + ".\n" +
 			"- **They contradict**: when not both can hold, one asking what the other forbids, no `patch`: a `note`, what each side asks and what a person must decide. The issue goes to a person.\n")
 	case a.Kind == "missing":
 		b.WriteString("\n## Your answer\n\n" +
@@ -750,8 +754,11 @@ func sayRefusal(runDir string, a answer) {
 	for _, c := range verdict.Cuts(runDir) { // what its agent was given cut, said where the builder reads
 		fmt.Fprintf(&b, "\n\nNot given whole: %s.", c)
 	}
-	b.WriteString("\n\nThe objection goes on: reply in this thread.")
-	if err := intent.Write(filepath.Join(runDir, "out", "on-block.yaml"), []intent.Intention{a.reply(b.String())}); err != nil {
+	said := []intent.Intention{a.reply(b.String() + "\n\nThe objection goes on: reply in this thread.")}
+	if a.Main != "" { // the engine's objection: no builder replies
+		said = a.toPerson(b.String())
+	}
+	if err := intent.Write(filepath.Join(runDir, "out", "on-block.yaml"), said); err != nil {
 		fmt.Fprintln(os.Stderr, "tester:", err)
 	}
 }
@@ -831,21 +838,20 @@ func (a answer) person() string {
 	return "A person"
 }
 
-// contradicts blocks the issue for a person: the agent read its tests and
-// the base's as not both able to hold, its words saying what to decide.
-func (a answer) contradicts(reason string) ([]intent.Intention, verdict.Verdict) {
-	files := codes(a.Conflicts)
+// toPerson blocks the issue for a person, at once: its conflict with the
+// base is not settled, why says it, the tester's words or the engine's
+// refusal of its answer. What it asks can be done: the answer that follows
+// the decision may change the tester's own tests, never the base's.
+func (a answer) toPerson(why string) []intent.Intention {
 	said := record.Said("The tester",
-		fmt.Sprintf("blocks this issue: its tests and `%s`'s, in conflict in %s, contradict each other, merge request %d ([the thread](%s))", a.Base, files, a.MR, a.URL),
-		"not both can hold; the tester says what to decide, below",
-		"a person on the loop decides in the thread which holds, and moves the issue back by its label; the tester's answer follows the decision") +
-		"\nThe tester's words:\n\n> " + strings.ReplaceAll(strings.TrimSpace(reason), "\n", "\n> ") + "\n"
+		fmt.Sprintf("blocks this issue: its tests and `%s`'s, in conflict in %s, are not put together, merge request %d ([the thread](%s))", a.Base, codes(a.Conflicts), a.MR, a.URL),
+		"its answer, below, says what stands in the way",
+		fmt.Sprintf("a person on the loop decides in the thread what the tester's own test becomes, or does what the answer asks, then moves the issue back by its label; the tester's answer follows the decision. `%s`'s test stays as merged: where it is the wrong one, an issue of its own changes it", a.Base)) +
+		"\nThe tester's answer:\n\n> " + strings.ReplaceAll(strings.TrimSpace(why), "\n", "\n> ") + "\n"
 	return append([]intent.Intention{ // a call, a new comment: a person decides, and only a new comment mails them
-			{Kind: "comment", Value: map[string]any{"issue": a.Issue, "sticky": testmark.CallKey(a.Thread), "body": a.person() + ", please decide which of the two tests holds.\n\n" + said}},
-			a.reply(fmt.Sprintf("**Blocked**, the two sides contradict each other: %s\n\n#%d is blocked, its reason on it; a person of the project decides in this thread.\n\n%s", reason, a.Issue, testmark.BlockedMark))},
-			a.move(BlockedState)...),
-		verdict.Verdict{Status: verdict.Pass, Summary: fmt.Sprintf("its tests and %s's contradict each other: #%d blocked for a person", a.Base, a.Issue) + a.left(),
-			Findings: []verdict.Finding{{Rule: "conflict-contradicts", Level: "warn", Where: a.URL, Message: reason}}}
+		{Kind: "comment", Value: map[string]any{"issue": a.Issue, "sticky": testmark.CallKey(a.Thread), "body": a.person() + ", " + testmark.DecideAsk + ".\n\n" + said}},
+		a.reply(fmt.Sprintf("**Blocked**, the two sides are not put together: %s\n\n#%d is blocked, its reason on it; a person of the project decides in this thread.\n\n%s", why, a.Issue, testmark.BlockedMark))},
+		a.move(BlockedState)...)
 }
 
 // ownKept is the first run of lines the tester froze in file that content
@@ -1005,12 +1011,19 @@ func judgeAnswer(runDir, repo string, a answer, s Settings) int {
 	a.FiveWhys = len(analyses) > 0
 	missing := a.Kind == "missing"
 	if a.Main != "" {
+		for _, f := range a.Record.files() {
+			if _, gone := gitcmd.Trimmed(repo, "rev-parse", "-q", "--verify", a.Merged+":"+f); gone != nil {
+				return write(runDir, verdict.Verdict{Status: verdict.Block, Summary: "the tester's answer is refused", Findings: []verdict.Finding{{Rule: "frozen-test-moved", Where: f,
+					Message: fmt.Sprintf("`%s` renamed `%s`, one of the tester's frozen tests, since it was asked: no answer here puts the two together. A person merges `%[1]s` into the developer's branch and pushes; the line goes on from there", a.Base, f)}}})
+			}
+		}
 		if words, need := needOf(notes); need || len(patches) == 0 && len(a.Conflicts) > 0 {
-			out, v := a.contradicts(cmp.Or(words, reason))
-			if err := intent.Write(filepath.Join(runDir, "out", "intentions.yaml"), out); err != nil {
+			why := cmp.Or(words, reason)
+			if err := intent.Write(filepath.Join(runDir, "out", "intentions.yaml"), a.toPerson(why)); err != nil {
 				return fail(err)
 			}
-			return write(runDir, v)
+			return write(runDir, verdict.Verdict{Status: verdict.Pass, Summary: fmt.Sprintf("its tests and %s's are not put together: #%d blocked for a person", a.Base, a.Issue) + left,
+				Findings: []verdict.Finding{{Rule: "conflict-to-a-person", Level: "warn", Where: a.URL, Message: why}}})
 		}
 		for _, p := range patches {
 			if pf := intent.PatchFiles(p.Value); len(pf) == 1 && !slices.Contains(a.Conflicts, pf[0]) {
@@ -1105,8 +1118,13 @@ func judgeAnswer(runDir, repo string, a answer, s Settings) int {
 			}
 			p = intent.Intention{Kind: "patch", Value: map[string]any{"file": f, "content": content}}
 		}
-		if _, ok := p.Value.(map[string]any); !ok {
+		m, ok := p.Value.(map[string]any)
+		if !ok {
 			return block("rewrite-not-whole", "a patch of `"+f+"`, a new file, gives it whole, `file` and `content`, never a diff")
+		}
+		if content, ok := m["content"].(string); ok {
+			was, _ := gitcmd.Output(repo, "show", on+":"+f) // none: a new file
+			m["content"] = inEndsOf(was, content)
 		}
 		if a.Record.Files[f] == "" {
 			if !inTestFolder(a.Record, f) {
@@ -1140,6 +1158,9 @@ func judgeAnswer(runDir, repo string, a answer, s Settings) int {
 	tree := "" // the merge's, on a conflict
 	if a.Main != "" {
 		for _, f := range files {
+			if a.Decided != "" {
+				break // its own tests change as a person decided; each scenario keeps one still
+			}
 			content, _ := byFile[f].Value.(map[string]any)["content"].(string)
 			if lost, err := a.ownKept(repo, f, content); err != nil {
 				return fail(err)

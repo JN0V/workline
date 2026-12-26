@@ -8,7 +8,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/JN0V/workline/internal/base/verdict"
 	"github.com/JN0V/workline/internal/forge"
 )
 
@@ -83,16 +82,13 @@ func TestAnswerWithMain(t *testing.T) {
 	}
 }
 
-// Both sides cannot hold: the issue goes to a person, told what to decide.
-func TestContradictsAsksAPerson(t *testing.T) {
+// Both sides not put together: the issue goes to a person, told why and
+// what to decide.
+func TestConflictAsksAPerson(t *testing.T) {
 	a := answer{Issue: 3, MR: 1, Thread: "7", URL: "https://forge.example/t7", Author: "dana", Base: "main", Conflicts: []string{"spec.sh"}}
-	out, v := a.contradicts("main asks 2,\nmine asks 8")
-	if v.Status != verdict.Pass || len(v.Findings) != 1 || v.Findings[0].Rule != "conflict-contradicts" {
-		t.Errorf("verdict = %+v", v)
-	}
-	call := out[0].Value.(map[string]any)
+	call := a.toPerson("main asks 2,\nmine asks 8")[0].Value.(map[string]any)
 	body, _ := call["body"].(string)
-	for _, want := range []string{"@dana, please decide which of the two tests holds.", "`main`'s, in conflict in `spec.sh`", "> main asks 2,\n> mine asks 8", "https://forge.example/t7"} {
+	for _, want := range []string{"@dana, please decide whether the test is kept or changed.", "`main`'s, in conflict in `spec.sh`", "> main asks 2,\n> mine asks 8", "https://forge.example/t7"} {
 		if !strings.Contains(body, want) {
 			t.Errorf("the call lacks %q:\n%s", want, body)
 		}
