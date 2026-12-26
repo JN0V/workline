@@ -351,6 +351,22 @@ variables → Actions → Variables) decides:
 | `true` | starts what is due | starts what is due, its runner billed |
 | `false` | a dry run: logs what it would start | a dry run, its runner billed |
 
+- **A private repository with no loop** runs on GitHub's own schedules,
+  which often start hours late:
+  - the reconcile, due every hour, may come four to eight hours apart;
+  - the weekly docs, and the backlog if your `schedule` line keeps it,
+    come once a week, late too;
+  - a `workline:` label, a comment on an issue of the line and a pull
+    request still start their step at once.
+
+  To keep it on time:
+  - set the variable to `true`: a runner billed all day, which uses up
+    most plans' included usage in days ([what it costs](#what-it-costs));
+  - or, on a machine you keep on, have a timer run
+    `workline tick --forge github --json` and start each job it lists,
+    such as `gh workflow run workline-gardening.yml -f job=backlog`
+    ([the tick](../tick.md#the-github-loop)). While the machine is off,
+    GitHub's schedules are all that is left.
 - **Its first beats, on a public repository**, start each job as it falls
   due, the weekly ones one a beat:
   - the reconcile: no agent; the issue steps it starts may call one;
