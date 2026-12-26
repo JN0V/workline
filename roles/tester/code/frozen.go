@@ -55,6 +55,10 @@ type draftRecord struct {
 	// objection names a scenario by them. None in a record written before,
 	// nor for a scenario no test can check.
 	Covers map[string][]string `json:"covers,omitempty"`
+	// Reds: the tests that were no guard when the base was merged in on a
+	// conflict, Base moved to its tip: green there since, one is still no
+	// guard. None in a record whose Base never moved.
+	Reds []string `json:"reds,omitempty"`
 	// RedUnproven: why the judge did not settle the tests' red proof, a
 	// build broken on the base (ADR-0065); the developer's pull request
 	// says it too. None when proven.

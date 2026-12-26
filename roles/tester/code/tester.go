@@ -130,6 +130,9 @@ type Settings struct {
 	// guards, when set, are the tests declared to guard a scenario kept
 	// as today: green on the base, never refused for it.
 	guards []string
+	// frozen, when set, are the ids of the guards accepted when the tests
+	// an answer rewrites were frozen: guards still, declared again or not.
+	frozen []string
 	// before, when set, is the output of the run on the base without the
 	// change's tests, its folder taken off: what a run with them said
 	// beside it is quoted (told).
@@ -395,7 +398,7 @@ func prove(repo, base string, s Settings) proven {
 			missing++ // not built on the base: a missing name, red
 		case r == failed:
 			red++
-		case r == passed && slices.ContainsFunc(s.guards, func(g string) bool { ids, _ := declaredIn(g, added, ch.tests); return slices.Contains(ids, id) }):
+		case r == passed && (slices.Contains(s.frozen, id) || slices.ContainsFunc(s.guards, func(g string) bool { ids, _ := declaredIn(g, added, ch.tests); return slices.Contains(ids, id) })):
 			guards = append(guards, id) // a guard of a scenario kept as today: green there, as it must be
 		case r == passed:
 			v.Findings = append(v.Findings, verdict.Finding{Rule: "test-green-on-base", Where: id,
@@ -403,6 +406,13 @@ func prove(repo, base string, s Settings) proven {
 		case r == skipped:
 			v.Findings = append(v.Findings, verdict.Finding{Rule: "test-green-on-base", Where: id,
 				Message: skippedOnBase})
+		}
+		if slices.Contains(s.frozen, id) {
+			f := verdict.Finding{Rule: "guard-frozen", Level: "info", Where: id, Message: "a guard when frozen, still passes on the base, as it must"}
+			if r, ok := redRun.results[id]; !ok || r != passed {
+				f.Level, f.Message = "warn", "a guard when frozen, no longer passes on the base with the rewrite: it guards nothing kept as today"
+			}
+			v.Findings = append(v.Findings, f)
 		}
 		if !onHead {
 			continue
@@ -416,11 +426,14 @@ func prove(repo, base string, s Settings) proven {
 			v.Findings = append(v.Findings, verdict.Finding{Rule: "test-red-on-head", Where: id, Message: "is skipped on the head: a skipped test is not green"})
 		}
 	}
-	if missing+red == 0 { // guards with no red test show nothing the base lacks: a bug not shown
-		for _, id := range guards {
+	if missing+red == 0 { // guards with no red test show nothing the base lacks: a bug not shown; those frozen stand beside red ones
+		guards = slices.DeleteFunc(guards, func(id string) bool {
+			if slices.Contains(s.frozen, id) {
+				return false
+			}
 			v.Findings = append(v.Findings, verdict.Finding{Rule: "test-green-on-base", Where: id, Message: greenOnBase})
-		}
-		guards = nil
+			return true
+		})
 	}
 	v.Summary = fmt.Sprintf("%d new test%s, red on the base", len(added), wording.Plural(len(added), "", "s"))
 	if onHead {

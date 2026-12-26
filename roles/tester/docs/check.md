@@ -46,6 +46,7 @@ workline test check --base origin/main
 | `tests-not-built` | no, warns | tests the base ran are not in the report of the base with the change's tests: their build broke there |
 | `suite-record` | no, informs | the change's tests alone: a new case is the runner's record of its suite, not a test, not frozen |
 | `no-new-test` | no, warns | the change touches test files, but no new test is in the report |
+| `guard-frozen` | no: informs, or warns | an answer to an objection: a guard accepted when the tests were frozen still passes on the base; a warning when it no longer does. Said in the thread too ([the answer](objections.md#the-answer)) |
 | `red-read` | no, informs | a new test red on the base when it ran: the line it failed on, per test, said on the Draft ([the judge](build-judge.md#a-test-red-when-it-ran)) |
 | `red-unproven` | no, warns; `human` with no agent | the build broke on the base past the fast path, and the judge did not settle it: the Draft opens marked, the developer starts ([broken build](build-outcomes.md#red-unproven)) |
 

@@ -979,6 +979,7 @@ symptom-unproven	tester	roles/tester/code/symptom.go
 base-test-skipped	tester	roles/tester/code/tester.go
 build-broken	tester	roles/tester/code/tester.go
 check-error	tester	roles/tester/code/tester.go
+guard-frozen	tester	roles/tester/code/tester.go
 no-new-test	tester	roles/tester/code/tester.go
 proof-over-time	tester	roles/tester/code/tester.go
 red-read	tester	roles/tester/code/tester.go

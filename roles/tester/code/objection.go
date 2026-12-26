@@ -1178,8 +1178,13 @@ func judgeAnswer(runDir, repo string, a answer, s Settings) int {
 	s.issue = a.Text
 	entries, _ := coversOf(intents)
 	s.guards, _ = guardsOf(entries) // a guard rewritten, its entry saying so, is green on the base
+	var reds []string               // on a conflict: what was no guard before the base's merge, which may turn it green
 	if a.Main != "" {
-		s.guards = append(s.guards, a.Record.Tests...) // proven before, as they stand: a guard among them is green on the base still
+		s.guards = append(s.guards, a.Record.Tests...) // proven before, as they stand: green or not on the base merged in
+		kept := a.Record.guardsFrozen(repo, entries, s)
+		reds = slices.DeleteFunc(slices.Clone(a.Record.Tests), func(id string) bool { return slices.Contains(kept, id) })
+	} else if os.Getenv("WORKLINE_JUDGED") != "answered" { // answered: the proof is made, its guards read
+		s.frozen = a.Record.guardsFrozen(repo, entries, s)
 	}
 	proved, readers := slices.Clone(patches), []string(nil)
 	var fixtures []string
@@ -1236,6 +1241,9 @@ func judgeAnswer(runDir, repo string, a answer, s Settings) int {
 	}
 	r = r.retested(repo, files, newTests, erroredOf(runDir, newTests), s)
 	r.Base = base
+	if a.Main != "" {
+		r.Reds = reds
+	}
 	// Its scenario still has its tests, as declared: never one guessed
 	// from a name (ADR-0065, change 4).
 	if why := r.recovered(intents, newTests, files...); why != "" {
@@ -1263,7 +1271,7 @@ func judgeAnswer(runDir, repo string, a answer, s Settings) int {
 		}
 	}
 	out := append(slices.Clone(patches),
-		reply(read+word+", the tester's own commit on this branch, red on the base: "+reason+why+unprovenSaid(*proof)+"\n"+act.Line()),
+		reply(read+word+", the tester's own commit on this branch, red on the base: "+reason+why+guardsSaid(*proof)+unprovenSaid(*proof)+"\n"+act.Line()),
 		intent.Intention{Kind: "comment", Value: r.intention()["comment"]})
 	out = append(out, a.toReview(word+": "+reason)...)
 	for _, in := range intents {
