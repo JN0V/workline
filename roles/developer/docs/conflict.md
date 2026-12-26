@@ -24,7 +24,7 @@ flowchart LR
   clean --> round --> clean
   round --> person
   clean --> tester --> clean
-  tester -->|the two contradict| person
+  tester -->|not put together| person
 ```
 
 Another request merged first, and this one no longer merges
@@ -122,17 +122,18 @@ merges nothing in, it only says the branch is behind
   commit of `main`. The issue keeps its state; no round is due meanwhile.
 - **The tester** merges `main` into its Draft, both sides' tests kept
   ([its answer](../../tester/docs/objections.md#the-answer)). When not
-  both can hold, the issue is blocked for a person, told what to decide.
-- **The next round** merges in the `main` that Draft holds, the frozen
-  file as the tester settled it: clean, with no agent; else its agent
-  settles the code alone.
-- **It ends**: the tester's answers are bounded, and a refused one left
-  24 h asks a person, as any objection. That round failing blocks the
-  issue; it does not ask the tester again at that head.
-- **No open Draft**, or a forge with no threads: a merge round as above,
-  the markers in the frozen test left, a person's.
+  both can hold, or its answer is refused, the issue is blocked for a
+  person at once, told why.
+- **The next round** merges in the `main` that Draft holds, each frozen
+  file taken from that Draft: clean, with no agent; else its agent
+  settles the code alone. The same again at each conflict after.
+- **That round failing** blocks the issue; it does not ask the tester
+  again at that head.
+- **No open Draft**, a forge with no threads, or a frozen file `main`
+  deleted: a merge round as above, the frozen test left as it is.
 - **`main`'s change to a frozen file, merged in clean**, stays: it is no
-  rewrite of the tester's, which the next round would take.
+  rewrite of the tester's, which the next round would take. A file
+  `main` renamed is taken back from the Draft.
 
 ## A red on the merge
 

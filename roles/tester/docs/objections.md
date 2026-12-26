@@ -99,9 +99,11 @@ them; a builder who disagrees objects, never edits.
     own frozen tests lost, a marker left or another file touched is
     refused, and asked again. Red on the base's tip, it is pushed as a
     merge commit, and the record moves to that base;
-  - *they contradict*: a note, what a person must decide. The issue goes
-    `workline:blocked`, a call to a person on it with the tester's
-    words; their word in the thread is followed, as below.
+  - *they contradict*: a note, what a person must decide.
+  - Contradicting, or refused still, the issue goes `workline:blocked` at
+    once, a call to a person on it with the tester's answer. Their word
+    in the thread is followed: the tester's own test may then change,
+    the base's never.
 - **The scenario questioned**: the agent reads each objection's why,
   whatever its kind
   ([#2678](https://github.com/JN0V/workline/issues/2678)).
