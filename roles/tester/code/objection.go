@@ -1180,6 +1180,8 @@ func judgeAnswer(runDir, repo string, a answer, s Settings) int {
 	s.guards, _ = guardsOf(entries) // a guard rewritten, its entry saying so, is green on the base
 	if a.Main != "" {
 		s.guards = append(s.guards, a.Record.Tests...) // proven before, as they stand: a guard among them is green on the base still
+	} else {
+		s.frozen = a.Record.guardsFrozen(repo, entries, s)
 	}
 	proved, readers := slices.Clone(patches), []string(nil)
 	var fixtures []string
@@ -1263,7 +1265,7 @@ func judgeAnswer(runDir, repo string, a answer, s Settings) int {
 		}
 	}
 	out := append(slices.Clone(patches),
-		reply(read+word+", the tester's own commit on this branch, red on the base: "+reason+why+unprovenSaid(*proof)+"\n"+act.Line()),
+		reply(read+word+", the tester's own commit on this branch, red on the base: "+reason+why+guardsSaid(*proof)+unprovenSaid(*proof)+"\n"+act.Line()),
 		intent.Intention{Kind: "comment", Value: r.intention()["comment"]})
 	out = append(out, a.toReview(word+": "+reason)...)
 	for _, in := range intents {
