@@ -37,13 +37,14 @@
   repositories](#amendment-2026-12-22-the-watch-counts-real-repositories)
   ([#3247](https://github.com/JN0V/workline/pull/3247));
   2026-12-23, [count answers, not
-  days](#amendment-2026-12-23-count-answers-not-days);
-  2026-12-26, [a block that is written is
-  noted](#amendment-2026-12-26-a-block-that-is-written-is-noted)
+  days](#amendment-2026-12-23-count-answers-not-days)
   ([#3271](https://github.com/JN0V/workline/pull/3271));
   2026-12-23, [chains carry over to a narrow
   candidate](#amendment-2026-12-23-chains-carry-over-to-a-narrow-candidate)
-  ([#3276](https://github.com/JN0V/workline/pull/3276))
+  ([#3276](https://github.com/JN0V/workline/pull/3276));
+  2026-12-26, [a block that is written is
+  noted](#amendment-2026-12-26-a-block-that-is-written-is-noted)
+  ([#3314](https://github.com/JN0V/workline/pull/3314))
 - **Amends, until the V1 decision:**
   [ADR-0068 §5](0068-the-line-steps-back-on-its-own-drift.md#5-the-persons-assistant-goes-through-the-line):
   a body of work on workline is built by sessions as contributor pull
