@@ -37,7 +37,9 @@
   repositories](#amendment-2026-12-22-the-watch-counts-real-repositories)
   ([#3247](https://github.com/JN0V/workline/pull/3247));
   2026-12-23, [count answers, not
-  days](#amendment-2026-12-23-count-answers-not-days)
+  days](#amendment-2026-12-23-count-answers-not-days);
+  2026-12-26, [a block that is written is
+  noted](#amendment-2026-12-26-a-block-that-is-written-is-noted)
   ([#3271](https://github.com/JN0V/workline/pull/3271));
   2026-12-23, [chains carry over to a narrow
   candidate](#amendment-2026-12-23-chains-carry-over-to-a-narrow-candidate)
@@ -1588,9 +1590,24 @@ candidate to watch.
   ([#3251](https://github.com/JN0V/workline/issues/3251)).
 - **The 30 and the pin's age start again, on another candidate**, for:
   - a silent stall;
-  - work lost;
+  - work lost: a commit or a merge destroyed, or work thrown away and
+    not written on the issue or the pull request;
   - a wrong merge;
   - a defect already noted once, seen again.
+- **Three known defects are left for 1.0.1.** Seen again, each is noted,
+  not counted, and neither restarts the 30 nor makes another candidate,
+  once an independent agent has checked that it is that defect:
+  - the stall of [#3273](https://github.com/JN0V/workline/issues/3273),
+    as rc.7's row says;
+  - the block of
+    [DomoticsCore#465](https://github.com/JN0V/DomoticsCore/issues/465),
+    as rc.8's row says;
+  - a late run of the tester that replaces the tests a developer works
+    from ([#3274](https://github.com/JN0V/workline/issues/3274)). The
+    developer's change is refused, the issue says so, and the line takes
+    it again by itself, once. Last seen on 12-26, on
+    [DomoticsCore#508](https://github.com/JN0V/DomoticsCore/issues/508):
+    57 minutes of work, done again.
 - **More than 2 such blocks noted within the 30**: the watch stops, and
   the maintainer looks.
 - **The other bars stand**: 30 answers on DomoticsCore and two other real
