@@ -18,10 +18,13 @@ flowchart LR
   said["<b>follow</b><br/>says it behind"]
   clean["<b>Developer</b><br/>merges main in,<br/>proves it, pushes"]
   round(["Developer's agent<br/>a conflict, or a red"])
+  tester(["Tester's agent<br/>a conflict in<br/>a frozen test"])
   person["<b>A person</b><br/>one round failed"]
   refused --> said --> clean
   clean --> round --> clean
   round --> person
+  clean --> tester --> clean
+  tester -->|the two contradict| person
 ```
 
 Another request merged first, and this one no longer merges
@@ -96,8 +99,8 @@ merges nothing in, it only says the branch is behind
   what its own change makes wrong in a file `main` changed since the
   branch forked (a doc `main` added that still states what the change
   removes). Nothing else: an edit to any other file is refused
-  (`beyond-the-conflict`); a frozen test is the tester's, by an
-  objection. The files `main` changed are listed in its task, and those
+  (`beyond-the-conflict`); a frozen test is the tester's
+  ([below](#a-conflict-in-a-frozen-test)). The files `main` changed are listed in its task, and those
   it edited are named in the round's comment for the reviewer
   ([ADR-0067's amendment of 2026-12-10](../../../docs/adr/0067-a-role-request-behind-main-merges-main-in.md#amendment-2026-12-10-the-round-fixes-what-main-made-wrong)).
 - **Its note**: a line a file, how it settled it, in its answer, never
@@ -110,6 +113,26 @@ merges nothing in, it only says the branch is behind
     round's comment ([proof](proof.md#the-bases-reds));
   - pushed with no force, red or green; the checks and the reviewer
     read it next.
+
+## A conflict in a frozen test
+
+- **Asked of the tester**: `main` changed a file its issue's tester
+  froze, and the two conflict. The round asks no agent and counts for
+  nothing: it objects on the tester's Draft, `kind: conflict`, once a
+  commit of `main`. The issue keeps its state; no round is due meanwhile.
+- **The tester** merges `main` into its Draft, both sides' tests kept
+  ([its answer](../../tester/docs/objections.md#the-answer)). When not
+  both can hold, the issue is blocked for a person, told what to decide.
+- **The next round** merges in the `main` that Draft holds, the frozen
+  file as the tester settled it: clean, with no agent; else its agent
+  settles the code alone.
+- **It ends**: the tester's answers are bounded, and a refused one left
+  24 h asks a person, as any objection. That round failing blocks the
+  issue; it does not ask the tester again at that head.
+- **No open Draft**, or a forge with no threads: a merge round as above,
+  the markers in the frozen test left, a person's.
+- **`main`'s change to a frozen file, merged in clean**, stays: it is no
+  rewrite of the tester's, which the next round would take.
 
 ## A red on the merge
 
