@@ -626,6 +626,7 @@ merged-from-base	developer	roles/developer/code/behind.go
 no-agent	developer	roles/developer/code/behind.go
 conflict-gone	developer	roles/developer/code/conflict.go
 conflict-not-settled	developer	roles/developer/code/conflict.go
+conflict-to-the-tester	developer	roles/developer/code/conflict.go
 draft-behind	developer	roles/developer/code/conflict.go
 no-agent	developer	roles/developer/code/conflict.go
 agent-rights	developer	roles/developer/code/developer.go
@@ -933,7 +934,10 @@ no-forge	tester	roles/tester/code/moment.go
 no-merge-request	tester	roles/tester/code/moment.go
 needs-code	tester	roles/tester/code/needs.go
 needs-unknown	tester	roles/tester/code/needs.go
+conflict-not-settled	tester	roles/tester/code/objection.go
+conflict-to-a-person	tester	roles/tester/code/objection.go
 fixture-read	tester	roles/tester/code/objection.go
+frozen-test-moved	tester	roles/tester/code/objection.go
 lacks-code	tester	roles/tester/code/objection.go
 needs-code	tester	roles/tester/code/objection.go
 no-agent	tester	roles/tester/code/objection.go

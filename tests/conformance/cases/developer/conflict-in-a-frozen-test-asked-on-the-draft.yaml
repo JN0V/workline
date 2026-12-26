@@ -1,0 +1,67 @@
+case: developer/conflict-in-a-frozen-test-asked-on-the-draft
+about: >
+  On a hosted forge, `!2`, the developer's, conflicts with main in the spec
+  file its issue's tester froze. No agent is asked: the round objects on
+  the Draft, `!1`, on a line the Draft adds, and pushes nothing. While the
+  tester has not answered, no round is due. Its answer merges main into the
+  Draft, both sides' tests kept, its record moved to that merge; the next
+  round merges main in with the file as the Draft holds it.
+given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
+  repo: local-shared-spec
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin \"$(cd .. && pwd)/origin.git\" && git push -q origin main workline/tester/issue-3 workline/developer/3 && git fetch -q origin"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+  forge:
+    issues:
+      - id: 3
+        title: "mul is missing"
+        labels: [bug, "workline:developing"]
+        body: "## Need\n\n`mul 2 3` fails: there is no mul.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n- **By zero:** Given the library, When I multiply 5 by 0, Then I get 0.\n"
+    merge-requests:
+      - id: 1
+        branch: workline/tester/issue-3
+        base: main
+        draft: true
+        comments: ["The tests of #3, frozen.\n\n<!-- workline:tester-record {\"issue\":3,\"base\":\"ea0846ec9e8af2c9b8d973c7762327a208e944f7\",\"files\":{\"tests/spec_lib.sh\":\"b7980cca75e85d5e66983b7e5f26c64f60d5d863\"},\"tests\":[\"spec_lib.test_mul_by_zero\",\"spec_lib.test_mul_two_by_three\"],\"covers\":{\"By zero\":[\"spec_lib.test_mul_by_zero\"],\"Two by three\":[\"spec_lib.test_mul_two_by_three\"]}} -->\n<!-- workline:sticky=tester/tests -->"]
+      - id: 2
+        branch: workline/developer/3
+        base: main
+        title: "fix: mul for #3"
+        body: "Closes #3"
+        comments: ["**The developer**'s record.\n\n<!-- workline:developer-act {\"act\":\"code\",\"at\":\"ea0846ec9e8af2c9b8d973c7762327a208e944f7\",\"issue\":3,\"from\":\"b38d8d98f2dfcba9a83b8967aa31af5cb541fabd\",\"acceptance\":[\"tests/spec_lib.sh\"],\"code\":[\"lib/mul.sh\"],\"proof\":{\"result\":\"green\",\"passed\":3}} -->\n<!-- workline:sticky=developer/code -->"]
+run:
+  sh: >
+    ai="cmd:sh $FIXTURES/agents/frozen-conflict.sh" forge="fake:$PWD/../forge.json" &&
+    git checkout -q workline/developer/3 &&
+    workline develop --merge-request 2 --ai "$ai" --forge "$forge" &&
+    workline develop --merge-request 2 --ai "$ai" --forge "$forge" &&
+    git checkout -q workline/tester/issue-3 &&
+    workline test answer --merge-request 1 --ai "$ai" --forge "$forge" &&
+    git fetch -q origin && git checkout -q workline/developer/3 &&
+    workline develop --merge-request 2 --ai "$ai" --forge "$forge" &&
+    git fetch -q origin && git merge-tree --write-tree origin/main origin/workline/developer/3 > /dev/null && echo no-conflict
+expect:
+  exit: 0
+  stdout: ["no-conflict\n"]
+  stderr:
+    - "conflict-to-the-tester merge request 2 (info): it conflicts with main in tests/spec_lib.sh, a frozen test among them: no agent asked, no round counted"
+    - "pass — nothing new since its last round"
+    - "main merged into the Draft, both sides' tests kept, red on the base: 2 new tests"
+    - "main merged into workline/developer/3, the tests green on the merge (4 tests passed)"
+  pushed:
+    workline/tester/issue-3: {tests/spec_lib.sh: &both "\ntest_sub() {\n\t# Given the library, When I take 3 from 5, Then I get 2.\n\t[ \"$(sub 5 3)\" = 2 ]\n}\n\ntest_mul_two_by_three() {\n\t# Given the library, When I multiply 2 by 3, Then I get 6.\n\t[ \"$(mul 2 3)\" = 6 ]\n}\n\ntest_mul_by_zero() {\n\t# Given the library, When I multiply 5 by 0, Then I get 0.\n\t[ \"$(mul 5 0)\" = 0 ]\n}\n", lib/sub.sh: "sub()"}
+    workline/developer/3: {tests/spec_lib.sh: *both, lib/mul.sh: "mul()"}
+  pushed-message:
+    workline/tester/issue-3: "Merge branch 'main' into workline/tester/issue-3\n\nConflicts settled: tests/spec_lib.sh"
+  forge:
+    issues:
+      - id: 3
+        labels: [bug, "workline:developing"]
+    merge-requests:
+      - id: 1
+        comment-contains: ["8be216b9088f90c0d51288226cd5be80f74408bd"]
+        comment-lacks: ["b7980cca75e85d5e66983b7e5f26c64f60d5d863"]
+        threads:
+          - {path: tests/spec_lib.sh, line: 6, contains: ["workline:objection", "- kind: conflict"], replies: 1, replies-contain: ["**Both sides kept** in `tests/spec_lib.sh`"]}

@@ -316,7 +316,7 @@ func (l *Local) Comments(t Target) ([]string, error) {
 // Notes: the local forge keeps no author per comment; whoever writes in the
 // clone is of the project, so a person's comment is the clone's git
 // user.name. workline's own carry its mark, as each comment a role writes
-// does, and no author.
+// does, and no author; the conversation a reply names is no mark of its own.
 func (l *Local) Notes(t Target) ([]Note, error) {
 	it, err := l.Item(t.Kind, t.ID)
 	if err != nil {
@@ -326,7 +326,7 @@ func (l *Local) Notes(t Target) ([]Note, error) {
 	out, _ := exec.Command("git", "-C", l.Repo, "config", "user.name").Output()
 	person := strings.TrimSpace(string(out))
 	for i, c := range it.Comments {
-		n := Note{Body: c, Insider: true, ID: strconv.Itoa(i + 1), Own: strings.Contains(c, "<!-- workline:")}
+		n := Note{Body: c, Insider: true, ID: strconv.Itoa(i + 1), Own: strings.Contains(localReply.ReplaceAllString(c, ""), "<!-- workline:")}
 		if !n.Own {
 			n.Author = person
 		}

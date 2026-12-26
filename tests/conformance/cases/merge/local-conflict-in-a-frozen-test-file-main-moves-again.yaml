@@ -1,0 +1,41 @@
+case: merge/local-conflict-in-a-frozen-test-file-main-moves-again
+about: >
+  The tester merged main into its Draft, both sides kept. Before the
+  developer's round runs, main moves again and its new tip conflicts too:
+  in the same frozen file (frozen), in the branch's own code (code), or in
+  both (both). The round pushes the merge the Draft holds, proven as it
+  is, and says main's tip is not in the proof; the next rounds meet the
+  new conflict as any other, the tester's for the frozen file, the merge
+  round's for the code. Each goes on alone to main, #3 never blocked.
+given:
+  repo: local-shared-spec
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
+  config:
+    forge: local
+    merge: {autonomy: normal}
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    routing: {events: {issue: [tester, developer], merge-request: [committer, tester, reviewer]}}
+run:
+  sh: >
+    ai="cmd:sh $FIXTURES/agents/frozen-conflict.sh";
+    for kind in frozen code both; do cp -R . ../$kind; done;
+    for kind in frozen code both; do cd ../$kind;
+    workline follow --base main --verdict .git/verdict.json;
+    workline route reconcile --ai "$ai";
+    git merge-base --is-ancestor main workline/tester/issue-3 && ! git merge-base --is-ancestor main workline/developer/3 && echo "$kind: the Draft alone holds main";
+    [ $kind = code ] || printf '\ntest_add_zero() {\n\t[ "$(add 2 0)" = 2 ]\n}\n' >> tests/spec_lib.sh;
+    [ $kind = frozen ] || printf 'div() { echo $(($1 / $2)); }\n' > lib/mul.sh;
+    git add . && git commit -qm "test: main moves again";
+    n=0; until git merge-base --is-ancestor main workline/developer/3 || [ $n = 6 ]; do n=$((n+1)); workline route reconcile --ai "$ai";
+    [ $n != 1 ] || grep -o "tests green on the merge (.*, not its tip: the merge conflicts with main in .*, the next" .git/workline/merge-requests/2.md | sed 's/ at [0-9a-f]*,/,/'; done;
+    echo "$kind: main in after $n";
+    workline route reconcile --ai "$ai"; workline follow --base main;
+    echo "$kind $(grep -o '^state: [a-z]*' .git/workline/issues/3.md), $(grep -c 'blocks this issue' .git/workline/issues/3.md) blocked," $(git grep -ho '^test_[ams][a-z_]*' main -- tests); done
+expect:
+  exit: 0
+  stdout:
+    - "frozen: the Draft alone holds main\ntests green on the merge (4 tests passed, run with main, not its tip: the merge conflicts with main in tests/spec_lib.sh, the next\nfrozen: main in after 3\nfrozen state: closed, 0 blocked, test_add test_sub test_add_zero test_mul_two_by_three test_mul_by_zero\n"
+    - "code: the Draft alone holds main\ntests green on the merge (4 tests passed, run with main, not its tip: the merge conflicts with main in lib/mul.sh, the next\ncode: main in after 2\ncode state: closed, 0 blocked, test_add test_sub test_mul_two_by_three test_mul_by_zero\n"
+    - "both: the Draft alone holds main\ntests green on the merge (4 tests passed, run with main, not its tip: the merge conflicts with main in lib/mul.sh, tests/spec_lib.sh, the next\nboth: main in after 3\nboth state: closed, 0 blocked, test_add test_sub test_add_zero test_mul_two_by_three test_mul_by_zero\n"
+  stderr: ["merged-from-base merge request 2", "conflict-to-the-tester merge request 2", "merged-at-once !2"]
+  stderr-lacks: ["merge-unproven", "conflict-not-settled", "tester-test-changed", "acceptance-test-edit"]

@@ -16,6 +16,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/gitcmd"
@@ -59,13 +60,15 @@ func behindPre(runDir, repo string, s Settings, f forge.Forge, b forge.Backlog, 
 	if _, err := gitcmd.Trimmed(repo, "cat-file", "-e", base+"^{commit}"); err != nil {
 		_ = exec.Command("git", "-C", repo, "fetch", "-q", "origin", mr.Base).Run()
 	}
-	tree, files, err := worktree.MergeTree(repo, head, base)
+	r := round{MR: mr.ID, Branch: mr.Branch, Record: a, At: head, Merge: base, Behind: true}
+	tree, files, err := mergeIn(f, repo, mr, &r)
 	if err != nil {
 		return fail(fmt.Errorf("%s merged into its head, in memory: %w", mr.Base, err))
 	}
 	if len(files) > 0 {
 		return conflictPre(runDir, repo, s, f, b, mr, a, head, base) // in conflict since
 	}
+	base = r.Merge
 	// Proven red here already, with no agent then and none now: the whole
 	// test command is not run again on the same merge.
 	ai := os.Getenv("WORKLINE_AI")
@@ -85,16 +88,26 @@ func behindPre(runDir, repo string, s Settings, f forge.Forge, b forge.Backlog, 
 	if err != nil {
 		return fail(err)
 	}
-	r := round{MR: mr.ID, Branch: mr.Branch, Record: a, At: head, Merge: base, Behind: true, Brought: brought, Own: own,
-		Asked: []devmark.Asked{{Key: "behind|" + base, Where: mr.Base, Holds: behindHolds, Text: "its branch is behind " + mr.Base + ", which merges in clean"}}}
-	if r.Base, err = mergeCommit(repo, tree, head, base, "workline: "+mr.Base+" merged in"); err != nil {
+	r.Record, r.Brought, r.Own = a, brought, own
+	r.Asked = []devmark.Asked{{Key: "behind|" + base, Where: mr.Base, Holds: behindHolds, Text: "its branch is behind " + mr.Base + ", which merges in clean"}}
+	if r.Base, err = worktree.MergeCommit(repo, tree, head, base, "workline: "+mr.Base+" merged in"); err != nil {
 		return fail(err)
 	}
 	// The proof on the merge itself, both parents' code: the whole test
 	// command; a red on the base too is not the merge's.
 	sorted := s
 	sorted.sortCommit = true
+	// The base moved since the tester merged it into its Draft, and its tip
+	// conflicts with this merge: proven as it is, said so; the next round
+	// meets that conflict as any other.
+	_, conflict, _ := withMain(repo, r.Base) // its error, Prove meets and says
+	if conflict != "" {
+		sorted.asIs = base
+	}
 	p, _ := Prove(repo, r.Base, nil, union(a.Acceptance, union(a.Code, a.Tests)), Again(a.Proof), sorted)
+	if conflict != "" && p.Result == devmark.Green {
+		p.Why = fmt.Sprintf("run with %s at %s, not its tip: the merge %s, the next round's to settle", mr.Base, devmark.ShortSHA(base), conflict)
+	}
 	r.Proof = &p
 	switch p.Result {
 	case devmark.Green:
@@ -180,11 +193,11 @@ func cleanPost(runDir, repo string, r round) int {
 	if err := writeMergeRequest(runDir, map[string]any{"push": fmt.Sprintf("Merge branch '%s' into %s", base, r.Branch), "merge": r.Merge, "tree": tree}); err != nil {
 		return fail(err)
 	}
-	if err := bundleMerge(runDir, repo, tree, r.At, r.Merge); err != nil {
+	if err := worktree.BundleMerge(filepath.Join(runDir, devmark.MergeBundle), repo, tree, r.At, r.Merge); err != nil {
 		return fail(err)
 	}
 	p := *r.Proof
-	a := r.Record
+	a := r.took(r.Record)
 	n := a.Round + 1
 	// No review round, unnumbered (devmark.RoundName): N 0.
 	this := devmark.Round{Asked: texts(r.Asked), Result: p.Result, Merge: "clean", Own: p.Red, OnBase: p.OnBase, Unsorted: p.Unsorted}

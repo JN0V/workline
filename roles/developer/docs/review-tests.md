@@ -14,8 +14,9 @@ tester's: the developer never edits a frozen one
 - **A test the tester rewrote**: after an objection, the tester's
   Draft holds an acceptance test otherwise than this branch.
   - **Taken as the tester's record names it**: the round lays it on
-    its branch, the agent's worktree holding it, proves it with the
-    rest and pushes it.
+    its branch, what the base changed in that file kept
+    ([in conflict](conflict.md#a-conflict-in-a-frozen-test)), the
+    agent's worktree holding it, proves it with the rest and pushes it.
   - **The record follows**: its start commit moves to the Draft's
     head, so [the bounds](bounds.md) hold the new test.
   - **Not in the record**: never taken, and no round due for it.

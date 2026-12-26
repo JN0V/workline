@@ -1,0 +1,45 @@
+case: merge/local-conflict-in-a-frozen-test-file-contradiction
+about: >
+  The same two issues, one spec file, but the tester, given both sides,
+  finds that they cannot both hold. Nothing is pushed, on the Draft nor on
+  the developer's branch: #3 is blocked for a person, told what to decide,
+  the tester's words beside it. Asked again and again, the line does
+  nothing more: no loop, one objection, one answer. A person then does
+  what the call asks: decides in the thread that #3's own test changes,
+  and moves the issue back by its label. The tester's answer follows,
+  main's test and its other one kept; the line goes on, and `!2` merges.
+given:
+  repo: local-shared-spec
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml", EDIT: contradict}
+  config:
+    forge: local
+    merge: {autonomy: normal}
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    routing: {events: {issue: [tester, developer], merge-request: [committer, tester, reviewer]}}
+run:
+  sh: >
+    ai="cmd:sh $FIXTURES/agents/frozen-conflict.sh" &&
+    draft=$(git rev-parse workline/tester/issue-3) dev=$(git rev-parse workline/developer/3) &&
+    workline follow --base main --verdict .git/verdict.json;
+    for n in 1 2 3 4; do workline route reconcile --ai "$ai"; done;
+    workline follow --base main;
+    [ "$draft" = "$(git rev-parse workline/tester/issue-3)" ] && echo draft-untouched;
+    [ "$dev" = "$(git rev-parse workline/developer/3)" ] && echo branch-untouched;
+    echo "objections $(grep -c '^workline:objection' .git/workline/merge-requests/1.md)";
+    echo "answers $(grep -c 'workline:tester-answer' .git/workline/merge-requests/1.md)";
+    cp .git/workline/issues/3.md blocked.md;
+    workline issues comment '!1' --body 'main holds; the test of #3 by zero changes: 7 by 0. <!-- workline:reply-to=2 -->' &&
+    workline issues label 3 --add workline:developing --remove workline:blocked;
+    for n in 1 2 3; do workline route reconcile --ai "$ai"; done;
+    workline follow --base main
+expect:
+  exit: 0
+  stdout: ["draft-untouched\nbranch-untouched\nobjections 1\nanswers 1\n"]
+  stderr: ["conflict-to-a-person", "merged-at-once !2"]
+  stderr-lacks: ["test-line-changed"]
+  branches:
+    main: {tests/spec_lib.sh: "= 2 ]\n}\n\ntest_mul_two_by_three() {\n\t# Given the library, When I multiply 2 by 3, Then I get 6.\n\t[ \"$(mul 2 3)\" = 6 ]\n}\n\ntest_mul_by_zero() {\n\t# Given the library, When I multiply 5 by 0, Then I get 0.\n\t[ \"$(mul 7 0)\" = 0 ]\n}\n"}
+  files:
+    blocked.md:
+      contains: ["workline:blocked", "A person, please decide", "are not put together", "main asks sub 5 3 to be 2 and mine asks it to be 8"]
+    .git/workline/issues/3.md: {contains: ["state: closed"]}

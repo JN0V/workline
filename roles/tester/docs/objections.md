@@ -35,7 +35,7 @@ them; a builder who disagrees objects, never edits.
   ([ADR-0078 §2](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only)).
   - It may name `scenario:`, `kind:` (wrong interface, over-specified,
     contradicts another scenario, untestable as written, the need
-    itself, a test missing) and `why:`, one a line; none is required.
+    itself, a test missing, in conflict with the base) and `why:`, one a line; none is required.
   - A kind is read whole, never by a word in it: `kind: not needed`
     is no need. The agent reads the why before the kind.
   - No scenario named, or one the issue lacks: the agent reads them
@@ -91,6 +91,19 @@ them; a builder who disagrees objects, never edits.
     it, it is refused (`no-test-reads`, `no test reads <path>`)
     ([#2484](https://github.com/JN0V/workline/issues/2484)).
   - Either keeps a hidden line for the [weekly sample](../../../docs/weekly-sample.md).
+- **In conflict with the base** (`kind: conflict`, the developer's
+  [merge round](../../developer/docs/conflict.md#a-conflict-in-a-frozen-test)):
+  the engine merges the base into the Draft's head, and the agent is
+  given each file in conflict, git's markers in it. It answers:
+  - *both sides kept*: those files whole. A line of the base's or of its
+    own frozen tests lost, a marker left or another file touched is
+    refused, and asked again. Red on the base's tip, it is pushed as a
+    merge commit, and the record moves to that base;
+  - *they contradict*: a note, what a person must decide.
+  - Contradicting, or refused still, the issue goes `workline:blocked` at
+    once, a call to a person on it with the tester's answer. Their word
+    in the thread is followed: the tester's own test may then change,
+    the base's never.
 - **The scenario questioned**: the agent reads each objection's why,
   whatever its kind
   ([#2678](https://github.com/JN0V/workline/issues/2678)).

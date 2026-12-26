@@ -32,7 +32,8 @@ stays a fast first pass.
   cannot loosen its own check. The head and base: `--input
   range=<base>..<head>`, else the branches as fetched.
 - **Frozen tests**: from the tester's record, with each test's blob. A
-  test as the tester wrote it passes; changed or deleted, it blocks,
+  test as the tester wrote it passes, or as git merges the base's own
+  change into it, exactly; changed or deleted, it blocks,
   deleted even when the range shows no trace of it. Frozen tests it
   cannot read (a record unread, a start commit not fetched) block,
   `frozen-tests-unknown`, never a pass.

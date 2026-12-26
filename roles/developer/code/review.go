@@ -365,6 +365,16 @@ func reviewPre(runDir, repo string, s Settings, id int) int {
 	}
 	on := r.At
 	if len(r.Taken) > 0 {
+		held := heldBase(f, repo, mr, r.At)
+		var both []string
+		if r.Taken, both, err = withHeld(repo, bounds.Head, held, r.Taken); err != nil {
+			return fail(err)
+		}
+		if len(both) > 0 { // nothing taken: the tester puts the two together first
+			r.Merge, r.Conflicts = held, both
+			r.Asked = []devmark.Asked{{Key: "conflict|" + held, Where: mr.Base, Holds: conflictHolds, Text: "conflicts with the tester's rewrite in " + strings.Join(both, ", ")}}
+			return askTester(runDir, repo, f, r, bounds, both)
+		}
 		if r.Base, err = withRewrites(repo, r.At, r.Taken); err != nil {
 			return fail(fmt.Errorf("the tester's rewritten tests, laid on its branch's head: %w", err))
 		}
@@ -517,7 +527,7 @@ func readAsked(f forge.Forge, kept forge.Kept, repo string, a devmark.Act, mr fo
 	r.Asked = append(r.Asked, keptNow...)
 	checksAt, checks, unread := checksAsked(f, a, head)
 	r.ChecksAt, r.ChecksUnread, r.Asked = checksAt, unread, append(r.Asked, checks...)
-	rewrites, err := rewritesAsked(f, repo, a, head)
+	rewrites, err := rewritesAsked(f, repo, a, mr, head)
 	if err != nil {
 		return r, false, err
 	}
@@ -589,16 +599,18 @@ func readAsked(f forge.Forge, kept forge.Kept, repo string, a devmark.Act, mr fo
 // reviewedHead is the commit of head, mr's, a review must read, as the
 // merge reads it (states.ReviewedTip): past the clean merges of its base
 // into it, the head they merged into. Its base is read in repo as its
-// branch's head is (branchHead); the project's main when the forge names
-// none.
+// branch's head is (baseTip); the project's main when the forge names none.
 func reviewedHead(f forge.Forge, repo string, mr forge.MergeRequest, head string) string {
-	base := ""
+	return states.ReviewedTip(repo, head, baseTip(f, repo, mr))
+}
+
+// baseTip is the tip of mr's base in repo, "" when it is not there.
+func baseTip(f forge.Forge, repo string, mr forge.MergeRequest) string {
 	if mr.Base != "" {
-		base = branchHead(f, repo, mr.Base)
-	} else {
-		base, _ = gitcmd.Trimmed(repo, "rev-parse", "-q", "--verify", gitrange.MainRef(repo, gitrange.Fetched, gitrange.Local)+"^{commit}")
+		return branchHead(f, repo, mr.Base)
 	}
-	return states.ReviewedTip(repo, head, base)
+	tip, _ := gitcmd.Trimmed(repo, "rev-parse", "-q", "--verify", gitrange.MainRef(repo, gitrange.Fetched, gitrange.Local)+"^{commit}")
+	return tip
 }
 
 // RoundDue says whether a review round is due on the developer's merge

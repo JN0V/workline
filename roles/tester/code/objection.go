@@ -43,6 +43,7 @@ import (
 	"github.com/JN0V/workline/internal/checks/commitmsg"
 	"github.com/JN0V/workline/internal/checks/testdef"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/line/issue/devmark"
 	"github.com/JN0V/workline/internal/line/issue/record"
 	"github.com/JN0V/workline/internal/line/issue/testmark"
 	"github.com/JN0V/workline/internal/line/states/routing"
@@ -63,6 +64,9 @@ var kinds = []struct{ key, name string }{
 	// tester adds it or says why none is needed (#1265). No scenario
 	// named: the tester reads them all.
 	{"missing", "a test missing"},
+	// The base changed its file too, and the two conflict: the engine
+	// asks it (the developer's merge round), the base merged in for it.
+	{"conflict", "in conflict with the base"},
 }
 
 // What an answer run does, decided before any agent.
@@ -227,6 +231,42 @@ type answer struct {
 	// often its branch's alone (#1416); CodeUnread, why it is not.
 	Code       string `json:"code,omitempty"`
 	CodeUnread string `json:"code-unread,omitempty"`
+	// Main, on a conflict: the base's commit, of the branch Base, that the
+	// answer merges into the Draft; Merged, that merge in this clone only,
+	// git's markers in Conflicts.
+	Base      string   `json:"base,omitempty"`
+	Main      string   `json:"main,omitempty"`
+	Merged    string   `json:"merged,omitempty"`
+	Conflicts []string `json:"conflicts,omitempty"`
+}
+
+// withMain merges the base's tip into the Draft's head, in this clone
+// only, for an answer on a conflict: the agent reads both sides. Nothing
+// when the Draft holds it already: an objection as any.
+func (a *answer) withMain(f forge.Forge, repo, base string) error {
+	refs := []string{"refs/remotes/origin/" + base, "refs/heads/" + base}
+	if forge.KeepsBranches(f) {
+		refs = refs[1:]
+	}
+	tip := ""
+	for _, ref := range refs {
+		if tip, _ = gitcmd.Trimmed(repo, "rev-parse", "-q", "--verify", ref+"^{commit}"); tip != "" {
+			break
+		}
+	}
+	if tip == "" {
+		return fmt.Errorf("the base %q the test conflicts with is not in this clone: fetch it", base)
+	}
+	if exec.Command("git", "-C", repo, "merge-base", "--is-ancestor", tip, "HEAD").Run() == nil {
+		return nil
+	}
+	tree, files, err := worktree.MergeTree(repo, "HEAD", tip)
+	if err != nil {
+		return err
+	}
+	a.Merged, err = worktree.MergeCommit(repo, tree, "HEAD", tip, "workline: "+base+" merged into the Draft, its conflicts' markers left")
+	a.Base, a.Main, a.Conflicts = base, tip, files
+	return err
 }
 
 // reviewedOnWords finds, in a test missing's why, the pull request whose
@@ -455,6 +495,11 @@ func answerPre(runDir, repo string, s Settings) int {
 	default:
 		a.Mode = modeAgent
 	}
+	if a.Mode == modeAgent && a.Kind == "conflict" {
+		if err := a.withMain(f, repo, mr.Base); err != nil {
+			return fail(err)
+		}
+	}
 	a.FiveWhys = a.Mode == modeAgent && a.Decided == "" && a.Answers == 2
 	if a.Scenario.Name == "" {
 		// No scenario named, or one the issue lacks: the agent reads them
@@ -551,11 +596,23 @@ func writeAnswerTask(runDir, repo string, a answer, t forge.Thread, is *forge.Is
 	case a.Decided != "":
 		b.WriteString("A person of the project decided, last: do what they decided.\n\n")
 	}
-	data, err := os.ReadFile(filepath.Join(repo, filepath.FromSlash(a.File)))
-	if err != nil {
-		return fail(err)
+	if a.Main != "" {
+		fmt.Fprintf(&b, "Since you wrote your tests, `%[1]s` changed the same place. Below, each file in conflict with `%[1]s`, at %[2]s, merged into your Draft: "+
+			"the side after `<<<<<<<` is yours, the side before `>>>>>>>` is `%[1]s`'s.\n\n", a.Base, wording.Short(a.Main))
+		for _, file := range a.Conflicts {
+			data, err := gitcmd.Output(repo, "show", a.Merged+":"+file)
+			if err != nil {
+				data = "(deleted on one side)"
+			}
+			fmt.Fprintf(&b, "## `%s`, both sides\n\n````\n%s\n````\n\n", file, strings.TrimRight(data, "\n"))
+		}
+	} else {
+		data, err := os.ReadFile(filepath.Join(repo, filepath.FromSlash(a.File)))
+		if err != nil {
+			return fail(err)
+		}
+		fmt.Fprintf(&b, "## The test, `%s`, as it stands\n\n````\n%s\n````\n", a.File, strings.TrimRight(string(data), "\n"))
 	}
-	fmt.Fprintf(&b, "## The test, `%s`, as it stands\n\n````\n%s\n````\n", a.File, strings.TrimRight(string(data), "\n"))
 	if a.Kind == "missing" {
 		fmt.Fprintf(&b, "Your other tests of #%d: %s.\n", a.Issue, strings.Join(otherFiles(a.Record, a.File), ", "))
 		switch file := worktext.LineOff(a.Found); {
@@ -576,10 +633,14 @@ func writeAnswerTask(runDir, repo string, a answer, t forge.Thread, is *forge.Is
 	// lacks code; any other agent is given what it asks for (`needs:`).
 	reads := agent.ReadsFiles(os.Getenv("WORKLINE_AI"))
 	if reads {
-		if err := worktree.RunTree(repo, "HEAD", runDir, agent.ReadTreeDir); err != nil {
+		at, what := "HEAD", "the head of your Draft, the tests and the code as they stand"
+		if a.Main != "" {
+			at, what = a.Merged, "the head of your Draft with `"+a.Base+"` merged in, git's markers left in the files in conflict"
+		}
+		if err := worktree.RunTree(repo, at, runDir, agent.ReadTreeDir); err != nil {
 			return fail(err)
 		}
-		writeReading(&b, "the head of your Draft, the tests and the code as they stand", s)
+		writeReading(&b, what, s)
 	}
 	head := b.String()
 	b.Reset()
@@ -587,7 +648,17 @@ func writeAnswerTask(runDir, repo string, a answer, t forge.Thread, is *forge.Is
 	if reads {
 		lacks = ""
 	}
-	if a.Kind == "missing" {
+	switch {
+	case a.Main != "":
+		own := "your own tests stay as you froze them: one changed or removed is refused"
+		if a.Decided != "" {
+			own = "your own tests change only as the person decided"
+		}
+		b.WriteString("\n## Your answer\n\n" +
+			"- **Both sides kept**: each file in conflict as a `patch`, whole with `file` and `content`, no marker left, and a `note`, how you put them together. " +
+			"Every line of `" + a.Base + "`'s stays as it has it, one changed or removed is refused, and " + own + ".\n" +
+			"- **They contradict**: when not both can hold, one asking what the other forbids, no `patch`: a `note`, what each side asks and what a person must decide. The issue goes to a person.\n")
+	case a.Kind == "missing":
 		b.WriteString("\n## Your answer\n\n" +
 			"The reviewer found a behaviour of the change with no test, its cause in the code: you are the one who writes the acceptance tests.\n\n" +
 			"- **Added**: the test, as a `patch` of an existing file, the file whole with `file` and `content`, and a `note`, why. " +
@@ -595,7 +666,7 @@ func writeAnswerTask(runDir, repo string, a answer, t forge.Thread, is *forge.Is
 			"It checks a scenario's Then, and fails on the code before the change.\n" +
 			"- **None needed**: a `note`, why no acceptance test is needed (a scenario's test covers it already, naming it; or it is no behaviour a scenario asks).\n" +
 			lacks)
-	} else {
+	default:
 		b.WriteString("\n## Your answer\n\n" +
 			"- **Kept**: a `note`, the reason the test holds for the scenario.\n" +
 			"- **Rewritten**: each file you change as a `patch`, whole with `file` and `content`, and a `note`, why: " +
@@ -683,8 +754,11 @@ func sayRefusal(runDir string, a answer) {
 	for _, c := range verdict.Cuts(runDir) { // what its agent was given cut, said where the builder reads
 		fmt.Fprintf(&b, "\n\nNot given whole: %s.", c)
 	}
-	b.WriteString("\n\nThe objection goes on: reply in this thread.")
-	if err := intent.Write(filepath.Join(runDir, "out", "on-block.yaml"), []intent.Intention{a.reply(b.String())}); err != nil {
+	said := []intent.Intention{a.reply(b.String() + "\n\nThe objection goes on: reply in this thread.")}
+	if a.Main != "" { // the engine's objection: no builder replies
+		said = a.toPerson(b.String())
+	}
+	if err := intent.Write(filepath.Join(runDir, "out", "on-block.yaml"), said); err != nil {
 		fmt.Fprintln(os.Stderr, "tester:", err)
 	}
 }
@@ -734,13 +808,10 @@ func plainAnswer(a answer, s Settings) ([]intent.Intention, verdict.Verdict) {
 				Findings: []verdict.Finding{{Rule: "objection-to-the-product-owner", Level: "warn", Where: a.URL,
 					Message: fmt.Sprintf("%d answers did not settle it: #%d back to the product owner", a.Answers, a.Issue)}}}
 	case modeBlocked:
-		who, said := "A person", record.Said("The tester",
+		who, said := a.person(), record.Said("The tester",
 			fmt.Sprintf("blocks this issue: an objection to its test, %s, merge request %d ([the thread](%s)), still stands", a.about(), a.MR, a.URL),
 			"the builder objects again after the product owner settled it",
 			"a person on the loop reads the thread, decides in it, and moves the issue back by its label")
-		if a.Author != "" && !record.Bot(a.Author) {
-			who = "@" + a.Author
-		}
 		return append([]intent.Intention{ // its section edited, a call posted: a person decides, and only a new comment mails them
 				{Kind: "comment", Value: map[string]any{"issue": a.Issue, "sticky": "objection-" + a.Thread, "update-only": true, "body": said}},
 				{Kind: "comment", Value: map[string]any{"issue": a.Issue, "sticky": testmark.CallKey(a.Thread), "body": who + ", " + testmark.DecideAsk + ".\n\n" + said}},
@@ -757,6 +828,64 @@ func plainAnswer(a answer, s Settings) ([]intent.Intention, verdict.Verdict) {
 			a.move(a.refineState())[0],
 			a.reply(fmt.Sprintf("**Moved to refine**: this objection declares `kind: need`, the kind the product owner answers; the tester runs with no agent, so no agent read it. #%d is back to refine, the objection quoted on it; the tester adapts this test once the scenario is amended and ready again.", a.Issue))},
 		verdict.Verdict{Status: verdict.Pass, Summary: fmt.Sprintf("an objection declaring `kind: need`: #%d back to the product owner", a.Issue) + a.left()}
+}
+
+// person is who a call on the issue names: its author, unless a bot.
+func (a answer) person() string {
+	if a.Author != "" && !record.Bot(a.Author) {
+		return "@" + a.Author
+	}
+	return "A person"
+}
+
+// toPerson blocks the issue for a person, at once: its conflict with the
+// base is not settled, why says it, the tester's words or the engine's
+// refusal of its answer. What it asks can be done: the answer that follows
+// the decision may change the tester's own tests, never the base's.
+func (a answer) toPerson(why string) []intent.Intention {
+	said := record.Said("The tester",
+		fmt.Sprintf("blocks this issue: its tests and `%s`'s, in conflict in %s, are not put together, merge request %d ([the thread](%s))", a.Base, codes(a.Conflicts), a.MR, a.URL),
+		"its answer, below, says what stands in the way",
+		fmt.Sprintf("a person on the loop decides in the thread what the tester's own test becomes, or does what the answer asks, then moves the issue back by its label; the tester's answer follows the decision. `%s`'s test stays as merged: where it is the wrong one, an issue of its own changes it", a.Base)) +
+		"\nThe tester's answer:\n\n> " + strings.ReplaceAll(strings.TrimSpace(why), "\n", "\n> ") + "\n"
+	return append([]intent.Intention{ // a call, a new comment: a person decides, and only a new comment mails them
+		{Kind: "comment", Value: map[string]any{"issue": a.Issue, "sticky": testmark.CallKey(a.Thread), "body": a.person() + ", " + testmark.DecideAsk + ".\n\n" + said}},
+		a.reply(fmt.Sprintf("**Blocked**, the two sides are not put together: %s\n\n#%d is blocked, its reason on it; a person of the project decides in this thread.\n\n%s", why, a.Issue, testmark.BlockedMark))},
+		a.move(BlockedState)...)
+}
+
+// ownKept is the first run of lines the tester froze in file that content
+// does not hold whole, "" when it holds each: both sides kept, its own
+// tests are as they were proven.
+func (a answer) ownKept(repo, file, content string) (string, error) {
+	recorded, err := frozenText(repo, a.Record, file)
+	if err != nil {
+		return "", err
+	}
+	was, _ := gitcmd.Output(repo, "show", a.Record.Base+":"+file) // none: a file its Draft added
+	if run, kept := missingRun(frozenRuns(lines(was), lines(recorded)), lines(content)); !kept {
+		return run.name(), nil
+	}
+	return "", nil
+}
+
+// mergedClean are the tester's files, apart from those in conflict, that
+// the merge of the base changed: whole, for the proof and the record to
+// read them as the merge holds them.
+func (a answer) mergedClean(repo string) ([]intent.Intention, error) {
+	var out []intent.Intention
+	for _, f := range a.Record.files() {
+		blob, _ := gitcmd.Trimmed(repo, "rev-parse", "-q", "--verify", a.Merged+":"+f)
+		if blob == "" || blob == a.Record.Files[f] || slices.Contains(a.Conflicts, f) {
+			continue
+		}
+		text, err := gitcmd.Output(repo, "cat-file", "blob", blob)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, intent.Intention{Kind: "patch", Value: map[string]any{"file": f, "content": text}})
+	}
+	return out, nil
 }
 
 // needWord opens the agent's note saying an objection questions what the
@@ -840,7 +969,8 @@ func judgeAnswer(runDir, repo string, a answer, s Settings) int {
 		if err := intent.Write(filepath.Join(runDir, "out", "on-block.yaml"), []intent.Intention{said}); err != nil {
 			return fail(err)
 		}
-		return write(runDir, verdict.Verdict{Status: verdict.Block, Summary: "the tester's answer is refused",
+		// Both sides to keep, the agent mends it: asked again, told what it lost.
+		return write(runDir, verdict.Verdict{Status: verdict.Block, Again: a.Main != "", Summary: "the tester's answer is refused",
 			Findings: []verdict.Finding{{Rule: rule, Where: a.File, Message: msg}}})
 	}
 	if len(intents) == 0 {
@@ -880,6 +1010,32 @@ func judgeAnswer(runDir, repo string, a answer, s Settings) int {
 	}
 	a.FiveWhys = len(analyses) > 0
 	missing := a.Kind == "missing"
+	if a.Main != "" {
+		for _, f := range a.Record.files() {
+			if _, gone := gitcmd.Trimmed(repo, "rev-parse", "-q", "--verify", a.Merged+":"+f); gone != nil {
+				return write(runDir, verdict.Verdict{Status: verdict.Block, Summary: "the tester's answer is refused", Findings: []verdict.Finding{{Rule: "frozen-test-moved", Where: f,
+					Message: fmt.Sprintf("`%s` renamed `%s`, one of the tester's frozen tests, since it was asked: no answer here puts the two together. A person merges `%[1]s` into the developer's branch and pushes; the line goes on from there", a.Base, f)}}})
+			}
+		}
+		if words, need := needOf(notes); need || len(patches) == 0 && len(a.Conflicts) > 0 {
+			why := cmp.Or(words, reason)
+			if err := intent.Write(filepath.Join(runDir, "out", "intentions.yaml"), a.toPerson(why)); err != nil {
+				return fail(err)
+			}
+			return write(runDir, verdict.Verdict{Status: verdict.Pass, Summary: fmt.Sprintf("its tests and %s's are not put together: #%d blocked for a person", a.Base, a.Issue) + left,
+				Findings: []verdict.Finding{{Rule: "conflict-to-a-person", Level: "warn", Where: a.URL, Message: why}}})
+		}
+		for _, p := range patches {
+			if pf := intent.PatchFiles(p.Value); len(pf) == 1 && !slices.Contains(a.Conflicts, pf[0]) {
+				return block("rewrite-other-file", "`"+pf[0]+"` is not in conflict: only "+codes(a.Conflicts)+" is settled here")
+			}
+		}
+		clean, err := a.mergedClean(repo)
+		if err != nil {
+			return fail(err)
+		}
+		patches = append(patches, clean...)
+	}
 	if words, ok := needOf(notes); ok && !missing {
 		// The agent read the why as questioning what the scenario asks,
 		// even in part: the product owner's, whatever kind it declares.
@@ -944,6 +1100,10 @@ func judgeAnswer(runDir, repo string, a answer, s Settings) int {
 	// own (a rewrite may touch more than one file).
 	var files []string
 	byFile := map[string]intent.Intention{}
+	base, on := a.Record.Base, "HEAD" // where it is proven red; where a diff is laid
+	if a.Main != "" {
+		base, on = a.Main, a.Merged
+	}
 	for _, p := range patches {
 		pf := intent.PatchFiles(p.Value)
 		if len(pf) != 1 {
@@ -952,14 +1112,19 @@ func judgeAnswer(runDir, repo string, a answer, s Settings) int {
 		f := pf[0]
 		if diff, ok := p.Value.(string); ok && a.Record.Files[f] != "" {
 			// A diff of one of its tests: laid on the file, whole.
-			content, err := laidWhole(repo, f, diff)
+			content, err := laidWhole(repo, on, f, diff)
 			if err != nil {
 				return block("patch-unreadable", "the patch does not apply to `"+f+"`: "+err.Error())
 			}
 			p = intent.Intention{Kind: "patch", Value: map[string]any{"file": f, "content": content}}
 		}
-		if _, ok := p.Value.(map[string]any); !ok {
+		m, ok := p.Value.(map[string]any)
+		if !ok {
 			return block("rewrite-not-whole", "a patch of `"+f+"`, a new file, gives it whole, `file` and `content`, never a diff")
+		}
+		if content, ok := m["content"].(string); ok {
+			was, _ := gitcmd.Output(repo, "show", on+":"+f) // none: a new file
+			m["content"] = inEndsOf(was, content)
 		}
 		if a.Record.Files[f] == "" {
 			if !inTestFolder(a.Record, f) {
@@ -985,14 +1150,37 @@ func judgeAnswer(runDir, repo string, a answer, s Settings) int {
 		act.Test = a.File
 	}
 	for _, f := range files {
-		if line, ok := baseLineChanged(repo, a.Record.Base, f, byFile[f]); !ok {
+		if line, ok := baseLineChanged(repo, base, f, byFile[f]); !ok {
 			// A file the tests share with the base's: its lines stay (#1259).
 			return block("test-line-changed", "the rewrite changes or removes "+line+" of `"+f+"` as the base holds it: a rewrite changes the tester's own lines alone")
+		}
+	}
+	tree := "" // the merge's, on a conflict
+	if a.Main != "" {
+		for _, f := range files {
+			if a.Decided != "" {
+				break // its own tests change as a person decided; each scenario keeps one still
+			}
+			content, _ := byFile[f].Value.(map[string]any)["content"].(string)
+			if lost, err := a.ownKept(repo, f, content); err != nil {
+				return fail(err)
+			} else if lost != "" {
+				return block("test-line-changed", "putting both sides together changes or removes your own frozen lines from "+lost+", in `"+f+"`: keep both sides' tests whole")
+			}
+		}
+		if tree, err = worktree.Settled(repo, a.Merged, patches); err != nil {
+			return fail(err)
+		}
+		if left := worktree.MarkersLeft(repo, tree, a.Conflicts); len(left) > 0 {
+			return block("conflict-not-settled", "conflict markers are left in "+codes(left)+": send each file in conflict whole, both sides in it")
 		}
 	}
 	s.issue = a.Text
 	entries, _ := coversOf(intents)
 	s.guards, _ = guardsOf(entries) // a guard rewritten, its entry saying so, is green on the base
+	if a.Main != "" {
+		s.guards = append(s.guards, a.Record.Tests...) // proven before, as they stand: a guard among them is green on the base still
+	}
 	proved, readers := slices.Clone(patches), []string(nil)
 	var fixtures []string
 	for _, f := range files {
@@ -1022,7 +1210,7 @@ func judgeAnswer(runDir, repo string, a answer, s Settings) int {
 		// The fixtures count with the tests: the proof is of tests alone.
 		s.Paths = append(slices.Clone(s.Paths), fixtures...)
 	}
-	proof, newTests, blobs, asked, err := proveJudged(runDir, repo, a.Record.Base, proved, s)
+	proof, newTests, blobs, asked, err := proveJudged(runDir, repo, base, proved, s)
 	if err != nil {
 		return fail(err)
 	}
@@ -1047,6 +1235,7 @@ func judgeAnswer(runDir, repo string, a answer, s Settings) int {
 		r = r.rewritten(f, blobs[f], *proof)
 	}
 	r = r.retested(repo, files, newTests, erroredOf(runDir, newTests), s)
+	r.Base = base
 	// Its scenario still has its tests, as declared: never one guessed
 	// from a name (ADR-0065, change 4).
 	if why := r.recovered(intents, newTests, files...); why != "" {
@@ -1058,6 +1247,20 @@ func judgeAnswer(runDir, repo string, a answer, s Settings) int {
 	}
 	if missing {
 		word = "**Added** in " + codes(files)
+	}
+	mr := map[string]any{"push": commitFor(files, a.URL, missing, committerSettings(repo))}
+	if a.Main != "" {
+		// The merge committed whole, its tree this one: no patch beside it.
+		settled := a.Conflicts
+		if len(settled) == 0 {
+			settled = files // git put both sides together
+		}
+		word, patches = "**Both sides kept** in "+codes(settled)+", `"+a.Base+"` merged in", nil
+		mr = map[string]any{"push": fmt.Sprintf("Merge branch '%s' into %s%d\n\nConflicts settled: %s\n\nRefs %s", a.Base, testmark.TestsBranch, a.Issue, strings.Join(settled, ", "), a.URL),
+			"merge": a.Main, "tree": tree}
+		if err := worktree.BundleMerge(filepath.Join(runDir, devmark.MergeBundle), repo, tree, "HEAD", a.Main); err != nil {
+			return fail(err)
+		}
 	}
 	out := append(slices.Clone(patches),
 		reply(read+word+", the tester's own commit on this branch, red on the base: "+reason+why+unprovenSaid(*proof)+"\n"+act.Line()),
@@ -1071,7 +1274,7 @@ func judgeAnswer(runDir, repo string, a answer, s Settings) int {
 	if err := intent.Write(filepath.Join(runDir, "out", "intentions.yaml"), out); err != nil {
 		return fail(err)
 	}
-	data, err := yaml.Marshal(map[string]any{"push": commitFor(files, a.URL, missing, committerSettings(repo))})
+	data, err := yaml.Marshal(mr)
 	if err != nil {
 		return fail(err)
 	}
@@ -1081,6 +1284,9 @@ func judgeAnswer(runDir, repo string, a answer, s Settings) int {
 	done := "the test is rewritten"
 	if missing {
 		done = "the test missing is added"
+	}
+	if a.Main != "" {
+		done = a.Base + " merged into the Draft, both sides' tests kept"
 	}
 	proof.Summary = done + ", red on the base: " + proof.Summary + whysSaid(a) + left
 	return write(runDir, *proof)
@@ -1175,9 +1381,9 @@ func commitFor(files []string, url string, missing bool, cs commitmsg.Settings) 
 	return s + "\n\nFiles: " + strings.Join(files, ", ") + "\n\nRefs " + url
 }
 
-// laidWhole is file as diff leaves it, laid on HEAD on an index of its
-// own: the checkout is not touched.
-func laidWhole(repo, file, diff string) (string, error) {
+// laidWhole is file as diff leaves it, laid on the commit on, on an index
+// of its own: the checkout is not touched.
+func laidWhole(repo, on, file, diff string) (string, error) {
 	tmp, err := os.MkdirTemp("", "workline-laid-")
 	if err != nil {
 		return "", err
@@ -1194,7 +1400,7 @@ func laidWhole(repo, file, diff string) (string, error) {
 		}
 		return string(out), nil
 	}
-	if _, err := run("", "read-tree", "HEAD"); err != nil {
+	if _, err := run("", "read-tree", on); err != nil {
 		return "", err
 	}
 	if _, err := run(intent.NormalizeDiff(diff), "apply", "--cached", "--recount", "-"); err != nil {

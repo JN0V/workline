@@ -102,16 +102,18 @@ func Prove(repo, at string, patches []intent.Intention, also []string, n *Flaky,
 		at = "HEAD"
 	}
 	// The CI tests the merge with main: so does the proof (#1899).
-	merged, why, err := withMain(repo, at)
-	if err != nil {
-		p.Result, p.Why = devmark.Unproven, err.Error()
-		return p, nil
+	if s.asIs == "" {
+		merged, conflict, err := withMain(repo, at)
+		if err != nil {
+			p.Result, p.Why = devmark.Unproven, err.Error()
+			return p, nil
+		}
+		if conflict != "" {
+			p.Result, p.Why = devmark.Unproven, "its code "+conflict+": the proof does not run on a merge that conflicts; a merge round settles it"
+			return p, nil
+		}
+		at = merged
 	}
-	if why != "" {
-		p.Result, p.Why = devmark.Unproven, why
-		return p, nil
-	}
-	at = merged
 	var deadline time.Time
 	if s.ProofSeconds > 0 {
 		deadline = time.Now().Add(time.Duration(s.ProofSeconds) * time.Second)
@@ -159,7 +161,7 @@ func Prove(repo, at string, patches []intent.Intention, also []string, n *Flaky,
 		// on a commit, no patches, sorts them when asked: the merge
 		// round's, whose merge is the commit (#2555).
 		if p.Result == devmark.Red && len(p.Red) > 0 && p.Passed > 0 && (len(patches) > 0 || s.sortCommit) {
-			sortReds(&p, repo, at, ts, s.ProofSeconds, scope)
+			sortReds(&p, repo, at, s.asIs, ts, s.ProofSeconds, scope)
 		}
 		return p, nil
 	}
@@ -178,18 +180,20 @@ func Prove(repo, at string, patches []intent.Intention, also []string, n *Flaky,
 
 // sortReds sorts the reds of p, the proof of a change on at, against
 // the base (#2487), as the tester's green proof reads its base (#2449):
-// they run again on the base, main's tip (at itself, its patches aside, when main
-// is none), the same tests, in a window of its own of seconds, the
+// they run again on base, main's tip when "" (at itself, its patches aside, when
+// main is none), the same tests, in a window of its own of seconds, the
 // proof-seconds (#3183). A red there too is the base's, not counted; the
 // rest are the change's. All counted gone, the proof is green. The base
 // not run, the reds stay, unsorted: said, never called the change's.
-func sortReds(p *devmark.Proof, repo, at string, ts contract.TestSettings, seconds int, scope contract.TestScope) {
+func sortReds(p *devmark.Proof, repo, at, base string, ts contract.TestSettings, seconds int, scope contract.TestScope) {
 	reds := p.Red
 	if len(reds) > 0 {
-		base := at
-		if ref := gitrange.MainRef(repo, gitrange.Fetched, gitrange.Local); ref != "" {
-			if tip, err := gitcmd.Trimmed(repo, "rev-parse", "--verify", ref+"^{commit}"); err == nil {
-				base = tip
+		if base == "" {
+			base = at
+			if ref := gitrange.MainRef(repo, gitrange.Fetched, gitrange.Local); ref != "" {
+				if tip, err := gitcmd.Trimmed(repo, "rev-parse", "--verify", ref+"^{commit}"); err == nil {
+					base = tip
+				}
 			}
 		}
 		var deadline time.Time
@@ -232,9 +236,9 @@ func sortReds(p *devmark.Proof, repo, at string, ts contract.TestSettings, secon
 
 // withMain is the commit the proof runs on: at with main merged in, as the
 // CI tests it, a merge commit kept in repo's objects only. at itself when
-// main is none, or already in it. why says a merge that conflicts: not
-// proven, never green.
-func withMain(repo, at string) (commit, why string, err error) {
+// main is none, or already in it. conflict says a merge that conflicts:
+// never green on main's tip.
+func withMain(repo, at string) (commit, conflict string, err error) {
 	head, herr := gitcmd.Trimmed(repo, "rev-parse", "--verify", "-q", "--end-of-options", at+"^{commit}")
 	ref := gitrange.MainRef(repo, gitrange.Fetched, gitrange.Local)
 	if herr != nil || ref == "" {
@@ -253,9 +257,9 @@ func withMain(repo, at string) (commit, why string, err error) {
 		return "", "", fmt.Errorf("main merged into its code, in memory: %w", err)
 	}
 	if len(files) > 0 {
-		return "", fmt.Sprintf("its code conflicts with %s in %s: the proof does not run on a merge that conflicts; a merge round settles it", name, strings.Join(files, ", ")), nil
+		return "", fmt.Sprintf("conflicts with %s in %s", name, strings.Join(files, ", ")), nil
 	}
-	c, err := mergeCommit(repo, tree, head, tip, "workline: "+name+" merged in, for the proof")
+	c, err := worktree.MergeCommit(repo, tree, head, tip, "workline: "+name+" merged in, for the proof")
 	if err != nil {
 		return "", "", err
 	}

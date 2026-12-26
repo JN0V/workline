@@ -43,8 +43,9 @@ func (l *Local) Review(id int, head, body string, comments []LineComment) (Revie
 				if c.Key != "" {
 					key = "\n" + lineMarker(c.Key)
 				}
-				it.Comments = append(it.Comments, fmt.Sprintf("%s%s%s:%d`_\n\n<!-- workline:on-line key=%s path=%s line=%d -->%s",
-					strings.TrimSpace(c.Body), localWhere, c.Path, c.Line, c.Key, c.Path, c.Line, key))
+				// How a person replies is said beside: a comment naming its place.
+				it.Comments = append(it.Comments, fmt.Sprintf("%s%s%s:%d`_\n_A reply is a comment here holding `<!-- workline:reply-to=%d -->`_\n\n<!-- workline:on-line key=%s path=%s line=%d -->%s",
+					strings.TrimSpace(c.Body), localWhere, c.Path, c.Line, len(it.Comments)+1, c.Key, c.Path, c.Line, key))
 			}
 			r.Placed = append(r.Placed, p)
 		}

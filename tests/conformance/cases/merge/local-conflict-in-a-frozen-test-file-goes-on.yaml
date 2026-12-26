@@ -1,0 +1,51 @@
+case: merge/local-conflict-in-a-frozen-test-file-goes-on
+about: >
+  Two issues are worked on at the same time, the tests of each at the end
+  of the same spec file. #2 merged first; `!2`, the developer's fix for
+  #3, now conflicts with main in that file, frozen for the developer. The
+  file is the tester's: it is given main's side, its Draft with main
+  merged in and git's markers, and keeps both sides' tests, its merge of
+  main on its Draft. The developer's next round merges main in with the
+  file as the tester settled it, no frozen test written by it, and
+  proves the merge. Then two more issues merge, one after the other, each
+  its test at the end of the same file: the same again, each time. The
+  line reviews that head and `follow` merges it: every side's tests on
+  main, no person asked, #3 never blocked.
+given:
+  repo: local-shared-spec
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
+  config:
+    forge: local
+    merge: {autonomy: normal}
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    routing: {events: {issue: [tester, developer], merge-request: [committer, tester, reviewer]}}
+run:
+  sh: >
+    ai="cmd:sh $FIXTURES/agents/frozen-conflict.sh" &&
+    workline follow --base main --verdict .git/verdict.json &&
+    for t in sub zero twice; do
+    [ $t = sub ] || { printf '\ntest_add_%s() {\n\t[ "$(add 2 0)" = 2 ]\n}\n' $t >> tests/spec_lib.sh && git commit -qam "test: $t"; };
+    workline route reconcile --ai "$ai" && workline route reconcile --ai "$ai";
+    grep -l 'workline:blocked' .git/workline/issues/3.md || echo "$t not-blocked";
+    git merge-base --is-ancestor main workline/developer/3 && echo "$t in"; done &&
+    echo "objections $(grep -c '^workline:objection' .git/workline/merge-requests/1.md)" &&
+    workline route reconcile --ai "$ai" &&
+    workline follow --base main
+expect:
+  exit: 0
+  stdout: ["sub not-blocked\nsub in\nzero not-blocked\nzero in\ntwice not-blocked\ntwice in\nobjections 3\n"]
+  stderr:
+    - "merged-from-base merge request 2"
+    - "the tests green on the merge (4 tests passed)"
+    - "the tests green on the merge (6 tests passed)"
+    - "merged-at-once !2"
+    - "issue-closed"
+  stderr-lacks: ["conflict-not-settled", "tester-test-changed", "acceptance-test-edit"]
+  branches:
+    main:
+      tests/spec_lib.sh: "test_add() {\n\t[ \"$(add 2 3)\" = 5 ]\n}\n\ntest_sub() {\n\t# Given the library, When I take 3 from 5, Then I get 2.\n\t[ \"$(sub 5 3)\" = 2 ]\n}\n\ntest_add_zero() {\n\t[ \"$(add 2 0)\" = 2 ]\n}\n\ntest_add_twice() {\n\t[ \"$(add 2 0)\" = 2 ]\n}\n\ntest_mul_two_by_three() {\n\t# Given the library, When I multiply 2 by 3, Then I get 6.\n\t[ \"$(mul 2 3)\" = 6 ]\n}\n\ntest_mul_by_zero() {\n\t# Given the library, When I multiply 5 by 0, Then I get 0.\n\t[ \"$(mul 5 0)\" = 0 ]\n}\n"
+      lib/mul.sh: "mul()"
+  files:
+    .git/workline/issues/3.md: {contains: ["state: closed"], lacks: ["workline:blocked", "blocks this issue"]}
+    .git/workline/merge-requests/1.md: {contains: ["\"act\":\"rewritten\""], lacks: ["\"act\":\"kept\""]}
+    .git/workline/merge-requests/2.md: {contains: ["state: merged"]}
