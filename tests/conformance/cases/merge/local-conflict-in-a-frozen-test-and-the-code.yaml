@@ -1,0 +1,33 @@
+case: merge/local-conflict-in-a-frozen-test-and-the-code
+about: >
+  `!2` conflicts with main in the spec file frozen for the developer and
+  in its own code, lib/mul.sh. The tester settles the first on its Draft,
+  the developer's next round the second alone: its agent is given no
+  marker in a frozen test, edits lib/mul.sh, and the merge is pushed.
+given:
+  repo: local-shared-spec
+  setup:
+    - "printf 'div() { echo $(($1 / $2)); }\\n' > lib/mul.sh && git add lib && git commit -qm 'feat: div'"
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
+  config:
+    forge: local
+    merge: {autonomy: normal}
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    routing: {events: {issue: [tester, developer], merge-request: [committer, tester, reviewer]}}
+run:
+  sh: >
+    ai="cmd:sh $FIXTURES/agents/frozen-conflict.sh" &&
+    workline follow --base main --verdict .git/verdict.json &&
+    workline route reconcile --ai "$ai" &&
+    workline route reconcile --ai "$ai" &&
+    git merge-tree --write-tree main workline/developer/3 > /dev/null && echo no-conflict
+expect:
+  exit: 0
+  stdout: ["no-conflict\n"]
+  stderr: ["conflict-to-the-tester merge request 2", "answer-ran !1", "proof-green merge request 2: 4 tests passed"]
+  stderr-lacks: ["conflict-not-settled", "acceptance-test-edit"]
+  branches:
+    workline/tester/issue-3: {lib/mul.sh: "div()"}
+    workline/developer/3: {tests/spec_lib.sh: "test_sub()", lib/mul.sh: "mul() { echo $(($1 * $2)); }\ndiv()"}
+  files:
+    .git/workline/issues/3.md: {lacks: ["workline:blocked"]}

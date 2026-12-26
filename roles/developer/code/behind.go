@@ -60,13 +60,15 @@ func behindPre(runDir, repo string, s Settings, f forge.Forge, b forge.Backlog, 
 	if _, err := gitcmd.Trimmed(repo, "cat-file", "-e", base+"^{commit}"); err != nil {
 		_ = exec.Command("git", "-C", repo, "fetch", "-q", "origin", mr.Base).Run()
 	}
-	tree, files, err := worktree.MergeTree(repo, head, base)
+	r := round{MR: mr.ID, Branch: mr.Branch, Record: a, At: head, Merge: base, Behind: true}
+	tree, files, err := mergeIn(f, repo, mr, &r)
 	if err != nil {
 		return fail(fmt.Errorf("%s merged into its head, in memory: %w", mr.Base, err))
 	}
 	if len(files) > 0 {
 		return conflictPre(runDir, repo, s, f, b, mr, a, head, base) // in conflict since
 	}
+	base = r.Merge
 	// Proven red here already, with no agent then and none now: the whole
 	// test command is not run again on the same merge.
 	ai := os.Getenv("WORKLINE_AI")
@@ -86,8 +88,8 @@ func behindPre(runDir, repo string, s Settings, f forge.Forge, b forge.Backlog, 
 	if err != nil {
 		return fail(err)
 	}
-	r := round{MR: mr.ID, Branch: mr.Branch, Record: a, At: head, Merge: base, Behind: true, Brought: brought, Own: own,
-		Asked: []devmark.Asked{{Key: "behind|" + base, Where: mr.Base, Holds: behindHolds, Text: "its branch is behind " + mr.Base + ", which merges in clean"}}}
+	r.Record, r.Brought, r.Own = a, brought, own
+	r.Asked = []devmark.Asked{{Key: "behind|" + base, Where: mr.Base, Holds: behindHolds, Text: "its branch is behind " + mr.Base + ", which merges in clean"}}
 	if r.Base, err = worktree.MergeCommit(repo, tree, head, base, "workline: "+mr.Base+" merged in"); err != nil {
 		return fail(err)
 	}
@@ -185,7 +187,7 @@ func cleanPost(runDir, repo string, r round) int {
 		return fail(err)
 	}
 	p := *r.Proof
-	a := r.Record
+	a := r.took(r.Record)
 	n := a.Round + 1
 	// No review round, unnumbered (devmark.RoundName): N 0.
 	this := devmark.Round{Asked: texts(r.Asked), Result: p.Result, Merge: "clean", Own: p.Red, OnBase: p.OnBase, Unsorted: p.Unsorted}

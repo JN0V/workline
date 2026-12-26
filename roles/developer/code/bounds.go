@@ -767,13 +767,19 @@ func bounded(repo string, b Bounds, claim, proposed []intent.Intention) (kept []
 		kept = append(kept, intent.Intention{Kind: "comment", Value: map[string]any{"issue": b.Issue, "sticky": "note", "body": body}})
 	}
 	if len(objections) > 0 {
-		kept = append(kept, intent.Intention{Kind: "comment", Value: map[string]any{
-			"merge-request": b.Draft, "sticky": "objection",
-			"body": fmt.Sprintf("**The developer** objects to the tester's tests of #%d, on their lines: the tester keeps or rewrites each.\n\n%s\n%s\n%s",
-				b.Issue, forge.ReviewHere, forge.Unplaced(objections, "the engine that applied this run posts no comment on a line").Section(), forge.ReviewEnd),
-			"review": map[string]any{"head": b.Head, "body": "", "comments": objections}}})
+		kept = append(kept, objecting(b, objections))
 	}
 	return kept, refused, said
+}
+
+// objecting is the comment that puts objections on the lines of the
+// tester's Draft.
+func objecting(b Bounds, objections []forge.LineComment) intent.Intention {
+	return intent.Intention{Kind: "comment", Value: map[string]any{
+		"merge-request": b.Draft, "sticky": "objection",
+		"body": fmt.Sprintf("**The developer** objects to the tester's tests of #%d, on their lines: the tester keeps or rewrites each.\n\n%s\n%s\n%s",
+			b.Issue, forge.ReviewHere, forge.Unplaced(objections, "the engine that applied this run posts no comment on a line").Section(), forge.ReviewEnd),
+		"review": map[string]any{"head": b.Head, "body": "", "comments": objections}}}
 }
 
 // proposedNote reads a note's issue and body: a map {issue, body}, its

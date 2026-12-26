@@ -18,6 +18,9 @@ type Widen struct {
 	Objected bool `json:"objected,omitempty"`
 	Draft    int  `json:"draft,omitempty"` // the tester's Draft it objected on
 	Kept     int  `json:"kept,omitempty"`
+	// Merge: the base's commit in conflict with a frozen test at At: no
+	// round there until the tester's Draft holds a merge of the base.
+	Merge string `json:"merge,omitempty"`
 	// Review: the round held a fix of the review's findings off a green
 	// head (#987): they are asked again when the round resumes. Sent
 	// back, the findings its last round asked are asked again in any

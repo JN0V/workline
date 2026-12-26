@@ -111,7 +111,11 @@ func Settled(repo, start string, patches []intent.Intention) (string, error) {
 			if err != nil {
 				return "", err
 			}
-			if _, err := run("", "update-index", "--add", "--cacheinfo", "100644,"+blob+","+file); err != nil {
+			mode := "100644" // its mode kept: an executable test stays one
+			if was, _ := run("", "ls-files", "-s", "--", file); strings.HasPrefix(was, "100755 ") {
+				mode = "100755"
+			}
+			if _, err := run("", "update-index", "--add", "--cacheinfo", mode+","+blob+","+file); err != nil {
 				return "", err
 			}
 			continue
