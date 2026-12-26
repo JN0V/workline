@@ -1382,7 +1382,39 @@ func runCLI(engineBin string, c *caseFile, repo string, env []string) []string {
 	}
 	p = append(p, summaryLacks(c.Expect.SummaryLacks, filepath.Join(repo, "workline-summary.md"))...)
 	p = append(p, summaryOnce(c.Expect.SummaryOnce, filepath.Join(repo, "workline-summary.md"))...)
+	p = append(p, compareBranches(c.Expect, repo)...)
 	return append(p, compareFiles(c.Expect.Files, repo)...)
+}
+
+// compareBranches reads what the run left on the branches, the remote's
+// and the clone's, and the message of the remote's tips.
+func compareBranches(e expectSpec, repo string) []string {
+	var p []string
+	for branch, files := range e.Pushed {
+		_ = caseGit(repo, "fetch", "-q", "origin").Run() // a fetch that fails leaves no file, said below
+		for path, text := range files {
+			out, err := caseGit(repo, "show", "origin/"+branch+":"+path).Output()
+			if err != nil || !strings.Contains(string(out), text) {
+				p = append(p, fmt.Sprintf("origin's %s does not hold %q in %s", branch, text, path))
+			}
+		}
+	}
+	for branch, files := range e.Branches {
+		for path, text := range files {
+			out, err := caseGit(repo, "show", "refs/heads/"+branch+":"+path).Output()
+			if err != nil || !strings.Contains(string(out), text) {
+				p = append(p, fmt.Sprintf("the local branch %s does not hold %q in %s", branch, text, path))
+			}
+		}
+	}
+	for branch, text := range e.PushedMsg {
+		_ = caseGit(repo, "fetch", "-q", "origin").Run() // a fetch that fails leaves no message, said below
+		out, err := caseGit(repo, "log", "-1", "--format=%B", "origin/"+branch).Output()
+		if err != nil || !strings.Contains(string(out), text) {
+			p = append(p, fmt.Sprintf("the tip of origin's %s does not say %q in its message: %s", branch, text, out))
+		}
+	}
+	return p
 }
 
 func compare(c *caseFile, r *result, repo string) []string {
@@ -1485,15 +1517,7 @@ func compare(c *caseFile, r *result, repo string) []string {
 	if e.Refused != nil && fmt.Sprint(e.Refused) != fmt.Sprint(r.Refused) {
 		p = append(p, fmt.Sprintf("refused = %v, want %v", r.Refused, e.Refused))
 	}
-	for branch, files := range e.Pushed {
-		_ = caseGit(repo, "fetch", "-q", "origin").Run() // a fetch that fails leaves no file, said below
-		for path, text := range files {
-			out, err := caseGit(repo, "show", "origin/"+branch+":"+path).Output()
-			if err != nil || !strings.Contains(string(out), text) {
-				p = append(p, fmt.Sprintf("origin's %s does not hold %q in %s", branch, text, path))
-			}
-		}
-	}
+	p = append(p, compareBranches(e, repo)...)
 	for branch, files := range e.PushedModes {
 		_ = caseGit(repo, "fetch", "-q", "origin").Run() // a fetch that fails leaves no file, said below
 		for path, mode := range files {
@@ -1526,21 +1550,6 @@ func compare(c *caseFile, r *result, repo string) []string {
 			if strings.Contains(string(out), t) {
 				p = append(p, fmt.Sprintf("a commit of origin's %s past main says %q:\n%s", branch, t, out))
 			}
-		}
-	}
-	for branch, files := range e.Branches {
-		for path, text := range files {
-			out, err := caseGit(repo, "show", "refs/heads/"+branch+":"+path).Output()
-			if err != nil || !strings.Contains(string(out), text) {
-				p = append(p, fmt.Sprintf("the local branch %s does not hold %q in %s", branch, text, path))
-			}
-		}
-	}
-	for branch, text := range e.PushedMsg {
-		_ = caseGit(repo, "fetch", "-q", "origin").Run() // a fetch that fails leaves no message, said below
-		out, err := caseGit(repo, "log", "-1", "--format=%B", "origin/"+branch).Output()
-		if err != nil || !strings.Contains(string(out), text) {
-			p = append(p, fmt.Sprintf("the tip of origin's %s does not say %q in its message: %s", branch, text, out))
 		}
 	}
 	for branch, texts := range e.PushedLog {
