@@ -56,6 +56,14 @@ func TestLocalThreads(t *testing.T) {
 	if got := threads[0].Comments; len(got) != 2 || got[1].Body != "Added." {
 		t.Fatalf("replies = %+v", got)
 	}
+	// A person's reply, by the mark that names its thread alone.
+	if err := l.Answer(Target{Kind: "merge-request", ID: id}, "It changes. <!-- workline:reply-to=2 -->"); err != nil {
+		t.Fatal(err)
+	}
+	threads, _ = l.Threads(id)
+	if got := threads[0].Comments; len(got) != 3 || got[2].Body != "It changes." || got[2].Own {
+		t.Fatalf("a person's reply = %+v", got)
+	}
 	if err := l.Resolve(id, []string{th.ID}); err != nil {
 		t.Fatal(err)
 	}
