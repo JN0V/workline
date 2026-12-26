@@ -1,6 +1,7 @@
 package runner
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"os"
@@ -136,15 +137,15 @@ func attempt(r *role.Role, o Options, ag agent.Agent, hasTask bool, tier, runDir
 		// on, stand.
 		var dropped []string
 		intents = slices.DeleteFunc(intents, func(in intent.Intention) bool {
-			if asked.Allows(in.Kind) {
-				return false
+			if asked.Allows(in.Kind) || (taskKind(runDir) == "" && !r.Allows(in.Kind)) {
+				return false // a kind the role has not at all is refused below, as before
 			}
 			dropped = append(dropped, in.Kind)
 			return true
 		})
 		if len(dropped) > 0 {
 			a.findings = append(a.findings, verdict.Finding{Rule: "intention-refused", Level: "warn",
-				Message: fmt.Sprintf("%s dropped: a %s task answers with %s only", strings.Join(slices.Compact(slices.Sorted(slices.Values(dropped))), ", "), taskKind(runDir), strings.Join(asked.Intentions, ", "))})
+				Message: fmt.Sprintf("%s dropped: a %s task answers with %s only", strings.Join(slices.Compact(slices.Sorted(slices.Values(dropped))), ", "), cmp.Or(taskKind(runDir), r.Name+"'s"), strings.Join(asked.Intentions, ", "))})
 		}
 	}
 	fallback, err := intent.Read(filepath.Join(runDir, "in", "fallback.yaml"))

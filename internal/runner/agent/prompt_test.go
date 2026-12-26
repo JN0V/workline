@@ -55,6 +55,32 @@ func TestPromptOfAKindOfTask(t *testing.T) {
 	}
 }
 
+// The tester's agent is offered its tests, their scenarios and a note: a
+// label and a comment are the engine's to write, and one offered was sent,
+// a whole good answer refused for it.
+func TestPromptOffersTheTesterNoEnginesItem(t *testing.T) {
+	r, err := role.Load(filepath.Join("..", "..", "..", "roles"), "tester")
+	if err != nil {
+		t.Fatal(err)
+	}
+	run := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(run, "in"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(run, "in", "task.md"), []byte("The issue."), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	system, _, err := Prompt(Request{RunDir: run, Repo: t.TempDir(), Role: r.Asked()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for kind, offered := range map[string]bool{"patch": true, "covers": true, "note": true, "comment": false, "label": false, "verification": false} {
+		if strings.Contains(system, "\n- "+kind+":") != offered {
+			t.Errorf("%s offered: %v, want %v", kind, !offered, offered)
+		}
+	}
+}
+
 // A kind of task's own rules end its message in place of the role's
 // policy.md (#3027), a refused answer's re-ask included; a kind naming
 // none ends on the role's; one naming a facet that is not there stops.

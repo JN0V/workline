@@ -120,9 +120,11 @@ type Role struct {
 	// PolicyFacet is the facet read as the rules, last in the message: ""
 	// for policy.md; a kind of task's own (ForTask).
 	PolicyFacet string `yaml:"-"`
-	// TaskIntentions are the intentions the agent answers a kind of task
-	// with, a few of the role's; none, the role's (ForTask, Asked).
-	TaskIntentions []string `yaml:"-"`
+	// TaskIntentions are the intentions the agent answers with, a few of
+	// the role's, the others being the engine's to write: the role's own
+	// `agent-intentions`, or a kind of task's; none, the role's (ForTask,
+	// Asked).
+	TaskIntentions []string `yaml:"agent-intentions"`
 }
 
 // Model is what kind of thinking a role needs (docs/spec/model-grid.md).
@@ -216,6 +218,11 @@ func Load(rolesDir, name string) (*Role, error) {
 	default:
 		return nil, fmt.Errorf("role %q: patch-shape %q is none of %s, %s", name, r.PatchShape, PatchDiff, PatchWhole)
 	}
+	for _, k := range r.TaskIntentions {
+		if !slices.Contains(r.Intentions, k) {
+			return nil, fmt.Errorf("role %q: agent-intentions names %q, not one of its intentions", name, k)
+		}
+	}
 	for _, k := range r.Acts {
 		if !slices.Contains(r.Intentions, k) {
 			return nil, fmt.Errorf("role %q: acts names %q, not one of its intentions", name, k)
@@ -290,7 +297,9 @@ func (r *Role) ForTask(kind string) *Role {
 	out := *r
 	out.Model = r.Model.For(kind)
 	out.InstructionFacet, out.PolicyFacet = t.Instruction, t.Policy
-	out.TaskIntentions = slices.Clone(t.Intentions)
+	if len(t.Intentions) > 0 {
+		out.TaskIntentions = slices.Clone(t.Intentions)
+	}
 	return &out
 }
 

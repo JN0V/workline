@@ -1,0 +1,37 @@
+case: tester/write-reask-stray-items-left-out
+about: >
+  Each answer of a run asked again ends with an item that is the engine's
+  to write: the first a label, beside a test the lint refuses, its delta a
+  comment. Both are left out, neither kept in the answer refused, laid
+  over nor applied: the Draft opens as if they had not been there.
+given:
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
+  repo: tested
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main"
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    gates: {lint: {checks: [{id: shlint, run: "sh \"$FIXTURES/bin/shlint\" {out}/lint.sarif", output: sarif, max: {error: 0}}]}}
+    routing: {events: {issue: [tester], merge-request: ["gate:lint"]}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        labels: ["workline:needs-tests"]
+        body: "## Need\n\nWhen I total an order, I want to multiply a price by a count, so I need not add it up by hand.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n- **By zero:** Given the library, When I multiply 5 by 0, Then I get 0.\n\n---\n\n## Verification\n\nA test a scenario, in tests/.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n"
+run: {route: issue, target: {issue: 3}, open-merge-request: true, ai: "cmd:sh $FIXTURES/agents/tester-mul-stray-items-delta.sh"}
+expect:
+  status: pass
+  findings: [{rule: intention-refused, level: warn, message: "comment dropped"}]
+  run-files:
+    out/feedback.md: {contains: ["tests-lint", "label dropped"]}
+    out/refused-1.yaml: {not-contains: "tests-written"}
+  pushed:
+    workline/tester/issue-3:
+      tests/test_mul_by_zero.sh: "rm -f mul.out || exit 1"
+      tests/test_mul_two_by_three.sh: "mul 2 3"
+  forge:
+    issues:
+      - {id: 3, labels: ["workline:ready"], comment-lacks: ["The lint finding is fixed."]}
+    merge-requests:
+      - {id: 1, branch: workline/tester/issue-3, draft: true, body-contains: ["| Two by three | `tests.test_mul_two_by_three` |", "| By zero | `tests.test_mul_by_zero` |"]}
