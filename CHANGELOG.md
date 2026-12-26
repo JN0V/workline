@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.0.0-rc.11](https://github.com/JN0V/workline/compare/v1.0.0-rc.10...v1.0.0-rc.11) (2026-12-26)
+
+
+### Bug Fixes
+
+* have the tester settle a conflict in a frozen test ([#3311](https://github.com/JN0V/workline/issues/3311)) ([e3241e8](https://github.com/JN0V/workline/commit/e3241e867ef2a7b9b64e97a5ea18fb3b8854a837))
+* **tester:** drop an item the engine writes from the agent's answer ([#3315](https://github.com/JN0V/workline/issues/3315)) ([c911032](https://github.com/JN0V/workline/commit/c911032dbc903c38849f931e7c0a5ab9662783d9))
+* **tester:** keep a frozen guard a guard in an answer ([#3313](https://github.com/JN0V/workline/issues/3313)) ([e5f7ad8](https://github.com/JN0V/workline/commit/e5f7ad8675e70a6c449884a2cb0f25790b31a957))
+
+
+### Documentation
+
+* **adr:** record the watched candidate 1.0.0-rc.11 ([66503aa](https://github.com/JN0V/workline/commit/66503aa37f603750f476d400732e546b6846997c))
+
 ## [1.0.0-rc.10](https://github.com/JN0V/workline/compare/v1.0.0-rc.9...v1.0.0-rc.10) (2026-12-25)
 
 
