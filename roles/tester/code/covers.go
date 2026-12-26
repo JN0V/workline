@@ -390,12 +390,13 @@ func (c declared) kept() bool { return strings.HasPrefix(strings.ToLower(c.Reaso
 // on them: the tests of each scenario whose every test, run as frozen,
 // passes on the base (accepted so, they are guards: a scenario green there
 // and not kept as today is never in Covers). Not one that another scenario
-// needs red, nor one an entry of the answer gives another scenario; none
-// once another changed a frozen file.
+// needs red, nor one an entry of the answer gives another scenario, nor one
+// red before the base was merged in; none once another changed a frozen
+// file.
 func (r draftRecord) guardsFrozen(repo string, entries []declared, s Settings) []string {
 	head, err := gitcmd.Output(repo, "rev-parse", "--verify", "HEAD")
-	if err != nil || len(r.Covers) == 0 || os.Getenv("WORKLINE_JUDGED") == "answered" || guard(repo, r, 0).Status != verdict.Pass {
-		return nil // answered: the proof is made, its guards read
+	if err != nil || len(r.Covers) == 0 || guard(repo, r, 0).Status != verdict.Pass {
+		return nil
 	}
 	frozen, f := run(repo, r.Base, r.files(), strings.TrimSpace(head), s, "on the base with the tests as frozen")
 	if f != nil {
@@ -407,7 +408,7 @@ func (r draftRecord) guardsFrozen(repo string, entries []declared, s Settings) [
 	for _, tests := range r.Covers {
 		red := slices.ContainsFunc(tests, func(id string) bool { res, ok := frozen.results[id]; return !ok || res != passed })
 		for _, id := range tests {
-			ids, not[id] = append(ids, id), not[id] || red
+			ids, not[id] = append(ids, id), not[id] || red || slices.Contains(r.Reds, id)
 		}
 	}
 	for _, e := range entries {

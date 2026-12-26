@@ -84,7 +84,8 @@ them; a builder who disagrees objects, never edits.
     must be red on the base, and keep its scenarios' declared tests,
     or name the new ones in a `covers` entry. A guard frozen green on
     the base stays one with nothing declared; the reply names it, and
-    says so when the rewrite turns it red there. The record
+    says so when the rewrite turns it red there. A test frozen red is
+    never one, even once the base merged in makes it pass. The record
     and the reply follow only once the commit is pushed.
   - *A fixture rewritten* (a frozen file that is no test, as under
     `testdata/`): proven red through the frozen tests that read it —
