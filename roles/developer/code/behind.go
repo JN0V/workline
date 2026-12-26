@@ -3,19 +3,21 @@ package developer
 // Its branch behind the base, merging clean, its merge held for it
 // (docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md,
 // decision 12): `follow` says it on the request, its record in it, and
-// merges nothing. The developer's next round brings the branch up to
-// date: its own code merges the base in, a merge commit, the branch's
-// head first, and proves it on the tests, red on the base too aside
-// (#2555). Green, pushed with no agent. Red, its agent fixes the
-// merge, in the files the base brought and the branch's own; the engine
-// proves it again and pushes it, a red still there said, the next
-// round's (mergeReds). Not settled, its issue blocked for a person, as a
-// merge round in conflict (conflict.go).
+// merges nothing. Or a project check red, whatever else asked: the
+// round finds it behind itself (checksBehind, #3255). The developer's
+// next round brings the branch up to date: its own code merges the base
+// in, a merge commit, the branch's head first, and proves it on the
+// tests, red on the base too aside (#2555). Green, pushed with no
+// agent. Red, its agent fixes the merge, in the files the base brought
+// and the branch's own; the engine proves it again and pushes it, a red
+// still there said, the next round's (mergeReds). Not settled, its
+// issue blocked for a person, as a merge round in conflict (conflict.go).
 
 import (
 	"fmt"
 	"os"
 	"os/exec"
+	"slices"
 	"strings"
 
 	"github.com/JN0V/workline/internal/base/gitcmd"
@@ -47,14 +49,53 @@ func behindDue(kept forge.Kept, a devmark.Act, repo, head string) (base string, 
 	return b, true
 }
 
+// checksBehind says a round is due to bring its branch up to date before
+// it asks a red project check: the base may have fixed it since the
+// branch was cut, and no rule of the forge holds the branch behind for
+// `follow` to say it. Due when head lacks the base's tip as this clone
+// holds it (branchHead), whatever else the round asks, once a check: the
+// base merged in for it already (triedKey), it is asked as today; never
+// at a head where a merge round failed (Conflict), as behindDue.
+func checksBehind(f forge.Forge, r round, repo, head string, mr forge.MergeRequest) (base string, due bool) {
+	a := r.Record
+	if head == "" || a.Conflict == head || !slices.ContainsFunc(r.Asked, func(x devmark.Asked) bool {
+		return x.Holds == checkHolds && !slices.Contains(a.Seen, triedKey(x))
+	}) {
+		return "", false
+	}
+	tip := branchHead(f, repo, mr.Base)
+	if tip == "" || exec.Command("git", "-C", repo, "merge-base", "--is-ancestor", tip, head).Run() == nil {
+		return "", false
+	}
+	return tip, true
+}
+
+// triedKey is a red check's key among those its record saw (Act.Seen)
+// once the base was merged in for it.
+func triedKey(check devmark.Asked) string { return "behind|" + check.Key }
+
+// triedKeys are the keys of the red checks round r merged the base in
+// for, those a keeps already left out.
+func triedKeys(a devmark.Act, r round) []string {
+	var out []string
+	for _, x := range r.Asked {
+		if x.Holds == checkHolds && !slices.Contains(a.Seen, x.Key) {
+			out = append(out, x.Key)
+		}
+	}
+	return out
+}
+
 // behindHolds is who asks a round to bring its branch up to date: the
 // base, by its new commits.
 const behindHolds = "the base"
 
 // behindPre merges base into its branch's head, in this clone, and proves
 // it: green, post pushes it, no agent asked; red, its agent fixes the
-// merge; not run whole, nothing pushed, tried again at the next round.
-func behindPre(runDir, repo string, s Settings, f forge.Forge, b forge.Backlog, mr forge.MergeRequest, a devmark.Act, head, base string) int {
+// merge; not run whole, nothing pushed, tried again at the next round;
+// or, unproven given (red, the round of red checks, checksBehind), why it
+// was not proven set in it, nothing written: that round asks them as any.
+func behindPre(runDir, repo string, s Settings, f forge.Forge, b forge.Backlog, mr forge.MergeRequest, a devmark.Act, head, base string, red round, unproven *string) int {
 	where := fmt.Sprintf("merge request %d", mr.ID)
 	if _, err := gitcmd.Trimmed(repo, "cat-file", "-e", base+"^{commit}"); err != nil {
 		_ = exec.Command("git", "-C", repo, "fetch", "-q", "origin", mr.Base).Run()
@@ -85,8 +126,13 @@ func behindPre(runDir, repo string, s Settings, f forge.Forge, b forge.Backlog, 
 	if err != nil {
 		return fail(err)
 	}
-	r := round{MR: mr.ID, Branch: mr.Branch, Record: a, At: head, Merge: base, Behind: true, Brought: brought, Own: own,
+	r := round{MR: mr.ID, Branch: mr.Branch, Record: a, At: head, Merge: base, Behind: true, Brought: brought, Own: own, Back: red.Back,
 		Asked: []devmark.Asked{{Key: "behind|" + base, Where: mr.Base, Holds: behindHolds, Text: "its branch is behind " + mr.Base + ", which merges in clean"}}}
+	for _, x := range red.Asked { // the red checks the base is merged in for, kept once it is pushed
+		if x.Holds == checkHolds {
+			r.Asked = append(r.Asked, devmark.Asked{Key: triedKey(x), Where: x.Where, Holds: x.Holds, Text: x.Text})
+		}
+	}
 	if r.Base, err = mergeCommit(repo, tree, head, base, "workline: "+mr.Base+" merged in"); err != nil {
 		return fail(err)
 	}
@@ -104,6 +150,10 @@ func behindPre(runDir, repo string, s Settings, f forge.Forge, b forge.Backlog, 
 		return 0 // post pushes it, no agent asked
 	case devmark.Red:
 	default:
+		if unproven != nil {
+			*unproven = p.Said()
+			return 0
+		}
 		return final(runDir, verdict.Verdict{Status: verdict.Pass, Summary: "behind " + mr.Base + ": its merge not proven, nothing pushed",
 			Findings: []verdict.Finding{{Rule: "merge-unproven", Level: "warn", Where: where,
 				Message: fmt.Sprintf("behind %s, it merges clean, but the tests could not be run whole on the merge (%s): nothing pushed, no round counted; tried again at the next round", mr.Base, p.Said())}}})
@@ -189,6 +239,10 @@ func cleanPost(runDir, repo string, r round) int {
 	// No review round, unnumbered (devmark.RoundName): N 0.
 	this := devmark.Round{Asked: texts(r.Asked), Result: p.Result, Merge: "clean", Own: p.Red, OnBase: p.OnBase, Unsorted: p.Unsorted}
 	a.Proof, a.Round, a.Rounds = &p, n, append(a.Rounds, this)
+	a.Seen = append(a.Seen, triedKeys(a, r)...)
+	if r.Back {
+		a.Widen.Back = true
+	}
 	body := fmt.Sprintf("**The developer**: %s merged in, no conflict, the tests %s on the merge (%s). A merge commit, two parents, nothing rewritten, no agent asked, no review round counted: the checks and the reviewer read it next.\n",
 		base, p.Result, p.Said())
 	if reds := roundReds(this); reds != "" {
@@ -197,6 +251,9 @@ func cleanPost(runDir, repo string, r round) int {
 	out := []intent.Intention{
 		{Kind: "comment", Value: map[string]any{"sticky": "round", "body": body}},
 		{Kind: "comment", Value: map[string]any{"sticky": devmark.RecordKey, "body": recordBody(a)}},
+	}
+	if r.Back {
+		out = append(out, takenAgain(repo, a.Issue))
 	}
 	if code := writeIntents(runDir, "", out); code != 0 {
 		return code

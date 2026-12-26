@@ -19,7 +19,9 @@ flowchart LR
   clean["<b>Developer</b><br/>merges main in,<br/>proves it, pushes"]
   round(["Developer's agent<br/>a conflict, or a red"])
   person["<b>A person</b><br/>one round failed"]
+  check["<b>A project check red</b><br/>main ahead"]
   refused --> said --> clean
+  check --> clean
   clean --> round --> clean
   round --> person
 ```
@@ -44,6 +46,16 @@ merges nothing in, it only says the branch is behind
   that merge known by its two parents, the second in `main`, and the
   developer's trailer, clean, its red fixed or its conflict settled.
   In conflict, it is said for the merge round, as below.
+- **A project check red, its head behind `main`**: `main` may have
+  fixed it since the branch was cut, and no forge's rule holds the
+  branch behind. Before the developer's round asks that check, it
+  brings the branch up to date, as below, whatever else it asks; the
+  checks run again on the merge. The reviewer's findings on the head
+  before it stand: the next round asks them. Once for each check:
+  `main` merged in for it already, or a merge round failed at this
+  head, the check is asked as before, a send-back included.
+  - **Its merge's tests not run whole** (a timeout): nothing is pushed;
+    the round says so and asks what it would have.
 - **Up to date again**: once its head holds `main`, by whoever merged
   it, a comment that said it behind says it up to date; a conflict's
   comment is left as it is.

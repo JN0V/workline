@@ -314,6 +314,26 @@ hold:
   `developer/red-check-is-a-round`, `red-check-read-once`,
   `red-check-waits-for-the-others`, `red-check-of-workline-asks-nothing`,
   `routing/reconcile-lists-a-red-check-round`.
+- **A red check `main` fixed brings the branch up to date** ([#3255](https://github.com/JN0V/workline/issues/3255)):
+  a project check red, the branch behind `main`: the round merges `main`
+  in first, whatever else it asks, once a check; its merge not proven,
+  asked as before ([behind main](conflict.md#when)). Cases
+  `developer/red-check-behind-main-merged-in-first`,
+  `red-check-beside-a-warning-merged-in-first`,
+  `red-check-merged-in-then-its-warning-asked`,
+  `red-check-merged-in-then-its-block-asked`,
+  `merge/fix-merged-up-to-date-keeps-its-warning`,
+  `red-check-after-main-merged-in-asked`,
+  `red-check-after-main-merged-in-and-a-fix-asked`,
+  `red-check-behind-main-merge-unproven-asked`,
+  `red-check-on-a-branch-born-behind-main-merged-in`,
+  `red-check-after-an-older-main-merged-in`,
+  `red-check-sent-back-main-merged-in`,
+  `red-check-sent-back-red-merge-fixed`,
+  `red-check-sent-back-after-main-merged-in-asked`,
+  `red-check-red-merge-of-no-agent-fixed-by-one`,
+  `red-check-red-merge-of-no-agent-waits`,
+  `red-check-after-a-failed-merge-round-asked`.
 - **A fix outside the Scope asked the product owner** ([#921](https://github.com/JN0V/workline/issues/921)),
   until [#1228](https://github.com/JN0V/workline/issues/1228) made the Scope a hint: a round's fix beyond it is
   pushed and listed ([the review loop](review-held.md#a-fix-beyond-the-scope)).

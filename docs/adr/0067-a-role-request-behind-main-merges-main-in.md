@@ -276,6 +276,60 @@ merge/queue-head-failed-behind-round-next-updated,
 merge/local-behind-same-file-merged-by-the-developer,
 merge/local-behind-merged-red-fixed-by-the-agent.
 
+## Amendment (2026-12-23, [#3255]): a red project check behind main merges main in first
+
+- **Why**: a developer's request, its verdict passed, a project check
+  red, behind `main` and merging clean, on a base with no "up to date"
+  rule, was neither red for the line nor held by the forge: nothing
+  said it behind. Its round asked its agent the red check, which `main`
+  had fixed since the branch was cut; the agent had nothing to change,
+  and its issue went to a person, to bring the branch up to date.
+- **The rule**: before a round asks a red project check, it brings the
+  branch up to date if its head is behind `main`, as above, whatever
+  else it asks. The checks run again on the merge. The line judges a
+  clean merge of `main` as the head before it: the reviewer reads
+  nothing new, and its findings at that head stand. The next round asks
+  them, and the merge policy holds on them, as before the merge. Once
+  for each check: `main` merged in for that check already, or a merge round
+  failed at this head, the check is asked as before.
+- **What it reads**: its head and `main` as its clone holds them, and
+  its record: among the keys of what its rounds asked (`seen`), each
+  check `main` was merged in for (`behind|checks|<name>`), once that
+  merge is pushed; the head where a merge round failed (`conflict`),
+  as for decision 12's round. No record of `follow`'s, no new marker
+  nor setting.
+- **What it does not read**: the branch's history. A merge of `main`
+  made for anything else tried nothing for this check: the one the
+  branch was born with ([#1941]), a conflict's, a person's.
+- **A send-back** does not reset it: a person who wants `main` again
+  brings the branch up to date. A check never tried is merged for on a
+  send-back too; the round ends as any sent back, the issue in Doing.
+- **The rest is the round behind `main`'s**: in conflict, the merge
+  round; red with no agent, nothing pushed and not proven again at the
+  same head and `main`; its tests not run whole, nothing pushed, and
+  the round asks what it would have.
+- **Not chosen**: `follow` saying it behind on a red check. It reaches
+  a red check only where the policy would merge it, and races the round
+  the check's end wakes.
+
+Conformance: developer/red-check-behind-main-merged-in-first,
+developer/red-check-beside-a-warning-merged-in-first,
+developer/red-check-merged-in-then-its-warning-asked,
+developer/red-check-merged-in-then-its-block-asked,
+merge/fix-merged-up-to-date-keeps-its-warning,
+developer/red-check-after-main-merged-in-asked,
+developer/red-check-after-main-merged-in-and-a-fix-asked,
+developer/red-check-behind-main-merge-unproven-asked,
+developer/red-check-on-a-branch-born-behind-main-merged-in,
+developer/red-check-after-an-older-main-merged-in,
+developer/red-check-sent-back-main-merged-in,
+developer/red-check-sent-back-red-merge-fixed,
+developer/red-check-sent-back-after-main-merged-in-asked,
+developer/red-check-red-merge-of-no-agent-fixed-by-one,
+developer/red-check-red-merge-of-no-agent-waits,
+developer/red-check-after-a-failed-merge-round-asked,
+developer/red-check-is-a-round (a head that holds `main`: unchanged).
+
 ## Amendment (2026-12-18, [#2556]): a red merge is pushed, the next round fixes it
 
 The maintainer's decision of 2026-12-03, on [#2556].
@@ -331,5 +385,7 @@ merge/local-behind-red-edit-elsewhere-refused.
 [#1370]: https://github.com/JN0V/workline/issues/1370
 [#1513]: https://github.com/JN0V/workline/issues/1513
 [#1676]: https://github.com/JN0V/workline/issues/1676
+[#1941]: https://github.com/JN0V/workline/issues/1941
 [#2556]: https://github.com/JN0V/workline/issues/2556
 [#2697]: https://github.com/JN0V/workline/issues/2697
+[#3255]: https://github.com/JN0V/workline/issues/3255
