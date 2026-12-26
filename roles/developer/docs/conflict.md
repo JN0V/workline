@@ -127,6 +127,11 @@ merges nothing in, it only says the branch is behind
 - **The next round** merges in the `main` that Draft holds, each frozen
   file taken from that Draft: clean, with no agent; else its agent
   settles the code alone. The same again at each conflict after.
+- **`main` moved again before that round**, its tip in conflict too: the
+  merge that Draft holds is pushed all the same. Clean, it is proven as
+  it is, its comment saying which `main` the tests ran with; settled by
+  its agent, it is said not proven. The round after meets the new
+  conflict.
 - **That round failing** blocks the issue; it does not ask the tester
   again at that head.
 - **No open Draft**, a forge with no threads, or a frozen file `main`

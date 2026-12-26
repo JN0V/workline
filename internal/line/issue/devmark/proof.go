@@ -12,7 +12,8 @@ type Proof struct {
 	Passed  int      `json:"passed"`
 	Red     []string `json:"red,omitempty"`
 	// Why: unproven, why it did not run whole; red with no test red, why
-	// the command failed.
+	// the command failed; green, what it did not run on: main's tip, in
+	// conflict with the merge proven.
 	Why string `json:"why,omitempty"`
 	// Tree: where it ran, "fresh" — a checkout of At apart, never its
 	// agent's worktree; At: that commit.
@@ -75,6 +76,9 @@ func ProofLines(p Proof, caps []Cap) string {
 		}
 		fmt.Fprintf(&b, "- `%s`: %d test%s passed, %s%s.\n", p.Command, p.Passed, Plural(p.Passed), none, p.NOfN())
 		b.WriteString(NotCounted(p, "  "))
+		if p.Why != "" {
+			fmt.Fprintf(&b, "  - %s\n", p.Why)
+		}
 	case Red:
 		fmt.Fprintf(&b, "- `%s`: %d passed, %d red.\n", p.Command, p.Passed, len(p.Red))
 		if p.Unsorted != "" {
@@ -143,6 +147,8 @@ func Plural(n int) string {
 // Said is the proof in a few words: its tests passed, or what failed.
 func (p Proof) Said() string {
 	switch {
+	case p.Result == Green && p.Why != "":
+		return fmt.Sprintf("%d test%s passed, %s", p.Passed, Plural(p.Passed), p.Why)
 	case p.Result == Green:
 		return fmt.Sprintf("%d test%s passed", p.Passed, Plural(p.Passed))
 	case len(p.Red) > 0:

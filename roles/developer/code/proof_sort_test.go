@@ -20,3 +20,21 @@ func TestNoPatchesNotSorted(t *testing.T) {
 		t.Fatalf("got %+v, want red, unsorted by the base", p)
 	}
 }
+
+// A merge proven as it is, main's tip in conflict with it, is sorted
+// against the main it holds, never against that tip.
+func TestAsIsSortedOnTheMainItHolds(t *testing.T) {
+	run := contract.TestOutcome{Passed: []string{"T.ok"}, Red: []string{"T.base"}, Exit: "exit status 1"}
+	testerGives(t, run, run, nil)
+	repo := gitRepo(t, map[string]string{"src/lib.go": "package lib\n"})
+	held := gitIn(t, repo, "rev-parse", "HEAD")
+	gitIn(t, repo, "checkout", "-q", "-b", "branch")
+	gitIn(t, repo, "commit", "-q", "--allow-empty", "-m", "the merge")
+	merge := gitIn(t, repo, "rev-parse", "HEAD")
+	gitIn(t, repo, "checkout", "-q", "main")
+	gitIn(t, repo, "commit", "-q", "--allow-empty", "-m", "main moves")
+	p, _ := Prove(repo, merge, nil, nil, nil, Settings{sortCommit: true, asIs: held})
+	if p.At != merge || p.Base != held || p.Result != devmark.Green {
+		t.Fatalf("got %+v, want it run on %s, sorted on %s", p, merge, held)
+	}
+}

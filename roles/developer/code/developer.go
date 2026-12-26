@@ -79,6 +79,9 @@ type Settings struct {
 	// sortCommit: a proof with no patches, on a commit, sorts its reds
 	// against the base too: the merge round's (#2555).
 	sortCommit bool
+	// asIs: main's commit a merge proven as it is holds, its reds sorted
+	// against that one: main's tip conflicts with the merge (behindPre).
+	asIs string
 }
 
 // SettingsFrom reads the settings.

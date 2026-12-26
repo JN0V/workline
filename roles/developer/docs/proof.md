@@ -61,7 +61,9 @@ round and in a merge round, the merge with `main` proven as a commit,
 as the tester's green proof reads its base:
 
 - **Red on the base too**: the reds, the same tests run again on
-  the base, `main`'s tip, in a window of their own of `proof-seconds`;
+  the base, `main`'s tip (the `main` it holds, for a merge
+  [the tip conflicts with](conflict.md#a-conflict-in-a-frozen-test)),
+  in a window of their own of `proof-seconds`;
   a test red there too is not counted, listed "red on the base too" in
   the Verification.
 - **Its own**: a red the base passes, or lacks: counted, a Draft
@@ -129,7 +131,8 @@ Step 3 of
   runs on it with main merged in, as the CI tests it, so a test red only
   on the merge is red here and named. Not behind: it runs as it is. A
   merge that conflicts is not run: unproven, the conflict with main and
-  its files said, never green.
+  its files said, never green; but for a clean merge of an older main,
+  proven as it is, that main said.
 - **What the agent left is not there**: an ignored or untracked file
   outside its diff, a cache, a build output.
 - **Nothing of the store the worktree shares is read**: it borrows the

@@ -97,7 +97,17 @@ func behindPre(runDir, repo string, s Settings, f forge.Forge, b forge.Backlog, 
 	// command; a red on the base too is not the merge's.
 	sorted := s
 	sorted.sortCommit = true
+	// The base moved since the tester merged it into its Draft, and its tip
+	// conflicts with this merge: proven as it is, said so; the next round
+	// meets that conflict as any other.
+	_, conflict, _ := withMain(repo, r.Base) // its error, Prove meets and says
+	if conflict != "" {
+		sorted.asIs = base
+	}
 	p, _ := Prove(repo, r.Base, nil, union(a.Acceptance, union(a.Code, a.Tests)), Again(a.Proof), sorted)
+	if conflict != "" && p.Result == devmark.Green {
+		p.Why = fmt.Sprintf("run with %s at %s, not its tip: the merge %s, the next round's to settle", mr.Base, devmark.ShortSHA(base), conflict)
+	}
 	r.Proof = &p
 	switch p.Result {
 	case devmark.Green:
