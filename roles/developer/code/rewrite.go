@@ -5,8 +5,9 @@ package developer
 // branch, its own commit, its record naming the new blob. The developer's
 // pull request started from the Draft before it and holds the old test:
 // its next round takes the rewrite into its branch, as the tester's record
-// names it, its agent's worktree holding it already, and proves it with
-// the rest. Its record then starts from the Draft's new head.
+// names it, what the base changed in it kept (withHeld), its agent's
+// worktree holding it already, and proves it with the rest. Its record
+// then starts from the Draft's new head.
 
 import (
 	"errors"
@@ -25,6 +26,7 @@ import (
 
 	"github.com/JN0V/workline/internal/base/intent"
 	"github.com/JN0V/workline/internal/forge"
+	"github.com/JN0V/workline/internal/runner/worktree"
 )
 
 // testerHolds is who asks a rewritten test into a round: the tester.
@@ -42,9 +44,11 @@ const testerHolds = "the tester"
 // and again. None when the head or the tester's branch is not known in
 // repo, or no record is read: a file is never dropped on a record unread.
 // Nor is a file the head holds while the tester's branch is where the head
-// took it from (From): what differs then is the base's own change, merged
-// in, never undone.
-func rewritesAsked(f forge.Forge, repo string, a devmark.Act, head string) ([]devmark.Asked, error) {
+// took it from (From), nor one the head holds as the tester's branch does
+// with the base's own change in it (withHeld): that change is never undone.
+// None while the tester puts the two together (askTester), at this head and
+// this base.
+func rewritesAsked(f forge.Forge, repo string, a devmark.Act, mr forge.MergeRequest, head string) ([]devmark.Asked, error) {
 	if head == "" || len(a.Acceptance) == 0 {
 		return nil, nil
 	}
@@ -56,13 +60,21 @@ func rewritesAsked(f forge.Forge, repo string, a devmark.Act, head string) ([]de
 	if err != nil || len(files) == 0 {
 		return nil, err
 	}
+	held := heldBase(f, repo, mr, head)
+	want, both, err := withHeld(repo, tip, held, files)
+	if err != nil {
+		return nil, err
+	}
+	if w := a.Widen; len(both) > 0 && w != nil && w.Objected && w.Merge == held && sameCommit(w.At, head) {
+		return nil, nil
+	}
 	var out []devmark.Asked
 	for _, t := range slices.Sorted(maps.Keys(files)) {
 		blob, _ := gitcmd.Trimmed(repo, "rev-parse", "-q", "--verify", tip+":"+t)
 		if blob == "" || blob != files[t] {
 			continue // the record's blob, on the tester's branch: none other
 		}
-		if have, _ := gitcmd.Trimmed(repo, "rev-parse", "-q", "--verify", head+":"+t); have == blob || have != "" && tip == a.From {
+		if have, _ := gitcmd.Trimmed(repo, "rev-parse", "-q", "--verify", head+":"+t); have == want[t] || have != "" && tip == a.From {
 			continue
 		}
 		out = append(out, devmark.Asked{Key: "tester|" + t + "|" + blob, Where: t, Holds: testerHolds, Detail: blob,
@@ -82,6 +94,42 @@ func rewritesAsked(f forge.Forge, repo string, a devmark.Act, head string) ([]de
 			Text: "dropped on an objection, on its Draft"})
 	}
 	return out, nil
+}
+
+// heldBase is the base's commit head, mr's, holds already; "" not known.
+func heldBase(f forge.Forge, repo string, mr forge.MergeRequest, head string) string {
+	held, _ := gitcmd.Trimmed(repo, "merge-base", head, baseTip(f, repo, mr))
+	return held
+}
+
+// withHeld are files, the tester's tests each its blob, as its branch at tip
+// holds them once held, the base's commit the developer's branch holds, is
+// merged in, in memory: a rewrite with the base's own change kept. A file
+// tip holds otherwise, or held does not hold, stays as given; both are
+// those git meets a conflict in, theirs as given too.
+func withHeld(repo, tip, held string, files map[string]string) (with map[string]string, both []string, err error) {
+	with = maps.Clone(files)
+	if tip == "" || held == "" {
+		return with, nil, nil
+	}
+	tree, met, err := worktree.MergeTree(repo, tip, held)
+	if err != nil {
+		return nil, nil, fmt.Errorf("the base merged into the tester's Draft, in memory: %w", err)
+	}
+	at := func(rev, t string) string {
+		blob, _ := gitcmd.Trimmed(repo, "rev-parse", "-q", "--verify", rev+":"+t)
+		return blob
+	}
+	for _, t := range slices.Sorted(maps.Keys(files)) {
+		switch {
+		case files[t] == "" || at(tip, t) != files[t] || at(held, t) == "":
+		case slices.Contains(met, t):
+			both = append(both, t)
+		default:
+			with[t] = at(tree, t)
+		}
+	}
+	return with, both, nil
 }
 
 // testerDiffers says whether the tester's branch at tip may hold its
@@ -321,8 +369,8 @@ func withRewrites(repo, at string, taken map[string]string) (string, error) {
 	return run("commit-tree", tree, "-p", at, "-m", "the tester's rewritten tests")
 }
 
-// rewritePatches are the tests taken, each whole as the tester's record
-// names it, for the round to push before its agent's code; a test
+// rewritePatches are the tests taken, each whole, its blob, for the
+// round to push before its agent's code; a test
 // dropped, its deletion from at.
 func rewritePatches(repo, at string, taken map[string]string) ([]intent.Intention, error) {
 	var out []intent.Intention

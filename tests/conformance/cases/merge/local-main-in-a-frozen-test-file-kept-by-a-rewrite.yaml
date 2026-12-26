@@ -1,0 +1,45 @@
+case: merge/local-main-in-a-frozen-test-file-kept-by-a-rewrite
+about: >
+  main added a test to the spec file `!2` holds frozen, and git merged it
+  in clean. The developer then objects to one of the issue's own tests,
+  and the tester rewrites it on its Draft, which does not hold that main.
+  The next round takes the rewrite and main's test stays (own). Rewritten
+  at the very place main changed (top), git cannot put the two together:
+  the round takes nothing and asks the tester, once, which merges main
+  into its Draft; the round after takes the file from there. Merged, main
+  loses nothing; once the rewrite is in, no round repeats. When the tester
+  finds that the two contradict (contradict), nothing is pushed and #3 is
+  blocked for a person, asked once.
+given:
+  repo: local-shared-spec
+  setup:
+    - "git reset -q --hard HEAD~1 && printf '. ./lib.sh\\n\\ntest_add_zero() {\\n\\t[ \"$(add 2 0)\" = 2 ]\\n}\\n' > top && sed 1d tests/spec_lib.sh >> top && mv top tests/spec_lib.sh && git commit -qam 'test: add zero'"
+  env: {WORKLINE_JUDGE: "fake:$FIXTURES/agents/judge-red-yes.yaml"}
+  config:
+    forge: local
+    merge: {autonomy: normal}
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+    routing: {events: {issue: [tester, developer], merge-request: [committer, tester, reviewer]}}
+run:
+  sh: >
+    ai="cmd:sh $FIXTURES/agents/frozen-conflict.sh" kinds="own top contradict";
+    tests() { echo "$kind $1:" $(git show $2:tests/spec_lib.sh | grep -oE '^test_[a-z_]*|mul 3 2'); };
+    for kind in $kinds; do cp -R . ../$kind; done;
+    for kind in $kinds; do ( cd ../$kind; export REWRITE=top EDIT=;
+    case $kind in own) REWRITE=own;; contradict) EDIT=contradict;; esac;
+    workline follow --base main --verdict .git/verdict.json;
+    workline route reconcile --ai "$ai";
+    git merge-base --is-ancestor main workline/developer/3 && tests "main in" workline/developer/3;
+    workline issues comment '!2' --body 'Is 3 by 2 tested?' > /dev/null;
+    n=0; until workline route reconcile --ai "$ai" > log 2>&1; cat log >&2; grep -q 'reconcile: nothing due' log || [ $n = 8 ]; do n=$((n+1)); done;
+    echo "$kind settled after $n, conflicts asked $(grep -c 'kind: conflict' .git/workline/merge-requests/1.md), blocked $(grep -c 'blocks this issue' .git/workline/issues/3.md)";
+    tests then workline/developer/3;
+    git merge -q --no-ff -m merge workline/developer/3 && tests merged main; ) > ../$kind.out & done; wait; for kind in $kinds; do cat ../$kind.out; done
+expect:
+  exit: 0
+  stdout:
+    - "own main in: test_add_zero test_add test_mul_two_by_three test_mul_by_zero\nown settled after 2, conflicts asked 0, blocked 0\nown then: test_add_zero test_add test_mul_two_by_three mul 3 2 test_mul_by_zero\nown merged: test_add_zero test_add test_mul_two_by_three mul 3 2 test_mul_by_zero\n"
+    - "top main in: test_add_zero test_add test_mul_two_by_three test_mul_by_zero\ntop settled after 3, conflicts asked 1, blocked 0\ntop then: test_add_zero test_mul_one_by_one test_add test_mul_two_by_three mul 3 2 test_mul_by_zero\ntop merged: test_add_zero test_mul_one_by_one test_add test_mul_two_by_three mul 3 2 test_mul_by_zero\n"
+    - "contradict main in: test_add_zero test_add test_mul_two_by_three test_mul_by_zero\ncontradict settled after 2, conflicts asked 1, blocked 1\ncontradict then: test_add_zero test_add test_mul_two_by_three test_mul_by_zero\ncontradict merged: test_add_zero test_add test_mul_two_by_three test_mul_by_zero\n"
+  stderr: ["conflict-to-the-tester merge request 2: the tester's rewrite conflicts with main in tests/spec_lib.sh", "conflict-to-a-person"]
+  stderr-lacks: ["conflict-not-settled", "tester-test-changed"]

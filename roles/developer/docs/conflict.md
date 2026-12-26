@@ -137,8 +137,10 @@ merges nothing in, it only says the branch is behind
 - **No open Draft**, a forge with no threads, or a frozen file `main`
   deleted: a merge round as above, the frozen test left as it is.
 - **`main`'s change to a frozen file, merged in clean**, stays: it is no
-  rewrite of the tester's, which the next round would take. A file
-  `main` renamed is taken back from the Draft.
+  rewrite of the tester's, which the next round would take. A rewrite
+  the tester makes then is taken with that change in it; where git meets
+  a conflict between the two, nothing is taken and the tester is asked,
+  as above. A file `main` renamed is taken back from the Draft.
 
 ## A red on the merge
 

@@ -207,7 +207,7 @@ func askTester(runDir, repo string, f forge.Forge, r round, b Bounds, frozen []s
 	// Asked before the record says it waits: stopped between, asked again.
 	return writeIntents(runDir, "fallback.yaml", []intent.Intention{objecting(b, []forge.LineComment{line}),
 		{Kind: "comment", Value: map[string]any{"sticky": "round", "body": fmt.Sprintf(
-			"**The developer**: %s conflicts with this branch in %s, frozen: the tester puts both sides together on its Draft !%d, then the next round merges %[1]s in. No agent asked, no review round counted.\n", base, names, b.Draft)}},
+			"**The developer**: %s conflicts with the tests of %s, frozen: the tester puts both sides together on its Draft !%d, then the next round takes them in. No agent asked, no review round counted.\n", base, names, b.Draft)}},
 		{Kind: "comment", Value: map[string]any{"sticky": devmark.RecordKey, "body": recordBody(a)}}})
 }
 
@@ -472,9 +472,13 @@ const conflictRule = "beyond-the-conflict"
 func mergePost(runDir, repo string, s Settings, r round) int {
 	where := fmt.Sprintf("merge request %d", r.MR)
 	if r.Base == "" { // no merge made for an agent: askTester's, said by pre
+		what := "it"
+		if len(r.Taken) > 0 {
+			what = "the tester's rewrite"
+		}
 		return writeVerdict(runDir, verdict.Verdict{Status: verdict.Pass, Summary: where + ": its conflict in a frozen test is the tester's, asked on its Draft",
 			Findings: []verdict.Finding{{Rule: "conflict-to-the-tester", Level: "info", Where: where,
-				Message: fmt.Sprintf("it conflicts with %s in %s, a frozen test among them: no agent asked, no round counted; the next round merges %[1]s in once the tester's Draft holds it", r.Asked[0].Where, strings.Join(r.Conflicts, ", "))}}})
+				Message: fmt.Sprintf("%s conflicts with %s in %s, a frozen test among them: no agent asked, no round counted; the next round goes on once the tester's Draft holds %[2]s", what, r.Asked[0].Where, strings.Join(r.Conflicts, ", "))}}})
 	}
 	var b Bounds
 	if err := readIn(runDir, boundsFile, &b); err != nil {

@@ -74,16 +74,17 @@ func TestRewriteNotAskedWhereTheDraftDidNotMove(t *testing.T) {
 		t.Fatal(err)
 	}
 	a := devmark.Act{Act: "code", Issue: 1, Acceptance: []string{"spec.sh"}}
+	mr := forge.MergeRequest{Base: "main"}
 	for from, want := range map[string]int{tip: 0, "": 1} {
 		a.From = from
-		if got, err := rewritesAsked(l, repo, a, git("rev-parse", "HEAD")); err != nil || len(got) != want {
+		if got, err := rewritesAsked(l, repo, a, mr, git("rev-parse", "HEAD")); err != nil || len(got) != want {
 			t.Errorf("from %q: %d asked, %v; want %d", from, len(got), err, want)
 		}
 	}
 	a.From = tip
 	git("mv", "spec.sh", "core.sh")
 	git("commit", "-q", "-m", "main merged in, the file renamed")
-	if got, err := rewritesAsked(l, repo, a, git("rev-parse", "HEAD")); err != nil || len(got) != 1 {
+	if got, err := rewritesAsked(l, repo, a, mr, git("rev-parse", "HEAD")); err != nil || len(got) != 1 {
 		t.Errorf("the file gone from the head: %d asked, %v; want 1", len(got), err)
 	}
 }
