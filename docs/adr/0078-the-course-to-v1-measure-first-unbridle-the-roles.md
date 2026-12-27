@@ -47,7 +47,7 @@
   ([#3314](https://github.com/JN0V/workline/pull/3314));
   2026-12-27, [a stop that is said is
   noted](#amendment-2026-12-27-a-stop-that-is-said-is-noted)
-  ([#RECORD](https://github.com/JN0V/workline/pull/RECORD))
+  ([#  - See `gh event listen --help` for other event types.](https://github.com/JN0V/workline/pull/  - See `gh event listen --help` for other event types.))
 - **Amends, until the V1 decision:**
   [ADR-0068 §5](0068-the-line-steps-back-on-its-own-drift.md#5-the-persons-assistant-goes-through-the-line):
   a body of work on workline is built by sessions as contributor pull
