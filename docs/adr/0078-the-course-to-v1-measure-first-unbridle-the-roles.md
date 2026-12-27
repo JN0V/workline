@@ -1662,8 +1662,10 @@ said is said by the line itself
   repositories, a pin of 24 hours or more, one night included, and the
   chains.
 - **What it costs**: 1.0 ships knowing that it stops at times for nothing,
-  about once for 17 merged changes. Each stop is said within about 12
-  hours and costs a person one act. The release notes tell it.
+  about once for 17 merged changes. A stop is said within about 12 hours
+  and costs a person one act. The silences the call is known to leave are
+  listed in [#3316](https://github.com/JN0V/workline/pull/3316). The
+  release notes tell both.
 
 ### Superseded where they conflict with this amendment, their text left as written
 
