@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.0.0-rc.12](https://github.com/JN0V/workline/compare/v1.0.0-rc.11...v1.0.0-rc.12) (2026-12-27)
+
+
+### Bug Fixes
+
+* **routing:** call a person on accepted work that stands still ([#3316](https://github.com/JN0V/workline/issues/3316)) ([f1b1681](https://github.com/JN0V/workline/commit/f1b168154c8edc887048ec9237b191f35c56c3cd))
+
+
+### Documentation
+
+* **adr:** record the watched candidate 1.0.0-rc.12 ([54df3a6](https://github.com/JN0V/workline/commit/54df3a635188bbc5e87d8292a20b07eb8622e689))
+
 ## [1.0.0-rc.11](https://github.com/JN0V/workline/compare/v1.0.0-rc.10...v1.0.0-rc.11) (2026-12-26)
 
 
