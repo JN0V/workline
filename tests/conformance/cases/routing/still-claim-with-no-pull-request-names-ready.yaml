@@ -1,0 +1,20 @@
+case: routing/still-claim-with-no-pull-request-names-ready
+about: >
+  A claim with no pull request, the developer woken to let it go already: its
+  label off and on would start claim-hours again, so the call names workline:ready.
+given:
+  repo: backlog
+  env: {WORKLINE_CLOCK: "2026-10-02T09:00:00Z"}
+  config:
+    routing: {events: {issue: [developer]}}
+    roles: {developer: {settings: {claim-hours: 6}}}
+  forge:
+    issues:
+      - {"id": 68, "title": "Rows lost 68", "author": "ann", "insider": true, "labels": ["workline:developing"], "body": "## Need\n\nA user exporting rows loses the last one.\n\n## Validation\n\n- **Three rows:** Given three rows, When I export them, Then the file holds three.\n\n---\n\n## Verification\n\nA test exports three rows and counts them.\n\n## Scope\n\nsrc/export/csv.go", "labeled": {"workline:developing": "2026-10-01T08:00:00Z"}, "comments": [{"author": "workline-bot", "bot": true, "body": "**The developer** takes this issue.\n\n<!-- workline:developer-act {\"act\": \"pick\", \"issue\": 68, \"body\": \"0e849e756578\"} -->\n<!-- workline:sticky=developer/claim -->"}, "**workline's line** last woke a role.\n\n<!-- workline:line-record {\"v\": 1, \"state\": \"doing\", \"body\": \"0e849e756578\", \"labeled\": \"2026-10-01T08:00:00Z\", \"hops\": 1, \"ran\": \"2026-10-01T09:00:00Z\", \"labels\": \"-\", \"given\": \"src/export/csv.go\", \"heard\": 0, \"claim\": \"hours:2026-10-01T08:00:00Z\"} -->\n<!-- workline:sticky=line/state -->"]}
+run: {route: reconcile, open-merge-request: true, ai: none, then: again}
+expect:
+  status: pass
+  agent-calls: 0
+  forge:
+    issues:
+      - {id: 68, posted: 1, comment-contains: "take its label `workline:developing` off and put `workline:ready` on"}

@@ -16,7 +16,7 @@ given:
   env: {PATH: "$FIXTURES/bin:$PATH"}
   config:
     roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
-    routing: {events: {issue: [developer], merge-request: ["gate:lint"]}}
+    routing: {events: {issue: [developer], merge-request: ["gate:lint"]}, stalled-hours: 0}
     gates: {lint: {checks: [{id: shlint, run: "shlint {out}/lint.sarif", output: sarif, max: {error: 0}}]}}
   forge:
     issues:

@@ -7,6 +7,7 @@ about: >
   no agent. A Draft whose check still runs is not listed.
 given:
   repo: tested-draft
+  env: {WORKLINE_CLOCK: "2026-01-01T06:00:00Z"}
   setup:
     - "git checkout -q -b workline/developer/3 && printf 'add() { echo $(($1 + $2)); }\\nmul() { echo $(($1 * $2)); }\\n' > lib.sh && git commit -qam 'feat: mul for #3' -m 'Workline-Role: developer' && git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-3 workline/developer/3 && git checkout -q -b workline/developer/4 main && git push -q origin workline/developer/4 && git checkout -q main"
   config:

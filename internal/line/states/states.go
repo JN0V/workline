@@ -150,6 +150,9 @@ func waitedSince(s routing.State, rec Record, had bool, labeled string) time.Tim
 func stateOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, open *[]forge.Issue, x *scopeIndex, t *tally) (*stateStep, *StateWrite, error) {
 	before := len(res.Findings)
 	st, w, err := stepOf(res, cfg, b, is, open, x, t)
+	if err == nil && st == nil && w == nil {
+		w = still(res, cfg, b, is, open, t, res.Findings[before:])
+	}
 	if err != nil || st == nil {
 		return st, w, err
 	}
@@ -162,6 +165,99 @@ func stateOf(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, 
 		})...)
 	}
 	return st, w, err
+}
+
+// stillMax is how many issues one pass calls on, those still for longest: the next passes say the rest.
+const stillMax = 3
+
+// still is the call on accepted work, nothing due on it, that nothing moved nor called a person for in
+// routing.stalled-hours (ADR-0068, section 8): nil for any other. said: what the line just said of it.
+func still(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, open *[]forge.Issue, t *tally, said []verdict.Finding) *StateWrite {
+	s, _ := cfg.StateOf(is.Labels)
+	if cfg.Stalled() == 0 || len(said) == 0 || rests(res, is, s, said[len(said)-1].Rule) {
+		return nil
+	}
+	rec, _, _, _, notes, err := readRecordAll(b, is.ID)
+	closed, err2 := closedBlockers(b, &is, open)
+	mr, moved, err3 := movedOn(b, t, is.ID, s.Label)
+	waitsFor := said[len(said)-1].Message
+	if err := cmp.Or(err, err2, err3); err != nil {
+		res.Findings = append(res.Findings, verdict.Finding{Rule: "state-unread", Level: "warn", Where: fmt.Sprintf("#%d", is.ID), Message: "whether it stands still: " + forge.Said(err)})
+		if errors.Is(err, forge.ErrUnreachable) && !forge.Refused(err) {
+			return nil // not answered: the next pass reads it; refused, no pass will: the call says it
+		}
+		waitsFor += "; not read, to mend first: " + forge.Said(err)
+	}
+	at, called := lastMove(slices.Concat(notes, moved, []forge.Note{{Created: rec.Ran}}))
+	passed := rec.Unheld == "" && slices.ContainsFunc(forge.Bodies(notes), devmark.PassedForOverlap)
+	waits := passed || rec.Waits != "" || len(closed) < len(record.Blockers(is))
+	early := clock().Sub(at) < time.Duration(cfg.Stalled())*time.Hour
+	if called || waits || early || mr != nil && roundDue(res, b.(forge.Forge), t.repo, *mr) {
+		return nil
+	}
+	call := fmt.Sprintf("Nothing has moved on this issue since %s, and nobody was called for it (`routing.stalled-hours`: %d).\n\nWhat it waits for, as far as the engine knows: %s.\n\nTo start it again: %s.",
+		day(at), cfg.Stalled(), waitsFor, restart(b.(forge.Forge), t.repo, is, s, notes, mr, moved))
+	res.Findings = append(res.Findings, verdict.Finding{Rule: "state-waits", Level: "info", Where: fmt.Sprintf("#%d", is.ID), Message: call})
+	return &StateWrite{Issue: is.ID, Still: at.UTC().Format(time.RFC3339), Seen: "stands still: a person is called", Call: call}
+}
+
+// rests says whether is, in state s, waits by design: a person was told, has yet to say yes, or took
+// it; a time the line acts at is set; or rule says what else it waits for.
+func rests(res *Result, is forge.Issue, s routing.State, rule string) bool {
+	told := s.Name == BlockedState || record.Parked(is) || slices.Contains(is.Labels, record.LabelNeedsRepro)
+	asked := s.Name == refineState && !record.Accepted(is)
+	taken := s.Role == developerRole && len(is.Assignees) > 0
+	timed := slices.Contains(res.Waiting, is.ID)
+	return told || asked || taken || timed || slices.Contains([]string{"state-wakes-none", "state-parent-waits"}, rule)
+}
+
+// movedOn is the open pull request that closes issue id, nil when none, and what moved there.
+func movedOn(b forge.Backlog, t *tally, id int, label string) (*forge.MergeRequest, []forge.Note, error) {
+	err := t.mergeRequests(b, "what its pull request waits for")
+	mr, ok := closedByMR(t, id)
+	if err != nil || !ok {
+		return nil, nil, err
+	}
+	moved, err := b.Notes(forge.Target{Kind: "merge-request", ID: mr.ID})
+	trail, _ := b.Trail(id, label)
+	made, _ := runner.Git(t.repo, nil, "log", "-1", "--first-parent", "--no-merges", "--format=%aI", branchHead(b.(forge.Forge), t.repo, mr)) // the change's own date: a rebuild keeps it; none when the clone lacks its branch, as a fork's
+	return &mr, append(moved, forge.Note{Created: trail.Labeled}, forge.Note{Created: made}), err
+}
+
+// restart is the act that starts issue is, in state s, again: on mr, its pull request, when one is open.
+func restart(f forge.Forge, repo string, is forge.Issue, s routing.State, notes []forge.Note, mr *forge.MergeRequest, moved []forge.Note) string {
+	act := fmt.Sprintf("take its label `%s` off and put it back: its step runs again", s.Label)
+	if s.Name == doingState {
+		act = fmt.Sprintf("take its label `%s` off and put `%s` on: the developer takes it again", s.Label, record.LabelReady)
+	}
+	if noCodeWaits(is, forge.Bodies(notes)) != "" {
+		act = "change its body, the developer passing over the one its agent wrote no code on; if that starts nothing, " + act
+	}
+	if mr == nil {
+		return act
+	}
+	if m, err := devmark.ReadMerge(f, *mr); err != nil || m.Why != "" {
+		return fmt.Sprintf("finish, merge or close its pull request %s yourself, no round of the developer being due there: %s; once closed, %s", forge.MergeRef(f, mr.ID), cmp.Or(m.Why, "its record was not read"), act)
+	}
+	push, stop := "", fmt.Sprintf("round-stopped head=%s base=%s", branchHead(f, repo, *mr), branchHead(f, repo, forge.MergeRequest{Branch: mr.Base}))
+	if slices.ContainsFunc(moved, func(n forge.Note) bool { return strings.Contains(n.Body, stop) }) {
+		push = fmt.Sprintf("push a commit to `%s`, its rounds having stopped on the same failure twice at this head, then ", mr.Branch)
+	}
+	return fmt.Sprintf("%scomment on its pull request %s what to do next, which the developer's next round reads; or, when it is ready, merge it", push, forge.MergeRef(f, mr.ID))
+}
+
+// lastMove is when the last of notes was written, and whether it called a person: the engine's other
+// words move nothing; none dated, a person is taken for called.
+func lastMove(notes []forge.Note) (at time.Time, called bool) {
+	called = true
+	for _, n := range notes {
+		engine := strings.Contains(n.Body, engineMark)
+		calls := engine && (strings.HasPrefix(n.Body, "@") || strings.Contains(n.Body, engineMark+"call="))
+		if m, _ := record.Moment(n.Created); m.After(at) && (calls || !engine) {
+			at, called = m, calls
+		}
+	}
+	return at, called
 }
 
 // stepOf is stateOf, the backstop not checked.
@@ -367,7 +463,7 @@ func byState(res *Result, cfg *routing.Config, o runner.Options, event string, s
 		case "repro-answered":
 			why = "its reporter answered, to go back to refine"
 		case "state-waits":
-			why = "to say it waits for room"
+			why = cmp.Or(block.Seen, "to say it waits for room")
 		case "state-stale":
 			why = "stale, to go back to refine"
 		case "state-stale-kept":
@@ -771,6 +867,7 @@ func reconcile(res *Result, cfg *routing.Config, o runner.Options) *Result {
 	}
 	var retests []retested
 	var dues []dueStep
+	var stills []StateWrite
 	revisited, _ := revisits(cfg)
 	if t.say {
 		testerBlocksSaid(res, b, t) // every open pull request, claimed issue or not (#1502)
@@ -827,6 +924,10 @@ func reconcile(res *Result, cfg *routing.Config, o runner.Options) *Result {
 			retests = append(retests, retested{i, *block})
 			continue
 		}
+		if block != nil && block.Still != "" {
+			stills = append(stills, *block)
+			continue
+		}
 		if block != nil && (block.Waits != "" || block.Claim != "" || block.Stale != "" || block.Kept != "" || block.Seen != "" || block.RetestKept != "" || block.Repro != "") { // no agent, no step: outside reconcile-max
 			if list {
 				res.Due = append(res.Due, is.ID)
@@ -871,6 +972,14 @@ func reconcile(res *Result, cfg *routing.Config, o runner.Options) *Result {
 			res.NoAgent = append(res.NoAgent, r.write.Issue)
 		} else {
 			keepState(res, cfg, f, spec, o, r.write, "")
+		}
+	}
+	slices.SortFunc(stills, func(x, y StateWrite) int { return strings.Compare(x.Still, y.Still) })
+	for _, w := range stills[:min(len(stills), stillMax)] {
+		if list {
+			stopped = append(stopped, w.Issue)
+		} else {
+			keepState(res, cfg, f, spec, o, w, "")
 		}
 	}
 	res.Due = append(res.Due, stopped...)

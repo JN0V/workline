@@ -1,0 +1,26 @@
+case: routing/still-off-at-zero
+about: >
+  `routing.stalled-hours: 0` turns the call off with the listing.
+given:
+  repo: backlog
+  env: {WORKLINE_CLOCK: "2026-10-02T09:00:00Z"}
+  config:
+    routing: {events: {issue: [product-owner, tester, developer]}, stalled-hours: 0}
+  forge:
+    issues:
+      - id: 25
+        title: "Rows lost 25"
+        author: "ann"
+        insider: true
+        labels: ["workline:to-refine", "workline:accepted"]
+        body: "## Need\n\nA user exporting rows loses the last one.\n\n## Validation\n\n- **Three rows:** Given three rows, When I export them, Then the file holds three.\n\n---\n\n## Verification\n\nA test exports three rows and counts them.\n\n## Scope\n\nsrc/export/csv.go"
+        labeled: {"workline:to-refine": "2026-10-01T08:00:00Z", "workline:accepted": "2026-10-01T08:00:00Z"}
+        comments:
+          - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nheard: 0\n```\n\n<!-- workline:sticky=product-owner/state -->"
+          - "**workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). Edited by the engine, not by hand.\n\n<!-- workline:line-record {\"v\":1,\"state\":\"refine\",\"body\":\"0e849e756578\",\"labeled\":\"2026-10-01T08:00:00Z\",\"hops\":1,\"ran\":\"2026-10-01T09:00:00Z\",\"labels\":\"workline:accepted\",\"given\":\"src/export/csv.go\",\"heard\":0} -->\n<!-- workline:sticky=line/state -->"
+run: {route: reconcile, ai: none}
+expect:
+  status: pass
+  forge:
+    issues:
+      - {id: 25, comments: 2, posted: 0}
