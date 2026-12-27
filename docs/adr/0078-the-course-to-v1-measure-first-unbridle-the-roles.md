@@ -1658,7 +1658,9 @@ said is said by the line itself
   - a stop that the call should have said, and did not.
 - **A silence listed in [#3316](https://github.com/JN0V/workline/pull/3316)**,
   which the call is known to leave, is noted too, with no restart. Any
-  other silence is a stop it should have said.
+  other silence, but the stall of
+  [#3273](https://github.com/JN0V/workline/issues/3273), is a stop it
+  should have said.
 - **More than 2 stops noted within the 30**: the maintainer looks. It
   makes no candidate by itself.
 - **The other bars stand**: 30 answers on DomoticsCore and two other real
