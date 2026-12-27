@@ -44,7 +44,10 @@
   ([#3276](https://github.com/JN0V/workline/pull/3276));
   2026-12-26, [a block that is written is
   noted](#amendment-2026-12-26-a-block-that-is-written-is-noted)
-  ([#3314](https://github.com/JN0V/workline/pull/3314))
+  ([#3314](https://github.com/JN0V/workline/pull/3314));
+  2026-12-27, [a stop that is said is
+  noted](#amendment-2026-12-27-a-stop-that-is-said-is-noted)
+  ([#3317](https://github.com/JN0V/workline/pull/3317))
 - **Amends, until the V1 decision:**
   [ADR-0068 §5](0068-the-line-steps-back-on-its-own-drift.md#5-the-persons-assistant-goes-through-the-line):
   a body of work on workline is built by sessions as contributor pull
@@ -1119,6 +1122,7 @@ From [the review's
 | 12-25 | One fix over rc.8: a bug's tester that names a proof a bug does not take is told so in the same run, once, and its answer kept when it says it again: the bug goes on to the developer, recorded with no proof, so its pull request waits for a person's yes ([#3302](https://github.com/JN0V/workline/pull/3302)). It comes from [DomoticsCore#482](https://github.com/JN0V/DomoticsCore/issues/482): a docs issue labelled `bug`, blocked on 12-24 because the refusal never reached the agent. Two independent agents read that block as not justified, each about 85% sure, so [count answers, not days](#amendment-2026-12-23-count-answers-not-days) asks for this candidate. Both saw the cause in the engine, which never asked the agent again; one would have changed the prompt too, and it is not changed. A bug whose tester says twice that an existing test covers it now goes to the developer with no failing test, where rc.8 blocked it. Other places where an agent does not hear a refusal were found by reading the code; by the maintainer's choice they are left for 1.0.1 ([#3304](https://github.com/JN0V/workline/issues/3304)). The rule stands for them: a block they cause on a real repository, if not justified, starts the 30 again and makes another candidate. The chains stay counted: an independent agent read the whole difference with rc.8 and called the candidate [narrow](#amendment-2026-12-23-chains-carry-over-to-a-narrow-candidate), every change being needed by this fix. It also said the letter can be read the other way: two of the changes reach the tester on a feature or a task too (the last proof it names is the one kept, and the answer a second reader objected to is the one given back to it), and the second sits in code every role shares, though only the tester's second reader uses it. The 30 answers and the pin's age, one night included, start again at its pin. The tester's held-out cases are run again on this code, three times, by the maintainer's choice, since its code moved; rc.6's runs stand for the three other roles, whose prompts and own code did not move. Phase 5's guards run on rc.9's commit. `1.0.0-rc.9` |
 | 12-25 | One fix over rc.9: a bug's test skipped on the base no longer counts as passing there, so the bug is no longer ended as not reproduced; with no test red, its tester is told to make the test run on the base ([#3307](https://github.com/JN0V/workline/pull/3307)). It comes from [smoothcomp-scoring-stations#34](https://github.com/JN0V/smoothcomp-scoring-stations/issues/34): the tester's tests skip when an optional library is missing, the project's runner installs only pytest, and the line asked the reporter how to reproduce a bug an independent agent reproduced at the base. By the letter of [count answers, not days](#amendment-2026-12-23-count-answers-not-days) it is no block yet, nor a silent stall: the line set `workline:needs-repro` with a stated wait, and would have blocked the issue when it ran out on 12-26. The candidate is made by the maintainer's choice, with that fix only. The chains stay counted, by the maintainer's choice too: an independent agent read the whole difference with rc.9 and found one change to what the line runs, one condition in the tester's code, for bugs only; the rest is docs, the fix's case, and a held-out judge's reference ([#3306](https://github.com/JN0V/workline/pull/3306)) that the line does not run. The candidate is [narrow](#amendment-2026-12-23-chains-carry-over-to-a-narrow-candidate) on that choice. The 30 answers and the pin's age, one night included, start again at its pin. The tester's held-out cases, run six times on rc.9's code, score 8.00 on 19 cases, with no test skipped on the base in any play, so this fix cannot move those scores; by the maintainer's choice one more play runs on rc.10's code, not blocking its install, read case by case and pooled with rc.9's. rc.6's runs stand for the three other roles, the reviewer's but for the one case whose judge's reference [#3306](https://github.com/JN0V/workline/pull/3306) changed. Phase 5's guards run on rc.10's commit. `1.0.0-rc.10` |
 | 12-26 | Three fixes over rc.10, two of them on a test frozen for an issue. A conflict with `main` in a frozen test file is settled by the tester, where the line stopped and asked a person, and what `main` changed in such a file is no longer undone ([#3311](https://github.com/JN0V/workline/pull/3311)). A guard, a test green on the base that must stay green, stays one when the tester answers an objection, where a good answer was refused ([#3313](https://github.com/JN0V/workline/pull/3313)). An item the engine alone writes, a label or a comment, is dropped from the tester's answer and said, where the whole answer was refused; its prompt no longer offers those items ([#3315](https://github.com/JN0V/workline/pull/3315)). The first comes from [pdf-flatfill#42](https://github.com/JN0V/pdf-flatfill/issues/42), blocked for a person though nobody had to choose anything: an independent agent read the block as not justified, so [count answers, not days](#amendment-2026-12-23-count-answers-not-days) asks for this candidate. The second comes from [DomoticsCore#516](https://github.com/JN0V/DomoticsCore/issues/516), whose tester agreed to an objection and had its good answer refused, said in the thread alone, with no person asked; by the letter that is no block, nor yet a silent stall. The third comes from [TraceGlass#66](https://github.com/JN0V/TraceGlass/issues/66), blocked with seven good tests thrown away for one label nobody asked for. By the letter the candidate is not [narrow](#amendment-2026-12-23-chains-carry-over-to-a-narrow-candidate): an independent agent read rc.10 to [#3311](https://github.com/JN0V/workline/pull/3311)'s head of that day (`7bc06c8d`), and found one condition that also acts where there is no conflict, when `main` merged in clean over a frozen test file. The maintainer was told so, and chose to keep both fixes whole and the chains counted: a choice, not the letter. The third fix, chosen after it in its shortest form, is the only one that moves a prompt: two kinds of items leave the list the tester's agent may answer with. After that reading #3311 also changed its pull request's bounds and the round that takes a tester's rewrite, with no conflict needed: what `main` merged in clean is kept by the rewrite and passes the bounds. [#3313](https://github.com/JN0V/workline/pull/3313), written after it too, changes only the tester's answer to an objection. A second independent agent ran both engines on a developer's first round, on a Draft behind a `main` that had changed the frozen file: the round makes the same commit, but rc.10 then blocks its pull request's bounds and a second round removes `main`'s test, where rc.11 passes. The tester's and the developer's own code and the tester's prompt moved, and nobody checked whether one of their held-out cases is an answer to an objection or a later round: so the held-out cases of the two are played once more, for 1.0 and not for this candidate. The product owner's and the reviewer's runs stand as in rc.10's row. Phase 5's guards run on rc.11's commit. The 30 answers and the pin's age, one night included, start again at its pin, under [the rule of 12-26](#amendment-2026-12-26-a-block-that-is-written-is-noted). Issues rc.10 left waiting are not freed by the upgrade: a person puts each back in the line, for a pull request blocked on its frozen test by a new commit on the developer's branch, since the label alone starts nothing. `1.0.0-rc.11` |
+| 12-27 | One change over rc.11: accepted work that nothing has moved for `routing.stalled-hours` (12) is said on its issue and calls a person ([#3316](https://github.com/JN0V/workline/pull/3316), [ADR-0068 §8](0068-the-line-steps-back-on-its-own-drift.md#8-the-wake-script-print-only)). It makes a stop visible; it prevents none. It comes from two silent stalls on rc.11, [TraceGlass#66](https://github.com/JN0V/TraceGlass/issues/66) and [WaterMeter#25](https://github.com/JN0V/WaterMeter/issues/25). An independent agent's analysis of the eleven candidates, asked by the maintainer, advised shipping it alone: of the 26 stops seen since rc.1, 21 asked nothing of anybody; no small change prevents them, and each candidate so far removed one case. Three known causes are left for 1.0.1, by the maintainer's choice, and [what makes another candidate](#amendment-2026-12-27-a-stop-that-is-said-is-noted) changes with it. The change is 123 lines of Go; the maintainer lifted for it alone the limit of 30 lines a fix set for the time before 1.0. No prompt moves, so the held-out runs stand as in rc.11's row: the tester's and the developer's cases are played once more, for 1.0. By the letter the candidate is not [narrow](#amendment-2026-12-23-chains-carry-over-to-a-narrow-candidate), since its change is no fix of one block; the chains stay counted, by the maintainer's choice. Phase 5's guards run on rc.12's commit. The 30 answers and the pin's age, one night included, start again at its pin. `1.0.0-rc.12` |
 
 - **The earliest V1 decision is Friday 12-18**, every role passing its
   first measure. **Likely 12-19 to 12-21**: the tester scored 5.32 on
@@ -1624,6 +1628,61 @@ candidate to watch.
   on a real repository makes another candidate".
 - rc.9's row of the dated plan: "a block they cause on a real repository,
   if not justified, starts the 30 again and makes another candidate".
+
+## Amendment 2026-12-27: a stop that is said is noted
+
+Decided by the maintainer on 2026-12-27, before the pin of rc.12, on an
+independent agent's analysis of the eleven candidates. It amends [a block
+that is written is
+noted](#amendment-2026-12-26-a-block-that-is-written-is-noted).
+
+**Why.** Of the 26 stops seen since rc.1, 21 asked nothing of anybody.
+No small change prevents them; each candidate removed one case, and the
+next case made the next candidate. From rc.12 a stop that nothing else
+said is said by the line itself
+([#3316](https://github.com/JN0V/workline/pull/3316)).
+
+- **Noted, no restart**: any stop said on the issue, by the line or by
+  that call. Its answer is not counted among the 30; it
+  is noted with its cause on the watch's issue
+  ([#3251](https://github.com/JN0V/workline/issues/3251)). Seen again, it
+  is noted again.
+- **Three causes are known and left for 1.0.1**:
+  - tests frozen for an issue, against older tests or against `main`;
+  - an engine's refusal that the agent is never told;
+  - two runs on one issue at once.
+- **The 30 and the pin's age start again, on another candidate, only
+  for**:
+  - work lost, as the 12-26 amendment defines it;
+  - a wrong merge;
+  - a stop that the call should have said, and did not.
+- **A silence listed in [#3316](https://github.com/JN0V/workline/pull/3316)**,
+  which the call is known to leave, is noted too, with no restart. Any
+  other silence, but the stall of
+  [#3273](https://github.com/JN0V/workline/issues/3273), is a stop it
+  should have said.
+- **More than 2 stops noted within the 30**: the maintainer looks. It
+  makes no candidate by itself.
+- **The other bars stand**: 30 answers on DomoticsCore and two other real
+  repositories, a pin of 24 hours or more, one night included, and the
+  chains.
+- **What it costs**: 1.0 ships knowing that it stops at times for nothing,
+  about once for 17 merged changes. A stop is said within about 12 hours
+  and costs a person one act. The silences the call is known to leave are
+  listed in [#3316](https://github.com/JN0V/workline/pull/3316). The
+  release notes tell both.
+
+### Superseded where they conflict with this amendment, their text left as written
+
+- [A block that is written is
+  noted](#amendment-2026-12-26-a-block-that-is-written-is-noted): "a
+  silent stall" and "a defect already noted once, seen again" among what
+  starts the 30 again; "the watch stops" at more than 2 blocks noted.
+- [Count answers, not days](#amendment-2026-12-23-count-answers-not-days):
+  "and no silent stall", and a block that is not justified or a silent
+  stall among what restarts the 30 or makes another candidate.
+- Both amendments of 2026-12-22, "0 silent stall": only a stop that the
+  call should have said, and did not, breaks it.
 
 ## Gate log
 
