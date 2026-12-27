@@ -268,9 +268,10 @@ It never blocks a merge (principle 15).
 
 - **Amended 2026-12-27: accepted work that stands still calls a person.**
   Two accepted issues stopped with nobody told: the print was in a log
-  nobody reads. The reconcile now also says it on the issue, once a
-  standstill, on three issues a pass, those still for longest first. It
-  wakes no role, changes no label and merges nothing.
+  nobody reads. The reconcile now also finds it, on three issues a pass,
+  those still for longest first, and a call on the issue says it, once a
+  standstill: posted by the pass itself or, in CI, by the issue's own run
+  through `apply`. It wakes no role, changes no label and merges nothing.
 
 ### 9. The old brakes hold until replaced
 

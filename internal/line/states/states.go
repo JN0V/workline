@@ -179,22 +179,24 @@ func still(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, op
 	}
 	rec, _, _, _, notes, err := readRecordAll(b, is.ID)
 	closed, err2 := closedBlockers(b, &is, open)
-	mr, moved, err3 := movedOn(b, t, is.ID)
-	if err := errors.Join(err, err2, err3); err != nil {
+	mr, moved, err3 := movedOn(b, t, is.ID, s.Label)
+	waitsFor := said[len(said)-1].Message
+	if err := cmp.Or(err, err2, err3); err != nil {
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "state-unread", Level: "warn", Where: fmt.Sprintf("#%d", is.ID), Message: "whether it stands still: " + forge.Said(err)})
-		return nil
+		if errors.Is(err, forge.ErrUnreachable) && !forge.Refused(err) {
+			return nil // not answered: the next pass reads it; refused, no pass will: the call says it
+		}
+		waitsFor += "; not read, to mend first: " + forge.Said(err)
 	}
 	at, called := lastMove(slices.Concat(notes, moved, []forge.Note{{Created: rec.Ran}}))
 	passed := rec.Unheld == "" && slices.ContainsFunc(forge.Bodies(notes), devmark.PassedForOverlap)
 	waits := passed || rec.Waits != "" || len(closed) < len(record.Blockers(is))
-	if called || waits || clock().Sub(at) < time.Duration(cfg.Stalled())*time.Hour {
-		return nil
-	}
-	if mr != nil && roundDue(res, b.(forge.Forge), t.repo, *mr) {
+	early := clock().Sub(at) < time.Duration(cfg.Stalled())*time.Hour
+	if called || waits || early || mr != nil && roundDue(res, b.(forge.Forge), t.repo, *mr) {
 		return nil
 	}
 	call := fmt.Sprintf("Nothing has moved on this issue since %s, and nobody was called for it (`routing.stalled-hours`: %d).\n\nWhat it waits for, as far as the engine knows: %s.\n\nTo start it again: %s.",
-		day(at), cfg.Stalled(), said[len(said)-1].Message, restart(b.(forge.Forge), s, mr))
+		day(at), cfg.Stalled(), waitsFor, restart(b.(forge.Forge), t.repo, is, s, notes, mr, moved))
 	res.Findings = append(res.Findings, verdict.Finding{Rule: "state-waits", Level: "info", Where: fmt.Sprintf("#%d", is.ID), Message: call})
 	return &StateWrite{Issue: is.ID, Still: at.UTC().Format(time.RFC3339), Seen: "stands still: a person is called", Call: call}
 }
@@ -210,29 +212,38 @@ func rests(res *Result, is forge.Issue, s routing.State, rule string) bool {
 }
 
 // movedOn is the open pull request that closes issue id, nil when none, and what moved there.
-func movedOn(b forge.Backlog, t *tally, id int) (*forge.MergeRequest, []forge.Note, error) {
+func movedOn(b forge.Backlog, t *tally, id int, label string) (*forge.MergeRequest, []forge.Note, error) {
 	err := t.mergeRequests(b, "what its pull request waits for")
 	mr, ok := closedByMR(t, id)
 	if err != nil || !ok {
 		return nil, nil, err
 	}
 	moved, err := b.Notes(forge.Target{Kind: "merge-request", ID: mr.ID})
-	made, err2 := runner.Git(t.repo, nil, "log", "-1", "--first-parent", "--no-merges", "--format=%aI", branchHead(b.(forge.Forge), t.repo, mr)) // the change's own date: a rebuild keeps it
-	return &mr, append(moved, forge.Note{Created: made}), errors.Join(err, err2)
+	trail, _ := b.Trail(id, label)
+	made, _ := runner.Git(t.repo, nil, "log", "-1", "--first-parent", "--no-merges", "--format=%aI", branchHead(b.(forge.Forge), t.repo, mr)) // the change's own date: a rebuild keeps it; none when the clone lacks its branch, as a fork's
+	return &mr, append(moved, forge.Note{Created: trail.Labeled}, forge.Note{Created: made}), err
 }
 
-// restart is the act that starts an issue in state s again: on mr, its pull request, when one is open.
-func restart(f forge.Forge, s routing.State, mr *forge.MergeRequest) string {
-	if mr == nil && s.Name == doingState {
-		return fmt.Sprintf("take its label `%s` off and put `%s` on: the developer takes it again", s.Label, record.LabelReady)
+// restart is the act that starts issue is, in state s, again: on mr, its pull request, when one is open.
+func restart(f forge.Forge, repo string, is forge.Issue, s routing.State, notes []forge.Note, mr *forge.MergeRequest, moved []forge.Note) string {
+	act := fmt.Sprintf("take its label `%s` off and put it back: its step runs again", s.Label)
+	if s.Name == doingState {
+		act = fmt.Sprintf("take its label `%s` off and put `%s` on: the developer takes it again", s.Label, record.LabelReady)
+	}
+	if noCodeWaits(is, forge.Bodies(notes)) != "" {
+		act = "change its body, the developer passing over the one its agent wrote no code on; if that starts nothing, " + act
 	}
 	if mr == nil {
-		return fmt.Sprintf("take its label `%s` off and put it back: its step runs again", s.Label)
+		return act
 	}
 	if m, err := devmark.ReadMerge(f, *mr); err != nil || m.Why != "" {
-		return fmt.Sprintf("finish, merge or close its pull request %s yourself, no round of the developer being due there: %s", forge.MergeRef(f, mr.ID), cmp.Or(m.Why, "its record was not read"))
+		return fmt.Sprintf("finish, merge or close its pull request %s yourself, no round of the developer being due there: %s; once closed, %s", forge.MergeRef(f, mr.ID), cmp.Or(m.Why, "its record was not read"), act)
 	}
-	return fmt.Sprintf("comment on its pull request %s what to do next, which the developer's next round reads; or, when it is ready, merge it", forge.MergeRef(f, mr.ID))
+	push, stop := "", fmt.Sprintf("round-stopped head=%s base=%s", branchHead(f, repo, *mr), branchHead(f, repo, forge.MergeRequest{Branch: mr.Base}))
+	if slices.ContainsFunc(moved, func(n forge.Note) bool { return strings.Contains(n.Body, stop) }) {
+		push = fmt.Sprintf("push a commit to `%s`, its rounds having stopped on the same failure twice at this head, then ", mr.Branch)
+	}
+	return fmt.Sprintf("%scomment on its pull request %s what to do next, which the developer's next round reads; or, when it is ready, merge it", push, forge.MergeRef(f, mr.ID))
 }
 
 // lastMove is when the last of notes was written, and whether it called a person: the engine's other

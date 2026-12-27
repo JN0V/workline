@@ -1,0 +1,20 @@
+case: routing/still-list-refused-calls-a-person
+about: >
+  The forge refuses the list of pull requests at each pass. An issue in refine that
+  stands still is called on all the same, told what was refused.
+given:
+  repo: backlog
+  env: {WORKLINE_CLOCK: "2026-10-02T09:00:00Z"}
+  config:
+    routing: {events: {issue: [product-owner, tester, developer]}}
+  forge:
+    merge-requests-unread: "the token may not list merge requests"
+    issues:
+      - {"id": 55, "title": "Rows lost 55", "author": "ann", "insider": true, "labels": ["workline:to-refine", "workline:accepted"], "body": "## Need\n\nA user exporting rows loses the last one.\n\n## Validation\n\n- **Three rows:** Given three rows, When I export them, Then the file holds three.\n\n---\n\n## Verification\n\nA test exports three rows and counts them.\n\n## Scope\n\nsrc/export/csv.go", "labeled": {"workline:to-refine": "2026-10-01T08:00:00Z", "workline:accepted": "2026-10-01T08:00:00Z"}, "comments": ["```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nheard: 0\n```\n\n<!-- workline:sticky=product-owner/state -->", "**workline's line** last woke a role.\n\n<!-- workline:line-record {\"v\": 1, \"state\": \"refine\", \"body\": \"0e849e756578\", \"labeled\": \"2026-10-01T08:00:00Z\", \"hops\": 1, \"ran\": \"2026-10-01T09:00:00Z\", \"labels\": \"workline:accepted\", \"given\": \"src/export/csv.go\", \"heard\": 0} -->\n<!-- workline:sticky=line/state -->"]}
+run: {route: reconcile, ai: none, then: again}
+expect:
+  status: pass
+  agent-calls: 0
+  forge:
+    issues:
+      - {id: 55, posted: 1, comment-contains: ["Nothing has moved on this issue since 2026-10-01 09:00 UTC", "not read, to mend first: the token may not list merge requests"]}

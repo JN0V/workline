@@ -1218,9 +1218,18 @@ the loop's tick starts it, each `routing.timed.reconcile` gap
   with nothing due, that nothing moved for `routing.stalled-hours` nor a
   person was called for, gets a call to a person on it: since when, what
   it waits for, the act that starts it again (`state-waits`). Once a
-  standstill, three issues a pass, the longest still first; never on a
-  wait a person was told of, nor one with a time or another issue to
-  end it.
+  standstill, three issues a pass, the longest still first; in CI, the
+  issue's own run posts it, through `apply`. What moves it: a comment on
+  it, a run of its step; with a pull request open, a comment there, its
+  state's label put on, a commit on the branch where the clone holds it
+  (never a fork's). No call:
+  - on a wait a person was told of, nor one with a time or another issue
+    to end it;
+  - on an issue assigned to a person in the developer's state (`ready`);
+  - in a state that wakes no role, a claim (`developing`) apart;
+  - when the forge does not answer a read it needs: said
+    (`state-unread`), read again at the next pass. A read the forge
+    refuses does not hold the call, which says what was not read.
 - **An issue that cannot be read** is said (`state-unread`) and the
   others walked; the forge out of reach stops the run.
 - **Run twice in a row**, the second does nothing more: the first left

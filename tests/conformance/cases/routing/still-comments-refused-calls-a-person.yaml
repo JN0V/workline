@@ -1,0 +1,25 @@
+case: routing/still-comments-refused-calls-a-person
+about: >
+  The forge refuses the comments of the pull request that closes an issue, at each pass:
+  no pass will read them. A person is called all the same, told what was refused.
+given:
+  repo: backlog
+  env: {WORKLINE_CLOCK: "2026-10-02T09:00:00Z"}
+  setup:
+    - "git init -q --bare ../origin.git; git remote add origin ../origin.git; git checkout -q -b workline/developer/54 main; GIT_AUTHOR_DATE=2026-10-01T09:00:00Z GIT_COMMITTER_DATE=2026-10-01T09:00:00Z git commit -q --allow-empty -m 'fix: it'; git checkout -q main; git push -q origin main workline/developer/54"
+  config:
+    routing: {events: {issue: [developer]}}
+  forge:
+    notes-refused: [154]
+    issues:
+      - {"id": 54, "title": "Rows lost 54", "author": "ann", "insider": true, "labels": ["workline:developing"], "body": "## Need\n\nA user exporting rows loses the last one.\n\n## Validation\n\n- **Three rows:** Given three rows, When I export them, Then the file holds three.\n\n---\n\n## Verification\n\nA test exports three rows and counts them.\n\n## Scope\n\nsrc/export/csv.go", "labeled": {"workline:developing": "2026-10-01T08:00:00Z"}, "comments": ["**workline's line** last woke a role.\n\n<!-- workline:line-record {\"v\": 1, \"state\": \"doing\", \"body\": \"0e849e756578\", \"labeled\": \"2026-10-01T08:00:00Z\", \"hops\": 1, \"ran\": \"2026-10-01T09:00:00Z\", \"labels\": \"-\", \"given\": \"src/export/csv.go\", \"heard\": 0} -->\n<!-- workline:sticky=line/state -->"]}
+    merge-requests:
+      - {"id": 154, "branch": "workline/developer/54", "title": "Rows lost 54", "body": "Part of #54", "draft": true, "comments": ["**The developer**'s record.\n\n<!-- workline:developer-act {\"act\": \"code\", \"issue\": 54, \"body\": \"0e849e756578\", \"code\": [\"src/export/csv.go\"], \"round\": 1, \"wrote-mark\": \"0b706ab72786\", \"review-runs\": 1} -->\n<!-- workline:sticky=developer/code -->"]}
+run: {route: reconcile, open-merge-request: true, ai: none, then: again}
+expect:
+  status: pass
+  agent-calls: 0
+  findings: [{rule: state-unread, level: warn, where: "#54", message: "whether it stands still"}]
+  forge:
+    issues:
+      - {id: 54, posted: 1, comment-contains: ["Nothing has moved on this issue since 2026-10-01 09:00 UTC", "not read, to mend first: the simulated forge refused to read"]}
