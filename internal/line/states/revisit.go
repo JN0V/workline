@@ -85,7 +85,7 @@ func revisits(cfg *routing.Config) (bool, string) {
 // closedBlockers are the issues is waits on that are not open: the
 // forge's relation, read from the listing, and its body's "Blocked by"
 // lines (ADR-0028). open is listed at first need.
-func closedBlockers(b forge.Backlog, is forge.Issue, open *[]forge.Issue) ([]int, error) {
+func closedBlockers(b forge.Backlog, is *forge.Issue, open *[]forge.Issue) ([]int, error) {
 	if *open == nil && (len(record.BodyBlockers(is.Body)) > 0 || is.BlockedBy == nil) {
 		issues, err := b.Issues()
 		if err != nil {
@@ -101,7 +101,7 @@ func closedBlockers(b forge.Backlog, is forge.Issue, open *[]forge.Issue) ([]int
 		}
 	}
 	var out []int
-	for _, n := range record.Blockers(is) {
+	for _, n := range record.Blockers(*is) {
 		if !listed[n] {
 			out = append(out, n)
 		}
@@ -125,7 +125,7 @@ func revisit(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, 
 	}
 	rec, had := recordIn(comments)
 	oldRecordSaid(res, is.ID, comments)
-	closed, err := closedBlockers(b, is, open)
+	closed, err := closedBlockers(b, &is, open)
 	if err != nil {
 		return nil, nil, err
 	}

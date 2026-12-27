@@ -1,0 +1,53 @@
+case: routing/still-pull-request-calls-a-person
+about: >
+  A claimed issue whose developer's Draft waits for an answer that will
+  not come (TraceGlass#66, #81): no round is due, its head has not moved
+  for routing.stalled-hours (12). Gardening rebuilt that head an hour ago
+  (its commit date), the same change (its author date): no movement. The
+  reconcile calls a person on the issue, naming the pull request, once.
+  On #5, the same, a person was called on its pull request already since
+  it moved: nothing more is said.
+given:
+  repo: tested-draft
+  env: {WORKLINE_CLOCK: "2026-01-04T12:00:00Z"}
+  setup:
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && for n in 4 5; do git checkout -q -b workline/developer/$n main && GIT_AUTHOR_DATE=2026-01-03T20:00:00Z GIT_COMMITTER_DATE=2026-01-04T11:00:00Z git commit -q --allow-empty -m 'fix: it' || exit 1; done && git checkout -q main && git push -q origin main workline/developer/4 workline/developer/5"
+  config:
+    routing: {events: {issue: [developer]}}
+  forge:
+    head-checks:
+      workline/developer/4: [{name: test, workflow: test, state: pending, job: 46}]
+      workline/developer/5: [{name: test, workflow: test, state: pending, job: 47}]
+    issues:
+      - {id: 4, title: "Divide two numbers", author: ann, labels: ["workline:developing"], labeled: {"workline:developing": "2026-01-03T19:00:00Z"}, body: "## Need\n\nI want to divide.\n"}
+      - {id: 5, title: "Divide two more", author: ann, labels: ["workline:developing"], labeled: {"workline:developing": "2026-01-03T19:00:00Z"}, body: "## Need\n\nI want to divide.\n"}
+    merge-requests:
+      - id: 14
+        branch: workline/developer/4
+        title: "Divide two numbers"
+        body: "Part of #4"
+        draft: true
+        comments:
+          - "**The developer**'s record.\n\n<!-- workline:developer-act {\"act\":\"code\",\"wrote-mark\":\"0b706ab72786\",\"issue\":4,\"body\":\"0d3401a95172\",\"code\":[\"lib.sh\"],\"round\":1,\"review-runs\":1} -->\n<!-- workline:sticky=developer/code -->"
+      - id: 15
+        branch: workline/developer/5
+        title: "Divide two more"
+        body: "Part of #5"
+        draft: true
+        comments:
+          - "**The developer**'s record.\n\n<!-- workline:developer-act {\"act\":\"code\",\"wrote-mark\":\"0b706ab72786\",\"issue\":5,\"body\":\"0d3401a95172\",\"code\":[\"lib.sh\"],\"round\":1,\"review-runs\":1} -->\n<!-- workline:sticky=developer/code -->"
+          - {author: workline-bot, bot: true, created: "2026-01-03T21:00:00Z", body: "@ann: your yes is awaited.\n\n<!-- workline:call=merge-waits -->"}
+run: {route: reconcile, open-merge-request: true, ai: none, then: again}
+expect:
+  status: pass
+  agent-calls: 0
+  forge:
+    issues:
+      - id: 4
+        labels: ["workline:developing"]
+        posted: 1
+        comment-contains: ["@ann: Nothing has moved on this issue since 2026-01-03 20:00 UTC", "waits on its pull request #14, a Draft"]
+      - {id: 5, posted: 0}
+    merge-requests:
+      - {id: 14, draft: true, comments: 1}
+      - {id: 15, draft: true, comments: 2}

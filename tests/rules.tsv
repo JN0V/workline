@@ -574,6 +574,7 @@ state-unrefined	engine	internal/line/states/decide.go
 state-unwritten	engine	internal/line/states/states.go
 state-waits	engine	internal/line/states/decide.go
 state-wakes	engine	internal/line/states/decide.go
+state-waits	engine	internal/line/states/states.go
 state-wakes-none	engine	internal/line/states/states.go
 tests-refused	engine	internal/line/states/decide.go
 weighed-for-a-person	engine	internal/line/states/decide.go

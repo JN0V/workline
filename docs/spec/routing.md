@@ -1214,6 +1214,13 @@ the loop's tick starts it, each `routing.timed.reconcile` gap
   step; read with no agent, as the wake reads it. A verdict the forge
   does not give is said "a stall not read", with why: on GitHub, the
   job names the App that keeps the verdicts (`WORKLINE_APP`).
+- **Accepted work that stands still** (the same §8, amended): an issue
+  with nothing due, that nothing moved for `routing.stalled-hours` nor a
+  person was called for, gets a call to a person on it: since when, what
+  it waits for, the act that starts it again (`state-waits`). Once a
+  standstill, three issues a pass, the longest still first; never on a
+  wait a person was told of, nor one with a time or another issue to
+  end it.
 - **An issue that cannot be read** is said (`state-unread`) and the
   others walked; the forge out of reach stops the run.
 - **Run twice in a row**, the second does nothing more: the first left

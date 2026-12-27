@@ -266,6 +266,12 @@ It never blocks a merge (principle 15).
 - **Its limit**: a tripwire for honest drift; a mechanism hidden in
   existing code escapes it.
 
+- **Amended 2026-12-27: accepted work that stands still calls a person.**
+  Two accepted issues stopped with nobody told: the print was in a log
+  nobody reads. The reconcile now also says it on the issue, once a
+  standstill, on three issues a pass, those still for longest first. It
+  wakes no role, changes no label and merges nothing.
+
 ### 9. The old brakes hold until replaced
 
 - **[ADR-0052]'s freeze held** until step 1 passed

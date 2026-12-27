@@ -14,6 +14,7 @@ import (
 	"fmt"
 	"github.com/JN0V/workline/internal/base/tokens"
 	"github.com/JN0V/workline/internal/line/issue/testmark"
+	"os"
 	"slices"
 	"strings"
 	"time"
@@ -268,8 +269,9 @@ type StateWrite struct {
 	// setting writes it, read where the record is written, maybe a job
 	// with no roles folder: what waits on a person after its run is said
 	// with the day it ends (#1195). "" for another role's step.
-	Wait string `json:"wait,omitempty"`
-	Call string `json:"call,omitempty"` // what a person must do, posted as a new comment, which mails them, when not empty; the rest of a run edits its state comment
+	Wait  string `json:"wait,omitempty"`
+	Still string `json:"still,omitempty"` // since when it stands still (still): Call alone is written
+	Call  string `json:"call,omitempty"`  // what a person must do, posted as a new comment, which mails them, when not empty; the rest of a run edits its state comment
 }
 
 // recordV is the version every record is written with (Record.V).
@@ -596,6 +598,12 @@ func specWaits(is forge.Issue, comments []string) bool {
 // reads at once (Record.SizeOf) is none.
 func writeState(f forge.Forge, cfg *routing.Config, repo string, w StateWrite, role string) error {
 	t := forge.Target{Kind: "issue", ID: w.Issue}
+	if w.Still != "" { // a call the forge refuses never fails the run: the next pass makes it
+		if err := forge.Call(f, t, forge.Whom(f, repo, w.Issue), record.Inert(w.Call), forge.CallMarker("still-"+w.Still), ""); err != nil {
+			fmt.Fprintf(os.Stderr, "workline: nobody called on #%d, which stands still: %s; the next reconcile calls\n", w.Issue, forge.Said(err))
+		}
+		return nil
+	}
 	w.Record.V = recordV
 	var after *forge.Issue // the issue as the step's run left it
 	if w.After {

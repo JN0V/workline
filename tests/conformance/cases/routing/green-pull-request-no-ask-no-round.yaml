@@ -5,6 +5,7 @@ about: >
   no Scope ask (#1022). Nothing new: no round, as before. No agent.
 given:
   repo: tested-draft
+  env: {WORKLINE_CLOCK: "2026-01-01T06:00:00Z"}
   setup:
     - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git checkout -q -b workline/developer/4 && git push -q origin main workline/developer/4 && git checkout -q main"
     - "sed -i \"s/@head4@/$(git rev-parse workline/developer/4)/g\" \"$FORGE_FILE\""

@@ -1,0 +1,23 @@
+case: routing/still-handed-pull-request-names-no-round
+about: >
+  The developer handed its pull request to a person: no comment starts a round
+  there, so the call names what does move it, a person's own hands.
+given:
+  repo: backlog
+  env: {WORKLINE_CLOCK: "2026-10-02T09:00:00Z"}
+  setup:
+    - "git init -q --bare ../origin.git; git remote add origin ../origin.git; git checkout -q -b workline/developer/67 main; GIT_AUTHOR_DATE=2026-10-01T09:00:00Z GIT_COMMITTER_DATE=2026-10-01T09:00:00Z git commit -q --allow-empty -m 'fix: it'; git checkout -q main; git push -q origin main workline/developer/67"
+  config:
+    routing: {events: {issue: [developer]}}
+  forge:
+    issues:
+      - {"id": 67, "title": "Rows lost 67", "author": "ann", "insider": true, "labels": ["workline:developing"], "body": "## Need\n\nA user exporting rows loses the last one.\n\n## Validation\n\n- **Three rows:** Given three rows, When I export them, Then the file holds three.\n\n---\n\n## Verification\n\nA test exports three rows and counts them.\n\n## Scope\n\nsrc/export/csv.go", "labeled": {"workline:developing": "2026-10-01T08:00:00Z"}, "comments": ["**workline's line** last woke a role.\n\n<!-- workline:line-record {\"v\": 1, \"state\": \"doing\", \"body\": \"0e849e756578\", \"labeled\": \"2026-10-01T08:00:00Z\", \"hops\": 1, \"ran\": \"2026-10-01T09:00:00Z\", \"labels\": \"-\", \"given\": \"src/export/csv.go\", \"heard\": 0} -->\n<!-- workline:sticky=line/state -->"]}
+    merge-requests:
+      - {"id": 82, "branch": "workline/developer/67", "title": "Rows lost 67", "body": "Part of #67", "draft": true, "comments": ["**The developer**'s record.\n\n<!-- workline:developer-act {\"act\": \"code\", \"issue\": 67, \"body\": \"0e849e756578\", \"code\": [\"src/export/csv.go\"], \"round\": 1, \"wrote-mark\": \"0b706ab72786\", \"review-runs\": 1, \"handed\": true} -->\n<!-- workline:sticky=developer/code -->"]}
+run: {route: reconcile, open-merge-request: true, ai: none, then: again}
+expect:
+  status: pass
+  agent-calls: 0
+  forge:
+    issues:
+      - {id: 67, comment-contains: "finish, merge or close its pull request #82 yourself", comment-lacks: "comment on its pull request"}

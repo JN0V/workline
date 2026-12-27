@@ -1,0 +1,38 @@
+case: routing/still-issue-calls-a-person
+about: >
+  Accepted, an issue in refine stopped in silence (WaterMeter#25): the
+  product owner ran once, readied nothing and asked nothing, and no rule
+  wakes it again. Nothing moved on it for routing.stalled-hours (12):
+  the reconcile calls a person on it, with no agent, saying since when,
+  what it waits for and the act that starts it again. Its state comment,
+  its record and its labels stay as they were. Run again with nothing
+  moved, nothing more is said.
+given:
+  repo: backlog
+  env: {WORKLINE_CLOCK: "2026-10-02T09:00:00Z"}
+  config:
+    routing: {events: {issue: [product-owner, tester, developer]}}
+  forge:
+    issues:
+      - id: 25
+        title: "Rows lost 25"
+        author: "ann"
+        insider: true
+        labels: ["workline:to-refine", "workline:accepted"]
+        body: "## Need\n\nA user exporting rows loses the last one.\n\n## Validation\n\n- **Three rows:** Given three rows, When I export them, Then the file holds three.\n\n---\n\n## Verification\n\nA test exports three rows and counts them.\n\n## Scope\n\nsrc/export/csv.go"
+        labeled: {"workline:to-refine": "2026-10-01T08:00:00Z", "workline:accepted": "2026-10-01T08:00:00Z"}
+        comments:
+          - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nheard: 0\n```\n\n<!-- workline:sticky=product-owner/state -->"
+          - "**workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). Edited by the engine, not by hand.\n\n<!-- workline:line-record {\"v\":1,\"state\":\"refine\",\"body\":\"0e849e756578\",\"labeled\":\"2026-10-01T08:00:00Z\",\"hops\":1,\"ran\":\"2026-10-01T09:00:00Z\",\"labels\":\"workline:accepted\",\"given\":\"src/export/csv.go\",\"heard\":0} -->\n<!-- workline:sticky=line/state -->"
+run: {route: reconcile, ai: none, then: again}
+expect:
+  status: pass
+  agent-calls: 0
+  forge:
+    issues:
+      - id: 25
+        labels: ["workline:to-refine", "workline:accepted"]
+        comments: 3
+        posted: 1
+        comment-contains: ["@ann: Nothing has moved on this issue since 2026-10-01 09:00 UTC", "neither readied it nor", "take its label `workline:to-refine` off and put it back", "\"hops\":1,\"ran\":\"2026-10-01T09:00:00Z\""]
+        comment-lacks: "blocks this issue"
