@@ -123,7 +123,8 @@ With the gardening, or by hand:
   set, no agent otherwise: every check still runs, and what needs
   judgement is listed for a person.
 - **The version**: the templates run the release named by
-  `WORKLINE_VERSION` at their top; update it to take a newer one.
+  `WORKLINE_VERSION` at their top; to take a newer one, copy them again
+  from it ([what 1.0 keeps stable](stability.md)).
   `workline version` in a job's log says which ran.
 
 ## Before any forge

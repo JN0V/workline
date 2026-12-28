@@ -227,7 +227,8 @@ workline hooks uninstall --global   # gives core.hooksPath back as it was
 
 To update workline, install the new binary where the old one is: the
 global hooks call the binary where it was when they were installed
-(`command -v workline` says where).
+(`command -v workline` says where). What an upgrade within 1.x keeps, and
+what it may change: [what 1.0 keeps stable](stability.md).
 
 ## Before a push
 

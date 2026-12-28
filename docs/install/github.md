@@ -457,7 +457,8 @@ variables → Actions → Variables) decides:
 ## Upgrading
 
 - **Copy the templates again** from the release you take, and set its
-  `WORKLINE_VERSION`.
+  `WORKLINE_VERSION`. What stays the same within 1.x:
+  [what 1.0 keeps stable](../stability.md).
 - **From a release whose workline-develop.yml had a heartbeat** (the
   jobs heartbeat and reconcile-due): copy the template again, or
   remove from your copy those jobs, the step "The next reconcile, by the

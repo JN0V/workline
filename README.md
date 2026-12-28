@@ -42,8 +42,9 @@ A software factory for AI-assisted development:
 - people state the need and accept the result; the line does the work in
   between ([principles](docs/PRINCIPLES.md)).
 
-Status: runs on every commit of its author, and in CI on the
-pull requests and nightly gardening of workline and of another project;
+Status: 1.0 is out ([what it keeps until 2.0](docs/stability.md)). It runs
+on every commit of its author, and in CI on workline's pull requests and
+on ten other repositories of its author;
 <!-- workline:derive conformance-cases -->2656<!-- workline:end --> conformance cases green in CI.
 
 ## Get started
@@ -93,11 +94,10 @@ pull requests and nightly gardening of workline and of another project;
 - The judge is not a role: a service the roles' checks consult for a
   yes-or-no question ([the judge](roles/judge/docs/service.md)).
 - A planned role is designed in the [backlog](https://github.com/JN0V/workline/issues).
-- V1, the product owner, the tester and the developer taking a need to
-  a merged change on any repository, is not reached yet. 1.0 is judged
-  on the engine; the core roles' scores, and how often their work is
-  sent back, are published with it, and none of them is a condition of
-  it; the planned roles start after v1.0.
+- 1.0 is judged on the engine, not on the roles: one in beta stays so
+  until its own criteria are met. The core roles' scores, and how often
+  their work is sent back, are in
+  [1.0.0's release notes](https://github.com/JN0V/workline/releases).
 - Why these roles, in this order: [the roles panorama](docs/research/roles-panorama.md).
 
 ## Where it runs

@@ -70,8 +70,8 @@ flowchart LR
   role's check cannot answer (a reviewer's finding, an issue closed as
   obsolete), from another context, model or provider than the one
   judged, the best at hand ([the judge](../roles/judge/docs/service.md)).
-- **Planned**: security, process engineer, architect, UX, PM and QA, after
-  v1.0.
+- **Planned**, not in 1.0: security, process engineer, architect, UX, PM
+  and QA.
 
 ## Events and the line
 
