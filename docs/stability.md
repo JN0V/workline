@@ -62,7 +62,7 @@ promised.
 | `workline:hold-release` | the release waits for this issue ([what holds a release](release-holds.md#what-holds-it)) |
 | `workline:candidate` | a release candidate's issue ([the release candidate](release-candidate.md#the-flow)) |
 | `step-back` | read this at the next merge ([the wake](wake-issue.md)) |
-| `needs-triage` | a role's finding opened as an issue, for a person to sort ([the sample](weekly-sample.md)) |
+| `needs-triage` | an issue a role opened on its own finding, for a person or the product owner to take up ([opening issues](../roles/product-owner/docs/run-people.md#opening-issues)) |
 | `documentalist-step-0` | the weekly sample found a doc wrongly confirmed ([the sample](commands.md#workline-sample)) |
 
 On GitLab, `workline::accepted`, `workline::accepted-whole` and
