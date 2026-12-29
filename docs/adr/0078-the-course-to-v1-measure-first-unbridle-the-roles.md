@@ -1813,5 +1813,5 @@ One dated line per gate: measure, value, pass or fail.
   row: it changed no role.
 - **Phase 5's guards on rc.12's commit**, 2026-12-29: 3,000 of 3,000
   seeds clean; 0 names on the bypass list of `main`'s ruleset, 0 asked;
-  conformance pending 1, 1 or fewer asked; simulator skips `<N>`, 5 or
+  conformance pending 1, 1 or fewer asked; simulator skips 3, 5 or
   fewer asked.
