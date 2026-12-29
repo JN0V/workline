@@ -89,8 +89,9 @@ pushed to its branch.
   a recent one; a self-hosted runner needs it installed.
 - **The whole history** (`fetch-depth: 0`, set): docs are compared since
   their `checked`, the release since its tag.
-- **The release** named by `WORKLINE_VERSION` at their top: update it for
-  a newer one; `workline doctor` names any pinned older.
+- **The release** named by `WORKLINE_VERSION` at their top: for a newer
+  one, copy the templates again ([upgrading](#upgrading)); `workline
+  doctor` names any pinned older.
 - **The sample's judge**: the variable `WORKLINE_JUDGE`, optional.
 
 <a id="workflows"></a>

@@ -42,6 +42,8 @@ A change that breaks one of these waits for 2.0:
 - **What is marked experimental**: today the tester's curator, that is
   `workline test measure`, `workline test curate`, their settings and
   their CI jobs ([the curator](../roles/tester/docs/curator.md)).
+- **Each role's own settings**, under `roles.<role>.settings`: the key
+  `settings` holds, what it holds may change.
 
 What neither list names, the environment's variables for one, is not
 promised.
@@ -60,6 +62,7 @@ promised.
 | `workline:hold-release` | the release waits for this issue ([what holds a release](release-holds.md#what-holds-it)) |
 | `workline:candidate` | a release candidate's issue ([the release candidate](release-candidate.md#the-flow)) |
 | `step-back` | read this at the next merge ([the wake](wake-issue.md)) |
+| `needs-triage` | a role's finding opened as an issue, for a person to sort ([the sample](weekly-sample.md)) |
 | `documentalist-step-0` | the weekly sample found a doc wrongly confirmed ([the sample](commands.md#workline-sample)) |
 
 On GitLab, `workline::accepted`, `workline::accepted-whole` and
