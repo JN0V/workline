@@ -1,0 +1,33 @@
+contract: 1
+name: process-engineer
+mission: Step back on the line's own runs and propose, as proven issues, what to fix or replace, so a failure of the line no longer waits for a person to notice it.
+
+# A role made of files only: the engine's shared pre and post run it
+# (docs/adr/0070-a-new-role-runs-from-its-files-on-a-shared-pre-and-post.md).
+# No routing as shipped names it: a person runs it, or routes it.
+events: [schedule]
+
+requires: [git]
+
+# Telling a failure from a project's choice, and a fix from a mechanism to
+# replace, is judgement on evidence.
+model:
+  tier: standard
+  effort: medium
+  promote-after: 1   # an answer that does not read is asked for again once
+  timeout: 10m
+
+# The CI runs of the last 7 days and the open issues. Not wake nor sample:
+# an input never written stops the run, and most projects have neither.
+inputs: [runs, issues]
+
+duties:
+  writes: []         # never the code, the docs nor a setting
+
+# issue: a proposal; note: what it saw and does not propose. Never a
+# comment, a label, a patch nor a merge request.
+intentions: [issue, note]
+
+settings:
+  # The proposals a run opens at most: the rest is named, not opened.
+  issues-max: 2
