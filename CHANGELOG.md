@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.0](https://github.com/JN0V/workline/compare/v1.0.0-rc.12...v1.0.0) (2026-12-29)
+
+
+### Documentation
+
+* say what 1.0 keeps stable, and record 1.0.0 ([6983cce](https://github.com/JN0V/workline/commit/6983cce85cd71b61e414551b520baa83f8458406))
+
 ## [1.0.0-rc.12](https://github.com/JN0V/workline/compare/v1.0.0-rc.11...v1.0.0-rc.12) (2026-12-27)
 
 
