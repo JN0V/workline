@@ -83,8 +83,8 @@ on ten other repositories of its author;
 | [**Tester**](roles/tester/README.md) | writes a ready issue's tests from its scenarios, each proven red on its base before the code | [beta](roles/tester/docs/status.md) |
 | [**Developer**](roles/developer/README.md) | takes a ready issue nobody took, writes its code within bounds, opens its pull request, proven on the project's tests, and fixes its review | [beta](roles/developer/docs/status.md) |
 | [**Auditor**](roles/auditor/README.md) | re-checks a weekly sample of the roles' acts | [beta](roles/auditor/docs/status.md) |
+| [**Process engineer**](roles/process-engineer/README.md) | reads how the line itself ran and proposes what to fix or replace | [beta](roles/process-engineer/docs/status.md) |
 | Security | will add security scanners as gates and a security lens | planned |
-| Process engineer | will read the line's measures and propose fixes | planned |
 | Architect | will read specs for structure and keep architecture rules | planned |
 | UX | will run accessibility tools as gates, and read the flows and wording they cannot | planned |
 | PM | will map the product and suggest functions | planned |
