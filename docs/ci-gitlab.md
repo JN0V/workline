@@ -118,6 +118,10 @@ to the environment **`workline`**:
   Or Settings → Access tokens → Add new token, the same role and scopes,
   then the variable. It expires within a year: rotate it the same way
   (`glab variable update`).
+- **`GITLAB_TOKEN`**: a second project access token, role Reporter, scope
+  `read_api`, scoped to `workline` too, which the judging jobs read the
+  forge with: without it, an issue's merge request stops before its
+  review ([the tokens](triggers-outputs.md#gitlab-tokens)).
 - **Where project access tokens are not offered** (GitLab documents them as
   Premium on gitlab.com): a personal access token, `api` and `write_repository`, of
   an account made for the line, added to the project as Developer. The
