@@ -1,0 +1,22 @@
+case: engine/agent-issue-of-a-persons-title-left-alone
+about: "A role proposes an issue with the exact title of an open one a person wrote and the product owner sorted: that issue keeps its labels, its record and its comments, no second one is opened, and the run names it (#3336)."
+given:
+  repo: basic
+  forge:
+    issues:
+      - id: 7
+        title: "Export users"
+        body: "A person's own words."
+        labels: ["workline:ready"]
+        comments:
+          - "```yaml\nsources: [lib.sh]\nconfirmed: d8c4dff\njudged: d8c4dff\nsplit: [6, 7]\n```\n\n<!-- workline:sticky=product-owner/state -->"
+run:
+  role: proposes-issues
+  event: schedule
+  ai: |-
+    cmd:printf '%s\n' '- issue: {title: "Export users", body: "A proposal."}'
+expect:
+  findings: [{rule: issue-same-title, where: "#7", message: "#7, open, already has this title"}]
+  forge:
+    issues:
+      - {id: 7, body-contains: "A person's own words.", body-lacks: "A proposal.", labels: ["workline:ready"], comments: 1, posted: 0, comment-contains: ["split: [6, 7]"]}

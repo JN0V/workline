@@ -79,6 +79,9 @@ func (a *applier) openIssue(title, body string, m map[string]any) error {
 	switch outcome {
 	case record.Capped:
 		a.capped = append(a.capped, title)
+	case record.SameTitle:
+		a.findings = append(a.findings, verdict.Finding{Rule: "issue-same-title", Level: "warn", Where: fmt.Sprintf("#%d", id),
+			Message: fmt.Sprintf("%q: #%d, open, already has this title; not opened, nothing written on it", title, id)})
 	case record.Settled, record.FoundAgain:
 		a.findings = append(a.findings, verdict.Finding{Rule: "issue-closed", Level: "warn", Where: fmt.Sprintf("#%d", id),
 			Message: fmt.Sprintf("%q: #%d, closed, holds this subject; not opened again (%s)", title, id, map[string]string{

@@ -1,0 +1,21 @@
+case: engine/agent-issue-of-a-roles-title-not-opened-twice
+about: "A role proposes an issue with the exact title of an open one another role opened on a line of code: no second one is opened, nothing is written on the first, and the run names it (#3336)."
+given:
+  repo: basic
+  forge:
+    issues:
+      - id: 7
+        title: "Export users"
+        body: "A finding.\n\nOpened by the reviewer role.\n\n<!-- workline:opened-by=reviewer -->\n\n<!-- workline:issue=lib.sh#12345678 -->"
+        labels: ["workline:ready"]
+        comments: []
+run:
+  role: proposes-issues
+  event: schedule
+  ai: |-
+    cmd:printf '%s\n' '- issue: {title: "Export users", body: "A proposal."}'
+expect:
+  findings: [{rule: issue-same-title, where: "#7", message: "#7, open, already has this title"}]
+  forge:
+    issues:
+      - {id: 7, body-contains: "A finding.", body-lacks: "A proposal.", labels: ["workline:ready"], comments: 0}

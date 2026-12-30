@@ -397,7 +397,7 @@ func openDefects(res *Result, repo string, f forge.Forge) error {
 		switch outcome {
 		case record.Opened:
 			d.Said = fmt.Sprintf("opened as #%d", id)
-		case record.StillOpen:
+		case record.StillOpen, record.SameTitle:
 			d.Said = fmt.Sprintf("held by #%d, open", id)
 		default:
 			d.Said = fmt.Sprintf("held by #%d, closed", id)

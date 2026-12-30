@@ -328,6 +328,7 @@ moved-on	engine	internal/line/landing/annotate.go
 issue-closed	product-owner	roles/product-owner/code/backlog.go
 issue-closed	engine	internal/runner/issues.go
 issue-quote-not-found	engine	internal/runner/issues.go
+issue-same-title	engine	internal/runner/issues.go
 kind-kept	product-owner	roles/product-owner/code/backlog.go
 milestone-not-set	engine	internal/runner/issues.go
 milestone-set	engine	internal/runner/issues.go

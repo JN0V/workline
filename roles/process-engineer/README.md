@@ -38,7 +38,7 @@ file. All roles: [the overview](../../docs/overview.md#the-roles).
 **Does not**:
 
 - change anything that exists: no patch, no pull request, no setting, no
-  comment on an open issue, but for one of the very same title (below);
+  comment on an open issue;
 - read the project's code, a run's logs, its cost or its tokens: it says
   what the records do not show, never guesses a number;
 - read closed issues, nor another project than the one it runs on.
@@ -54,11 +54,9 @@ workline run-role process-engineer --event schedule --forge github --ai claude -
 - **To open them**: `workline apply <run-dir>`, the folder of that run.
   Without `--no-apply`, the run opens them itself.
 - **An issue it opens** carries the label `needs-triage`, as any issue a
-  role opens; one a role already opened under the same title is not opened
-  again.
-- **The exact title of an open issue you wrote**: the proposal lands on
-  yours, as a comment and with `needs-triage`, and the product owner's
-  notes on it are lost. Look at the titles before you apply.
+  role opens.
+- **The exact title of an open issue**, yours or a role's: nothing is
+  opened nor written on it, and the run names that issue.
 - **Who decides on it**: the product owner sorts it like any other issue.
   At `autonomy: normal`, it may make it ready, and its fix may merge, with
   no person asked ([autonomy](../../docs/autonomy.md)).
