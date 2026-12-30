@@ -58,7 +58,8 @@ and labels, and a merge request's diff) and `commits` (the messages and diff of
 the run's range), and the line's own records, read on the forge: `runs` (the
 runs of every workflow started in the 7 days before the run's own time, a fixed
 window, not declared: counted together by workflow, the event that started them
-and how they ended, in the forge's own word, then, by run name, the start times
+and how they ended, in the forge's own word, a kind of more than 28 green runs
+with the three names it repeats most, then, by run name, the start times
 of those that ended neither `success` nor `skipped` and of those counted 28
 times or fewer, the least repeated first), `issues` (the open issues, of any
 label or none, every page read, newest first, a line each: number, title,

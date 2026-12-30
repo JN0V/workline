@@ -197,10 +197,13 @@ func readRuns(f forge.Forge) (string, error) {
 		if len(k.runs) > runsRare {
 			fmt.Fprintf(&b, ", from %s", runsSpan(k.runs))
 		}
-		b.WriteString("\n")
-		if end := k.runs[0].End(); len(k.runs) <= runsRare || end != "success" && end != "skipped" {
+		end := k.runs[0].End()
+		if len(k.runs) <= runsRare || end != "success" && end != "skipped" {
 			timed = append(timed, k.runs...)
+		} else if end == "success" {
+			b.WriteString(runsRepeated(k.runs))
 		}
+		b.WriteString("\n")
 	}
 	if len(timed) == 0 {
 		return b.String(), nil
@@ -225,6 +228,31 @@ func readRuns(f forge.Forge) (string, error) {
 		b.WriteString("\n")
 	}
 	return b.String(), nil
+}
+
+// runsNamed is the names given of a kind too many to give each start time.
+const runsNamed = 3
+
+// runsRepeated is the names the green runs of one kind repeat most, each
+// with its count and span, so a job started again and again on one item
+// shows though every run ended green. Nothing when the kind has one name
+// or repeats none.
+func runsRepeated(runs []forge.Run) string {
+	named := groupRuns(runs, func(r forge.Run) string { return r.Name })
+	if len(named) == 1 {
+		return ""
+	}
+	sort.SliceStable(named, func(i, j int) bool { return len(named[i].runs) > len(named[j].runs) })
+	var said []string
+	for _, n := range named[:min(runsNamed, len(named))] {
+		if len(n.runs) > 1 {
+			said = append(said, fmt.Sprintf("%q %d, from %s", n.key, len(n.runs), runsSpan(n.runs)))
+		}
+	}
+	if len(said) == 0 {
+		return ""
+	}
+	return "; repeated most: " + strings.Join(said, "; ")
 }
 
 // runGroup is the runs sharing a key, in the order they were read.
