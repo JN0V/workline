@@ -393,6 +393,11 @@ func openDefects(res *Result, repo string, f forge.Forge) error {
 		if err != nil {
 			return err
 		}
+		if outcome == record.SameTitle {
+			// Perhaps on another subject: the defect is held by no issue.
+			d.Said = fmt.Sprintf("not opened: #%d, open, already has the title %q; no issue holds it", id, d.Title)
+			continue
+		}
 		d.Issue = id
 		switch outcome {
 		case record.Opened:

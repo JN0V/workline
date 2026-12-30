@@ -25,6 +25,7 @@ const Keeper = "product-owner"
 const (
 	Opened     = "opened"      // a new issue
 	StillOpen  = "open"        // an open issue holds the subject: nothing written
+	SameTitle  = "same-title"  // a role's finding whose title an open issue on another subject has: nothing written
 	Settled    = "settled"     // closed as not planned or as a duplicate: a person's no, nothing written
 	FoundAgain = "found-again" // closed otherwise, the subject found again: said once on it, not reopened
 	Capped     = "capped"      // new, past the run's cap: not opened, found again at a later run
@@ -84,14 +85,34 @@ func NewOpenings(f forge.Forge, max int) (*Openings, error) {
 	return &Openings{f: f, b: b, Max: max}, nil
 }
 
+// read lists the forge's issues, once.
+func (o *Openings) read() error {
+	if o.issues != nil {
+		return nil
+	}
+	all, err := o.b.AllIssues()
+	if err != nil {
+		return err
+	}
+	o.issues = append([]forge.Issue{}, all...)
+	return nil
+}
+
+// titled is the open issue of this title, 0 for none: a forge would write
+// a finding of the same title on it (forge.OpenIssue), a person's too.
+func (o *Openings) titled(title string) int {
+	for _, is := range o.issues {
+		if !is.Closed && strings.TrimSpace(is.Title) == strings.TrimSpace(title) {
+			return is.ID
+		}
+	}
+	return 0
+}
+
 // holder is the issue holding key: an open one first.
 func (o *Openings) holder(key string) (*forge.Issue, error) {
-	if o.issues == nil {
-		all, err := o.b.AllIssues()
-		if err != nil {
-			return nil, err
-		}
-		o.issues = append([]forge.Issue{}, all...)
+	if err := o.read(); err != nil {
+		return nil, err
 	}
 	var closed *forge.Issue
 	for i, is := range o.issues {
@@ -145,8 +166,14 @@ func (o *Openings) Open(op Opening) (string, int, error) {
 			who = is.Author
 		}
 		return FoundAgain, is.ID, forge.Call(o.f, t, who, say, forge.Marker("found-again"), "")
-	case op.Triage && o.opened >= o.Max:
-		return Capped, 0, nil
+	}
+	if op.Triage {
+		if id := o.titled(op.Title); id != 0 {
+			return SameTitle, id, nil
+		}
+		if o.opened >= o.Max {
+			return Capped, 0, nil
+		}
 	}
 	body := strings.TrimRight(op.Body, "\n") + "\n\n" + op.said()
 	if op.Triage {

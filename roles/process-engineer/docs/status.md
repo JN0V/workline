@@ -66,8 +66,6 @@ hold:
   `actions: read` ([#89](https://github.com/JN0V/workline/issues/89)).
 - **The closed issues**: one refused may be proposed again under another
   title ([#89](https://github.com/JN0V/workline/issues/89)).
-- **A person's issue of the same title**: a proposal writes on it
-  ([#3336](https://github.com/JN0V/workline/issues/3336)).
 - **New evidence commented on the open issue** that covers a failure: a
   note names it today ([#89](https://github.com/JN0V/workline/issues/89)).
 - **The measure before and after** a change it proposed
