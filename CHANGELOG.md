@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.1](https://github.com/JN0V/workline/compare/v1.1.0...v1.1.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **runner:** apply finds a run by its folder's name ([#3341](https://github.com/JN0V/workline/issues/3341)) ([25cbf9e](https://github.com/JN0V/workline/commit/25cbf9ee69b2d4c0e285e95a202d60867e1ad505))
+
 ## [1.1.0](https://github.com/JN0V/workline/compare/v1.0.0...v1.1.0) (2026-12-30)
 
 
