@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.1.0](https://github.com/JN0V/workline/compare/v1.0.0...v1.1.0) (2026-12-30)
+
+
+### Features
+
+* **process-engineer:** propose issues from the line's own runs ([#3334](https://github.com/JN0V/workline/issues/3334)) ([4742428](https://github.com/JN0V/workline/commit/4742428a7408e1674dbc22f285cdc67236135186))
+
+
+### Bug Fixes
+
+* **engine:** leave an open issue alone when a role proposes its title ([#3338](https://github.com/JN0V/workline/issues/3338)) ([84d99af](https://github.com/JN0V/workline/commit/84d99afde5ae9e280f1081b72058f82a7bb5a0c2))
+* **runner:** refuse an agent's issue kept in place, and show green loops ([#3335](https://github.com/JN0V/workline/issues/3335)) ([6564e65](https://github.com/JN0V/workline/commit/6564e655500a4005edfdfa18f96d99038502b588))
+* **runner:** show a role the whole week of runs, counted by kind ([#3332](https://github.com/JN0V/workline/issues/3332)) ([ba02d46](https://github.com/JN0V/workline/commit/ba02d461f1c6061ec65c352865d5ba1acaf01f09))
+
 ## [1.0.0](https://github.com/JN0V/workline/compare/v1.0.0-rc.12...v1.0.0) (2026-12-29)
 
 
