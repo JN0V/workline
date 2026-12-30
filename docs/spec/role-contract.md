@@ -56,15 +56,19 @@ The role's `inputs` add to the task what the shared `pre` reads, from a fixed
 list: `target` (the issue or merge request the run is on: its text, comments
 and labels, and a merge request's diff) and `commits` (the messages and diff of
 the run's range), and the line's own records, read on the forge: `runs` (the
-run records of every workflow started in the 7 days before the run's own time,
-a fixed window, not declared, a line each), `issues` (the open issues, of any
+runs of every workflow started in the 7 days before the run's own time, a fixed
+window, not declared: counted together by workflow, the event that started them
+and how they ended, in the forge's own word, then, by run name, the start times
+of those that ended neither `success` nor `skipped` and of those counted 28
+times or fewer, the least repeated first), `issues` (the open issues, of any
 label or none, every page read, newest first, a line each: number, title,
 labels), `wake` (the
 wake script's latest output, the body of its open issue) and `sample` (the
 results of the last weekly sample drawn, its latest week's comment). Any other
 name is refused when the role loads, with the list. Each input has a cap (a diff
 60000 bytes, a text 20000, all the comments together 60000, the oldest left out;
-`issues` 3000, `runs`, `wake` and `sample` 20000 each), cut on a line: a cap is
+`issues` 3000, `runs`, `wake` and `sample` 20000 each), cut on a line, from the
+end (of `runs`, the start times of the most repeated go first): a cap is
 an indicator, not a wall. A cut is
 kept in the task and said in `in/cuts` with the input's name, its size before
 and after, and where the rest lies (a diff: the files left out and the `git diff`

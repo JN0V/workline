@@ -1,0 +1,61 @@
+case: engine/inputs-runs-counted-together
+about: "A role declaring `inputs: [runs]`, on a week of runs that repeat: the runs of one workflow, started by the same event and ended the same way, are counted together, past 28 with no start time each; how a run ended is the forge's own word, never `failed` for a skipped one; a run that ended neither green nor skipped, and one of a rare kind, keeps its name and start time, whatever the workflow."
+given:
+  repo: basic
+  env: {WORKLINE_CLOCK: "2026-12-02T12:00:00Z"}
+  forge:
+    issues: []
+    runs:
+      - {name: "tidy by hand", workflow: tidy.yml, event: workflow_dispatch, status: completed, conclusion: success, success: true, started: "2026-12-01T18:08:40Z"}
+      - {name: "tidy at night", workflow: tidy.yml, event: schedule, status: completed, conclusion: success, success: true, started: "2026-12-01T22:04:08Z"}
+      - {name: "still going", workflow: ci.yml, event: push, status: in_progress, started: "2026-12-02T11:58:00Z"}
+      - {name: "a red push", workflow: ci.yml, event: push, status: completed, conclusion: failure, started: "2026-11-30T09:15:00Z"}
+      - {name: "a red push", workflow: ci.yml, event: push, status: completed, conclusion: failure, started: "2026-11-30T09:45:00Z"}
+      - {name: "too slow", workflow: ci.yml, event: push, status: completed, conclusion: timed_out, started: "2026-11-29T07:00:00Z"}
+      - {name: "nothing to do", workflow: develop.yml, event: issue_comment, status: completed, conclusion: skipped, started: "2026-11-26T10:00:00Z"}
+      - {name: "nothing to do", workflow: develop.yml, event: issue_comment, status: completed, conclusion: skipped, started: "2026-11-27T10:01:00Z"}
+      - {name: "nothing to do", workflow: develop.yml, event: issue_comment, status: completed, conclusion: skipped, started: "2026-11-28T10:02:00Z"}
+      - {name: "nothing to do", workflow: develop.yml, event: issue_comment, status: completed, conclusion: skipped, started: "2026-11-29T10:03:00Z"}
+      - {name: "nothing to do", workflow: develop.yml, event: issue_comment, status: completed, conclusion: skipped, started: "2026-11-26T10:04:00Z"}
+      - {name: "nothing to do", workflow: develop.yml, event: issue_comment, status: completed, conclusion: skipped, started: "2026-11-27T10:05:00Z"}
+      - {name: "nothing to do", workflow: develop.yml, event: issue_comment, status: completed, conclusion: skipped, started: "2026-11-28T10:06:00Z"}
+      - {name: "nothing to do", workflow: develop.yml, event: issue_comment, status: completed, conclusion: skipped, started: "2026-11-29T10:07:00Z"}
+      - {name: "nothing to do", workflow: develop.yml, event: issue_comment, status: completed, conclusion: skipped, started: "2026-11-26T10:08:00Z"}
+      - {name: "nothing to do", workflow: develop.yml, event: issue_comment, status: completed, conclusion: skipped, started: "2026-11-27T10:09:00Z"}
+      - {name: "nothing to do", workflow: develop.yml, event: issue_comment, status: completed, conclusion: skipped, started: "2026-11-28T10:10:00Z"}
+      - {name: "nothing to do", workflow: develop.yml, event: issue_comment, status: completed, conclusion: skipped, started: "2026-11-29T10:11:00Z"}
+      - {name: "nothing to do", workflow: develop.yml, event: issue_comment, status: completed, conclusion: skipped, started: "2026-11-26T10:12:00Z"}
+      - {name: "nothing to do", workflow: develop.yml, event: issue_comment, status: completed, conclusion: skipped, started: "2026-11-27T10:13:00Z"}
+      - {name: "nothing to do", workflow: develop.yml, event: issue_comment, status: completed, conclusion: skipped, started: "2026-11-28T10:14:00Z"}
+      - {name: "nothing to do", workflow: develop.yml, event: issue_comment, status: completed, conclusion: skipped, started: "2026-11-29T10:15:00Z"}
+      - {name: "nothing to do", workflow: develop.yml, event: issue_comment, status: completed, conclusion: skipped, started: "2026-11-26T10:16:00Z"}
+      - {name: "nothing to do", workflow: develop.yml, event: issue_comment, status: completed, conclusion: skipped, started: "2026-11-27T10:17:00Z"}
+      - {name: "nothing to do", workflow: develop.yml, event: issue_comment, status: completed, conclusion: skipped, started: "2026-11-28T10:18:00Z"}
+      - {name: "nothing to do", workflow: develop.yml, event: issue_comment, status: completed, conclusion: skipped, started: "2026-11-29T10:19:00Z"}
+      - {name: "nothing to do", workflow: develop.yml, event: issue_comment, status: completed, conclusion: skipped, started: "2026-11-26T10:20:00Z"}
+      - {name: "nothing to do", workflow: develop.yml, event: issue_comment, status: completed, conclusion: skipped, started: "2026-11-27T10:21:00Z"}
+      - {name: "nothing to do", workflow: develop.yml, event: issue_comment, status: completed, conclusion: skipped, started: "2026-11-28T10:22:00Z"}
+      - {name: "nothing to do", workflow: develop.yml, event: issue_comment, status: completed, conclusion: skipped, started: "2026-11-29T10:23:00Z"}
+      - {name: "nothing to do", workflow: develop.yml, event: issue_comment, status: completed, conclusion: skipped, started: "2026-11-26T10:24:00Z"}
+      - {name: "nothing to do", workflow: develop.yml, event: issue_comment, status: completed, conclusion: skipped, started: "2026-11-27T10:25:00Z"}
+      - {name: "nothing to do", workflow: develop.yml, event: issue_comment, status: completed, conclusion: skipped, started: "2026-11-28T10:26:00Z"}
+      - {name: "nothing to do", workflow: develop.yml, event: issue_comment, status: completed, conclusion: skipped, started: "2026-11-29T10:27:00Z"}
+      - {name: "nothing to do", workflow: develop.yml, event: issue_comment, status: completed, conclusion: skipped, started: "2026-11-26T10:28:00Z"}
+run:
+  role: reads-runs
+  event: schedule
+  ai: "cmd:echo '[]'"
+expect:
+  status: pass
+  run-files:
+    in/task.md:
+      contains:
+        - "35 runs, started from 2026-11-26 10:00 to 2026-12-02 11:58 UTC"
+        - "develop.yml on issue_comment: skipped, 29, from 2026-11-26 10:00 to 2026-11-29 10:27"
+        - "ci.yml on push: failure, 2"
+        - "ci.yml on push: failure, \"a red push\": 2026-11-30 09:45 09:15"
+        - "ci.yml on push: timed_out, \"too slow\": 2026-11-29 07:00"
+        - "ci.yml on push: in_progress, \"still going\": 2026-12-02 11:58"
+        - "tidy.yml on workflow_dispatch: success, \"tidy by hand\": 2026-12-01 18:08"
+        - "tidy.yml on schedule: success, \"tidy at night\": 2026-12-01 22:04"
+      not-contains: ["failed", "nothing to do", "[cut]"]
