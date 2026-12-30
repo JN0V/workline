@@ -38,7 +38,7 @@ file. All roles: [the overview](../../docs/overview.md#the-roles).
 **Does not**:
 
 - change anything that exists: no patch, no pull request, no setting, no
-  comment on an open issue;
+  comment on an open issue, but for one of the very same title (below);
 - read the project's code, a run's logs, its cost or its tokens: it says
   what the records do not show, never guesses a number;
 - read closed issues, nor another project than the one it runs on.
@@ -54,7 +54,11 @@ workline run-role process-engineer --event schedule --forge github --ai claude -
 - **To open them**: `workline apply <run-dir>`, the folder of that run.
   Without `--no-apply`, the run opens them itself.
 - **An issue it opens** carries the label `needs-triage`, as any issue a
-  role opens; one already open under the same title is not opened again.
+  role opens; one a role already opened under the same title is not opened
+  again.
+- **The exact title of an open issue you wrote**: the proposal lands on
+  yours, as a comment and with `needs-triage`, and the product owner's
+  notes on it are lost. Look at the titles before you apply.
 - **Who decides on it**: the product owner sorts it like any other issue.
   At `autonomy: normal`, it may make it ready, and its fix may merge, with
   no person asked ([autonomy](../../docs/autonomy.md)).
@@ -77,10 +81,11 @@ workline run-role process-engineer --event schedule --forge github --ai claude -
   read and the run stops, saying so.
 - **Without an agent**: nothing is proposed, and the run passes.
 - **Cost**: one agent call a run, asked again once if its answer does not
-  read.
+  read or is refused.
 - **Past the limits**: when a project has many, every run is still
   counted, but the start times of the most repeated ones and the oldest
-  issues may be left out; the run says so.
+  issues may be left out; the run says so. Of a kind that ended green many
+  times, only the three names it repeats most are shown.
 - **Status**: beta; [where it stands](docs/status.md).
 
 ## Settings

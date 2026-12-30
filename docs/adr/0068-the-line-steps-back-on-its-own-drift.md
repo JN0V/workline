@@ -353,7 +353,7 @@ than the one listed:
 - **It reads** the CI runs of the last 7 days and the open issues, not
   the wake script nor the auditor yet.
 - **It proposes** two issues a run at most, which arrive with
-  `needs-triage`; it rewrites nothing that exists. They go through the
+  `needs-triage`; it is meant to change nothing that exists. They go through the
   product owner like any other issue: at `autonomy: normal`, no person
   need say yes before one is built.
 - **Opt-in**: no routing as shipped names it.

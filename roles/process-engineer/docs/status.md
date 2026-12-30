@@ -9,7 +9,7 @@ Beta, opt-in; its need is
 
 - **Proven so far**: with a real agent, on one real week of one project,
   it found a real waste of the line each time. It also proposed a thing
-  the project meant, gave one start time that does not exist, and missed
+  the project meant, gave a start time to a run that does not exist, and missed
   one job done twice. One week says little
   of how good its proposals are.
 - **A run**: one agent call, under a minute; two to three minutes in all.
@@ -65,6 +65,8 @@ hold:
   `actions: read` ([#89](https://github.com/JN0V/workline/issues/89)).
 - **The closed issues**: one refused may be proposed again under another
   title ([#89](https://github.com/JN0V/workline/issues/89)).
+- **A person's issue of the same title**: a proposal writes on it
+  ([#3336](https://github.com/JN0V/workline/issues/3336)).
 - **New evidence commented on the open issue** that covers a failure: a
   note names it today ([#89](https://github.com/JN0V/workline/issues/89)).
 - **The measure before and after** a change it proposed
