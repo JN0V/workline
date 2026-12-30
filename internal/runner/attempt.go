@@ -148,6 +148,7 @@ func attempt(r *role.Role, o Options, ag agent.Agent, hasTask bool, tier, runDir
 				Message: fmt.Sprintf("%s dropped: a %s task answers with %s only", strings.Join(slices.Compact(slices.Sorted(slices.Values(dropped))), ", "), cmp.Or(taskKind(runDir), r.Name+"'s"), strings.Join(asked.Intentions, ", "))})
 		}
 	}
+	inPlace := keepsIssue(intents) // the agent's own: pre's fallbacks may keep one
 	fallback, err := intent.Read(filepath.Join(runDir, "in", "fallback.yaml"))
 	if err != nil {
 		return nil, err
@@ -171,6 +172,13 @@ func attempt(r *role.Role, o Options, ag agent.Agent, hasTask bool, tier, runDir
 		res.Refused = append(res.Refused, refused...) // the set is refused whole; these are the kinds that caused it
 		a.findings = append(a.findings, verdict.Finding{Rule: "intention-refused", Message: why})
 		a.refused = why
+		intents = nil
+		_ = os.Remove(filepath.Join(runDir, "out", "intentions.yaml"))
+	}
+	if inPlace && intents != nil {
+		res.Refused = append(res.Refused, "issue")
+		a.refused = "an issue proposed with `sticky` or `update-only` would rewrite one that exists: only a role's own code keeps an issue in place; propose it without them"
+		a.findings = append(a.findings, verdict.Finding{Rule: "intention-refused", Message: a.refused})
 		intents = nil
 		_ = os.Remove(filepath.Join(runDir, "out", "intentions.yaml"))
 	}
@@ -439,6 +447,18 @@ func invalid(r *role.Role, in []intent.Intention, line *routing.Config) ([]strin
 		}
 	}
 	return bad, strings.Join(why, "; ")
+}
+
+// keepsIssue says whether a proposal asks to keep an issue in place, which
+// rewrites the open issue of that title past the cap, the label and the
+// look for a duplicate a new issue meets.
+func keepsIssue(in []intent.Intention) bool {
+	return slices.ContainsFunc(in, func(i intent.Intention) bool {
+		m, _ := i.Value.(map[string]any)
+		_, sticky := m["sticky"]
+		_, only := m["update-only"]
+		return i.Kind == "issue" && (sticky || only)
+	})
 }
 
 // inPartsSummary is the summary of a run whose task was read in n

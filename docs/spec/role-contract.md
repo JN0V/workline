@@ -58,7 +58,8 @@ and labels, and a merge request's diff) and `commits` (the messages and diff of
 the run's range), and the line's own records, read on the forge: `runs` (the
 runs of every workflow started in the 7 days before the run's own time, a fixed
 window, not declared: counted together by workflow, the event that started them
-and how they ended, in the forge's own word, then, by run name, the start times
+and how they ended, in the forge's own word, a kind of more than 28 green runs
+with the three names it repeats most, then, by run name, the start times
 of those that ended neither `success` nor `skipped` and of those counted 28
 times or fewer, the least repeated first), `issues` (the open issues, of any
 label or none, every page read, newest first, a line each: number, title,
@@ -85,7 +86,9 @@ pipelines are not read, and a role declaring it stops so. A
 With no `post`, the shared one passes and applies nothing:
 what the agent proposed is held to the role's `intentions` and
 `duties.writes` where it is applied, an intention not declared or a write
-outside the duties refused and named.
+outside the duties refused and named. An `issue` any agent proposes with
+`sticky` or `update-only` is refused too, with the whole answer: only a role's
+own code keeps an issue in place.
 
 ## Where roles come from
 
