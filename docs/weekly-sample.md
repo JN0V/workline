@@ -80,7 +80,8 @@ roles:
 - **A `checked` found false** labels it `documentalist-step-0` and opens a
   merge request putting it back, for you to review.
 - **A true finding the judge dropped**, still in the code, is opened as an
-  issue, `needs-triage`, each one.
+  issue, `needs-triage`, each one; where an open issue already has its
+  title, the sample says it is not opened, and names that issue.
 - **The product owner's acts**: each one a person undid is said, and the
   [autonomy level](autonomy.md) its acts done alone suggest, never set.
 - **What could not be drawn** is listed, with why: the findings judged
