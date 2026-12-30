@@ -54,6 +54,25 @@ esac
 	}
 }
 
+// How a run ended is the forge's own word, asked of GitHub; a run whose
+// conclusion was not read says only whether it ended green.
+func TestRunEndIsTheForgesWord(t *testing.T) {
+	if !strings.Contains(githubRunJQ, " conclusion,") {
+		t.Errorf("GitHub is not asked the runs' conclusion: %s", githubRunJQ)
+	}
+	for want, r := range map[string]Run{
+		"skipped":     {Status: "completed", Conclusion: "skipped"},
+		"timed_out":   {Status: "completed", Conclusion: "timed_out"},
+		"in_progress": {Status: "in_progress"},
+		"success":     {Status: "completed", Success: true},
+		"not success": {Status: "completed"},
+	} {
+		if got := r.End(); got != want {
+			t.Errorf("%+v ended %q: want %q", r, got, want)
+		}
+	}
+}
+
 // A listing read again sends its last ETag; GitHub's 304 Not Modified
 // costs no quota, and the answer kept, in the clone's git folder from one
 // command to the next, is used (#1762).

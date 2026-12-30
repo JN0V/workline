@@ -42,6 +42,25 @@ type Run struct {
 	PullRequest int    `json:"pull-request,omitempty"`
 	Event       string `json:"event,omitempty"`
 	Created     string `json:"created,omitempty"`
+	// Conclusion is the forge's own word for how the run ended (GitHub's
+	// success, failure, cancelled, skipped, timed_out...); empty while it
+	// goes, or unread. Success stays what the line decides on.
+	Conclusion string `json:"conclusion,omitempty"`
+}
+
+// End says how the run ended, in the forge's own word, or its status
+// while it goes. A completed run with no conclusion read says only what
+// Success knows.
+func (r Run) End() string {
+	switch {
+	case r.Going():
+		return r.Status
+	case r.Conclusion != "":
+		return r.Conclusion
+	case r.Success:
+		return "success"
+	}
+	return "not success"
 }
 
 // Going says whether the run is queued, waiting or running.
@@ -147,7 +166,7 @@ func compareTimes(a, b string) int {
 }
 
 // githubRunJQ keeps of a run what Run holds.
-const githubRunJQ = `{name: .display_title, workflow: (.path | split("/") | last | split("@") | first), status, success: (.conclusion == "success"), started: (.run_started_at // .created_at), updated: .updated_at, id, branch: .head_branch, head: .head_sha, attempt: .run_attempt, "pull-request": (.pull_requests[0].number // 0), event, created: .created_at}`
+const githubRunJQ = `{name: .display_title, workflow: (.path | split("/") | last | split("@") | first), status, conclusion, success: (.conclusion == "success"), started: (.run_started_at // .created_at), updated: .updated_at, id, branch: .head_branch, head: .head_sha, attempt: .run_attempt, "pull-request": (.pull_requests[0].number // 0), event, created: .created_at}`
 
 // goingLookBack: how far back the runs going are looked for. GitHub
 // cancels a run queued a day; one going longer, waiting on a person's
