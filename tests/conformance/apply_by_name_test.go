@@ -28,6 +28,7 @@ func TestApplyFindsARunByItsName(t *testing.T) {
 			t.Fatalf("git %v: %v: %s", args, err, out)
 		}
 	}
+	// What the engine prints, then what it says on the error output.
 	engine := func(args ...string) (string, error) {
 		cmd := exec.Command(engineBin, args...)
 		cmd.Dir = repo
@@ -49,7 +50,7 @@ func TestApplyFindsARunByItsName(t *testing.T) {
 	var judged struct {
 		RunDir string `json:"run-dir"`
 	}
-	if jerr := json.Unmarshal([]byte(out), &judged); err != nil || jerr != nil || judged.RunDir == "" {
+	if jerr := json.NewDecoder(strings.NewReader(out)).Decode(&judged); err != nil || jerr != nil || judged.RunDir == "" {
 		t.Fatalf("not judged: %v, %v: %s", err, jerr, out)
 	}
 
