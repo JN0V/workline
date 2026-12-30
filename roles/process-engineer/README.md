@@ -26,7 +26,7 @@ file. All roles: [the overview](../../docs/overview.md#the-roles).
 **Does**:
 
 - reads how the line itself ran: every CI run of the last 7 days (its
-  name, workflow, end and times) and the titles of the open issues;
+  workflow, what started it, how it ended and when) and the titles of the open issues;
 - looks for work done twice, loops, failures that come back, jobs that
   stopped running;
 - proposes at most two issues a run, each with its Need, the runs that
@@ -68,8 +68,9 @@ workline run-role process-engineer --event schedule --forge github --ai claude -
 - **Without an agent**: nothing is proposed, and the run passes.
 - **Cost**: one agent call a run, asked again once if its answer does not
   read.
-- **Past the limits**: only the newest runs and issues are read when a
-  project has many; the run says what it left out.
+- **Past the limits**: when a project has many, every run is still
+  counted, but the start times of the most repeated ones and the oldest
+  issues may be left out; the run says so.
 - **Status**: beta; [where it stands](docs/status.md).
 
 ## Settings

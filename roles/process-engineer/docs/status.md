@@ -7,10 +7,11 @@ the line itself. A role made of files only, on the engine's shared steps
 Beta, opt-in; its need is
 [#89](https://github.com/JN0V/workline/issues/89).
 
-- **Proven so far**: the plumbing, on a fake forge with a scripted agent.
-  No real agent has read a real week yet, so nothing is known of how good
-  its proposals are.
-- **A run**: one agent call; its tokens and time are not measured.
+- **Proven so far**: with a real agent, on one real week of one project,
+  it found a real waste of the line each time. It also proposed a thing
+  the project meant, and missed one job done twice. One week says little
+  of how good its proposals are.
+- **A run**: one agent call, under a minute.
 
 A try is told in its pull request's `## Tried`
 ([ADR-0043](../../../docs/adr/0043-a-try-is-told-in-its-pull-request.md)).
@@ -40,21 +41,21 @@ hold:
 - **What it writes**: issues, two a run at most (`issues-max`), and a
   note. An issue arrives with `needs-triage`, as any a role opens
   ([opening issues](../../../docs/spec/backlog-acts/opening.md)).
-- **Its brief is guarded**: its prompts are in
+- **Its brief is guarded**: its prompts and its `role.yaml` are in
   [`CODEOWNERS`](../../../CODEOWNERS), as
   [ADR-0068 §4](../../../docs/adr/0068-the-line-steps-back-on-its-own-drift.md#4-the-guard-is-guarded)
   asks.
 
 ## Missing
 
-- **A try with a real agent** on a real project's week
+- **The line's own issues**: on another project it cannot see that
+  workline already has an issue for the failure, so it proposes it again
   ([#89](https://github.com/JN0V/workline/issues/89)).
 - **Cases of its own**, conformance and evaluation
   ([#89](https://github.com/JN0V/workline/issues/89)). The two inputs have
   theirs, `inputs-runs-*` and `inputs-issues-*`, in
   [the engine's cases](../../../tests/conformance/cases/engine).
-- **Several projects in one run**, each one's schedule and held issues,
-  and the runs grouped: past about 20,000 bytes the oldest are cut
+- **Several projects in one run**, each one's schedule and held issues
   ([#89](https://github.com/JN0V/workline/issues/89)).
 - **The tokens of a run**, which it says it does not know
   ([#2634](https://github.com/JN0V/workline/issues/2634)).

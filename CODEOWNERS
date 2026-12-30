@@ -32,8 +32,9 @@
 /roles/auditor/criteria/ @JN0V
 /roles/auditor/role.yaml @JN0V
 
-# The process engineer's brief: what it reads the line's failures by.
+# The process engineer's brief, and what it may read and write.
 /roles/process-engineer/prompts/ @JN0V
+/roles/process-engineer/role.yaml @JN0V
 
 # What a release is built from, and the rule that lets a contributor's
 # pull request merge with no label (ADR-0079): files that rarely change.

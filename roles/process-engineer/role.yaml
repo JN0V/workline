@@ -12,7 +12,7 @@ requires: [git]
 # Telling a failure from a project's choice, and a fix from a mechanism to
 # replace, is judgement on evidence.
 model:
-  tier: standard
+  tier: frontier
   effort: medium
   promote-after: 1   # an answer that does not read is asked for again once
   timeout: 10m
