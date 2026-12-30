@@ -9,9 +9,10 @@ Beta, opt-in; its need is
 
 - **Proven so far**: with a real agent, on one real week of one project,
   it found a real waste of the line each time. It also proposed a thing
-  the project meant, and missed one job done twice. One week says little
+  the project meant, gave one start time that does not exist, and missed
+  one job done twice. One week says little
   of how good its proposals are.
-- **A run**: one agent call, under a minute.
+- **A run**: one agent call, under a minute; two to three minutes in all.
 
 A try is told in its pull request's `## Tried`
 ([ADR-0043](../../../docs/adr/0043-a-try-is-told-in-its-pull-request.md)).
@@ -59,6 +60,11 @@ hold:
   ([#89](https://github.com/JN0V/workline/issues/89)).
 - **The tokens of a run**, which it says it does not know
   ([#2634](https://github.com/JN0V/workline/issues/2634)).
+- **Its own pace**: on the `schedule` line it runs at each gardening, not
+  once a day; and the shipped gardening workflow does not grant it
+  `actions: read` ([#89](https://github.com/JN0V/workline/issues/89)).
+- **The closed issues**: one refused may be proposed again under another
+  title ([#89](https://github.com/JN0V/workline/issues/89)).
 - **New evidence commented on the open issue** that covers a failure: a
   note names it today ([#89](https://github.com/JN0V/workline/issues/89)).
 - **The measure before and after** a change it proposed

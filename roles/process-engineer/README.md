@@ -5,7 +5,7 @@ sources:
   - internal/runner/inputs.go#readRuns
   - internal/runner/inputs.go#readIssues
   - internal/runner/issues.go#applier.openIssue
-checked: f9f1300f
+checked: 6564e655
 verified: agent:claude-code
 ---
 # Process engineer
@@ -16,7 +16,7 @@ flowchart LR
   role(["Process engineer"])
   finds["<b>Looks for</b><br/>work done twice, loops<br/>repeated failures"]
   out["<b>Proposes</b><br/>two issues at most<br/>and a note"]
-  person["<b>Decides</b><br/>a person"]
+  person["<b>Sorted</b><br/>by the product owner<br/>or a person"]
   reads --> role --> finds --> out --> person
 ```
 
@@ -55,6 +55,12 @@ workline run-role process-engineer --event schedule --forge github --ai claude -
   Without `--no-apply`, the run opens them itself.
 - **An issue it opens** carries the label `needs-triage`, as any issue a
   role opens; one already open under the same title is not opened again.
+- **Who decides on it**: the product owner sorts it like any other issue.
+  At `autonomy: normal`, it may make it ready, and its fix may merge, with
+  no person asked ([autonomy](../../docs/autonomy.md)).
+- **An issue you refused may come back**: the role does not read closed
+  issues. Under the very same title, it is not opened again; one closed as
+  done gets one comment, saying it was found again.
 - **The agent is your choice**: `none`, `claude`, or any command as
   `cmd:<command>` ([the choice](../../docs/install.md#3-the-agent-your-choice)).
 
@@ -62,7 +68,11 @@ workline run-role process-engineer --event schedule --forge github --ai claude -
 
 - **When**: by hand, or on `schedule` once you add it to that line in
   `.workline/config.yaml` ([an example](../../docs/config-example.md));
-  not routed as shipped.
+  not routed as shipped. On that line it runs each time gardening does,
+  which can be many times a day, not once.
+- **In CI**: it reads the runs, so the `propose` job of the gardening
+  workflow needs `actions: read` in its `permissions`; the shipped file
+  does not grant it.
 - **Forge**: GitHub only. On GitLab, or with no forge, the runs cannot be
   read and the run stops, saying so.
 - **Without an agent**: nothing is proposed, and the run passes.

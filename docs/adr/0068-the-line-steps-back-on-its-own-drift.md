@@ -353,7 +353,9 @@ than the one listed:
 - **It reads** the CI runs of the last 7 days and the open issues, not
   the wake script nor the auditor yet.
 - **It proposes** two issues a run at most, which arrive with
-  `needs-triage`; it changes nothing that exists. A person decides.
+  `needs-triage`; it rewrites nothing that exists. They go through the
+  product owner like any other issue: at `autonomy: normal`, no person
+  need say yes before one is built.
 - **Opt-in**: no routing as shipped names it.
 - **Guarded** as [§4](#4-the-guard-is-guarded) asks: its prompts and its
   `role.yaml` are in `CODEOWNERS`.
