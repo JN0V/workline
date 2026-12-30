@@ -31,7 +31,7 @@ workline/
 │  ├─ committer/  developer/  tester/  reviewer/  documentalist/
 │  ├─ inspector/  product-owner/  auditor/
 │  ├─ judge/                role.yaml, prompts, docs/service.md: an engine service, not a role
-│  └─ process-engineer/     prompt-only (later: at its slice)
+│  └─ process-engineer/     prompt-only
 ├─ skills/                  shared Agent Skills a role may load
 ├─ defaults/                THE LINE AS SHIPPED
 │  ├─ routing.yaml          the default line (was routing.default.yaml)

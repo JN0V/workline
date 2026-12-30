@@ -344,6 +344,23 @@ real-use round on steps 1 to 3.
    moved after 1.0 are its candidates
    ([its amendment](0052-v1-0-when-the-core-roles-are-out-of-beta.md#amendment-2026-11-15-v10-is-the-v1-accepted)).
 
+## Amendment (2026-12-30): the process engineer starts small
+
+The maintainer decided on 2026-12-29 to build step 6 of
+[Next](#next-each-decided-when-reached) now, in a first form smaller
+than the one listed:
+
+- **It reads** the CI runs of the last 7 days and the open issues, not
+  the wake script nor the auditor yet.
+- **It proposes** two issues a run at most, which arrive with
+  `needs-triage`; it is meant to change nothing that exists. They go through the
+  product owner like any other issue: at `autonomy: normal`, no person
+  need say yes before one is built.
+- **Opt-in**: no routing as shipped names it.
+- **Guarded** as [§4](#4-the-guard-is-guarded) asks: its prompts and its
+  `role.yaml` are in `CODEOWNERS`.
+- **Not taken**: a fixes-only release's yes, which stays undecided.
+
 ## Open questions
 
 Each part of its step's issue, none blocking.

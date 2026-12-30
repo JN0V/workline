@@ -15,6 +15,7 @@ sources:
   - roles/tester/role.yaml#events
   - roles/developer/role.yaml#events
   - roles/auditor/README.md#when-what-it-costs
+  - roles/process-engineer/README.md#when-what-it-costs
   - cmd/workline/init.go#initCmd
   - cmd/workline/cli.go#dispatch
 checked: c86531454
@@ -62,6 +63,7 @@ flowchart LR
 | [Tester](../roles/tester/README.md) | writes an issue's tests from its scenarios, each proven to fail before the code | an issue waiting for its tests (opt-in), `workline test` |
 | [Developer](../roles/developer/README.md) | takes a ready issue, writes its code, opens its pull request and fixes its review | a ready issue (opt-in), `workline develop` |
 | [Auditor](../roles/auditor/README.md) | re-checks a weekly sample of every role's acts | `workline sample`, weekly |
+| [Process engineer](../roles/process-engineer/README.md) | reads how the line itself ran and proposes what to fix or replace | gardening (opt-in), `workline run-role` |
 
 - **How far each goes alone** before a person: [autonomy](autonomy.md).
 - **The auditor** has no event of its own: each week it re-checks one in
@@ -70,8 +72,7 @@ flowchart LR
   role's check cannot answer (a reviewer's finding, an issue closed as
   obsolete), from another context, model or provider than the one
   judged, the best at hand ([the judge](../roles/judge/docs/service.md)).
-- **Planned**, not in 1.0: security, process engineer, architect, UX, PM
-  and QA.
+- **Planned**, not in 1.0: security, architect, UX, PM and QA.
 
 ## Events and the line
 
