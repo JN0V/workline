@@ -540,7 +540,13 @@ func withTrailers(repo, msg, trailers string) (string, error) {
 // Resume applies what an interrupted run had not applied yet, from what that
 // run recorded. The agent is not called again, and nothing is applied if the
 // prepared input changed since.
+//
+// A run named by its folder's name alone, as a CI job hands it to the one
+// that applies, is the one in the runs folder (RunsDir).
 func Resume(runDir string) *Result {
+	if _, err := os.Stat(runDir); err != nil && RunName(runDir) {
+		runDir = filepath.Join(RunsDir("."), runDir)
+	}
 	res := &Result{Applied: []string{}, Refused: []string{}, RunDir: runDir}
 	err := func() error {
 		data, err := os.ReadFile(filepath.Join(runDir, "out", "run.yaml"))
