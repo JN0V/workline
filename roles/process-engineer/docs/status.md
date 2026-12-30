@@ -27,10 +27,11 @@ hold:
 2. **The main issue validated on real use**: open.
    [#89](https://github.com/JN0V/workline/issues/89)'s Validation. The bar,
    set by the maintainer on 2026-12-30: over two real weeks, they keep at
-   least one proposal in two.
+   least one proposal in two: at the end, not closed as not planned nor as
+   a duplicate.
 3. **AI verdicts measured**: open. The bar, set the same day: one recorded week
    played three times, each failure its records show found each time, and
-   nothing invented on a quiet day
+   nothing invented on a quiet week
    ([#89](https://github.com/JN0V/workline/issues/89)).
 
 ## Built
