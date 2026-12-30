@@ -1,5 +1,5 @@
 case: engine/inputs-runs-read
-about: "A role declaring `inputs: [runs]`, the clock fixed: the task it gives its agent holds the run records of every workflow started in the 7 days before the run's own time, and none older."
+about: "A role declaring `inputs: [runs]`, the clock fixed: the task it gives its agent holds the run records of every workflow started in the 7 days before the run's own time, and none older. A run the forge gives no conclusion for reads `success` when it ended green, else `not success`."
 given:
   repo: basic
   env: {WORKLINE_CLOCK: "2026-12-02T12:00:00Z"}
@@ -17,5 +17,5 @@ expect:
   status: pass
   run-files:
     in/task.md:
-      contains: ["inwindow-ci-run (ci.yml): succeeded", "inwindow-release-run (release.yml): failed"]
+      contains: ["ci.yml: success, 1", "ci.yml: success, \"inwindow-ci-run\": 2026-12-01 12:00", "release.yml: not success, \"inwindow-release-run\": 2026-11-26 00:00"]
       not-contains: ["outside-ci-run"]

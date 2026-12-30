@@ -7,6 +7,7 @@ import (
 	"slices"
 	"sort"
 	"strings"
+	"time"
 	"unicode/utf8"
 
 	"github.com/JN0V/workline/internal/base/clock"
@@ -141,7 +142,7 @@ func readInputs(r *role.Role, env []string) (string, []cut, error) {
 		read          func(forge.Forge) (string, error)
 		rest          string
 	}{
-		{"runs", "Runs of the last 7 days", runsCap, readRuns, "the oldest runs, on the forge's page of the workflows' runs"},
+		{"runs", "Runs of the last 7 days", runsCap, readRuns, "the last lines, the start times of the runs repeated most, on the forge's page of the workflows' runs"},
 		{"issues", "Open issues", issuesCap, readIssues, "the oldest open issues, on the forge's list of open issues"},
 		{"wake", "The wake's latest output", wakeCap, readWake, fmt.Sprintf("the end of the wake's output, the body of the open issue %q on the forge", wake.Title)},
 		{"sample", "The last weekly sample's results", sampleCap, readSample, fmt.Sprintf("the end of the week's results, its comment on the open issue %q on the forge", sampleTitle)},
@@ -165,8 +166,17 @@ func readInputs(r *role.Role, env []string) (string, []cut, error) {
 	return out.String(), cuts, nil
 }
 
-// readRuns is the run records of every workflow started in the
-// forge.RunsWindow before the run's own time, newest first, a line each.
+// runsRare is the most runs of one kind (a workflow, what started it, how
+// it ended) whose start times are each given though all ended green or
+// skipped: four a day over the forge.RunsWindow.
+const runsRare = 28
+
+// readRuns is the runs of every workflow started in the forge.RunsWindow
+// before the run's own time: each kind counted, so the input covers the
+// window however many runs it holds, then the start times of the runs
+// that are rare or ended neither green nor skipped, by the name they were
+// started under. The fewest runs first: the input's cap, which cuts from
+// the end, leaves out the most repeated.
 func readRuns(f forge.Forge) (string, error) {
 	runs, err := forge.RunsBack(f, clock.Now())
 	if err != nil {
@@ -175,22 +185,88 @@ func readRuns(f forge.Forge) (string, error) {
 	if len(runs) == 0 {
 		return "No run in the last 7 days.\n", nil
 	}
+	// A run tried again started later than its place in the forge's list.
+	sort.SliceStable(runs, func(i, j int) bool { return runStart(runs[i]) > runStart(runs[j]) })
 	var b strings.Builder
-	for _, r := range runs {
-		end := r.Status
-		if r.Status == "completed" {
-			end = "failed"
-			if r.Success {
-				end = "succeeded"
-			}
+	fmt.Fprintf(&b, "%d %s, started from %s, all counted here by workflow, what started them and how they ended (the forge's word):\n\n", len(runs), wording.Plural(len(runs), "run", "runs"), runsSpan(runs))
+	kinds := groupRuns(runs, runKind)
+	sort.Slice(kinds, func(i, j int) bool { return kinds[i].key < kinds[j].key })
+	var timed []forge.Run
+	for _, k := range kinds {
+		fmt.Fprintf(&b, "- %s, %d", k.key, len(k.runs))
+		if len(k.runs) > runsRare {
+			fmt.Fprintf(&b, ", from %s", runsSpan(k.runs))
 		}
-		fmt.Fprintf(&b, "- %s (%s): %s, started %s", r.Name, r.Workflow, end, r.Started)
-		if r.Updated != "" {
-			fmt.Fprintf(&b, ", updated %s", r.Updated)
+		b.WriteString("\n")
+		if end := k.runs[0].End(); len(k.runs) <= runsRare || end != "success" && end != "skipped" {
+			timed = append(timed, k.runs...)
+		}
+	}
+	if len(timed) == 0 {
+		return b.String(), nil
+	}
+	fmt.Fprintf(&b, "\nStart times (UTC), by run name, of the runs that ended neither success nor skipped, and of those counted %d times or fewer above; the least repeated first:\n\n", runsRare)
+	named := groupRuns(timed, func(r forge.Run) string { return fmt.Sprintf("%s, %q", runKind(r), r.Name) })
+	sort.SliceStable(named, func(i, j int) bool { return len(named[i].runs) < len(named[j].runs) })
+	for _, n := range named {
+		fmt.Fprintf(&b, "- %s:", n.key)
+		day := ""
+		for _, r := range n.runs {
+			d, hour, _ := strings.Cut(runStart(r), " ")
+			if d != day {
+				if day != "" {
+					b.WriteString(",")
+				}
+				b.WriteString(" " + d)
+				day = d
+			}
+			b.WriteString(" " + hour)
 		}
 		b.WriteString("\n")
 	}
 	return b.String(), nil
+}
+
+// runGroup is the runs sharing a key, in the order they were read.
+type runGroup struct {
+	key  string
+	runs []forge.Run
+}
+
+// groupRuns groups runs by key, the groups in the order first met.
+func groupRuns(runs []forge.Run, key func(forge.Run) string) []runGroup {
+	var groups []runGroup
+	at := map[string]int{}
+	for _, r := range runs {
+		k := key(r)
+		i, ok := at[k]
+		if !ok {
+			i = len(groups)
+			at[k] = i
+			groups = append(groups, runGroup{key: k})
+		}
+		groups[i].runs = append(groups[i].runs, r)
+	}
+	return groups
+}
+
+// runKind is a run's workflow, what started it and how it ended.
+func runKind(r forge.Run) string {
+	if r.Event == "" {
+		return r.Workflow + ": " + r.End()
+	}
+	return r.Workflow + " on " + r.Event + ": " + r.End()
+}
+
+// runStart is when a run started, to the minute, UTC.
+func runStart(r forge.Run) string {
+	t, _ := time.Parse(time.RFC3339, r.Started) // the forge's reader kept only those that parse
+	return t.UTC().Format("2006-01-02 15:04")
+}
+
+// runsSpan is the first and last start of runs, given newest first.
+func runsSpan(runs []forge.Run) string {
+	return runStart(runs[len(runs)-1]) + " to " + runStart(runs[0]) + " UTC"
 }
 
 // readIssues is the open issues, of any label or none, every page read,

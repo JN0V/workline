@@ -248,6 +248,38 @@ func TestInputsRunsOfTheLastSevenDays(t *testing.T) {
 	}
 }
 
+// Runs past the cap
+// Given a week whose runs' start times pass the input's cap,
+// When a role declaring `runs` runs,
+// Then every kind of run is still counted, the rare run keeps its start
+// time, and the cut of the most repeated ones' is said.
+func TestInputsRunsPastTheCapKeepTheCountsAndTheRare(t *testing.T) {
+	t.Setenv("WORKLINE_CLOCK", "2026-12-02T12:00:00Z")
+	newest := time.Date(2026, 12, 2, 11, 0, 0, 0, time.UTC)
+	runs := []forge.Run{{Name: "once by hand", Workflow: "tidy.yml", Event: "workflow_dispatch", Status: "completed", Conclusion: "success", Success: true, Started: "2026-11-26T18:08:40Z"}}
+	for i := range 4000 {
+		runs = append(runs, forge.Run{Name: "always red", Workflow: "ci.yml", Event: "schedule", Status: "completed", Conclusion: "failure", Started: newest.Add(-time.Duration(i) * 2 * time.Minute).Format(time.RFC3339)})
+	}
+	env, _ := lineInputsEnv(t, forge.FakeState{Runs: runs})
+	out, cuts, err := readInputs(&role.Role{Inputs: []string{"runs"}}, env)
+	if err != nil {
+		t.Fatalf("readInputs: %v", err)
+	}
+	for _, want := range []string{
+		"4001 runs, started from 2026-11-26 18:08 to 2026-12-02 11:00 UTC",
+		"- ci.yml on schedule: failure, 4000, from 2026-11-26 21:42 to 2026-12-02 11:00 UTC\n",
+		`- tidy.yml on workflow_dispatch: success, "once by hand": 2026-11-26 18:08`,
+		"[cut]",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("the task lacks %q: %q", want, out)
+		}
+	}
+	if len(cuts) != 1 || !strings.Contains(cuts[0].String(), "runs cut from") || !strings.Contains(cuts[0].String(), "the start times of the runs repeated most") {
+		t.Errorf("cuts = %v: want the runs' one, saying what was left out", cuts)
+	}
+}
+
 // Nothing there
 // Given no wake output was ever written,
 // When a role declaring `wake` runs,
