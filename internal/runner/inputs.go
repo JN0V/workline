@@ -235,12 +235,12 @@ const runsNamed = 3
 
 // runsRepeated is the names the green runs of one kind repeat most, each
 // with its count and span, so a job started again and again on one item
-// shows though every run ended green. Nothing when the kind has one name
-// or repeats none.
+// shows though every run ended green; the one name, when all share it.
+// Nothing when none repeats.
 func runsRepeated(runs []forge.Run) string {
 	named := groupRuns(runs, func(r forge.Run) string { return r.Name })
 	if len(named) == 1 {
-		return ""
+		return fmt.Sprintf("; all named %q", named[0].key)
 	}
 	sort.SliceStable(named, func(i, j int) bool { return len(named[i].runs) > len(named[j].runs) })
 	var said []string

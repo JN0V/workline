@@ -280,6 +280,27 @@ func TestInputsRunsPastTheCapKeepTheCountsAndTheRare(t *testing.T) {
 	}
 }
 
+// A green loop on the only item
+// Given 40 green runs of one kind, all on the one item,
+// When a role declaring `runs` runs,
+// Then the count line names that item.
+func TestInputsRunsGreenLoopOnTheOnlyItemIsNamed(t *testing.T) {
+	t.Setenv("WORKLINE_CLOCK", "2026-12-02T12:00:00Z")
+	newest := time.Date(2026, 12, 2, 11, 0, 0, 0, time.UTC)
+	var runs []forge.Run
+	for i := range 40 {
+		runs = append(runs, forge.Run{Name: "develop #9", Workflow: "develop.yml", Event: "workflow_dispatch", Status: "completed", Conclusion: "success", Success: true, Started: newest.Add(-time.Duration(i) * 15 * time.Minute).Format(time.RFC3339)})
+	}
+	env, _ := lineInputsEnv(t, forge.FakeState{Runs: runs})
+	out, _, err := readInputs(&role.Role{Inputs: []string{"runs"}}, env)
+	if err != nil {
+		t.Fatalf("readInputs: %v", err)
+	}
+	if want := "- develop.yml on workflow_dispatch: success, 40, from 2026-12-02 01:15 to 2026-12-02 11:00 UTC; all named \"develop #9\"\n"; !strings.Contains(out, want) {
+		t.Errorf("the task lacks %q: %q", want, out)
+	}
+}
+
 // Nothing there
 // Given no wake output was ever written,
 // When a role declaring `wake` runs,
