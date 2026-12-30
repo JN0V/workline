@@ -1,0 +1,10 @@
+contract: 1
+name: proposes-issues
+mission: A role of the tests only, made of this file and its instruction, which opens issues.
+
+events: [schedule]
+requires: [git]
+model: {tier: standard, effort: medium, promote-after: 2}
+duties:
+  writes: ["docs/**"]
+intentions: [issue]

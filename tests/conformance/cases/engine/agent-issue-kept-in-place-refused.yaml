@@ -1,0 +1,19 @@
+case: engine/agent-issue-kept-in-place-refused
+about: "An issue an agent proposes with `sticky: true` would rewrite the open issue of that title, a person's too, past the cap and the label a new issue meets: the answer is refused whole and the issue stays as it was."
+given:
+  repo: basic
+  forge:
+    issues:
+      - {id: 7, title: "Export users", body: "A person's own words.", labels: [], comments: []}
+run:
+  role: proposes-issues
+  event: schedule
+  ai: |-
+    cmd:printf '%s\n' '- issue: {title: "Export users", body: "Rewritten.", sticky: true}'
+expect:
+  refused: [issue]
+  applied: []
+  findings: [{rule: intention-refused, message: "only a role's own code keeps an issue in place"}]
+  forge:
+    issues:
+      - {id: 7, body-contains: "A person's own words.", body-lacks: "Rewritten."}

@@ -85,7 +85,9 @@ pipelines are not read, and a role declaring it stops so. A
 With no `post`, the shared one passes and applies nothing:
 what the agent proposed is held to the role's `intentions` and
 `duties.writes` where it is applied, an intention not declared or a write
-outside the duties refused and named.
+outside the duties refused and named. An `issue` any agent proposes with
+`sticky` or `update-only` is refused too, with the whole answer: only a role's
+own code keeps an issue in place.
 
 ## Where roles come from
 
