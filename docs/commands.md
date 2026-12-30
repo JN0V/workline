@@ -108,8 +108,9 @@ order; the first that does not pass stops the line.
 - `--summary`, as for `route`: what was done on each issue, what failed,
   what was left.
 - Each `<run-dir>` given is a folder named as the engine names one
-  (`<date>T<time>.<ns>-<role>`); another name, `..` among them, is
-  misuse (64), nothing applied.
+  (`<date>T<time>.<ns>-<role>`), by its path, or by that name alone when it
+  is in the runs folder; another name, `..` among them, is misuse (64),
+  nothing applied.
 - `--from-merge-request <n> --head <sha>`: merge request `<n>`'s own CI
   run read as data — only its proposals; settings, roles, forge this
   job's, from the base (`--repo`); only what that merge request's line
