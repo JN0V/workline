@@ -25,8 +25,10 @@ file. All roles: [the overview](../../docs/overview.md#the-roles).
 
 **Does**:
 
-- reads how the line itself ran: every CI run of the last 7 days (its
-  workflow, what started it, how it ended and when) and the titles of the open issues;
+- reads how the line itself ran: every CI run of the last 7 days, counted by
+  workflow, what started it and how it ended, with the start times of the
+  rare ones and of those that failed or were stopped; and the titles of the
+  open issues;
 - looks for work done twice, loops, failures that come back, jobs that
   stopped running;
 - proposes at most two issues a run, each with its Need, the runs that

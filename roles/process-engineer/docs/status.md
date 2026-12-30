@@ -25,10 +25,10 @@ hold:
 
 1. **Nothing buildable in Missing**: open; the list is [below](#missing).
 2. **The main issue validated on real use**: open.
-   [#89](https://github.com/JN0V/workline/issues/89)'s Validation. The bar
-   proposed, the maintainer's to set before it is measured: over two real
-   weeks, they keep at least one proposal in two.
-3. **AI verdicts measured**: open. The bar proposed: one recorded week
+   [#89](https://github.com/JN0V/workline/issues/89)'s Validation. The bar,
+   set by the maintainer on 2026-12-30: over two real weeks, they keep at
+   least one proposal in two.
+3. **AI verdicts measured**: open. The bar, set the same day: one recorded week
    played three times, each failure its records show found each time, and
    nothing invented on a quiet day
    ([#89](https://github.com/JN0V/workline/issues/89)).
