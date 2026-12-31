@@ -28,7 +28,8 @@ import (
 
 // Record is what the line keeps of an issue: the state its last step
 // acted on, the body's hash then, when that state's label was put on as
-// the forge says it, and the state steps run on it so far.
+// the forge says it, and the state steps run on it so far. What each of
+// the line's moves does with a field is said in moves (moves.go).
 type Record struct {
 	State   string `json:"state"`
 	Body    string `json:"body"`
@@ -504,17 +505,9 @@ func afterWrite(r *Record, is forge.Issue) {
 // before — one, a count started again, for a state further on the line
 // (cfg) than any it reached (#1068).
 func due(cfg *routing.Config, s routing.State, is forge.Issue, labeled, spec string, rec Record, had bool) (Record, bool) {
-	now := Record{State: s.Name, Body: bodyHash(is.Body), Labeled: labeled, Hops: rec.Hops, Judged: rec.Judged, Spec: spec, Reached: rec.Reached, Spent: rec.Spent, Counted: rec.Counted, Sized: rec.Sized, Parts: rec.Parts, Heard: rec.Heard, HeardLast: rec.HeardLast, AnswerHeld: rec.AnswerHeld, Labels: inputLabels(is.Labels), Last: rec.Last, Closed: rec.Closed}
+	now := carry(rec, onDue, Record{State: s.Name, Body: bodyHash(is.Body), Labeled: labeled, Spec: spec, Labels: inputLabels(is.Labels)})
 	if had && rec.State == now.State && rec.Body == now.Body && rec.Labeled == now.Labeled && rec.Spec == now.Spec && sameLabels(rec, now) {
 		return rec, false
-	}
-	if had && rec.State == now.State {
-		now.Stale, now.Kept = rec.Stale, rec.Kept // a stale move undone stays known in its state
-		now.Timeout = rec.Timeout                 // a delay passed wakes the role once in its state
-	}
-	now.Retest, now.RetestKept = rec.Retest, rec.RetestKept // a move to its tests stays known through the states after
-	if rec.State == now.State {
-		now.Person = rec.Person // a person's ready kept stays known, said once; gone when the issue leaves ready
 	}
 	if rec.State == BlockedState && !roleUnblocked(rec, labeled) {
 		now.Hops, now.Judged = 0, 0 // a person moved it out of Blocked: its count starts again
