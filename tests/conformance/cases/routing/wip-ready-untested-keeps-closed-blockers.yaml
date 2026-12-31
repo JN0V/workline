@@ -1,0 +1,30 @@
+case: routing/wip-ready-untested-keeps-closed-blockers
+about: >
+  A ready issue without its tests goes back to Tests by rule, no agent.
+  Its record already held #2, which it waits on, as seen closed (#3266).
+  The move keeps it, so a block the line makes later does not tell #2
+  again.
+given:
+  repo: tested
+  config:
+    routing: {events: {issue: [tester, developer]}}
+  forge:
+    issues:
+      - {id: 2, title: "Divide", labels: [], body: "## Need\n\nI want to divide.\n", closed: true}
+      - id: 3
+        title: "Add"
+        labels: ["workline:ready"]
+        labeled: {"workline:ready": "2026-10-20T09:00:00Z"}
+        body: "## Need\n\nI want to add.\n\nBlocked by #2.\n\n## Validation\n\n- **Two and three:** Given the library, When I add 2 and 3, Then I get 5.\n"
+        comments: ["<!-- workline:line-record {\"state\":\"tests\",\"body\":\"0\",\"hops\":1,\"v\":1,\"closed\":[2]} -->\n<!-- workline:sticky=line/state -->"]
+run: {route: issue, target: {issue: 3}, ai: "fake:tester-two-scenarios"}
+expect:
+  status: pass
+  agent-calls: 0
+  findings:
+    - {rule: state-untested, level: warn, where: "#3", message: "to tests"}
+  forge:
+    issues:
+      - id: 3
+        labels: ["workline:needs-tests"]
+        comment-contains: ["\"retest\":\"ready\"", "\"closed\":[2]"]
