@@ -23,6 +23,14 @@ type Thread struct {
 	node     string // GitHub's thread id, which resolving it takes
 }
 
+// Keys are the line comments' keys (LineComment.Key) its first comment holds.
+func (t Thread) Keys() []string {
+	if len(t.Comments) == 0 {
+		return nil
+	}
+	return keysIn(t.Comments[0].Body)
+}
+
 // Threaded is a forge that lists a merge request's conversations on its
 // lines and replies in one: the tester answers an objection there
 // (ADR-0055). A forge without it says so, never a thread read as none.

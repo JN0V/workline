@@ -198,7 +198,7 @@ func heard(w *devmark.Widen) *devmark.Widen {
 // as it is; the next round runs once the Draft holds the merge.
 func askTester(runDir, repo string, f forge.Forge, r round, b Bounds, frozen []string) int {
 	a, base := r.Record, r.Asked[0].Where
-	kept, err := testerKept(f, a.Issue)
+	kept, _, err := testerKept(f, a.Issue)
 	if err != nil {
 		return external(err)
 	}

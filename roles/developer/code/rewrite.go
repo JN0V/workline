@@ -226,16 +226,18 @@ const keptHolds = "the tester, kept"
 
 // testerKept are the tester's answers on its open Draft for issue that
 // kept a frozen test, written by workline's own account (Kept.Wrote),
-// each its test;
-// none without a Draft, or on a forge with no threads.
-func testerKept(f forge.Forge, issue int) ([]string, error) {
+// each its test; told, the keys of the objections still open there whose
+// last word is the tester's: one made again is not posted again, so no
+// run of the tester's reads it. None without a Draft, or on a forge with
+// no threads.
+func testerKept(f forge.Forge, issue int) (tests, told []string, err error) {
 	th, ok := f.(forge.Threaded)
 	if !ok {
-		return nil, nil
+		return nil, nil, nil
 	}
 	mrs, err := f.ListMergeRequests()
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	draft := 0
 	for _, mr := range mrs {
@@ -245,11 +247,11 @@ func testerKept(f forge.Forge, issue int) ([]string, error) {
 		}
 	}
 	if draft == 0 {
-		return nil, nil
+		return nil, nil, nil
 	}
 	threads, err := th.Threads(draft)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	// A reply in a thread may name its author by login alone, never the
 	// App that wrote it (GitHub's): the login is learnt from workline's
@@ -258,25 +260,27 @@ func testerKept(f forge.Forge, issue int) ([]string, error) {
 	var notes []forge.Note
 	if b, ok := f.(forge.Backlog); ok {
 		if notes, err = b.Notes(forge.Target{Kind: "merge-request", ID: draft}); err != nil && !errors.Is(err, forge.ErrAuthorsUnknown) {
-			return nil, err
+			return nil, nil, err
 		}
 	}
 	kept, err := forge.KeptOf(f, notes)
 	if err != nil {
-		return nil, fmt.Errorf("%w: %w", errOwnAccount, err)
+		return nil, nil, fmt.Errorf("%w: %w", errOwnAccount, err)
 	}
-	var out []string
 	for _, t := range threads {
+		if n := len(t.Comments); n > 0 && !t.Resolved && kept.Wrote(t.Comments[n-1]) && testmark.IsTesters(t.Comments[n-1].Body) {
+			told = append(told, t.Keys()...)
+		}
 		for _, c := range t.Comments {
 			if !kept.Wrote(c) || !testmark.IsAnswered(c.Body) {
 				continue
 			}
 			if ans, ok := testmark.ReadAnswered(c.Body); ok && ans.Act == "kept" && !ans.Missing { // none needed: no test to make pass
-				out = append(out, ans.Test)
+				tests = append(tests, ans.Test)
 			}
 		}
 	}
-	return out, nil
+	return tests, told, nil
 }
 
 // keptLine is a test the tester kept, as the round's task and comment
