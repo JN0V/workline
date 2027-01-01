@@ -87,6 +87,9 @@ type round struct {
 	// one more (#987).
 	Kept     int  `json:"kept,omitempty"`
 	KeptRead bool `json:"kept-read,omitempty"`
+	// Told: while an objection waits, those the tester had the last word
+	// on (testerKept).
+	Told []string `json:"told,omitempty"`
 	// Answered: the review's warnings a round asked before, not asked
 	// again: a warning is asked once (the maintainer, 2026-12-10).
 	Answered int `json:"answered,omitempty"`
@@ -344,7 +347,7 @@ func reviewPre(runDir, repo string, s Settings, id int) int {
 	if !r.KeptRead && bounds.Draft != 0 {
 		// The tester's answers so far: an objection of this round waits
 		// for one more (#987).
-		tests, err := testerKept(f, issue)
+		tests, _, err := testerKept(f, issue)
 		if errors.Is(err, errOwnAccount) {
 			return fail(err)
 		}
@@ -452,11 +455,11 @@ func readAsked(f forge.Forge, kept forge.Kept, repo string, a devmark.Act, mr fo
 	// asked below, as any.
 	var keptNow []devmark.Asked
 	if a.Widen != nil && a.Widen.Objected && !back {
-		tests, err := testerKept(f, a.Issue)
+		tests, told, err := testerKept(f, a.Issue)
 		if err != nil {
 			return r, false, err
 		}
-		r.Kept, r.KeptRead = len(tests), true
+		r.Kept, r.KeptRead, r.Told = len(tests), true, told
 		if len(tests) > a.Widen.Kept {
 			for _, t := range tests[a.Widen.Kept:] {
 				keptNow = append(keptNow, devmark.Asked{Key: "kept|" + t, Where: t, Holds: keptHolds, Text: "kept on its Draft"})
@@ -1038,9 +1041,10 @@ func reviewPost(runDir, repo string, s Settings) int {
 	}
 	var ask []intent.Intention
 	objected := objectedOn(others)
-	// Objected already at this head, the tester's answer read: no second
-	// wait at the same head (#987).
-	answered := a.Widen != nil && a.Widen.Objected && sameCommit(a.Widen.At, r.At)
+	// Objected already at this head: an answer of the tester's since, no
+	// second wait at the same head (#987); none, the same wait goes on.
+	waiting := a.Widen != nil && a.Widen.Objected && sameCommit(a.Widen.At, r.At)
+	answered := waiting && (r.Kept > a.Widen.Kept || objectedAgain(others, r.Told))
 	// A green head (#987): its last proof green, no red check nor rewrite
 	// asked. A fix of the review that turns its frozen tests red is not
 	// pushed: the green code is never undone for a finding.
@@ -1131,7 +1135,12 @@ func reviewPost(runDir, repo string, s Settings) int {
 			// Its objection is on the tester's Draft (#987): the issue
 			// waits for its answer, not for a person. A rewrite is the
 			// next round; a test kept asks it again at this head.
-			a.Widen, this.Bounds = &devmark.Widen{At: r.At, Scope: scopeKey(b.Scope), Objected: true, Draft: b.Draft, Kept: r.Kept, Review: heldRed != nil}, "objected"
+			w := devmark.Widen{At: r.At, Scope: scopeKey(b.Scope), Objected: true, Draft: b.Draft, Kept: r.Kept}
+			if waiting {
+				w = *a.Widen
+			}
+			w.Review = w.Review || heldRed != nil
+			a.Widen, this.Bounds = &w, "objected"
 			msg := fmt.Sprintf("its objection to the frozen tests is on the tester's Draft !%d: #%d waits for its answer", b.Draft, a.Issue)
 			v.Findings = append(v.Findings, verdict.Finding{Rule: "objected", Level: "info", Where: where, Message: msg})
 			v.Summary += "; " + msg

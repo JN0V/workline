@@ -133,6 +133,17 @@ func objectedOn(comments []intent.Intention) bool {
 	})
 }
 
+// objectedAgain says whether a round's comments make again one of the
+// objections told, by key.
+func objectedAgain(comments []intent.Intention, told []string) bool {
+	return slices.ContainsFunc(comments, func(o intent.Intention) bool {
+		m, _ := o.Value.(map[string]any)
+		r, _ := m["review"].(map[string]any)
+		lines, _ := r["comments"].([]forge.LineComment)
+		return slices.ContainsFunc(lines, func(c forge.LineComment) bool { return slices.Contains(told, c.Key) })
+	})
+}
+
 // checkLogsSaid is the end of each red check's failed steps' log, as
 // an issue's comment quotes it: its marks broken (#926).
 func checkLogsSaid(asked []devmark.Asked) string {
