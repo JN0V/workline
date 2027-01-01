@@ -59,8 +59,8 @@ func letGo(a devmark.Asked) bool {
 // None while the tester puts the two together (askTester), at this head and
 // this base.
 func rewritesAsked(f forge.Forge, repo string, a devmark.Act, mr forge.MergeRequest, head string) ([]devmark.Asked, error) {
-	if head == "" || len(a.Acceptance) == 0 {
-		return nil, nil
+	if head == "" || len(a.Acceptance) == 0 && a.From == "" {
+		return nil, nil // never a frozen test; its last one let go, a new file of the tester's is asked still
 	}
 	tip := testerTip(repo, a.Issue)
 	if tip == "" || !testerDiffers(repo, a.Acceptance, head, tip) {
@@ -101,13 +101,42 @@ func rewritesAsked(f forge.Forge, repo string, a devmark.Act, mr forge.MergeRequ
 			}
 			back = blobAt(repo, held, t)
 		}
-		if back == "" && blobAt(repo, head, t) == "" {
-			continue // out of the head already
-		}
 		out = append(out, devmark.Asked{Key: "tester|" + t + letGoKey, Where: t, Holds: testerHolds, Detail: back,
 			Text: "no longer in the record on its Draft"})
 	}
 	return out, nil
+}
+
+// settled is a once the tester let go tests the rewrites ask back: no more
+// this issue's frozen tests, for all that reads a in the round. The one
+// place that says so; another issue's open Draft that freezes one says it
+// in the bounds (readBounds).
+func settled(a devmark.Act, rewrites []devmark.Asked) devmark.Act {
+	for _, x := range rewrites {
+		if letGo(x) {
+			a.Acceptance = slices.DeleteFunc(slices.Clone(a.Acceptance), func(t string) bool { return t == x.Where })
+			a.LetGo = append(slices.Clone(a.LetGo), x.Where)
+		}
+	}
+	return a
+}
+
+// elsewhere says, of the tests asked that another issue's open Draft
+// freezes in b, whose each is: one let go, and a merge's red in a test found
+// at head, which that issue's tester alone could rewrite.
+func elsewhere(repo, head string, asked []devmark.Asked, b Bounds) {
+	for i, x := range asked {
+		for _, t := range slices.Sorted(maps.Keys(b.Frozen)) {
+			n := b.Frozen[t]
+			switch {
+			case n == b.Issue:
+			case letGo(x) && x.Where == t:
+				asked[i].Still = n
+			case x.Holds == mergeRedHolds && x.Detail == "" && len(frozenRed(repo, head, []string{t}, []string{x.Where})) > 0:
+				asked[i].Detail = fmt.Sprintf("Make it pass by your code if it can. Its test is in `%s`, which the tests of #%d freeze. ", t, n) + frozenElsewhere(n)
+			}
+		}
+	}
 }
 
 // blobAt is file's blob at commit rev, "" when rev is not known or does
@@ -323,9 +352,7 @@ func testerTip(repo string, issue int) string {
 // tester's record names (b.Blobs), and a test let go that the record,
 // read on the issue's Draft, no longer names: the frozen test is the
 // record's, never a branch's word alone. It returns the asks kept and the
-// tests taken, each its blob, "" for a test taken out (#2638); a test let
-// go is this issue's no more in b: another's whose open Draft freezes it
-// too, as the bounds check reads it, else nobody's.
+// tests taken, each its blob, "" for a test taken out (#2638).
 func takeRewrites(asked []devmark.Asked, b Bounds) (kept []devmark.Asked, taken map[string]string) {
 	taken = map[string]string{}
 	for _, x := range asked {
@@ -334,11 +361,7 @@ func takeRewrites(asked []devmark.Asked, b Bounds) (kept []devmark.Asked, taken 
 			continue
 		}
 		if letGo(x) {
-			if _, named := b.Blobs[x.Where]; b.Draft != 0 && !named {
-				delete(b.Frozen, x.Where)
-				if x.Still = b.Others[x.Where]; x.Still > 0 {
-					b.Frozen[x.Where] = x.Still
-				}
+			if _, named := b.Blobs[x.Where]; b.Draft != 0 && (!named || b.Frozen[x.Where] != b.Issue) {
 				taken[x.Where] = x.Detail
 				kept = append(kept, x)
 			}
@@ -441,9 +464,9 @@ func dropPatch(repo, at, file string) (string, error) {
 }
 
 // takenAcceptance are the frozen tests once a round took the tester's
-// rewrites: a test of a new name joins them, a test let go, which b no
-// longer freezes for the issue (takeRewrites), leaves them (#2638), so the
-// next round and the bounds read the Draft's files.
+// rewrites: a test of a new name joins them, a test let go, which b does
+// not freeze for the issue (settled), is not one (#2638), so the next round
+// and the bounds read the Draft's files.
 func takenAcceptance(acceptance []string, taken map[string]string, b Bounds) []string {
 	out := slices.DeleteFunc(slices.Clone(acceptance), func(t string) bool {
 		_, ok := taken[t]

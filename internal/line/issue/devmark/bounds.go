@@ -12,7 +12,8 @@ type Refusal struct {
 	Rule string `json:"rule"`
 	// Detail is why the bounds could not be read, for bounds-unread;
 	// for steering-file, the CODEOWNERS rule that gives every file an
-	// owner, "" when none does.
+	// owner, "" when none does; for acceptance-test-edit, the other issue
+	// whose tests freeze the file, "" when they are its own.
 	Detail string `json:"detail,omitempty"`
 	// Diff is the refused change as its agent wrote it, a file only a
 	// person changes: posted for them inert, never applied, never kept

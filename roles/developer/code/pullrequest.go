@@ -342,6 +342,9 @@ func refusals(refused []devmark.Refusal) (persons, others []string) {
 func recordBody(a devmark.Act) string {
 	r := a
 	r.Act, r.Passed = "code", nil
+	if len(r.LetGo) > 0 { // not given back yet: the next round's to ask
+		r.Acceptance, r.LetGo = union(r.Acceptance, r.LetGo), nil
+	}
 	var b strings.Builder
 	b.WriteString("**The developer**'s record of this pull request, for its next runs and the auditor.\n\n")
 	for _, x := range r.Rounds {

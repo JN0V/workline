@@ -72,6 +72,10 @@ type Act struct {
 	// (step 4).
 	From       string   `json:"from,omitempty"`
 	Acceptance []string `json:"acceptance,omitempty"`
+	// LetGo: those the tester no longer freezes, which its branch still
+	// holds as the tester had them: out of Acceptance while a round runs,
+	// back in it in the record until a push gives them back.
+	LetGo []string `json:"let-go,omitempty"`
 	// NoTest: the tester found that no acceptance test applies to the
 	// issue and handed it over: no frozen test, said in its pull request
 	// (#1941).

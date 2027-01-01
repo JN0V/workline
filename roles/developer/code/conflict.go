@@ -139,31 +139,41 @@ func testerMerged(f forge.Forge, repo string, a devmark.Act, mr forge.MergeReque
 // conflict. In conflict, and the tester's Draft holding a commit of the base
 // head lacks (testerMerged), that commit is the one merged in, and each
 // frozen test is the Draft's, whatever git makes of it: never in conflict,
-// however many merges came before; r says so.
+// however many merges came before; r says so. A test the tester let go is
+// the base's in the same way: given back by this merge.
 func mergeIn(f forge.Forge, repo string, mr forge.MergeRequest, r *round) (tree string, files []string, err error) {
 	tree, files, err = worktree.MergeTree(repo, r.At, r.Merge)
-	if err != nil || len(files) == 0 {
-		return tree, files, err
-	}
-	base, draft, tests := testerMerged(f, repo, r.Record, mr, r.At)
-	if base == "" {
-		return tree, files, nil
-	}
-	r.Merge, r.From, r.Taken = base, draft, tests
-	if tree, files, err = worktree.MergeTree(repo, r.At, base); err != nil {
+	if err != nil {
 		return "", nil, err
+	}
+	tests := map[string]string{}
+	if len(files) > 0 {
+		if base, draft, own := testerMerged(f, repo, r.Record, mr, r.At); base != "" {
+			r.Merge, r.From, r.Taken, tests = base, draft, own, maps.Clone(own)
+			if tree, files, err = worktree.MergeTree(repo, r.At, base); err != nil {
+				return "", nil, err
+			}
+		}
+	}
+	for _, t := range r.Record.LetGo {
+		tests[t] = blobAt(repo, r.Merge, t)
+	}
+	if len(tests) == 0 {
+		return tree, files, nil
 	}
 	takes, err := rewritePatches(repo, tree, tests)
 	if err != nil {
 		return "", nil, err
 	}
 	tree, err = worktree.Settled(repo, tree, takes)
-	return tree, slices.DeleteFunc(files, func(t string) bool { return tests[t] != "" }), err
+	return tree, slices.DeleteFunc(files, func(t string) bool { _, ok := tests[t]; return ok }), err
 }
 
-// took is a, its record, once a round merged the base in as the tester's
-// Draft holds it: its frozen tests are that Draft's, the wait over.
+// took is a, its record, once a round merged the base in: the tests let go
+// given back (mergeIn); and, merged as the tester's Draft holds it, its
+// frozen tests are that Draft's, the wait over.
 func (r round) took(a devmark.Act) devmark.Act {
+	a.LetGo = nil
 	if r.From == "" {
 		return a
 	}
@@ -354,6 +364,27 @@ func mergeReds(repo, head string, a devmark.Act, resumed bool, answered []string
 	return out
 }
 
+// givenBack are the tests let go that the merge gives back, as a round asks
+// them: said in its task, its comment and its record.
+func (r round) givenBack(repo string) []devmark.Asked {
+	var out []devmark.Asked
+	for _, t := range r.Record.LetGo {
+		out = append(out, devmark.Asked{Key: "tester|" + t + letGoKey, Where: t, Holds: testerHolds, Detail: blobAt(repo, r.Merge, t)})
+	}
+	return out
+}
+
+// givenBackSaid is the lines on them, after a blank one; "" for none.
+func givenBackSaid(asked []devmark.Asked) string {
+	var b strings.Builder
+	for _, x := range asked {
+		if letGo(x) {
+			fmt.Fprintf(&b, "\nAlso: %s.\n", rewriteLine(x))
+		}
+	}
+	return b.String()
+}
+
 // mergeRedLine is how a round names a test red on the merge.
 func mergeRedLine(a devmark.Asked) string {
 	return fmt.Sprintf("the merge's red `%s`: %s", a.Where, a.Text)
@@ -392,7 +423,7 @@ func conflictPre(runDir, repo string, s Settings, f forge.Forge, b forge.Backlog
 		return fail(err)
 	}
 	r.Conflicts, r.Brought = files, brought
-	r.Asked = []devmark.Asked{{Key: "conflict|" + base, Where: mr.Base, Holds: conflictHolds, Text: "conflicts with " + mr.Base + " in " + strings.Join(files, ", ")}}
+	r.Asked = append([]devmark.Asked{{Key: "conflict|" + base, Where: mr.Base, Holds: conflictHolds, Text: "conflicts with " + mr.Base + " in " + strings.Join(files, ", ")}}, r.givenBack(repo)...)
 	if contract.Backstop != nil {
 		said, err := contract.Backstop(f, repo, a.Issue)
 		if err != nil {
@@ -410,6 +441,7 @@ func conflictPre(runDir, repo string, s Settings, f forge.Forge, b forge.Backlog
 	if err != nil {
 		return external(err)
 	}
+	elsewhere(repo, head, r.Asked, bounds)
 	// One the base deleted is no conflict of lines: it stays as frozen.
 	frozen := slices.DeleteFunc(slices.Clone(files), func(t string) bool {
 		_, gone := gitcmd.Trimmed(repo, "rev-parse", "-q", "--verify", base+":"+t)
@@ -445,6 +477,9 @@ func conflictTask(r round, baseName string, is forge.Issue, b Bounds, s Settings
 			fmt.Fprintf(&t, "- `%s`\n", f)
 		}
 		t.WriteString("\n")
+	}
+	if said := givenBackSaid(r.Asked); said != "" {
+		t.WriteString(strings.TrimPrefix(said, "\n") + "\n")
 	}
 	t.WriteString("## What to do\n\n" +
 		"- Settle each conflict: keep both intents, yours and " + baseName + "'s, as one code that does both. Read both changes before you choose.\n" +
@@ -597,6 +632,7 @@ func mergePost(runDir, repo string, s Settings, r round) int {
 		}
 	} else {
 		this.Result, this.Merge = "no-code", "failed"
+		r.Asked, this.Asked = r.Asked[:1], this.Asked[:1] // nothing given back: the next round's
 		a.Conflict = r.At // no second round at this head
 		v.Summary += "; not settled: " + failed
 		v.Findings = append(v.Findings, verdict.Finding{Rule: "conflict-not-settled", Level: "warn", Where: where,
@@ -658,6 +694,9 @@ func mergeBody(x devmark.Round, r round, notes []string, failed string) string {
 			what = "its branch's or " + base + "'s"
 		}
 		fmt.Fprintf(&b, "\nAlso edited, %s: `%s`.\n", what, strings.Join(r.Edited, "`, `"))
+	}
+	if failed == "" {
+		b.WriteString(givenBackSaid(r.Asked))
 	}
 	if reds := roundReds(x); reds != "" {
 		b.WriteString("\n" + strings.TrimSuffix(reds, "\n"))

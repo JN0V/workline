@@ -88,6 +88,16 @@ func TestRewriteNotAskedWhereTheDraftDidNotMove(t *testing.T) {
 	if got, err := rewritesAsked(l, repo, a, mr, git("rev-parse", "HEAD")); err != nil || len(got) != 1 {
 		t.Errorf("the file gone from the head: %d asked, %v; want 1", len(got), err)
 	}
+	// Frozen once, in neither branch now: asked, so that its record names it no more.
+	a.Acceptance = []string{"gone.sh"}
+	if got, err := rewritesAsked(l, repo, a, mr, git("rev-parse", "HEAD")); err != nil || !slices.ContainsFunc(got, letGo) {
+		t.Errorf("a test dropped, out of the head already: asked %v, %v; want it let go", got, err)
+	}
+	// Its only test let go: the tester's file is asked still.
+	a.Acceptance = nil
+	if got, err := rewritesAsked(l, repo, a, mr, git("rev-parse", "HEAD")); err != nil || len(got) != 1 {
+		t.Errorf("no frozen test left: %d asked, %v; want the tester's file", len(got), err)
+	}
 }
 
 // A file of the base the tester's record no longer names is let go once
@@ -212,14 +222,14 @@ func TestFileLetGoStaysFrozenForAnotherDraft(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	_, b, err := roundBounds(l, l, l.Repo, devmark.Act{Issue: 1, Acceptance: []string{"old.sh"}}, 1)
+	asked := []devmark.Asked{{Key: "tester|old.sh" + letGoKey, Where: "old.sh", Holds: testerHolds, Detail: "base"}}
+	a := settled(devmark.Act{Issue: 1, Acceptance: []string{"old.sh"}}, asked)
+	_, b, err := roundBounds(l, l, l.Repo, a, 1)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if b.Frozen["old.sh"] != 1 {
-		t.Errorf("before it is let go: frozen for %d, want 1", b.Frozen["old.sh"])
-	}
-	kept, taken := takeRewrites([]devmark.Asked{{Key: "tester|old.sh" + letGoKey, Where: "old.sh", Holds: testerHolds, Detail: "base"}}, b)
+	elsewhere(l.Repo, "", asked, b)
+	kept, taken := takeRewrites(asked, b)
 	if len(kept) != 1 || taken["old.sh"] != "base" {
 		t.Fatalf("kept %v, taken %v; want it given back", kept, taken)
 	}
@@ -230,11 +240,31 @@ func TestFileLetGoStaysFrozenForAnotherDraft(t *testing.T) {
 	if b.Frozen["old.sh"] != 2 || check.Frozen["old.sh"] != 2 {
 		t.Errorf("let go, frozen for %d in the round, %d in the bounds check; want 2 in both", b.Frozen["old.sh"], check.Frozen["old.sh"])
 	}
-	if got := takenAcceptance([]string{"old.sh"}, taken, b); len(got) != 0 {
+	if got := takenAcceptance(a.Acceptance, taken, b); len(got) != 0 {
 		t.Errorf("its record still names %v", got)
+	}
+	// Until a push gives it back, the record written names it still.
+	if body := recordBody(a); !strings.Contains(body, `"acceptance":["old.sh"]`) || strings.Contains(body, "let-go") {
+		t.Errorf("the record before it is given back = %s", body)
 	}
 	task := roundTask(round{Asked: kept}, forge.Issue{ID: 1}, b, Settings{}, "", nil)
 	if strings.Contains(task, "yours to change") || !strings.Contains(task, "the tests of #2 still freeze it") {
 		t.Errorf("the task does not say old.sh stays frozen for #2:\n%s", task)
+	}
+}
+
+// A file another issue's Draft freezes is no objection's: a finding on it,
+// and an edit of it refused, say whose it is.
+func TestFileFrozenForAnotherIssueSaysWhose(t *testing.T) {
+	b := Bounds{Issue: 1, Draft: 5, Frozen: map[string]int{"own.sh": 1, "old.sh": 2}}
+	c := checker{b: b}
+	said := func(file string) string {
+		return frozenNote(devmark.Asked{Where: file + ":3"}, b) + "\n" + why(c.refusal(file, "acceptance-test-edit"))
+	}
+	if got := said("own.sh"); !strings.Contains(got, "object to that test") || !strings.Contains(got, "objects to it") || strings.Contains(got, "#") {
+		t.Errorf("its own: %s\nwant it told twice to object", got)
+	}
+	if got := said("old.sh"); strings.Count(got, "#2") < 2 || strings.Contains(got, "object to that test") || strings.Contains(got, "objects to it") {
+		t.Errorf("another issue's: %s\nwant #2 named twice, no objection asked", got)
 	}
 }

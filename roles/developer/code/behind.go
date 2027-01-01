@@ -89,7 +89,7 @@ func behindPre(runDir, repo string, s Settings, f forge.Forge, b forge.Backlog, 
 		return fail(err)
 	}
 	r.Record, r.Brought, r.Own = a, brought, own
-	r.Asked = []devmark.Asked{{Key: "behind|" + base, Where: mr.Base, Holds: behindHolds, Text: "its branch is behind " + mr.Base + ", which merges in clean"}}
+	r.Asked = append([]devmark.Asked{{Key: "behind|" + base, Where: mr.Base, Holds: behindHolds, Text: "its branch is behind " + mr.Base + ", which merges in clean"}}, r.givenBack(repo)...)
 	if r.Base, err = worktree.MergeCommit(repo, tree, head, base, "workline: "+mr.Base+" merged in"); err != nil {
 		return fail(err)
 	}
@@ -148,6 +148,7 @@ func behindPre(runDir, repo string, s Settings, f forge.Forge, b forge.Backlog, 
 	if err != nil {
 		return external(err)
 	}
+	elsewhere(repo, head, r.Asked, bounds)
 	if err := writeIn(runDir, roundFile, r); err != nil {
 		return fail(err)
 	}
@@ -168,6 +169,9 @@ func behindTask(r round, baseName string, p devmark.Proof, is forge.Issue, b Bou
 			fmt.Fprintf(&t, "- `%s`\n", f)
 		}
 		t.WriteString("\n")
+	}
+	if said := givenBackSaid(r.Asked); said != "" {
+		t.WriteString(strings.TrimPrefix(said, "\n") + "\n")
 	}
 	t.WriteString("## What to do\n\n" +
 		"- Make the tests green on the merge: your change and " + baseName + "'s, as one code that does both.\n" +
@@ -203,7 +207,7 @@ func cleanPost(runDir, repo string, r round) int {
 	this := devmark.Round{Asked: texts(r.Asked), Result: p.Result, Merge: "clean", Own: p.Red, OnBase: p.OnBase, Unsorted: p.Unsorted}
 	a.Proof, a.Round, a.Rounds = &p, n, append(a.Rounds, this)
 	body := fmt.Sprintf("**The developer**: %s merged in, no conflict, the tests %s on the merge (%s). A merge commit, two parents, nothing rewritten, no agent asked, no review round counted: the checks and the reviewer read it next.\n",
-		base, p.Result, p.Said())
+		base, p.Result, p.Said()) + givenBackSaid(r.Asked)
 	if reds := roundReds(this); reds != "" {
 		body += "\n" + strings.TrimSuffix(reds, "\n")
 	}

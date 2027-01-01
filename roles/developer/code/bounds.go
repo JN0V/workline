@@ -91,9 +91,6 @@ type Bounds struct {
 	// Frozen: each test the tester froze on an open Draft, by its issue;
 	// a file two Drafts froze, the issue's own Draft's.
 	Frozen map[string]int `json:"frozen,omitempty"`
-	// Others: each test another issue's open Draft froze, by that issue,
-	// kept when Frozen names this one: still frozen once this one lets it go.
-	Others map[string]int `json:"others,omitempty"`
 	// Blobs: each frozen test's blob, as the tester's record names it.
 	Blobs map[string]string `json:"blobs,omitempty"`
 	// Unread: the issue's tester Drafts whose record could not be read,
@@ -143,7 +140,7 @@ func readBounds(f forge.Forge, bl forge.Backlog, repo string, is forge.Issue) (B
 	files := repoFiles(repo)
 	// The Scope's paths and globs, nothing guessed from a name (ADR-0065,
 	// change 2): a hint, a file beyond it listed on the pull request.
-	b := Bounds{Issue: is.ID, Scope: inRepo(scopePaths(is.Body, files), files), Frozen: map[string]int{}, Others: map[string]int{}, Blobs: map[string]string{}}
+	b := Bounds{Issue: is.ID, Scope: inRepo(scopePaths(is.Body, files), files), Frozen: map[string]int{}, Blobs: map[string]string{}}
 	for _, sc := range worktext.Scenarios(worktext.ByMeaning(is.Body)[worktext.Validation].Text) {
 		b.Scenarios = append(b.Scenarios, sc.Name)
 	}
@@ -190,11 +187,8 @@ func readBounds(f forge.Forge, bl forge.Backlog, repo string, is forge.Issue) (B
 			continue
 		}
 		for file, blob := range r.Files {
-			if r.Issue != is.ID {
-				b.Others[file] = r.Issue
-				if b.Frozen[file] == is.ID {
-					continue // a file two Drafts share: the issue's own Draft's blob
-				}
+			if r.Issue != is.ID && b.Frozen[file] == is.ID {
+				continue // a file two Drafts share: the issue's own Draft's blob
 			}
 			b.Frozen[file], b.Blobs[file] = r.Issue, blob
 		}
@@ -391,6 +385,10 @@ func (c checker) refusal(file, rule string) devmark.Refusal {
 		r.Detail = c.unread.Error()
 	case "steering-file":
 		r.Detail = c.catchAll
+	case "acceptance-test-edit":
+		if n := c.b.Frozen[file]; n != c.b.Issue {
+			r.Detail = fmt.Sprintf("#%d", n)
+		}
 	}
 	return r
 }
@@ -604,6 +602,9 @@ func why(r devmark.Refusal) string {
 	case conflictRule:
 		return "a file neither in conflict nor changed by the base: a round merging the base in settles its conflicts and fixes only what the base brought"
 	case "acceptance-test-edit":
+		if r.Detail != "" {
+			return "a file the tests of " + r.Detail + " freeze: read-only to the developer of another issue, whose objection reaches no tester, until their Draft is closed or no longer names it"
+		}
 		return "an acceptance test the tester froze: read-only to the developer, which objects to it on its line instead; the tester keeps or rewrites it"
 	}
 	return "a path out of the repository: nothing outside it is the developer's"
