@@ -239,6 +239,7 @@ func reviewPre(runDir, repo string, s Settings, id int) int {
 	if err != nil {
 		return external(err)
 	}
+	a = r.Record // its tests let go settled
 	r.Branch, r.Description, r.Draft = mr.Branch, mr.Body, mr.Draft
 	for _, t := range r.Traced {
 		if err := verdict.SayCut(runDir, t); err != nil {
@@ -352,6 +353,7 @@ func reviewPre(runDir, repo string, s Settings, id int) int {
 		}
 		r.Kept, r.KeptRead = len(tests), true
 	}
+	elsewhere(repo, head, r.Asked, bounds)
 	// A rewrite is taken as the tester's record names it, none other.
 	if r.Asked, r.Taken = takeRewrites(r.Asked, bounds); len(r.Asked) == 0 {
 		return final(runDir, verdict.Verdict{Status: verdict.Pass, Summary: "nothing the review asks: no round",
@@ -531,6 +533,9 @@ func readAsked(f forge.Forge, kept forge.Kept, repo string, a devmark.Act, mr fo
 	if err != nil {
 		return r, false, err
 	}
+	r.Record, a = settled(r.Record, rewrites), settled(a, rewrites)
+	// A test kept, then let go: the tester's last word is the second.
+	r.Asked = slices.DeleteFunc(r.Asked, func(x devmark.Asked) bool { return x.Holds == keptHolds && slices.Contains(a.LetGo, x.Where) })
 	r.Asked = append(r.Asked, rewrites...)
 	// The merge's red, pushed: the next round's (#2556); after a round
 	// with no proof, once sent back or the tester answered.
@@ -702,8 +707,15 @@ func roundTask(r round, is forge.Issue, b Bounds, s Settings, test string, testE
 			fmt.Fprintf(&t, "- %s%s. The end of its failed steps' log:\n\n  ~~~~\n  %s\n  ~~~~\n\n", checkLine(a), seen, strings.ReplaceAll(a.Detail, "\n", "\n  "))
 			continue
 		}
-		if a.Holds == testerHolds && a.Detail == "" {
-			fmt.Fprintf(&t, "- %s. Your worktree no longer holds it: write nothing in its place.\n", rewriteLine(a))
+		if letGo(a) {
+			how := "Your worktree no longer holds it: write nothing in its place"
+			switch {
+			case a.Detail != "" && a.Still > 0:
+				how = "Your worktree holds it so, without what the tester had added. " + frozenElsewhere(a.Still)
+			case a.Detail != "":
+				how = "Your worktree holds it so, without what the tester had added: it is yours to change, as the issue asks"
+			}
+			fmt.Fprintf(&t, "- %s. %s.\n", rewriteLine(a), how)
 			continue
 		}
 		if a.Holds == testerHolds {
@@ -774,13 +786,24 @@ const warnsAnswer = "\nA finding that warns is owed an answer, never necessarily
 	"or, when it is not yours to decide, name in its note who must (the product owner, the tester, a person) and list it in `" + LeftFile + "`. " +
 	"The reviewer reads your answer, then drops the warning, keeps it for the person who labels, or holds the merge on it when your answer shows something breaks.\n"
 
+// frozenElsewhere tells the round's agent what to do about a test frozen by
+// the open Draft of another issue: an objection reaches its own tester alone.
+func frozenElsewhere(issue int) string {
+	return fmt.Sprintf("It stays read-only to you: a change to it is reverted, and no objection to it is posted. "+
+		"If a test in it goes against this issue, change nothing for it, and say in a note which one and that #%d freezes it: a person reads it", issue)
+}
+
 // frozenNote tells a finding on a line of a frozen test whose it is to fix:
 // the tester's, by an objection, never a dead end the developer waits on
 // (#1040). "" for any other finding.
 func frozenNote(a devmark.Asked, b Bounds) string {
 	file, _, _ := strings.Cut(a.Where, ":")
-	if _, frozen := b.Frozen[file]; !frozen || file == "" {
+	n, frozen := b.Frozen[file]
+	if !frozen || file == "" {
 		return ""
+	}
+	if n != b.Issue {
+		return fmt.Sprintf(". It lies in a test the tests of #%d freeze. ", n) + frozenElsewhere(n)
 	}
 	if b.Draft == 0 {
 		return ". It lies in a frozen test, read-only to you, and the tester's Draft is closed: change nothing for it, say so in its note"
@@ -964,6 +987,8 @@ func reviewPost(runDir, repo string, s Settings) int {
 		analysis += "\n" + u // as it came, in a fence of its own: not a note's one line
 	}
 	a := r.Record
+	a.Acceptance = takenAcceptance(a.Acceptance, r.Taken, b) // pushed below, or held by its head already
+	a.LetGo = slices.DeleteFunc(slices.Clone(a.LetGo), func(t string) bool { _, back := r.Taken[t]; return back })
 	n := a.Round + 1
 	num := reviewRounds(a) + 1 // its number as the review rounds count
 	v := verdict.Verdict{Status: verdict.Pass, Summary: fmt.Sprintf("%s, on %s", roundOf(r, s), where),
@@ -1050,7 +1075,6 @@ func reviewPost(runDir, repo string, s Settings) int {
 			}
 			if len(takes) > 0 && r.From != "" {
 				a.From = r.From // the Draft's head the frozen tests are read at now
-				a.Acceptance = takenAcceptance(a.Acceptance, r.Taken)
 			}
 			for _, f := range found {
 				f.Message = strings.ReplaceAll(f.Message, "; its pull request opens as a Draft", "; pushed, the forge's checks and the reviewer read it next")

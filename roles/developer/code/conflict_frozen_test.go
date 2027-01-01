@@ -5,6 +5,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -41,6 +42,7 @@ func TestConflictWaitsForTheTestersMerge(t *testing.T) {
 	}
 	git("init", "-q", "-b", "main")
 	write("spec.sh", "one\n")
+	write("old.sh", "older\n")
 	git("add", ".")
 	git("commit", "-q", "-m", "test: one")
 	git("checkout", "-q", "-b", "workline/tester/issue-1")
@@ -53,6 +55,7 @@ func TestConflictWaitsForTheTestersMerge(t *testing.T) {
 	git("checkout", "-q", "workline/developer/1")
 	write("spec.sh", "one\nown\nrewritten\n")
 	write("code.sh", "code\n")
+	write("old.sh", "older\nonce the tester's\n")
 	git("add", ".")
 	git("commit", "-q", "-m", "fix: code")
 	head := git("rev-parse", "HEAD")
@@ -109,6 +112,16 @@ func TestConflictWaitsForTheTestersMerge(t *testing.T) {
 	}
 	if got := git("show", tree+":spec.sh"); got != "one\nmain\nown\nrewritten" {
 		t.Errorf("the frozen file merged in = %q, want both sides", got)
+	}
+	if got := git("show", tree+":old.sh"); got != "older\nonce the tester's" {
+		t.Errorf("a file not let go merged in = %q, want it as the branch holds it", got)
+	}
+	let := round{Record: settled(devmark.Act{Act: "code", Issue: 1, From: from, Acceptance: []string{"old.sh", "spec.sh"}}, []devmark.Asked{{Key: "tester|old.sh" + letGoKey, Where: "old.sh", Holds: testerHolds}}), At: head, Merge: main}
+	if tree, _, err := mergeIn(l, repo, mr, &let); err != nil || git("show", tree+":old.sh") != "older" || git("show", tree+":spec.sh") != "one\nmain\nown\nrewritten" {
+		t.Errorf("a file let go, merged as the Draft holds main: %v; want it as main has it, the frozen one as the Draft has it", err)
+	}
+	if done := let.took(let.Record); !slices.Equal(done.Acceptance, []string{"spec.sh"}) || len(done.LetGo) != 0 {
+		t.Errorf("its record once merged: frozen %v, let go %v; want spec.sh alone", done.Acceptance, done.LetGo)
 	}
 	if done := r.took(a); done.At != main || done.From != tip || done.Widen.Objected || !a.Widen.Objected {
 		t.Errorf("the record once merged = %+v, %+v", done, done.Widen)

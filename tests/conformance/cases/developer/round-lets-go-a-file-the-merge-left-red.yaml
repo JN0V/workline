@@ -1,0 +1,70 @@
+case: developer/round-lets-go-a-file-the-merge-left-red
+about: >
+  A round merged main in and left an older test red, in a file of the base
+  the tester of #3 had frozen. Objected to, the tester kept the test, then
+  let the file go. The next round asks the red and the file given back, not
+  the answer before, and its two lines agree. Free, the file is the agent's to change: neither line says it is
+  read-only. When the open Draft of #4 freezes it too (other), both say it
+  stays read-only, and neither asks for an objection, which would be refused.
+given:
+  repo: tested
+  setup:
+    - "git checkout -q -b workline/tester/issue-4 && printf '[ \"$(add 0 0)\" = 0 ] # the tester of 4\\n' >> tests/test_add.sh && git commit -qam 'test: the acceptance test of #4' -m 'Workline-Role: tester' && git checkout -q main"
+    - "git checkout -q -b workline/tester/issue-3 && printf '[ \"$(add 1 1)\" = \"2 mm\" ] # the tester, first\\n' >> tests/test_add.sh && git commit -qam 'test: the acceptance test of #3' -m 'Workline-Role: tester'"
+    - "git checkout -q -b workline/developer/3 && printf 'add() { echo \"$(($1 + $2)) mm\"; }\\n' > lib.sh && git commit -qam 'feat: add says its unit for #3' -m 'Workline-Role: developer'"
+    - "git checkout -q workline/tester/issue-3 && git checkout -q main -- tests/test_add.sh && printf '. ./lib.sh\\n[ \"$(add 1 1)\" = \"2 mm\" ]\\n' > tests/test_add_unit.sh && git add tests && git commit -q -m 'test: the acceptance test of #3 in a file of its own' -m 'Workline-Role: tester' && git checkout -q workline/developer/3"
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-3 workline/tester/issue-4 workline/developer/3 && git fetch -q origin"
+    - "sed -i \"s/@head@/$(git rev-parse HEAD)/g; s/@from@/$(git rev-parse workline/tester/issue-3~1)/g; s/@blob@/$(git rev-parse workline/tester/issue-3:tests/test_add_unit.sh)/g; s/@blob4@/$(git rev-parse workline/tester/issue-4:tests/test_add.sh)/g\" \"$FORGE_FILE\""
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+  forge:
+    issues:
+      - id: 3
+        title: "Say the unit of a sum"
+        labels: ["workline:developing"]
+        body: "## Need\n\nI want the unit beside the sum.\n\n## Scope\n\n- `lib.sh`: `add` says its unit.\n- `tests/test_add.sh`: its older test asks for the unit too.\n"
+      - id: 4
+        title: "Add zeros"
+        labels: ["workline:developing"]
+        body: "## Need\n\nI want to add zeros.\n\n## Scope\n\n- `lib.sh`: `add`.\n"
+    merge-requests:
+      - id: 1
+        branch: workline/tester/issue-3
+        draft: true
+        comments: ["The tests of #3, frozen.\n\n<!-- workline:tester-record {\"issue\":3,\"base\":\"main\",\"files\":{\"tests/test_add_unit.sh\":\"@blob@\"}} -->\n<!-- workline:sticky=tester/tests -->"]
+        threads:
+          - id: "9"
+            path: tests/test_add.sh
+            line: 3
+            body: "workline:objection\n- test: tests/test_add.sh\n- kind: contradicts\n- why: The older test asks for no unit."
+            replies:
+              - created: "2026-01-06T10:00:00Z"
+                body: |
+                  **Kept**: the older test is main's.
+                  <!-- workline:tester-act {"act":"kept","at":"tests-written","test":"tests/test_add.sh"} -->
+
+                  <!-- workline:tester-answer -->
+      - id: 7
+        branch: workline/tester/issue-4
+        draft: true
+        comments: ["The tests of #4, frozen.\n\n<!-- workline:tester-record {\"issue\":4,\"base\":\"main\",\"files\":{\"tests/test_add.sh\":\"@blob4@\"}} -->\n<!-- workline:sticky=tester/tests -->"]
+      - id: 2
+        branch: workline/developer/3
+        base: main
+        title: "Say the unit of a sum"
+        body: "Closes #3"
+        comments:
+          - "**The developer**'s record of this pull request, for its next runs and the auditor.\n\n<!-- workline:developer-act {\"act\":\"code\",\"wrote-mark\":\"f899367d3a03\",\"issue\":3,\"from\":\"@from@\",\"acceptance\":[\"tests/test_add.sh\"],\"code\":[\"lib.sh\"],\"proof\":{\"result\":\"red\",\"red\":[\"test_add\"]},\"round\":2,\"rounds\":[{\"n\":1,\"merge\":\"settled\",\"result\":\"red\",\"own\":[\"tests.test_add\"]},{\"n\":2,\"result\":\"no-code\",\"bounds\":\"objected\"}],\"seen\":[\"merge-red|tests.test_add\"],\"widen\":{\"at\":\"@head@\",\"scope\":\"x\",\"objected\":true}} -->\n<!-- workline:sticky=developer/code -->"
+run:
+  sh: >
+    ai='cmd:cat >/dev/null; sed -i "s/= 5/= \"5 mm\"/" tests/test_add.sh; echo "- note: the older test of tests/test_add.sh asks for no unit, and the tests of #4 freeze it"';
+    round() { workline develop --merge-request 2 --forge fake:../$kind.json --ai "$ai" > log 2>&1; cat log >&2; git fetch -q origin;
+    grep -oE "its fix pushed, the tests [a-z]*|merged in[^;]*, the tests [a-z]*$|#3 blocked for a person$|a frozen test among them" log | sort -u | sed "s/^/$kind $1: /";
+    grep -oE "acceptance-test-edit [^ ]*" log | sed "s/^/$kind $1 refused: /";
+    grep -hE "^- the (merge.s red|tester .*/test_add.sh)" $(ls -td .git/workline/runs/*/in/task.md | head -1) | grep -oE "object to it|follow that answer|the tester kept|no longer freezes|still freeze it|yours to change|stays read-only|Make it pass: the cause|Make it pass by your code" | sed "s/^/$kind told: /";
+    workline develop --bounds --merge-request 2 --forge fake:../$kind.json 2>&1 | grep -oE "^(pass|block)|^ *acceptance-test-edit [^ ]*" | sed "s/^ */$kind $1 bounds: /"; };
+    for kind in free other; do cp -R . ../$kind; cp -R ../origin.git ../$kind.git; cp ../forge.json ../$kind.json; done; sed -i 's/"id": *7\b/"id": 7, "closed": true/' ../free.json;
+    for kind in free other; do ( cd ../$kind && git remote set-url origin ../$kind.git; round next ); done
+expect:
+  exit: 0
+  stdout: ["free next: its fix pushed, the tests green\nfree told: no longer freezes\nfree told: yours to change\nfree told: Make it pass: the cause\nfree next bounds: pass\nother next: its fix pushed, the tests red\nother next refused: acceptance-test-edit tests/test_add.sh\nother told: no longer freezes\nother told: still freeze it\nother told: stays read-only\nother told: Make it pass by your code\nother told: stays read-only\nother next bounds: pass\n"]

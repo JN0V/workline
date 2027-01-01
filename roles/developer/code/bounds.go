@@ -385,6 +385,10 @@ func (c checker) refusal(file, rule string) devmark.Refusal {
 		r.Detail = c.unread.Error()
 	case "steering-file":
 		r.Detail = c.catchAll
+	case "acceptance-test-edit":
+		if n := c.b.Frozen[file]; n != c.b.Issue {
+			r.Detail = fmt.Sprintf("#%d", n)
+		}
 	}
 	return r
 }
@@ -598,6 +602,9 @@ func why(r devmark.Refusal) string {
 	case conflictRule:
 		return "a file neither in conflict nor changed by the base: a round merging the base in settles its conflicts and fixes only what the base brought"
 	case "acceptance-test-edit":
+		if r.Detail != "" {
+			return "a file the tests of " + r.Detail + " freeze: read-only to the developer of another issue, whose objection reaches no tester, until their Draft is closed or no longer names it"
+		}
 		return "an acceptance test the tester froze: read-only to the developer, which objects to it on its line instead; the tester keeps or rewrites it"
 	}
 	return "a path out of the repository: nothing outside it is the developer's"
