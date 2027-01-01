@@ -13,7 +13,7 @@ import (
 )
 
 // lineReview posts a sticky comment's review, {head, body, comments:
-// [{path, line, key, body}]}, on the merge request's lines, in the forge's
+// [{path, line, key, body, nearest}]}, on the merge request's lines, in the forge's
 // own review (#277), and returns the sticky comment's body with what
 // became of them in its review region (forge.FillReview): a link to the
 // review, and each comment not on its line in full, with why. A forge that

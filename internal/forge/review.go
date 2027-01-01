@@ -19,6 +19,10 @@ type LineComment struct {
 	// again; resolved, it is.
 	Key  string `json:"key,omitempty" yaml:"key,omitempty"`
 	Body string `json:"body" yaml:"body"`
+	// Nearest: on a line the diff does not show, it goes on the nearest
+	// one of its file the diff shows, its body saying its own line: an
+	// objection, which is answered in its thread or not at all.
+	Nearest bool `json:"nearest,omitempty" yaml:"nearest,omitempty"`
 }
 
 // What became of a line comment (Placed.State).
@@ -48,7 +52,7 @@ type Reviewed struct {
 // request, in its own review: GitHub's pull request review, GitLab's
 // discussions on the diff, the simulated forge's threads. A review never
 // approves nor asks for changes (ADR-0020). A comment on a line its diff
-// does not show is left out, never forced elsewhere; one the forge
+// does not show is left out, unless it takes the nearest (Nearest); one the forge
 // refuses — a token that may not review — is said, never an error: only
 // a forge out of reach is.
 type LineReviewer interface {
@@ -227,6 +231,18 @@ func (s shown) at(path string, n int) (old int, ok bool) {
 	return old, ok
 }
 
+// nearest is the line of path the diff shows nearest to n, the first of
+// two as near: n itself when shown, 0 when the diff shows none.
+func (s shown) nearest(path string, n int) int {
+	best, far := 0, 0
+	for l := range s.lines[path] {
+		if d := max(l-n, n-l); best == 0 || d < far || d == far && l < best {
+			best, far = l, d
+		}
+	}
+	return best
+}
+
 // oldPath is the path a file had before the change: its own unless renamed.
 func (s shown) oldPath(path string) string {
 	if o := s.old[path]; o != "" {
@@ -264,7 +280,8 @@ func said(err error) string {
 }
 
 // review places each comment: open already, outside the diff, or posted
-// in one review; what the forge refuses is said, each comment's why.
+// in one review, on its line or the nearest shown (Nearest); what the
+// forge refuses is said, each comment's why.
 func review(f lineForge, id int, head, body string, comments []LineComment) (Reviewed, error) {
 	r := Reviewed{Placed: make([]Placed, len(comments))}
 	for i, c := range comments {
@@ -301,6 +318,10 @@ func review(f lineForge, id int, head, body string, comments []LineComment) (Rev
 	var todo []LineComment
 	var where []int
 	for i, c := range comments {
+		if near := at.nearest(c.Path, c.Line); c.Nearest && near > 0 && near != c.Line {
+			c.Body += fmt.Sprintf("\n\nThis is on `%s:%d`, which this diff does not show: placed on the nearest line it shows.", c.Path, c.Line)
+			c.Line = near
+		}
 		_, shows := at.at(c.Path, c.Line)
 		switch {
 		case c.Key != "" && open[c.Key]:
