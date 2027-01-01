@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.1.2](https://github.com/JN0V/workline/compare/v1.1.1...v1.1.2) (2027-01-01)
+
+
+### Bug Fixes
+
+* **developer:** an objection off the diff reaches the tester ([#3349](https://github.com/JN0V/workline/issues/3349)) ([5b92d06](https://github.com/JN0V/workline/commit/5b92d065e65eff26a66c29cb86271c1a10c7df9e))
+* **developer:** keep waiting on an objection the tester left unanswered ([#3352](https://github.com/JN0V/workline/issues/3352)) ([950f385](https://github.com/JN0V/workline/commit/950f385aa352a1b2f16a54a75272fcec6302a440))
+* **developer:** let go a file the tester's Draft leaves to the base ([#3351](https://github.com/JN0V/workline/issues/3351)) ([289e273](https://github.com/JN0V/workline/commit/289e27338fc8b071d1d8c9986b107d2db4f8a462))
+
 ## [1.1.1](https://github.com/JN0V/workline/compare/v1.1.0...v1.1.1) (2026-12-30)
 
 
