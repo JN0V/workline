@@ -408,6 +408,9 @@ func roundBounds(f forge.Forge, b forge.Backlog, repo string, a devmark.Act, iss
 		return nil, Bounds{}, err
 	}
 	for _, t := range a.Acceptance {
+		if bounds.Frozen[t] != issue {
+			delete(bounds.Blobs, t) // another issue's Draft's: not the record of this one
+		}
 		bounds.Frozen[t] = issue
 	}
 	bounds.Beside = a.Beside
@@ -702,8 +705,12 @@ func roundTask(r round, is forge.Issue, b Bounds, s Settings, test string, testE
 			fmt.Fprintf(&t, "- %s%s. The end of its failed steps' log:\n\n  ~~~~\n  %s\n  ~~~~\n\n", checkLine(a), seen, strings.ReplaceAll(a.Detail, "\n", "\n  "))
 			continue
 		}
-		if a.Holds == testerHolds && a.Detail == "" {
-			fmt.Fprintf(&t, "- %s. Your worktree no longer holds it: write nothing in its place.\n", rewriteLine(a))
+		if letGo(a) {
+			how := "Your worktree no longer holds it: write nothing in its place"
+			if a.Detail != "" {
+				how = "Your worktree holds it so, without what the tester had added: it is yours to change, as the issue asks"
+			}
+			fmt.Fprintf(&t, "- %s. %s.\n", rewriteLine(a), how)
 			continue
 		}
 		if a.Holds == testerHolds {
@@ -964,6 +971,7 @@ func reviewPost(runDir, repo string, s Settings) int {
 		analysis += "\n" + u // as it came, in a fence of its own: not a note's one line
 	}
 	a := r.Record
+	a.Acceptance = takenAcceptance(a.Acceptance, r.Taken, b) // pushed below, or held by its head already
 	n := a.Round + 1
 	num := reviewRounds(a) + 1 // its number as the review rounds count
 	v := verdict.Verdict{Status: verdict.Pass, Summary: fmt.Sprintf("%s, on %s", roundOf(r, s), where),
@@ -1050,7 +1058,6 @@ func reviewPost(runDir, repo string, s Settings) int {
 			}
 			if len(takes) > 0 && r.From != "" {
 				a.From = r.From // the Draft's head the frozen tests are read at now
-				a.Acceptance = takenAcceptance(a.Acceptance, r.Taken)
 			}
 			for _, f := range found {
 				f.Message = strings.ReplaceAll(f.Message, "; its pull request opens as a Draft", "; pushed, the forge's checks and the reviewer read it next")

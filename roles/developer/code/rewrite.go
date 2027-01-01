@@ -32,13 +32,23 @@ import (
 // testerHolds is who asks a rewritten test into a round: the tester.
 const testerHolds = "the tester"
 
+// letGoKey ends the key of a test the tester's record no longer names.
+const letGoKey = "|dropped"
+
+// letGo says whether a round is asked to let a's test go, no longer frozen:
+// out of its branch, or, its Detail the blob, as the base has it.
+func letGo(a devmark.Asked) bool {
+	return a.Holds == testerHolds && strings.HasSuffix(a.Key, letGoKey)
+}
+
 // rewritesAsked are the acceptance tests of a's issue the tester's
 // branch holds otherwise than the head, as the tester's record on its
 // Draft names them: each a round asks (its Detail the blob). The record
 // is read against the head, whatever the files frozen when the developer
 // started: a file only the record names, a rename's new name too, is
-// asked in (#2638); a frozen file the record no longer names and the
-// tester's branch no longer holds is asked out, its Detail "" (dropped).
+// asked in (#2638); a frozen file the record no longer names is let go
+// (letGo), when the tester's branch no longer holds it, or holds it as the
+// base it started from does: then asked back as the head's own base has it.
 // Git first: the forge is read only when the branches differ. A blob the
 // record does not name is never asked, so it makes no round due again
 // and again. None when the head or the tester's branch is not known in
@@ -84,16 +94,30 @@ func rewritesAsked(f forge.Forge, repo string, a devmark.Act, mr forge.MergeRequ
 		if _, named := files[t]; named {
 			continue
 		}
-		if blob, _ := gitcmd.Trimmed(repo, "rev-parse", "-q", "--verify", tip+":"+t); blob != "" {
-			continue // still on the tester's branch: never dropped on the record alone
+		back := "" // the blob the head is to hold, "" none
+		if blob := blobAt(repo, tip, t); blob != "" {
+			if held == "" || blob != blobAt(repo, heldBase(f, repo, mr, tip), t) {
+				continue // the tester's branch still changes it, or the base is not known: never let go on the record alone
+			}
+			back = blobAt(repo, held, t)
 		}
-		if have, _ := gitcmd.Trimmed(repo, "rev-parse", "-q", "--verify", head+":"+t); have == "" {
+		if back == "" && blobAt(repo, head, t) == "" {
 			continue // out of the head already
 		}
-		out = append(out, devmark.Asked{Key: "tester|" + t + "|dropped", Where: t, Holds: testerHolds,
-			Text: "dropped on an objection, on its Draft"})
+		out = append(out, devmark.Asked{Key: "tester|" + t + letGoKey, Where: t, Holds: testerHolds, Detail: back,
+			Text: "no longer in the record on its Draft"})
 	}
 	return out, nil
+}
+
+// blobAt is file's blob at commit rev, "" when rev is not known or does
+// not hold it.
+func blobAt(repo, rev, file string) string {
+	if rev == "" {
+		return "" // `:file` would read the index
+	}
+	blob, _ := gitcmd.Trimmed(repo, "rev-parse", "-q", "--verify", rev+":"+file)
+	return blob
 }
 
 // heldBase is the base's commit head, mr's, holds already; "" not known.
@@ -296,10 +320,11 @@ func testerTip(repo string, issue int) string {
 }
 
 // takeRewrites keeps, of the round's asks, a rewrite whose blob the
-// tester's record names (b.Blobs), and a test dropped that the record,
+// tester's record names (b.Blobs), and a test let go that the record,
 // read on the issue's Draft, no longer names: the frozen test is the
 // record's, never a branch's word alone. It returns the asks kept and the
-// tests taken, each its blob, "" for a test taken out (#2638).
+// tests taken, each its blob, "" for a test taken out (#2638); a test let
+// go is frozen no more in b.
 func takeRewrites(asked []devmark.Asked, b Bounds) (kept []devmark.Asked, taken map[string]string) {
 	taken = map[string]string{}
 	for _, x := range asked {
@@ -307,10 +332,11 @@ func takeRewrites(asked []devmark.Asked, b Bounds) (kept []devmark.Asked, taken 
 			kept = append(kept, x)
 			continue
 		}
-		if x.Detail == "" {
+		if letGo(x) {
 			if _, named := b.Blobs[x.Where]; b.Draft != 0 && !named {
-				taken[x.Where] = ""
+				taken[x.Where] = x.Detail
 				kept = append(kept, x)
+				delete(b.Frozen, x.Where)
 			}
 			continue
 		}
@@ -375,14 +401,15 @@ func withRewrites(repo, at string, taken map[string]string) (string, error) {
 func rewritePatches(repo, at string, taken map[string]string) ([]intent.Intention, error) {
 	var out []intent.Intention
 	for _, t := range slices.Sorted(maps.Keys(taken)) {
+		if taken[t] == blobAt(repo, at, t) {
+			continue // at holds it so already
+		}
 		if taken[t] == "" {
 			diff, err := dropPatch(repo, at, t)
 			if err != nil {
 				return nil, err
 			}
-			if diff != "" {
-				out = append(out, intent.Intention{Kind: "patch", Value: diff})
-			}
+			out = append(out, intent.Intention{Kind: "patch", Value: diff})
 			continue
 		}
 		data, err := exec.Command("git", "-C", repo, "cat-file", "blob", taken[t]).Output()
@@ -394,12 +421,9 @@ func rewritePatches(repo, at string, taken map[string]string) ([]intent.Intentio
 	return out, nil
 }
 
-// dropPatch is the deletion of file from commit at, as a diff; "" when
-// at does not hold it.
+// dropPatch is the deletion of file from commit at, which holds it, as a
+// diff.
 func dropPatch(repo, at, file string) (string, error) {
-	if blob, _ := gitcmd.Trimmed(repo, "rev-parse", "-q", "--verify", at+":"+file); blob == "" {
-		return "", nil
-	}
 	empty, err := exec.Command("git", "-C", repo, "hash-object", "-t", "tree", "--stdin").Output()
 	if err != nil {
 		return "", fmt.Errorf("the empty tree: %w", err)
@@ -413,15 +437,16 @@ func dropPatch(repo, at, file string) (string, error) {
 }
 
 // takenAcceptance are the frozen tests once a round took the tester's
-// rewrites: a test of a new name joins them, a test dropped leaves them
-// (#2638), so the next round and the bounds read the Draft's files.
-func takenAcceptance(acceptance []string, taken map[string]string) []string {
+// rewrites: a test of a new name joins them, a test let go, which b no
+// longer freezes (takeRewrites), leaves them (#2638), so the next round and
+// the bounds read the Draft's files.
+func takenAcceptance(acceptance []string, taken map[string]string, b Bounds) []string {
 	out := slices.DeleteFunc(slices.Clone(acceptance), func(t string) bool {
-		blob, ok := taken[t]
-		return ok && blob == ""
+		_, ok := taken[t]
+		return ok
 	})
-	for t, blob := range taken {
-		if blob != "" && !slices.Contains(out, t) {
+	for t := range taken {
+		if b.Frozen[t] == b.Issue {
 			out = append(out, t)
 		}
 	}
@@ -431,7 +456,10 @@ func takenAcceptance(acceptance []string, taken map[string]string) []string {
 
 // rewriteLine is a rewrite asked, as the round's task and comment say it.
 func rewriteLine(a devmark.Asked) string {
-	if a.Detail == "" {
+	if letGo(a) && a.Detail != "" {
+		return fmt.Sprintf("the tester no longer freezes `%s`, which its Draft leaves as the base has it: given back here as the base has it", a.Where)
+	}
+	if letGo(a) {
 		return fmt.Sprintf("the tester dropped `%s` on an objection, on its Draft: taken out of this branch", a.Where)
 	}
 	return fmt.Sprintf("the tester rewrote `%s` on an objection, on its Draft: taken into this branch", a.Where)

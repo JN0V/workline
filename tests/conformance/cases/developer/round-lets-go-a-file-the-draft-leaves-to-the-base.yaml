@@ -1,0 +1,57 @@
+case: developer/round-lets-go-a-file-the-draft-leaves-to-the-base
+about: >
+  The tester had added its test to a file the base already holds, so the
+  file was frozen whole, an older test of it with it, which the issue
+  contradicts. It then moved its test to a file of its own: its record
+  no longer names the older file, and its Draft holds it as the base
+  does. The next round on the developer's pull request gives that file
+  back as the base has it, the tester's former addition out of it, and
+  freezes it no more: the agent corrects the older test in the same
+  round, and the record names the tester's new file alone.
+given:
+  repo: tested
+  setup:
+    - "git checkout -q -b workline/tester/issue-3 && printf '[ \"$(add 1 1)\" = \"2 mm\" ] # the tester, first\\n' >> tests/test_add.sh && git commit -qam 'test: the acceptance test of #3' -m 'Workline-Role: tester'"
+    - "git checkout -q -b workline/developer/3 && printf 'add() { echo \"$(($1 + $2)) mm\"; }\\n' > lib.sh && git commit -qam 'feat: add says its unit for #3' -m 'Workline-Role: developer'"
+    - "git checkout -q workline/tester/issue-3 && git checkout -q main -- tests/test_add.sh && printf '. ./lib.sh\\n[ \"$(add 1 1)\" = \"2 mm\" ]\\n' > tests/test_add_unit.sh && git add tests && git commit -q -m 'test: the acceptance test of #3 in a file of its own' -m 'Workline-Role: tester' && git checkout -q workline/developer/3"
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-3 workline/developer/3 && git fetch -q origin"
+    - "sed -i \"s/@from@/$(git rev-parse workline/tester/issue-3~1)/g; s/@blob@/$(git rev-parse workline/tester/issue-3:tests/test_add_unit.sh)/g\" \"$FORGE_FILE\""
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+  forge:
+    issues:
+      - id: 3
+        title: "Say the unit of a sum"
+        labels: ["workline:ready", "workline:developing"]
+        body: "## Need\n\nI want the unit beside the sum.\n\n## Scope\n\n- `lib.sh`: `add` says its unit.\n- `tests/test_add.sh`: its older test asks for the unit too.\n"
+    merge-requests:
+      - id: 1
+        branch: workline/tester/issue-3
+        draft: true
+        comments: ["The tests of #3, frozen.\n\n<!-- workline:tester-record {\"issue\":3,\"base\":\"main\",\"files\":{\"tests/test_add_unit.sh\":\"@blob@\"}} -->\n<!-- workline:sticky=tester/tests -->"]
+      - id: 2
+        branch: workline/developer/3
+        base: main
+        title: "Say the unit of a sum"
+        body: "Closes #3"
+        comments:
+          - "**The developer**'s record of this pull request, for its next runs and the auditor.\n\n<!-- workline:developer-act {\"act\":\"code\",\"wrote-mark\":\"f899367d3a03\",\"issue\":3,\"from\":\"@from@\",\"acceptance\":[\"tests/test_add.sh\"],\"code\":[\"lib.sh\"],\"proof\":{\"result\":\"red\",\"red\":[\"test_add\"]}} -->\n<!-- workline:sticky=developer/code -->"
+run: {develop: [--merge-request, "2"], ai: 'cmd:cat >/dev/null; sed -i "s/= 5/= \"5 mm\"/" tests/test_add.sh; echo "- note: the older test asks for the unit"'}
+expect:
+  status: pass
+  summary: "round 1, 0 of 5 on a blocking finding, on merge request 2, its fix pushed, the tests green"
+  agent-calls: 1
+  no-findings: [{rule: agent-failed}, {rule: acceptance-test-edit}]
+  run-files:
+    in/task.md: {contains: ["no longer freezes `tests/test_add.sh`"], not-contains: ["rewrote `tests/test_add.sh`"]}
+  pushed:
+    workline/developer/3:
+      tests/test_add.sh: "\"$(add 2 3)\" = \"5 mm\""
+      tests/test_add_unit.sh: "2 mm"
+  pushed-lacks:
+    workline/developer/3:
+      tests/test_add.sh: "the tester, first"
+  forge:
+    merge-requests:
+      - id: 2
+        comment-contains: ["\"round\":1", "\"acceptance\":[\"tests/test_add_unit.sh\"]"]
