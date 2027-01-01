@@ -773,8 +773,12 @@ func bounded(repo string, b Bounds, claim, proposed []intent.Intention) (kept []
 }
 
 // objecting is the comment that puts objections on the lines of the
-// tester's Draft.
+// tester's Draft, each on the nearest its diff shows: the tester reads
+// those on a line alone.
 func objecting(b Bounds, objections []forge.LineComment) intent.Intention {
+	for i := range objections {
+		objections[i].Nearest = true
+	}
 	return intent.Intention{Kind: "comment", Value: map[string]any{
 		"merge-request": b.Draft, "sticky": "objection",
 		"body": fmt.Sprintf("**The developer** objects to the tester's tests of #%d, on their lines: the tester keeps or rewrites each.\n\n%s\n%s\n%s",

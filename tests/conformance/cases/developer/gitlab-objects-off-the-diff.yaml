@@ -1,0 +1,49 @@
+case: developer/gitlab-objects-off-the-diff
+about: >
+  On GitLab too, an objection on a line the Draft's diff does not show goes
+  on the nearest line of the file it shows, a kept one given with its old
+  line, and the tester answers it in its discussion.
+given:
+  repo: tested-draft
+  setup:
+    - |
+      git checkout -q main && for i in $(seq 1 20); do echo "[ \"\$(add $i 1)\" = $((i + 1)) ]" >> tests/test_add.sh; done && git commit -qam 'test: add, twenty times'
+      git checkout -q workline/tester/issue-3 && git rebase -q main
+      printf '# Scenario: Two by three\n[ "$(mul 2 3)" = 6 ]\n' >> tests/test_add.sh && git commit -qam 'test: a test beside add' -m 'Workline-Role: tester'
+      git init -q --bare ../origin.git && git remote add origin "$(cd .. && pwd)/origin.git" && git push -q origin main workline/tester/issue-3
+    - "sed -i \"s/@add@/$(git rev-parse workline/tester/issue-3:tests/test_add.sh)/g\" \"$FORGE_FILE\""
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply two numbers"
+        labels: ["workline:ready"]
+        body: "## Need\n\nI want to multiply.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n"
+    merge-requests:
+      - id: 1
+        branch: workline/tester/issue-3
+        draft: true
+        comments: [{author: workline-bot, body: "The tests of #3, frozen.\n\n<!-- workline:tester-record {\"issue\":3,\"base\":\"main\",\"files\":{\"tests/test_add.sh\":\"@add@\"}} -->\n<!-- workline:sticky=tester/tests -->"}]
+run:
+  forge: gitlab
+  sh: >
+    forge=gitlab && answer="fake:$FIXTURES/agents/tester-answer-kept.yaml" &&
+    workline develop --ai "fake:$FIXTURES/agents/developer-objects-off-the-diff.yaml" --forge "$forge" &&
+    git checkout -q workline/tester/issue-3 &&
+    workline test answer --merge-request 1 --ai "$answer" --forge "$forge" &&
+    workline test answer --merge-request 1 --ai "$answer" --forge "$forge" &&
+    workline test answer --merge-request 1 --ai "$answer" --forge "$forge"
+expect:
+  exit: 0
+  stderr:
+    - "the test is kept, the reason in the thread; 1 more objection for the next runs"
+    - "no objection waits for the tester's answer"
+  forge:
+    merge-requests:
+      - id: 1
+        comment-contains: ["2 posted now"]
+        comment-lacks: ["Here only"]
+        threads:
+          - {path: tests/test_add.sh, line: 20, contains: ["workline:objection", "- why: Line four asks", "`tests/test_add.sh:4`", "workline:line=objection-tests/test_add.sh:4 "], replies: 1, replies-contain: ["**Kept**"]}
+          - {path: tests/test_add.sh, line: 20, contains: ["workline:objection", "- why: Line nine asks", "`tests/test_add.sh:9`", "workline:line=objection-tests/test_add.sh:9 "], replies: 1, replies-contain: ["**Kept**"]}
