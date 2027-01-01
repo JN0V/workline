@@ -165,7 +165,8 @@ What else a case can give, run and expect, and how each is checked, is in
   owner's approval required with `code-owner-approval`. A merge
   request's diffs are the repository's, from its `base` (main) to its
   `branch` (HEAD); a discussion on a line they do not show, or on a kept
-  line without its old one, lands on no line, as on gitlab.com;
+  line without its old one, lands on no line, as on gitlab.com; a reply
+  goes in its discussion;
   `review-refused` refuses every discussion (403). Its merge API sets a
   merge request to merge when its pipeline succeeds, at its head only
   (409 otherwise), says when in a system note, and cancels it; its

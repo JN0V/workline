@@ -45,6 +45,21 @@ func TestShown(t *testing.T) {
 	}
 }
 
+// The nearest line a diff shows of a file: the line itself when shown, the
+// first of two as near, none of a file the diff does not show.
+func TestShownNearest(t *testing.T) {
+	s := newShown()
+	s.add("a.go", "a.go", "@@ -10,2 +10,3 @@\n x\n+y\n z\n@@ -20 +21,1 @@\n w\n")
+	for n, want := range map[int]int{1: 10, 11: 11, 15: 12, 16: 12, 17: 21, 400: 21} {
+		if got := s.nearest("a.go", n); got != want { // 12 and 21 shown around 13 to 20
+			t.Errorf("nearest to %d: %d, want %d", n, got, want)
+		}
+	}
+	if got := s.nearest("b.go", 4); got != 0 {
+		t.Errorf("a file the diff does not show: %d, want 0", got)
+	}
+}
+
 // A review region replaced whole, what it held for an engine posting no
 // comment on a line gone; the marker alone replaced too; nothing to say,
 // the region gone, the text around it kept apart.
@@ -85,6 +100,8 @@ func TestGitHubReview(t *testing.T) {
 		{Path: "calc/calc.go", Line: 11, Key: "correctness/open", Body: "still open"},
 		{Path: "calc/calc.go", Line: 11, Key: "edge-cases/new", Body: "a new one"},
 		{Path: "calc/calc.go", Line: 3, Key: "tests/far", Body: "outside the diff"},
+		{Path: "calc/calc.go", Line: 322, Key: "objection-calc/calc.go:322", Body: "an objection", Nearest: true},
+		{Path: "calc/gone.go", Line: 3, Key: "objection-calc/gone.go:3", Body: "no line of its file", Nearest: true},
 	})
 	if err != nil {
 		t.Fatal(err)
@@ -93,7 +110,7 @@ func TestGitHubReview(t *testing.T) {
 	for _, p := range r.Placed {
 		states = append(states, p.State)
 	}
-	if strings.Join(states, ",") != "open,posted,outside" || r.URL != "https://github.com/a/b/pull/7#pullrequestreview-1" {
+	if strings.Join(states, ",") != "open,posted,outside,posted,outside" || r.URL != "https://github.com/a/b/pull/7#pullrequestreview-1" {
 		t.Errorf("placed %v at %s", states, r.URL)
 	}
 	data, _ := os.ReadFile(posted)
@@ -109,11 +126,18 @@ func TestGitHubReview(t *testing.T) {
 	if err := json.Unmarshal(data, &req); err != nil {
 		t.Fatalf("the review posted does not read: %v: %s", err, data)
 	}
-	if req.Commit != "abc123" || req.Event != "COMMENT" || req.Body != "the review" || len(req.Comments) != 1 {
+	if req.Commit != "abc123" || req.Event != "COMMENT" || req.Body != "the review" || len(req.Comments) != 2 {
 		t.Fatalf("review posted: %s", data)
 	}
 	if c := req.Comments[0]; c.Path != "calc/calc.go" || c.Line != 11 || c.Side != "RIGHT" || c.Body != "a new one\n\n<!-- workline:line=edge-cases/new -->" {
 		t.Errorf("comment posted: %+v", c)
+	}
+	// Moved to the nearest line, its own said, its key its own line's.
+	if c := req.Comments[1]; c.Line != 12 || !strings.HasPrefix(c.Body, "an objection\n\nThis is on `calc/calc.go:322`") || !strings.HasSuffix(c.Body, "<!-- workline:line=objection-calc/calc.go:322 -->") {
+		t.Errorf("objection posted: %+v", c)
+	}
+	if p := r.Placed[3]; p.Line != 322 || p.Body != "an objection" {
+		t.Errorf("an objection placed is said as it was given: %+v", p)
 	}
 }
 

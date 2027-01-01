@@ -30,7 +30,9 @@ them; a builder who disagrees objects, never edits.
 
 ## An objection, and a test missing
 
-- **An objection**: a comment on the test's line in the Draft, opened by
+- **An objection**: a comment on the test's line in the Draft (the
+  developer's, on a line the Draft's changes do not show, goes on the
+  nearest they show of that file, and says its own), opened by
   `workline:objection`, then why, in the builder's words
   ([ADR-0078 §2](../../../docs/adr/0078-the-course-to-v1-measure-first-unbridle-the-roles.md#2-unbridle-the-roles-the-engine-states-facts-only)).
   - It may name `scenario:`, `kind:` (wrong interface, over-specified,

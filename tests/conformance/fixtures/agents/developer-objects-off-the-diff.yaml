@@ -1,0 +1,21 @@
+# The developer's agent writing #3's mul, and objecting twice to a frozen
+# test, on lines the tester's Draft does not touch.
+- patch:
+    file: lib.sh
+    content: |
+      add() { echo $(($1 + $2)); }
+      mul() { echo $(($1 * $2)); }
+- comment:
+    objection:
+      test: tests/test_add.sh
+      line: 4
+      scenario: Two by three
+      kind: contradicts
+      why: Line four asks what the scenario forbids.
+- comment:
+    objection:
+      test: tests/test_add.sh
+      line: 9
+      scenario: Two by three
+      kind: contradicts
+      why: Line nine asks it again.
