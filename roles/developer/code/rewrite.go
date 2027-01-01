@@ -324,7 +324,8 @@ func testerTip(repo string, issue int) string {
 // read on the issue's Draft, no longer names: the frozen test is the
 // record's, never a branch's word alone. It returns the asks kept and the
 // tests taken, each its blob, "" for a test taken out (#2638); a test let
-// go is frozen no more in b.
+// go is this issue's no more in b: another's whose open Draft freezes it
+// too, as the bounds check reads it, else nobody's.
 func takeRewrites(asked []devmark.Asked, b Bounds) (kept []devmark.Asked, taken map[string]string) {
 	taken = map[string]string{}
 	for _, x := range asked {
@@ -334,9 +335,12 @@ func takeRewrites(asked []devmark.Asked, b Bounds) (kept []devmark.Asked, taken 
 		}
 		if letGo(x) {
 			if _, named := b.Blobs[x.Where]; b.Draft != 0 && !named {
+				delete(b.Frozen, x.Where)
+				if x.Still = b.Others[x.Where]; x.Still > 0 {
+					b.Frozen[x.Where] = x.Still
+				}
 				taken[x.Where] = x.Detail
 				kept = append(kept, x)
-				delete(b.Frozen, x.Where)
 			}
 			continue
 		}
@@ -438,8 +442,8 @@ func dropPatch(repo, at, file string) (string, error) {
 
 // takenAcceptance are the frozen tests once a round took the tester's
 // rewrites: a test of a new name joins them, a test let go, which b no
-// longer freezes (takeRewrites), leaves them (#2638), so the next round and
-// the bounds read the Draft's files.
+// longer freezes for the issue (takeRewrites), leaves them (#2638), so the
+// next round and the bounds read the Draft's files.
 func takenAcceptance(acceptance []string, taken map[string]string, b Bounds) []string {
 	out := slices.DeleteFunc(slices.Clone(acceptance), func(t string) bool {
 		_, ok := taken[t]
@@ -457,7 +461,11 @@ func takenAcceptance(acceptance []string, taken map[string]string, b Bounds) []s
 // rewriteLine is a rewrite asked, as the round's task and comment say it.
 func rewriteLine(a devmark.Asked) string {
 	if letGo(a) && a.Detail != "" {
-		return fmt.Sprintf("the tester no longer freezes `%s`, which its Draft leaves as the base has it: given back here as the base has it", a.Where)
+		line := fmt.Sprintf("the tester no longer freezes `%s`, which its Draft leaves as the base has it: given back here as the base has it", a.Where)
+		if a.Still > 0 {
+			line += fmt.Sprintf("; the tests of #%d still freeze it, on their open Draft", a.Still)
+		}
+		return line
 	}
 	if letGo(a) {
 		return fmt.Sprintf("the tester dropped `%s` on an objection, on its Draft: taken out of this branch", a.Where)

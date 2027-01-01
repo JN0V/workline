@@ -77,6 +77,9 @@ type Asked struct {
 	Detail string `json:"detail,omitempty"`
 	// Check: a project check red, whose log the round reads (#917).
 	Check *forge.HeadCheck `json:"check,omitempty"`
+	// Still: a test the tester let go that another issue's open Draft
+	// freezes too: that issue.
+	Still int `json:"still,omitempty"`
 }
 
 // RecordUnread says why a reviewer comment's findings record cannot be

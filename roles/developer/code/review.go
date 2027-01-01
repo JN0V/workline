@@ -707,7 +707,11 @@ func roundTask(r round, is forge.Issue, b Bounds, s Settings, test string, testE
 		}
 		if letGo(a) {
 			how := "Your worktree no longer holds it: write nothing in its place"
-			if a.Detail != "" {
+			switch {
+			case a.Detail != "" && a.Still > 0:
+				how = fmt.Sprintf("Your worktree holds it so, without what the tester had added. It stays read-only to you: a change to it is reverted, and no objection to it is posted. "+
+					"If a test in it goes against this issue, change nothing for it, and say in a note which one and that #%d freezes it: a person reads it", a.Still)
+			case a.Detail != "":
 				how = "Your worktree holds it so, without what the tester had added: it is yours to change, as the issue asks"
 			}
 			fmt.Fprintf(&t, "- %s. %s.\n", rewriteLine(a), how)

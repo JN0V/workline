@@ -185,9 +185,10 @@ func TestFileTheDraftLeavesToTheBaseIsLetGo(t *testing.T) {
 	}
 }
 
-// A file the tester let go is frozen no more in the round, though another
-// issue's open Draft names it: that Draft's record is not this issue's.
-func TestFileLetGoThoughAnotherDraftNamesIt(t *testing.T) {
+// A file the tester let go stays frozen in the round for another issue
+// whose open Draft names it, as the bounds check reads it: no more this
+// issue's own, and its agent is told whose it is.
+func TestFileLetGoStaysFrozenForAnotherDraft(t *testing.T) {
 	for _, v := range []string{"CI", "GITHUB_ACTIONS", "GITLAB_CI"} {
 		t.Setenv(v, "")
 	}
@@ -219,7 +220,21 @@ func TestFileLetGoThoughAnotherDraftNamesIt(t *testing.T) {
 		t.Errorf("before it is let go: frozen for %d, want 1", b.Frozen["old.sh"])
 	}
 	kept, taken := takeRewrites([]devmark.Asked{{Key: "tester|old.sh" + letGoKey, Where: "old.sh", Holds: testerHolds, Detail: "base"}}, b)
-	if len(kept) != 1 || taken["old.sh"] != "base" || b.Frozen["old.sh"] != 0 {
-		t.Errorf("kept %v, taken %v, frozen for %d; want it let go", kept, taken, b.Frozen["old.sh"])
+	if len(kept) != 1 || taken["old.sh"] != "base" {
+		t.Fatalf("kept %v, taken %v; want it given back", kept, taken)
+	}
+	check, err := readBounds(l, l, l.Repo, forge.Issue{ID: 1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if b.Frozen["old.sh"] != 2 || check.Frozen["old.sh"] != 2 {
+		t.Errorf("let go, frozen for %d in the round, %d in the bounds check; want 2 in both", b.Frozen["old.sh"], check.Frozen["old.sh"])
+	}
+	if got := takenAcceptance([]string{"old.sh"}, taken, b); len(got) != 0 {
+		t.Errorf("its record still names %v", got)
+	}
+	task := roundTask(round{Asked: kept}, forge.Issue{ID: 1}, b, Settings{}, "", nil)
+	if strings.Contains(task, "yours to change") || !strings.Contains(task, "the tests of #2 still freeze it") {
+		t.Errorf("the task does not say old.sh stays frozen for #2:\n%s", task)
 	}
 }

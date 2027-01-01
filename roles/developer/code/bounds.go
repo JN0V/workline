@@ -91,6 +91,9 @@ type Bounds struct {
 	// Frozen: each test the tester froze on an open Draft, by its issue;
 	// a file two Drafts froze, the issue's own Draft's.
 	Frozen map[string]int `json:"frozen,omitempty"`
+	// Others: each test another issue's open Draft froze, by that issue,
+	// kept when Frozen names this one: still frozen once this one lets it go.
+	Others map[string]int `json:"others,omitempty"`
 	// Blobs: each frozen test's blob, as the tester's record names it.
 	Blobs map[string]string `json:"blobs,omitempty"`
 	// Unread: the issue's tester Drafts whose record could not be read,
@@ -140,7 +143,7 @@ func readBounds(f forge.Forge, bl forge.Backlog, repo string, is forge.Issue) (B
 	files := repoFiles(repo)
 	// The Scope's paths and globs, nothing guessed from a name (ADR-0065,
 	// change 2): a hint, a file beyond it listed on the pull request.
-	b := Bounds{Issue: is.ID, Scope: inRepo(scopePaths(is.Body, files), files), Frozen: map[string]int{}, Blobs: map[string]string{}}
+	b := Bounds{Issue: is.ID, Scope: inRepo(scopePaths(is.Body, files), files), Frozen: map[string]int{}, Others: map[string]int{}, Blobs: map[string]string{}}
 	for _, sc := range worktext.Scenarios(worktext.ByMeaning(is.Body)[worktext.Validation].Text) {
 		b.Scenarios = append(b.Scenarios, sc.Name)
 	}
@@ -187,8 +190,11 @@ func readBounds(f forge.Forge, bl forge.Backlog, repo string, is forge.Issue) (B
 			continue
 		}
 		for file, blob := range r.Files {
-			if r.Issue != is.ID && b.Frozen[file] == is.ID {
-				continue // a file two Drafts share: the issue's own Draft's blob
+			if r.Issue != is.ID {
+				b.Others[file] = r.Issue
+				if b.Frozen[file] == is.ID {
+					continue // a file two Drafts share: the issue's own Draft's blob
+				}
 			}
 			b.Frozen[file], b.Blobs[file] = r.Issue, blob
 		}

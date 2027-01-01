@@ -1,0 +1,72 @@
+case: developer/round-lets-go-a-file-another-draft-freezes
+about: >
+  The tester of #3 lets go a file of the base, which the open Draft of #4
+  freezes too. The round gives it back as the base has it, and keeps it
+  frozen for #4: its agent is told so, its edit of it is refused, and the
+  bounds check passes on what was pushed. The older test in it still goes
+  against #3: its check red, the next round has no fix to push, and #3 is
+  blocked for a person, its note naming #4. Once the Draft of #4 is
+  closed and the person moved #3 back to ready, the next round corrects
+  the older test, green, and the bounds check passes.
+given:
+  repo: tested
+  setup:
+    - "git checkout -q -b workline/tester/issue-4 && printf '[ \"$(add 0 0)\" = 0 ] # the tester of 4\\n' >> tests/test_add.sh && git commit -qam 'test: the acceptance test of #4' -m 'Workline-Role: tester' && git checkout -q main"
+    - "git checkout -q -b workline/tester/issue-3 && printf '[ \"$(add 1 1)\" = \"2 mm\" ] # the tester, first\\n' >> tests/test_add.sh && git commit -qam 'test: the acceptance test of #3' -m 'Workline-Role: tester'"
+    - "git checkout -q -b workline/developer/3 && printf 'add() { echo \"$(($1 + $2)) mm\"; }\\n' > lib.sh && git commit -qam 'feat: add says its unit for #3' -m 'Workline-Role: developer'"
+    - "git checkout -q workline/tester/issue-3 && git checkout -q main -- tests/test_add.sh && printf '. ./lib.sh\\n[ \"$(add 1 1)\" = \"2 mm\" ]\\n' > tests/test_add_unit.sh && git add tests && git commit -q -m 'test: the acceptance test of #3 in a file of its own' -m 'Workline-Role: tester' && git checkout -q workline/developer/3"
+    - "git init -q --bare ../origin.git && git remote add origin ../origin.git && git push -q origin main workline/tester/issue-3 workline/tester/issue-4 workline/developer/3 && git fetch -q origin"
+    - "sed -i \"s/@from@/$(git rev-parse workline/tester/issue-3~1)/g; s/@blob@/$(git rev-parse workline/tester/issue-3:tests/test_add_unit.sh)/g; s/@blob4@/$(git rev-parse workline/tester/issue-4:tests/test_add.sh)/g\" \"$FORGE_FILE\""
+  config:
+    roles: {tester: {settings: {test-command: "sh run-tests.sh {report}"}}}
+  forge:
+    head-checks:
+      workline/developer/3:
+        - {name: test, workflow: test, state: failure, job: 41, log: "--- FAIL: test_add wants 5, got 5 mm\n"}
+    issues:
+      - id: 3
+        title: "Say the unit of a sum"
+        labels: ["workline:developing"]
+        body: "## Need\n\nI want the unit beside the sum.\n\n## Scope\n\n- `lib.sh`: `add` says its unit.\n- `tests/test_add.sh`: its older test asks for the unit too.\n"
+      - id: 4
+        title: "Add zeros"
+        labels: ["workline:developing"]
+        body: "## Need\n\nI want to add zeros.\n\n## Scope\n\n- `lib.sh`: `add`.\n"
+    merge-requests:
+      - id: 1
+        branch: workline/tester/issue-3
+        draft: true
+        comments: ["The tests of #3, frozen.\n\n<!-- workline:tester-record {\"issue\":3,\"base\":\"main\",\"files\":{\"tests/test_add_unit.sh\":\"@blob@\"}} -->\n<!-- workline:sticky=tester/tests -->"]
+      - id: 7
+        branch: workline/tester/issue-4
+        draft: true
+        comments: ["The tests of #4, frozen.\n\n<!-- workline:tester-record {\"issue\":4,\"base\":\"main\",\"files\":{\"tests/test_add.sh\":\"@blob4@\"}} -->\n<!-- workline:sticky=tester/tests -->"]
+      - id: 2
+        branch: workline/developer/3
+        base: main
+        title: "Say the unit of a sum"
+        body: "Closes #3"
+        comments:
+          - "**The developer**'s record of this pull request, for its next runs and the auditor.\n\n<!-- workline:developer-act {\"act\":\"code\",\"wrote-mark\":\"f899367d3a03\",\"issue\":3,\"from\":\"@from@\",\"acceptance\":[\"tests/test_add.sh\"],\"code\":[\"lib.sh\"],\"proof\":{\"result\":\"red\",\"red\":[\"test_add\"]}} -->\n<!-- workline:sticky=developer/code -->"
+run:
+  sh: >
+    ai='cmd:cat >/dev/null; sed -i "s/= 5/= \"5 mm\"/" tests/test_add.sh; echo "- note: the older test of tests/test_add.sh asks for no unit, and the tests of #4 freeze it"';
+    round() { workline develop --merge-request 2 --forge fake:../forge.json --ai "$ai" > log 2>&1; cat log >&2; git fetch -q origin;
+    grep -oE "its fix pushed, the tests [a-z]*|#3 blocked for a person$" log | sort -u | sed "s/^/$1: /";
+    grep -oE "acceptance-test-edit [^ ]*" log | sed "s/^/$1 refused: /";
+    git show origin/workline/developer/3:tests/test_add.sh | grep -oE '= "?5[^]]*[5"]|= 5|the tester.*' | sed "s/^/$1 holds: /";
+    workline develop --bounds --merge-request 2 --forge fake:../forge.json 2>&1 | grep -oE "^(pass|block)|^ *acceptance-test-edit [^ ]*" | sed "s/^ */$1 bounds: /"; };
+    round first; grep -ohE "the tests of #4 still freeze it|It stays read-only to you|it is yours to change" .git/workline/runs/*/in/task.md; round second;
+    sed -i 's/"id": 7,/"id": 7, "closed": true,/; s/"workline:blocked"/"workline:ready"/' ../forge.json; round third
+expect:
+  exit: 0
+  stdout:
+    - "first: its fix pushed, the tests red\nfirst refused: acceptance-test-edit tests/test_add.sh\nfirst holds: = 5\nfirst bounds: pass\nthe tests of #4 still freeze it\nIt stays read-only to you\nsecond: #3 blocked for a person\nsecond refused: acceptance-test-edit tests/test_add.sh\nsecond holds: = 5\nsecond bounds: pass\nthird: its fix pushed, the tests green\nthird holds: = \"5 mm\"\nthird bounds: pass\n"
+  forge:
+    issues:
+      - id: 3
+        labels: ["workline:developing"]
+        comment-contains: ["**The developer** blocks this issue.", "the tests of #4 freeze it"]
+    merge-requests:
+      - id: 2
+        comment-contains: ["\"acceptance\":[\"tests/test_add_unit.sh\"]"]
