@@ -119,7 +119,10 @@ What else a case can give, run and expect, and how each is checked, is in
   keeps them, a body set, or an issue kept in place rewritten to another,
   adding the one it replaces. A comment is its text, or `{body,
   author, insider, bot, id}`, its id its place from 1 when not given, kept
-  once a comment before it is deleted; an edit keeps a comment's author;
+  once a comment before it is deleted; one that states `line-record`
+  holds the line's record, written by the engine's writer
+  ([a record in a comment](conformance/cases.md#a-record-in-a-comment));
+  an edit keeps a comment's author;
   `posted` counts the comments posted on an issue, each one a mail on a
   real forge; with
   `scoped-labels: true`, the forge's labels are scoped, as GitLab's; with

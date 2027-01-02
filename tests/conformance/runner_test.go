@@ -583,7 +583,8 @@ func TestConformance(t *testing.T) {
 // readCase reads a case file strictly, with the YAML library's own check:
 // a key no field of caseFile names is an error naming the key and the file.
 // The forge a case gives, and a person's edits to it, are the simulated
-// forge's to read: checked against its own type, by the JSON library's.
+// forge's to read: checked against its own type, by the JSON library's,
+// once the records their comments state are written (writeRecords).
 func readCase(file string) (caseFile, error) {
 	var c caseFile
 	data, err := os.ReadFile(file)
@@ -602,6 +603,9 @@ func readCase(file string) (caseFile, error) {
 		return c, fmt.Errorf("%s: red: %q in CI: a draft stays on its branch; open its issue and name it, \"#n\"", file, c.Red)
 	}
 	for name, state := range map[string]map[string]any{"given.forge": c.Given.Forge, "run.between": c.Run.Between} {
+		if err := writeRecords(state); err != nil {
+			return c, fmt.Errorf("%s: %s: %v", file, name, err)
+		}
 		if err := forgeReads(state); err != nil {
 			return c, fmt.Errorf("%s: %s: %v", file, name, err)
 		}

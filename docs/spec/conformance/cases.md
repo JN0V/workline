@@ -1,5 +1,5 @@
 ---
-sources: [tests/conformance/runner_test.go]
+sources: [tests/conformance/runner_test.go, tests/conformance/records_test.go]
 checked: 5604a9551
 verified: agent:claude-code
 judged-in-parts: 06fe2e1
@@ -63,6 +63,35 @@ again 10 ms after, not 2 s, so a case on a call that stalls lasts seconds
 [GitLab](../../gitlab/calls.md)).
 Such a case does not run on an engine `WORKLINE_ENGINE` names: it fails,
 saying so.
+
+## A record in a comment
+
+The line keeps its record of an issue in a comment. A case states the
+fields of it that matter to it, by the names the record has on a forge,
+and the engine's own writer writes the record:
+
+```yaml
+comments:
+  - line-record: {state: ready, body: 8a828a06be19, hops: 1}
+  - body: "**workline's line** blocks this issue."
+    line-record: {state: blocked, body: 8a828a06be19, hops: 9, why: "9 state steps"}
+```
+
+- **What is written**: the comment's `body`, when it has one, a blank
+  line, the record, then the line's marker. The record holds the fields
+  stated, its version, and what the engine writes in every record: a
+  field added to every record reaches every case with no edit.
+- **Read strictly**, by the engine's own type: a field it does not
+  have fails the case; so does `v`, the engine's to write, and a zero
+  the engine leaves out (`heard: 0`), which the record would not hold.
+- **In** `given.forge` and in `between`, on an issue or a merge
+  request; with `author`, `bot` or `id`, the comment keeps them.
+- **A record the engine would not write stays raw**, the comment's
+  whole text: one of another version, a damaged one, one with a field
+  the engine no longer has. That is for a case about how a record is
+  read (`routing/record-before-v-said-not-read`).
+
+The tester's and the developer's records are still raw text.
 
 ## Run, instead of a role
 
