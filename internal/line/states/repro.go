@@ -98,5 +98,5 @@ func reproBody(f forge.Forge, cfg *routing.Config, t forge.Target, w StateWrite)
 		return "", err
 	}
 	return record.Said("workline's line", "moves this bug back to refine", w.Repro,
-		"the product owner reads the answer; its tests are written again once it is ready") + "\n\n" + recordMarker(w.Record), nil
+		"the product owner reads the answer; its tests are written again once it is ready") + "\n\n" + RecordMarker(w.Record), nil
 }

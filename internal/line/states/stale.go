@@ -368,7 +368,7 @@ func staleBody(f forge.Forge, cfg *routing.Config, t forge.Target, w StateWrite)
 	left, _ := cfg.State(w.Record.Stale)
 	if w.Kept != "" {
 		return record.Said("workline's line", "finds this issue stale, and leaves it", w.Kept,
-			"a person decides: moves it to refine by its label, or brings its "+worktext.Name(worktext.Scope)+" up to date") + "\n\n" + recordMarker(w.Record), nil
+			"a person decides: moves it to refine by its label, or brings its "+worktext.Name(worktext.Scope)+" up to date") + "\n\n" + RecordMarker(w.Record), nil
 	}
 	add, remove, err := cfg.Move(refineState)
 	if err != nil {
@@ -378,11 +378,14 @@ func staleBody(f forge.Forge, cfg *routing.Config, t forge.Target, w StateWrite)
 		return "", err
 	}
 	return record.Said("workline's line", "moves this issue back to refine, stale", w.Stale,
-		fmt.Sprintf("the product owner reads it again; to undo, put `%s` back", left.Label)) + "\n\n" + recordMarker(w.Record), nil
+		fmt.Sprintf("the product owner reads it again; to undo, put `%s` back", left.Label)) + "\n\n" + RecordMarker(w.Record), nil
 }
 
-// recordMarker is the record alone, as the engine reads it back.
-func recordMarker(r Record) string {
+// RecordMarker is the record alone, as the engine writes it, at its
+// version (writeState's), and reads it back: what a conformance case
+// gives of a record whose fields it states.
+func RecordMarker(r Record) string {
+	r.V = recordV
 	data, _ := json.Marshal(r) // strings and an int: never fails
 	return "<!-- workline:" + recordMark + string(data) + " -->"
 }

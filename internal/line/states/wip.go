@@ -382,7 +382,7 @@ func retestBody(f forge.Forge, cfg *routing.Config, t forge.Target, w StateWrite
 	if w.RetestKept != "" {
 		return record.Said("workline's line", "finds this issue without its tests, and leaves it", w.RetestKept,
 			fmt.Sprintf("a person decides: moves it to %s by its label `%s`, or writes its tests; meanwhile it is not counted in %s's WIP number", to.Name, to.Label, left.Name)) +
-			"\n\n" + recordMarker(w.Record), nil
+			"\n\n" + RecordMarker(w.Record), nil
 	}
 	add, remove, err := cfg.Move(to.Name)
 	if err != nil {
@@ -393,7 +393,7 @@ func retestBody(f forge.Forge, cfg *routing.Config, t forge.Target, w StateWrite
 	}
 	return record.Said("workline's line", "moves this issue to "+to.Name+", for its tests", w.Retest,
 		fmt.Sprintf("the %s writes them, then the issue is %s again; to undo, put `%s` back", to.Role, left.Name, left.Label)) +
-		"\n\n" + recordMarker(w.Record), nil
+		"\n\n" + RecordMarker(w.Record), nil
 }
 
 // anticipate counts an issue whose step started in its next state, so
