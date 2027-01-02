@@ -24,7 +24,7 @@ given:
         body: "## Need\n\nI want add to keep the price.\n\nBlocked by #2.\n\n## Validation\n\n- **Adding zero:** Given the library, When I add 5 and 0, Then I get 5.\n"
         comments:
           - "**The tester** could not reproduce this bug.\n\n<!-- workline:sticky=tester/issue -->"
-          - "<!-- workline:line-record {\"state\":\"refine\",\"body\":\"0\",\"hops\":1,\"v\":1,\"closed\":[2],\"weigh\":{\"key\":\"repro:2026-10-01T09:00:00Z\",\"asked\":\"2026-10-02T09:00:00Z\",\"answer\":\"person\",\"why\":\"Only ann can say which locale she runs.\"}} -->\n<!-- workline:sticky=line/state -->"
+          - "<!-- workline:line-record {\"state\":\"refine\",\"body\":\"0\",\"hops\":1,\"v\":1,\"closings\":{\"2\":\"\"},\"weigh\":{\"key\":\"repro:2026-10-01T09:00:00Z\",\"asked\":\"2026-10-02T09:00:00Z\",\"answer\":\"person\",\"why\":\"Only ann can say which locale she runs.\"}} -->\n<!-- workline:sticky=line/state -->"
 run: {route: reconcile, ai: "fake:blocked-three", then: again}
 expect:
   status: pass
@@ -37,4 +37,4 @@ expect:
     issues:
       - id: 3
         labels: ["bug", "workline:blocked"]
-        comment-contains: ["\"closed\":[2]"]
+        comment-contains: ["\"closings\":{\"2\":\"\"}"]

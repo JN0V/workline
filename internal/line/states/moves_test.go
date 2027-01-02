@@ -39,6 +39,8 @@ func fullRecord(t *testing.T, state string) Record {
 			old = []int{n}
 		case []string:
 			old = []string{name}
+		case map[int]string:
+			old = map[int]string{n: name}
 		case map[string][]int:
 			old = map[string][]int{name: {n}}
 		case map[string]LastRun:
@@ -101,34 +103,34 @@ func TestMovesOnAFullRecord(t *testing.T) {
 			now, _ := due(cfg, ready, is, labeled, "new-Spec", fullRecord(t, "tests"), true)
 			return now
 		},
-			`{"state":"ready","body":"4be89b94597f","labeled":"2026-09-01T09:00:00Z","hops":104,"judged":104,"reached":"old-Reached","spec":"new-Spec","talk":"old-Talk","closed":[116],"retest":"old-Retest","retest-kept":"old-RetestKept","last-run":{"old-Last":{"state":"old-Last","body":""}},"spent":{"old-Spent":[136]},"counted":["old-Counted"],"sized":["old-Sized"],"labels":"workline:size/large","parts":"old-Parts","heard":145,"heard-last":"old-HeardLast","answer-held":147}`},
+			`{"state":"ready","body":"4be89b94597f","labeled":"2026-09-01T09:00:00Z","hops":104,"judged":104,"reached":"old-Reached","spec":"new-Spec","talk":"old-Talk","closings":{"116":"old-Closings"},"retest":"old-Retest","retest-kept":"old-RetestKept","last-run":{"old-Last":{"state":"old-Last","body":""}},"spent":{"old-Spent":[136]},"counted":["old-Counted"],"sized":["old-Sized"],"labels":"workline:size/large","parts":"old-Parts","heard":145,"heard-last":"old-HeardLast","answer-held":147}`},
 		{"due, in the same state", func() Record {
 			now, _ := due(cfg, ready, is, labeled, "new-Spec", fullRecord(t, "ready"), true)
 			return now
 		},
-			`{"state":"ready","body":"4be89b94597f","labeled":"2026-09-01T09:00:00Z","hops":103,"judged":104,"reached":"old-Reached","spec":"new-Spec","stale":"old-Stale","kept":"old-Kept","talk":"old-Talk","closed":[116],"retest":"old-Retest","retest-kept":"old-RetestKept","person-ready":"old-Person","timeout":"old-Timeout","last-run":{"old-Last":{"state":"old-Last","body":""}},"spent":{"old-Spent":[136]},"counted":["old-Counted"],"sized":["old-Sized"],"labels":"workline:size/large","parts":"old-Parts","heard":145,"heard-last":"old-HeardLast","answer-held":147}`},
+			`{"state":"ready","body":"4be89b94597f","labeled":"2026-09-01T09:00:00Z","hops":103,"judged":104,"reached":"old-Reached","spec":"new-Spec","stale":"old-Stale","kept":"old-Kept","talk":"old-Talk","closings":{"116":"old-Closings"},"retest":"old-Retest","retest-kept":"old-RetestKept","person-ready":"old-Person","timeout":"old-Timeout","last-run":{"old-Last":{"state":"old-Last","body":""}},"spent":{"old-Spent":[136]},"counted":["old-Counted"],"sized":["old-Sized"],"labels":"workline:size/large","parts":"old-Parts","heard":145,"heard-last":"old-HeardLast","answer-held":147}`},
 		{"stale, back to refine", func() Record { return staleOn(WeighGo) },
-			`{"state":"ready","body":"4be89b94597f","labeled":"2026-09-01T09:00:00Z","hops":103,"judged":104,"reached":"old-Reached","stale":"ready","talk":"old-Talk","closed":[116],"last-run":{"old-Last":{"state":"old-Last","body":""}},"spent":{"old-Spent":[136]},"counted":["old-Counted"],"sized":["old-Sized"]}`},
+			`{"state":"ready","body":"4be89b94597f","labeled":"2026-09-01T09:00:00Z","hops":103,"judged":104,"reached":"old-Reached","stale":"ready","talk":"old-Talk","closings":{"116":"old-Closings"},"last-run":{"old-Last":{"state":"old-Last","body":""}},"spent":{"old-Spent":[136]},"counted":["old-Counted"],"sized":["old-Sized"]}`},
 		{"stale, blocked for a person", func() Record { return staleOn(WeighPerson) },
-			`{"state":"blocked","body":"4be89b94597f","labeled":"2026-09-01T09:00:00Z","hops":103,"judged":104,"reached":"old-Reached","from":"ready","why":"in ready since 2026-09-01, past its age of 30 days (routing.stale), and its Scope names ` + "`gone.go`" + `, no longer in the code; the product owner judged a person decides: gone","since":"2026-11-01T09:00:00Z","talk":"old-Talk","closed":[116],"last-run":{"old-Last":{"state":"old-Last","body":""}},"spent":{"old-Spent":[136]},"counted":["old-Counted"],"sized":["old-Sized"],"weigh":{"key":"stale:ready:2026-09-01T09:00:00Z","asked":"","answer":"person","why":"gone"}}`},
+			`{"state":"blocked","body":"4be89b94597f","labeled":"2026-09-01T09:00:00Z","hops":103,"judged":104,"reached":"old-Reached","from":"ready","why":"in ready since 2026-09-01, past its age of 30 days (routing.stale), and its Scope names ` + "`gone.go`" + `, no longer in the code; the product owner judged a person decides: gone","since":"2026-11-01T09:00:00Z","talk":"old-Talk","closings":{"116":"old-Closings"},"last-run":{"old-Last":{"state":"old-Last","body":""}},"spent":{"old-Spent":[136]},"counted":["old-Counted"],"sized":["old-Sized"],"weigh":{"key":"stale:ready:2026-09-01T09:00:00Z","asked":"","answer":"person","why":"gone"}}`},
 		{"repro, back to refine", func() Record {
 			rec := fullRecord(t, "refine")
 			_, w, _, err := repro(&Result{}, cfg, on(rec), newTally(), tests, is, rec, true, labeled, []forge.Note{person})
 			return wrote(w, err)
 		},
-			`{"state":"tests","body":"4be89b94597f","labeled":"2026-09-01T09:00:00Z","hops":103,"judged":104,"reached":"old-Reached","talk":"old-Talk","closed":[116],"last-run":{"old-Last":{"state":"old-Last","body":""}},"spent":{"old-Spent":[136]},"counted":["old-Counted"],"sized":["old-Sized"]}`},
+			`{"state":"tests","body":"4be89b94597f","labeled":"2026-09-01T09:00:00Z","hops":103,"judged":104,"reached":"old-Reached","talk":"old-Talk","closings":{"116":"old-Closings"},"last-run":{"old-Last":{"state":"old-Last","body":""}},"spent":{"old-Spent":[136]},"counted":["old-Counted"],"sized":["old-Sized"]}`},
 		{"retest, to its tests", func() Record {
 			rec := fullRecord(t, "ready")
 			w, _, err := retest(&Result{}, cfg, on(rec), newTally(), ready, is, rec, true, labeled, []string{person.Body})
 			return wrote(w, err)
 		},
-			`{"state":"ready","body":"4be89b94597f","labeled":"2026-09-01T09:00:00Z","hops":103,"judged":104,"reached":"old-Reached","talk":"old-Talk","closed":[116],"retest":"ready","last-run":{"old-Last":{"state":"old-Last","body":""}},"spent":{"old-Spent":[136]},"counted":["old-Counted"],"sized":["old-Sized"]}`},
+			`{"state":"ready","body":"4be89b94597f","labeled":"2026-09-01T09:00:00Z","hops":103,"judged":104,"reached":"old-Reached","talk":"old-Talk","closings":{"116":"old-Closings"},"retest":"ready","last-run":{"old-Last":{"state":"old-Last","body":""}},"spent":{"old-Spent":[136]},"counted":["old-Counted"],"sized":["old-Sized"]}`},
 		{"revisit, first seen blocked", func() Record {
 			open := []forge.Issue{is}
 			_, w, err := revisit(&Result{}, cfg, on(fullRecord(t, "ready")), is, &open)
 			return wrote(w, err)
 		},
-			`{"state":"blocked","body":"4be89b94597f","hops":103,"judged":104,"reached":"old-Reached","from":"ready","why":"old-Why","since":"2026-11-01T09:00:00Z","talk":"old-Talk","closed":[2],"last-run":{"old-Last":{"state":"old-Last","body":""}},"spent":{"old-Spent":[136]},"counted":["old-Counted"],"sized":["old-Sized"],"parts":"old-Parts"}`},
+			`{"state":"blocked","body":"4be89b94597f","hops":103,"judged":104,"reached":"old-Reached","from":"ready","why":"old-Why","since":"2026-11-01T09:00:00Z","talk":"old-Talk","closings":{"2":""},"last-run":{"old-Last":{"state":"old-Last","body":""}},"spent":{"old-Spent":[136]},"counted":["old-Counted"],"sized":["old-Sized"],"parts":"old-Parts"}`},
 	} {
 		data, err := json.Marshal(c.got())
 		if err != nil {

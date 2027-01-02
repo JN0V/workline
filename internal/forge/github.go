@@ -40,6 +40,9 @@ func quotaFree(args []string) bool {
 
 func (g *github) Issue(id int) (*Issue, error) {
 	out, err := g.api(fmt.Sprintf("repos/{owner}/{repo}/issues/%d", id))
+	if err != nil && strings.Contains(err.Error(), "(HTTP 410)") {
+		return nil, fmt.Errorf("%w: #%d, deleted", errNotFound, id)
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -56,6 +59,7 @@ func (g *github) Issue(id int) (*Issue, error) {
 		} `json:"user"`
 		Association string `json:"author_association"`
 		Reason      string `json:"state_reason"`
+		ClosedAt    string `json:"closed_at"`
 		Milestone   *struct {
 			Title string `json:"title"`
 			Due   string `json:"due_on"`
@@ -72,7 +76,7 @@ func (g *github) Issue(id int) (*Issue, error) {
 		return nil, err
 	}
 	is := &Issue{ID: v.Number, Title: v.Title, Body: v.Body, Labels: []string{}, Closed: v.State == "closed",
-		Author: v.User.Login, Insider: insider(v.Association), Reason: v.Reason}
+		Author: v.User.Login, Insider: insider(v.Association), Reason: v.Reason, ClosedAt: v.ClosedAt}
 	if v.Milestone != nil {
 		is.Milestone, is.MilestoneDue = v.Milestone.Title, v.Milestone.Due[:min(len(v.Milestone.Due), 10)]
 	}

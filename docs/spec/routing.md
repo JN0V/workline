@@ -872,9 +872,9 @@ webhook on GitLab ([#1414](https://github.com/JN0V/workline/issues/1414)).
 - **News**, each against that record: its body edited; a comment
   written or edited by anyone but the engine (one holding no
   `<!-- workline:` mark) since the product owner last read
-  them; an issue it waits on closed — the forge's relation or a "Blocked by" line ([depend](backlog-acts/depend.md)),
-  each closing told once, a block the line makes after it included
-  (the record keeps the closings seen when the issue changes state). None, and
+  them; an issue it waits on closed — the forge's relation or a
+  "Blocked by" line ([depend](backlog-acts/depend.md)) —, a closing the
+  record does not hold as told. None, and
   fewer than `revisit` days since it was seen or last read again:
   nothing run, no agent
   (`state-blocked-quiet`).
@@ -885,6 +885,11 @@ webhook on GitLab ([#1414](https://github.com/JN0V/workline/issues/1414)).
   move and no other role's run changes it, so a comment written between
   a weighing and its block is news. With no record yet,
   those there when the issue is first seen blocked are the base.
+- **Closings told** (`closings`): the record holds each with its date,
+  through every block and move, so each is told once, and an issue
+  reopened and closed again is told again, seen open or not. First seen
+  blocked, those from before the line's last step on the issue are the
+  base. The local forge dates none, and reopens none.
 - **Then the product owner**, on that issue alone (`state-revisit`),
   told what is new and the state it came from (inputs `revisit`,
   `revisit-from`). It decides one, said in its one comment: `unblock`
@@ -910,6 +915,7 @@ webhook on GitLab ([#1414](https://github.com/JN0V/workline/issues/1414)).
   the same. With no agent, nothing is judged; the record still moves
   the next reading `revisit` days on.
 - **Cost**: the issue's comments, one call a blocked issue a reconcile;
+  each closed issue it waits on, one call more, for its closing's date;
   the open issues' listing, already the reconciler's, one call a hundred
   issues more on an issue's own run. No agent call without news or the
   week gone by.

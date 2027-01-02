@@ -32,4 +32,4 @@ expect:
     issues:
       - id: 3
         labels: ["workline:blocked"]
-        comment-contains: ["Kept #3 blocked, for a person to lift, read again: #2 closed without the fix it needed", "\"closed\":[2]", "\"revisited\":"]
+        comment-contains: ["Kept #3 blocked, for a person to lift, read again: #2 closed without the fix it needed", "\"closings\":{\"2\":\"\"}", "\"revisited\":"]

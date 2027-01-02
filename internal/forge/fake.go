@@ -215,7 +215,8 @@ type FakeItem struct {
 	MergedAt string `json:"merged-at,omitempty"`
 	MergedAs string `json:"merged-as,omitempty"`
 	// Created: when a merge request was opened; ClosedAt, when one closed
-	// unmerged was closed; RFC 3339 or YYYY-MM-DD (Changes).
+	// unmerged was closed (Changes), or an issue last closed (Issue); RFC
+	// 3339 or YYYY-MM-DD.
 	Created  string `json:"created,omitempty"`
 	ClosedAt string `json:"closed-at,omitempty"`
 	// MergedHead: the revision its head was at when it merged (HeadSHA);
@@ -372,7 +373,7 @@ func (f *Fake) Issue(id int) (*Issue, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Issue{ID: it.ID, Title: it.Title, Body: it.Body, Labels: it.Labels, Closed: it.Closed, Reason: it.Reason, Milestone: it.Milestone, MilestoneDue: s.MilestoneDue[it.Milestone], Author: it.Author, Insider: it.Insider, Fields: it.Fields, Weight: it.Weight, Assignees: it.Assignees}, nil
+	return &Issue{ID: it.ID, Title: it.Title, Body: it.Body, Labels: it.Labels, Closed: it.Closed, ClosedAt: it.ClosedAt, Reason: it.Reason, Milestone: it.Milestone, MilestoneDue: s.MilestoneDue[it.Milestone], Author: it.Author, Insider: it.Insider, Fields: it.Fields, Weight: it.Weight, Assignees: it.Assignees}, nil
 }
 
 // MilestoneIssues lists the issues of the open milestone with this title,

@@ -14,8 +14,10 @@ import (
 // counted is a backlog that counts the calls a revisit makes on it.
 type counted struct {
 	forge.Backlog
+	forge.Forge
 	comments []string
 	open     []forge.Issue
+	closedAt map[int]string // when each issue was closed, "" with no date
 	mrs      []forge.MergeRequest
 	calls    map[string]int
 }
@@ -35,6 +37,11 @@ func (c *counted) Issues() ([]forge.Issue, error) {
 	return c.open, nil
 }
 
+func (c *counted) Issue(id int) (*forge.Issue, error) {
+	c.calls["issue"]++
+	return &forge.Issue{ID: id, Closed: true, ClosedAt: c.closedAt[id]}, nil
+}
+
 func recordComment(t *testing.T, r Record) string {
 	t.Helper()
 	r.V = recordV // as the engine writes it
@@ -47,7 +54,8 @@ func recordComment(t *testing.T, r Record) string {
 
 // TestRevisitCalls: what a revisit costs and when it wakes the product
 // owner — one call, the comments, on the reconciler's listing; one more,
-// the listing, on an issue read alone; no agent with nothing new.
+// the listing, on an issue read alone; one a closed issue it waits on,
+// its closing's date; no agent with nothing new.
 func TestRevisitCalls(t *testing.T) {
 	days := 7
 	cfg := &routing.Config{Events: map[string][]string{IssueEvent: {"product-owner"}}, Revisit: &days}
@@ -56,6 +64,11 @@ func TestRevisitCalls(t *testing.T) {
 	wlclock.Now = func() time.Time { return now }
 	body := "## Need\n\nI want to multiply.\n\nBlocked by #2."
 	base := Record{State: BlockedState, Body: bodyHash(body), Hops: 9, From: "ready", Since: "2026-10-30T09:00:00Z"}
+	told := func(at string) Record {
+		r := base
+		r.Closings = map[int]string{2: at}
+		return r
+	}
 	is := forge.Issue{ID: 3, Body: body, Labels: []string{"workline:blocked"}}
 	listing := []forge.Issue{{ID: 2}, is}
 	for _, c := range []struct {
@@ -74,14 +87,17 @@ func TestRevisitCalls(t *testing.T) {
 		{"nothing new, read alone: the listing too", base, nil, listing, false, false, 2, "", "state-blocked-quiet", 0},
 		{"a role's comment is no news", base, []string{"**The tester** wrote.\n\n<!-- workline:sticky=tester/issue -->"}, listing, true, false, 1, "", "state-blocked-quiet", 0},
 		{"a person's comment", base, []string{"Fixed upstream."}, listing, true, true, 1, "a comment was written or edited on it", "state-revisit", 0},
-		{"its blocker closed", base, nil, []forge.Issue{is}, true, true, 1, "#2, which it waits on, is closed", "state-revisit", 0},
-		{"its blocker seen closed before", Record{State: BlockedState, Body: base.Body, Since: base.Since, Closed: []int{2}}, nil, []forge.Issue{is}, true, false, 1, "", "state-blocked-quiet", 0},
+		{"its blocker closed", base, nil, []forge.Issue{is}, true, true, 2, "#2, which it waits on, is closed", "state-revisit", 0},
+		{"its blocker's closing told", told("2026-10-29T09:00:00Z"), nil, []forge.Issue{is}, true, false, 2, "", "state-blocked-quiet", 0},
+		{"its blocker closed again since", told("2026-10-01T09:00:00Z"), nil, []forge.Issue{is}, true, true, 2, "#2, which it waits on, is closed", "state-revisit", 0},
+		{"its blocker reopened, its closing told", told("2026-10-29T09:00:00Z"), nil, listing, true, false, 1, "", "state-blocked-quiet", 0},
 		{"a week on", base, nil, listing, true, true, 1, "nothing new since 2026-10-30, 7 days or more", "state-revisit", 7 * 24 * time.Hour},
 		{"read again two days ago", Record{State: BlockedState, Body: base.Body, Since: "2026-09-01T09:00:00Z", Revisited: "2026-10-30T09:00:00Z"}, nil, listing, true, false, 1, "", "state-blocked-quiet", 0},
 	} {
 		t.Run(c.name, func(t *testing.T) {
 			wlclock.Now = func() time.Time { return now.Add(c.clockAdd) }
-			b := &counted{comments: append([]string{recordComment(t, c.rec)}, c.extra...), open: c.open, calls: map[string]int{}}
+			b := &counted{comments: append([]string{recordComment(t, c.rec)}, c.extra...), open: c.open, calls: map[string]int{},
+				closedAt: map[int]string{2: "2026-10-29T09:00:00Z"}}
 			var open []forge.Issue
 			if c.listed {
 				open = c.open
@@ -94,7 +110,7 @@ func TestRevisitCalls(t *testing.T) {
 			if write != nil {
 				t.Errorf("write = %+v, want none: its record is there", write)
 			}
-			if got := b.calls["comments"] + b.calls["issues"]; got != c.calls {
+			if got := b.calls["comments"] + b.calls["issues"] + b.calls["issue"]; got != c.calls {
 				t.Errorf("calls = %v, want %d", b.calls, c.calls)
 			}
 			if (step != nil) != c.wakes {

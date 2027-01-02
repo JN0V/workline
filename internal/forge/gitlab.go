@@ -323,6 +323,7 @@ func (g *gitlab) Issue(id int) (*Issue, error) {
 		Description string   `json:"description"`
 		Labels      []string `json:"labels"`
 		State       string   `json:"state"`
+		ClosedAt    string   `json:"closed_at"`
 		Author      struct {
 			Username string `json:"username"`
 		} `json:"author"`
@@ -339,7 +340,7 @@ func (g *gitlab) Issue(id int) (*Issue, error) {
 		v.Labels = []string{}
 	}
 	in, err := g.insider(v.Author.Username)
-	is := &Issue{ID: v.IID, Title: v.Title, Body: v.Description, Labels: v.Labels, Closed: v.State == "closed",
+	is := &Issue{ID: v.IID, Title: v.Title, Body: v.Description, Labels: v.Labels, Closed: v.State == "closed", ClosedAt: v.ClosedAt,
 		Author: v.Author.Username, Insider: in, Weight: v.Weight}
 	if v.Milestone != nil {
 		is.Milestone, is.MilestoneDue = v.Milestone.Title, v.Milestone.Due
