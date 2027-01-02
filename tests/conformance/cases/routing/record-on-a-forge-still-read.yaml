@@ -1,0 +1,40 @@
+case: routing/record-on-a-forge-still-read
+about: >
+  The line's records already on forges stay read. #3 holds its record
+  as the engine writes one on a forge today, at version 1: the comment
+  whole, its marker, its field names, byte for byte. Raw on purpose: a
+  stated record follows the engine's writer, so it would follow a change
+  of format made on both sides and hide it. The line reads this one: the
+  step it names ran already, nothing is due, nothing is said of an old
+  record, the comment stays as it was. An engine that writes and reads
+  another version or another marker fails here: it must still read what
+  forges hold, or say how they are brought to it.
+given:
+  repo: tested
+  env: {WORKLINE_CLOCK: "2026-11-01T11:00:00Z"}
+  config:
+    routing: {events: {issue: [developer]}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply"
+        labels: ["workline:ready"]
+        body: "## Need\n\nI want to multiply.\n"
+        comments:
+          - author: workline-bot
+            bot: true
+            body: "**workline's line** last woke the developer on this issue, in its state ready (1 state step so far). Edited by the engine, not by hand.\n\n<!-- workline:line-record {\"state\":\"ready\",\"body\":\"8a828a06be19\",\"hops\":1,\"reached\":\"ready\",\"woke\":\"2026-11-01T10:48:40Z\",\"v\":1,\"ran\":\"2026-11-01T10:48:40Z\",\"labels\":\"-\"} -->\n\n<!-- workline:sticky=line/state -->"
+run: {route: reconcile, open-merge-request: true, ai: none}
+expect:
+  status: pass
+  summary: "reconcile: nothing due (1 issue on the line acted on already)"
+  agent-calls: 0
+  findings: [{rule: state-acted, level: info, where: "#3"}]
+  no-findings: [{rule: state-record-old}, {rule: state-wakes}]
+  forge:
+    issues:
+      - id: 3
+        labels: ["workline:ready"]
+        comments: 1
+        posted: 0
+        comment-contains: "<!-- workline:line-record {\"state\":\"ready\",\"body\":\"8a828a06be19\",\"hops\":1,\"reached\":\"ready\",\"woke\":\"2026-11-01T10:48:40Z\",\"v\":1,\"ran\":\"2026-11-01T10:48:40Z\",\"labels\":\"-\"} -->\n\n<!-- workline:sticky=line/state -->"
