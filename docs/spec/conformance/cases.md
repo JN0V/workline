@@ -82,14 +82,27 @@ comments:
   stated, its version, and what the engine writes in every record: a
   field added to every record reaches every case with no edit.
 - **Read strictly**, by the engine's own type: a field it does not
-  have fails the case; so does `v`, the engine's to write, and a zero
-  the engine leaves out (`heard: 0`), which the record would not hold.
+  have fails the case; so does `v`, the engine's to write, a zero or an
+  empty value the engine leaves out (`heard: 0`), which the record would
+  not hold, and a record with no field stated. A comment's other keys
+  are read strictly too: `line_record`, misspelt, fails the case.
 - **In** `given.forge` and in `between`, on an issue or a merge
   request; with `author`, `bot` or `id`, the comment keeps them.
-- **A record the engine would not write stays raw**, the comment's
-  whole text: one of another version, a damaged one, one with a field
-  the engine no longer has. That is for a case about how a record is
-  read (`routing/record-before-v-said-not-read`).
+
+A stated record follows the engine's writer: it cannot show how the
+engine reads a record it would not write today, nor one the form does
+not reach. Those stay raw, the comment's whole text or a file's, each
+for its own reason:
+
+| Case | Why its record is raw |
+|---|---|
+| `routing/record-on-a-forge-still-read` | it stands for the records already on forges: a version 1 record as the engine writes one there, which must stay read whatever the writer becomes |
+| `routing/record-before-v-said-not-read`, issue 37 | a record with no version, which the engine no longer reads: what the case is about |
+| `forge/local-claim-part-merged-weighed`, `routing/local-question-timeout-listed` | with `forge: local` the record is in a file of the repository, written by the case's `setup`, where the form does not reach |
+| `developer/round-hold-quotes-a-log-with-workline-marks`, `routing/scope-ask-with-a-quoted-log-wakes-the-product-owner` | a log quotes a record's text: not the line's record, and not to be read as one |
+
+An expectation (`comment-contains`) reads what the engine wrote: text,
+as before. A new raw record needs a reason of this kind.
 
 The tester's and the developer's records are still raw text.
 
