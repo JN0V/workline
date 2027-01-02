@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.3](https://github.com/JN0V/workline/compare/v1.1.2...v1.1.3) (2027-01-02)
+
+
+### Bug Fixes
+
+* **line:** tell each closing and each unread comment once ([#3353](https://github.com/JN0V/workline/issues/3353)) ([8ad5d4f](https://github.com/JN0V/workline/commit/8ad5d4fd6a55a3c690b334e05f3d940b5e0a4359))
+
 ## [1.1.2](https://github.com/JN0V/workline/compare/v1.1.1...v1.1.2) (2027-01-01)
 
 
