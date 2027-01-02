@@ -19,7 +19,7 @@ given:
         title: "Multiply two numbers"
         labels: ["workline:needs-tests"]
         body: "## Need\n\nWhen I total an order, I want to multiply a price by a count, so I need not add it up by hand.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n- **By zero:** Given the library, When I multiply 5 by 0, Then I get 0.\n\n---\n\n## Verification\n\nA test a scenario, in tests/.\n\n## Scope\n\n- `lib.sh`: a `mul` function beside `add`.\n"
-        comments: ["<!-- workline:line-record {\"state\":\"tests\",\"body\":\"e9e6f16a35f8\",\"hops\":1,\"reached\":\"tests\",\"errors\":{\"by\":{\"setup\":1},\"first\":{\"setup\":\"2026-11-05T07:45:00Z\"},\"last\":\"2026-11-05T07:45:00Z\",\"kind\":\"setup\",\"said\":\"the test command cannot run on the base: SDK location not found\"},\"v\":1,\"ran\":\"2026-11-05T07:45:00Z\",\"labels\":\"-\"} -->\n<!-- workline:sticky=line/state -->"]
+        comments: [{line-record: {state: tests, body: e9e6f16a35f8, hops: 1, reached: tests, errors: {by: {setup: 1}, first: {setup: "2026-11-05T07:45:00Z"}, last: "2026-11-05T07:45:00Z", kind: setup, said: "the test command cannot run on the base: SDK location not found"}, ran: "2026-11-05T07:45:00Z", labels: "-"}}]
 run: {route: reconcile, open-merge-request: true, ai: "fake:tester-two-scenarios"}
 expect:
   status: pass

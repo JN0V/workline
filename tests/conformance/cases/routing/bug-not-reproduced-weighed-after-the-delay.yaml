@@ -32,7 +32,7 @@ given:
         body: "## Need\n\nI want add to keep the price.\n\n## Validation\n\n- **Adding zero:** Given the library, When I add 5 and 0, Then I get 5.\n"
         comments:
           - "**The tester** could not reproduce this bug.\n\n<!-- workline:sticky=tester/issue -->"
-          - "<!-- workline:line-record {\"state\":\"refine\",\"body\":\"0\",\"hops\":1,\"v\":1,\"weigh\":{\"key\":\"repro:2026-10-01T09:00:00Z\",\"asked\":\"2026-10-02T09:00:00Z\",\"answer\":\"person\",\"why\":\"Only ann can say which locale she runs; nothing in the issue tells it.\"}} -->\n<!-- workline:sticky=line/state -->"
+          - line-record: {state: refine, body: "0", hops: 1, weigh: {key: "repro:2026-10-01T09:00:00Z", asked: "2026-10-02T09:00:00Z", answer: person, why: "Only ann can say which locale she runs; nothing in the issue tells it."}}
       - id: 4
         title: "add 7 0 gives 6"
         author: ann
@@ -61,7 +61,7 @@ given:
         body: "## Need\n\nI want add to keep the price.\n\n## Validation\n\n- **Adding zero:** Given the library, When I add 3 and 0, Then I get 3.\n"
         comments:
           - "**The tester** could not reproduce this bug.\n\n<!-- workline:sticky=tester/issue -->"
-          - "<!-- workline:line-record {\"state\":\"refine\",\"body\":\"0\",\"hops\":1,\"v\":1,\"weigh\":{\"key\":\"repro:2026-10-01T09:00:00Z\",\"asked\":\"2026-10-02T09:00:00Z\",\"answer\":\"go\",\"why\":\"Its comments say it fails under LANG=C: its steps can be rewritten from that.\"}} -->\n<!-- workline:sticky=line/state -->"
+          - line-record: {state: refine, body: "0", hops: 1, weigh: {key: "repro:2026-10-01T09:00:00Z", asked: "2026-10-02T09:00:00Z", answer: go, why: "Its comments say it fails under LANG=C: its steps can be rewritten from that."}}
       - id: 7
         title: "add 2 0 gives 1"
         author: ann

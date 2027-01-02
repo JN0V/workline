@@ -16,7 +16,7 @@ given:
         labels: ["workline:to-refine", "workline:proposed", "workline:accepted"]
         labeled: {"workline:to-refine": "2026-11-08T07:04:00Z", "workline:accepted": "2026-11-08T07:46:53Z"}
         body: "## Need\n\nI want to multiply.\n"
-        comments: ["**workline's line** last woke the product owner.\n\n<!-- workline:line-record {\"state\":\"refine\",\"body\":\"8a828a06be19\",\"labeled\":\"2026-11-08T07:04:00Z\",\"hops\":1,\"unread\":\"8a828a06be19\",\"ran\":\"2026-11-08T07:09:00Z\",\"v\":1} -->\n<!-- workline:sticky=line/state -->"]
+        comments: [{body: "**workline's line** last woke the product owner.", line-record: {state: refine, body: 8a828a06be19, labeled: "2026-11-08T07:04:00Z", hops: 1, unread: 8a828a06be19, ran: "2026-11-08T07:09:00Z"}}]
 run: {route: issue, target: {issue: 6}, ai: none, input: {reconcile: list}}
 expect:
   status: pass

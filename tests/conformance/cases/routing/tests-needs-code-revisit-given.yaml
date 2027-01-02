@@ -20,7 +20,8 @@ given:
         labels: ["workline:needs-tests"]
         body: "## Need\n\nWhen I total an order, I want to multiply a price by a count, so I need not add it up by hand.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n\n---\n\n## Verification\n\nA Go test.\n\n## Scope\n\n- A `Mul` function beside `Add`.\n"
         comments:
-          - "**workline's line** blocks this issue.\n\n<!-- workline:line-record {\"state\":\"blocked\",\"from\":\"tests\",\"body\":\"7ac82fbdcadd\",\"hops\":1,\"since\":\"2026-10-28T08:00:00Z\",\"revisited\":\"2026-11-05T07:00:00Z\",\"v\":1,\"last-run\":{\"tester\":{\"state\":\"tests\",\"body\":\"7ac82fbdcadd\",\"labels\":\"-\",\"said\":\"calc/calc.go\",\"times\":1}}} -->\n<!-- workline:sticky=line/state -->"
+          - body: "**workline's line** blocks this issue."
+            line-record: {state: blocked, from: tests, body: 7ac82fbdcadd, hops: 1, since: "2026-10-28T08:00:00Z", revisited: "2026-11-05T07:00:00Z", last-run: {tester: {state: tests, body: 7ac82fbdcadd, labels: "-", said: calc/calc.go, times: 1}}}
 run: {route: issue, target: {issue: 3}, ai: "fake:tester-needs-code"}
 expect:
   agent-calls: 1

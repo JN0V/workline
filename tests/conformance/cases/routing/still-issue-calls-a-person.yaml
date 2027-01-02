@@ -23,7 +23,8 @@ given:
         labeled: {"workline:to-refine": "2026-10-01T08:00:00Z", "workline:accepted": "2026-10-01T08:00:00Z"}
         comments:
           - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nheard: 0\n```\n\n<!-- workline:sticky=product-owner/state -->"
-          - "**workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). Edited by the engine, not by hand.\n\n<!-- workline:line-record {\"v\":1,\"state\":\"refine\",\"body\":\"0e849e756578\",\"labeled\":\"2026-10-01T08:00:00Z\",\"hops\":1,\"ran\":\"2026-10-01T09:00:00Z\",\"labels\":\"workline:accepted\",\"given\":\"src/export/csv.go\",\"heard\":0} -->\n<!-- workline:sticky=line/state -->"
+          - body: "**workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). Edited by the engine, not by hand."
+            line-record: {state: refine, body: 0e849e756578, labeled: "2026-10-01T08:00:00Z", hops: 1, ran: "2026-10-01T09:00:00Z", labels: "workline:accepted", given: src/export/csv.go}
 run: {route: reconcile, ai: none, then: again}
 expect:
   status: pass
@@ -34,5 +35,5 @@ expect:
         labels: ["workline:to-refine", "workline:accepted"]
         comments: 3
         posted: 1
-        comment-contains: ["@ann: Nothing has moved on this issue since 2026-10-01 09:00 UTC", "neither readied it nor", "take its label `workline:to-refine` off and put it back", "\"hops\":1,\"ran\":\"2026-10-01T09:00:00Z\""]
+        comment-contains: ["@ann: Nothing has moved on this issue since 2026-10-01 09:00 UTC", "neither readied it nor", "take its label `workline:to-refine` off and put it back", "\"hops\":1,", "\"ran\":\"2026-10-01T09:00:00Z\""]
         comment-lacks: "blocks this issue"

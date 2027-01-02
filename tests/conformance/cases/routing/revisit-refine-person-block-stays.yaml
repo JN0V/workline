@@ -19,7 +19,8 @@ given:
         body: "## Need\n\nA user exporting rows loses the last one.\n\n## Validation\n\n- **Three rows:** Given three rows, When I export them, Then the file holds three.\n\n---\n\n## Scope\n\nGuessed: the export loop is not in the code given.\n- `src/export/`: the export loop must write every row."
         comments:
           - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\n```\n\n<!-- workline:sticky=product-owner/state -->"
-          - "**workline's line** blocks this issue.\n\n<!-- workline:line-record {\"v\":1,\"state\":\"blocked\",\"body\":\"000000000000\",\"hops\":1,\"from\":\"refine\",\"since\":\"2026-11-04T08:00:00Z\"} -->\n<!-- workline:sticky=line/state -->"
+          - body: "**workline's line** blocks this issue."
+            line-record: {state: blocked, body: "000000000000", hops: 1, from: refine, since: "2026-11-04T08:00:00Z"}
 run: {route: reconcile, open-merge-request: true, ai: "fake:refine-blocked-scope"}
 expect:
   status: pass

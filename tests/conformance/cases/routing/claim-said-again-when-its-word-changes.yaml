@@ -18,7 +18,8 @@ given:
         labeled: {"workline:developing": "2099-01-01T09:00:00Z"}
         body: "## Need\n\nI want to multiply.\n"
         comments:
-          - "**workline's line** waits on the developer's claim on this issue.\n\n- **Why**: its claim, workline:developing, has no pull request: let go on 2099-01-02 09:00 UTC (claim-hours: 24), or at once on a change to its body.\n- **Next**: the developer's pull request; else, at the time said, the line acts on the claim.\n\n<!-- workline:line-record {\"state\":\"ready\",\"body\":\"8a828a06be19\",\"hops\":1,\"claim\":\"said:2099-01-01T09:00:00Z/8a828a06be19\",\"v\":1} -->\n<!-- workline:sticky=line/state -->"
+          - body: "**workline's line** waits on the developer's claim on this issue.\n\n- **Why**: its claim, workline:developing, has no pull request: let go on 2099-01-02 09:00 UTC (claim-hours: 24), or at once on a change to its body.\n- **Next**: the developer's pull request; else, at the time said, the line acts on the claim."
+            line-record: {state: ready, body: 8a828a06be19, hops: 1, claim: "said:2099-01-01T09:00:00Z/8a828a06be19"}
           - "**The developer** takes this issue.\n\n<!-- workline:developer-act {\"act\":\"pick\",\"issue\":3,\"no-code\":true,\"body\":\"8a828a06be19\"} -->\n<!-- workline:sticky=developer/claim -->"
 run: {route: reconcile, open-merge-request: true, ai: none, then: again}
 expect:

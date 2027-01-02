@@ -17,7 +17,7 @@ given:
         labels: ["workline:ready"]
         labeled: {"workline:ready": "2026-09-01T09:00:00Z"}
         body: "## Need\n\nI want to multiply a list.\n\nBlocked by #2.\n\n## Scope\n\n- `lib.sh`: `multiply_all()` beside `add()`.\n"
-        comments: ["<!-- workline:line-record {\"state\":\"ready\",\"body\":\"0\",\"hops\":1,\"v\":1,\"closings\":{\"2\":\"\"},\"weigh\":{\"key\":\"stale:ready:2026-09-01T09:00:00Z\",\"asked\":\"2026-10-02T09:00:00Z\",\"answer\":\"person\",\"why\":\"Only ann can say whether lists are still wanted.\"}} -->\n<!-- workline:sticky=line/state -->"]
+        comments: [{line-record: {state: ready, body: "0", hops: 1, closings: {"2": ""}, weigh: {key: "stale:ready:2026-09-01T09:00:00Z", asked: "2026-10-02T09:00:00Z", answer: person, why: "Only ann can say whether lists are still wanted."}}}]
 run: {route: reconcile, ai: "fake:blocked-three", then: again}
 expect:
   status: pass

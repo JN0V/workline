@@ -15,7 +15,7 @@ given:
         labels: ["workline:ready"]
         labeled: {"workline:ready": "2026-09-01T09:00:00Z"}
         body: "## Need\n\nI want to multiply a list.\n\n## Scope\n\n- `lib.sh`: `multiply_all()`.\n"
-        comments: ["<!-- workline:line-record {\"state\":\"ready\",\"body\":\"0\",\"hops\":1,\"v\":1,\"weigh\":{\"key\":\"stale:ready:2026-09-01T09:00:00Z\",\"asked\":\"2026-10-02T09:00:00Z\",\"answer\":\"go\",\"why\":\"multiply_all is gone.\"}} -->\n<!-- workline:sticky=line/state -->"]
+        comments: [{line-record: {state: ready, body: "0", hops: 1, weigh: {key: "stale:ready:2026-09-01T09:00:00Z", asked: "2026-10-02T09:00:00Z", answer: go, why: "multiply_all is gone."}}}]
 run: {route: reconcile, open-merge-request: true, ai: "fake:developer-nothing", input: {reconcile: list}}
 expect:
   status: pass

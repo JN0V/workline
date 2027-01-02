@@ -16,7 +16,7 @@ given:
         labels: ["workline:needs-tests"]
         labeled: {"workline:needs-tests": "2026-09-01T09:00:00Z"}
         body: "## Need\n\nI want to multiply.\n\n## Scope\n\n- `src/multiply.sh`, beside `lib.sh`.\n"
-        comments: ["<!-- workline:line-record {\"state\":\"refine\",\"body\":\"0\",\"hops\":1,\"v\":1,\"weigh\":{\"key\":\"stale:tests:2026-09-01T09:00:00Z\",\"asked\":\"2026-10-02T09:00:00Z\",\"answer\":\"go\",\"why\":\"src/multiply.sh was never written; its Scope must be read again.\"}} -->\n<!-- workline:sticky=line/state -->"]
+        comments: [{line-record: {state: refine, body: "0", hops: 1, weigh: {key: "stale:tests:2026-09-01T09:00:00Z", asked: "2026-10-02T09:00:00Z", answer: go, why: "src/multiply.sh was never written; its Scope must be read again."}}}]
 run: {route: issue, target: {issue: 3}, open-merge-request: true, ai: "fake:tester-two-scenarios"}
 expect:
   status: pass

@@ -11,31 +11,31 @@ given:
         body: "x"
         labels: [workline:blocked]
         comments:
-          - '<!-- workline:sticky=line/state --> <!-- workline:line-record {"state":"blocked","body":"h","hops":1,"why":"the tester refused its tests","v":1} -->'
+          - line-record: {state: blocked, body: h, hops: 1, why: "the tester refused its tests"}
       - id: 12
         title: "b"
         body: "x"
         labels: [workline:blocked]
         comments:
-          - '<!-- workline:sticky=line/state --> <!-- workline:line-record {"state":"blocked","body":"h","hops":1,"why":"the tester refused its tests","v":1} -->'
+          - line-record: {state: blocked, body: h, hops: 1, why: "the tester refused its tests"}
       - id: 13
         title: "c"
         body: "x"
         labels: [workline:blocked]
         comments:
-          - '<!-- workline:sticky=line/state --> <!-- workline:line-record {"state":"blocked","body":"h","hops":1,"why":"the tester refused its tests","v":1} -->'
+          - line-record: {state: blocked, body: h, hops: 1, why: "the tester refused its tests"}
       - id: 14
         title: "d"
         body: "x"
         labels: [workline:blocked]
         comments:
-          - '<!-- workline:sticky=line/state --> <!-- workline:line-record {"state":"blocked","body":"h","hops":1,"why":"the developer proof stayed red","v":1} -->'
+          - line-record: {state: blocked, body: h, hops: 1, why: "the developer proof stayed red"}
       - id: 15
         title: "e"
         body: "x"
         labels: [workline:blocked]
         comments:
-          - '<!-- workline:sticky=line/state --> <!-- workline:line-record {"state":"blocked","body":"h","hops":1,"why":"the developer proof stayed red","v":1} -->'
+          - line-record: {state: blocked, body: h, hops: 1, why: "the developer proof stayed red"}
     merge-requests: []
 run: {cli: [wake, --forge, "fake:../forge.json", --range, "main~1..main"]}
 expect:

@@ -19,7 +19,7 @@ given:
         insider: true
         labels: ["workline:ready"]
         body: "## Need\n\nI want to multiply.\n"
-        comments: ["<!-- workline:line-record {\"state\":\"ready\",\"body\":\"8a828a06be19\",\"hops\":1,\"errors\":{\"by\":{\"run\":3},\"first\":{\"run\":\"2026-11-05T05:00:00Z\"},\"last\":\"2026-11-05T07:00:00Z\",\"kind\":\"run\",\"said\":\"forge unreachable: remote: no pushes today\"},\"v\":1} -->\n<!-- workline:sticky=line/state -->"]
+        comments: [{line-record: {state: ready, body: 8a828a06be19, hops: 1, errors: {by: {run: 3}, first: {run: "2026-11-05T05:00:00Z"}, last: "2026-11-05T07:00:00Z", kind: run, said: "forge unreachable: remote: no pushes today"}}}]
 run: {route: reconcile, open-merge-request: true, ai: none}
 expect:
   agent-calls: 0

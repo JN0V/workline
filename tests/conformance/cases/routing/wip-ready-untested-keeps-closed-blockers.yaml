@@ -16,7 +16,7 @@ given:
         labels: ["workline:ready"]
         labeled: {"workline:ready": "2026-10-20T09:00:00Z"}
         body: "## Need\n\nI want to add.\n\nBlocked by #2.\n\n## Validation\n\n- **Two and three:** Given the library, When I add 2 and 3, Then I get 5.\n"
-        comments: ["<!-- workline:line-record {\"state\":\"tests\",\"body\":\"0\",\"hops\":1,\"v\":1,\"closings\":{\"2\":\"\"}} -->\n<!-- workline:sticky=line/state -->"]
+        comments: [{line-record: {state: tests, body: "0", hops: 1, closings: {"2": ""}}}]
 run: {route: issue, target: {issue: 3}, ai: "fake:tester-two-scenarios"}
 expect:
   status: pass

@@ -17,7 +17,7 @@ given:
         labels: ["workline:developing"]
         labeled: {"workline:ready": "2025-12-31T09:00:00Z", "workline:developing": "2026-01-01T09:00:00Z"}
         body: "## Need\n\nI want to multiply.\n"
-        comments: ["<!-- workline:line-record {\"state\":\"ready\",\"body\":\"0\",\"hops\":1,\"v\":1,\"weigh\":{\"key\":\"claim:2026-01-01T09:00:00Z\",\"asked\":\"2026-10-02T09:00:00Z\",\"answer\":\"go\",\"why\":\"Only the CI file is left; refine rewrites the issue to that part.\"}} -->\n<!-- workline:sticky=line/state -->", "**The developer** takes this issue.\n\n<!-- workline:developer-act {\"act\":\"code\",\"issue\":3,\"code\":[\"lib.sh\"],\"body\":\"8a828a06be19\"} -->\n<!-- workline:sticky=developer/claim -->"]
+        comments: [{line-record: {state: ready, body: "0", hops: 1, weigh: {key: "claim:2026-01-01T09:00:00Z", asked: "2026-10-02T09:00:00Z", answer: go, why: "Only the CI file is left; refine rewrites the issue to that part."}}}, "**The developer** takes this issue.\n\n<!-- workline:developer-act {\"act\":\"code\",\"issue\":3,\"code\":[\"lib.sh\"],\"body\":\"8a828a06be19\"} -->\n<!-- workline:sticky=developer/claim -->"]
     merge-requests:
       - {id: 5, branch: workline/developer/3, base: main, closed: true, merged: true, title: "feat: multiply", body: "Part of #3\n\n## Left for a person\n\n- `.github/workflows/ci.yml`: in the issue's Scope, only a person changes it.", labels: [], comments: []}
 run: {route: reconcile, open-merge-request: true, ai: "fake:developer-nothing"}

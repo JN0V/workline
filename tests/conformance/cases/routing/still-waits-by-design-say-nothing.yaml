@@ -29,7 +29,8 @@ given:
         labeled: {"workline:to-refine": "2026-10-01T08:00:00Z", "workline:accepted": "2026-10-01T08:00:00Z", "workline:parked": "2026-10-01T08:00:00Z"}
         comments:
           - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nheard: 0\n```\n\n<!-- workline:sticky=product-owner/state -->"
-          - "**workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). Edited by the engine, not by hand.\n\n<!-- workline:line-record {\"v\":1,\"state\":\"refine\",\"body\":\"0e849e756578\",\"labeled\":\"2026-10-01T08:00:00Z\",\"hops\":1,\"ran\":\"2026-10-01T09:00:00Z\",\"labels\":\"workline:accepted\",\"given\":\"src/export/csv.go\",\"heard\":0} -->\n<!-- workline:sticky=line/state -->"
+          - body: "**workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). Edited by the engine, not by hand."
+            line-record: {state: refine, body: 0e849e756578, labeled: "2026-10-01T08:00:00Z", hops: 1, ran: "2026-10-01T09:00:00Z", labels: "workline:accepted", given: src/export/csv.go}
       - id: 5
         title: "Rows lost 5"
         author: "ann"
@@ -39,7 +40,8 @@ given:
         labeled: {"workline:to-refine": "2026-10-01T08:00:00Z", "workline:proposed": "2026-10-01T08:00:00Z"}
         comments:
           - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nheard: 0\n```\n\n<!-- workline:sticky=product-owner/state -->"
-          - "**workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). Edited by the engine, not by hand.\n\n<!-- workline:line-record {\"v\":1,\"state\":\"refine\",\"body\":\"0e849e756578\",\"labeled\":\"2026-10-01T08:00:00Z\",\"hops\":1,\"ran\":\"2026-10-01T09:00:00Z\",\"labels\":\"-\",\"given\":\"src/export/csv.go\",\"heard\":0} -->\n<!-- workline:sticky=line/state -->"
+          - body: "**workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). Edited by the engine, not by hand."
+            line-record: {state: refine, body: 0e849e756578, labeled: "2026-10-01T08:00:00Z", hops: 1, ran: "2026-10-01T09:00:00Z", labels: "-", given: src/export/csv.go}
       - id: 6
         title: "Rows lost 6"
         author: "ann"
@@ -48,7 +50,8 @@ given:
         body: "## Need\n\nA user exporting rows loses the last one.\n\n## Validation\n\n- **Three rows:** Given three rows, When I export them, Then the file holds three.\n\n---\n\n## Verification\n\nA test exports three rows and counts them.\n\n## Scope\n\nsrc/export/csv.go"
         labeled: {"workline:needs-tests": "2026-10-01T08:00:00Z", "workline:needs-repro": "2026-10-01T08:00:00Z"}
         comments:
-          - "**workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). Edited by the engine, not by hand.\n\n<!-- workline:line-record {\"v\":1,\"state\":\"tests\",\"body\":\"0e849e756578\",\"labeled\":\"2026-10-01T08:00:00Z\",\"hops\":1,\"ran\":\"2026-10-01T09:00:00Z\",\"labels\":\"-\"} -->\n<!-- workline:sticky=line/state -->"
+          - body: "**workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). Edited by the engine, not by hand."
+            line-record: {state: tests, body: 0e849e756578, labeled: "2026-10-01T08:00:00Z", hops: 1, ran: "2026-10-01T09:00:00Z", labels: "-"}
       - id: 7
         title: "Rows lost 7"
         author: "ann"
@@ -59,7 +62,8 @@ given:
         comments:
           - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nheard: 0\n```\n\n<!-- workline:sticky=product-owner/state -->"
           - "@ann, to refine this issue: Should the header count?\n\n<!-- workline:product-owner/ask -->"
-          - "**workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). Edited by the engine, not by hand.\n\n<!-- workline:line-record {\"v\":1,\"state\":\"refine\",\"body\":\"0e849e756578\",\"labeled\":\"2026-10-01T08:00:00Z\",\"hops\":1,\"ran\":\"2026-10-01T09:00:00Z\",\"labels\":\"workline:accepted\",\"timeout\":\"ask=1\",\"given\":\"src/export/csv.go\",\"heard\":0} -->\n<!-- workline:sticky=line/state -->"
+          - body: "**workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). Edited by the engine, not by hand."
+            line-record: {state: refine, body: 0e849e756578, labeled: "2026-10-01T08:00:00Z", hops: 1, ran: "2026-10-01T09:00:00Z", labels: "workline:accepted", timeout: ask=1, given: src/export/csv.go}
       - id: 8
         title: "Rows lost 8"
         author: "ann"
@@ -68,7 +72,8 @@ given:
         body: "## Need\n\nA user exporting rows loses the last one.\n\n## Validation\n\n- **Three rows:** Given three rows, When I export them, Then the file holds three.\n\n---\n\n## Verification\n\nA test exports three rows and counts them.\n\n## Scope\n\nsrc/export/csv.go\n\nBlocked by #3"
         labeled: {"workline:ready": "2026-10-01T08:00:00Z"}
         comments:
-          - "**workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). Edited by the engine, not by hand.\n\n<!-- workline:line-record {\"v\":1,\"state\":\"ready\",\"body\":\"0e849e756578\",\"labeled\":\"2026-10-01T08:00:00Z\",\"hops\":1,\"ran\":\"2026-10-01T09:00:00Z\",\"labels\":\"-\"} -->\n<!-- workline:sticky=line/state -->"
+          - body: "**workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). Edited by the engine, not by hand."
+            line-record: {state: ready, body: 0e849e756578, labeled: "2026-10-01T08:00:00Z", hops: 1, ran: "2026-10-01T09:00:00Z", labels: "-"}
       - id: 9
         title: "Rows lost 9"
         author: "ann"
@@ -78,7 +83,8 @@ given:
         labeled: {"workline:ready": "2026-10-01T08:00:00Z"}
         comments:
           - "**The developer** waits on this issue.\n\n- **Why**: its Scope's `src/export/csv.go` overlaps #10's, taken.\n- **Next**: #10 merged or let go.\n\n<!-- workline:sticky=developer/claim -->"
-          - "**workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). Edited by the engine, not by hand.\n\n<!-- workline:line-record {\"v\":1,\"state\":\"ready\",\"body\":\"0e849e756578\",\"labeled\":\"2026-10-01T08:00:00Z\",\"hops\":1,\"ran\":\"2026-10-01T09:00:00Z\",\"labels\":\"-\",\"held\":[10]} -->\n<!-- workline:sticky=line/state -->"
+          - body: "**workline's line** last woke the product owner on this issue, in its state refine (1 state step so far). Edited by the engine, not by hand."
+            line-record: {state: ready, body: 0e849e756578, labeled: "2026-10-01T08:00:00Z", hops: 1, ran: "2026-10-01T09:00:00Z", labels: "-", held: [10]}
 run: {route: reconcile, ai: none}
 expect:
   agent-calls: 0

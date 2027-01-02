@@ -17,7 +17,8 @@ given:
         labeled: {"workline:developing": "2099-01-01T09:00:00Z"}
         body: "## Need\n\nI want to multiply.\n"
         comments:
-          - "**workline's line** last woke the developer on this issue, in its state ready (1 state step so far). Edited by the engine, not by hand.\n\n<!-- workline:line-record {\"state\":\"ready\",\"body\":\"8a828a06be19\",\"hops\":1,\"v\":1} -->\n<!-- workline:sticky=line/state -->"
+          - body: "**workline's line** last woke the developer on this issue, in its state ready (1 state step so far). Edited by the engine, not by hand."
+            line-record: {state: ready, body: 8a828a06be19, hops: 1}
           - "**The developer** takes this issue.\n\n<!-- workline:developer-act {\"act\":\"pick\",\"issue\":3,\"body\":\"8a828a06be19\"} -->\n<!-- workline:sticky=developer/claim -->"
 run: {route: reconcile, open-merge-request: true, ai: none, then: again}
 expect:

@@ -24,7 +24,7 @@ given:
         labels: ["workline:needs-tests"]
         labeled: {"workline:needs-tests": "2026-10-01T09:00:00Z"}
         comments:
-          - "<!-- workline:line-record {\"state\":\"tests\",\"body\":\"4ddd2750a5af\",\"hops\":0,\"waits\":\"ready\",\"v\":1,\"weigh\":{\"key\":\"wip:ready:2026-10-01T09:00:00Z\",\"asked\":\"2026-11-05T07:00:00Z\",\"errors\":{\"by\":{\"run\":1},\"first\":{\"run\":\"2026-11-05T07:00:00Z\"},\"last\":\"2026-11-05T07:00:00Z\",\"kind\":\"run\",\"said\":\"agent unavailable: the command failed\"}},\"labels\":\"-\"} -->\n<!-- workline:sticky=line/state -->"
+          - line-record: {state: tests, body: 4ddd2750a5af, hops: 0, waits: ready, weigh: {key: "wip:ready:2026-10-01T09:00:00Z", asked: "2026-11-05T07:00:00Z", errors: {by: {run: 1}, first: {run: "2026-11-05T07:00:00Z"}, last: "2026-11-05T07:00:00Z", kind: run, said: "agent unavailable: the command failed"}}, labels: "-"}
         body: "## Need\n\nI want to multiply.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n"
 run: {route: issue, target: {issue: 6}, open-merge-request: true, ai: "fake:weigh-wip-waits", input: {skip: "product-owner,developer"}}
 expect:

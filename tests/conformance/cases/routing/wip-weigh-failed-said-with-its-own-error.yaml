@@ -23,7 +23,7 @@ given:
         labels: ["workline:needs-tests"]
         labeled: {"workline:needs-tests": "2026-10-01T09:00:00Z"}
         body: "## Need\n\nI want to multiply.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n"
-        comments: ["<!-- workline:line-record {\"state\":\"tests\",\"body\":\"4ddd2750a5af\",\"hops\":1,\"errors\":{\"by\":{\"run\":1},\"first\":{\"run\":\"2026-11-05T07:00:00Z\"},\"last\":\"2026-11-05T07:00:00Z\",\"kind\":\"run\",\"said\":\"TESTER-ERROR-X\"},\"v\":1} -->\n<!-- workline:sticky=line/state -->"]
+        comments: [{line-record: {state: tests, body: 4ddd2750a5af, hops: 1, errors: {by: {run: 1}, first: {run: "2026-11-05T07:00:00Z"}, last: "2026-11-05T07:00:00Z", kind: run, said: TESTER-ERROR-X}}}]
 run: {route: issue, target: {issue: 6}, open-merge-request: true, ai: "cmd:cat > /dev/null; exit 3"}
 expect:
   agent-calls: 1

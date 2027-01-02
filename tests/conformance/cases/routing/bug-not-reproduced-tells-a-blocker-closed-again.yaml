@@ -23,7 +23,7 @@ given:
         body: "## Need\n\nI want add to keep the price.\n\nBlocked by #2.\n\n## Validation\n\n- **Adding zero:** Given the library, When I add 5 and 0, Then I get 5.\n"
         comments:
           - "**The tester** could not reproduce this bug.\n\n<!-- workline:sticky=tester/issue -->"
-          - "<!-- workline:line-record {\"state\":\"refine\",\"body\":\"0\",\"hops\":1,\"v\":1,\"closings\":{\"2\":\"2026-08-20T09:00:00Z\"},\"weigh\":{\"key\":\"repro:2026-10-01T09:00:00Z\",\"asked\":\"2026-10-02T09:00:00Z\",\"answer\":\"person\",\"why\":\"Only ann can say which locale she runs.\"}} -->\n<!-- workline:sticky=line/state -->"
+          - line-record: {state: refine, body: "0", hops: 1, closings: {"2": "2026-08-20T09:00:00Z"}, weigh: {key: "repro:2026-10-01T09:00:00Z", asked: "2026-10-02T09:00:00Z", answer: person, why: "Only ann can say which locale she runs."}}
 run: {route: reconcile, ai: "fake:blocked-three", then: again}
 expect:
   status: pass

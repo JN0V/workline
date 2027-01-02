@@ -19,27 +19,27 @@ given:
         title: "Multiply"
         labels: ["workline:ready"]
         body: "## Need\n\nI want to multiply.\n"
-        comments: ["<!-- workline:line-record {\"state\":\"ready\",\"body\":\"8a828a06be19\",\"hops\":2,\"errors\":{\"by\":{\"run\":1},\"first\":{\"run\":\"2026-11-05T07:00:00Z\"},\"last\":\"2026-11-05T07:00:00Z\",\"kind\":\"run\",\"said\":\"the agent's run failed\"},\"v\":1} -->\n<!-- workline:sticky=line/state -->"]
+        comments: [{line-record: {state: ready, body: 8a828a06be19, hops: 2, errors: {by: {run: 1}, first: {run: "2026-11-05T07:00:00Z"}, last: "2026-11-05T07:00:00Z", kind: run, said: "the agent's run failed"}}}]
       - id: 4
         title: "Multiply again"
         labels: ["workline:ready"]
         body: "## Need\n\nI want to multiply.\n"
-        comments: ["<!-- workline:line-record {\"state\":\"ready\",\"body\":\"8a828a06be19\",\"hops\":2,\"errors\":{\"by\":{\"build\":3},\"first\":{\"build\":\"2026-11-05T05:00:00Z\"},\"last\":\"2026-11-05T07:00:00Z\",\"kind\":\"build\",\"said\":\"its code does not build\"},\"v\":1} -->\n<!-- workline:sticky=line/state -->"]
+        comments: [{line-record: {state: ready, body: 8a828a06be19, hops: 2, errors: {by: {build: 3}, first: {build: "2026-11-05T05:00:00Z"}, last: "2026-11-05T07:00:00Z", kind: build, said: "its code does not build"}}}]
       - id: 5
         title: "Multiply once more"
         labels: ["workline:ready"]
         body: "## Need\n\nI want to multiply.\n"
-        comments: ["<!-- workline:line-record {\"state\":\"ready\",\"body\":\"8a828a06be19\",\"hops\":1,\"errors\":{\"by\":{\"run\":1},\"first\":{\"run\":\"2026-11-05T07:55:00Z\"},\"last\":\"2026-11-05T07:55:00Z\",\"kind\":\"run\",\"said\":\"the agent's run failed\"},\"v\":1} -->\n<!-- workline:sticky=line/state -->"]
+        comments: [{line-record: {state: ready, body: 8a828a06be19, hops: 1, errors: {by: {run: 1}, first: {run: "2026-11-05T07:55:00Z"}, last: "2026-11-05T07:55:00Z", kind: run, said: "the agent's run failed"}}}]
       - id: 6
         title: "Multiply at last"
         labels: ["workline:ready"]
         body: "## Need\n\nI want to multiply.\n"
-        comments: ["<!-- workline:line-record {\"state\":\"ready\",\"body\":\"8a828a06be19\",\"hops\":1,\"errors\":{\"by\":{\"run\":1},\"first\":{\"run\":\"2026-11-04T07:00:00Z\"},\"last\":\"2026-11-04T07:00:00Z\",\"kind\":\"run\",\"said\":\"the agent's run failed\"},\"v\":1} -->\n<!-- workline:sticky=line/state -->"]
+        comments: [{line-record: {state: ready, body: 8a828a06be19, hops: 1, errors: {by: {run: 1}, first: {run: "2026-11-04T07:00:00Z"}, last: "2026-11-04T07:00:00Z", kind: run, said: "the agent's run failed"}}}]
       - id: 7
         title: "Multiply, a new kind"
         labels: ["workline:ready"]
         body: "## Need\n\nI want to multiply.\n"
-        comments: ["<!-- workline:line-record {\"state\":\"ready\",\"body\":\"8a828a06be19\",\"hops\":1,\"errors\":{\"by\":{\"build\":2,\"run\":1},\"first\":{\"build\":\"2026-11-04T05:00:00Z\",\"run\":\"2026-11-05T07:00:00Z\"},\"last\":\"2026-11-05T07:00:00Z\",\"kind\":\"run\",\"said\":\"the agent's run failed\"},\"v\":1} -->\n<!-- workline:sticky=line/state -->"]
+        comments: [{line-record: {state: ready, body: 8a828a06be19, hops: 1, errors: {by: {build: 2, run: 1}, first: {build: "2026-11-04T05:00:00Z", run: "2026-11-05T07:00:00Z"}, last: "2026-11-05T07:00:00Z", kind: run, said: "the agent's run failed"}}}]
 run: {route: reconcile, open-merge-request: true, ai: none}
 expect:
   agent-calls: 0
