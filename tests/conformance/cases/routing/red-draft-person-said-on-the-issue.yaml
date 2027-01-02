@@ -21,7 +21,8 @@ given:
         labels: ["workline:developing"]
         body: "## Need\n\nI want to divide.\n"
         comments:
-          - "**workline's line** last woke the developer on this issue, in its state ready (1 state step so far). Edited by the engine, not by hand.\n\n<!-- workline:line-record {\"state\":\"ready\",\"body\":\"0d3401a95172\",\"hops\":1,\"v\":1} -->\n<!-- workline:sticky=line/state -->"
+          - body: "**workline's line** last woke the developer on this issue, in its state ready (1 state step so far). Edited by the engine, not by hand."
+            line-record: {state: ready, body: 0d3401a95172, hops: 1}
     merge-requests:
       - id: 5
         branch: workline/developer/4

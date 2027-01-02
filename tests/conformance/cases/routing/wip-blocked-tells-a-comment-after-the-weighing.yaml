@@ -23,7 +23,7 @@ given:
         labeled: {"workline:needs-tests": "2026-10-01T09:00:00Z"}
         body: "## Need\n\nI want to multiply.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n"
         comments:
-          - "<!-- workline:line-record {\"state\":\"refine\",\"body\":\"0\",\"hops\":1,\"v\":1,\"weigh\":{\"key\":\"wip:ready:2026-10-01T09:00:00Z\",\"asked\":\"2026-10-02T09:00:00Z\",\"answer\":\"person\",\"why\":\"Only ann can say whether this beats the release's issues.\"}} -->\n<!-- workline:sticky=line/state -->"
+          - line-record: {state: refine, body: "0", hops: 1, weigh: {key: "wip:ready:2026-10-01T09:00:00Z", asked: "2026-10-02T09:00:00Z", answer: person, why: "Only ann can say whether this beats the release's issues."}}
           - {body: "It is for the release.", author: ann, insider: true, created: "2026-10-03T09:00:00Z"}
 run: {route: issue, target: {issue: 3}, open-merge-request: true, ai: "fake:blocked-three", then: again}
 expect:

@@ -21,7 +21,8 @@ given:
         label-events: [{label: workline:accepted, added: true, author: dev, insider: true, created: "2026-11-08T18:00:00Z"}]
         comments:
           - "```yaml\nsources: [src/calc.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nsplit: [6, 7]\nlabel: workline:proposed\nproposed:\n  - act: close-completed\n    line: 'Close #4 as completed: its 2 parts are closed'\n    proposal: {do: close, issue: 4, reason: completed, quote: null, why: its 2 parts are closed, parent: true}\n    since: '2026-11-08'\n```\n\n<!-- workline:sticky=product-owner/state -->"
-          - "**workline's line** waits for a person on this issue.\n\n<!-- workline:line-record {\"state\":\"\",\"body\":\"7cbc981adecb\",\"hops\":0,\"v\":1,\"labels\":\"-\",\"parts\":\"6,7\"} -->\n<!-- workline:sticky=line/state -->"
+          - body: "**workline's line** waits for a person on this issue."
+            line-record: {state: "", body: 7cbc981adecb, hops: 0, labels: "-", parts: "6,7"}
       - {id: 6, title: "Count only frames saved", body: "Part of #4.", labels: [], parent: 4, closed: true, reason: completed, closed-by: [{kind: pull-request, ref: "#13", text: "fix: count frames saved"}]}
       - {id: 7, title: "Number restored frames", body: "Part of #4.", labels: [], parent: 4, closed: true, reason: completed, closed-by: [{kind: pull-request, ref: "#14", text: "fix: number restored frames"}]}
 run: {route: reconcile, open-merge-request: true, ai: "fake:blocked-three"}

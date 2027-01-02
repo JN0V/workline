@@ -24,7 +24,7 @@ given:
         labels: ["workline:needs-tests"]
         labeled: {"workline:needs-tests": "2026-10-01T09:00:00Z"}
         comments:
-          - "<!-- workline:line-record {\"state\":\"tests\",\"body\":\"4ddd2750a5af\",\"hops\":0,\"waits\":\"ready\",\"v\":1,\"weigh\":{\"key\":\"wip:ready:2026-10-01T09:00:00Z\",\"asked\":\"2026-11-05T07:00:00Z\",\"errors\":{\"by\":{\"answer\":1},\"first\":{\"answer\":\"2026-11-05T07:00:00Z\"},\"last\":\"2026-11-05T07:30:00Z\",\"kind\":\"answer\",\"said\":\"its answer was no YAML list\"}},\"labels\":\"-\"} -->\n<!-- workline:sticky=line/state -->"
+          - line-record: {state: tests, body: 4ddd2750a5af, hops: 0, waits: ready, weigh: {key: "wip:ready:2026-10-01T09:00:00Z", asked: "2026-11-05T07:00:00Z", errors: {by: {answer: 1}, first: {answer: "2026-11-05T07:00:00Z"}, last: "2026-11-05T07:30:00Z", kind: answer, said: "its answer was no YAML list"}}, labels: "-"}
         body: "## Need\n\nI want to multiply.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n"
 run: {route: issue, target: {issue: 6}, open-merge-request: true, ai: "cmd:cat > /dev/null; echo I weighed it and it can wait", then: again}
 expect:

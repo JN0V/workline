@@ -19,7 +19,7 @@ given:
         body: "## Need\n\nI want to multiply."
         comments:
           - {body: "Lists of prices, mostly.", author: ann, insider: true, created: "2026-10-30T09:00:00Z"}
-          - "<!-- workline:line-record {\"v\":1,\"state\":\"refine\",\"body\":\"0\",\"hops\":1,\"ran\":\"2026-11-05T07:00:00Z\",\"talk\":\"2bdff18aad30\"} -->\n<!-- workline:sticky=line/state -->"
+          - line-record: {state: refine, body: "0", hops: 1, ran: "2026-11-05T07:00:00Z", talk: 2bdff18aad30}
           - {body: "It is for the release.", author: ann, insider: true, created: "2026-11-05T07:40:00Z"}
 run: {route: reconcile, ai: "fake:blocked-three", then: again}
 expect:

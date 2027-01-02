@@ -23,7 +23,7 @@ given:
         draft: true
         labels: []
         comments:
-          - {body: "Please fix this before the merge: line 12 sends the reader to notes below.", author: lee, insider: true, writer: true, created: "2026-01-04T09:11:00Z"}
+          - {body: "Please fix this before the merge: line 12 sends the reader to notes below.", author: lee, insider: true, created: "2026-01-04T09:11:00Z"}
       - id: 11
         branch: workline/tester/issue-4
         base: main

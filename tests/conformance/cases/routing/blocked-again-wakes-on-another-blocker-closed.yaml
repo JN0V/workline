@@ -19,7 +19,8 @@ given:
         insider: true
         body: "## Need\n\nI want to multiply.\n\nBlocked by #2 and #4."
         comments:
-          - "**workline's line** blocks this issue.\n\n<!-- workline:line-record {\"v\":1,\"state\":\"blocked\",\"from\":\"refine\",\"body\":\"4f4741efb315\",\"hops\":1,\"reached\":\"refine\",\"since\":\"2026-10-28T08:00:00Z\",\"closings\":{\"2\":\"\"},\"revisited\":\"2026-11-05T07:00:00Z\",\"last-run\":{\"product-owner\":{\"state\":\"refine\",\"body\":\"4f4741efb315\",\"labels\":\"-\",\"given\":\"-\",\"idle\":true}}} -->\n<!-- workline:sticky=line/state -->"
+          - body: "**workline's line** blocks this issue."
+            line-record: {state: blocked, from: refine, body: 4f4741efb315, hops: 1, reached: refine, since: "2026-10-28T08:00:00Z", closings: {"2": ""}, revisited: "2026-11-05T07:00:00Z", last-run: {product-owner: {state: refine, body: 4f4741efb315, labels: "-", given: "-", idle: true}}}
 run:
   route: reconcile
   ai: "fake:blocked-three"

@@ -18,7 +18,8 @@ given:
         body: "## Need\n\nA user exporting rows loses the last one.\n\n## Validation\n\n- **Three rows:** Given three rows, When I export them, Then the file holds three.\n\n---\n\n## Verification\n\nA test exports three rows and counts them.\n\n## Scope\n\nsrc/export/csv.go"
         comments:
           - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nheard: 0\n```\n\n<!-- workline:sticky=product-owner/state -->"
-          - "**workline's line** last woke a role.\n\n<!-- workline:line-record {\"v\":1,\"state\":\"refine\",\"body\":\"0e849e756578\",\"labeled\":\"2026-09-29T08:00:00Z\",\"hops\":1,\"ran\":\"2026-09-29T09:00:00Z\",\"labels\":\"workline:accepted\",\"given\":\"src/export/csv.go\",\"heard\":0} -->\n<!-- workline:sticky=line/state -->"
+          - body: "**workline's line** last woke a role."
+            line-record: {state: refine, body: 0e849e756578, labeled: "2026-09-29T08:00:00Z", hops: 1, ran: "2026-09-29T09:00:00Z", labels: "workline:accepted", given: src/export/csv.go}
       - id: 12
         title: "Rows lost 12"
         author: "ann"
@@ -28,7 +29,8 @@ given:
         body: "## Need\n\nA user exporting rows loses the last one.\n\n## Validation\n\n- **Three rows:** Given three rows, When I export them, Then the file holds three.\n\n---\n\n## Verification\n\nA test exports three rows and counts them.\n\n## Scope\n\nsrc/export/csv.go"
         comments:
           - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nheard: 0\n```\n\n<!-- workline:sticky=product-owner/state -->"
-          - "**workline's line** last woke a role.\n\n<!-- workline:line-record {\"v\":1,\"state\":\"refine\",\"body\":\"0e849e756578\",\"labeled\":\"2026-09-26T08:00:00Z\",\"hops\":1,\"ran\":\"2026-09-26T09:00:00Z\",\"labels\":\"workline:accepted\",\"given\":\"src/export/csv.go\",\"heard\":0} -->\n<!-- workline:sticky=line/state -->"
+          - body: "**workline's line** last woke a role."
+            line-record: {state: refine, body: 0e849e756578, labeled: "2026-09-26T08:00:00Z", hops: 1, ran: "2026-09-26T09:00:00Z", labels: "workline:accepted", given: src/export/csv.go}
       - id: 13
         title: "Rows lost 13"
         author: "ann"
@@ -38,7 +40,8 @@ given:
         body: "## Need\n\nA user exporting rows loses the last one.\n\n## Validation\n\n- **Three rows:** Given three rows, When I export them, Then the file holds three.\n\n---\n\n## Verification\n\nA test exports three rows and counts them.\n\n## Scope\n\nsrc/export/csv.go"
         comments:
           - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nheard: 0\n```\n\n<!-- workline:sticky=product-owner/state -->"
-          - "**workline's line** last woke a role.\n\n<!-- workline:line-record {\"v\":1,\"state\":\"refine\",\"body\":\"0e849e756578\",\"labeled\":\"2026-09-25T08:00:00Z\",\"hops\":1,\"ran\":\"2026-09-25T09:00:00Z\",\"labels\":\"workline:accepted\",\"given\":\"src/export/csv.go\",\"heard\":0} -->\n<!-- workline:sticky=line/state -->"
+          - body: "**workline's line** last woke a role."
+            line-record: {state: refine, body: 0e849e756578, labeled: "2026-09-25T08:00:00Z", hops: 1, ran: "2026-09-25T09:00:00Z", labels: "workline:accepted", given: src/export/csv.go}
       - id: 14
         title: "Rows lost 14"
         author: "ann"
@@ -48,7 +51,8 @@ given:
         body: "## Need\n\nA user exporting rows loses the last one.\n\n## Validation\n\n- **Three rows:** Given three rows, When I export them, Then the file holds three.\n\n---\n\n## Verification\n\nA test exports three rows and counts them.\n\n## Scope\n\nsrc/export/csv.go"
         comments:
           - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nheard: 0\n```\n\n<!-- workline:sticky=product-owner/state -->"
-          - "**workline's line** last woke a role.\n\n<!-- workline:line-record {\"v\":1,\"state\":\"refine\",\"body\":\"0e849e756578\",\"labeled\":\"2026-09-27T08:00:00Z\",\"hops\":1,\"ran\":\"2026-09-27T09:00:00Z\",\"labels\":\"workline:accepted\",\"given\":\"src/export/csv.go\",\"heard\":0} -->\n<!-- workline:sticky=line/state -->"
+          - body: "**workline's line** last woke a role."
+            line-record: {state: refine, body: 0e849e756578, labeled: "2026-09-27T08:00:00Z", hops: 1, ran: "2026-09-27T09:00:00Z", labels: "workline:accepted", given: src/export/csv.go}
       - id: 15
         title: "Rows lost 15"
         author: "ann"
@@ -58,7 +62,8 @@ given:
         body: "## Need\n\nA user exporting rows loses the last one.\n\n## Validation\n\n- **Three rows:** Given three rows, When I export them, Then the file holds three.\n\n---\n\n## Verification\n\nA test exports three rows and counts them.\n\n## Scope\n\nsrc/export/csv.go"
         comments:
           - "```yaml\nsources: [src/export/csv.go]\nconfirmed: d8c4dff\njudged: d8c4dff\nheard: 0\n```\n\n<!-- workline:sticky=product-owner/state -->"
-          - "**workline's line** last woke a role.\n\n<!-- workline:line-record {\"v\":1,\"state\":\"refine\",\"body\":\"0e849e756578\",\"labeled\":\"2026-09-28T08:00:00Z\",\"hops\":1,\"ran\":\"2026-09-28T09:00:00Z\",\"labels\":\"workline:accepted\",\"given\":\"src/export/csv.go\",\"heard\":0} -->\n<!-- workline:sticky=line/state -->"
+          - body: "**workline's line** last woke a role."
+            line-record: {state: refine, body: 0e849e756578, labeled: "2026-09-28T08:00:00Z", hops: 1, ran: "2026-09-28T09:00:00Z", labels: "workline:accepted", given: src/export/csv.go}
 run: {route: reconcile, ai: none}
 expect:
   status: pass

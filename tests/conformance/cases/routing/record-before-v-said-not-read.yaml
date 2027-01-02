@@ -21,7 +21,7 @@ given:
         title: "Two buffers"
         labels: ["workline:blocked"]
         body: "## Need\n\nI want one buffer.\n"
-        comments: ["<!-- workline:line-record {\"state\":\"blocked\",\"body\":\"6aa3452ecb87\",\"hops\":1,\"from\":\"tests\",\"why\":\"the tester wrote no tests for it in its state tests: the test passes on the base\",\"since\":\"2026-11-05T07:00:00Z\",\"v\":1} -->\n<!-- workline:sticky=line/state -->"]
+        comments: [{line-record: {state: blocked, body: 6aa3452ecb87, hops: 1, from: tests, why: "the tester wrote no tests for it in its state tests: the test passes on the base", since: "2026-11-05T07:00:00Z"}}]
 run: {route: reconcile, ai: none}
 expect:
   agent-calls: 0

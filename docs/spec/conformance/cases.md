@@ -1,5 +1,5 @@
 ---
-sources: [tests/conformance/runner_test.go]
+sources: [tests/conformance/runner_test.go, tests/conformance/records_test.go]
 checked: 5604a9551
 verified: agent:claude-code
 judged-in-parts: 06fe2e1
@@ -63,6 +63,48 @@ again 10 ms after, not 2 s, so a case on a call that stalls lasts seconds
 [GitLab](../../gitlab/calls.md)).
 Such a case does not run on an engine `WORKLINE_ENGINE` names: it fails,
 saying so.
+
+## A record in a comment
+
+The line keeps its record of an issue in a comment. A case states the
+fields of it that matter to it, by the names the record has on a forge,
+and the engine's own writer writes the record:
+
+```yaml
+comments:
+  - line-record: {state: ready, body: 8a828a06be19, hops: 1}
+  - body: "**workline's line** blocks this issue."
+    line-record: {state: blocked, body: 8a828a06be19, hops: 9, why: "9 state steps"}
+```
+
+- **What is written**: the comment's `body`, when it has one, a blank
+  line, the record, then the line's marker. The record holds the fields
+  stated, its version, and what the engine writes in every record: a
+  field added to every record reaches every case with no edit.
+- **Read strictly**, by the engine's own type: a field it does not
+  have fails the case; so does `v`, the engine's to write, a zero or an
+  empty value the engine leaves out (`heard: 0`), which the record would
+  not hold, and a record with no field stated. A comment's other keys
+  are read strictly too: `line_record`, misspelt, fails the case.
+- **In** `given.forge` and in `between`, on an issue or a merge
+  request; with `author`, `bot` or `id`, the comment keeps them.
+
+A stated record follows the engine's writer: it cannot show how the
+engine reads a record it would not write today, nor one the form does
+not reach. Those stay raw, the comment's whole text or a file's, each
+for its own reason:
+
+| Case | Why its record is raw |
+|---|---|
+| `routing/record-on-a-forge-still-read` | it stands for the records already on forges: a version 1 record as the engine writes one there, which must stay read whatever the writer becomes |
+| `routing/record-before-v-said-not-read`, issue 37 | a record with no version, which the engine no longer reads: what the case is about |
+| `forge/local-claim-part-merged-weighed`, `routing/local-question-timeout-listed` | with `forge: local` the record is in a file of the repository, written by the case's `setup`, where the form does not reach |
+| `developer/round-hold-quotes-a-log-with-workline-marks`, `routing/scope-ask-with-a-quoted-log-wakes-the-product-owner` | a log quotes a record's text: not the line's record, and not to be read as one |
+
+An expectation (`comment-contains`) reads what the engine wrote: text,
+as before. A new raw record needs a reason of this kind.
+
+The tester's and the developer's records are still raw text.
 
 ## Run, instead of a role
 

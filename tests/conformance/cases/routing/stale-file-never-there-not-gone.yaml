@@ -35,7 +35,7 @@ given:
         body: "## Need\n\nI want to reuse the old helper.\n\n## Scope\n\n- `lib.sh`: `add()`, and `src/old.sh`.\n"
         comments:
           - "```yaml\nsources: [lib.sh]\nconfirmed: @confirmed@\n```\n\n<!-- workline:sticky=product-owner/state -->"
-          - "<!-- workline:line-record {\"state\":\"ready\",\"body\":\"0\",\"hops\":1,\"v\":1,\"weigh\":{\"key\":\"stale:ready:2026-09-01T09:00:00Z\",\"asked\":\"2026-10-02T09:00:00Z\",\"answer\":\"go\",\"why\":\"the old helper is gone; the need must be read again.\"}} -->\n<!-- workline:sticky=line/state -->"
+          - line-record: {state: ready, body: "0", hops: 1, weigh: {key: "stale:ready:2026-09-01T09:00:00Z", asked: "2026-10-02T09:00:00Z", answer: go, why: "the old helper is gone; the need must be read again."}}
       - id: 5
         title: "Reuse the later helper"
         labels: ["workline:ready"]
@@ -43,7 +43,7 @@ given:
         body: "## Need\n\nI want to reuse the later helper.\n\n## Scope\n\n- `lib.sh`: `add()`, and `src/later.sh`.\n"
         comments:
           - "```yaml\nsources: [lib.sh]\nconfirmed: @confirmed@\n```\n\n<!-- workline:sticky=product-owner/state -->"
-          - "<!-- workline:line-record {\"state\":\"ready\",\"body\":\"0\",\"hops\":1,\"v\":1,\"weigh\":{\"key\":\"stale:ready:2026-09-01T09:00:00Z\",\"asked\":\"2026-10-02T09:00:00Z\",\"answer\":\"go\",\"why\":\"the later helper is gone; the need must be read again.\"}} -->\n<!-- workline:sticky=line/state -->"
+          - line-record: {state: ready, body: "0", hops: 1, weigh: {key: "stale:ready:2026-09-01T09:00:00Z", asked: "2026-10-02T09:00:00Z", answer: go, why: "the later helper is gone; the need must be read again."}}
 run: {route: reconcile, open-merge-request: true, ai: "fake:weigh-stale-holds"}
 expect:
   status: pass

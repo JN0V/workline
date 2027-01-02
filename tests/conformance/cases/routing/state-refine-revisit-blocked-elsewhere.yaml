@@ -16,7 +16,8 @@ given:
         labels: [workline:to-refine]
         body: "## Need\n\nA user exporting rows loses the last one.\n\n## Validation\n\n- **Three rows:** Given three rows, When I export them, Then the file holds three.\n"
         comments:
-          - "**workline's line** blocks this issue.\n\n<!-- workline:line-record {\"state\":\"blocked\",\"from\":\"tests\",\"body\":\"8a05ec2b42f7\",\"hops\":1,\"since\":\"2026-10-28T08:00:00Z\",\"revisited\":\"2026-11-05T07:00:00Z\",\"v\":1,\"last-run\":{\"product-owner\":{\"state\":\"refine\",\"body\":\"8a05ec2b42f7\",\"labels\":\"-\",\"given\":\"-\"}}} -->\n<!-- workline:sticky=line/state -->"
+          - body: "**workline's line** blocks this issue."
+            line-record: {state: blocked, from: tests, body: 8a05ec2b42f7, hops: 1, since: "2026-10-28T08:00:00Z", revisited: "2026-11-05T07:00:00Z", last-run: {product-owner: {state: refine, body: 8a05ec2b42f7, labels: "-", given: "-"}}}
 run: {route: issue, target: {issue: 10}, ai: fake:ready-nine}
 expect:
   status: pass
