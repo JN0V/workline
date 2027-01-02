@@ -118,7 +118,7 @@ func decide(res *Result, f stepFacts) (*stateStep, *StateWrite, error) {
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "state-same-input", Level: "warn", Where: where, Message: why + ": moved to " + BlockedState})
 		}
 		if why != "" {
-			return nil, &StateWrite{Issue: is.ID, Record: blocking(now, s.Name, why, comments, f.at), Blocked: why}, nil
+			return nil, &StateWrite{Issue: is.ID, Record: blocking(now, s.Name, why, f.at), Blocked: why}, nil
 		}
 	}
 	retried := false
@@ -133,7 +133,7 @@ func decide(res *Result, f stepFacts) (*stateStep, *StateWrite, error) {
 		}
 		var block *StateWrite
 		var waits bool
-		if ok, now, inputs, block, waits = typedDue(res, again, s, is, rec, comments, f.at); block != nil || waits {
+		if ok, now, inputs, block, waits = typedDue(res, again, s, is, rec, f.at); block != nil || waits {
 			return nil, block, nil
 		}
 		retried = ok
@@ -297,7 +297,7 @@ func decide(res *Result, f stepFacts) (*stateStep, *StateWrite, error) {
 		// on the issue; a person moves it back.
 		why := refusedWhy + s.Name + ": " + refused
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "tests-refused", Level: "warn", Where: where, Message: why + ": moved to " + BlockedState})
-		return nil, &StateWrite{Issue: is.ID, Record: blocking(now, s.Name, why, comments, f.at), Blocked: why}, nil
+		return nil, &StateWrite{Issue: is.ID, Record: blocking(now, s.Name, why, f.at), Blocked: why}, nil
 	}
 	if !ok && had && s.Role == developerRole {
 		// Left free by the developer since it was woken: its claim let
@@ -320,7 +320,7 @@ func decide(res *Result, f stepFacts) (*stateStep, *StateWrite, error) {
 			why := unsettledWhy
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "no-test-unsettled", Level: "warn", Where: where,
 				Message: why + ": moved to " + BlockedState + "; the tester said: " + reason})
-			return nil, &StateWrite{Issue: is.ID, Record: blocking(rec, s.Name, why+"; the tester said: "+reason, comments, f.at), Blocked: why + "; the tester said: " + reason}, nil
+			return nil, &StateWrite{Issue: is.ID, Record: blocking(rec, s.Name, why+"; the tester said: "+reason, f.at), Blocked: why + "; the tester said: " + reason}, nil
 		}
 	}
 	if !ok && personWaits != "" {
@@ -397,7 +397,7 @@ func decide(res *Result, f stepFacts) (*stateStep, *StateWrite, error) {
 		if !slices.Contains(cfg.Events[IssueEvent], record.Keeper) {
 			why := judge + "; no role weighs it here, the project not routing the " + record.Keeper + " on " + IssueEvent
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "hops-capped", Level: "warn", Where: where, Message: why + ": moved to " + BlockedState})
-			return nil, &StateWrite{Issue: is.ID, Record: blocking(now, s.Name, why, comments, f.at), Blocked: why}, nil
+			return nil, &StateWrite{Issue: is.ID, Record: blocking(now, s.Name, why, f.at), Blocked: why}, nil
 		}
 	}
 	if w := splitAfterTests(res, cfg, s, is, now, comments, f.at); w != nil {
@@ -431,7 +431,7 @@ func decide(res *Result, f stepFacts) (*stateStep, *StateWrite, error) {
 		case w.Answer == WeighPerson:
 			why := personWhy(wf.crossed, w)
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "weighed-for-a-person", Level: "warn", Where: where, Message: why + ": moved to " + BlockedState})
-			return nil, &StateWrite{Issue: is.ID, Record: blocking(now, s.Name, why, comments, f.at), Blocked: why}, nil
+			return nil, &StateWrite{Issue: is.ID, Record: blocking(now, s.Name, why, f.at), Blocked: why}, nil
 		}
 		passed, judged = ": "+judgedWhy(holds, w), true
 	}

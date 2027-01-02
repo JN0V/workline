@@ -117,19 +117,20 @@ func TestRevisitCalls(t *testing.T) {
 }
 
 // TestRevisitFirstSeen: an issue a role blocked, the line's record from
-// the state before, is written once, its base, with no agent.
+// the state before, is written once, its base, with no agent: the
+// comments as the product owner last read them, one written since news.
 func TestRevisitFirstSeen(t *testing.T) {
 	days := 7
 	cfg := &routing.Config{Events: map[string][]string{IssueEvent: {"product-owner"}}, Revisit: &days}
 	is := forge.Issue{ID: 3, Body: "x", Labels: []string{"workline:blocked"}, BlockedBy: []int{}}
-	b := &counted{comments: []string{recordComment(t, Record{State: "tests", Body: "0", Hops: 2}), "A person's word."}, calls: map[string]int{}}
+	b := &counted{comments: []string{recordComment(t, Record{State: "tests", Body: "0", Hops: 2, Talk: "read"}), "A person's word."}, calls: map[string]int{}}
 	open := []forge.Issue{is}
 	step, write, err := revisit(&Result{}, cfg, b, is, &open)
 	if err != nil || step != nil || write == nil {
 		t.Fatalf("step %+v, write %+v, err %v", step, write, err)
 	}
 	r := write.Record
-	if r.State != BlockedState || r.From != "tests" || r.Hops != 2 || r.Since == "" || r.Talk == "" || r.Body != bodyHash("x") {
+	if r.State != BlockedState || r.From != "tests" || r.Hops != 2 || r.Since == "" || r.Talk != "read" || r.Body != bodyHash("x") {
 		t.Errorf("record = %+v", r)
 	}
 }

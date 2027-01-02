@@ -1,0 +1,35 @@
+case: routing/stale-blocked-tells-a-comment-after-the-weighing
+about: >
+  The product owner weighed #3, stale, and judged a person decides; ann
+  answers before the line's next run, which blocks #3 (#3266). The
+  record keeps the comments as the product owner last read them, so the
+  block takes none for read: the next run wakes the product owner on
+  ann's answer, once.
+given:
+  repo: tested
+  config:
+    routing: {events: {issue: [product-owner]}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply a list"
+        author: ann
+        insider: true
+        labels: ["workline:ready"]
+        labeled: {"workline:ready": "2026-09-01T09:00:00Z"}
+        body: "## Need\n\nI want to multiply a list.\n\n## Scope\n\n- `lib.sh`: `multiply_all()` beside `add()`.\n"
+        comments:
+          - {body: "Lists of prices, mostly.", author: ann, insider: true, created: "2026-08-30T09:00:00Z"}
+          - "<!-- workline:line-record {\"state\":\"ready\",\"body\":\"0\",\"hops\":1,\"v\":1,\"talk\":\"2bdff18aad30\",\"weigh\":{\"key\":\"stale:ready:2026-09-01T09:00:00Z\",\"asked\":\"2026-10-02T09:00:00Z\",\"answer\":\"person\",\"why\":\"Only ann can say whether lists are still wanted.\"}} -->\n<!-- workline:sticky=line/state -->"
+          - {body: "Yes, lists are still wanted: go on.", author: ann, insider: true, created: "2026-10-03T09:00:00Z"}
+run: {route: reconcile, ai: "fake:blocked-three", then: again}
+expect:
+  status: pass
+  agent-calls: 1
+  findings:
+    - {rule: weighed-for-a-person, level: warn, where: "#3", message: "moved to blocked"}
+  again-findings:
+    - {rule: state-revisit, level: info, where: "#3", message: "blocked, read again by the product-owner: a comment was written or edited on it"}
+  forge:
+    issues:
+      - {id: 3, labels: ["workline:blocked"]}

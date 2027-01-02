@@ -2,9 +2,9 @@ case: routing/stale-blocked-tells-no-comment-again
 about: >
   #3 waits in Ready past its age, its Scope naming a function no longer
   in the code; the product owner, asked, judged a person decides, so the
-  line blocks it. Ann's comment was there before the block (#3266). The
-  block's record holds it as read: the next run finds no news, calls no
-  agent, and the issue stays blocked.
+  line blocks it. Ann's comment was there when it weighed (#3266), its
+  record holding it as read. The block keeps it so: the next run finds
+  no news, calls no agent, and the issue stays blocked.
 given:
   repo: tested
   config:
@@ -20,7 +20,7 @@ given:
         body: "## Need\n\nI want to multiply a list.\n\n## Scope\n\n- `lib.sh`: `multiply_all()` beside `add()`.\n"
         comments:
           - {body: "Lists of prices, mostly.", author: ann, insider: true, created: "2026-08-30T09:00:00Z"}
-          - "<!-- workline:line-record {\"state\":\"ready\",\"body\":\"0\",\"hops\":1,\"v\":1,\"weigh\":{\"key\":\"stale:ready:2026-09-01T09:00:00Z\",\"asked\":\"2026-10-02T09:00:00Z\",\"answer\":\"person\",\"why\":\"Only ann can say whether lists are still wanted.\"}} -->\n<!-- workline:sticky=line/state -->"
+          - "<!-- workline:line-record {\"state\":\"ready\",\"body\":\"0\",\"hops\":1,\"v\":1,\"talk\":\"2bdff18aad30\",\"weigh\":{\"key\":\"stale:ready:2026-09-01T09:00:00Z\",\"asked\":\"2026-10-02T09:00:00Z\",\"answer\":\"person\",\"why\":\"Only ann can say whether lists are still wanted.\"}} -->\n<!-- workline:sticky=line/state -->"
 run: {route: reconcile, ai: "fake:blocked-three", then: again}
 expect:
   status: pass

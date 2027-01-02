@@ -45,7 +45,7 @@ var moves = map[string][moveCount]answer{
 	"From":        {drop, drop, drop, drop, keep},
 	"Why":         {drop, drop, drop, drop, keep},
 	"Since":       {drop, drop, drop, drop, set},
-	"Talk":        {drop, drop, drop, drop, set},
+	"Talk":        {keep, keep, keep, keep, keep},
 	"Closed":      {keep, keep, keep, keep, set},
 	"Revisited":   {drop, drop, drop, drop, drop},
 	"Retest":      {keep, drop, drop, set, drop}, // a move to its tests stays known through the states after

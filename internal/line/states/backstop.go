@@ -216,16 +216,12 @@ func backstopped(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Iss
 		rec.SizeOf, rec.Backstop, rec.Why = "", bs.Tokens, why
 		return nil, &StateWrite{Issue: is.ID, Record: rec, Seen: said}, nil
 	}
-	comments, err := b.Comments(forge.Target{Kind: "issue", ID: is.ID})
-	if err != nil {
-		return nil, nil, err
-	}
 	ask := keeperFirst(cfg, is, st.write.Record.Sized)
 	if ask {
 		said = bs.asked(spent)
 	}
 	res.Findings = append(res.Findings, verdict.Finding{Rule: "backstop-crossed", Level: "warn", Where: where, Message: said + ": moved to " + BlockedState})
-	rec := blocking(st.write.Record, st.from.Name, why, comments, clock())
+	rec := blocking(st.write.Record, st.from.Name, why, clock())
 	rec.Backstop = bs.Tokens
 	if ask {
 		rec = sizeAt(rec, st.from.Name, st.role)
@@ -274,10 +270,6 @@ func passed(res *Result, f forge.Forge, cfg *routing.Config, st *stateStep) {
 	if _, ok := cfg.StateOf(is.Labels); !ok || is.Closed {
 		return // closed, or taken off the line: no step runs on it
 	}
-	var comments []string
-	if b, ok := f.(forge.Backlog); ok {
-		comments, _ = b.Comments(forge.Target{Kind: "issue", ID: st.write.Issue})
-	}
 	from := cmp.Or(st.from.Name, st.write.Record.From)
 	sized := st.write.Record.Sized
 	if n := len(sized); st.write.Record.SizeOf != "" && n > 0 && sized[n-1] == from && !slices.Contains(st.rec.Sized, from) {
@@ -289,7 +281,7 @@ func passed(res *Result, f forge.Forge, cfg *routing.Config, st *stateStep) {
 	}
 	res.Findings = append(res.Findings, verdict.Finding{Rule: "backstop-crossed", Level: "warn", Where: fmt.Sprintf("#%d", st.write.Issue),
 		Message: said + ": moved to " + BlockedState})
-	st.write.Record = blocking(st.write.Record, from, bs.reason(spent), comments, clock())
+	st.write.Record = blocking(st.write.Record, from, bs.reason(spent), clock())
 	st.write.Record.SizeOf, st.write.Record.Backstop = "", bs.Tokens
 	if ask {
 		st.write.Record = sizeAt(st.write.Record, from, st.role)
@@ -297,26 +289,27 @@ func passed(res *Result, f forge.Forge, cfg *routing.Config, st *stateStep) {
 	st.write.Blocked, st.write.Failed = said, false
 }
 
-// issueBackstop reads issue id's record, its comments and its backstop,
-// as a step reads them, for a run outside the line's steps: a review
+// issueBackstop reads issue id's record and its backstop, as a step
+// reads them, for a run outside the line's steps: a review
 // round on its pull request. spent: its runs' fresh tokens so far.
-func issueBackstop(f forge.Forge, b forge.Backlog, repo string, id int) (is *forge.Issue, rec Record, comments []string, bs backstop, spent int, err error) {
+func issueBackstop(f forge.Forge, b forge.Backlog, repo string, id int) (is *forge.Issue, rec Record, bs backstop, spent int, err error) {
 	if is, err = f.Issue(id); err != nil {
-		return nil, Record{}, nil, backstop{}, 0, err
+		return nil, Record{}, backstop{}, 0, err
 	}
-	if comments, err = b.Comments(forge.Target{Kind: "issue", ID: id}); err != nil {
-		return nil, Record{}, nil, backstop{}, 0, err
+	comments, err := b.Comments(forge.Target{Kind: "issue", ID: id})
+	if err != nil {
+		return nil, Record{}, backstop{}, 0, err
 	}
 	rec, _ = recordIn(comments)
 	if spent = rec.Fresh(); spent == 0 {
-		return is, rec, comments, backstop{}, 0, nil
+		return is, rec, backstop{}, 0, nil
 	}
 	open, err := b.Issues()
 	if err != nil {
-		return nil, Record{}, nil, backstop{}, 0, err
+		return nil, Record{}, backstop{}, 0, err
 	}
 	effortScheme(repo, b, open) // a scheme not read leaves the seed undoubled, said by the line's own steps
-	return is, rec, comments, backstopOf(b, open, *is), spent, nil
+	return is, rec, backstopOf(b, open, *is), spent, nil
 }
 
 // BackstopSaid says why issue id's runs reached its backstop, and what
@@ -328,7 +321,7 @@ func BackstopSaid(f forge.Forge, repo string, id int) (string, error) {
 	if !ok {
 		return "", nil
 	}
-	_, _, _, bs, spent, err := issueBackstop(f, b, repo, id)
+	_, _, bs, spent, err := issueBackstop(f, b, repo, id)
 	if err != nil || bs.Tokens == 0 || spent < bs.Tokens {
 		return "", err
 	}
@@ -378,7 +371,7 @@ func roundStopped(res *Result, f forge.Forge, cfg *routing.Config, repo string, 
 		return false, nil
 	}
 	where := fmt.Sprintf("merge request %d", mr.ID)
-	is, rec, comments, bs, spent, err := issueBackstop(f, b, repo, id)
+	is, rec, bs, spent, err := issueBackstop(f, b, repo, id)
 	if err != nil {
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "backstop-unread", Level: "warn", Where: where,
 			Message: fmt.Sprintf("#%d's backstop was not read: its round's own check reads it again, %s", id, forge.Said(err))})
@@ -402,7 +395,7 @@ func roundStopped(res *Result, f forge.Forge, cfg *routing.Config, repo string, 
 	}
 	res.Findings = append(res.Findings, verdict.Finding{Rule: "backstop-crossed", Level: "warn", Where: where,
 		Message: fmt.Sprintf("%s: no review round runs; #%d moved to %s, this pull request kept open", said, id, BlockedState)})
-	r := blocking(rec, from, bs.reason(spent), comments, clock())
+	r := blocking(rec, from, bs.reason(spent), clock())
 	r.Backstop = bs.Tokens
 	if ask {
 		r = sizeAt(r, from, developerRole)

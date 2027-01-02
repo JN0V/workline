@@ -71,7 +71,7 @@ func repro(res *Result, cfg *routing.Config, b forge.Backlog, t *tally, s routin
 		case judged.Answer == WeighPerson:
 			why := record.NotReproduced + ": " + personWhy(crossed, judged)
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "not-reproduced", Level: "warn", Where: where, Message: why + ": moved to " + BlockedState})
-			return nil, &StateWrite{Issue: is.ID, Record: blocking(now, s.Name, why, forge.Bodies(notes), clock()), Blocked: why, Off: []string{record.LabelNeedsRepro}}, true, nil
+			return nil, &StateWrite{Issue: is.ID, Record: blocking(now, s.Name, why, clock()), Blocked: why, Off: []string{record.LabelNeedsRepro}}, true, nil
 		}
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "repro-waits", Level: "info", Where: where,
 			Message: judgedWhy(crossed, judged) + ": it waits for its reporter"})

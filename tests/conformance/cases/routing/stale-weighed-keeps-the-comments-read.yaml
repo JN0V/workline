@@ -1,0 +1,37 @@
+case: routing/stale-weighed-keeps-the-comments-read
+about: >
+  The product owner, asked whether #3 is stale, reads its comments and
+  judges a person decides. A comment is written then, and the next run
+  blocks #3 (#3266). The block's record still holds the comments as the
+  product owner read them, not as they are at the block: the one written
+  since is news.
+given:
+  repo: tested
+  config:
+    routing: {events: {issue: [product-owner]}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply a list"
+        labels: ["workline:ready"]
+        labeled: {"workline:ready": "2026-09-01T09:00:00Z"}
+        body: "## Need\n\nI want to multiply a list.\n\n## Scope\n\n- `lib.sh`: `multiply_all()` beside `add()`.\n"
+        comments: ["Lists of prices, mostly."]
+run:
+  route: reconcile
+  ai: "fake:weigh-stale-a-person"
+  then: again
+  again-after:
+    - "sed -i -E 's/^( *)\"comments\": \\[$/&\\n\\1  \"Yes, lists are still wanted.\",/' ../forge.json"
+expect:
+  status: pass
+  agent-calls: 1
+  findings:
+    - {rule: state-weighed, level: info, where: "#3", message: "a person decides"}
+  again-findings:
+    - {rule: weighed-for-a-person, level: warn, where: "#3", message: "moved to blocked"}
+  forge:
+    issues:
+      - id: 3
+        labels: ["workline:blocked"]
+        comment-contains: ["Yes, lists are still wanted.", "\"talk\":\"2bdff18aad30\""]

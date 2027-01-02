@@ -69,7 +69,9 @@ type Record struct {
 	// Blocked, read again (ADR-0059, amended; revisit.go): From, the
 	// state it was blocked from, when known; Why, the line's reason for a
 	// block it made; Since, when the line first saw it blocked; Talk, the
-	// hash of the comments the engine did not write, as last read; Closed,
+	// hash of the comments the engine did not write, as the product owner
+	// last read them (runStateStep, revisit), kept through every state so a
+	// block takes none for read; Closed,
 	// the issues it waits on seen closed, kept through every state so a
 	// block made later tells none of them again (#2606); Revisited, when
 	// the product owner last read it again.

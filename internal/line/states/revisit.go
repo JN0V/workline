@@ -133,9 +133,12 @@ func revisit(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, 
 	days := cfg.RevisitDays()
 	if !had || rec.State != BlockedState || rec.Since == "" {
 		// First seen blocked: what it is now is the base news is told
-		// against, written once, no agent.
-		seen := carry(rec, onSeen, Record{State: BlockedState, Body: bodyHash(is.Body),
-			Since: now.Format(time.RFC3339), Talk: talkHash(comments), Closed: closed})
+		// against, written once, no agent; a comment the product owner has
+		// not read stays news, unless the line has no record of the issue.
+		seen := carry(rec, onSeen, Record{State: BlockedState, Body: bodyHash(is.Body), Since: now.Format(time.RFC3339), Closed: closed})
+		if !had {
+			seen.Talk = talkHash(comments)
+		}
 		if had && rec.State != BlockedState {
 			seen.From = rec.State // a role blocked it: the line last acted on it there
 		}

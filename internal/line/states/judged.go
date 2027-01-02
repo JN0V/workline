@@ -54,12 +54,12 @@ func unjudged(res *Result, f forge.Forge, o runner.Options, st *stateStep) bool 
 // come, for a person: why said.
 func blockAtGuard(res *Result, f forge.Forge, st *stateStep, why string) {
 	res.Findings = append(res.Findings, verdict.Finding{Rule: "hops-blocked", Level: "warn", Where: fmt.Sprintf("#%d", st.write.Issue), Message: why + ": moved to " + BlockedState})
-	st.write.Record = blocking(st.write.Record, st.from.Name, why, commentsOf(f, st.write.Issue), clock())
+	st.write.Record = blocking(st.write.Record, st.from.Name, why, clock())
 	st.write.Blocked = why
 }
 
 // commentsOf are issue id's comments on f, none when they do not read:
-// the next comment is news.
+// each is news then, told once more rather than never.
 func commentsOf(f forge.Forge, id int) []string {
 	b, ok := f.(forge.Backlog)
 	if !ok {
@@ -140,7 +140,7 @@ func guardOf(findings []verdict.Finding, id int) (to string, said bool) {
 func judgedBlocked(res *Result, f forge.Forge, st *stateStep, said string) {
 	why := fmt.Sprintf("%s; the %s weighed it: a person settles it, its comment says why", st.judge, roleSaid(record.Keeper))
 	res.Findings = append(res.Findings, verdict.Finding{Rule: "hops-judged", Level: "info", Where: fmt.Sprintf("#%d", st.write.Issue), Message: said})
-	st.write.Record = blocking(st.write.Record, st.from.Name, why, commentsOf(f, st.write.Issue), clock())
+	st.write.Record = blocking(st.write.Record, st.from.Name, why, clock())
 	st.write.Blocked = why
 }
 

@@ -319,7 +319,7 @@ func claimStep(res *Result, cfg *routing.Config, b forge.Backlog, t *tally, s ro
 		case w.Answer == WeighPerson:
 			why := personWhy(crossed, w)
 			res.Findings = append(res.Findings, verdict.Finding{Rule: "no-code-spent", Level: "warn", Where: where, Message: why + ": moved to " + BlockedState})
-			return nil, &StateWrite{Issue: is.ID, Record: blocking(now, s.Name, why, forge.Bodies(notes), clock()), Blocked: why}, true, nil
+			return nil, &StateWrite{Issue: is.ID, Record: blocking(now, s.Name, why, clock()), Blocked: why}, true, nil
 		}
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "state-waits", Level: "info", Where: where, Message: judgedWhy(crossed, w) + ": its claim kept"})
 		return nil, nil, true, nil
