@@ -27,13 +27,17 @@ const NotPlanned = -1
 
 // Issue is what the line reads from a work item.
 type Issue struct {
-	ID        int      `json:"id"`
-	Title     string   `json:"title"`
-	Body      string   `json:"body"`
-	Labels    []string `json:"labels"`
-	Closed    bool     `json:"closed,omitempty"`
-	Reason    string   `json:"reason,omitempty"`    // why it was closed, when the forge says: completed, not_planned, duplicate
-	Milestone string   `json:"milestone,omitempty"` // the title of the milestone it is in, if any
+	ID     int      `json:"id"`
+	Title  string   `json:"title"`
+	Body   string   `json:"body"`
+	Labels []string `json:"labels"`
+	Closed bool     `json:"closed,omitempty"`
+	Reason string   `json:"reason,omitempty"` // why it was closed, when the forge says: completed, not_planned, duplicate
+	// ClosedAt is when it was last closed, RFC 3339, as Issue gives it on
+	// GitHub and GitLab: one reopened and closed again has another; "" on
+	// an open one, and on the local forge, which reopens none.
+	ClosedAt  string `json:"closed-at,omitempty"`
+	Milestone string `json:"milestone,omitempty"` // the title of the milestone it is in, if any
 	// MilestoneDue is its milestone's due date, YYYY-MM-DD, when it has
 	// one: the backlog's order ranks milestones by it (Milestone).
 	MilestoneDue string `json:"milestone-due,omitempty"`

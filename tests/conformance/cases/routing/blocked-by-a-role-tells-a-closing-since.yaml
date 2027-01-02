@@ -1,0 +1,33 @@
+case: routing/blocked-by-a-role-tells-a-closing-since
+about: >
+  A role blocked #3, which waits on #2 and #4. #2 was closed before the
+  line last ran a step on #3; #4 closes after it, before the line first
+  sees #3 blocked (#3266). The run that sees the block calls no agent
+  and does not take #4 for told: the next one wakes the product owner on
+  #4 alone, #2 being the base.
+given:
+  repo: tested
+  env: {WORKLINE_CLOCK: "2026-11-05T08:00:00Z"}
+  config:
+    routing: {events: {issue: [product-owner]}}
+  forge:
+    issues:
+      - {id: 2, title: "Divide", labels: [], body: "## Need\n\nI want to divide.\n", closed: true, closed-at: "2026-10-01T09:00:00Z"}
+      - {id: 4, title: "Subtract", labels: [], body: "## Need\n\nI want to subtract.\n", closed: true, closed-at: "2026-11-05T07:30:00Z"}
+      - id: 3
+        title: "Multiply"
+        labels: ["workline:blocked"]
+        body: "## Need\n\nI want to multiply.\n\nBlocked by #2 and #4."
+        comments:
+          - "<!-- workline:line-record {\"v\":1,\"state\":\"refine\",\"body\":\"0\",\"hops\":1,\"ran\":\"2026-11-05T07:00:00Z\"} -->\n<!-- workline:sticky=line/state -->"
+run: {route: reconcile, ai: "fake:blocked-three", then: again}
+expect:
+  status: pass
+  agent-calls: 1
+  findings:
+    - {rule: state-blocked-seen, level: info, where: "#3"}
+  again-findings:
+    - {rule: state-revisit, level: info, where: "#3", message: "blocked, read again by the product-owner: #4, which it waits on, is closed"}
+  forge:
+    issues:
+      - {id: 3, labels: ["workline:blocked"]}

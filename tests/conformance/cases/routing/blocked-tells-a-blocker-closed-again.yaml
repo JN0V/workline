@@ -1,0 +1,37 @@
+case: routing/blocked-tells-a-blocker-closed-again
+about: >
+  #3 is blocked and waits on #2, whose closing was told. #2 is reopened
+  while #3 stays blocked: a run finds nothing new, no agent. Then #2
+  closes again (#3266): the next run wakes the product owner on it, the
+  closing told being another, of another date.
+given:
+  repo: tested
+  config:
+    routing: {events: {issue: [product-owner]}, revisit: 3650}
+  forge:
+    issues:
+      - {id: 2, title: "Divide", labels: [], body: "## Need\n\nI want to divide.\n"}
+      - id: 3
+        title: "Multiply"
+        labels: ["workline:blocked"]
+        body: "## Need\n\nI want to multiply.\n\nBlocked by #2."
+        comments: ["<!-- workline:line-record {\"v\":1,\"state\":\"blocked\",\"from\":\"ready\",\"body\":\"a140b9ff0209\",\"hops\":1,\"since\":\"2026-10-30T09:00:00Z\",\"closings\":{\"2\":\"2026-10-31T09:00:00Z\"}} -->\n<!-- workline:sticky=line/state -->"]
+run:
+  route: reconcile
+  ai: "fake:blocked-three"
+  then: again
+  between:
+    issues:
+      - {id: 2, closed: true, closed-at: "2026-11-04T09:00:00Z"}
+expect:
+  status: pass
+  agent-calls: 1
+  findings:
+    - {rule: state-blocked-quiet, level: info, where: "#3"}
+  again-findings:
+    - {rule: state-revisit, level: info, where: "#3", message: "blocked, read again by the product-owner: #2, which it waits on, is closed"}
+  forge:
+    issues:
+      - id: 3
+        labels: ["workline:blocked"]
+        comment-contains: ["\"closings\":{\"2\":\"2026-11-04T09:00:00Z\"}"]

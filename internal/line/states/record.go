@@ -69,16 +69,19 @@ type Record struct {
 	// Blocked, read again (ADR-0059, amended; revisit.go): From, the
 	// state it was blocked from, when known; Why, the line's reason for a
 	// block it made; Since, when the line first saw it blocked; Talk, the
-	// hash of the comments the engine did not write, as last read; Closed,
-	// the issues it waits on seen closed, kept through every state so a
-	// block made later tells none of them again (#2606); Revisited, when
-	// the product owner last read it again.
-	From      string `json:"from,omitempty"`
-	Why       string `json:"why,omitempty"`
-	Since     string `json:"since,omitempty"`
-	Talk      string `json:"talk,omitempty"`
-	Closed    []int  `json:"closed,omitempty"`
-	Revisited string `json:"revisited,omitempty"`
+	// hash of the comments the engine did not write, as the product owner
+	// last read them (runStateStep, revisit), kept through every state so a
+	// block takes none for read; Closings, the closings of the issues it
+	// waits on already told, each issue's with its date, kept through every
+	// state so a block made later tells none of them again (#2606), and one
+	// reopened and closed again is another (#3266); Revisited, when the
+	// product owner last read it again.
+	From      string         `json:"from,omitempty"`
+	Why       string         `json:"why,omitempty"`
+	Since     string         `json:"since,omitempty"`
+	Talk      string         `json:"talk,omitempty"`
+	Closings  map[int]string `json:"closings,omitempty"`
+	Revisited string         `json:"revisited,omitempty"`
 	// Retest: the state the line moved the issue out of to its tests,
 	// lacking them (wip.go); kept through the states after, so a person
 	// putting it back is known. RetestKept: the labelling, as the forge

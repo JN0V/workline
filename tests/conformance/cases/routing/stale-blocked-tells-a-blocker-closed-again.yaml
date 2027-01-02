@@ -1,0 +1,38 @@
+case: routing/stale-blocked-tells-a-blocker-closed-again
+about: >
+  #3 waits on #2, whose closing was told. #2 is reopened while #3 is in
+  Ready, past its age; the line blocks #3; then #2 closes again (#3266).
+  The record keeps each closing told with its date, so this one is
+  another: the next run wakes the product owner on it.
+given:
+  repo: tested
+  config:
+    routing: {events: {issue: [product-owner]}}
+  forge:
+    issues:
+      - {id: 2, title: "Divide", labels: [], body: "## Need\n\nI want to divide.\n"}
+      - id: 3
+        title: "Multiply a list"
+        labels: ["workline:ready"]
+        labeled: {"workline:ready": "2026-09-01T09:00:00Z"}
+        body: "## Need\n\nI want to multiply a list.\n\nBlocked by #2.\n\n## Scope\n\n- `lib.sh`: `multiply_all()` beside `add()`.\n"
+        comments: ["<!-- workline:line-record {\"state\":\"ready\",\"body\":\"0\",\"hops\":1,\"v\":1,\"closings\":{\"2\":\"2026-08-20T09:00:00Z\"},\"weigh\":{\"key\":\"stale:ready:2026-09-01T09:00:00Z\",\"asked\":\"2026-10-02T09:00:00Z\",\"answer\":\"person\",\"why\":\"Only ann can say whether lists are still wanted.\"}} -->\n<!-- workline:sticky=line/state -->"]
+run:
+  route: reconcile
+  ai: "fake:blocked-three"
+  then: again
+  between:
+    issues:
+      - {id: 2, closed: true, closed-at: "2026-11-04T09:00:00Z"}
+expect:
+  status: pass
+  agent-calls: 1
+  findings:
+    - {rule: weighed-for-a-person, level: warn, where: "#3", message: "moved to blocked"}
+  again-findings:
+    - {rule: state-revisit, level: info, where: "#3", message: "blocked, read again by the product-owner: #2, which it waits on, is closed"}
+  forge:
+    issues:
+      - id: 3
+        labels: ["workline:blocked"]
+        comment-contains: ["\"closings\":{\"2\":\"2026-11-04T09:00:00Z\"}"]

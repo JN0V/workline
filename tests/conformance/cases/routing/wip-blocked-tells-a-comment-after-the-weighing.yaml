@@ -1,0 +1,38 @@
+case: routing/wip-blocked-tells-a-comment-after-the-weighing
+about: >
+  Ready at its WIP number of 5, the product owner weighed #3 and judged
+  a person decides; ann answers before the line's next run, which blocks
+  #3 (#3266). As after any weighing, the block takes no comment for
+  read: the next run wakes the product owner on ann's answer.
+given:
+  repo: tested
+  config:
+    routing: {events: {issue: [product-owner, tester, developer]}}
+  forge:
+    issues:
+      - {id: 1, title: "Add", labels: ["workline:ready"], body: "## Need\n\nI want to add.\n"}
+      - {id: 2, title: "Subtract", labels: ["workline:ready"], body: "## Need\n\nI want to subtract.\n"}
+      - {id: 4, title: "Round", labels: ["workline:ready"], body: "## Need\n\nI want to round.\n"}
+      - {id: 5, title: "Negate", labels: ["workline:ready"], body: "## Need\n\nI want to negate.\n"}
+      - {id: 6, title: "Divide", labels: ["workline:ready"], body: "## Need\n\nI want to divide.\n"}
+      - id: 3
+        title: "Multiply"
+        author: ann
+        insider: true
+        labels: ["workline:needs-tests"]
+        labeled: {"workline:needs-tests": "2026-10-01T09:00:00Z"}
+        body: "## Need\n\nI want to multiply.\n\n## Validation\n\n- **Two by three:** Given the library, When I multiply 2 by 3, Then I get 6.\n"
+        comments:
+          - "<!-- workline:line-record {\"state\":\"refine\",\"body\":\"0\",\"hops\":1,\"v\":1,\"weigh\":{\"key\":\"wip:ready:2026-10-01T09:00:00Z\",\"asked\":\"2026-10-02T09:00:00Z\",\"answer\":\"person\",\"why\":\"Only ann can say whether this beats the release's issues.\"}} -->\n<!-- workline:sticky=line/state -->"
+          - {body: "It is for the release.", author: ann, insider: true, created: "2026-10-03T09:00:00Z"}
+run: {route: issue, target: {issue: 3}, open-merge-request: true, ai: "fake:blocked-three", then: again}
+expect:
+  status: pass
+  agent-calls: 1
+  findings:
+    - {rule: weighed-for-a-person, level: warn, where: "#3", message: "moved to blocked"}
+  again-findings:
+    - {rule: state-revisit, level: info, where: "#3", message: "blocked, read again by the product-owner: a comment was written or edited on it"}
+  forge:
+    issues:
+      - {id: 3, labels: ["workline:blocked"]}

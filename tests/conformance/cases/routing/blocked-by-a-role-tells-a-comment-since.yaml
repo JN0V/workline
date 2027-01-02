@@ -1,0 +1,34 @@
+case: routing/blocked-by-a-role-tells-a-comment-since
+about: >
+  A role blocked #3; ann answers before the line first sees it blocked
+  (#3266). The run that sees the block calls no agent and does not take
+  her answer for read, the product owner's last read of the comments
+  being in the record: the next run wakes it on that answer.
+given:
+  repo: tested
+  env: {WORKLINE_CLOCK: "2026-11-05T08:00:00Z"}
+  config:
+    routing: {events: {issue: [product-owner]}}
+  forge:
+    issues:
+      - id: 3
+        title: "Multiply"
+        author: ann
+        insider: true
+        labels: ["workline:blocked"]
+        body: "## Need\n\nI want to multiply."
+        comments:
+          - {body: "Lists of prices, mostly.", author: ann, insider: true, created: "2026-10-30T09:00:00Z"}
+          - "<!-- workline:line-record {\"v\":1,\"state\":\"refine\",\"body\":\"0\",\"hops\":1,\"ran\":\"2026-11-05T07:00:00Z\",\"talk\":\"2bdff18aad30\"} -->\n<!-- workline:sticky=line/state -->"
+          - {body: "It is for the release.", author: ann, insider: true, created: "2026-11-05T07:40:00Z"}
+run: {route: reconcile, ai: "fake:blocked-three", then: again}
+expect:
+  status: pass
+  agent-calls: 1
+  findings:
+    - {rule: state-blocked-seen, level: info, where: "#3"}
+  again-findings:
+    - {rule: state-revisit, level: info, where: "#3", message: "blocked, read again by the product-owner: a comment was written or edited on it"}
+  forge:
+    issues:
+      - {id: 3, labels: ["workline:blocked"]}

@@ -1,0 +1,40 @@
+case: routing/bug-not-reproduced-tells-no-closed-blocker-again
+about: >
+  #3 is a bug whose tests passed on main, its reporter silent past the
+  delay; the product owner, asked, judged a person decides, so the line
+  blocks it. Its record already held #2, which it waits on, as seen
+  closed (#3266). The block keeps it: the next run finds no news, calls
+  no agent, and the issue stays blocked.
+given:
+  repo: tested
+  config:
+    roles:
+      product-owner:
+        settings: {autonomy: normal}
+    routing: {events: {issue: [product-owner, tester]}}
+  forge:
+    issues:
+      - {id: 2, title: "Divide", labels: [], body: "## Need\n\nI want to divide.\n", closed: true}
+      - id: 3
+        title: "add 5 0 gives 4"
+        author: ann
+        insider: true
+        labels: ["bug", "workline:needs-tests", "workline:needs-repro"]
+        labeled: {"workline:needs-repro": "2026-10-01T09:00:00Z"}
+        body: "## Need\n\nI want add to keep the price.\n\nBlocked by #2.\n\n## Validation\n\n- **Adding zero:** Given the library, When I add 5 and 0, Then I get 5.\n"
+        comments:
+          - "**The tester** could not reproduce this bug.\n\n<!-- workline:sticky=tester/issue -->"
+          - "<!-- workline:line-record {\"state\":\"refine\",\"body\":\"0\",\"hops\":1,\"v\":1,\"closings\":{\"2\":\"\"},\"weigh\":{\"key\":\"repro:2026-10-01T09:00:00Z\",\"asked\":\"2026-10-02T09:00:00Z\",\"answer\":\"person\",\"why\":\"Only ann can say which locale she runs.\"}} -->\n<!-- workline:sticky=line/state -->"
+run: {route: reconcile, ai: "fake:blocked-three", then: again}
+expect:
+  status: pass
+  agent-calls: 0
+  findings:
+    - {rule: not-reproduced, level: warn, where: "#3", message: "moved to blocked"}
+    - {rule: state-blocked-quiet, level: info, where: "#3"}
+  no-findings: [{rule: state-revisit, where: "#3"}]
+  forge:
+    issues:
+      - id: 3
+        labels: ["bug", "workline:blocked"]
+        comment-contains: ["\"closings\":{\"2\":\"\"}"]

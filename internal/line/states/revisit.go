@@ -9,12 +9,14 @@ package states
 // keeps it blocked with a fresh reason. With no news, no agent is called.
 //
 // What it costs: the issue's comments, one call a blocked issue, its
-// record and its news read from them; the open issues, listed once a
+// record and its news read from them; each closed issue it waits on, one
+// call, for its closing's date; the open issues, listed once a
 // run, already by the reconciler, by an issue's own run otherwise.
 
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"maps"
 	"regexp"
@@ -109,6 +111,30 @@ func closedBlockers(b forge.Backlog, is *forge.Issue, open *[]forge.Issue) ([]in
 	return out, nil
 }
 
+// closings are the closings of the issues is waits on, by issue: each its
+// date, which another closing of the same issue changes; "" when the
+// forge gives none. One call a closed blocker: the listing of the open
+// issues does not say when another was closed.
+func closings(b forge.Backlog, is *forge.Issue, open *[]forge.Issue) (map[int]string, error) {
+	closed, err := closedBlockers(b, is, open)
+	if err != nil {
+		return nil, err
+	}
+	at := map[int]string{}
+	for _, n := range closed {
+		o, err := b.(forge.Forge).Issue(n)
+		switch {
+		case forge.NotFound(err):
+			at[n] = "" // none of the forge's issues: no date, told once
+		case err != nil && !errors.Is(err, forge.ErrAuthorsUnknown):
+			return nil, err
+		case o.Closed:
+			at[n] = o.ClosedAt
+		}
+	}
+	return at, nil
+}
+
 // revisit reads a blocked issue: the step waking the product owner on
 // it when there is news, or a week gone by; the line's record to write
 // once when it first sees it blocked; nothing when nothing changed.
@@ -125,7 +151,7 @@ func revisit(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, 
 	}
 	rec, had := recordIn(comments)
 	oldRecordSaid(res, is.ID, comments)
-	closed, err := closedBlockers(b, &is, open)
+	closed, err := closings(b, &is, open)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -133,9 +159,14 @@ func revisit(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, 
 	days := cfg.RevisitDays()
 	if !had || rec.State != BlockedState || rec.Since == "" {
 		// First seen blocked: what it is now is the base news is told
-		// against, written once, no agent.
-		seen := carry(rec, onSeen, Record{State: BlockedState, Body: bodyHash(is.Body),
-			Since: now.Format(time.RFC3339), Talk: talkHash(comments), Closed: closed})
+		// against, written once, no agent; a comment the product owner has
+		// not read, a closing since the line's last step on it stay news,
+		// unless the line has no record of the issue.
+		seen := carry(rec, onSeen, Record{State: BlockedState, Body: bodyHash(is.Body), Since: now.Format(time.RFC3339), Closings: closed})
+		maps.DeleteFunc(seen.Closings, func(_ int, at string) bool { return later(at, rec.Ran) })
+		if !had {
+			seen.Talk = talkHash(comments)
+		}
 		if had && rec.State != BlockedState {
 			seen.From = rec.State // a role blocked it: the line last acted on it there
 		}
@@ -161,7 +192,7 @@ func revisit(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, 
 		// A run too big for its role asked it on the issue's size
 		// (crossed.go): it answers now, not on news.
 		asked := rec
-		asked.Body, asked.Talk, asked.Closed = bodyHash(is.Body), talkHash(comments), closed
+		asked.Body, asked.Talk, asked.Closings = bodyHash(is.Body), talkHash(comments), closed
 		failed, spent, wait := sizeRetry(res, asked, is.ID)
 		if spent != nil || wait {
 			return nil, spent, nil
@@ -179,8 +210,8 @@ func revisit(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, 
 		news = append(news, "a comment was written or edited on it")
 	}
 	var fresh []int
-	for _, n := range closed {
-		if !slices.Contains(rec.Closed, n) {
+	for _, n := range slices.Sorted(maps.Keys(closed)) {
+		if at, told := rec.Closings[n]; !told || at != closed[n] {
 			fresh = append(fresh, n)
 		}
 	}
@@ -206,7 +237,7 @@ func revisit(res *Result, cfg *routing.Config, b forge.Backlog, is forge.Issue, 
 	res.Findings = append(res.Findings, verdict.Finding{Rule: "state-revisit", Level: "info", Where: where,
 		Message: fmt.Sprintf("blocked, read again by the %s: %s", record.Keeper, said)})
 	next := rec
-	next.Body, next.Talk, next.Closed, next.Revisited = bodyHash(is.Body), talkHash(comments), closed, now.Format(time.RFC3339)
+	next.Body, next.Talk, next.Closings, next.Revisited = bodyHash(is.Body), talkHash(comments), closed, now.Format(time.RFC3339)
 	inputs := map[string]string{inputname.RevisitInput: said, inputname.RevisitFromInput: rec.From}
 	return &stateStep{role: record.Keeper, write: StateWrite{Issue: is.ID, Record: next}, tier: record.SizeTier(is.Labels),
 		inputs: inputs}, nil, nil

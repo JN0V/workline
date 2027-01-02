@@ -1,0 +1,33 @@
+case: routing/stale-blocked-tells-no-closed-blocker-again
+about: >
+  #3 waits in Ready past its age, its Scope naming a function no longer
+  in the code; the product owner, asked, judged a person decides, so the
+  line blocks it. Its record already held #2, which it waits on, as seen
+  closed (#3266). The block keeps it: the next run finds no news, calls
+  no agent, and the issue stays blocked.
+given:
+  repo: tested
+  config:
+    routing: {events: {issue: [product-owner]}}
+  forge:
+    issues:
+      - {id: 2, title: "Divide", labels: [], body: "## Need\n\nI want to divide.\n", closed: true}
+      - id: 3
+        title: "Multiply a list"
+        labels: ["workline:ready"]
+        labeled: {"workline:ready": "2026-09-01T09:00:00Z"}
+        body: "## Need\n\nI want to multiply a list.\n\nBlocked by #2.\n\n## Scope\n\n- `lib.sh`: `multiply_all()` beside `add()`.\n"
+        comments: ["<!-- workline:line-record {\"state\":\"ready\",\"body\":\"0\",\"hops\":1,\"v\":1,\"closings\":{\"2\":\"\"},\"weigh\":{\"key\":\"stale:ready:2026-09-01T09:00:00Z\",\"asked\":\"2026-10-02T09:00:00Z\",\"answer\":\"person\",\"why\":\"Only ann can say whether lists are still wanted.\"}} -->\n<!-- workline:sticky=line/state -->"]
+run: {route: reconcile, ai: "fake:blocked-three", then: again}
+expect:
+  status: pass
+  agent-calls: 0
+  findings:
+    - {rule: weighed-for-a-person, level: warn, where: "#3", message: "moved to blocked"}
+    - {rule: state-blocked-quiet, level: info, where: "#3"}
+  no-findings: [{rule: state-revisit, where: "#3"}]
+  forge:
+    issues:
+      - id: 3
+        labels: ["workline:blocked"]
+        comment-contains: ["\"closings\":{\"2\":\"\"}"]

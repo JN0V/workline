@@ -386,10 +386,11 @@ func cleanReview(is forge.Issue, notes []forge.Note, rec, now Record, had bool) 
 }
 
 // blocking is the record of an issue the line blocks, from state from:
-// why, and what it is now, the base news is told against (revisit.go).
-func blocking(r Record, from, why string, comments []string, at time.Time) Record {
+// why, and since when. What the product owner read and was told stays as
+// it was: a comment written since, or a closing, is news (revisit.go).
+func blocking(r Record, from, why string, at time.Time) Record {
 	r.State, r.From, r.Why = BlockedState, from, why
-	r.Since, r.Talk = at.UTC().Format(time.RFC3339), talkHash(comments)
+	r.Since = at.UTC().Format(time.RFC3339)
 	return r
 }
 
@@ -569,6 +570,12 @@ func runStateStep(res *Result, cfg *routing.Config, f forge.Forge, spec string, 
 			return
 		}
 	}
+	talk := st.write.Record.Talk
+	if st.judge != "" || st.role == record.Keeper && st.ai != "none" {
+		// The product owner's agent reads the comments in this step: as
+		// they are before its run, one written during it is news.
+		st.write.Record.Talk = talkHash(commentsOf(f, st.write.Issue))
+	}
 	before, steps, pend := len(res.Findings), len(res.Steps), len(res.Pending)
 	first := steps // the step's runs, counted in its record (ADR-0064)
 	if st.judge != "" {
@@ -626,6 +633,9 @@ func runStateStep(res *Result, cfg *routing.Config, f forge.Forge, spec string, 
 	if status == verdict.BlockedExternal {
 		return
 	}
+	if st.role == record.Keeper && unanswered(out, res.Findings[before:]).Machine() {
+		st.write.Record.Talk = talk // its agent failed, or its answer did not read: no comment read
+	}
 	if st.weigh {
 		// Asked to weigh what crossed: its answer is all the line reads
 		// of its run, acted on at the issue's next step. Its agent failed,
@@ -664,12 +674,8 @@ func runStateStep(res *Result, cfg *routing.Config, f forge.Forge, spec string, 
 	st.write.Record.Errors, st.write.Record.Needs = nil, nil
 	// blockNow moves the issue to Blocked in this step, said at once.
 	blockNow := func(rule, why string) {
-		var comments []string
-		if b, ok := f.(forge.Backlog); ok {
-			comments, _ = b.Comments(forge.Target{Kind: "issue", ID: st.write.Issue}) // none read: the next comment is news
-		}
 		res.Findings = append(res.Findings, verdict.Finding{Rule: rule, Level: "warn", Where: fmt.Sprintf("#%d", st.write.Issue), Message: why + ": moved to " + BlockedState})
-		st.write.Record = blocking(st.write.Record, st.from.Name, why, comments, clock())
+		st.write.Record = blocking(st.write.Record, st.from.Name, why, clock())
 		st.write.Blocked = why
 	}
 	if role := st.inputs[inputname.SizeInput]; role != "" && !out.Machine() {

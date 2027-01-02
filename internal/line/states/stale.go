@@ -329,7 +329,7 @@ func stale(res *Result, cfg *routing.Config, b forge.Backlog, x *scopeIndex, is 
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "weighed-for-a-person", Level: "warn", Where: where, Message: why + ": moved to " + BlockedState})
 		now.Stale = ""
 		now.Weigh = w // asked once on this labelling: a person moving it out starts afresh
-		return nil, &StateWrite{Issue: is.ID, Record: blocking(now, s.Name, why, nil, clock()), Blocked: why}, nil
+		return nil, &StateWrite{Issue: is.ID, Record: blocking(now, s.Name, why, clock()), Blocked: why}, nil
 	case w.Answer != WeighGo:
 		res.Findings = append(res.Findings, verdict.Finding{Rule: "state-stale-weighed", Level: "info", Where: where, Message: judgedWhy(why, w) + ": left in " + s.Name})
 		return nil, nil, nil
