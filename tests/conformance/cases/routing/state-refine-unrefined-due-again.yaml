@@ -4,10 +4,9 @@ about: >
   left lacking sections, nothing asked nor waiting on a person (#951):
   its run is not "acted". The reconciler counts its step due again only
   when its state names code that read was not given (#980); on the same
-  code it waits on its reporter, never to be blocked (ADR-0078), a
-  record from before counting retries alike. One whose question waits
-  on its reporter is not due, nor one the product owner never read on
-  this body. No agent asked.
+  code it waits on its reporter, never to be blocked (ADR-0078). One
+  whose question waits on its reporter is not due, nor one the product
+  owner never read on this body. No agent asked.
 given:
   repo: backlog
   config:
@@ -31,7 +30,8 @@ given:
         body: "## Need\n\nA user exporting rows loses the last one.\n\n## Validation\n\n- **Three rows:** Given three rows, When I export them, Then the file holds three.\n"
         comments:
           - "```yaml\nsources: [src/export]\nconfirmed: d8c4dff\nbody: 8a05ec2b42f7\nkind: bug\n```\n\n<!-- workline:sticky=product-owner/state -->"
-          - "**workline's line** last woke the product owner on this issue, in its state refine (1 state step so far).\n\n<!-- workline:line-record {\"v\":1,\"state\":\"refine\",\"body\":\"8a05ec2b42f7\",\"hops\":1,\"retry\":2,\"given\":\"src/export\"} -->\n<!-- workline:sticky=line/state -->"
+          - body: "**workline's line** last woke the product owner on this issue, in its state refine (1 state step so far)."
+            line-record: {state: refine, body: 8a05ec2b42f7, hops: 1, given: src/export}
       - id: 11
         title: "Rows lost"
         author: ann
