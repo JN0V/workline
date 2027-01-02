@@ -91,6 +91,8 @@ func TestARecordMisstatedFailsTheCase(t *testing.T) {
 		{"a zero below, which it leaves out", "line-record: {last-run: {tester: {state: tests, idle: false}}}", "`last-run: "},
 		{"fields that are no map", "line-record: ready", "line-record"},
 		{"a body that is no text", "{body: [a], line-record: {state: ready}}", "body: [a], want a text"},
+		{"the record's key misspelt", "line_record: {state: ready}", `"line_record"`},
+		{"a key the forge does not read", "{body: a text, writer: true}", `"writer"`},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			file := statedCase(t, "          - "+tc.comment+"\n")

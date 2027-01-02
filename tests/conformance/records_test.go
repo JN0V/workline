@@ -36,7 +36,9 @@ var lineSticky = forge.Marker("sticky=line/state")
 
 // writeRecords replaces, in a forge's state as a case gives it, each
 // comment that states a record by the comment holding it. A comment left
-// with its body alone is that text, as a case writes one.
+// with its body alone is that text, as a case writes one. A comment's
+// other keys are the simulated forge's, which reads a comment leniently:
+// one it does not read, a record's key misspelt among them, fails here.
 func writeRecords(state map[string]any) error {
 	for _, kind := range []string{"issues", "merge-requests"} {
 		items, _ := state[kind].([]any)
@@ -44,26 +46,38 @@ func writeRecords(state map[string]any) error {
 			item, _ := it.(map[string]any)
 			comments, _ := item["comments"].([]any)
 			for i, c := range comments {
-				comment, _ := c.(map[string]any)
-				fields, stated := comment["line-record"]
-				if !stated {
+				comment, keyed := c.(map[string]any)
+				if !keyed {
 					continue
 				}
-				text, err := lineRecord(fields)
+				where := fmt.Sprintf("%s: %v: comment %d", kind, item["id"], i+1)
+				fields, stated := comment["line-record"]
+				if stated {
+					text, err := lineRecord(fields)
+					if err != nil {
+						return fmt.Errorf("%s: line-record: %v", where, err)
+					}
+					switch said := comment["body"].(type) {
+					case nil:
+					case string:
+						text = said + "\n\n" + text
+					default:
+						return fmt.Errorf("%s: body: %v, want a text", where, said)
+					}
+					delete(comment, "line-record")
+					comment["body"] = text
+				}
+				data, err := json.Marshal(comment)
 				if err != nil {
-					return fmt.Errorf("%s: %v: comment %d: line-record: %v", kind, item["id"], i+1, err)
+					return fmt.Errorf("%s: %v", where, err)
 				}
-				switch said := comment["body"].(type) {
-				case nil:
-				case string:
-					text = said + "\n\n" + text
-				default:
-					return fmt.Errorf("%s: %v: comment %d: body: %v, want a text", kind, item["id"], i+1, said)
+				dec := json.NewDecoder(bytes.NewReader(data))
+				dec.DisallowUnknownFields()
+				if err := dec.Decode(&forge.Note{}); err != nil {
+					return fmt.Errorf("%s: %v", where, err)
 				}
-				delete(comment, "line-record")
-				comment["body"] = text
-				if len(comment) == 1 {
-					comments[i] = text
+				if stated && len(comment) == 1 {
+					comments[i] = comment["body"]
 				}
 			}
 		}
